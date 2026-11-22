@@ -13,11 +13,14 @@ CARRIES TWO TABLES, AND WHICH ONE ACTS IS ONE RUNTIME FLAG:
   qualifying gap = 10 pts) and the conviction floor is trimmed to the single
   gap>=10 + game_changer -> 60 rescue (branch 4). Ships WITH the uniform
   HIGH bar `SEPARATION_BAR` — three coupled parts, one change. Since the
-  #533 RESCALE (2026-08-22) the live side also carries `output_scale`
-  (presented = 1.25 x raw + 15) and the bar is expressed on that presented
-  scale (65 = the old raw 40 mapped through the same function) — a
-  presentation change with a proven-identical alerting set, see
-  `apply_output_scale` below.
+  #533 RESCALE (2026-08-22) the live side also carries `output_scale` and the
+  bar is expressed on that presented scale — a presentation change with a
+  proven-identical alerting set, see `apply_output_scale` below. THE 0-100
+  SCALE (operator-signed 2026-11-22, live from rule_eras.SCORE_SCALE_0_100_FROM):
+  presented = 1.25 x internal (the +15 dropped), range 0 to 97.5, bar 50 =
+  the same internal 40. Before it: 1.25 x internal + 15, bar 65
+  (`OUTPUT_SCALE_V2`, kept so old rows can be rebuilt). Stored scores carry a
+  scale tag and are converted on read — see SCORE SCALE VERSIONS below.
 - `SCORE_WEIGHTS_LEGACY` (revert side, flag OFF): the pre-change table,
   byte-identical to what `_score_ep` computed before 2026-08-22 — proven by
   `tests/test_ep_score_stage2_refactor.py`, which pins `_score_ep`'s outputs
@@ -69,6 +72,7 @@ conventions. See the SHORTLIST section at the bottom of the module.
 """
 from __future__ import annotations
 
+import datetime as _dt
 import logging
 
 logger = logging.getLogger(__name__)
@@ -101,7 +105,12 @@ def resolve_conviction_floor(
 
 
 def apply_output_scale(final_score: float, scale: dict | None) -> float:
-    """#533 RESCALE (2026-08-22) — the ONE presentation transform.
+    """#533 RESCALE (2026-08-22) — the ONE presentation transform. Since the
+    0-100 switch (2026-11-22 ruling) the live scale is mult 1.25, offset 0 and
+    the bar is T(40) = 50; every number in the proof below that reads 65 / +15
+    describes the 2026-08-22 scale (`OUTPUT_SCALE_V2`), and the SAME argument
+    holds with offset 0: 39.9 -> 49.875 -> 49.9 (< 50), 40.0 -> exactly 50.0
+    (tests/test_ep_score_0_100_invariant.py).
 
     presented = round(mult x final + offset, 1), applied to the ALREADY-ROUNDED
     final score (raw x regime multiplier, 1 decimal) as the LAST step of
@@ -280,15 +289,21 @@ SCORE_WEIGHTS = {
     # construction (proof + measured distributions: apply_output_scale
     # docstring; identical-alert-set test: test_533_rescale_invariant.py).
     # mult=1.25 is exactly 5/4 (binary-exact — the rounding proof depends on
-    # it); offset=15. Chosen on the measured #533 corpus so real EPs present
-    # ~67-105, routine ordinary gappers ~30-52, bar = a round 65.
+    # it). offset=0 since the 0-100 switch (operator-signed 2026-11-22,
+    # docs/design/ep_score_0_100_scale_2026-11-22.md mapping D): scores run 0
+    # to 97.5 (81.2 outside Bull) and the bar reads 50. It was 15 from
+    # 2026-08-22 (bar 65) — that dict lives on as OUTPUT_SCALE_V2 below.
+    # ⚠ Headroom is 2.5 points: a new rubric component can push the Bull top
+    # past 100 — tests/test_ep_score_0_100_invariant.py (range guard) fails the
+    # build and forces a decision; there is deliberately NO cap (#42).
     "output_scale": {
         "mult": 1.25,
-        "offset": 15,
-        "source": "#533 rescale 2026-08-22 — presentation transform, "
-                   "alerting set proven identical "
-                   "(tests/test_533_rescale_invariant.py); legacy side is "
-                   "None (old raw scale, byte-identical revert)",
+        "offset": 0,
+        "source": "0-100 scale, operator-signed 2026-11-22 (mapping D: the +15 "
+                   "dropped) — presentation transform, alerting set proven "
+                   "identical (tests/test_ep_score_0_100_invariant.py; the "
+                   "2026-08-22 scale's proof: test_533_rescale_invariant.py); "
+                   "legacy side is None (old raw scale, byte-identical revert)",
     },
 }
 
@@ -358,11 +373,349 @@ SCORE_WEIGHTS_LEGACY = {
 # SEPARATION_BAR_RAW and this derives. While the flag is ON this replaces the
 # per-regime 65/70/75/80 (regime.py — untouched, the revert side; the
 # numeric coincidence with Bull's 65 is just that — different scales).
+# 2026-11-22 (0-100 scale): the SAME raw 40 now presents as 50 (1.25 x 40, the
+# +15 dropped). Not a new bar — the internal policy did not move.
 SEPARATION_BAR_RAW = 40
-SEPARATION_BAR = 65  # int (mi_ep_score_shadow.sep_bar is INT); derivation pinned:
+SEPARATION_BAR = 50  # int (mi_ep_score_shadow.sep_bar is INT); derivation pinned:
 assert SEPARATION_BAR == apply_output_scale(
     float(SEPARATION_BAR_RAW), SCORE_WEIGHTS["output_scale"]
 ), "SEPARATION_BAR must be exactly the raw bar through the live output_scale"
+
+
+# ─── SCORE SCALE VERSIONS — which scale a STORED score is on (2026-11-22) ───
+#
+# Design + his ruling: docs/design/ep_score_0_100_scale_2026-11-22.md (§4, §10).
+# A stored `ep_score` is one of four kinds. Stored numbers are NEVER rewritten;
+# every table with a bare score carries `ep_score_scale` and readers convert
+# through `score_on_current_scale` below.
+#
+#   1   legacy rubric, old raw numbers, per-regime bars (before 2026-08-22, and
+#       any later tick the separation switch was OFF). A DIFFERENT RUBRIC, not a
+#       different scale: never converted, rendered as "old scale".
+#   10  ("1b") separation rubric written BEFORE the +15 rescale: the internal
+#       score, stamped bar 40. Only scan-log / score-shadow rows.
+#   2   1.25 x internal + 15, bar 65 (2026-08-22 up to the switch).
+#   3   1.25 x internal, bar 50 (from the switch): 0 to 97.5.
+SCALE_V1 = 1
+SCALE_V1B = 10
+SCALE_V2 = 2
+SCALE_V3 = 3
+
+OUTPUT_SCALE_V2 = {"mult": 1.25, "offset": 15}
+OUTPUT_SCALE_V3 = {"mult": 1.25, "offset": 0}
+SEPARATION_BAR_V2 = 65
+SEPARATION_BAR_V3 = 50
+# version -> the transform that produced it from the internal score (None = the
+# number IS the internal score). Version 1 is absent on purpose (no transform
+# exists between the two rubrics).
+OUTPUT_SCALE_BY_VERSION = {
+    SCALE_V1B: None,
+    SCALE_V2: OUTPUT_SCALE_V2,
+    SCALE_V3: OUTPUT_SCALE_V3,
+}
+# bar stamp -> version, for the tables that stamp a bar instead of a tag
+# (mi_ep_scan_log.ep_bar + score_side, mi_ep_score_shadow.sep_bar).
+_SEPARATION_BAR_TO_VERSION = {
+    SEPARATION_BAR_RAW: SCALE_V1B,
+    SEPARATION_BAR_V2: SCALE_V2,
+    SEPARATION_BAR_V3: SCALE_V3,
+}
+
+SEPARATION_BAR_BY_VERSION = {v: b for b, v in _SEPARATION_BAR_TO_VERSION.items()}
+
+# THE ONE WRITER CONSTANT. Every INSERT of a fresh score stamps this (through
+# `scale_version_for_side`, so a separation-OFF tick stamps 1); a score COPIED
+# from an earlier row carries that row's tag instead (design C4). Rollback =
+# set this to SCALE_V2 together with the offset and the bar (design §6); the
+# asserts below keep the three from drifting.
+CURRENT_SCALE_VERSION = SCALE_V3
+assert OUTPUT_SCALE_BY_VERSION[CURRENT_SCALE_VERSION] == {
+    k: SCORE_WEIGHTS["output_scale"][k] for k in ("mult", "offset")
+}, "CURRENT_SCALE_VERSION must name the live output_scale"
+assert _SEPARATION_BAR_TO_VERSION[SEPARATION_BAR] == CURRENT_SCALE_VERSION, (
+    "SEPARATION_BAR must be the bar of CURRENT_SCALE_VERSION")
+
+# Dated switches for rows with NO stamp (tag NULL). ONE place:
+# rule_eras.SCORE_SCALE_SWITCHES (its own table — neither an admission nor an
+# exit era). The tag back-fill in db.py and `scale_version_for_date` read it
+# through the names below. ⚠ The switch date is the PLANNED deploy day (Sat
+# 2026-11-28); if the deploy slips, change rule_eras.SCORE_SCALE_0_100_FROM.
+from agents.market_intelligence.rule_eras import (  # noqa: E402
+    SCORE_SCALE_0_100_FROM as SCALE_V3_SWITCH_DATE,
+    SEP_SCORE_DATE as SCALE_V2_START_DATE,
+    score_scale_as_of as _score_scale_as_of,
+)
+
+
+def scale_version_for_side(separation_enabled: bool) -> int:
+    """The tag a FRESH score gets this tick: the current scale on the
+    separation side, 1 on the legacy (revert) side — a separation-OFF tick
+    writes old-rubric numbers and must never be marked as the current scale."""
+    return CURRENT_SCALE_VERSION if separation_enabled else SCALE_V1
+
+
+def scale_version_from_stamp(ep_bar, score_side=None) -> int | None:
+    """Version from a row's own bar stamp (+ side). `score_side` 'legacy' is
+    ALWAYS version 1 — bar 65 alone is ambiguous (the version-2 bar AND the
+    legacy Bull bar). None when the stamp cannot say (no bar, or bar 65 with
+    no side recorded)."""
+    if score_side == "legacy":
+        return SCALE_V1
+    if ep_bar is None:
+        return None
+    try:
+        bar = float(ep_bar)
+    except (TypeError, ValueError):
+        return None
+    ver = _SEPARATION_BAR_TO_VERSION.get(int(bar)) if bar == int(bar) else None
+    if score_side == "separation":
+        return ver
+    # No side recorded: 40 and 50 are unambiguous (no legacy regime bar is 40
+    # or 50); 70/75/80 are legacy-only; 65 cannot be told apart.
+    if ver in (SCALE_V1B, SCALE_V3):
+        return ver
+    if bar in (70.0, 75.0, 80.0):
+        return SCALE_V1
+    return None
+
+
+def scale_version_for_date(row_date) -> int | None:
+    """Fallback for an UNSTAMPED row: resolve by date. A date cannot split
+    2026-08-22 itself or a separation-OFF day — rows with a stamp must use it."""
+    if row_date is None:
+        return None
+    if isinstance(row_date, _dt.datetime):
+        row_date = row_date.date()
+    if isinstance(row_date, str):
+        try:
+            row_date = _dt.date.fromisoformat(row_date[:10])
+        except ValueError:
+            return None
+    return _score_scale_as_of(row_date)
+
+
+def resolve_scale_version(tag=None, row_date=None, ep_bar=None, score_side=None) -> int | None:
+    """Which scale a stored row's score is on: its tag, else its bar stamp,
+    else its date. NULL tag means "not stamped: resolve by date", never
+    "current"."""
+    if tag is not None:
+        try:
+            return int(tag)
+        except (TypeError, ValueError):
+            pass
+    ver = scale_version_from_stamp(ep_bar, score_side)
+    if ver is not None:
+        return ver
+    return scale_version_for_date(row_date)
+
+
+def row_scale_version(row, date_key: str | None = None) -> int | None:
+    """`resolve_scale_version` for a dict-like stored row: reads the row's
+    `ep_score_scale`, then `ep_bar` / `score_side`, then its date (`date_key`,
+    else alert_date / scan_date / entry_date / trade_date)."""
+    if row is None:
+        return None
+    get = row.get if hasattr(row, "get") else (lambda k, d=None: row[k] if k in row.keys() else d)
+    row_date = None
+    for key in ((date_key,) if date_key else ()) + (
+            "alert_date", "scan_date", "entry_date", "trade_date"):
+        if get(key) is not None:
+            row_date = get(key)
+            break
+    return resolve_scale_version(
+        get("ep_score_scale"), row_date, get("ep_bar"), get("score_side"))
+
+
+def scale_tag_of_copy(row, row_date=None, key: str = "ep_score") -> int | None:
+    """The tag for a score COPIED from an earlier row (design C4 / test 16): the
+    SOURCE row's own scale — its tag, else its bar stamp, else ITS date — and
+    never `CURRENT_SCALE_VERSION`. A pre-switch score copied days later
+    (delayed entry, counterfactuals, re-entries, missed outcomes) must keep its
+    own scale. None when there is no score to tag."""
+    if row is None:
+        return None
+    get = row.get if hasattr(row, "get") else (lambda k, d=None: row[k] if k in row.keys() else d)
+    if get(key) is None:
+        return None
+    ver = row_scale_version(row)
+    if ver is None and row_date is not None:
+        ver = scale_version_for_date(row_date)
+    return ver
+
+
+def _internal_score(score: float, scale_version) -> float | None:
+    """Undo a version's transform -> the internal score (raw x multiplier).
+    None for version 1 / unknown (no transform exists)."""
+    if scale_version not in OUTPUT_SCALE_BY_VERSION:
+        return None
+    sc = OUTPUT_SCALE_BY_VERSION[scale_version]
+    if sc is None:
+        return float(score)
+    return (float(score) - sc["offset"]) / sc["mult"]
+
+
+def _score_on_version(score, scale_version, target_version) -> tuple[float | None, bool]:
+    if score is None:
+        return None, False
+    if scale_version == target_version:
+        return float(score), True
+    internal = _internal_score(score, scale_version)
+    if internal is None:
+        return float(score), False
+    return apply_output_scale(round(internal, 6), OUTPUT_SCALE_BY_VERSION[target_version]), True
+
+
+def score_on_current_scale(score, scale_version) -> tuple[float | None, bool]:
+    """THE convert-on-read helper: a stored score -> today's scale.
+
+    Returns (value, converted_ok). Current-version rows pass through; version 2
+    is exactly -15 and version 1b exactly x1.25 while the current scale is 3.
+    Version 1 (old rubric) and unknown versions come back UNCONVERTED with
+    converted_ok=False — renders say "old scale". No clamp: a converted
+    historical score can read above 100 (the pre-11-22 float points, and the
+    08-22..08-27 x1.2 agreement boost: up to 141 old = 126 new) — that is
+    correct history. Any multiplier is accepted; none is assumed.
+    """
+    return _score_on_version(score, scale_version, CURRENT_SCALE_VERSION)
+
+
+def score_on_model_scale(score, scale_version) -> float | None:
+    """The number a MODEL PROMPT prints (design C1 / §9.3): always the
+    version-2 number (1.25 x internal + 15), whatever scale the row is stored
+    on, so the theme-grouping (Lane-2) and management-judge prompts read the
+    same numbers they read before 2026-11-28. Showing a model the new numbers
+    is a grading-input change: his sign-off + the ADR 0030 judge-eval gate.
+    Version-1 rows pass through unchanged (as they always did)."""
+    value, _ok = _score_on_version(score, scale_version, SCALE_V2)
+    return value
+
+
+def row_score_current(row, date_key: str | None = None, key: str = "ep_score"
+                      ) -> tuple[float | None, bool]:
+    """`score_on_current_scale` for a dict-like stored row."""
+    get = row.get if hasattr(row, "get") else (lambda k, d=None: row[k] if k in row.keys() else d)
+    return score_on_current_scale(get(key), row_scale_version(row, date_key))
+
+
+def _row_get(row):
+    return row.get if hasattr(row, "get") else (lambda k, d=None: row[k] if k in row.keys() else d)
+
+
+def shown_score(row, key: str = "ep_score", row_date=None) -> float | None:
+    """A STORED row's score on today's scale, for a render or a cross-day sort.
+    The row's own scale decides (its tag, bar stamp, or date; `row_date` when the
+    row carries none). A version-1 (old rubric) or unresolvable row comes back
+    as written — pair with `old_scale_mark` wherever the number is printed."""
+    if row is None:
+        return None
+    score = _row_get(row)(key)
+    if score is None:
+        return None
+    ver = row_scale_version(row)
+    if ver is None and row_date is not None:
+        ver = scale_version_for_date(row_date)
+    value, _ok = score_on_current_scale(score, ver)
+    return value
+
+
+def old_scale_mark(row, key: str = "ep_score", row_date=None) -> str:
+    """" (old scale)" for a row whose score is on the pre-2026-08-22 rubric
+    (version 1: shown as written, never converted); "" otherwise."""
+    if row is None or _row_get(row)(key) is None:
+        return ""
+    ver = row_scale_version(row)
+    if ver is None and row_date is not None:
+        ver = scale_version_for_date(row_date)
+    return " (old scale)" if ver == SCALE_V1 else ""
+
+
+def attach_shown_score(row: dict, key: str = "ep_score") -> dict:
+    """For rows handed to a renderer that CANNOT import this module (the
+    orchestrator's channels/telegram.py): adds `ep_score_shown` (today's scale)
+    and `ep_score_mark` ("" or " (old scale)") beside the untouched stored
+    score. Mutates and returns `row`."""
+    row["ep_score_shown"] = shown_score(row, key)
+    row["ep_score_mark"] = old_scale_mark(row, key)
+    return row
+
+
+def model_prompt_score(row, key: str = "ep_score"):
+    """The score a MODEL PROMPT prints for a stored row (design C1 / §9.3): the
+    version-2 number. A row already on that scale — or on the old rubric, or
+    with no resolvable scale — is returned EXACTLY as stored (same object, so
+    the prompt text is byte-identical to before 2026-11-28); a current-scale
+    row is mapped back (+15). See `score_on_model_scale`."""
+    if row is None:
+        return None
+    score = _row_get(row)(key)
+    if score is None:
+        return None
+    ver = row_scale_version(row)
+    if ver in (None, SCALE_V1, SCALE_V2):
+        return score
+    return score_on_model_scale(score, ver)
+
+
+def fmt_stored_score(score, scale_version, spec: str = ".0f") -> str:
+    """Render a STORED score on today's scale; a version-1 (old rubric) row is
+    shown as written with an "old scale" mark, never passed off as current."""
+    if score is None:
+        return "?"
+    value, ok = score_on_current_scale(score, scale_version)
+    text = format(value, spec)
+    return text if ok else f"{text} (old scale)"
+
+
+def fmt_sub_bar_score(score: float) -> str:
+    """A score printed NEXT TO the bar it missed (design C3). `:.0f` rounds a
+    reachable 49.5 up to "50" and the line would read "score 50 < bar 50"; this
+    keeps one decimal unless the score is a whole number."""
+    value = round(float(score), 1)
+    return f"{value:.0f}" if value == int(value) else f"{value:.1f}"
+
+
+# SQL twins of the helpers above, for sorts / copies done in the database.
+# Kept beside the Python so a version added to one is added to the other
+# (tests/test_ep_score_0_100_invariant.py pins both to the same answers).
+def scale_version_sql(tag_col: str | None, date_col: str | None,
+                      bar_col: str | None = None, side_col: str | None = None) -> str:
+    """SQL expression -> the row's scale version (tag, else bar stamp, else date)."""
+    parts = []
+    if tag_col:
+        parts.append(f"WHEN {tag_col} IS NOT NULL THEN {tag_col}")
+    if side_col:
+        parts.append(f"WHEN {side_col} = 'legacy' THEN {SCALE_V1}")
+    if bar_col:
+        if side_col:
+            parts.append(
+                f"WHEN {side_col} = 'separation' AND {bar_col} = {SEPARATION_BAR_V2} "
+                f"THEN {SCALE_V2}")
+        parts.append(f"WHEN {bar_col} = {SEPARATION_BAR_RAW} THEN {SCALE_V1B}")
+        parts.append(f"WHEN {bar_col} = {SEPARATION_BAR_V3} THEN {SCALE_V3}")
+        parts.append(f"WHEN {bar_col} IN (70, 75, 80) THEN {SCALE_V1}")
+    if date_col:
+        parts.append(f"WHEN {date_col} < DATE '{SCALE_V2_START_DATE.isoformat()}' THEN {SCALE_V1}")
+        parts.append(f"WHEN {date_col} < DATE '{SCALE_V3_SWITCH_DATE.isoformat()}' THEN {SCALE_V2}")
+        parts.append(f"WHEN {date_col} IS NOT NULL THEN {SCALE_V3}")
+    return "(CASE " + " ".join(parts) + " END)::SMALLINT"
+
+
+def score_on_current_scale_sql(score_col: str, version_expr: str) -> str:
+    """SQL expression -> the score on today's scale (version 1 / unknown rows
+    unchanged, exactly like the Python helper). For ORDER BY across days."""
+    whens = []
+    cur = OUTPUT_SCALE_BY_VERSION[CURRENT_SCALE_VERSION]
+    for ver, sc in OUTPUT_SCALE_BY_VERSION.items():
+        if ver == CURRENT_SCALE_VERSION:
+            continue
+        mult, off = (sc["mult"], sc["offset"]) if sc else (1.0, 0.0)
+        # float8 ROUND rounds a tie to EVEN, like Python's round() in apply_output_scale
+        # (numeric ROUND rounds a tie away from zero: 81.25 -> 81.3 where Python says 81.2)
+        whens.append(
+            f"WHEN {ver} THEN ROUND((((({score_col}) - {off}) / {mult} * {cur['mult']} "
+            f"+ {cur['offset']}) * 10)::float8) / 10")
+    return f"(CASE {version_expr} {' '.join(whens)} ELSE ({score_col}) END)"
+
 
 # The MODERATE cutline, per side (#533 rescale, 2026-08-22). Legacy (flag
 # OFF): the historical score>=50 briefing band under the per-regime bars —
@@ -376,6 +729,53 @@ assert SEPARATION_BAR == apply_output_scale(
 # the earnings-day MODERATE->HIGH override on names that today skip silently
 # (~2.3/day on the #533 corpus) — a detection-criteria change, operator-only.
 LEGACY_MODERATE_CUTLINE = 50
+
+
+# ─── Near-miss band (visibility only) — design §5 group 2 + critic C2 ────────
+# The briefing's "close but missed" block: sub-bar scan rows scoring from
+# INTERNAL 28 up to the bar (internal 40). Anchored on the internal score so
+# the band cannot vanish or move when the presentation scale does: it was
+# typed as [LEGACY_MODERATE_CUTLINE 50, SEPARATION_BAR 65) on the 1.25x+15
+# scale, i.e. T(28)..T(40), and reads [35, 50) once the +15 is dropped.
+# ⚠ SEPARATION SIDE ONLY. With the switch OFF the band is EMPTY: a legacy
+# sub-bar score in the old band is already a MODERATE alert, and a numeric
+# [35, 50) band would list legacy skip rows the revert briefing never showed
+# (C2 — the revert side stays byte-identical on screen).
+NEAR_MISS_LO_RAW = 28
+NEAR_MISS_LO = apply_output_scale(float(NEAR_MISS_LO_RAW), SCORE_WEIGHTS["output_scale"])
+NEAR_MISS_LO = int(NEAR_MISS_LO) if NEAR_MISS_LO == int(NEAR_MISS_LO) else NEAR_MISS_LO
+
+
+def near_miss_band(separation_enabled: bool) -> tuple[float, float] | None:
+    """[lo, hi) of the near-miss band on today's scale, or None when no band
+    exists (separation OFF)."""
+    return (NEAR_MISS_LO, SEPARATION_BAR) if separation_enabled else None
+
+
+def in_near_miss_band(row, separation_enabled: bool = True) -> bool:
+    """Is a stored scan-log skip row inside the near-miss band? The row's score
+    is read on TODAY'S scale by its own stamp (bar / side / tag / date), so
+    old-scale and new-scale rows land in the same band. A legacy-side row
+    (version 1) is never in it; a row carrying no stamp at all is taken as
+    written today."""
+    band = near_miss_band(separation_enabled)
+    get = _row_get(row)
+    if band is None or get("score_tier") is not None or get("ep_score") is None:
+        return False
+    ver = row_scale_version(row)
+    if ver is None:
+        ver = CURRENT_SCALE_VERSION
+    value, ok = score_on_current_scale(get("ep_score"), ver)
+    return bool(ok and band[0] <= value < band[1])
+
+
+# The Lane-2 theme-grouping population cut (theme_engine `_format_ep_for_lane2`
+# and its v2 twin): alerts "at or above the acting bar or the legacy MODERATE
+# cutline". Every stored alert already sits at or above its own bar (65 on the
+# 1.25x+15 scale, 50 since, legacy MODERATE >= 50), so this named floor keeps
+# the SAME population on a mixed-scale window (design §5, test 9). Named so no
+# bare score literal lives in the theme engine (the literal gate, test 13).
+LANE2_MIN_EP_SCORE = float(min(SEPARATION_BAR_V3, LEGACY_MODERATE_CUTLINE))
 
 
 def resolve_score_weights(separation_enabled: bool) -> dict:

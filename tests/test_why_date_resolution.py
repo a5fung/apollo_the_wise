@@ -20,6 +20,14 @@ from shared.models import AgentRequest
 
 _ET = ZoneInfo("America/New_York")
 SCAN_DAY = date(2026, 11, 5)
+
+# These rows are STORED rows from before the 2026-11-28 score-scale switch (bar 65): they are
+# scored with the scale that wrote them (ep_rubric.OUTPUT_SCALE_V2), so the fixture stays the
+# real case it was captured from and `/why` is exercised on an old-scale row.
+from agents.market_intelligence.ep_rubric import (  # noqa: E402
+    OUTPUT_SCALE_V2 as _OUTPUT_SCALE_V2, SCORE_WEIGHTS as _LIVE_WEIGHTS,
+)
+_V2_WEIGHTS = {**_LIVE_WEIGHTS, "output_scale": _OUTPUT_SCALE_V2}
 NOISE_DAY = date(2026, 11, 6)
 
 
@@ -27,7 +35,8 @@ def _app_scan_row():
     score, breakdown = _score_ep(
         gap_pct=10.0, rel_volume=3.0, catalyst_quality="routine",
         profile={"floatShares": 250_000_000}, regime_multiplier=1.0,
-        vol_percentile=50.0, adv_dollar=900_000_000, in_active_theme=False)
+        vol_percentile=50.0, adv_dollar=900_000_000, in_active_theme=False,
+        weights=_V2_WEIGHTS)
     return {
         "scan_time_et": datetime(2026, 11, 5, 9, 40, tzinfo=_ET), "ep_score": score,
         "score_breakdown": breakdown, "score_side": "separation", "ep_bar": 65.0,

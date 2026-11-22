@@ -74,6 +74,7 @@ from agents.market_intelligence.broker.skip_reasons import (
 from agents.market_intelligence.backtester.filters import check_filters, compute_atr_14
 from agents.market_intelligence.collector import et_today, get_index_history
 from agents.market_intelligence.briefing import send_telegram_message
+from agents.market_intelligence.ep_rubric import scale_tag_of_copy
 from agents.market_intelligence.db import (
     get_pool, get_manual_halt_state, _coerce_date, OPEN_POSITION_STATUSES,
     log_audit_event, get_runtime_toggle, latest_complete_score_date,
@@ -580,7 +581,7 @@ def _reset_skip_digest_dedupe() -> None:
 # afterwards instead of restructuring this SQL.
 _HIGH_ALERT_SELECT_SQL = """
             SELECT DISTINCT ON (ticker)
-                   ticker, alert_date, gap_pct, rel_volume, ep_score,
+                   ticker, alert_date, gap_pct, rel_volume, ep_score, ep_score_scale,
                    score_tier, catalyst, catalyst_quality, vol_percentile
             FROM mi_ep_alerts
             WHERE alert_date = $1 AND score_tier = 'HIGH'
@@ -2505,8 +2506,8 @@ async def _insert_skipped_trade(
         await conn.execute("""
             INSERT INTO mi_live_trades
                 (ticker, alert_date, ep_score, catalyst_quality, gap_pct,
-                 regime, status, skip_reason, signal_type, account_mode)
-            VALUES ($1, $2, $3, $4, $5, $6, 'skipped', $7, $8, $9)
+                 regime, status, skip_reason, signal_type, account_mode, ep_score_scale)
+            VALUES ($1, $2, $3, $4, $5, $6, 'skipped', $7, $8, $9, $10)
             -- MUST match the LIVE constraint. #465 (commit 5de10cb, 2026-08-01 16:45 ET) dropped
             -- mi_live_trades_ticker_alert_date_key and replaced it with the 3-column
             -- mi_live_trades_ticker_alert_date_mode_key, but this clause kept naming the 2-column
@@ -2521,6 +2522,8 @@ async def _insert_skipped_trade(
         """,
             ticker, today, ep_score, catalyst_quality, gap_pct, regime,
             skip_reason, signal_type, account_mode,
+            # the alert row's own scale, copied with its score (never "current")
+            scale_tag_of_copy(alert, today),
         )
 
 

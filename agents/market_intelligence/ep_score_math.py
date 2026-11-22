@@ -27,9 +27,49 @@ import json
 from typing import Any
 
 from agents.market_intelligence.ep_rubric import (
-    SCORE_WEIGHTS, SCORE_WEIGHTS_LEGACY, SEPARATION_BAR, apply_output_scale,
-    resolve_conviction_floor, tier_points,
+    CURRENT_SCALE_VERSION, OUTPUT_SCALE_BY_VERSION, SCALE_V1, SCORE_WEIGHTS,
+    SCORE_WEIGHTS_LEGACY, SEPARATION_BAR_BY_VERSION, apply_output_scale,
+    resolve_conviction_floor, scale_version_for_date, scale_version_from_stamp,
+    score_on_current_scale, tier_points,
 )
+
+
+def row_scale(row: dict, w: dict) -> tuple[dict | None, int]:
+    """(output scale, scale version) of ONE stored row — from the ROW'S OWN stamp, never
+    from the current table (design §4.4): a row written before a scale switch must be
+    rebuilt on the scale it was written on, or the arithmetic "does NOT reconcile".
+    Order: the row's tag, its bar stamp (a separation-side bar 65 is version 2), its date,
+    and only then today's scale. A legacy-side row has no rescale at all."""
+    if w is SCORE_WEIGHTS_LEGACY:
+        return None, SCALE_V1
+    ver = row.get("ep_score_scale")
+    if ver not in OUTPUT_SCALE_BY_VERSION:
+        ver = scale_version_from_stamp(row.get("ep_bar"), "separation")
+    if ver not in OUTPUT_SCALE_BY_VERSION:
+        ver = scale_version_for_date(row.get("scan_date") or row.get("alert_date"))
+    if ver not in OUTPUT_SCALE_BY_VERSION:
+        ver = CURRENT_SCALE_VERSION
+    return OUTPUT_SCALE_BY_VERSION[ver], ver
+
+
+def _rescale_text(scale: dict, final_shown: float) -> str:
+    off = f" + {scale['offset']:g}" if scale["offset"] else ""
+    return f"{scale['mult']:g} x {final_shown:g}{off}"
+
+
+def _old_scale_note(ep_score: float | None, bar: float | None, ver: int) -> str | None:
+    """One line for a row stored on an earlier scale: what its score and bar read today."""
+    if ver == CURRENT_SCALE_VERSION or ep_score is None:
+        return None
+    now, ok = score_on_current_scale(ep_score, ver)
+    if not ok:
+        return None
+    bar_txt = ""
+    if bar is not None:
+        bar_now, _ = score_on_current_scale(bar, ver)
+        bar_txt = f", its bar {bar:g} = {bar_now:g}"
+    return (f"   stored on an earlier score scale: {ep_score:g} there = {now:g} on today's "
+            f"0-100 scale{bar_txt}")
 
 # Display order of the parts. Anything else in a stored breakdown (an older row's axes) is
 # rendered after these, by name, with no next-tier text — never dropped, because the raw total
@@ -256,7 +296,7 @@ def score_math_lines(row: dict | None) -> list[str]:
 
     w = _weights_for(row.get("score_side"))
     legacy = w is SCORE_WEIGHTS_LEGACY
-    scale = w.get("output_scale")
+    scale, scale_ver = row_scale(row, w)
     parts = {k: _num(v) or 0.0 for k, v in breakdown.items()}
     raw = sum(parts.values())
 
@@ -283,7 +323,7 @@ def score_math_lines(row: dict | None) -> list[str]:
         if scale:
             presented = apply_output_scale(final_shown, scale)
             body.append(
-                f"   rescale {scale['mult']:g} x {final_shown:g} + {scale['offset']:g} = "
+                f"   rescale {_rescale_text(scale, final_shown)} = "
                 f"{presented:g}  (a display step only: the bar goes through the same step)")
             if ep_score is not None and abs(presented - ep_score) > 0.05:
                 body.append(f"   does NOT reconcile: rebuilt {presented:g}, stored {ep_score:g}")
@@ -293,7 +333,8 @@ def score_math_lines(row: dict | None) -> list[str]:
     # Distance to the bar, in RAW points.
     bar = _num(row.get("ep_bar"))
     if bar is None and not legacy:
-        bar = float(SEPARATION_BAR)
+        # per ROW: the bar of the scale this row was written on, not today's constant
+        bar = float(SEPARATION_BAR_BY_VERSION[scale_ver])
     verdict = ""
     need: int | None = None
     if bar is not None and mult is not None:
@@ -326,6 +367,9 @@ def score_math_lines(row: dict | None) -> list[str]:
             body.append(f"   with the theme points ({_pt(tpts)} raw) it would have scored "
                         f"{alt:g}, over the bar")
 
+    note = _old_scale_note(ep_score, bar, scale_ver)
+    if note:
+        body.append(note)
     head = f"🧮 SCORE — {ep_score:.1f}" if ep_score is not None else "🧮 SCORE — no score"
     return ["", head + verdict + when] + body
 
@@ -385,7 +429,7 @@ def score_short_lines(row: dict | None) -> list[str]:
         return []
     w = _weights_for(row.get("score_side"))
     legacy = w is SCORE_WEIGHTS_LEGACY
-    scale = w.get("output_scale")
+    scale, scale_ver = row_scale(row, w)
     parts = {k: _num(v) or 0.0 for k, v in breakdown.items()}
     maxima = part_maxima(w)
     raw = sum(parts.values())
@@ -412,7 +456,7 @@ def score_short_lines(row: dict | None) -> list[str]:
         mult = final / raw
     bar = _num(row.get("ep_bar"))
     if bar is None and not legacy:
-        bar = float(SEPARATION_BAR)
+        bar = float(SEPARATION_BAR_BY_VERSION[scale_ver])
     need = _raw_needed(mult, bar, scale) if (mult is not None and bar is not None) else None
     if need is None:
         out.append("   " + total + (f" · HIGH bar {_g(bar)}" if bar is not None else ""))

@@ -27,8 +27,10 @@ MAGNA53 scoring (0-100):
 Max raw: 95. A 20%+ game-changer gap scores ≥70 before bonuses.
 (⚠ The component list above is the ORIGINAL 2026-03 rubric kept for history —
 the acting weights live in `ep_rubric.SCORE_WEIGHTS`, flag-switched per #533.)
-Thresholds: separation ON (default) = presented scale (1.25x+15), score ≥ 65
-bar = HIGH, below = skip, no MODERATE band; flag OFF = legacy raw scale,
+Thresholds: separation ON (default) = presented 0-100 scale (1.25 x internal,
+since the 2026-11-22 ruling; 1.25x+15 with bar 65 before it), score ≥
+`ep_rubric.SEPARATION_BAR` (50) = HIGH, below = skip, no MODERATE band; flag
+OFF = legacy raw scale,
 ≥ ep_threshold (regime 65-80) = HIGH, 50-to-bar = MODERATE, <50 = skip.
 """
 from __future__ import annotations
@@ -92,6 +94,7 @@ from agents.market_intelligence.ep_grade_judge import RUBRIC_HASH, RUBRIC_VERSIO
 from agents.market_intelligence.ep_rubric import (
     SCORE_WEIGHTS, SEPARATION_BAR, SHORTLIST_SIZE, apply_output_scale,
     resolve_conviction_floor, resolve_ep_bar, resolve_moderate_cutline,
+    fmt_sub_bar_score, scale_version_for_side,
     resolve_score_weights, tier_points)
 # The ONE stage set the theme bonus pays on (2026-09-13 belonging fix) — the list read here
 # and the co-movement read in ep_theme_belonging share this name, never two literals.
@@ -2167,13 +2170,41 @@ def _score_ep(
     # one final number whatever branch produced it. Strictly increasing +
     # the bar goes through the same function (SEPARATION_BAR = T(40)), so
     # the alerting set cannot change (full proof: apply_output_scale
-    # docstring; pinned by tests/test_533_rescale_invariant.py). No-op on
+    # docstring; pinned by tests/test_ep_score_0_100_invariant.py for today's
+    # 0-100 scale and tests/test_533_rescale_invariant.py for the one before). No-op on
     # the legacy table (output_scale=None) — flag OFF presents the old raw
     # scale byte-identically. `breakdown` stays RAW components deliberately:
     # it is the component diagnosis, and it already didn't sum to the final
     # score (the regime multiplier sat outside it too).
     final_score = apply_output_scale(final_score, weights.get("output_scale"))
     return final_score, breakdown
+
+
+def _score_skip_reason(ep_score: float, ep_threshold: float, catalyst_quality: str,
+                       mod_cut: "int | None") -> str:
+    """The scan-log reason for a graded candidate that scored under the bar.
+
+    Separation side (`mod_cut` None): "score 49.5 < bar 50 (catalyst=routine)" — the score
+    keeps ONE DECIMAL when it has one (design C3, 2026-11-22): a reachable 49.5 printed with
+    `:.0f` rounds to "50" and the line reads "score 50 < bar 50". Legacy side: the historical
+    "score 48 < 50 (catalyst=...)" text, unchanged (byte-identical revert). Every parser of
+    this string accepts both (briefing short form, scanned_report, theme_axis_shadow's stage
+    map, missed_outcomes' "< bar" / "< 50" bucket)."""
+    if mod_cut is None:
+        return (f"score {fmt_sub_bar_score(ep_score)} < bar {ep_threshold:.0f} "
+                f"(catalyst={catalyst_quality})")
+    return f"score {ep_score:.0f} < 50 (catalyst={catalyst_quality})"
+
+
+# Counterfactual floors of the `conviction_floor_extension` review (legacy side only).
+_CONVICTION_FLOOR_CANDIDATES = (55, 58, 60)
+
+
+def _conviction_floor_flags(legacy_score: float, legacy_bar: float) -> dict:
+    """Would a LEGACY-side candidate have been HIGH with its raw score lifted to each
+    candidate floor? Legacy scale only — see the call site."""
+    return {f"would_be_high_at_{f}": max(legacy_score, f) >= legacy_bar
+            for f in _CONVICTION_FLOOR_CANDIDATES}
 
 
 # _yoy_shadow_decision (#149) removed 2026-07-02 (#400b): the #321 LIVE YoY
@@ -4048,8 +4079,9 @@ async def run_ep_scan(prev_close_date: str | None = None) -> list[dict]:
     # docs/setups/magna53_ep.md change log 2026-08-22. Fail direction on a
     # toggle-read error: separation stays ON (the shipped default), loudly.
     # Since the #533 RESCALE (2026-08-22) the separation side presents scores
-    # on the readable scale (1.25 x raw + 15) with bar 65 (= the raw 40
-    # policy through the same map — alerting set proven identical) and NO
+    # on the readable scale (0-100: 1.25 x internal, bar 50 since the
+    # 2026-11-22 ruling; 1.25x+15 with bar 65 before it — either way the raw 40
+    # policy through the same map, alerting set proven identical) and NO
     # MODERATE cutline; the legacy side keeps the old raw scale + 50 cutline.
     _sep_live = True
     try:
@@ -4061,6 +4093,10 @@ async def run_ep_scan(prev_close_date: str | None = None) -> list[dict]:
     _cf_weights = resolve_score_weights(not _sep_live)
     ep_threshold = resolve_ep_bar(_sep_live, _regime_bar)
     _cf_bar = resolve_ep_bar(not _sep_live, _regime_bar)
+    # The scale tag every score WRITTEN this tick carries (design §4.3): the
+    # current scale on the separation side, 1 on the legacy side — a
+    # separation-OFF tick writes old-rubric numbers and must not be marked current.
+    _score_scale_tag = scale_version_for_side(_sep_live)
     # #533 rescale: MODERATE cutline per side — 50 on the legacy side (the
     # historical briefing band), None on the separation side (no MODERATE
     # band; the old 50 sat above the raw bar 40 so the band was already empty
@@ -6562,6 +6598,7 @@ async def run_ep_scan(prev_close_date: str | None = None) -> list[dict]:
                 ep_score_listed_only=_bl_score(_bl_listed),
                 ep_score_with_belonging=_bl_score(_bl_belongs),
                 ep_bar=float(ep_threshold), toggle_on=_belonging_live,
+                ep_score_scale=_score_scale_tag,
             ))
         except Exception as _bse:
             logger.debug(f"{ticker}: theme belonging shadow capture failed — {_bse}")
@@ -6625,6 +6662,7 @@ async def run_ep_scan(prev_close_date: str | None = None) -> list[dict]:
                     claude_analysis, grounded_text, news_summary, c, rel_volume,
                     deal_answer=deal_answer),
                 "ep_score": ep_score,
+                "ep_score_scale": _score_scale_tag,
                 "live_tier": ("HIGH" if ep_score >= ep_threshold
                               else "MODERATE" if _mod_cut is not None
                               and ep_score >= _mod_cut else None),
@@ -6636,18 +6674,13 @@ async def run_ep_scan(prev_close_date: str | None = None) -> list[dict]:
         # a bar-clearing score never dies on it (the priced bar-40-raw policy;
         # cutline-first would silently have shipped the bar-50 row, -77%
         # alerts). Since the rescale the separation side has NO MODERATE
-        # cutline (_mod_cut=None: skip is simply score < bar 65 presented,
+        # cutline (_mod_cut=None: skip is simply score < the presented bar,
         # which is the SAME candidates as the old raw `< 50 and < 40` == <40 —
         # proven in test_533_rescale_invariant.py); the legacy side keeps the
         # historical `< 50 and < bar` == `< 50` byte-identically (bars 65-80),
         # and its MODERATE band reappears intact on revert.
         if ep_score < ep_threshold and (_mod_cut is None or ep_score < _mod_cut):
-            reason = (
-                f"score {ep_score:.0f} < bar {ep_threshold:.0f} "
-                f"(catalyst={catalyst_quality})"
-                if _mod_cut is None
-                else f"score {ep_score:.0f} < 50 (catalyst={catalyst_quality})"
-            )
+            reason = _score_skip_reason(ep_score, ep_threshold, catalyst_quality, _mod_cut)
             logger.info(f"Skip {ticker}: {reason} (gap={c['gap_pct']:.1f}% breakdown={breakdown})")
             scan_log.append(_scan_row(
                 c, reason=reason, ep_score=ep_score, tier=None,
@@ -6873,6 +6906,10 @@ async def run_ep_scan(prev_close_date: str | None = None) -> list[dict]:
         result = {
             **c,
             "ep_score": ep_score,
+            "ep_score_scale": _score_scale_tag,
+            # the regime multiplier that is INSIDE the score above (x1.2 on a Bull day):
+            # carried so the alert line can say so in words (his 2026-11-22 ruling, fork 3)
+            "regime_multiplier": regime_multiplier,
             "score_tier": tier,
             "catalyst_quality": catalyst_quality,
             # #360: grounded claude_analysis when a direct source was found, else the
@@ -6936,6 +6973,7 @@ async def run_ep_scan(prev_close_date: str | None = None) -> list[dict]:
             "gap_pct": c["gap_pct"],
             "rel_volume": rel_volume,
             "ep_score": ep_score,
+            "ep_score_scale": _score_scale_tag,
             "score_tier": tier,
             # #360: same source resolution as the in-memory result above (anti-drift).
             "catalyst": _resolve_catalyst_text(claude_analysis, news_summary, _has_direct_source, 500),
@@ -6984,7 +7022,7 @@ async def run_ep_scan(prev_close_date: str | None = None) -> list[dict]:
         # Cell under evaluation: gap∈[10,15) + catalyst='strong'. Logs whether the
         # candidate would have been promoted to HIGH at floors 55/58/60.
         # ⚠ Scale note (#533 rescale): on the separation side `ep_score` /
-        # `ep_threshold` here are on the PRESENTED scale (1.25x+15, bar 65) and the
+        # `ep_threshold` here are on the PRESENTED scale (0-100, bar 50) and the
         # three booleans degenerate to tier==HIGH — as they already did at raw bar
         # 40 (55 > any sub-bar gap). They stay meaningful on the legacy side
         # (bars 65-80, raw scale), which is the side the 08-03 review evaluated.
@@ -6999,9 +7037,14 @@ async def run_ep_scan(prev_close_date: str | None = None) -> list[dict]:
                     "ep_score": round(ep_score, 1),
                     "ep_threshold": ep_threshold,
                     "actual_tier": tier,
-                    "would_be_high_at_55": max(ep_score, 55) >= ep_threshold,
-                    "would_be_high_at_58": max(ep_score, 58) >= ep_threshold,
-                    "would_be_high_at_60": max(ep_score, 60) >= ep_threshold,
+                    "score_side": "separation" if _sep_live else "legacy",
+                    # The three floor flags are emitted ONLY on the legacy side (raw
+                    # scale, bars 65-80), where they mean something. On the separation
+                    # side they were already identical to tier==HIGH, and with the bar at
+                    # 50 they would read True on every row (55 > 50) — so that side
+                    # records the tier only (design §5 group 2, 2026-11-22).
+                    **(_conviction_floor_flags(ep_score, ep_threshold)
+                       if not _sep_live else {}),
                 }),
             )
 

@@ -19,6 +19,7 @@ from agents.market_intelligence.backtester.models import BacktestTrade, TradeEnt
 from agents.market_intelligence.backtester.engine import _simulate_day1, _bar_date
 from agents.market_intelligence.broker.exit_logic import apply_daily_exit_step
 from agents.market_intelligence.collector import et_today, get_index_history
+from agents.market_intelligence.ep_rubric import attach_shown_score, scale_tag_of_copy
 from agents.market_intelligence.db import get_pool, _jsonb_list_param
 from shared.dates import et_hhmm
 
@@ -211,6 +212,7 @@ async def ensure_paper_trades_table() -> None:
                 ticker TEXT NOT NULL,
                 alert_date DATE NOT NULL,
                 ep_score FLOAT NOT NULL,
+                ep_score_scale SMALLINT,
                 catalyst_quality TEXT,
                 gap_pct FLOAT,
                 regime TEXT,
@@ -246,6 +248,7 @@ async def ensure_paper_trades_table() -> None:
             ("partial_taken", "BOOLEAN", "FALSE"),
             ("breakeven_active", "BOOLEAN", "FALSE"),
             ("running_closes", "JSONB", "'[]'"),
+            ("ep_score_scale", "SMALLINT", None),
         ]:
             default_clause = f"DEFAULT {default}" if default else ""
             await conn.execute(f"""
@@ -271,7 +274,7 @@ async def _get_todays_alerts(today: date) -> list[dict]:
     async with pool.acquire() as conn:
         rows = await conn.fetch("""
             SELECT DISTINCT ON (ticker)
-                   ticker, alert_date, gap_pct, rel_volume, ep_score,
+                   ticker, alert_date, gap_pct, rel_volume, ep_score, ep_score_scale,
                    score_tier, catalyst, catalyst_quality, vol_percentile
             FROM mi_ep_alerts
             WHERE alert_date = $1 AND score_tier = 'HIGH'
@@ -312,9 +315,9 @@ async def _insert_paper_trade(trade: dict) -> None:
                  status, entries, exits, remaining_shares, stop_price,
                  last_entry_price, total_pnl, hold_days, skip_reason,
                  orb_high, orb_low, atr_14, day1_low,
-                 partial_taken, breakeven_active, running_closes)
+                 partial_taken, breakeven_active, running_closes, ep_score_scale)
             VALUES ($1,$2,$3,$4,$5,$6,$7,$8::jsonb,$9::jsonb,$10,$11,$12,$13,$14,$15,
-                    $16,$17,$18,$19,$20,$21,$22::jsonb)
+                    $16,$17,$18,$19,$20,$21,$22::jsonb,$23)
             ON CONFLICT (ticker, alert_date) DO NOTHING
         """,
             trade["ticker"], trade["alert_date"], trade["ep_score"],
@@ -338,6 +341,8 @@ async def _insert_paper_trade(trade: dict) -> None:
             trade.get("partial_taken", False),
             trade.get("breakeven_active", False),
             _jsonb_list_param(trade.get("running_closes", [])),
+            # the alert's own scale, copied with its score (never "current")
+            trade.get("ep_score_scale"),
         )
 
 
@@ -413,6 +418,7 @@ async def process_new_alerts(today: date) -> list[dict]:
             await _insert_paper_trade({
                 "ticker": ticker, "alert_date": today,
                 "ep_score": alert["ep_score"],
+                "ep_score_scale": scale_tag_of_copy(alert, alert.get("alert_date")),
                 "catalyst_quality": alert.get("catalyst_quality"),
                 "gap_pct": alert.get("gap_pct"),
                 "regime": regime,
@@ -431,6 +437,7 @@ async def process_new_alerts(today: date) -> list[dict]:
             await _insert_paper_trade({
                 "ticker": ticker, "alert_date": today,
                 "ep_score": alert["ep_score"],
+                "ep_score_scale": scale_tag_of_copy(alert, alert.get("alert_date")),
                 "catalyst_quality": alert.get("catalyst_quality"),
                 "gap_pct": alert.get("gap_pct"),
                 "regime": regime,
@@ -451,6 +458,7 @@ async def process_new_alerts(today: date) -> list[dict]:
             await _insert_paper_trade({
                 "ticker": ticker, "alert_date": today,
                 "ep_score": alert["ep_score"],
+                "ep_score_scale": scale_tag_of_copy(alert, alert.get("alert_date")),
                 "catalyst_quality": alert.get("catalyst_quality"),
                 "gap_pct": alert.get("gap_pct"),
                 "regime": regime,
@@ -465,6 +473,7 @@ async def process_new_alerts(today: date) -> list[dict]:
             await _insert_paper_trade({
                 "ticker": ticker, "alert_date": today,
                 "ep_score": alert["ep_score"],
+                "ep_score_scale": scale_tag_of_copy(alert, alert.get("alert_date")),
                 "catalyst_quality": alert.get("catalyst_quality"),
                 "gap_pct": alert.get("gap_pct"),
                 "regime": regime,
@@ -513,6 +522,7 @@ async def process_new_alerts(today: date) -> list[dict]:
         await _insert_paper_trade({
             "ticker": ticker, "alert_date": today,
             "ep_score": alert["ep_score"],
+                "ep_score_scale": scale_tag_of_copy(alert, alert.get("alert_date")),
             "catalyst_quality": alert.get("catalyst_quality"),
             "gap_pct": alert.get("gap_pct"),
             "regime": regime,
@@ -536,7 +546,8 @@ async def process_new_alerts(today: date) -> list[dict]:
         logger.info(f"Paper trade {action}: {ticker} score={alert['ep_score']:.0f} P&L=${pnl:+,.2f}")
         results.append({
             "ticker": ticker, "action": action,
-            "ep_score": alert["ep_score"], "pnl": pnl,
+            "ep_score": alert["ep_score"],
+                "ep_score_scale": scale_tag_of_copy(alert, alert.get("alert_date")), "pnl": pnl,
             "remaining_shares": remaining, "stop": stop,
             "entry_price": entry_price,
             "orb_high": trade.orb_high,
@@ -680,14 +691,14 @@ async def get_paper_trading_summary() -> dict[str, Any]:
         """)
 
         open_positions = await conn.fetch("""
-            SELECT ticker, alert_date, ep_score, remaining_shares,
+            SELECT ticker, alert_date, ep_score, ep_score_scale, remaining_shares,
                    stop_price, last_entry_price, total_pnl, hold_days
             FROM mi_paper_trades WHERE status = 'open'
             ORDER BY alert_date ASC
         """)
 
         recent_trades = await conn.fetch("""
-            SELECT ticker, alert_date, ep_score, total_pnl, hold_days,
+            SELECT ticker, alert_date, ep_score, ep_score_scale, total_pnl, hold_days,
                    status, last_entry_price, orb_high, orb_low, stop_price,
                    catalyst_quality, gap_pct, exits, entries
             FROM mi_paper_trades
@@ -708,8 +719,10 @@ async def get_paper_trading_summary() -> dict[str, Any]:
         "win_rate": win_rate,
         "realized_pnl": float(stats["realized_pnl"] or 0),
         "skipped": stats["skipped"] or 0,
-        "open_details": [dict(r) for r in open_positions],
-        "recent_trades": [dict(r) for r in recent_trades],
+        # ep_score_shown / ep_score_mark: the stored score on today's scale, for the
+        # orchestrator's renderer (it cannot import the rubric)
+        "open_details": [attach_shown_score(dict(r)) for r in open_positions],
+        "recent_trades": [attach_shown_score(dict(r)) for r in recent_trades],
     }
 
 

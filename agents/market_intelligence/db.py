@@ -523,6 +523,7 @@ async def initialize_schema() -> None:
                 gap_pct FLOAT NOT NULL,
                 rel_volume FLOAT,
                 ep_score FLOAT NOT NULL,
+                ep_score_scale SMALLINT,  -- which scale ep_score is on (ep_rubric SCALE_V*); NO default: NULL = unstamped, resolve by date
                 score_tier TEXT NOT NULL,
                 catalyst TEXT,
                 catalyst_quality TEXT,
@@ -1100,6 +1101,7 @@ async def initialize_schema() -> None:
                 ticker TEXT NOT NULL,
                 alert_date DATE NOT NULL,
                 ep_score FLOAT NOT NULL,
+                ep_score_scale SMALLINT,  -- which scale ep_score is on (ep_rubric SCALE_V*); NO default: NULL = unstamped, resolve by date
                 catalyst_quality TEXT,
                 gap_pct FLOAT,
                 regime TEXT,
@@ -1133,6 +1135,7 @@ async def initialize_schema() -> None:
                 ticker TEXT NOT NULL,
                 alert_date DATE NOT NULL,
                 ep_score FLOAT,
+                ep_score_scale SMALLINT,  -- which scale ep_score is on (ep_rubric SCALE_V*); NO default: NULL = unstamped, resolve by date
                 catalyst_quality TEXT,
                 gap_pct FLOAT,
                 regime TEXT,
@@ -1835,6 +1838,7 @@ async def initialize_schema() -> None:
                 -- 'score_bar' rows — every earlier-killed stage never reached scoring, so
                 -- NULL here means "never computed", not "computed zero".
                 ep_score FLOAT,
+                ep_score_scale SMALLINT,  -- which scale ep_score is on (ep_rubric SCALE_V*); NO default: NULL = unstamped, resolve by date
                 -- ⚠ FALSE-ZERO GUARD: structural_attribution_score/name_attribution_score/
                 -- matched_terms/matched_names/*_attributable above are NOT NULL DEFAULT 0 —
                 -- an eod_unscored row has NO grounded_text (never graded, so no catalyst
@@ -3181,6 +3185,7 @@ async def initialize_schema() -> None:
                 -- rate must read both raw and on the published-p*-comparable sub-population).
                 -- screen_member NULL = a component was unknown at enrollment; never guessed.
                 ep_score          FLOAT,
+                ep_score_scale SMALLINT,  -- which scale ep_score is on (ep_rubric SCALE_V*); NO default: NULL = unstamped, resolve by date
                 catalyst_grade    TEXT,
                 in_active_theme   BOOLEAN,
                 gap_pct           FLOAT,
@@ -3260,6 +3265,7 @@ async def initialize_schema() -> None:
                 gap_high_exceeded_before BOOLEAN,    -- had the EP-day high been exceeded before this fire
                 in_active_theme   BOOLEAN,
                 ep_score          FLOAT,
+                ep_score_scale SMALLINT,  -- which scale ep_score is on (ep_rubric SCALE_V*); NO default: NULL = unstamped, resolve by date
                 catalyst_grade    TEXT,
                 screen_member     BOOLEAN,
                 screen_version    TEXT,
@@ -3799,6 +3805,7 @@ async def initialize_schema() -> None:
                 rubric_version      TEXT,                -- the next eight are copied VERBATIM from mi_ep_alerts — stamped AT ADMISSION, not derived from a date
                 score_tier          TEXT,
                 ep_score            DOUBLE PRECISION,
+                ep_score_scale SMALLINT,  -- which scale ep_score is on (ep_rubric SCALE_V*); NO default: NULL = unstamped, resolve by date
                 judge_grade         TEXT,
                 judge_tier          TEXT,
                 grade_engine_authority TEXT,
@@ -4268,6 +4275,7 @@ async def initialize_schema() -> None:
                 detected_at             TIMESTAMPTZ,            -- the tick the name reached HIGH/MODERATE (the walker submits from it when set)
                 score_tier              TEXT,                   -- HIGH | MODERATE | NULL (never reached a tier)
                 ep_score                DOUBLE PRECISION,
+                ep_score_scale SMALLINT,  -- which scale ep_score is on (ep_rubric SCALE_V*); NO default: NULL = unstamped, resolve by date
                 baseline_floor_tier     TEXT,
                 grade_engine_authority  TEXT,
                 reject_stage            TEXT,                   -- the live funnel stage that killed it (post_grade_filter / score_bar / cooldown / grade_error), NULL when it reached a tier
@@ -4507,6 +4515,7 @@ async def initialize_schema() -> None:
                 rel_volume          DOUBLE PRECISION,
                 projected_vol_multiple DOUBLE PRECISION,
                 live_ep_score       DOUBLE PRECISION,  -- pre-override score at the recording tick
+                ep_score_scale SMALLINT,  -- which scale ep_score is on (ep_rubric SCALE_V*); NO default: NULL = unstamped, resolve by date
                 live_tier           TEXT,              -- HIGH|MODERATE|NULL (<50 skip) at that tick
                 grounded_len        INT,               -- FULL corpus size the verdict read (0 = graded blind); > length(grounded_head) means the stored prefix is truncated
                 live_side           TEXT DEFAULT 'llm',-- which grader ACTED on this row's latest tick: 'llm' (raw LLM grade live — pre-flip / flag off) | 'lattice' (the corrected lattice live). Explicit BY DESIGN: a reader must never infer the acting side from the date.
@@ -4639,6 +4648,7 @@ async def initialize_schema() -> None:
                 ep_score_with_belonging_first  DOUBLE PRECISION,  -- the fix's score
                 ep_score_with_belonging_last   DOUBLE PRECISION,
                 ep_bar                         DOUBLE PRECISION,  -- the acting HIGH bar that tick
+                ep_score_scale SMALLINT,  -- which scale ep_score is on (ep_rubric SCALE_V*); NO default: NULL = unstamped, resolve by date
                 crossed_bar                    BOOLEAN,           -- listed-only and with-belonging land on different sides of ep_bar
                 toggle_on                      BOOLEAN,           -- ep_theme_belonging toggle state that tick
                 shortlist_bar                  DOUBLE PRECISION,  -- BELONGING_SHORTLIST_CORR_BAR the row was shortlisted under
@@ -4707,7 +4717,8 @@ async def initialize_schema() -> None:
                 recorded_at     TIMESTAMPTZ,
                 trigger         TEXT,              -- bar_stream | cron_9_31 | post_open_new_high | cron
                 board_n         INT,               -- board size at this invocation
-                ep_score        DOUBLE PRECISION,  -- raw input (post-08-22 presented scale)
+                ep_score        DOUBLE PRECISION,  -- raw input (presented scale; which one = ep_score_scale)
+                ep_score_scale SMALLINT,  -- which scale ep_score is on (ep_rubric SCALE_V*); NO default: NULL = unstamped, resolve by date
                 gap_pct         DOUBLE PRECISION,  -- raw input
                 rs_composite    DOUBLE PRECISION,  -- raw input: prior-day mi_stock_scores
                 rs_rank         INT,               -- raw input (same row)
@@ -4735,6 +4746,24 @@ async def initialize_schema() -> None:
             );
             CREATE INDEX IF NOT EXISTS idx_ep_slot_rank_shadow_date
                 ON mi_ep_slot_rank_shadow(alert_date DESC);
+
+            -- EP score 0-100 (2026-11-22, docs/design/ep_score_0_100_scale_2026-11-22.md §4.3):
+            -- the scale tag. Every table that stores a bare EP score says which scale the
+            -- number is on (ep_rubric SCALE_V1 / V1B / V2 / V3). Stored scores are NEVER
+            -- rewritten; readers convert through ep_rubric.score_on_current_scale.
+            -- NO DEFAULT on purpose: a writer stamps explicitly, NULL means "not stamped:
+            -- resolve by date", never "current". Tag back-fill: backfill_ep_score_scale().
+            ALTER TABLE mi_ep_alerts ADD COLUMN IF NOT EXISTS ep_score_scale SMALLINT;
+            ALTER TABLE mi_paper_trades ADD COLUMN IF NOT EXISTS ep_score_scale SMALLINT;
+            ALTER TABLE mi_live_trades ADD COLUMN IF NOT EXISTS ep_score_scale SMALLINT;
+            ALTER TABLE mi_theme_axis_shadow ADD COLUMN IF NOT EXISTS ep_score_scale SMALLINT;
+            ALTER TABLE mi_delayed_entry_watch ADD COLUMN IF NOT EXISTS ep_score_scale SMALLINT;
+            ALTER TABLE mi_delayed_entry_trigger ADD COLUMN IF NOT EXISTS ep_score_scale SMALLINT;
+            ALTER TABLE mi_live_fill_counterfactuals ADD COLUMN IF NOT EXISTS ep_score_scale SMALLINT;
+            ALTER TABLE mi_lowcap_paper_lane_alerts ADD COLUMN IF NOT EXISTS ep_score_scale SMALLINT;
+            ALTER TABLE mi_catalyst_tier_shadow ADD COLUMN IF NOT EXISTS ep_score_scale SMALLINT;
+            ALTER TABLE mi_ep_theme_belonging_shadow ADD COLUMN IF NOT EXISTS ep_score_scale SMALLINT;
+            ALTER TABLE mi_ep_slot_rank_shadow ADD COLUMN IF NOT EXISTS ep_score_scale SMALLINT;
 
             -- #623 (2026-09-04, operator-approved): a SIXTH ranking — volume
             -- percentile, the candidate's 09:31 volume against its OWN trailing
@@ -5676,6 +5705,14 @@ async def initialize_schema() -> None:
     except Exception:
         logger.exception("Missed-outcomes schema init failed (non-fatal)")
 
+    # EP score 0-100 (2026-11-22): tag every pre-switch stored score with its scale
+    # version. The TAG only — no stored score is rewritten. Idempotent; runs after both
+    # schema inits above so every tagged table and its column exist.
+    try:
+        await backfill_ep_score_scale()
+    except Exception:
+        logger.exception("ep_score_scale tag back-fill failed (non-fatal)")
+
 
 async def upsert_stock_score(record: dict[str, Any]) -> None:
     pool = await get_pool()
@@ -5807,7 +5844,105 @@ async def get_tracked_tickers_missing_quote_type(limit: int = 100) -> list[str]:
         return [r["ticker"] for r in rows]
 
 
+# ── EP score scale tag: tables + back-fill (design §4.3, 2026-11-22) ─────────────────────
+# (table, score column, date column) for every table carrying `ep_score_scale`. The stamp
+# gate (tests/test_ep_score_0_100_invariant.py) derives its population from this tuple
+# plus missed_outcomes.EP_SCORE_SCALE_TABLES — add a table here and its writers must stamp.
+EP_SCORE_SCALE_TABLES = (
+    ("mi_ep_alerts", "ep_score", "alert_date"),
+    ("mi_paper_trades", "ep_score", "alert_date"),
+    ("mi_live_trades", "ep_score", "alert_date"),
+    ("mi_theme_axis_shadow", "ep_score", "alert_date"),
+    ("mi_delayed_entry_watch", "ep_score", "ep_date"),
+    ("mi_delayed_entry_trigger", "ep_score", "ep_date"),
+    ("mi_live_fill_counterfactuals", "ep_score", "alert_date"),
+    ("mi_lowcap_paper_lane_alerts", "ep_score", "alert_date"),
+    ("mi_catalyst_tier_shadow", "live_ep_score", "scan_date"),
+    ("mi_ep_theme_belonging_shadow", "ep_score_acting_last", "scan_date"),
+    ("mi_ep_slot_rank_shadow", "ep_score", "alert_date"),
+)
+
+
+def _ep_scale_sql_fragments() -> tuple[str, str]:
+    from agents.market_intelligence.ep_rubric import scale_version_sql
+    return (scale_version_sql("a.ep_score_scale", "a.alert_date"),
+            scale_version_sql(None, "s.scan_date", bar_col="s.ep_bar", side_col="s.score_side"))
+
+
+# The scale version of an mi_ep_alerts row aliased `a` / an mi_ep_scan_log row aliased `s`,
+# for SQL that COPIES a score out of either (design C4): tag, else bar stamp, else date.
+_ALERT_SCALE_SQL, _SCANLOG_SCALE_SQL = _ep_scale_sql_fragments()
+
+
+def ep_score_scale_backfill_sql(table: str, score_col: str, date_col: str) -> list[str]:
+    """The idempotent TAG back-fill for one table (the score is never touched).
+
+    Step 1 (the carve-out): rows from 2026-08-22 on take their version from the scan log's own
+    stamp for that ticker and day (`ep_bar` + `score_side`) — the only thing that can split
+    08-22 itself (rubric and rescale shipped that day) and any day the separation switch was
+    OFF. Step 2: everything still NULL resolves by date. Both steps touch only rows dated
+    BEFORE the switch: an unstamped row written after it is a writer defect that must stay
+    visible (readers resolve it by date)."""
+    from agents.market_intelligence.ep_rubric import (
+        SCALE_V2_START_DATE, SCALE_V3_SWITCH_DATE, scale_version_sql)
+    v2, v3 = SCALE_V2_START_DATE.isoformat(), SCALE_V3_SWITCH_DATE.isoformat()
+    from_log = scale_version_sql(None, None, bar_col="s.ep_bar", side_col="s.score_side")
+    by_date = scale_version_sql(None, f"t.{date_col}")
+    return [
+        f"""UPDATE {table} t SET ep_score_scale = v.ver
+            FROM (SELECT DISTINCT ON (s.scan_date, s.ticker) s.scan_date, s.ticker,
+                         {from_log} AS ver
+                    FROM mi_ep_scan_log s
+                   WHERE s.scan_date >= DATE '{v2}' AND s.scan_date < DATE '{v3}'
+                     AND s.ep_score IS NOT NULL
+                     AND (s.ep_bar IS NOT NULL OR s.score_side IS NOT NULL)
+                   ORDER BY s.scan_date, s.ticker, s.scan_time_et DESC NULLS LAST) v
+           WHERE t.ep_score_scale IS NULL AND t.{score_col} IS NOT NULL
+             AND t.{date_col} = v.scan_date AND t.ticker = v.ticker AND v.ver IS NOT NULL""",
+        f"""UPDATE {table} t SET ep_score_scale = {by_date}
+           WHERE t.ep_score_scale IS NULL AND t.{score_col} IS NOT NULL
+             AND t.{date_col} < DATE '{v3}'""",
+    ]
+
+
+async def backfill_ep_score_scale() -> dict:
+    """Tag every pre-switch stored score with its scale version. Idempotent (WHERE tag IS
+    NULL), so it is safe at every boot and a no-op after the first. Never raises: a table
+    that fails is logged and reported, the rest still run. Returns {table: rows tagged}."""
+    from agents.market_intelligence.ep_rubric import SCALE_V3_SWITCH_DATE
+    from agents.market_intelligence.missed_outcomes import (
+        EP_SCORE_SCALE_TABLES as _MISSED_TABLES)
+    out: dict = {}
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        for table, score_col, date_col in EP_SCORE_SCALE_TABLES + _MISSED_TABLES:
+            try:
+                # cheap exit first: after the first boot nothing is left to tag, and the
+                # carve-out below would still sort three months of scan log per table
+                pending = await conn.fetchval(
+                    f"SELECT EXISTS (SELECT 1 FROM {table} WHERE ep_score_scale IS NULL "
+                    f"AND {score_col} IS NOT NULL AND {date_col} < $1)", SCALE_V3_SWITCH_DATE)
+                if not pending:
+                    out[table] = 0
+                    continue
+                n = 0
+                for sql in ep_score_scale_backfill_sql(table, score_col, date_col):
+                    status = await conn.execute(sql)
+                    n += int(str(status).split()[-1]) if str(status).split()[-1].isdigit() else 0
+                out[table] = n
+            except Exception as e:
+                logger.warning(f"ep_score_scale back-fill failed for {table}: {e}")
+                out[table] = f"FAILED: {e}"
+    if any(v for v in out.values()):
+        logger.info(f"ep_score_scale back-fill: {out}")
+    return out
+
+
 _EP_ALERT_COLUMNS_ENSURED = False
+from agents.market_intelligence.ep_rubric import (  # noqa: E402
+    CURRENT_SCALE_VERSION as _CURRENT_EP_SCORE_SCALE,
+    old_scale_mark as _old_scale_mark, shown_score as _shown_ep_score,
+)
 
 
 async def _ensure_ep_alert_columns(conn) -> None:
@@ -5839,6 +5974,7 @@ async def _ensure_ep_alert_columns(conn) -> None:
             "source TEXT DEFAULT 'live'",
             "catalyst_type TEXT",
             "catalyst_type_rationale TEXT",
+            "ep_score_scale SMALLINT",
             "in_active_theme BOOLEAN",
             "in_narrative_cohort BOOLEAN",
             "fire_status TEXT",
@@ -6058,10 +6194,11 @@ async def insert_ep_alert(record: dict[str, Any]) -> None:
                  pm_rvol, pm_rvol_baseline_n, detected_at,
                  catalyst_type, catalyst_type_rationale,
                  in_active_theme, in_narrative_cohort,
-                 grounded_text, baseline_floor_tier, grade_engine_authority)
+                 grounded_text, baseline_floor_tier, grade_engine_authority,
+                 ep_score_scale)
             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,
                     COALESCE($16::TIMESTAMPTZ, NOW()), $17, $18, $19,
-                    $20, $21, $22, $23)
+                    $20, $21, $22, $23, $24)
         """,
             record["ticker"], record["alert_date"], record["gap_pct"],
             record.get("rel_volume"), record["ep_score"], record["score_tier"],
@@ -6080,6 +6217,10 @@ async def insert_ep_alert(record: dict[str, Any]) -> None:
             record.get("grounded_text"),
             record.get("baseline_floor_tier"),
             record.get("grade_engine_authority", "floor"),
+            # scale tag: the detector stamps the ACTING side's version (1 when the
+            # separation switch is OFF); a caller that scored with today's live
+            # table and did not say so is on the current scale.
+            record.get("ep_score_scale", _CURRENT_EP_SCORE_SCALE),
         )
 
 
@@ -8527,7 +8668,7 @@ async def get_ticker_setup_timeline(ticker: str, days: int = 180) -> dict[str, A
     # Per-table coroutines — all return list[Record] except rs_context (single row).
     coros = {
         "ep": _q("""
-            SELECT alert_date, score_tier, ep_score, gap_pct,
+            SELECT alert_date, score_tier, ep_score, ep_score_scale, gap_pct,
                    catalyst_quality, catalyst
             FROM mi_ep_alerts
             WHERE ticker = $1
@@ -8631,7 +8772,7 @@ async def get_ticker_setup_timeline(ticker: str, days: int = 180) -> dict[str, A
             cat = cat_full
         cat_s = f", {cat}" if cat else ""
         _push(r["alert_date"], "EP-MAGNA",
-              f"{r['score_tier']} score {int(r['ep_score'] or 0)} "
+              f"{r['score_tier']} score {int(_shown_ep_score(r) or 0)}{_old_scale_mark(r)} "
               f"(gap {float(r['gap_pct'] or 0):+.1f}%, "
               f"cat={r['catalyst_quality'] or 'n/a'}{cat_s})")
 
@@ -10324,10 +10465,10 @@ EOD_UNSCORED_THEME_AXIS_INSERT_SQL = """
         ticker, alert_date, theme_name, theme_stage, theme_score, themeless_flag,
         cohort_move, ticker_move, co_moving,
         theme_name_7d, theme_stage_7d, bounded_matches_unbounded,
-        source, reject_stage, ep_score, attribution_computable
+        source, reject_stage, ep_score, attribution_computable, ep_score_scale
     ) VALUES (
         $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12,
-        'eod_unscored', $13, $14, FALSE
+        'eod_unscored', $13, $14, FALSE, $15::smallint
     )
     ON CONFLICT (ticker, alert_date) DO NOTHING
 """
@@ -10339,7 +10480,7 @@ async def write_unscored_theme_axis_row(
     themeless_flag: bool, cohort_move: "float | None", ticker_move: "float | None",
     co_moving: "bool | None", theme_name_7d: "str | None", theme_stage_7d: "str | None",
     bounded_matches_unbounded: "bool | None", reject_stage: "str | None",
-    ep_score: "float | None",
+    ep_score: "float | None", ep_score_scale: "int | None" = None,
 ) -> int:
     """Write one EOD-unscored row. Returns the INSERT's affected-row count (0 or 1) — a
     guard-blocked no-op (a live-scan row for this (ticker, alert_date) already exists)
@@ -10350,6 +10491,7 @@ async def write_unscored_theme_axis_row(
         ticker, alert_date, theme_name, theme_stage, theme_score, themeless_flag,
         cohort_move, ticker_move, co_moving, theme_name_7d, theme_stage_7d,
         bounded_matches_unbounded, reject_stage, ep_score,
+        ep_score_scale if ep_score is not None else None,
     )
     return int(str(res).split()[-1])
 
@@ -11233,11 +11375,13 @@ async def get_ep_scan_log(d: "str | date") -> list[dict[str, Any]]:
     async with pool.acquire() as conn:
         rows = await conn.fetch(
             """SELECT ticker, gap_pct, prev_close, rel_volume,
-                      filter_reason, ep_score, score_tier, catalyst_quality
+                      filter_reason, ep_score, score_tier, catalyst_quality,
+                      ep_bar, score_side, scan_date
                FROM (
                    SELECT DISTINCT ON (ticker)
                           ticker, gap_pct, prev_close, rel_volume,
                           filter_reason, ep_score, score_tier, catalyst_quality,
+                          ep_bar, score_side, scan_date,
                           scan_time_et
                    FROM mi_ep_scan_log
                    WHERE scan_date = $1
@@ -11257,10 +11401,12 @@ async def get_ep_scan_log_for_ticker(ticker: str, limit: int = 6) -> list[dict[s
     pool = await get_pool()
     async with pool.acquire() as conn:
         rows = await conn.fetch(
-            """SELECT scan_date, filter_reason, ep_score, score_tier, gap_pct
+            """SELECT scan_date, filter_reason, ep_score, score_tier, gap_pct,
+                      ep_bar, score_side
                FROM (
                    SELECT DISTINCT ON (scan_date)
                           scan_date, filter_reason, ep_score, score_tier, gap_pct,
+                          ep_bar, score_side,
                           scan_time_et, id
                    FROM mi_ep_scan_log
                    WHERE ticker = $1
@@ -11301,7 +11447,7 @@ async def get_ep_scanned_day(d: "str | date") -> dict[str, list[dict[str, Any]]]
             """SELECT DISTINCT ON (ticker)
                       ticker, gap_pct, prev_close, rel_volume, filter_reason,
                       ep_score, score_tier, catalyst_quality, adv, pm_rvol,
-                      rank_by_gap
+                      rank_by_gap, ep_bar, score_side, scan_date
                FROM mi_ep_scan_log
                WHERE scan_date = $1
                ORDER BY ticker, scan_time_et DESC NULLS LAST, id DESC""",
@@ -11309,7 +11455,7 @@ async def get_ep_scanned_day(d: "str | date") -> dict[str, list[dict[str, Any]]]
         )
         graded = await conn.fetch(
             """SELECT ticker, live_tier, live_ep_score, live_quality_last,
-                      gap_pct_last, adv_dollar, live_side
+                      gap_pct_last, adv_dollar, live_side, ep_score_scale, scan_date
                FROM mi_catalyst_tier_shadow
                WHERE scan_date = $1
                ORDER BY ticker""",
@@ -11317,7 +11463,8 @@ async def get_ep_scanned_day(d: "str | date") -> dict[str, list[dict[str, Any]]]
         )
         alerts = await conn.fetch(
             """SELECT DISTINCT ON (ticker)
-                      ticker, ep_score, score_tier, gap_pct, catalyst_quality
+                      ticker, ep_score, score_tier, gap_pct, catalyst_quality,
+                      ep_score_scale, alert_date
                FROM mi_ep_alerts
                WHERE alert_date = $1 AND COALESCE(source, 'live') = 'live'
                ORDER BY ticker, created_at DESC""",
@@ -13208,6 +13355,7 @@ _DELAYED_WATCH_UPSERT_COLS = (
     "ep_score", "catalyst_grade", "in_active_theme",
     "gap_pct", "prev_close", "ep_dollar_volume", "extension_pct",
     "screen_member", "screen_version", "ep_adr20_dollar", "ep_adr20_n",
+    "ep_score_scale",
 )
 _DELAYED_WATCH_KEY_COLS = frozenset({"ticker", "ep_date", "session_date"})
 _DELAYED_WATCH_UPSERT_SQL = (
@@ -13268,6 +13416,9 @@ async def get_delayed_entry_seed_candidates(since: date, until: date) -> list[di
                    COALESCE(a.gap_pct, s.gap_pct) AS gap_pct,
                    s.prev_close, s.extension_pct,
                    COALESCE(a.ep_score, s.ep_score) AS ep_score,
+                   -- the tag of whichever row the score above came from (never "current")
+                   CASE WHEN a.ep_score IS NOT NULL THEN {_ALERT_SCALE_SQL}
+                        WHEN s.ep_score IS NOT NULL THEN {_SCANLOG_SCALE_SQL} END AS ep_score_scale,
                    COALESCE(a.catalyst_quality, s.catalyst_quality) AS catalyst_quality,
                    COALESCE(a.in_active_theme, s.in_active_theme) AS in_active_theme
             FROM mi_ep_alerts a
@@ -13277,7 +13428,8 @@ async def get_delayed_entry_seed_candidates(since: date, until: date) -> list[di
             -- rather than dropping a caught EP out of the lane — recall first.
             LEFT JOIN LATERAL (
                 SELECT s.prev_close, s.extension_pct, s.gap_pct, s.ep_score,
-                       s.catalyst_quality, s.in_active_theme
+                       s.catalyst_quality, s.in_active_theme,
+                       s.ep_bar, s.score_side, s.scan_date
                 FROM mi_ep_scan_log s
                 WHERE s.ticker = a.ticker AND s.scan_date = a.alert_date
                 ORDER BY s.scan_time_et DESC NULLS LAST
@@ -13420,6 +13572,7 @@ async def insert_delayed_entry_trigger(row: dict) -> bool:
         "ep_adr20_dollar", "ep_adr20_n",
         "stop_price_025", "stop_width_pct_025",
         "stop_price_075", "stop_width_pct_075", "stop_price_100", "stop_width_pct_100",
+        "ep_score_scale",
     )
     sql = (
         "INSERT INTO mi_delayed_entry_trigger (" + ", ".join(cols) + ") VALUES ("
@@ -18169,6 +18322,7 @@ LIVE_FILL_CF_COLS: tuple[str, ...] = (
     "entry_rule", "entry_minute", "fill_vs_trigger_pct", "fill_slippage_dollars", "real_risk_dollars",
     "risk_budget_dollars", "real_risk_vs_budget", "real_risk_vs_trigger_risk", "sizing_risk_pct",
     "sizing_regime_mult", "risk_frac_capped", "cap_binding", "realized_r_capped",
+    "ep_score_scale",
 )
 def _jsonb_value_list(cols, jsonb_cols) -> str:
     """The `$1, $2::jsonb, $3, ...` VALUES list for a recorder's INSERT (#600 cleanup
@@ -18782,6 +18936,7 @@ LOWCAP_PAPER_LANE_COLS: tuple[str, ...] = (
     "gap_pct", "rel_volume", "vol_percentile", "pm_rvol", "pm_rvol_baseline_n",
     "prev_close", "current_price", "market_cap", "quality_adv_dollar", "atr_pct",
     "score_breakdown", "in_active_theme", "regime", "lane_rule_version",
+    "ep_score_scale",
 )
 _LOWCAP_PAPER_LANE_JSONB = frozenset({"score_breakdown"})
 # Refreshed on a later tick ONLY while the row has no tier (a tiered row is frozen, like a live
@@ -18995,7 +19150,8 @@ async def upsert_lowcap_paper_lane_replay(fields: dict) -> bool:
 
 
 _EP_ALERT_ADMISSION_STAMP_SQL = f"""
-    SELECT rubric_version, score_tier, ep_score, judge_grade, judge_tier,
+    SELECT rubric_version, score_tier, ep_score, ep_score_scale, alert_date,
+           judge_grade, judge_tier,
            grade_engine_authority, setup_class, baseline_floor_tier,
            COALESCE(source, 'live') AS alert_source
     FROM mi_ep_alerts

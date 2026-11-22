@@ -5,6 +5,9 @@ import asyncio
 import logging
 from datetime import date, datetime, timedelta
 
+from agents.market_intelligence.ep_rubric import (
+    SEPARATION_BAR, score_on_current_scale_sql, scale_version_sql,
+)
 from agents.market_intelligence.backtester.filters import (
     check_filters, compute_atr_14, get_prior_day_low, resolve_entry_stop, validate_orb_entry,
 )
@@ -457,7 +460,7 @@ async def run_backtest(
     from_date: date | None = None,
     to_date: date | None = None,
     position_size: float = 10_000,
-    min_score: float = 70,
+    min_score: float | None = None,
     initial_capital: float = 100_000,
     source_filter: str | None = None,
     or_window_bars: int = 1,
@@ -472,7 +475,9 @@ async def run_backtest(
         from_date: Start date (default: 90 days ago)
         to_date: End date (default: today)
         position_size: Dollar amount per trade
-        min_score: Minimum EP score (default: 70 for HIGH tier)
+        min_score: Minimum EP score ON TODAY'S SCALE (default: the acting HIGH bar,
+            ep_rubric.SEPARATION_BAR). Stored scores are converted per row before the
+            comparison, so a range that spans a score-scale switch is filtered on one scale.
         initial_capital: Starting account value for safeguard tracking
         source_filter: If set, only load alerts with this source (e.g. 'historical_scan')
     """
@@ -482,6 +487,8 @@ async def run_backtest(
     if from_date is None:
         from_date = to_date - timedelta(days=90)
 
+    if min_score is None:
+        min_score = float(SEPARATION_BAR)
     logger.info(f"Starting backtest: {from_date} to {to_date}, size=${position_size:,.0f}, min_score={min_score}")
 
     # Ensure intraday table exists
@@ -571,21 +578,26 @@ async def _load_ep_alerts(
     """Load EP alerts from DB for the backtest date range."""
     pool = await get_pool()
     async with pool.acquire() as conn:
-        query = """
+        # each stored score on TODAY'S scale (its own tag, else its date), so `min_score`
+        # means one thing across a scale switch; ep_score_stored keeps the number as written
+        _now = score_on_current_scale_sql(
+            "ep_score", scale_version_sql("ep_score_scale", "alert_date"))
+        query = f"""
             SELECT DISTINCT ON (ticker, alert_date)
-                   ticker, alert_date, gap_pct, rel_volume, ep_score,
+                   ticker, alert_date, gap_pct, rel_volume,
+                   {_now} AS ep_score, ep_score AS ep_score_stored, ep_score_scale,
                    score_tier, catalyst, catalyst_quality, claude_analysis,
                    vol_percentile
             FROM mi_ep_alerts
             WHERE alert_date >= $1 AND alert_date <= $2
-              AND ep_score >= $3
+              AND {_now} >= $3
               AND score_tier = 'HIGH'
         """
         params: list = [from_date, to_date, min_score]
         if source_filter:
             query += "  AND source = $4\n"
             params.append(source_filter)
-        query += "            ORDER BY ticker, alert_date, ep_score DESC"
+        query += f"            ORDER BY ticker, alert_date, {_now} DESC"
         rows = await conn.fetch(query, *params)
     # Re-sort by date after DISTINCT ON
     results = [dict(r) for r in rows]

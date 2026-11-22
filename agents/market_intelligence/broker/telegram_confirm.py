@@ -14,6 +14,7 @@ Uses Telegram Bot API directly via httpx (same pattern as send_telegram_message)
 """
 from __future__ import annotations
 
+from agents.market_intelligence.ep_rubric import shown_score
 import logging
 import os
 
@@ -55,7 +56,7 @@ async def send_trade_proposal(
     stop = order_spec["stop_loss_price"]
     risk = order_spec["risk_dollars"]
     shares = order_spec["shares"]
-    score = order_spec.get("ep_score", 0)
+    score = shown_score(order_spec) or 0   # order_spec carries the alert's scale tag
     # The CATALYST GRADE, through the ONE shared plain-words map (2026-08-27) so this proposal
     # cannot word the same grade differently from the alert that produced it. It also sanitizes
     # "game_changer": the "_" is read as italic by Markdown → an unclosed entity → Telegram 400

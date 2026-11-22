@@ -84,24 +84,25 @@ def test_branch_4_is_the_only_surviving_floor_rule_exactly():
 
 def test_MRNA_guard_case_still_clears_at_its_10pct_read():
     """THE reference real EP: MRNA @ 10.04% gap, game_changer under the live
-    lattice, liquid. Floor 60 x1.2 Bull = raw 72, presented 1.25x72+15 = 105 —
-    HIGH at the uniform bar (raw 40 / presented 65; and raw 72 would clear
+    lattice, liquid. Floor 60 x1.2 Bull = raw 72, presented 1.25x72 = 90 (0-100
+    scale since 2026-11-28; 105 on the +15 scale before it) —
+    HIGH at the uniform bar (raw 40 / presented 50; and raw 72 would clear
     even the old Bull 65). This input shape must NEVER stop alerting under
     the live table."""
     score, bd = _score(gap_pct=10.04, catalyst_quality="game_changer",
                        regime_multiplier=1.2)
     assert "conviction_floor" in bd, "branch 4 must bind on the MRNA shape"
-    assert score == 105.0  # presented; raw 72 = (105 - 15) / 1.25
+    assert score == 90.0  # presented; raw 72 = 90 / 1.25
     assert score >= SEPARATION_BAR
-    assert (score - 15) / 1.25 >= 65  # raw 72 clears even the old Bull bar —
+    assert score / 1.25 >= 65  # raw 72 clears even the old Bull bar —
     # the guard case is not bar-dependent (raw-scale comparison, old bar is raw)
 
 
 def test_MRNA_guard_case_clears_outside_bull_too():
-    """No multiplier (non-Bull): floor 60 raw -> presented 90 >= bar 65 —
+    """No multiplier (non-Bull): floor 60 raw -> presented 75 >= bar 50 —
     the class alerts in every regime."""
     score, bd = _score(gap_pct=10.04, catalyst_quality="game_changer")
-    assert "conviction_floor" in bd and score == 90.0 and score >= SEPARATION_BAR
+    assert "conviction_floor" in bd and score == 75.0 and score >= SEPARATION_BAR
 
 
 def test_deleted_branches_no_longer_lift_ordinary_big_gappers():
@@ -115,8 +116,8 @@ def test_deleted_branches_no_longer_lift_ordinary_big_gappers():
     score_15gc, bd_15gc = _score(gap_pct=15.5, catalyst_quality="game_changer")
     assert bd_15gc.get("conviction_floor", 0) + sum(
         v for k, v in bd_15gc.items() if k != "conviction_floor") == 60
-    assert score_15gc == 90.0, ("a 15% game_changer floors at raw 60 (branch 4), "
-                                "not 80 — presented 1.25x60+15 = 90")
+    assert score_15gc == 75.0, ("a 15% game_changer floors at raw 60 (branch 4), "
+                                "not 80 — presented 1.25x60 = 75")
 
 
 # ── Part 3: the uniform bar ───────────────────────────────────────────────────────────
@@ -124,19 +125,20 @@ def test_deleted_branches_no_longer_lift_ordinary_big_gappers():
 
 def test_separation_bar_is_uniform_across_all_regimes():
     for regime_bar in (65, 70, 75, 80):
-        assert resolve_ep_bar(True, regime_bar) == 65
+        assert resolve_ep_bar(True, regime_bar) == SEPARATION_BAR == 50
 
 
-def test_bar_is_raw_40_presented_as_65():
+def test_bar_is_raw_40_presented_as_50():
     """Raw 40 is the ONLY setting that holds today's alert volume (1.78/day
     modeled vs 1.81; -1 alert/month) while all 18 floor-alive real EPs stay
-    reachable. The #533 rescale expresses it as 65 = 1.25 x 40 + 15 — the SAME
+    reachable. It is expressed as 50 = 1.25 x 40 (65 = 1.25 x 40 + 15 from
+    2026-08-22 until the 0-100 switch of 2026-11-28) — the SAME
     raw policy through the same output transform the scores go through, so the
     numeral changed and the alerting set did not (test_533_rescale_invariant)."""
     from agents.market_intelligence.ep_rubric import (
         SEPARATION_BAR_RAW, apply_output_scale)
     assert SEPARATION_BAR_RAW == 40
-    assert SEPARATION_BAR == 65
+    assert SEPARATION_BAR == 50
     assert SEPARATION_BAR == apply_output_scale(
         float(SEPARATION_BAR_RAW), SCORE_WEIGHTS["output_scale"])
 

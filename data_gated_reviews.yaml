@@ -144,6 +144,25 @@
 #   - deferred_until: 2026-06-22
 #   - earliest_review_date: bump to 2026-06-22 (will re-surface then)
 
+# ── EP SCORE SCALE NOTE (2026-11-22) — read before banding or thresholding `ep_score` ──────────
+# Stored EP scores are on THREE scales (docs/design/ep_score_0_100_scale_2026-11-22.md §4):
+#   before 2026-08-22 ........ the old rubric's raw numbers (not convertible)
+#   2026-08-22 to 2026-11-27 . 1.25 x internal + 15, alert bar 65
+#   from 2026-11-28 .......... 1.25 x internal (0-100), alert bar 50 — every score 15 lower
+# The number is never rewritten; each table carries `ep_score_scale` and code converts through
+# `ep_rubric.score_on_current_scale`. Any predicate or method that bands / thresholds / averages
+# stored `ep_score` ACROSS 2026-11-28 pools two scales unless it converts first. The entries below
+# were written on the 08-22 scale; their numbers are left AS WRITTEN (a record of what was read
+# then) and are annotated here, in a comment, so no review is edited by this note:
+#   - alert_rank_shadow_out_of_sample ........ "bar 65" = the alert bar of that scale (50 today)
+#   - stop_too_wide_outcome_cohort ........... bands "50-69 MOD, 70-99, 100+" are OLD-rubric / 08-22 bands
+#   - judge_divergence_marginal_high_signal .. "ep_score 63.3 (range 50-84) vs 71.1" and the
+#                                              "split on ep_score band" are on the 08-22 scale
+#   - conviction_floor_extension ............. its would_be_high_at_55/58/60 audit flags are written
+#                                              on the LEGACY side only since 2026-11-28 (on the live
+#                                              side they were always identical to tier == HIGH)
+# A NEW band read converts via the helper (or filters on `ep_score_scale`).
+
 reviews:
   - review_id: trade_review_monthly_720
     status: pending

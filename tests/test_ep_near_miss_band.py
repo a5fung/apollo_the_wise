@@ -32,7 +32,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 from agents.market_intelligence import briefing, ep_detector
 from agents.market_intelligence.ep_detector import _score_ep
 from agents.market_intelligence.ep_rubric import (
-    SCORE_WEIGHTS, SEPARATION_BAR, LEGACY_MODERATE_CUTLINE,
+    NEAR_MISS_LO, SCORE_WEIGHTS, SEPARATION_BAR, LEGACY_MODERATE_CUTLINE,
     resolve_ep_bar, resolve_moderate_cutline,
 )
 
@@ -50,15 +50,17 @@ def test_no_moderate_band_while_separation_is_live():
 def test_near_miss_band_scores_always_hit_the_skip_continue_not_moderate():
     """The exact boolean run_ep_scan evaluates (`ep_score < ep_threshold and
     (_mod_cut is None or ep_score < _mod_cut)`), using the REAL resolve_* functions —
-    for every score in the near-miss band [50, 65), with separation live (_mod_cut=None),
+    for every score in the near-miss band [35, 50) (internal 28 up to the bar; it read
+    [50, 65) on the +15 scale before 2026-11-28), with separation live (_mod_cut=None),
     this is always True, i.e. `continue` fires and `tier = ... "MODERATE"` (the line right
     after the skip block) is never reached for these candidates, regardless of gap size or
     earnings-day status — the override lives further downstream and needs tier=='MODERATE'."""
     ep_threshold = resolve_ep_bar(True, regime_ep_threshold=65)  # separation bar, presented
     mod_cut = resolve_moderate_cutline(True)
-    assert ep_threshold == SEPARATION_BAR == 65
+    assert ep_threshold == SEPARATION_BAR == 50
     assert mod_cut is None
-    for presented_score in (50.0, 52.5, 58.0, 63.0, 64.9):
+    assert (NEAR_MISS_LO, SEPARATION_BAR) == (35, 50)
+    for presented_score in (35.0, 37.5, 43.0, 48.0, 49.9):
         would_continue = ep_threshold_gate = (
             presented_score < ep_threshold and (mod_cut is None or presented_score < mod_cut)
         )
@@ -75,12 +77,12 @@ def test_a_real_score_ep_output_in_the_near_miss_band_with_earnings_shape_stays_
     still resolve to `tier=None` (skip), because the HIGH/skip decision happens BEFORE the
     override ever runs. Earnings-day status is irrelevant here by construction: the override
     branch is unreachable when tier is never set to MODERATE for this score."""
-    # A routine/strong-ish shape that presents inside [50, 65) on the live rubric.
+    # A routine/strong-ish shape that presents inside the near-miss band on the live rubric.
     presented, breakdown = _score_ep(
         gap_pct=10.5, rel_volume=1.8, catalyst_quality="strong", profile={},
         regime_multiplier=1.0, adv_dollar=120_000_000, weights=SCORE_WEIGHTS,
     )
-    assert LEGACY_MODERATE_CUTLINE <= presented < SEPARATION_BAR, (
+    assert NEAR_MISS_LO <= presented < SEPARATION_BAR, (
         f"fixture drifted off the near-miss band (presented={presented}); "
         f"adjust the fixture inputs, not the band constants"
     )
@@ -161,31 +163,33 @@ def _row(ticker, ep_score, score_tier=None, gap_pct=12.0,
     return {
         "ticker": ticker, "ep_score": ep_score, "score_tier": score_tier,
         "gap_pct": gap_pct, "catalyst_quality": catalyst_quality,
-        "filter_reason": filter_reason or f"score {int(ep_score)} < bar 65 (catalyst={catalyst_quality})",
+        "filter_reason": filter_reason or f"score {int(ep_score)} < bar 50 (catalyst={catalyst_quality})",
     }
 
 
 def test_near_miss_band_renders_with_score_and_catalyst():
-    scan_log = [_row("NMS1", 52.5), _row("NMS2", 63.0, catalyst_quality="routine")]
+    scan_log = [_row("NMS1", 37.5), _row("NMS2", 48.0, catalyst_quality="routine")]
     out = briefing._format_ep_section([], section_num=1, scan_log=scan_log)
-    assert "Near-miss (50-65, recorded only — not tradeable)" in out
-    assert "`NMS1` score 52  gap 12.0%  strong" in out
-    assert "`NMS2` score 63  gap 12.0%  routine" in out
+    assert "Near-miss (35-50, recorded only — not tradeable)" in out
+    # one decimal when the score has one (design C3: a 49.5 must not print as "50")
+    assert "`NMS1` score 37.5  gap 12.0%  strong" in out
+    assert "`NMS2` score 48  gap 12.0%  routine" in out
     assert "2 near-miss" in out
 
 
-def test_near_miss_band_excludes_scores_below_50():
-    scan_log = [_row("TOOLOW", 30.0, filter_reason="score 30 < bar 65 (catalyst=routine)")]
+def test_near_miss_band_excludes_scores_below_the_band():
+    scan_log = [_row("TOOLOW", 30.0, filter_reason="score 30 < bar 50 (catalyst=routine)")]
     out = briefing._format_ep_section([], section_num=1, scan_log=scan_log)
     assert "Near-miss" not in out
     assert "TOOLOW" in out  # still visible via the pre-existing generic near-misses line
 
 
 def test_near_miss_band_excludes_the_bar_itself_and_above():
-    """Upper bound is exclusive — a score_tier=None row with ep_score>=65 should not occur
-    structurally (>=65 always becomes tier=HIGH), but the filter must not include it if it
+    """Upper bound is exclusive — a score_tier=None row with ep_score>=50 should not occur
+    structurally (>=50 always becomes tier=HIGH), but the filter must not include it if it
     somehow does (malformed/legacy data)."""
-    scan_log = [_row("ATBAR", 65.0, filter_reason="score 65 < bar 65 (catalyst=strong)")]
+    scan_log = [_row("ATBAR", 50.0, filter_reason="score 50 < bar 50 (catalyst=strong)"),
+                _row("ABOVE", 65.0, filter_reason="score 65 < bar 65 (catalyst=strong)")]
     out = briefing._format_ep_section([], section_num=1, scan_log=scan_log)
     assert "Near-miss" not in out
 
@@ -196,7 +200,7 @@ def test_near_miss_band_excludes_real_moderate_and_high_rows():
     as a real alert elsewhere. This is the guard that keeps the legacy revert side's real
     MODERATE band from colliding with this display-only surface."""
     scan_log = [
-        _row("LEGACYMOD", 58.0, score_tier="MODERATE"),
+        _row("LEGACYMOD", 43.0, score_tier="MODERATE"),
         _row("SOMEHIGH", 90.0, score_tier="HIGH"),
     ]
     out = briefing._format_ep_section([], section_num=1, scan_log=scan_log)
@@ -204,26 +208,26 @@ def test_near_miss_band_excludes_real_moderate_and_high_rows():
 
 
 def test_near_miss_ticker_not_duplicated_in_generic_near_misses_line():
-    scan_log = [_row("NMS1", 52.5), _row("OTHER", 30.0, filter_reason="cooldown active")]
+    scan_log = [_row("NMS1", 37.5), _row("OTHER", 30.0, filter_reason="cooldown active")]
     out = briefing._format_ep_section([], section_num=1, scan_log=scan_log)
     assert out.count("NMS1") == 1  # only in the dedicated near-miss block
     assert "OTHER" in out  # still shown in the generic catch-all line
 
 
 def test_near_miss_band_caps_with_overflow_note():
-    scan_log = [_row(f"NM{i}", 55.0) for i in range(15)]
+    scan_log = [_row(f"NM{i}", 40.0) for i in range(15)]
     out = briefing._format_ep_section([], section_num=1, scan_log=scan_log)
     assert "…3 more" in out
     assert "15 near-miss" in out  # header count is the TRUE total, not the rendered cap
 
 
 def test_near_miss_band_never_touches_the_score_tier_field():
-    """Purely a display filter — asserts the function reads score_tier (via .get, never
-    subscript/attribute assignment) and never writes it back onto any row."""
-    src = inspect.getsource(briefing._format_ep_section)
-    assert 'r.get("score_tier")' in src, "must read score_tier via .get, not assume it exists"
-    # No assignment INTO any dict's score_tier key, in any of the forms that would mutate
-    # a row: subscript assignment, dict literal construction, or .update(...).
-    forbidden = ['"score_tier"] =', "'score_tier'] =", '"score_tier": ', "'score_tier':"]
-    for pattern in forbidden:
-        assert pattern not in src, f"found a score_tier WRITE pattern: {pattern!r}"
+    """Purely a display filter: rendering the section never writes `score_tier` (or anything
+    else) back onto a scan row — the rows that go in come out identical, near-miss or not."""
+    import copy
+    scan_log = [_row("NMS1", 37.5), _row("NMS2", 48.0), _row("LOW", 12.0),
+                _row("MOD", 43.0, score_tier="MODERATE"), _row("HI", 90.0, score_tier="HIGH")]
+    before = copy.deepcopy(scan_log)
+    out = briefing._format_ep_section([], section_num=1, scan_log=scan_log)
+    assert scan_log == before
+    assert "2 near-miss" in out and [r["score_tier"] for r in scan_log[:3]] == [None, None, None]

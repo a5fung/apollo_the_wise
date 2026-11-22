@@ -58,6 +58,7 @@ def _get_anthropic_client() -> anthropic.AsyncAnthropic:
         _anthropic_client = make_async_anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY", ""))
     return _anthropic_client
 
+from agents.market_intelligence.ep_rubric import LANE2_MIN_EP_SCORE, model_prompt_score
 from agents.market_intelligence.collector import (
     get_fmp_profile, search_news_perplexity, check_perplexity_health, et_today,
 )
@@ -707,7 +708,20 @@ def _lane2_qualifies(a: dict) -> bool:
     """SAME qualifying rule as v1 (ep>=50 + catalyst-or-claude_analysis) — v2
     changes the text FED and the window, never the population definition, so
     replay populations stay comparable with the 167 audit's 62-alert cohort."""
-    return (a.get("ep_score") or 0) >= 50.0 and bool(a.get("catalyst") or a.get("claude_analysis"))
+    return ((a.get("ep_score") or 0) >= LANE2_MIN_EP_SCORE
+            and bool(a.get("catalyst") or a.get("claude_analysis")))
+
+
+def _lane2_v1_stock_lines(cand: list[dict]) -> list[str]:
+    """The v1 grouping prompt's per-stock lines (one function so the model-input
+    byte-identity test can drive it without a model call).
+    ⚠ MODEL INPUT: prints the OLD-SCALE score (`model_prompt_score`), as the v2 prompt
+    does — these cohorts reach the load-bearing judge (design C1; his 11-22 ruling)."""
+    lines = []
+    for a in cand:
+        cat = (a.get("catalyst") or a.get("claude_analysis") or "")[:280]
+        lines.append(f"- {a['ticker']} (gap {a.get('gap_pct','?')}%, ep {model_prompt_score(a)}): {cat}")
+    return lines
 
 
 def _lane2_input_text(a: dict) -> tuple[str, str]:
@@ -765,7 +779,9 @@ def _build_lane2_registry_prompt(
     lines = []
     for a in today:
         text, _src = _lane2_input_text(a)
-        lines.append(f"- {a['ticker']} (gap {a.get('gap_pct','?')}%, ep {a.get('ep_score')}): {text}")
+        # ⚠ MODEL INPUT: the OLD-SCALE number (model_prompt_score), not the stored one —
+        # these cohorts reach the load-bearing judge (design C1; his 11-22 ruling).
+        lines.append(f"- {a['ticker']} (gap {a.get('gap_pct','?')}%, ep {model_prompt_score(a)}): {text}")
     roster = ""
     if active:
         roster += "ACTIVE tracked narratives (from prior sessions):\n" + "\n".join(
@@ -958,17 +974,13 @@ async def discover_narrative_themes(scan_date=None, persist: bool = True, backfi
             return await _discover_lane2_registry(
                 scan_date, out, persist=persist, backfilled=backfilled)
         alerts = await get_today_ep_alerts(scan_date)
-        cand = [a for a in alerts
-                if (a.get("ep_score") or 0) >= 50.0 and (a.get("catalyst") or a.get("claude_analysis"))]
+        cand = [a for a in alerts if _lane2_qualifies(a)]
         out["alerts"] = len(cand)
         if len(cand) < 2:
             await log_audit_event("narrative_theme_discovery_ran",
                                   f"{out['date']}: {len(cand)} qualifying alert(s) (<2) — no grouping")
             return out
-        lines = []
-        for a in cand:
-            cat = (a.get("catalyst") or a.get("claude_analysis") or "")[:280]
-            lines.append(f"- {a['ticker']} (gap {a.get('gap_pct','?')}%, ep {a.get('ep_score')}): {cat}")
+        lines = _lane2_v1_stock_lines(cand)
         prompt = (
             "Below are today's gap-up momentum stocks and their catalysts. Identify EMERGING "
             "NARRATIVE THEMES that 2 OR MORE of them genuinely SHARE. "

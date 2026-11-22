@@ -59,6 +59,11 @@ ALLOWED_WRITERS: dict[str, set[str]] = {
     "atr_14":             {"entry_pipeline._skip"},
     "catalyst_quality":   {"entry_pipeline._skip", "live_tracker._insert_skipped_trade"},
     "ep_score":           {"entry_pipeline._skip", "live_tracker._insert_skipped_trade"},
+    # EP score 0-100 (2026-11-22): the score-scale tag is written by the SAME two sites that
+    # write ep_score (the tag travels with the number, copied from the alert row). The boot-time
+    # tag back-fill (db.backfill_ep_score_scale) is a third writer this walk cannot see — its
+    # UPDATE is built per table; it sets ONLY ep_score_scale and only WHERE it IS NULL.
+    "ep_score_scale":     {"entry_pipeline._skip", "live_tracker._insert_skipped_trade"},
     "gap_pct":            {"entry_pipeline._skip", "live_tracker._insert_skipped_trade"},
     "orb_high":           {"entry_pipeline._skip"},
     "orb_low":            {"entry_pipeline._skip"},

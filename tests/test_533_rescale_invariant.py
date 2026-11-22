@@ -1,5 +1,14 @@
 """#533 RESCALE (2026-08-22) — THE IDENTICAL-ALERT-SET PROOF.
 
+⚠ HISTORICAL PROOF SINCE 2026-11-22. The scale this file proves (1.25 x raw + 15, bar 65) is
+score-scale VERSION 2: it acted from 2026-08-22 until the 0-100 switch
+(rule_eras.SCORE_SCALE_0_100_FROM) and every score stored in that window is on it. It is no
+longer the live scale, so this file is pointed at the NAMED old-scale constants
+(`ep_rubric.OUTPUT_SCALE_V2` / `SEPARATION_BAR_V2`) rather than the live table — it keeps
+proving that a version-2 score was decided exactly as the raw bar-40 policy, which is what
+makes the convert-on-read of those rows honest. The live scale's own proof is
+tests/test_ep_score_0_100_invariant.py.
+
 The separation change fixed the score's ORDERING but left the NUMBERS
 unreadable: every score fell, the bar dropped to raw 40 — below the legacy 50
 cutline — and the bands went incoherent. The fix is ONE strictly-increasing
@@ -42,8 +51,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
 from agents.market_intelligence.ep_detector import _score_ep
 from agents.market_intelligence.ep_rubric import (
-    LEGACY_MODERATE_CUTLINE, SCORE_WEIGHTS, SCORE_WEIGHTS_LEGACY,
-    SEPARATION_BAR, SEPARATION_BAR_RAW, apply_output_scale,
+    LEGACY_MODERATE_CUTLINE, OUTPUT_SCALE_V2, SCORE_WEIGHTS, SCORE_WEIGHTS_LEGACY,
+    SEPARATION_BAR_RAW, SEPARATION_BAR_V2 as SEPARATION_BAR, apply_output_scale,
     resolve_moderate_cutline,
 )
 from tests.fixtures import must_not_miss_eps as fx
@@ -53,7 +62,10 @@ _FIXTURE_PATH = pathlib.Path(__file__).parent / "fixtures" / "ep_score_stage2_ba
 # The pre-rescale live table: identical to SCORE_WEIGHTS except the transform.
 _RAW_WEIGHTS = {**SCORE_WEIGHTS, "output_scale": None}
 
-_SCALE = SCORE_WEIGHTS["output_scale"]
+# The scale under proof: version 2 (the 2026-08-22 rescale), by its NAMED constant — and the
+# scorer that produced version-2 scores: the live table with that transform put back.
+_SCALE = OUTPUT_SCALE_V2
+_V2_WEIGHTS = {**SCORE_WEIGHTS, "output_scale": OUTPUT_SCALE_V2}
 
 
 def _decide_before(raw_score: float) -> str:
@@ -83,7 +95,7 @@ def _assert_identical(case_id: str, kwargs: dict) -> tuple[float, float]:
     (alert or not, and which tier) is IDENTICAL, and the presented number is
     exactly the raw one through the one transform."""
     raw, bd_raw = _score_ep(**kwargs, weights=_RAW_WEIGHTS)
-    pres, bd_pres = _score_ep(**kwargs, weights=SCORE_WEIGHTS)
+    pres, bd_pres = _score_ep(**kwargs, weights=_V2_WEIGHTS)
     assert bd_raw == bd_pres, f"{case_id}: breakdown must not change — presentation only"
     assert pres == apply_output_scale(raw, _SCALE), (
         f"{case_id}: presented {pres} is not the transform of raw {raw}")

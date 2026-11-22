@@ -94,7 +94,10 @@ def test_the_original_recorders_arm_set_and_order_are_untouched():
 
 
 def test_the_column_tuple_keeps_the_first_54_and_appends_the_13():
-    assert len(OLD_COLS) == 54 and db.LIVE_FILL_CF_COLS[:54] == OLD_COLS and db.LIVE_FILL_CF_COLS[54:] == NEW_COLS
+    # + one more on 2026-11-22: `ep_score_scale`, the alert's score-scale tag, copied with the
+    # ep_score stamp (EP score 0-100) — appended LAST, so no earlier position moved
+    assert len(OLD_COLS) == 54 and db.LIVE_FILL_CF_COLS[:54] == OLD_COLS
+    assert db.LIVE_FILL_CF_COLS[54:] == NEW_COLS + ("ep_score_scale",)
     n = len(db.LIVE_FILL_CF_COLS)
     assert db.LIVE_FILL_CF_INSERT_SQL.count("$") == n and f"${n}" in db.LIVE_FILL_CF_INSERT_SQL
 

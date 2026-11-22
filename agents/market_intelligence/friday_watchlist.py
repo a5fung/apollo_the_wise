@@ -8,6 +8,7 @@ Trade-idea radar — does NOT trigger entries. Apollo's auto-entry flow
 unchanged.
 """
 
+from agents.market_intelligence.ep_rubric import shown_score
 import logging
 from datetime import date, timedelta
 
@@ -102,7 +103,9 @@ def _ep_outcome_chip(r: dict) -> str:
 
 async def _fetch_ep_high(window_days: int) -> list[dict]:
     rows = await get_ep_outcomes(days_back=window_days, tier="HIGH")
-    rows.sort(key=lambda r: float(r.get("ep_score") or 0), reverse=True)
+    # the 7-day window can span a score-scale switch: sort on TODAY'S scale, or last
+    # week's old-scale HIGHs (15 higher) would outrank this week's (design §9.3)
+    rows.sort(key=lambda r: float(shown_score(r) or 0), reverse=True)
     out: list[dict] = []
     seen: set[str] = set()
     for r in rows:
@@ -124,7 +127,7 @@ async def _fetch_ep_high(window_days: int) -> list[dict]:
             "source_tag": "EP_HIGH",
             "reason": chip,
             "priority": _PRIORITY["EP_HIGH"],
-            "rank_within": float(r.get("ep_score") or 0),
+            "rank_within": float(shown_score(r) or 0),
         })
         if len(out) >= 5:
             break

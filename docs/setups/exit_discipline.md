@@ -2373,7 +2373,10 @@ lattice/separation/shortlist · 08-26 RT universe · 08-28 rubric v4 + RT gap au
 `rule_eras.py` — the ONE dated switch table `scripts/ep_replay.py` and `system_review.py`'s
 era pins now also read — PLUS the alert row's own admission-time stamps copied verbatim
 (`rubric_version`, `score_tier`, `ep_score`, `judge_grade`, `judge_tier`,
-`grade_engine_authority`, `setup_class`, `baseline_floor_tier`). The question this lets a
+`grade_engine_authority`, `setup_class`, `baseline_floor_tier`; since the 2026-11-28 build also
+`ep_score_scale`, the alert row's own score-scale tag — a counterfactual row's `ep_score` is
+on the scale of its ALERT, so read it through `ep_rubric.score_on_current_scale` before banding
+scores across that date). The question this lets a
 reader answer that pooling cannot: *within one admission regime, which stop wins — and does
 the winner flip at a regime boundary?* When the operator adds a filter after a missed EP, the
 rows before and after carry different labels and are read apart. ⚠ SAME-COMMIT RULE: an

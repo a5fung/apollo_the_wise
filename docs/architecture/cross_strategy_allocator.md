@@ -40,7 +40,9 @@
 **`ranked_at_et`** (ISO, ET-aware — the instant the queue was read), **`ranked_ids`** (the queue
 row ids this ranking saw, in rank order), `n_candidates`, `n_winners`, `winners[]` and
 `lower_ranked[]` (≤10) each with `rank / ticker / strategy / composite / legacy_eligible` (#415:
-`eligible` = ep_score ≥ the regime HIGH bar; a deprecated strategy = `ineligible`; anything
+`eligible` = ep_score ≥ the ACTING HIGH bar (`ep_rubric.acting_ep_bar`, since the
+2026-11-28 build — before it the label read the regime row's per-regime bar, a different scale
+from the score, so pre-switch `legacy_eligible` values are not comparable); a deprecated strategy = `ineligible`; anything
 else `unclassified`), `first_cascade_candidate` (#415, data only — cascade BEHAVIOUR is an open
 operator fork). An empty queue writes `{target_date, n_candidates: 0, ranked_at_et, ranked_ids: []}`
 — the same two stamps as a full row (18 of the last 31 mornings had an empty queue, so a row
@@ -144,3 +146,16 @@ that matters. Probe files: `scripts/probes/_wk1010_312/`.
 ### 2026-08-02 — #515: `score_9m_day2` and the 9M Day 2 enqueue removed; MAGNA53 is the only writer.
 ### 2026-07-24 — #415: `legacy_eligible` + `first_cascade_candidate` added to the audit row; deprecated strategies barred at enqueue (#424).
 ### 2026-05-08 — Phase 1A shadow ship (#31), 09:35 ET.
+
+## Series break: EP scores on a 0-100 scale (from 2026-11-28)
+
+From the 2026-11-28 scale switch (`docs/design/ep_score_0_100_scale_2026-11-22.md`,
+operator-signed 2026-11-22) every MAGNA53 `ep_score` reads exactly 15 lower, so the EP
+`composite` (0.40 × setup quality + the fixed legs) steps **down 6 points** on that date. The
+order AMONG EP candidates is unchanged (a constant shift). Read the stored `composite_score` /
+`unified_allocation_decided` series with a break at that date; do not pool composites across it.
+Only `magna53` enqueues today, so no cross-strategy order moved.
+⚠ **Step B gate (#312):** if active submission is ever switched on with a second strategy in
+the queue, that 6-point step IS a real slot shift between strategies. The comparison in the
+Step B evidence must be run on post-switch rows only (or with the EP leg converted through
+`ep_rubric.score_on_current_scale`).

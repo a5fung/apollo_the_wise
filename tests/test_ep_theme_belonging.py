@@ -45,6 +45,7 @@ import numpy as np
 from tests._module_state import reset_all
 import pytest
 
+from agents.market_intelligence.ep_rubric import CURRENT_SCALE_VERSION, SEPARATION_BAR
 from agents.market_intelligence import ep_theme_belonging as etb
 from agents.market_intelligence import market_adjusted_correlation as mac
 from agents.market_intelligence.ep_detector import _score_ep
@@ -478,7 +479,8 @@ def test_shadow_row_contract_is_pinned_at_the_real_producer():
     assert len(params) == max_placeholder == 3 + len(etb.SHADOW_ROW_PARAM_KEYS)
     cols = [c.strip() for c in sql.split("mi_ep_theme_belonging_shadow (", 1)[1].split(") VALUES", 1)[0].split(",")]
     binds = [v.strip() for v in sql.split("VALUES (", 1)[1].split("\n    )", 1)[0].split(",")]
-    assert len(cols) == len(binds) == 31
+    assert len(cols) == len(binds) == 32      # +1 on 2026-11-22: ep_score_scale ($28)
+    assert cols[-1] == "ep_score_scale" and binds[-1] == "$28::smallint"
     assert row["best_theme"] == read.best_theme == "Grid" and row["best_corr"] == read.best_corr
     assert row["reason"] == "fit" and row["belongs_paying"] is True and row["listed"] is False
     assert (row["fit_status"], row["fit_theme"], row["fit_stage"], row["fit_rationale"]) == \
@@ -641,7 +643,13 @@ async def test_run_ep_scan_pays_a_confirmed_fit_not_a_rejected_one_and_the_toggl
         assert judge_calls == []
     assert row["toggle_on"] is (case != "off")
     assert row["ep_score_acting"] == results[0]["ep_score"]
-    assert row["ep_bar"] == 65.0 and row["stage_set"] == "Accelerating+Mainstream"
+    assert row["ep_bar"] == float(SEPARATION_BAR) == 50.0
+    assert row["ep_score_scale"] == CURRENT_SCALE_VERSION      # a fresh score, stamped
+    # the scan's own result carries the same stamp (it becomes the alert row and every copy)
+    # and the regime multiplier that is inside the score (the "(Bull x1.2)" tag reads it)
+    assert results[0]["ep_score_scale"] == CURRENT_SCALE_VERSION
+    assert results[0]["regime_multiplier"] in (1.0, 1.2)
+    assert row["stage_set"] == "Accelerating+Mainstream"
     # the fixture's game_changer + 20% gap sits ON the branch-4 conviction floor, so the +10
     # is absorbed by the floor here (breakdown moves, final does not) — the record says so
     assert row["ep_score_listed_only"] == row["ep_score_with_belonging"] and row["crossed_bar"] is False

@@ -13,6 +13,7 @@ from __future__ import annotations
 import logging
 from datetime import date, timedelta
 
+from agents.market_intelligence.ep_rubric import scale_tag_of_copy
 from agents.market_intelligence.collector import et_today
 from agents.market_intelligence.db import (
     get_pool,
@@ -216,7 +217,7 @@ async def _compute_ep_outcomes(today: date) -> int:
             # has no source column → permanent contamination).
             from agents.market_intelligence.db import LIVE_SOURCE_SQL
             alerts = await conn.fetch(f"""
-                SELECT ticker, alert_date, ep_score, catalyst_quality
+                SELECT ticker, alert_date, ep_score, ep_score_scale, catalyst_quality
                 FROM mi_ep_alerts
                 WHERE alert_date <= $1 AND alert_date >= $1 - INTERVAL '3 days'
                   AND {LIVE_SOURCE_SQL}
@@ -265,6 +266,9 @@ async def _compute_ep_outcomes(today: date) -> int:
                     "identifier": ticker,
                     "detail": {
                         "ep_score": alert["ep_score"],
+                        # the alert's own score scale, copied with the score (it is read
+                        # days later; ep_rubric.score_on_current_scale converts it)
+                        "ep_score_scale": scale_tag_of_copy(alert),
                         "catalyst_quality": alert["catalyst_quality"],
                     },
                     fwd_field: fwd_pct,

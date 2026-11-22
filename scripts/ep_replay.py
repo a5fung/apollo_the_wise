@@ -93,7 +93,9 @@ from agents.market_intelligence.broker.order_manager import (  # noqa: E402
 from agents.market_intelligence.ep_detector import _score_ep  # noqa: E402
 from agents.market_intelligence.ep_rubric import (  # noqa: E402
     resolve_ep_bar,
+    resolve_scale_version,
     resolve_score_weights,
+    score_on_current_scale,
 )
 
 _ET = _SHARED_ET  # the CANONICAL zone (shared/dates.py) — never a second one here
@@ -141,7 +143,7 @@ PARTIAL_MIN_ONE_SHARE_FROM = date(2026, 10, 12)
 @dataclass(frozen=True)
 class RuleSet:
     name: str
-    score_separation: bool          # True -> SCORE_WEIGHTS + bar 65; False -> legacy + per-regime bar
+    score_separation: bool          # True -> SCORE_WEIGHTS + ep_rubric.SEPARATION_BAR; False -> legacy + per-regime bar
     stop_mode: str                  # "orb_low" | "entry_minus_2r"
     intraday_partial_r: float | None  # None = no +2R partial (era A); 2.0 since 2026-08-01
     trail_prior_closes: bool        # #548: trail sees the stock's own closes
@@ -1402,6 +1404,13 @@ def phase_score(args) -> None:
             date.fromisoformat(a["alert_date"]))
         _ad, res = _score_one(a, rs, daily, adv, regime_rows)
         stored = _f(a["ep_score"])
+        # The re-score above is on TODAY'S scale; the stored number is on the scale of its
+        # own era (rule_eras.SCORE_SCALE_SWITCHES via the helper) — convert it, or every
+        # separation-era alert stored before the 0-100 switch mismatches by exactly 15.
+        # A legacy rule-set compares raw to raw (no conversion: a different rubric).
+        if stored is not None and rs.score_separation:
+            stored, _ok = score_on_current_scale(
+                stored, resolve_scale_version(a.get("ep_score_scale"), a["alert_date"]))
         res.update(ticker=a["ticker"], alert_date=a["alert_date"], ruleset=rs.name,
                    stored=stored,
                    match=(stored is not None

@@ -47,6 +47,7 @@ from datetime import timedelta
 from typing import Any
 
 from agents.market_intelligence.collector import get_fmp_profile
+from agents.market_intelligence.ep_rubric import scale_tag_of_copy
 from agents.market_intelligence.db import (
     get_company_names_batch,
     get_daily_moves,
@@ -764,6 +765,7 @@ async def _write_unscored_candidates(conn: Any, candidates: "list[dict]") -> dic
                 fields["co_moving"], fields["theme_name_7d"], fields["theme_stage_7d"],
                 fields["bounded_matches_unbounded"],
                 c.get("reject_stage"), c.get("ep_score"),
+                scale_tag_of_copy(c, trade_date),
             )
             written += n
         except Exception as _rowe:
@@ -884,7 +886,8 @@ _LEGACY_FILTER_REASON_PATTERNS: "list[tuple[str, re.Pattern]]" = [
     ("post_grade_filter", re.compile(r"^M&A/buyout catalyst")),
     ("post_grade_filter", re.compile(r"^routine catalyst, gap")),
     ("post_grade_filter", re.compile(r"^pre-mkt volume")),
-    ("score_bar", re.compile(r"^score -?\d+ < (bar \d+|\d+) \(catalyst=")),
+    # one optional decimal since 2026-11-22 ("score 49.5 < bar 50", design C3)
+    ("score_bar", re.compile(r"^score -?\d+(?:\.\d+)? < (bar \d+(?:\.\d+)?|\d+) \(catalyst=")),
 ]
 
 

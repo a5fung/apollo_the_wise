@@ -54,6 +54,7 @@ from agents.market_intelligence.constants import (
 )
 from agents.market_intelligence.audit_events import STRATEGY_MODE_RESOLVE_ERROR
 from agents.market_intelligence.db import get_pool, log_audit_event
+from agents.market_intelligence.ep_rubric import scale_tag_of_copy
 import math
 
 logger = logging.getLogger(__name__)
@@ -1138,9 +1139,9 @@ async def submit_trade_entry(
                          status, orb_high, orb_low, atr_14,
                          entry_price, entry_shares, stop_price, hard_stop,
                          position_size, risk_dollars, signal_type, account_mode,
-                         risk_dollars_actual, proposed_at)
+                         risk_dollars_actual, proposed_at, ep_score_scale)
                     VALUES ($1,$2,$3,$4,$5,$6,'pending_confirmation',$7,$8,$9,
-                            $10,$11,$12,$12,$13,$14,$15,$16,$17,NOW())
+                            $10,$11,$12,$12,$13,$14,$15,$16,$17,NOW(),$18)
                     ON CONFLICT (ticker, alert_date, account_mode) DO NOTHING
                     RETURNING id
                     """,
@@ -1159,6 +1160,9 @@ async def submit_trade_entry(
                     # final (possibly cap-truncated) share count. .get() because
                     # this key postdates some historical spec_builder shapes.
                     order_spec.get("risk_dollars_actual"),
+                    # the alert's own scale, copied with its score (design C4):
+                    # appended last so the pinned positions above do not move.
+                    scale_tag_of_copy(alert_context, today),
                 )
                 if trade_id and exit_rule_stamp:
                     # #687 B: the exit-rule stamp, atomic with the row's creation. The INSERT

@@ -276,7 +276,26 @@ ladder flattened. Flag OFF restores all four (`SCORE_WEIGHTS_LEGACY`).
 
 `_score_ep`'s full `breakdown` component list (current, 2026-07-18): `gap` (magnitude), `liquidity` (20-day ADV$ tiers — REPLACED `rel_volume` 2026-08-22, operator-signed; see change log), `catalyst` (quality tier), `float` (low-float bonus), `vol_conviction` (pre-market volume percentile), `theme_bonus` (R4 in-theme, 2026-05-17), `conviction_floor` (gap+quality floor overrides). **`analyst` (analyst-upgrades bonus) REMOVED 2026-07-18** — see change log below; it is no longer a scored factor.
 
-**Score scale (#533 RESCALE, 2026-08-22 — presentation only, alerting set proven identical):**
+**Score scale — 0 to 100 since the 2026-11-28 switch (OPERATOR-SIGNED 2026-11-22; presentation
+only, alerting set proven identical):** `presented = 1.25 × internal` — the "+15" of the
+2026-08-22 scale is dropped. Scores run **0 to 97.5** (top 81.2 outside Bull), **the HIGH bar
+reads 50** (`ep_rubric.SEPARATION_BAR` = the SAME internal 40 through the same map), and every
+score is exactly 15 lower than it was. No cap (#42); a CI range guard fails the build if a
+future rubric change pushes the Bull top past 100 (headroom today: 2.5 points). Proof:
+`tests/test_ep_score_0_100_invariant.py` (the same three cohorts as #533, the 0.1-step sweep,
+an independent rebuild from the raw parts). Bull's ×1.2 stays INSIDE the score and is named in
+words on the alert line ("(Bull x1.2)"). The near-miss band is internal 28 up to the bar =
+**35-50**. **Stored scores are never rewritten:** every table that stores a score carries
+`ep_score_scale` (1 = old rubric before 08-22 · 10 = the bar-40 rows written 08-22 before the
+rescale · 2 = 08-22 to 11-27 · 3 = today) and every reader converts through
+`ep_rubric.score_on_current_scale` (a scale-2 score is minus 15; a scale-1 score is a different
+rubric and is shown as written, marked "old scale"). Two model prompts — the theme-grouping
+(Lane-2) prompt and the shadow management judge — KEEP printing the 08-22-scale number
+(`ep_rubric.model_prompt_score`), so no model input changed. Dated switch:
+`rule_eras.SCORE_SCALE_SWITCHES` (its own table: neither an admission nor an exit era). The
+paragraph below describes the 2026-08-22 scale it replaced, kept as the record of that change.
+
+**Score scale BEFORE 2026-11-28 (#533 RESCALE, 2026-08-22 — presentation only, alerting set proven identical):**
 while the `ep_score_separation` flag is ON, `_score_ep` presents its final score through ONE
 strictly-increasing transform — `presented = 1.25 × raw + 15` (`ep_rubric.apply_output_scale`,
 `SCORE_WEIGHTS["output_scale"]`), applied LAST, after the conviction floor and the regime
@@ -292,10 +311,13 @@ byte-identically.
 
 Score thresholds (the HIGH decision outranks any cutline — a bar-clearing score never dies on
 one; with the legacy bars 65-80 that is byte-identical to the old order):
-- **Flag ON (separation, default): `≥ 65` presented → HIGH** (immediate Telegram + ORB
-  submission window), **below 65 → skip.** The bar is `ep_rubric.SEPARATION_BAR` (65 = raw
-  `SEPARATION_BAR_RAW` 40 through the transform — raw-40 remains the volume-neutral
-  operator-signed policy; the raw 45/50 fewer-alert rows present as 71.25/77.5).
+- **Flag ON (separation, default): `≥ 50` presented → HIGH** (immediate Telegram + ORB
+  submission window), **below 50 → skip.** The bar is `ep_rubric.SEPARATION_BAR` (50 = raw
+  `SEPARATION_BAR_RAW` 40 through the transform; it read 65 from 2026-08-22 to 2026-11-27 on
+  the +15 scale — raw-40 remains the volume-neutral operator-signed policy; the raw 45/50
+  fewer-alert rows present as 56.25/62.5 today, 71.25/77.5 then). ⚠ Every "65" and
+  "[50, 65)" in the rest of this bullet is the 08-22 scale: today read **50** and
+  **[35, 50)** (`ep_rubric.NEAR_MISS_LO` / `in_near_miss_band`).
   `ep_rubric.resolve_moderate_cutline` still returns **None** on this side — **there is no
   MODERATE *tier*.** A score in `[50, 65)` never gets `score_tier="MODERATE"`, never reaches
   the earnings-day MODERATE→HIGH override, never reaches the cross-strategy allocator enqueue,
@@ -322,10 +344,12 @@ one; with the legacy bars 65-80 that is byte-identical to the old order):
   (`regime.py`: Bull=65, Choppy=70, Correcting=75, Crisis=80), all on the old raw scale.
 - Display seam CLOSED 2026-10-06 (operator saw "Choppy, EP bar 75" while a score-65 EP traded):
   the briefing / delta-brief / `/regime` / HUD / `/ep` / `/why` / regime-change surfaces now show
-  the ACTING bar via `ep_rubric.acting_ep_bar` (65 while the flag is ON; the per-regime bar only
-  while OFF), and the regime-change alert states the size multiplier (+ Bull's x1.2 score boost)
-  instead of a moving threshold. Still reading the stored regime row's `ep_threshold`: the
-  allocator's advisory `legacy_eligible` label only. `regime.py` and stored rows untouched.
+  the ACTING bar via `ep_rubric.acting_ep_bar` (50 while the flag is ON — 65 before the
+  2026-11-28 scale switch; the per-regime bar only while OFF), and the regime-change alert
+  states the size multiplier (+ Bull's x1.2 score boost) instead of a moving threshold. The
+  allocator's advisory `legacy_eligible` label reads the acting bar too since 2026-11-28 (it
+  was the last reader of the stored regime row's `ep_threshold`). `regime.py` and stored rows
+  untouched.
 
 **Holistic Grade Judge overwrite**: when `holistic_judge_enabled` is ON (toggle,
 ADR 0011/W2c — SHIPPED DORMANT, see 2026-06-08 change-log entry below), the
@@ -715,6 +739,34 @@ Source rows: `scripts/probes/_gkos_1029/q5_missed_ledger.out` (the four earlier 
 **Reversion-flag**: NEW. Tests: `tests/test_736_prev_close_fallback.py`.
 
 **Status**: built, not deployed (needs market-agent then execution — `ep_detector.py` and `collector.py` are exec-loaded). Verify-live: the INFO line `prev_close filled N (...)` on the next post-holiday morning (drops then sit under the audit threshold, so no `ep_candidate_parse_error` row is the expected outcome, not evidence).
+
+### 2026-11-22 — EP scores on a 0-100 scale: shown = 1.25 × internal (the "+15" dropped), bar reads 50 — OPERATOR-SIGNED 2026-11-22 ("Go for both": mapping D, every fork on its recommendation). PRESENTATION ONLY — what alerts and what trades does not change. Built on branch `ep-score-0-100`; deploy planned Sat 2026-11-28 (a market-shut day)
+
+**Trigger**: operator 2026-11-22: *"I want to revisit the scoring scale so numbers 0-100 vs random scale now."* Design + adversarial review + his ruling: `docs/design/ep_score_0_100_scale_2026-11-22.md` (§8 forks, §9 critic C1-C7, §10 ruling).
+
+**Evidence** (a presentation change — no threshold, weight, tier cut or filter moves, so no N≥10 outcome backtest applies; the evidence is the identical-decision proof, `tests/test_ep_score_0_100_invariant.py`):
+- Same decision raw-at-40 / old-scale-at-65 / new-scale-at-50 on the three #533 cohorts: the 69-case boundary fixture, every labelled real EP at every grade × multiplier × liquidity case, and the 2,700-shape grid. 0 flips.
+- The 0.1-step sweep 0.0 to 130.0 (n = 1,301): `(internal ≥ 40) == (shown ≥ 50)` everywhere, strictly increasing, and new = old − 15 at every point (so every additive sort key keeps its order). Knife edge: 39.9 → 49.9, 40.0 → 50.0.
+- An independent rebuild that never touches the scale (sum the stored raw parts, apply the multiplier, decide at internal 40) selects exactly the rows whose shown score is ≥ 50.
+- Briefing order, the ACTING slot order (`rank_board_by_rs`) and all recorded rankings: identical on a board scored old vs new.
+- Range: derived from the weight table × the multipliers the scan can assign, the top is 97.5 (81.2 outside Bull), the bottom 0.
+- ⚠ NOT RUN (no production access from the build): the three precondition queries of design §4.3 — (1) any `score_side='legacy'` or bar-40 rows in `mi_ep_scan_log` since 2026-08-22, (2) the largest stored score since 08-22, (3) the smallest stored alert score since 08-22 (expected ≥ 65). The build does not depend on their answers (the tag back-fill carves 08-22 and any switch-OFF day from the scan log's own stamps; converted history is not clamped), but they are to be run and recorded before the deploy is called done.
+
+**What changed**
+- `ep_rubric`: `output_scale` offset 15 → 0; `SEPARATION_BAR` 65 → 50 (`SEPARATION_BAR_RAW` stays 40); the old scale kept as `OUTPUT_SCALE_V2` / `SEPARATION_BAR_V2`; `CURRENT_SCALE_VERSION = 3`.
+- Stored history is TAGGED, never rewritten (his fork 5): `ep_score_scale SMALLINT`, no default, on `mi_ep_alerts`, `mi_live_trades`, `mi_paper_trades`, `mi_lowcap_paper_lane_alerts`, `mi_live_fill_counterfactuals`, `mi_catalyst_tier_shadow`, `mi_ep_slot_rank_shadow`, `mi_theme_axis_shadow`, `mi_delayed_entry_watch`, `mi_delayed_entry_trigger`, `mi_ep_theme_belonging_shadow`, `mi_ep_missed_outcomes`, `mi_cap_plus_one_shadow`. Fresh scores are stamped from the one constant (a separation-OFF tick stamps 1); a score COPIED from an earlier row carries that row's tag. `db.backfill_ep_score_scale()` tags pre-switch rows at boot (idempotent, the tag only).
+- One convert-on-read helper (`score_on_current_scale`) behind every stored-score render: `/why` (verdict line, grade block, the score arithmetic — rebuilt on the row's OWN scale so it reconciles), `/scanned`, `/setup` scan history, `/trades` closed and skipped lines, the status view, the postmortem (score AND its bar on one scale), the Friday watchlist sort, the weekly review's losers, the ticker timeline, the dashboard trades export, the offline backtester's `min_score` and score bands.
+- Group-2 numbers fixed: the near-miss band is anchored on the internal score (28 up to the bar → reads 35-50; it would otherwise have become the empty [50, 50)) and is separation-side only; the theme-grouping `>= 50.0` literal is a named constant; the conviction-floor telemetry flags are written on the legacy side only; the allocator's `legacy_eligible` label compares to the acting bar (his fork 6).
+- The skip reason keeps one decimal when the score has one ("score 49.5 < bar 50" — `:.0f` would print "score 50 < bar 50"); the legacy-side reason text is unchanged.
+- MODEL INPUTS UNCHANGED (critic C1, his ruling): the Lane-2 theme-grouping prompt (v1 and v2) and the shadow management-judge prompt keep printing the 08-22-scale number; pinned byte-identical. The load-bearing grade judge's prompt never printed the score. Showing a model the new numbers is a grading-input change: his sign-off + the ADR 0030 judge-eval gate.
+- `rule_eras.SCORE_SCALE_SWITCHES` — its own table (not `ADMISSION_SWITCHES`, not `EXIT_SWITCHES`): the admission and exit era labels do not move.
+- A one-line notice goes out once on the first alert and once on the first briefing after the switch.
+
+**Anticipated effect**: every EP score reads exactly 15 lower and the bar reads 50; the same names alert on the same days at the same tier, the same names get the same slots. The first trading day after the switch: every `mi_ep_scan_log` row carries bar 50; the near-miss block lists sub-bar names scoring 35-50; `/why` on an old alert and on a new one both reconcile. A converted pre-11-22 score can read above 100 (the old float points, and the 08-22..08-27 agreement boost: up to 126) — correct history, not clamped. The cross-strategy allocator shadow's EP composite steps down 6 points (0.40 × 15) from the switch date — read that series with a break; only one strategy enqueues today, so no cross-strategy order moves (if #312 Step B ever activates with a second strategy, that step is a real slot shift and belongs in its gate).
+
+**Reversion-flag**: REFINEMENT of the 2026-08-22 #533 rescale (same transform family, same multiplier, same internal bar; only the additive offset goes). Rollback is three constants (`output_scale.offset` 15, `SEPARATION_BAR` 65, `CURRENT_SCALE_VERSION` 2) plus `shared/ep_scale.EP_ALERT_BAR` — NOT a revert of the commit: the tag column, the helper and the stamping stay, so rows written on either side of a rollback stay correctly marked. The emergency lever is unchanged: `ep_score_separation` OFF restores the legacy rubric byte-identically (untouched by this change — his fork 4).
+
+**Status**: built 2026-11-22 on branch `ep-score-0-100`, NOT deployed. Deploy planned Sat 2026-11-28 on his go, IN THIS ORDER: `market-agent` FIRST (only its boot runs `initialize_schema`, which adds `ep_score_scale`; the entry pipeline's `INSERT INTO mi_live_trades` on apollo-execution names that column, so execution must not go first), then `orchestrator` (the help text in `channels/telegram.py`), then `execution` (`broker/` + `db.py`) — i.e. `deploy.sh both && deploy.sh execution`. If the deploy day moves, change `rule_eras.SCORE_SCALE_0_100_FROM` first.
 
 ### 2026-11-22 — the low-float bonus pays 0 (was +5 under 50M shares) — OPERATOR-SIGNED ("go with rec"; a score change — THE LINE)
 
@@ -2113,7 +2165,7 @@ boost systematically arrived after the event it exists to inform.
 **Evidence**: the DEFECT is measured (n=346, above). The BAR is operator-signed (above). The
 BACKTEST — `docs/analysis/ep_theme_belonging_backtest_2026-09-13.md` — replays the same 346
 alerts under the new rule with every input strictly before each alert date, recomputes every
-score at its OWN era bar (65 presented since 2026-08-22; the per-regime raw bar before — the
+score at its OWN era bar (65 presented from 2026-08-22, 50 from the 2026-11-28 scale switch; the per-regime raw bar before — the
 earlier "4 HIGHs in 90 days depended on the +10" was read at a flat 70 and must be re-read),
 names every alert that would CROSS into HIGH, gives the incl-Nascent number separately, and runs
 the null control (the same belonging test on matched non-alerting names the same day, as a curve

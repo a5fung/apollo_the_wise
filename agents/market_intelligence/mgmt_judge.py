@@ -12,6 +12,7 @@ R-math note (ADR 0014 / advisor 2026-06-17): the R denominator is the ORIGINAL e
 `entry − orb_low`, NEVER the trailed `stop_price` (which can sit ABOVE entry once profit is locked →
 a negative denominator → garbage R that won't throw). R is None when orb_low is absent or >= entry.
 """
+from agents.market_intelligence.ep_rubric import model_prompt_score
 import asyncio
 import logging
 from typing import Optional
@@ -91,7 +92,11 @@ def assemble_mgmt_inputs(position: dict, current_price: Optional[float],
         # original entry thesis
         "catalyst": (thesis.get("catalyst") or "")[:800],
         "entry_grade_tier": thesis.get("score_tier"),
-        "ep_score": thesis.get("ep_score") or position.get("ep_score"),
+        # ⚠ MODEL INPUT (design §9.3, his 11-22 ruling): the prompt keeps printing the
+        # OLD-SCALE number (1.25 x internal + 15) whatever scale the row is stored on, so
+        # this shadow judge's verdict series does not shift for a reason unrelated to the
+        # position. tests/test_ep_score_0_100_invariant.py pins the prompt byte-identical.
+        "ep_score": model_prompt_score(thesis) or model_prompt_score(position),
         "catalyst_quality": thesis.get("catalyst_quality") or position.get("catalyst_quality"),
     }
 
@@ -234,7 +239,7 @@ async def _fetch_entry_thesis(ticker, alert_date) -> Optional[dict]:
     pool = await get_pool()
     async with pool.acquire() as conn:
         row = await conn.fetchrow("""
-            SELECT catalyst, score_tier, ep_score, catalyst_quality
+            SELECT catalyst, score_tier, ep_score, ep_score_scale, alert_date, catalyst_quality
             FROM mi_ep_alerts WHERE ticker = $1 AND alert_date = $2
             ORDER BY ep_score DESC NULLS LAST LIMIT 1
         """, ticker, alert_date)

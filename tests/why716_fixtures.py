@@ -20,6 +20,14 @@ from zoneinfo import ZoneInfo
 from agents.market_intelligence.ep_detector import _score_ep
 
 _ET = ZoneInfo("America/New_York")
+
+# These rows are STORED rows from before the 2026-11-28 score-scale switch (bar 65): they are
+# scored with the scale that wrote them (ep_rubric.OUTPUT_SCALE_V2), so the fixture stays the
+# real case it was captured from and `/why` is exercised on an old-scale row.
+from agents.market_intelligence.ep_rubric import (  # noqa: E402
+    OUTPUT_SCALE_V2 as _OUTPUT_SCALE_V2, SCORE_WEIGHTS as _LIVE_WEIGHTS,
+)
+_V2_WEIGHTS = {**_LIVE_WEIGHTS, "output_scale": _OUTPUT_SCALE_V2}
 DAY = date(2026, 10, 30)
 
 
@@ -31,7 +39,8 @@ def _scan_row(*, gap, quality, adv_dollar, float_shares, vol_pct, rel_volume, at
     score, breakdown = _score_ep(
         gap_pct=gap, rel_volume=rel_volume, catalyst_quality=quality,
         profile={"floatShares": float_shares}, regime_multiplier=1.0,
-        vol_percentile=vol_pct, adv_dollar=adv_dollar, in_active_theme=False)
+        vol_percentile=vol_pct, adv_dollar=adv_dollar, in_active_theme=False,
+        weights=_V2_WEIGHTS)
     return {
         "scan_time_et": at, "ep_score": score, "score_breakdown": breakdown,
         "score_side": "separation", "ep_bar": 65.0, "catalyst_quality": quality,

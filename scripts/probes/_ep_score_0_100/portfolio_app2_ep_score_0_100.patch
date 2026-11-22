@@ -1,0 +1,68 @@
+--- a/pages/Apollo_Trades.py
++++ b/pages/Apollo_Trades.py
+@@ -964,8 +964,17 @@
+             lambda v: f"${v:.2f}" if pd.notna(v) else "—")
+     drill_disp["gap_pct"] = drill_disp["gap_pct"].apply(
+         lambda v: f"{v:+.1f}%" if pd.notna(v) else "—")
+-    drill_disp["ep_score"] = drill_disp["ep_score"].apply(
+-        lambda v: f"{v:.0f}" if pd.notna(v) and v > 0 else "—")  # 0 = not EP-scored (9m)
++    # EP score 0-100 (Apollo 2026-11-28): the export ships `ep_score` already converted to
++    # TODAY'S scale, plus `ep_score_scale` (the tag of the stored number). A scale-1 row is the
++    # pre-2026-08-22 rubric: not convertible, shown as written and marked. Older snapshots
++    # carry no tag column — then every row renders as before.
++    _scale = (drill["ep_score_scale"] if "ep_score_scale" in drill.columns
++              else pd.Series([None] * len(drill), index=drill.index))
++    drill_disp["ep_score"] = [
++        "—" if not (pd.notna(v) and v > 0)          # 0 = not EP-scored (9m)
++        else f"{v:.0f}" + (" (old scale)" if pd.notna(sc) and int(sc) == 1 else "")
++        for v, sc in zip(drill_disp["ep_score"], _scale)
++    ]
+     drill_disp["r_multiple"] = drill_disp["r_multiple"].apply(
+         lambda v: f"{v:+.2f}" if pd.notna(v) else "—")
+     drill_disp["total_pnl"] = drill_disp["total_pnl"].apply(
+--- a/apollo_data.py
++++ b/apollo_data.py
+@@ -31,7 +31,12 @@
+     regime             TEXT       'Bull' | 'Choppy' | 'Correcting' | 'Crisis'
+     gap_pct            FLOAT
+     catalyst_quality   TEXT       'game_changer' | 'strong' | 'routine'
+-    ep_score           FLOAT      0-115 (post-uncap)
++    ep_score           FLOAT      0-100 scale (Apollo 2026-11-28: 1.25 x internal, alert bar 50).
++                                  The export converts every stored score to TODAY'S scale, so
++                                  this column is one scale across the switch. A row whose
++                                  ep_score_scale is 1 is the pre-2026-08-22 rubric: as written.
++    ep_score_stored    FLOAT      optional — the number exactly as Apollo stored it
++    ep_score_scale     INT        optional — the stored number's scale tag (1 / 10 / 2 / 3)
+     account_mode       TEXT       'live' | 'paper'
+     lowest_price_seen  FLOAT      Worst price during trade's open life
+     highest_price_seen FLOAT      Best price during trade's open life
+@@ -164,8 +169,9 @@
+     regime = rng.choices(_REGIMES, weights=_REGIME_WEIGHTS, k=1)[0]
+     catalyst = rng.choices(_CATALYSTS, weights=_CATALYST_WEIGHTS, k=1)[0]
+     gap_pct = round(rng.uniform(8.0, 35.0), 2)
+-    # ep_score: post-uncap range 70-115 in Bull, 70-95 elsewhere
+-    ep_score = round(rng.uniform(70.0, 115.0 if regime == "Bull" else 95.0), 1)
++    # ep_score: the 0-100 scale — alerts sit at or above the bar 50; the top is 97.5 on a
++    # Bull day and 81.2 elsewhere (Apollo ep_rubric, 2026-11-28)
++    ep_score = round(rng.uniform(50.0, 97.5 if regime == "Bull" else 81.2), 1)
+ 
+     return {
+         "ticker": ticker,
+--- a/funnel_data.py
++++ b/funnel_data.py
+@@ -164,9 +164,12 @@
+                       "Pooled with session_rvol the real move is -3.0pp, not -13.5pp."),
+     "session_rvol": ("confounded with filter_other — see funnel_data.py "
+                       "STAGE_CAVEATS. Pooled the real move is -3.0pp, not +5.7pp."),
+-    "below_bar": ("the alert bar held constant at \"score < 50\" through the "
+-                  "whole clean window (no threshold change) — this rise is "
+-                  "real: scored names increasingly landing under that fixed bar."),
++    "below_bar": ("the alert bar held constant through the whole clean window "
++                  "(no threshold change) — it read \"score < 50\" on the old rubric "
++                  "there. That 50 is NOT today's bar 50: from 2026-11-28 Apollo's "
++                  "scores run 0-100 and reasons read \"score N < bar 50\", the same "
++                  "internal bar that read 65 from 2026-08-22. This rise is real: "
++                  "scored names increasingly landing under that fixed bar."),
+     "blocked": ("post-alert fill rate, not a gate — its denominator is "
+                 "alerted names, and the 2026-07-17 live-account cutover "
+                 "lands inside the second half of the clean window, so this "

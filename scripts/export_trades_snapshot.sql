@@ -44,7 +44,13 @@ SELECT COALESCE(json_agg(t), '[]'::json) FROM (
            regime,
            gap_pct::float8 AS gap_pct,
            catalyst_quality,
-           COALESCE(ep_score, 0)::float8 AS ep_score,
+           -- EP score 0-100 (2026-11-22): the dashboard's Score column shows the score on TODAY'S scale. Each
+           -- stored score is converted by its own scale tag (untagged rows: by date) — the expression is
+           -- ep_rubric.score_on_current_scale_sql(...) verbatim, pinned by tests/test_ep_score_0_100_invariant.py.
+           -- A pre-2026-08-22 row (scale 1, the old rubric) is not convertible and ships as written.
+           COALESCE((CASE (CASE WHEN ep_score_scale IS NOT NULL THEN ep_score_scale WHEN alert_date < DATE '2026-08-22' THEN 1 WHEN alert_date < DATE '2026-11-28' THEN 2 WHEN alert_date IS NOT NULL THEN 3 END)::SMALLINT WHEN 10 THEN ROUND(((((ep_score) - 0.0) / 1.0 * 1.25 + 0) * 10)::float8) / 10 WHEN 2 THEN ROUND(((((ep_score) - 15) / 1.25 * 1.25 + 0) * 10)::float8) / 10 ELSE (ep_score) END), 0)::float8 AS ep_score,
+           COALESCE(ep_score, 0)::float8 AS ep_score_stored,
+           (CASE WHEN ep_score_scale IS NOT NULL THEN ep_score_scale WHEN alert_date < DATE '2026-08-22' THEN 1 WHEN alert_date < DATE '2026-11-28' THEN 2 WHEN alert_date IS NOT NULL THEN 3 END)::SMALLINT AS ep_score_scale,
            account_mode,
            lowest_price_seen::float8 AS lowest_price_seen,
            highest_price_seen::float8 AS highest_price_seen,

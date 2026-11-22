@@ -116,6 +116,8 @@ async def run_historical_scan(
                 "gap_pct": c["gap_pct"],
                 "rel_volume": c["rel_volume"],
                 "ep_score": 80,
+                # a fixed placeholder, not a rubric score: it is on NO scale (tag NULL)
+                "ep_score_scale": None,
                 "score_tier": "HIGH",
                 "catalyst_quality": "unknown",
                 "catalyst": f"Historical scan: {c['gap_pct']:.1f}% gap, {c['rel_volume']:.1f}x rvol",
@@ -470,8 +472,7 @@ async def main(args: argparse.Namespace) -> None:
         result = await run_backtest(
             from_date=from_date,
             to_date=to_date,
-            min_score=70,
-            source_filter="historical_scan",
+            source_filter="historical_scan",   # min_score defaults to the acting HIGH bar
         )
         report = generate_report(result)
         print(report)

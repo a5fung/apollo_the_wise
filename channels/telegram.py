@@ -27,6 +27,7 @@ from shared.output_ceilings import max_tokens_for
 from shared.models import MemoryEntry
 from shared.secrets import get_secrets
 from shared.dates import et_hhmm
+from shared.ep_scale import EP_ALERT_BAR
 from shared import telegram_format as tf
 from shared.telegram_format import chunk_html, md_to_html, to_plain
 
@@ -663,7 +664,7 @@ class TelegramChannel:
             '🔔 `show watchlist` · 📌 `track bitcoin with 5%` · ❌ `drop oil`\n'
             "\n"
             "*EP Trading Rules (Qullamaggie v2)*\n"
-            "• Filters: score >= 65 bar = HIGH (presented scale) · ADV >= $1M · ATR% <= 15% · MCap >= $500M\n"
+            f"• Filters: score >= {EP_ALERT_BAR} bar = HIGH (scores run 0-100) · ADV >= $1M · ATR% <= 15% · MCap >= $500M\n"
             "• Entry: 1-min ORB at 9:31 ET · Stop = ORB low · bracket auto-submitted\n"
             "• Skip if ORB range > 1.5x ATR-14 or ORB high never broken\n"
             "• Day 1: hold full · Day 2+: trail 10/20-SMA · stop floor = Day 1 low\n"
@@ -687,7 +688,7 @@ class TelegramChannel:
             "*EP Trading Rules (Qullamaggie v2)*\n"
             "\n"
             "*Pre-Trade Filters*\n"
-            "• EP Score >= 70 (HIGH tier)\n"
+            f"• EP Score >= {EP_ALERT_BAR} (HIGH tier, scores run 0-100)\n"
             "• ADV >= $1M · ATR% <= 15% · MCap >= $500M\n"
             "\n"
             "*Entry — Opening Range Breakout*\n"
@@ -791,7 +792,9 @@ class TelegramChannel:
                         emoji = "✅" if pnl > 0 else "❌"
                         entry = t.get("entry_price")
                         hold = t.get("hold_days", 0)
-                        score = t.get("ep_score", 0)
+                        # the market agent converts a stored score to today's scale
+                        # (ep_score_shown); this container cannot import its rubric.
+                        score = t.get("ep_score_shown") or t.get("ep_score") or 0
                         # Get exit price from exits JSON
                         exits = t.get("exits", [])
                         if isinstance(exits, str):
@@ -805,7 +808,7 @@ class TelegramChannel:
                         exit_str = f"${exit_price:.2f}" if exit_price else "?"
                         lines.append(
                             f"  {emoji} *{t['ticker']}* ${pnl:+,.2f} ({hold}d)\n"
-                            f"      {entry_str} → {exit_str} · {exit_reason} · score {score:.0f}"
+                            f"      {entry_str} → {exit_str} · {exit_reason} · score {score:.0f}{t.get('ep_score_mark', '')}"
                         )
                     lines.append("")
 
@@ -840,7 +843,7 @@ class TelegramChannel:
                             stop = p.get("stop_price")
                             shares = p.get("remaining_shares", 0)
                             hold = p.get("hold_days", 0)
-                            score = p.get("ep_score", 0)
+                            score = p.get("ep_score_shown") or p.get("ep_score") or 0
                             pnl = p.get("total_pnl", 0)
                             pnl_emoji = "🟢" if pnl > 0 else "🔴" if pnl < 0 else "⚪"
 
@@ -849,7 +852,7 @@ class TelegramChannel:
                             lines.append(
                                 f"  {pnl_emoji} *{ticker}* · {hold}d\n"
                                 f"      Entry: {entry_str} · Stop: {stop_str}\n"
-                                f"      {shares:.0f} shares · Score: {score:.0f}\n"
+                                f"      {shares:.0f} shares · Score: {score:.0f}{p.get('ep_score_mark', '')}\n"
                                 f"      Unreal P&L: ${pnl:+,.2f}"
                             )
                         lines.append("")
@@ -915,13 +918,13 @@ class TelegramChannel:
                         for t in p_closed_list[:3]:
                             pnl = t.get("total_pnl", 0)
                             emoji = "✅" if pnl > 0 else "❌"
-                            score = t.get("ep_score", 0)
+                            score = t.get("ep_score_shown") or t.get("ep_score") or 0
                             gap = t.get("gap_pct")
                             gap_str = f" +{gap:.1f}%" if gap else ""
                             num_att = _attempt_count(t.get("entries"))
                             att_str = f" {num_att}x" if num_att > 1 else ""
                             lines.append(
-                                f"  {emoji} *{t['ticker']}*{gap_str} score={score:.0f}{att_str} "
+                                f"  {emoji} *{t['ticker']}*{gap_str} score={score:.0f}{t.get('ep_score_mark', '')}{att_str} "
                                 f"${pnl:+,.2f} ({t.get('hold_days', 0)}d)"
                             )
                             lines += _fmt_attempts(t.get("entries"), t.get("exits"))

@@ -185,8 +185,9 @@ def _legacy_eligibility(
       candidates are also blocked upstream at enqueue; this is the correct label
       for any straggler. The 9M stock CONDITION that feeds other setups is a
       separate live signal — see 357_sugar_babies_role_memo.)
-    - MAGNA53 legacy auto-entry = HIGH tier = ep_score >= the regime EP
-      threshold (the same threshold ep_detector grades HIGH against).
+    - MAGNA53 legacy auto-entry = HIGH tier = ep_score >= the ACTING HIGH bar
+      (`ep_rubric.acting_ep_bar` — the bar ep_detector grades HIGH against; the
+      caller passes it, not the regime row's per-regime number).
     - Any other non-deprecated strategy (e.g. a shadow strategy under
       evaluation): 'unclassified' rather than GUESS a rule — a wrong flag would
       poison the very real-contest filter this feeds. Tri-state string, never a
@@ -277,7 +278,13 @@ async def run_shadow_allocation(target_date: date) -> dict:
         return {"n_candidates": 0, "n_winners": 0, "top_picks": [], "lower_ranked": []}
 
     regime = await get_current_regime()
-    ep_threshold = regime.get("ep_threshold", 70)  # #415: MAGNA53 HIGH-tier cutoff for legacy_eligible
+    # #415 legacy_eligible compares the score to the bar that ACTS (his 2026-11-22 ruling,
+    # fork 6): the uniform separation bar while that switch is ON, the regime's own bar
+    # only on the revert side. It used to read the regime row's per-regime bar (default 70)
+    # — a different scale from the score, wrong regardless of the 0-100 change. Shadow
+    # label only.
+    from agents.market_intelligence.ep_rubric import acting_ep_bar
+    ep_threshold, _sep_on = await acting_ep_bar(regime.get("ep_threshold", 70))
     deprecated_strategies = await db.get_deprecated_strategy_signal_types()  # #415: their candidates = legacy-ineligible
     candidates = candidates_from_pending_rows(rows, regime_label=regime.get("regime", "Bull"))
     ranked = rank_candidates(candidates)

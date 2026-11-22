@@ -219,6 +219,7 @@ from shared.dates import _ET
 # Same-directory shadow import — this module still imports NOTHING from broker/.
 from agents.market_intelligence.exit_path_shadow import _sma_trail
 
+from agents.market_intelligence.ep_rubric import scale_tag_of_copy
 from agents.market_intelligence.db import (
     _f,
     count_delayed_entry_unscoreable,
@@ -964,6 +965,7 @@ def _member_context(seed_row: dict) -> dict:
     """The EP-day context stamped on every row, carried from the walk-seed row."""
     return {
         "ep_score": _f(seed_row.get("ep_score")),
+        "ep_score_scale": seed_row.get("ep_score_scale"),
         "catalyst_grade": seed_row.get("catalyst_grade"),
         "in_active_theme": seed_row.get("in_active_theme"),
         "gap_pct": _f(seed_row.get("gap_pct")),
@@ -1021,6 +1023,9 @@ async def enroll_new_members(today: date) -> int:
                 "eval_status": "complete" if close is not None else "unscoreable",
                 "unscoreable_reason": None if close is not None else "missing_daily_bar",
                 "ep_score": _f(c.get("ep_score")), "catalyst_grade": grade,
+                # the SOURCE row's tag (alert, else scan log) — a score enrolled days
+                # after its EP day keeps its own scale (design C4)
+                "ep_score_scale": scale_tag_of_copy(c, ep_date),
                 "in_active_theme": c.get("in_active_theme"),
                 "gap_pct": _f(c.get("gap_pct")), "prev_close": _f(c.get("prev_close")),
                 "ep_dollar_volume": ep_dollar_volume,
@@ -1270,6 +1275,7 @@ def _base_watch_row(ticker, ep_date, session_date, session_idx, ctx, state) -> d
         "day_volume": None, "bar_source": "missing",
         "eval_status": "complete", "unscoreable_reason": None,
         "ep_score": ctx["ep_score"], "catalyst_grade": ctx["catalyst_grade"],
+        "ep_score_scale": ctx.get("ep_score_scale"),
         "in_active_theme": ctx["in_active_theme"], "gap_pct": ctx["gap_pct"],
         "prev_close": ctx["prev_close"], "ep_dollar_volume": ctx["ep_dollar_volume"],
         "extension_pct": ctx["extension_pct"], "screen_member": ctx["screen_member"],
@@ -1344,6 +1350,7 @@ async def _record_trigger(*, ticker, ep_date, session_date, session_idx, fire, c
         "adr20_pct": adr, "adr20_n": adr_n,
         "gap_high_exceeded_before": bool(state.get("gap_high_exceeded")),
         "in_active_theme": ctx["in_active_theme"], "ep_score": ctx["ep_score"],
+        "ep_score_scale": ctx.get("ep_score_scale"),
         "catalyst_grade": ctx["catalyst_grade"], "screen_member": ctx["screen_member"],
         "screen_version": ctx["screen_version"] or SCREEN_VERSION,
         # ONE definition (db.py schema comment): blind sessions inside THIS attempt's
@@ -1805,6 +1812,7 @@ async def _record_attempt_trigger(cand: dict, shape: str, *, fire: dict, fire_da
         "gap_high_exceeded_before": ghe,
         "in_active_theme": cand.get("in_active_theme"),
         "ep_score": _f(cand.get("ep_score")),
+        "ep_score_scale": cand.get("ep_score_scale"),
         "catalyst_grade": cand.get("catalyst_grade"),
         "screen_member": cand.get("screen_member"),
         "screen_version": cand.get("screen_version") or SCREEN_VERSION,

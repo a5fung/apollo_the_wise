@@ -106,6 +106,12 @@ themes emerge from price action, never a hypothesis fed in):
   Needs the ticker to CORRELATE with other names — a single name never clusters alone.
 - **Lane 2 — narrative tracking**, two sub-lanes, both feeding
   `get_narrative_theme_candidates` → the judge's `active_narratives` context:
+  - ⚠ **The grouping prompt's `ep N` is the 2026-08-22-scale score, on purpose** (2026-11-22,
+    `ep_rubric.model_prompt_score`): EP scores are stored 0-100 from 2026-11-28, but this
+    prompt (v1 and v2) keeps printing the number it always printed, because its cohorts
+    reach the load-bearing grade judge. Changing what the model reads is a grading-input
+    change (operator sign-off + the ADR 0030 judge-eval gate). The population cut is
+    `ep_rubric.LANE2_MIN_EP_SCORE`. Pinned byte-identical: `tests/test_ep_score_0_100_invariant.py`.
   - `discover_narrative_themes` (#167, `theme_engine.py`, source='narrative_cogap')
     — SAME-DAY co-gap: groups today's EP alerts by shared story via one Sonnet call.
     Drops the whole pass below 2 qualifying alerts (`len(cand) < 2`) and requires
