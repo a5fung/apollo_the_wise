@@ -955,26 +955,78 @@ def test_17_the_management_judge_prompt_is_byte_identical_before_and_after():
         assert "EP score: 105.0  |" in prompt(SCALE_V3, where)      # the old-scale number
 
 
-def test_17_the_population_of_model_inputs_is_the_two_the_design_names():
-    """Derived, not hand-listed: every module that both builds a model prompt and reads an EP
-    score. A new one fails here until it is read and either routed through model_prompt_score
-    or named as carrying no score in its prompt text."""
-    # source-pin-ok: a population check — "which modules put a score into a model prompt"
-    # can only be derived from source; the two named ones are then exercised behaviourally
-    # by the byte-identity tests above
-    carries_score_in_prompt = {"theme_engine.py", "mgmt_judge.py"}
-    reads = set()
-    for path in sorted(MI.glob("*.py")):
-        src = path.read_text()
-        if "model_prompt_score" in src and path.name != "ep_rubric.py":
-            reads.add(path.name)
-    assert reads == carries_score_in_prompt
-    # the load-bearing grade judge carries ep_score in its payload dict, and its PROMPT prints
-    # none of it (checked against the prompt builder's own source, not assumed)
+# Every shipped module that BOTH calls a language model AND reads an EP score, each named with
+# what its prompt does with the number. Derived below from source; a new module fails the test
+# until it is read and added here on purpose.
+_MODEL_CALLERS_THAT_READ_A_SCORE = {
+    "theme_engine.py": "PROMPT PRINTS IT — Lane-2 grouping (v1 + v2); cohorts reach the tier-"
+                       "setting judge. Kept on the 08-22 scale via model_prompt_score (C1).",
+    "mgmt_judge.py": "PROMPT PRINTS IT — the shadow management judge. Kept on the 08-22 scale "
+                     "via model_prompt_score (design §9.3).",
+    "ep_grade_judge.py": "the load-bearing judge: ep_score rides in its payload dict only; "
+                         "_build_judge_prompt prints none of it (asserted below).",
+    "ep_detector.py": "the catalyst grader runs BEFORE the score exists; ep_score appears in "
+                      "scoring, scan-log rows and audit JSON, never in the grader prompt.",
+    "postmortem.py": "NARRATIVE model (operator-facing prose, no grade, no order): reads the "
+                     "alert as JSON context — today's-scale score, with the bar converted too.",
+    "system_review.py": "NARRATIVE model (the weekly review): its loser list carries the score "
+                        "on today's scale (helper on read, design §9.3).",
+    "agent.py": "the free-form chat reply (_handle_general): its context prints the ACTING BAR "
+                "and the alert COUNT, no score. Every other ep_score use is a Telegram render.",
+    "scheduler.py": "two model calls (stock descriptions, the chart-axis shadow): neither "
+                    "prompt carries a score; ep_score is in the ep_alert audit summary only.",
+}
+# how a module reaches a model here: the shared client / models modules, the judge transport,
+# or a raw client call
+_MODEL_CALL_MARKERS = ("from shared.llm", "import shared.llm", "judge_transport",
+                       "make_async_anthropic", "_get_anthropic_client", "messages.create")
+
+
+def test_17_the_population_of_model_inputs_is_derived_and_every_member_is_named():
+    """Critic C1 was a model input the inventory missed. This derives the population —
+    every module under agents/market_intelligence that calls a model AND reads `ep_score` —
+    so the next one cannot be missed the same way."""
+    # source-pin-ok: a population check — "which modules both call a model and read a score"
+    # can only be derived from source; the two that PRINT it are exercised behaviourally by
+    # the byte-identity tests above
     import inspect
+    found = set()
+    for path in sorted(MI.rglob("*.py")):
+        if "backtester" in path.parts:
+            continue
+        src = path.read_text()
+        code = "\n".join(line for line in src.splitlines() if not line.lstrip().startswith("#"))
+        if any(m in code for m in _MODEL_CALL_MARKERS) and re.search(r"[\"']ep_score[\"']", code):
+            found.add(path.name)
+    assert found == set(_MODEL_CALLERS_THAT_READ_A_SCORE), (
+        "the set of modules that call a model and read an EP score changed — read the new "
+        "one's prompt, then name it with what its prompt does with the number: "
+        f"{sorted(found ^ set(_MODEL_CALLERS_THAT_READ_A_SCORE))}")
+    # the two whose prompt PRINTS the score are exactly the two routed through the helper
+    routed = {p.name for p in MI.glob("*.py")
+              if "model_prompt_score" in p.read_text() and p.name != "ep_rubric.py"}
+    assert routed == {n for n, why in _MODEL_CALLERS_THAT_READ_A_SCORE.items()
+                      if why.startswith("PROMPT PRINTS IT")}
     from agents.market_intelligence import ep_grade_judge
     assert "ep_score" in inspect.getsource(ep_grade_judge.assemble_judge_inputs)
     assert "ep_score" not in inspect.getsource(ep_grade_judge._build_judge_prompt)
+
+
+def test_17_the_narrative_models_get_one_scale_score_and_bar_together():
+    """The postmortem model reads the alert as JSON. A pre-switch alert's score and the bar
+    beside it are both converted, so the narrative never sets a new-scale score against an
+    old-scale bar; the scale tag itself is not passed to the model."""
+    from agents.market_intelligence.postmortem import _alert_on_todays_scale
+    old = {"catalyst": "c", "catalyst_quality": "strong", "ep_score": 96.2, "ep_score_scale": 2,
+           "alert_date": date(2026, 10, 30), "score_tier": "HIGH"}
+    out = _alert_on_todays_scale(old)
+    assert out["ep_score"] == 81.2 and "ep_score_scale" not in out and "alert_date" not in out
+    assert "ep_score_old_scale" not in out
+    legacy = _alert_on_todays_scale({**old, "ep_score": 88.0, "ep_score_scale": 1})
+    assert legacy["ep_score"] == 88.0 and legacy["ep_score_old_scale"] is True
+    assert _alert_on_todays_scale(None) is None
+    assert er.shown_score({"ep_bar": 65.0, "score_side": "separation"}, "ep_bar") == 50.0
+    assert er.shown_score({"ep_bar": 75.0, "score_side": "legacy"}, "ep_bar") == 75.0
 
 
 # ── 15. the independent rebuild ─────────────────────────────────────────────────────────────
@@ -1119,3 +1171,89 @@ async def test_14_the_backfill_runs_every_table_once_and_is_a_cheap_no_op_afterw
     conn.execute = AsyncMock()
     assert await db.backfill_ep_score_scale() == {t: 0 for t in _tagged_tables()}
     conn.execute.assert_not_awaited()
+
+
+# ── the two writers on the money path copy the alert's own tag ──────────────────────────────
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("alert,expect", [
+    ({"ep_score": 86.0, "ep_score_scale": 2, "alert_date": date(2026, 11, 25)}, SCALE_V2),
+    ({"ep_score": 71.0, "ep_score_scale": 3}, SCALE_V3),
+    ({"ep_score": 71.0, "ep_score_scale": 1}, SCALE_V1),     # a separation-OFF day's alert
+    ({"ep_score": 71.0}, "by the insert date"),               # no tag on the dict: ITS day
+    ({"ep_score": None}, None),                               # no score, no tag
+    (None, None),
+], ids=["tag2", "tag3", "legacy-side", "untagged", "no-score", "no-alert"])
+async def test_16_the_skipped_trade_row_carries_the_alerts_own_tag(monkeypatch, alert, expect):
+    from unittest.mock import AsyncMock
+    from agents.market_intelligence.broker import live_tracker as lt
+    from tests.conftest import make_mock_pool
+    pool, conn = make_mock_pool()
+    conn.execute = AsyncMock()
+    monkeypatch.setattr(lt, "get_pool", AsyncMock(return_value=pool))
+    day = date(2026, 12, 3)
+    await lt._insert_skipped_trade("AAA", day, alert, None, "block:max_positions",
+                                   signal_type="magna53", account_mode="live")
+    sql, *args = conn.execute.await_args.args
+    assert "account_mode, ep_score_scale)" in sql and len(args) == 10
+    assert args[-1] == (er.scale_version_for_date(day) if expect == "by the insert date" else expect)
+    assert args[2] == (alert or {}).get("ep_score")           # the score itself is untouched
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("ctx_extra,expect", [
+    ({"ep_score": 86.0, "ep_score_scale": 2}, SCALE_V2),
+    ({"ep_score": 71.0, "ep_score_scale": 1}, SCALE_V1),
+    ({"ep_score": 71.0}, "by the entry date"),
+], ids=["tag2", "legacy-side", "untagged"])
+async def test_16_the_entry_row_carries_the_alerts_own_tag(monkeypatch, ctx_extra, expect):
+    """The REAL submit_trade_entry against the fake book of the cap-race test: the
+    `INSERT INTO mi_live_trades` binds the alert's own scale tag last ($18), never the
+    current constant — and every earlier position is where it was."""
+    from tests import test_461_cap_toctou_race as cap
+    db = cap.FakeDB()
+    cap._wire(monkeypatch, db)
+    seen: list[tuple] = []
+    real = cap.FakeConn.fetchval
+
+    async def spy(self, sql, *args):
+        if "INSERT INTO mi_live_trades" in " ".join(sql.split()):
+            seen.append(args)
+        return await real(self, sql, *args)
+
+    monkeypatch.setattr(cap.FakeConn, "fetchval", spy)
+    await cap.ep.submit_trade_entry(
+        alert_context={"ticker": "AAA", "catalyst_quality": "strong", "gap_pct": 10.0, **ctx_extra},
+        spec_builder=cap._spec_builder, regime_record=None, strategy_label="ORB",
+        signal_type="magna53", today=cap._TODAY, atr_14=1.0, fade_midpoint_ratio=None)
+    assert len(seen) == 1, "the entry INSERT did not run"
+    args = seen[0]
+    assert len(args) == 18
+    assert args[-1] == (er.scale_version_for_date(cap._TODAY) if expect == "by the entry date"
+                        else expect)
+    assert (args[0], args[2], args[14], args[15]) == ("AAA", ctx_extra["ep_score"], "magna53", "live")
+
+
+def test_a_placeholder_zero_is_never_converted_into_a_negative_score():
+    """The entry pipeline stores 0 when an alert carries no score. On a scale-2 row that 0 is
+    below the scale's own floor (15): it is shown as written, not as "-15"."""
+    assert score_on_current_scale(0, SCALE_V2) == (0.0, True)
+    assert score_on_current_scale(14.9, SCALE_V2) == (14.9, True)
+    assert score_on_current_scale(15.0, SCALE_V2) == (0.0, True)       # the scale's real floor
+    assert score_on_current_scale(15.1, SCALE_V2) == (0.1, True)
+    assert er.shown_score({"ep_score": 0, "alert_date": date(2026, 10, 1)}) == 0.0
+
+
+def test_the_backfill_statements_are_in_the_deploy_time_prepare_gate():
+    """A back-fill statement Postgres rejects is only a logged warning at boot. The deploy gate
+    prepares every one of them against the production schema instead — derived from db.py's own
+    table list, so a 14th tagged table is prepared without anyone remembering to add it."""
+    import scripts.preflight_db_updates as pf
+    from agents.market_intelligence import db
+    stmts = db.ep_score_scale_backfill_statements()
+    assert len(stmts) == 3 * len(_tagged_tables()) == 39
+    registered = {sql for _label, sql in pf.SHADOW_WRITER_STATEMENTS}
+    assert all(sql in registered for _label, sql in stmts)
+    for table in _tagged_tables():
+        assert sum(1 for label, _ in stmts if f": {table} " in label) == 3

@@ -562,6 +562,12 @@ def _score_on_version(score, scale_version, target_version) -> tuple[float | Non
     internal = _internal_score(score, scale_version)
     if internal is None:
         return float(score), False
+    if internal < 0:
+        # Below the scale's own floor: no real score on the 1.25x+15 scale is under 15
+        # (internal 0). A stored 0 there is a PLACEHOLDER ("not EP-scored": the entry
+        # pipeline writes 0 when an alert carries no score) — pass it through as written
+        # rather than print "score -15".
+        return float(score), True
     return apply_output_scale(round(internal, 6), OUTPUT_SCALE_BY_VERSION[target_version]), True
 
 
@@ -711,9 +717,12 @@ def score_on_current_scale_sql(score_col: str, version_expr: str) -> str:
         mult, off = (sc["mult"], sc["offset"]) if sc else (1.0, 0.0)
         # float8 ROUND rounds a tie to EVEN, like Python's round() in apply_output_scale
         # (numeric ROUND rounds a tie away from zero: 81.25 -> 81.3 where Python says 81.2)
+        # a number under the scale's own floor is a placeholder, not a score: as written
+        # (the same rule as _score_on_version — a stored 0 must not read -15)
         whens.append(
-            f"WHEN {ver} THEN ROUND((((({score_col}) - {off}) / {mult} * {cur['mult']} "
-            f"+ {cur['offset']}) * 10)::float8) / 10")
+            f"WHEN {ver} THEN (CASE WHEN ({score_col}) < {off} THEN ({score_col}) ELSE "
+            f"ROUND((((({score_col}) - {off}) / {mult} * {cur['mult']} "
+            f"+ {cur['offset']}) * 10)::float8) / 10 END)")
     return f"(CASE {version_expr} {' '.join(whens)} ELSE ({score_col}) END)"
 
 

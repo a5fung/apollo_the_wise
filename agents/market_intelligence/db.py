@@ -5905,6 +5905,28 @@ def ep_score_scale_backfill_sql(table: str, score_col: str, date_col: str) -> li
     ]
 
 
+def _ep_score_scale_backfill_pending_sql(table: str, score_col: str, date_col: str) -> str:
+    """The cheap "is anything left to tag" probe ($1 = the switch date)."""
+    return (f"SELECT EXISTS (SELECT 1 FROM {table} WHERE ep_score_scale IS NULL "
+            f"AND {score_col} IS NOT NULL AND {date_col} < $1::date)")
+
+
+def ep_score_scale_backfill_statements() -> list[tuple[str, str]]:
+    """Every statement the tag back-fill runs, as (label, sql) — the deploy-time prepare gate
+    (scripts/preflight_db_updates.py) walks this, because a statement that fails here is only
+    a logged warning at boot and would leave a table untagged with nothing else noticing."""
+    from agents.market_intelligence.missed_outcomes import (
+        EP_SCORE_SCALE_TABLES as _MISSED_TABLES)
+    out: list[tuple[str, str]] = []
+    for table, score_col, date_col in EP_SCORE_SCALE_TABLES + _MISSED_TABLES:
+        out.append((f"db.backfill_ep_score_scale: {table} pending probe",
+                    _ep_score_scale_backfill_pending_sql(table, score_col, date_col)))
+        carve, by_date = ep_score_scale_backfill_sql(table, score_col, date_col)
+        out.append((f"db.backfill_ep_score_scale: {table} tag from the scan-log stamp", carve))
+        out.append((f"db.backfill_ep_score_scale: {table} tag by date", by_date))
+    return out
+
+
 async def backfill_ep_score_scale() -> dict:
     """Tag every pre-switch stored score with its scale version. Idempotent (WHERE tag IS
     NULL), so it is safe at every boot and a no-op after the first. Never raises: a table
@@ -5920,8 +5942,8 @@ async def backfill_ep_score_scale() -> dict:
                 # cheap exit first: after the first boot nothing is left to tag, and the
                 # carve-out below would still sort three months of scan log per table
                 pending = await conn.fetchval(
-                    f"SELECT EXISTS (SELECT 1 FROM {table} WHERE ep_score_scale IS NULL "
-                    f"AND {score_col} IS NOT NULL AND {date_col} < $1)", SCALE_V3_SWITCH_DATE)
+                    _ep_score_scale_backfill_pending_sql(table, score_col, date_col),
+                    SCALE_V3_SWITCH_DATE)
                 if not pending:
                     out[table] = 0
                     continue

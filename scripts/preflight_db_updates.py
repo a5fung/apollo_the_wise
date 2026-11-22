@@ -623,6 +623,16 @@ SHADOW_WRITER_STATEMENTS: list[tuple[str, str]] = [
 ]
 
 
+# EP score 0-100 (2026-11-22): the scale-tag back-fill's statements, DERIVED from db.py's own
+# table list (39 = 13 tables x probe + two UPDATEs). They run once at market-agent boot inside a
+# per-table try/except, so a statement Postgres rejects would be a logged warning and an
+# untagged table — prepared here instead, where it fails the deploy. The columns they name are
+# added by initialize_schema at boot, which the deploy runs before this gate.
+from agents.market_intelligence.db import ep_score_scale_backfill_statements  # noqa: E402
+
+SHADOW_WRITER_STATEMENTS.extend(ep_score_scale_backfill_statements())
+
+
 async def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     print("=== Preflight: DB UPDATE prepare validation ===\n")
