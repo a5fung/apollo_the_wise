@@ -1257,3 +1257,53 @@ def test_the_backfill_statements_are_in_the_deploy_time_prepare_gate():
     assert all(sql in registered for _label, sql in stmts)
     for table in _tagged_tables():
         assert sum(1 for label, _ in stmts if f": {table} " in label) == 3
+
+
+# ── review fixes (2026-11-22 adversarial review) ─────────────────────────────────────────────
+
+
+def test_every_module_level_statement_naming_the_tag_is_in_the_deploy_prepare_gate():
+    """The tag column is added by the market-agent's boot; the execution service reads it at
+    09:31 (the HIGH-alert SELECT). A statement that names the column and is not prepared at
+    deploy time first runs in the market — so the population is DERIVED (every module-level SQL
+    string under agents/market_intelligence that names `ep_score_scale`) and each member must be
+    registered, by identity, in the gate."""
+    import importlib
+    import scripts.preflight_db_updates as pf
+    registered = {id(sql) for _l, sql in (*pf.TRADE_LIFECYCLE_UPDATES, *pf.SHADOW_WRITER_STATEMENTS)}
+    found, missing = [], []
+    for path in sorted(MI.rglob("*.py")):
+        # the offline backtester is not on the deployed entry path (and is stubbed by other tests)
+        if "backtester" in path.parts:
+            continue
+        # the module's VALUES are read (what it would send to Postgres), never its text
+        mod = importlib.import_module(".".join(path.relative_to(REPO).with_suffix("").parts))
+        for name, val in list(vars(mod).items()):
+            if (isinstance(val, str) and "ep_score_scale" in val
+                    and re.match(r"\s*(--[^\n]*\n\s*)*(WITH|SELECT|INSERT|UPDATE)\b", val, re.I)):
+                found.append(f"{mod.__name__}.{name}")
+                if id(val) not in registered:
+                    missing.append(f"{mod.__name__}.{name}")
+    assert "agents.market_intelligence.broker.live_tracker._HIGH_ALERT_SELECT_SQL" in found
+    assert not missing, f"not prepared at deploy time: {missing}"
+
+
+def test_the_paper_lane_high_read_carries_the_tag_the_paper_entry_copies():
+    """The lowcap paper order step copies the lane row's score into mi_live_trades and tags it
+    with `scale_tag_of_copy`. Without the column in the read, the tag falls back to the date —
+    which marks a separation-OFF day's old-rubric score as the current scale."""
+    from agents.market_intelligence import db
+    assert re.search(r"\bep_score_scale\b", db._LOWCAP_PAPER_LANE_HIGHS_SQL)
+    row = {"ticker": "SMLL", "ep_score": 72.0, "ep_score_scale": SCALE_V1,
+           "alert_date": date(2026, 12, 1)}
+    assert er.scale_tag_of_copy(row, date(2026, 12, 1)) == SCALE_V1
+
+
+def test_a_placeholder_zero_reaches_a_model_as_zero_not_fifteen():
+    """The entry pipeline writes 0 when an alert carries no score. Before the switch the
+    management judge read "0" for such a position; mapping a new-scale 0 back (+15) would make it
+    read "15.0" — a changed model input with no real score behind it."""
+    assert er.model_prompt_score({"ep_score": 0.0, "ep_score_scale": SCALE_V3}) == 0.0
+    assert er.model_prompt_score({"ep_score": 0.0, "ep_score_scale": SCALE_V2}) == 0.0
+    # a real new-scale score still maps back exactly
+    assert er.model_prompt_score({"ep_score": 50.0, "ep_score_scale": SCALE_V3}) == 65.0

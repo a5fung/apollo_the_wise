@@ -659,6 +659,11 @@ def model_prompt_score(row, key: str = "ep_score"):
     ver = row_scale_version(row)
     if ver in (None, SCALE_V1, SCALE_V2):
         return score
+    if float(score) == 0.0:
+        # the entry pipeline's "no score" PLACEHOLDER (it writes 0 when an alert carries no
+        # score): the model read "0" before the switch, so it reads "0" after — never the
+        # "15.0" the +15 would make of it (the same rule as `_score_on_version` the other way)
+        return score
     return score_on_model_scale(score, ver)
 
 

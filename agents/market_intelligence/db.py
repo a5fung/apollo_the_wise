@@ -19069,7 +19069,11 @@ async def get_lowcap_paper_lane_tiered(today: "date", days: int) -> dict[str, "d
 
 _LOWCAP_PAPER_LANE_HIGHS_SQL = """
     SELECT ticker, alert_date, gap_pct, rel_volume, ep_score, score_tier, catalyst,
-           catalyst_quality, vol_percentile, detected_at
+           catalyst_quality, vol_percentile, detected_at,
+           -- the lane row's own scale tag: the paper entry copies it with the score
+           -- (scale_tag_of_copy) — without it a separation-OFF day's old-rubric score would
+           -- be tagged by date as the current scale
+           ep_score_scale
     FROM mi_lowcap_paper_lane_alerts
     WHERE alert_date = $1::date AND score_tier = 'HIGH'
     ORDER BY ep_score DESC, ticker
