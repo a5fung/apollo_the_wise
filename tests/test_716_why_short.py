@@ -294,3 +294,12 @@ def test_float_line_says_it_no_longer_scores():
     assert W["float"]["points"] == 0
     line = _component_line("float", 0, {"float_shares": 20_000_000}, W)
     assert "no longer scores" in line and "pays" not in line
+
+
+def test_a_row_scored_before_the_float_drop_shows_its_float_points_against_their_old_maximum():
+    row = _scored_row()
+    row["score_breakdown"] = {**row["score_breakdown"], "float": 5}
+    out = "\n".join(score_short_lines(row))
+    raw = sum(row["score_breakdown"].values())
+    assert "/5" in out.split("raw")[0]                       # the float part is listed with its old maximum
+    assert f"raw {raw:g} of 70" in out                       # 65 possible + the 5 it was scored under

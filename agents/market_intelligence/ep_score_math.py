@@ -432,6 +432,10 @@ def score_short_lines(row: dict | None) -> list[str]:
     scale, scale_ver = row_scale(row, w)
     parts = {k: _num(v) or 0.0 for k, v in breakdown.items()}
     maxima = part_maxima(w)
+    if (parts.get("float") or 0) > 0 and "float" not in maxima:
+        # A row scored before the 2026-11-22 float drop still carries its float points: show them against the
+        # maximum they were scored under, so "raw N of M" never reads N > M.
+        maxima["float"] = SCORE_WEIGHTS_LEGACY["float"]["points"]
     raw = sum(parts.values())
 
     shown: list[str] = []
