@@ -327,6 +327,19 @@ def _parents(tree: ast.AST) -> dict:
     return out
 
 
+_GRADE_MODULE = "shared.ep_scale"
+
+
+def _imports_grade_module(node) -> bool:
+    """`import shared.ep_scale [as x]` / `from shared import ep_scale` — the grade's own module
+    imported WHOLE (its names then reach the code as attributes of an alias the name walk
+    cannot follow, e.g. `getattr(x, ...)`). A name-import of EP_ALERT_BAR alone is not this."""
+    if isinstance(node, ast.Import):
+        return any(a.name == _GRADE_MODULE for a in node.names)
+    pkg, _, leaf = _GRADE_MODULE.rpartition(".")
+    return node.module == pkg and any(a.name == leaf for a in node.names)
+
+
 def _grade_refs(tree: ast.AST) -> list[tuple[str, int, str]]:
     """Every place a module names the grade: (enclosing function, line, kind) where kind is
     'import' (an import line), 'text' (inside an f-string — formatted into a message) or
@@ -341,7 +354,8 @@ def _grade_refs(tree: ast.AST) -> list[tuple[str, int, str]]:
     refs = []
     for node in ast.walk(tree):
         if isinstance(node, (ast.ImportFrom, ast.Import)):
-            if any(a.name.split(".")[-1] in _GRADE_NAMES for a in node.names):
+            if any(a.name.split(".")[-1] in _GRADE_NAMES for a in node.names) or (
+                    _imports_grade_module(node)):
                 refs.append(("<module>", node.lineno, "import"))
             continue
         ident = None
@@ -495,6 +509,9 @@ def test_outside_its_own_helpers_a_grade_is_only_ever_formatted_into_text():
 
 @pytest.mark.parametrize("snippet,kind", [
     ("from shared.ep_scale import ep_grade", "import"),
+    ("import shared.ep_scale", "import"),
+    ("import shared.ep_scale as _sc", "import"),
+    ("from shared import ep_scale", "import"),
     ("from agents.market_intelligence.ep_rubric import row_grade as _rg\nx = _rg(a)", "code"),
     ("if row_grade(alert) == 'A':\n    size = 2", "code"),
     ("alerts.sort(key=lambda a: a['ep_grade'])", "code"),
