@@ -58,6 +58,8 @@ from agents.market_intelligence.ep_rubric import (
     acting_bar_of,
     annotate_acting_bar,
     fmt_sub_bar_score,
+    grade_mark,
+    shown_score_text,
     in_near_miss_band,
     shown_score,
 )
@@ -457,12 +459,12 @@ def _format_ep_ticker_block(ep: dict, lead: str = "") -> list[str]:
         out.append(
             f"{lead}{tier_e} *{tier}* `{ep['ticker']}` gap *{ep['gap_pct']:.1f}%* "
             f"{vol_str} "
-            f"score *{ep['ep_score']:.0f}*{_regime_boost_tag(ep)} {cat_e} {quality} catalyst{gem}{conf}{ct_suffix}"
+            f"score *{shown_score_text(ep)}*{grade_mark(ep)}{_regime_boost_tag(ep)} {cat_e} {quality} catalyst{gem}{conf}{ct_suffix}"
         )
     else:
         out.append(
             f"{lead}{tier_e} {tier} `{ep['ticker']}` gap {ep['gap_pct']:.1f}%  "
-            f"{vol_str}  score {ep['ep_score']:.0f}{_regime_boost_tag(ep)} {cat_e} {quality} catalyst{ct_suffix}"
+            f"{vol_str}  score {shown_score_text(ep)}{grade_mark(ep)}{_regime_boost_tag(ep)} {cat_e} {quality} catalyst{ct_suffix}"
         )
     if ep.get("claude_analysis"):
         out.append(f"{lead}  _{_truncate_sentence(ep['claude_analysis'], 180)}_")
@@ -3446,7 +3448,7 @@ async def send_ep_alert(ep: dict, chat_id: int | None = None) -> None:
         f"{ct_line}"
         f"Gap: *{ep['gap_pct']:.1f}%* | {'pm RVOL' if _rv_pm else 'RVOL'}: *{_rv_str}*"
         + (f" (intensity *{ep['projected_vol_multiple']:.0f}x*)" if ep.get('projected_vol_multiple') else "")
-        + f" | Score: *{ep['ep_score']:.0f}*{_regime_boost_tag(ep)}\n"
+        + f" | Score: *{shown_score_text(ep)}*{grade_mark(ep)}{_regime_boost_tag(ep)}\n"
         + fire_line
         + _outcome_block + "\n"
         f"_{_why_label}{_why_text}_\n\n"

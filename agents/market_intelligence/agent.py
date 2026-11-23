@@ -73,7 +73,8 @@ from agents.market_intelligence.ep_detector import run_ep_scan, MIN_GAP_PCT, MIN
 from agents.market_intelligence.rs_engine import run_rs_engine, score_single_ticker
 from agents.market_intelligence.regime import run_regime_engine, get_current_regime
 from agents.market_intelligence.ep_rubric import (
-    acting_ep_bar, annotate_acting_bar, attach_shown_score, old_scale_mark, shown_score,
+    acting_ep_bar, annotate_acting_bar, attach_shown_score, grade_mark, old_scale_mark,
+    score_with_marks, shown_score,
 )
 from agents.market_intelligence.theme_engine import (
     run_theme_engine, get_today_themes, PerplexityUnavailableError,
@@ -506,8 +507,7 @@ def _format_catalyst_grade_block(grade: dict, analysis_cap: int = 400) -> list[s
     _bits.append("grade held all day" if not _rc else f"grade changed {_rc}x intraday")
     if grade.get("live_ep_score") is not None:
         _tier = grade.get("live_tier")
-        _bits.append(f"score {float(shown_score(grade, 'live_ep_score')):.0f}"
-                     f"{old_scale_mark(grade, 'live_ep_score')} "
+        _bits.append(f"score {score_with_marks(grade, 'live_ep_score')} "
                      + (f"({_tier} — alerted)" if _tier == "HIGH"
                         else f"({_tier} — briefing only)" if _tier
                         else "(under the alert bar — no alert)"))
@@ -820,13 +820,18 @@ def _why_verdict_line(ticker: str, target_date, alert, scan, grade, trade) -> st
         # stored rows: each on TODAY'S scale by its own stamp (design §4.4)
         what = (f"{alert.get('score_tier') or 'alert'} "
                 f"{float(shown_score(alert, row_date=target_date) or 0):g}"
-                f"{old_scale_mark(alert, row_date=target_date)}")
+                f"{old_scale_mark(alert, row_date=target_date)}"
+                f"{grade_mark(alert, row_date=target_date)}")
     elif scan and scan.get("filter_reason"):
         sc = shown_score(scan, row_date=target_date)
-        what = "not alerted" + (f" (score {float(sc):g})" if sc is not None else "")
+        what = "not alerted" + (
+            f" (score {float(sc):g}{grade_mark(scan, row_date=target_date)})"
+            if sc is not None else "")
     elif grade:
         gs = shown_score(grade, "live_ep_score", row_date=target_date)
-        what = "graded, never alerted" + (f" (score {float(gs):g})" if gs is not None else "")
+        what = "graded, never alerted" + (
+            f" (score {float(gs):g}{grade_mark(grade, 'live_ep_score', row_date=target_date)})"
+            if gs is not None else "")
     else:
         what = "no alert"
     # A name that never alerted and never traded has nothing to be "not bought": say only that.
@@ -4221,7 +4226,8 @@ class MarketIntelligenceAgent(BaseAgent):
                 if fr:
                     lines.append(f"  {sds} · dropped — {fr}")
                 elif sc is not None:
-                    lines.append(f"  {sds} · scored {int(sc)} {tier or ''}".rstrip())
+                    lines.append(
+                        f"  {sds} · scored {int(sc)}{grade_mark(r)} {tier or ''}".rstrip())
                 else:
                     lines.append(f"  {sds} · evaluated")
 
@@ -5184,7 +5190,7 @@ class MarketIntelligenceAgent(BaseAgent):
             pnl_positive = (r["total_pnl"] or 0) > 0
             status_emoji = "🟡" if is_open else ("✅" if pnl_positive else ("⊘" if is_skipped(r) else "❌"))
             date_str = r["alert_date"].strftime("%b %d")
-            score = (f"score={shown_score(r):.0f}{old_scale_mark(r)}"
+            score = (f"score={score_with_marks(r)}"
                      if r["ep_score"] else "")
             gap = f"gap={r['gap_pct']:.1f}%" if r["gap_pct"] else ""
 
@@ -5572,8 +5578,7 @@ class MarketIntelligenceAgent(BaseAgent):
                 tier_icon = "🔥" if a.get("score_tier") == "HIGH" else "⚡"
                 rs_str = f"  RS {a['rs_composite']:.0f}" if a.get("rs_composite") else ""
                 lines.append(
-                    f"  {tier_icon} `{a['ticker']}` score {shown_score(a, row_date=dt):.0f}"
-                    f"{old_scale_mark(a, row_date=dt)}"
+                    f"  {tier_icon} `{a['ticker']}` score {score_with_marks(a, row_date=dt)}"
                     f"  gap {a['gap_pct']:.1f}%  {a.get('catalyst_quality','?')}{rs_str}"
                 )
 
@@ -6696,7 +6701,7 @@ class MarketIntelligenceAgent(BaseAgent):
             # both an underscore in a Markdown surface and the fusion the operator hit.
             lines.append(
                 f"🎯 DETECTED — alert tier {alert['score_tier']} · "
-                f"score {int(shown_score(alert) or 0)}{old_scale_mark(alert)}"
+                f"score {score_with_marks(alert)}"
             )
             lines.append(
                 f"   gap {float(alert.get('gap_pct') or 0):+.1f}% · catalyst grade "
@@ -6764,7 +6769,8 @@ class MarketIntelligenceAgent(BaseAgent):
                 scan_bits = [f"gap {float(scan.get('gap_pct') or 0):+.1f}%"]
                 if scan.get("ep_score") is not None:
                     scan_bits.append(
-                        f"scan score {int(shown_score(scan))} {scan.get('score_tier') or ''}".rstrip()
+                        f"scan score {int(shown_score(scan))}{grade_mark(scan)} "
+                        f"{scan.get('score_tier') or ''}".rstrip()
                     )
                 lines.append("   " + ", ".join(scan_bits))
             else:
@@ -8076,7 +8082,7 @@ class MarketIntelligenceAgent(BaseAgent):
             for r in rows:
                 d_str = r["alert_date"].strftime("%b %d")
                 gap = f" gap={r['gap_pct']:.1f}%" if r['gap_pct'] else ""
-                score = (f" score={shown_score(r):.0f}{old_scale_mark(r)}"
+                score = (f" score={score_with_marks(r)}"
                          if r['ep_score'] else "")
                 reason = humanize(r['skip_reason']) or "unknown"
                 orb_hint = ""

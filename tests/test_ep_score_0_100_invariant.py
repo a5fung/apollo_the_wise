@@ -833,6 +833,59 @@ def test_14_the_tag_backfill_touches_the_tag_only_and_only_pre_switch_rows():
         assert f"t.{date_col} < DATE '2026-11-28'" in by_date
 
 
+@pytest.mark.parametrize("day", [date(2026, 8, 24), date(2026, 8, 25), date(2026, 8, 26),
+                                 date(2026, 8, 27), date(2026, 8, 28)])
+def test_14_a_side_less_scored_scan_row_from_08_24_to_08_28_is_the_separation_era_by_date(day):
+    """Precondition query Q1 (design §12): 326 SCORED mi_ep_scan_log rows dated 08-24..08-28
+    carry NO `score_side` and NO `ep_bar` (both columns arrived 08-31). They are the separation
+    era — version 2, the 1.25x+15 scale, including the retired x1.2 agreement boost (C6) — and
+    the only thing that can say so is their DATE. Checked on every path such a row takes:
+
+      - read in Python (the scan log has no tag column: bar stamp, else date);
+      - read in SQL (the same resolution, the fragment db.py uses for scan-log copies);
+      - the tag back-fill of the tables that DO carry a tag: the scan-log carve-out must SKIP
+        a stamp-less scan row (it has nothing to say) so the by-date step tags that ticker's
+        alert / trade rows as version 2."""
+    from agents.market_intelligence import db
+    row = {"scan_date": day, "ticker": "AAA", "ep_score": 96.2, "ep_bar": None,
+           "score_side": None}
+    assert er.scale_version_from_stamp(None, None) is None           # the stamp cannot say
+    assert er.row_scale_version(row) == SCALE_V2                     # the date does
+    assert er.resolve_scale_version(None, day, None, None) == SCALE_V2
+    assert er.shown_score(row) == 81.2 and er.old_scale_mark(row) == ""
+    assert er.model_prompt_score(row) == 96.2                        # a model reads it as stored
+    # the agreement-boost top of those days: 141 there = 126 today, unclamped
+    assert er.shown_score({**row, "ep_score": 141.0}) == 126.0
+    # SQL: the scan-log fragment (aliased `s`), run on the same row
+    frag = db._SCANLOG_SCALE_SQL.replace("s.", "")
+    assert _sqlite(frag, scan_date=day, ep_bar=None, score_side=None) == SCALE_V2
+    assert _sqlite(er.score_on_current_scale_sql("ep_score", frag), scan_date=day, ep_bar=None,
+                   score_side=None, ep_score=96.2) == pytest.approx(81.2)
+    # the back-fill: the carve-out's own predicate excludes the row, its version expression
+    # has no answer for it anyway, and the by-date step gives version 2
+    carve, by_date = db.ep_score_scale_backfill_sql("mi_ep_alerts", "ep_score", "alert_date")
+    assert "AND (s.ep_bar IS NOT NULL OR s.score_side IS NOT NULL)" in carve
+    assert "v.ver IS NOT NULL" in carve
+    from_log = er.scale_version_sql(None, None, bar_col="ep_bar", side_col="score_side")
+    assert _sqlite(from_log, ep_bar=None, score_side=None) is None
+    assert _sqlite("(ep_bar IS NOT NULL OR score_side IS NOT NULL)", ep_bar=None,
+                   score_side=None) == 0
+    by_date_expr = er.scale_version_sql(None, "t.alert_date")
+    assert f"SET ep_score_scale = {by_date_expr}" in " ".join(by_date.split())
+    assert _sqlite(by_date_expr.replace("t.", ""), alert_date=day) == SCALE_V2
+    # a LATER stamped row of the same era agrees with the date answer (no seam at 08-31)
+    assert er.resolve_scale_version(None, date(2026, 8, 31), 65, "separation") == SCALE_V2
+
+
+def test_14_08_22_and_08_23_hold_no_trading_day_so_the_date_rule_has_no_split_day_to_misread():
+    """Q1 also found no rows on 08-22 / 08-23: a weekend. The first separation-era trading day
+    is Monday 08-24, so "by date" never has to split a day between two rubrics."""
+    assert rule_eras.SEP_SCORE_DATE == date(2026, 8, 22)
+    assert date(2026, 8, 22).weekday() == 5 and date(2026, 8, 23).weekday() == 6
+    assert er.resolve_scale_version(None, date(2026, 8, 21)) == SCALE_V1
+    assert er.resolve_scale_version(None, date(2026, 8, 24)) == SCALE_V2
+
+
 # ── 16. a copied score keeps its source row's scale (critic C4) ─────────────────────────────
 
 

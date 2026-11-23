@@ -72,6 +72,7 @@
     "tests/test_drift_check_nightly.py": 6,
     "tests/test_ecosystem_reactivation.py": 5,
     "tests/test_ep_bar_display_acting.py": 1,
+    "tests/test_ep_grade.py": 1,
     "tests/test_ep_grade_judge.py": 1,
     "tests/test_ep_near_miss_band.py": 3,
     "tests/test_ep_replay.py": 1,
@@ -156,6 +157,6 @@
     "tests/test_yoy_prior_year_fallback.py": 2,
     "tests/test_yoy_writeback_and_window.py": 11
   },
-  "total": 445,
+  "total": 446,
   "unescaped": 357
 }

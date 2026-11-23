@@ -1,6 +1,6 @@
 --- a/pages/Apollo_Trades.py
 +++ b/pages/Apollo_Trades.py
-@@ -964,8 +964,17 @@
+@@ -964,8 +964,23 @@
              lambda v: f"${v:.2f}" if pd.notna(v) else "—")
      drill_disp["gap_pct"] = drill_disp["gap_pct"].apply(
          lambda v: f"{v:+.1f}%" if pd.notna(v) else "—")
@@ -10,19 +10,25 @@
 +    # TODAY'S scale, plus `ep_score_scale` (the tag of the stored number). A scale-1 row is the
 +    # pre-2026-08-22 rubric: not convertible, shown as written and marked. Older snapshots
 +    # carry no tag column — then every row renders as before.
++    # EP letter grade (Apollo 2026-11-22): the export also ships `ep_grade` (A >= 75 · B 60-74.9
++    # · C 50-59.9 · D < 50 on that same converted score; None for an ungraded row). Display
++    # only. Beside a grade the score keeps its decimal, so 74.9 never reads "75 · B".
 +    _scale = (drill["ep_score_scale"] if "ep_score_scale" in drill.columns
++              else pd.Series([None] * len(drill), index=drill.index))
++    _grade = (drill["ep_grade"] if "ep_grade" in drill.columns
 +              else pd.Series([None] * len(drill), index=drill.index))
 +    drill_disp["ep_score"] = [
 +        "—" if not (pd.notna(v) and v > 0)          # 0 = not EP-scored (9m)
-+        else f"{v:.0f}" + (" (old scale)" if pd.notna(sc) and int(sc) == 1 else "")
-+        for v, sc in zip(drill_disp["ep_score"], _scale)
++        else (f"{v:g} · {g}" if isinstance(g, str) and g
++              else f"{v:.0f}" + (" (old scale)" if pd.notna(sc) and int(sc) == 1 else ""))
++        for v, sc, g in zip(drill_disp["ep_score"], _scale, _grade)
 +    ]
      drill_disp["r_multiple"] = drill_disp["r_multiple"].apply(
          lambda v: f"{v:+.2f}" if pd.notna(v) else "—")
      drill_disp["total_pnl"] = drill_disp["total_pnl"].apply(
 --- a/apollo_data.py
 +++ b/apollo_data.py
-@@ -31,7 +31,12 @@
+@@ -31,7 +31,15 @@
      regime             TEXT       'Bull' | 'Choppy' | 'Correcting' | 'Crisis'
      gap_pct            FLOAT
      catalyst_quality   TEXT       'game_changer' | 'strong' | 'routine'
@@ -33,10 +39,13 @@
 +                                  ep_score_scale is 1 is the pre-2026-08-22 rubric: as written.
 +    ep_score_stored    FLOAT      optional — the number exactly as Apollo stored it
 +    ep_score_scale     INT        optional — the stored number's scale tag (1 / 10 / 2 / 3)
++    ep_grade           TEXT       optional — the EP letter grade of the converted score
++                                  ('A' >= 75 | 'B' 60-74.9 | 'C' 50-59.9 | 'D' < 50; NULL =
++                                  ungraded: not EP-scored, or the old rubric). Display only.
      account_mode       TEXT       'live' | 'paper'
      lowest_price_seen  FLOAT      Worst price during trade's open life
      highest_price_seen FLOAT      Best price during trade's open life
-@@ -164,8 +169,9 @@
+@@ -164,8 +172,9 @@
      regime = rng.choices(_REGIMES, weights=_REGIME_WEIGHTS, k=1)[0]
      catalyst = rng.choices(_CATALYSTS, weights=_CATALYST_WEIGHTS, k=1)[0]
      gap_pct = round(rng.uniform(8.0, 35.0), 2)

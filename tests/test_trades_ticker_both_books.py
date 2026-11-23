@@ -160,18 +160,19 @@ def _run(task, ticker=None):
 # deliberate #706 additions: the closed rows' % win/loss and the open row's size/stop line.
 # The fixture rows are October 2026 trades: their STORED scores (80 / 88) are on the 08-22 score
 # scale, so the list shows them on today's 0-100 scale (65 / 73) since the 2026-11-22 change —
-# the one difference from the pre-change output; every other byte is as it was.
+# and each carries its EP letter grade (display only, design §11) — the two differences from
+# the pre-change output; every other byte is as it was.
 GOLDEN_NO_TICKER_LIST = '''*Live Trade History (Alpaca · real money)*
 
-❌ *ZZLV* Oct 09 gap=22.5% score=65
+❌ *ZZLV* Oct 09 gap=22.5% score=65 · EP grade B
   ORB entry=$10.00 stop=$8.00 ×100
   10:20 (stop_hit) 100sh @$8.00 P&L $-200
   *Total P&L: $-200.00* · -20.0% (1d)
-❌ *ZZBO* Oct 02 gap=15.5% score=73
+❌ *ZZBO* Oct 02 gap=15.5% score=73 · EP grade B
   ORB entry=$10.00 stop=$8.00 ×100
   10:20 (stop_hit) 100sh @$8.00 P&L $-200
   *Total P&L: $-200.00* · -20.0% (1d)
-🟡 *ZZOP* Oct 01 gap=22.5% score=65
+🟡 *ZZOP* Oct 01 gap=22.5% score=65 · EP grade B
   ORB entry=$20.00 stop=$18.00 ×50
   ↗ open
   Open — 5d  Stop: $18.00

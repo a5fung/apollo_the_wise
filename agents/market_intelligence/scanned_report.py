@@ -35,7 +35,7 @@ Rendering rules honored here:
 """
 from __future__ import annotations
 
-from agents.market_intelligence.ep_rubric import shown_score
+from agents.market_intelligence.ep_rubric import grade_mark, shown_score
 import re
 from collections import Counter
 from datetime import date, datetime, timedelta, timezone
@@ -289,9 +289,13 @@ def _decided_line(s: dict) -> str:
     tier = al.get("score_tier") or sc.get("score_tier") or ""
     # stored rows: each source's score on TODAY'S scale, by that row's own scale stamp
     _day = s.get("day") or s.get("scan_date") or al.get("alert_date") or sc.get("scan_date")
-    score = (shown_score(al, row_date=_day) or shown_score(sc, row_date=_day)
-             or shown_score(g, "live_ep_score", row_date=_day))
-    score_s = f" {float(score):g}" if score is not None else ""
+    score, score_s = None, ""
+    for _src, _key in ((al, "ep_score"), (sc, "ep_score"), (g, "live_ep_score")):
+        score = shown_score(_src, _key, row_date=_day)
+        if score:
+            # the EP letter grade of the SAME row the number came from (display only, §11)
+            score_s = f" {float(score):g}{grade_mark(_src, _key, row_date=_day)}"
+            break
 
     if stage == "traded":
         pnl = sum(float(tr.get("total_pnl") or 0) for tr in s.get("trade_rows") or [])

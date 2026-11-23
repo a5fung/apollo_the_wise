@@ -5963,7 +5963,8 @@ async def backfill_ep_score_scale() -> dict:
 _EP_ALERT_COLUMNS_ENSURED = False
 from agents.market_intelligence.ep_rubric import (  # noqa: E402
     CURRENT_SCALE_VERSION as _CURRENT_EP_SCORE_SCALE,
-    old_scale_mark as _old_scale_mark, shown_score as _shown_ep_score,
+    old_scale_mark as _old_scale_mark, score_with_marks as _ep_score_with_marks,
+    shown_score as _shown_ep_score,
 )
 
 
@@ -8794,7 +8795,7 @@ async def get_ticker_setup_timeline(ticker: str, days: int = 180) -> dict[str, A
             cat = cat_full
         cat_s = f", {cat}" if cat else ""
         _push(r["alert_date"], "EP-MAGNA",
-              f"{r['score_tier']} score {int(_shown_ep_score(r) or 0)}{_old_scale_mark(r)} "
+              f"{r['score_tier']} score {_ep_score_with_marks(r)} "
               f"(gap {float(r['gap_pct'] or 0):+.1f}%, "
               f"cat={r['catalyst_quality'] or 'n/a'}{cat_s})")
 

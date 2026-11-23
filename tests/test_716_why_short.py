@@ -45,7 +45,8 @@ def test_short_layout_sections_and_their_order(monkeypatch):
     body = _short(monkeypatch)
     lines = body.split("\n")
     # a 2026-10-30 alert stored 65 on the old scale: 50 on today's 0-100 scale (the bar)
-    assert lines[0] == "📋 REGN 2026-10-30 — HIGH 50 · NOT BOUGHT — ran too far past ORB high to chase"
+    assert lines[0] == ("📋 REGN 2026-10-30 — HIGH 50 · EP grade C · NOT BOUGHT — "
+                        "ran too far past ORB high to chase")
     marks = ["🎯 WHY HIGH", "🧠 GRADE NOTE", "💰 ENTRY", "⏱ KEY TIMES",
              "Every section and event: /why REGN 2026-10-30 full"]
     at = [lines.index(m) for m in marks]
@@ -113,13 +114,13 @@ def _golden_on_todays_scale(lines: list[str]) -> list[str]:
     """The pre-#716 goldens were captured on the 2026-08-22 score scale (bar 65). Since the
     0-100 switch (operator-signed 2026-11-22) `/why` shows a STORED score on today's scale, so
     a 2026-10-30 alert's 65 reads 50 — exactly three lines move, nothing else: the DETECTED
-    line, the grade line, and one new line under the score arithmetic (which is still worked on
+    line, the grade line (both also carry the EP letter grade, design §11), and one new line under the score arithmetic (which is still worked on
     the row's own scale, so it reconciles) saying what the stored number reads today."""
     out = list(lines)
     for old, new in (
-            ("🎯 DETECTED — alert tier HIGH · score 65", "🎯 DETECTED — alert tier HIGH · score 50"),
+            ("🎯 DETECTED — alert tier HIGH · score 65", "🎯 DETECTED — alert tier HIGH · score 50 · EP grade C"),
             ("   graded 09:35–09:36 ET · grade held all day · score 65 (HIGH — alerted)",
-             "   graded 09:35–09:36 ET · grade held all day · score 50 (HIGH — alerted)")):
+             "   graded 09:35–09:36 ET · grade held all day · score 50 · EP grade C (HIGH — alerted)")):
         out[out.index(old)] = new
     assert out[27].startswith("   HIGH bar 65"), out[27]      # the score section's last line
     out.insert(28, "   stored on an earlier score scale: 65 there = 50 on today's 0-100 "
@@ -266,16 +267,18 @@ def test_verdict_header_variants():
     a = {"score_tier": "HIGH", "ep_score": 76.2}
     t = lambda **k: {"status": "closed", "total_pnl": 120.5, **k}     # noqa: E731
     d = fx.DAY
-    assert _why_verdict_line("X", d, a, None, None, t()).endswith("HIGH 61.2 · BOUGHT — closed +$120.50")
+    assert _why_verdict_line("X", d, a, None, None, t()).endswith(
+        "HIGH 61.2 · EP grade B · BOUGHT — closed +$120.50")
     # a row that carries its own tag is read from the tag, whatever the date
     assert _why_verdict_line("X", d, {**a, "ep_score": 61.2, "ep_score_scale": 3}, None, None,
-                             t()).endswith("HIGH 61.2 · BOUGHT — closed +$120.50")
+                             t()).endswith(
+        "HIGH 61.2 · EP grade B · BOUGHT — closed +$120.50")
     assert _why_verdict_line("X", d, a, None, None, t(total_pnl=-80)).endswith("closed -$80.00")
     assert _why_verdict_line("X", d, a, None, None, t(status="filled")).endswith("BOUGHT — position open")
     assert _why_verdict_line("X", d, a, None, None, None).endswith("NOT BOUGHT — no trade record")
     # never alerted, never traded: nothing to be "not bought"
     assert _why_verdict_line("X", d, None, {"filter_reason": "r", "ep_score": 76.2}, None, None) \
-        == "📋 X 2026-10-30 — not alerted (score 61.2)"
+        == "📋 X 2026-10-30 — not alerted (score 61.2 · EP grade B)"
 
 
 def test_short_builder_survives_every_input_missing():

@@ -637,12 +637,79 @@ def old_scale_mark(row, key: str = "ep_score", row_date=None) -> str:
 
 def attach_shown_score(row: dict, key: str = "ep_score") -> dict:
     """For rows handed to a renderer that CANNOT import this module (the
-    orchestrator's channels/telegram.py): adds `ep_score_shown` (today's scale)
-    and `ep_score_mark` ("" or " (old scale)") beside the untouched stored
-    score. Mutates and returns `row`."""
+    orchestrator's channels/telegram.py): adds `ep_score_shown` (today's scale),
+    `ep_score_mark` ("" or " (old scale)") and `ep_grade` (the letter, or None)
+    beside the untouched stored score. Mutates and returns `row`."""
     row["ep_score_shown"] = shown_score(row, key)
     row["ep_score_mark"] = old_scale_mark(row, key)
+    row["ep_grade"] = row_grade(row, key)     # display only (design §11); None = no grade
     return row
+
+
+# ─── The EP letter grade for a STORED row (design §11; the letter itself: shared.ep_scale) ───
+# ⚠ DISPLAY + REVIEW FIELD ONLY — never read by a decision (tests/test_ep_grade.py). Derived
+# on read: convert the stored score by its own scale tag, THEN grade. No grade (None / "")
+# for: no score · the old rubric (version 1 — a different rubric, never converted) · a row
+# whose scale cannot be resolved · the entry pipeline's "not EP-scored" placeholder 0.
+from shared.ep_scale import (  # noqa: E402
+    ep_grade as _ep_grade, ep_grade_mark as _ep_grade_mark, fmt_graded_score as _fmt_graded,
+    EP_GRADE_FLOORS as _EP_GRADE_FLOORS, EP_GRADE_BELOW as _EP_GRADE_BELOW,
+)
+
+
+def _graded_value(row, key: str = "ep_score", row_date=None) -> tuple[float | None, str | None]:
+    """(score on today's scale, its letter) for a stored row — (value, None) when ungraded."""
+    if row is None:
+        return None, None
+    score = _row_get(row)(key)
+    if score is None:
+        return None, None
+    ver = row_scale_version(row)
+    if ver is None and row_date is not None:
+        ver = scale_version_for_date(row_date)
+    value, ok = score_on_current_scale(score, ver)
+    if not ok or not float(score):
+        return value, None
+    return value, _ep_grade(value)
+
+
+def row_grade(row, key: str = "ep_score", row_date=None) -> str | None:
+    """A stored row's EP letter grade (A/B/C/D), or None when it has none (see above)."""
+    return _graded_value(row, key, row_date)[1]
+
+
+def grade_mark(row, key: str = "ep_score", row_date=None) -> str:
+    """" · EP grade A" for a render, "" when the row has no grade."""
+    return _ep_grade_mark(row_grade(row, key, row_date))
+
+
+def shown_score_text(row, key: str = "ep_score", row_date=None, spec: str = ".0f") -> str:
+    """The NUMBER a render prints for a stored row's score, on today's scale ("?" for none).
+    A graded row keeps one decimal where rounding would carry it across a grade floor
+    (74.9 never prints as "75" beside a B); an ungraded row prints exactly as `spec` says."""
+    value, grade = _graded_value(row, key, row_date)
+    if value is None:
+        return "?"
+    return _fmt_graded(value, spec) if grade else format(float(value), spec)
+
+
+def score_with_marks(row, key: str = "ep_score", row_date=None, spec: str = ".0f") -> str:
+    """Number + " (old scale)" + " · EP grade X" — the whole score text of a render line."""
+    return (shown_score_text(row, key, row_date, spec) + old_scale_mark(row, key, row_date)
+            + grade_mark(row, key, row_date))
+
+
+def ep_grade_sql(shown_expr: str, version_expr: str, stored_col: str) -> str:
+    """SQL twin of `row_grade`: `shown_expr` is the score already on today's scale
+    (`score_on_current_scale_sql`), `version_expr` the row's scale version, `stored_col` the
+    stored score. NULL for no score, the placeholder 0, the old rubric and an unknown
+    version — the same rows the Python helper leaves ungraded."""
+    convertible = ", ".join(str(v) for v in sorted(OUTPUT_SCALE_BY_VERSION))
+    whens = " ".join(f"WHEN ({shown_expr}) >= {floor} THEN '{letter}'"
+                     for letter, floor in _EP_GRADE_FLOORS)
+    return (f"(CASE WHEN ({stored_col}) IS NULL OR ({stored_col}) = 0 THEN NULL "
+            f"WHEN {version_expr} IN ({convertible}) THEN "
+            f"(CASE {whens} ELSE '{_EP_GRADE_BELOW}' END) ELSE NULL END)")
 
 
 def model_prompt_score(row, key: str = "ep_score"):
