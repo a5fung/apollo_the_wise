@@ -228,6 +228,32 @@ def test_the_why_verdict_line_shows_the_grade():
     assert "81 (old scale)" in old and "EP grade" not in old
 
 
+@pytest.mark.asyncio
+async def test_the_ep_alert_itself_shows_the_grade(monkeypatch):
+    """The alert that goes to Telegram, through the real sender. The dict is shaped like the
+    live scan's result (ep_detector puts `ep_score_scale` on it; a row re-read from
+    mi_ep_alerts carries the column too) — a dict with NO tag gets the number and no grade."""
+    from unittest.mock import AsyncMock, patch
+    from agents.market_intelligence import briefing
+    from tests.test_647_machine_text_alerts_on_html_layer import _sent_html
+    from tests.test_ep_alert_two_axes import OKTA
+
+    async def sent(**kw):
+        tg = AsyncMock(return_value=True)
+        with patch.object(briefing, "send_telegram_message", tg):
+            await briefing.send_ep_alert(dict(OKTA, gap_pct=8.0, rel_volume=2.0, **kw))
+        return _sent_html(tg)
+
+    assert "Score: <b>90</b> · EP grade A" in await sent(ep_score=90.0, ep_score_scale=SCALE_V3)
+    assert "Score: <b>74.9</b> · EP grade B" in await sent(ep_score=74.9, ep_score_scale=SCALE_V3)
+    assert "Score: <b>90</b> · EP grade A (Bull x1.2)" in await sent(
+        ep_score=90.0, ep_score_scale=SCALE_V3, regime_multiplier=1.2)
+    legacy = await sent(ep_score=82.0, ep_score_scale=SCALE_V1)          # separation OFF
+    assert "Score: <b>82</b>" in legacy and "EP grade" not in legacy
+    untagged = await sent(ep_score=82.0)
+    assert "Score: <b>82</b>" in untagged and "EP grade" not in untagged
+
+
 def test_the_closed_trade_line_shows_the_grade():
     from agents.market_intelligence.closed_trade_line import fmt_closed_line
     row = {"ticker": "AAA", "total_pnl": 120.0, "exits": [{"price": 11.0, "reason": "stop_hit"}],
@@ -262,6 +288,7 @@ _DECISION_ANCHORS = {
     "assemble_judge_inputs": "what the tier judge is given",
     "submit_trade_entry": "the single entry funnel",
     "_check_safeguards": "every portfolio safeguard",
+    "rank_board_by_rs": "the ACTING slot order (the SSoT's name for it)",
     "slot_rank_key": "the slot ranking",
     "compute_slot_rank_rows": "the slot ranking board",
     "rank_candidates": "the cross-strategy allocator",

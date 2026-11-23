@@ -6701,7 +6701,7 @@ class MarketIntelligenceAgent(BaseAgent):
             # both an underscore in a Markdown surface and the fusion the operator hit.
             lines.append(
                 f"🎯 DETECTED — alert tier {alert['score_tier']} · "
-                f"score {score_with_marks(alert)}"
+                f"score {int(shown_score(alert) or 0)}{old_scale_mark(alert)}{grade_mark(alert)}"
             )
             lines.append(
                 f"   gap {float(alert.get('gap_pct') or 0):+.1f}% · catalyst grade "
