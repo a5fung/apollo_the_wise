@@ -229,6 +229,48 @@ def test_the_why_verdict_line_shows_the_grade():
 
 
 @pytest.mark.asyncio
+async def test_the_why_catalyst_grade_record_carries_its_scale_tag(monkeypatch):
+    """`/why`'s graded-name record (mi_catalyst_tier_shadow) stores `ep_score_scale`; its reader
+    must return it, or the grade block and the verdict line resolve the score by DATE alone and
+    a separation-OFF tick (tagged old rubric, on a new-scale date) prints a letter it has none of."""
+    from agents.market_intelligence import db
+    from agents.market_intelligence.agent import _format_catalyst_grade_block, _why_verdict_line
+    seen = {}
+
+    class _Conn:
+        async def fetchrow(self, sql, *args):
+            seen["sql"] = sql
+            return None
+
+    class _Acq:
+        async def __aenter__(self):
+            return _Conn()
+
+        async def __aexit__(self, *exc):
+            return False
+
+    class _Pool:
+        def acquire(self):
+            return _Acq()
+
+    async def _pool():
+        return _Pool()
+
+    monkeypatch.setattr(db, "get_pool", _pool)
+    await db.get_catalyst_grade_record("AAA", date(2026, 12, 1))
+    select_list = seen["sql"].split("FROM", 1)[0]
+    assert re.search(r"\bep_score_scale\b", select_list)
+    # what the tag decides, on the two renders that read this row
+    day = date(2026, 12, 1)
+    off_tick = {"scan_date": day, "live_ep_score": 82.0, "live_tier": "HIGH",
+                "ep_score_scale": SCALE_V1}
+    assert "EP grade" not in " ".join(_format_catalyst_grade_block(off_tick))
+    assert "EP grade" not in _why_verdict_line("AAA", day, None, None, off_tick, None)
+    tagged = {**off_tick, "ep_score_scale": SCALE_V3}
+    assert "EP grade A" in " ".join(_format_catalyst_grade_block(tagged))
+
+
+@pytest.mark.asyncio
 async def test_the_ep_alert_itself_shows_the_grade(monkeypatch):
     """The alert that goes to Telegram, through the real sender. The dict is shaped like the
     live scan's result (ep_detector puts `ep_score_scale` on it; a row re-read from

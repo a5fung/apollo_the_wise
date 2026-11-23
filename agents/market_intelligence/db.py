@@ -6830,6 +6830,7 @@ async def get_catalyst_grade_record(ticker: str, scan_date: "date") -> "dict | N
                    live_quality_first, live_quality_last,
                    shadow_tier_first, shadow_tier_last, rule_last, regrade_count,
                    live_side, live_ep_score, live_tier,
+                   ep_score_scale,  -- live_ep_score's own scale: /why converts + grades by it
                    expct_sched, expct_sched_src, expct_looking, expct_combined,
                    expct_beat, demotion_marker, concrete_event,
                    sector, sector_n, board_n, sector_confirm,
