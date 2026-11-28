@@ -3317,6 +3317,27 @@ from `mi_daily_closes` — a fact we record. **Nothing encodes an expected EP ra
 scale factor or a per-month threshold**; the trigger now asks only whether our CONVERSION of
 available supply halved. The trigger kind is `high_conversion_drop` (renamed from
 `high_volume_drop`, so an audit query cannot silently mix the two statistics).
+- **2026-11-28 (#736) — the yardstick was corrected three ways; the 50% bar, the windows and
+  the lattice are untouched (operator ruling "Aligned": keep the lattice, fix the monitor).**
+  The 17:30 run recorded `high_conversion_drop` on all five evenings 11-23..11-27 while the
+  lattice lowered one name all week. (1) **Supply now counts common stocks and ADRs only**
+  (`COMMON_STOCK_TYPES` via `mi_security_types`; untyped tickers not counted) — the EP scan
+  can never alert on a fund, so leveraged ETFs sat in the denominator alone (11-25: 45 names
+  opened 10%+, one was a common stock). (2) **A market-wide gap day is not judged**: SPY open
+  gap ≥ +2% (`_LATTICE_MARKET_GAP_SPY_PCT`) drops the day from numerator AND denominator —
+  11-23 (SPY +5.0%, 244 common stocks gapping vs a normal 5–15) was ~90% of the window's
+  supply. (3) **A day the scan could not see is not judged**: an `ep_candidate_parse_error`
+  row reporting ≥ 1,000 rows with a missing prior close
+  (`_LATTICE_PREV_CLOSE_BREACH_MIN_ROWS`) drops the day the same way (11-27: 2,414 rows).
+  Dropped days are logged every run and carried in the trigger payload (`excluded_days`).
+  **Replay of every weekday evening 2026-08-24..11-27**
+  (`scripts/probes/_lattice_fix_1128/replay_out.md`): old rule fires 18, new rule 15, zero in
+  11-23..11-27. ⚠ **Not a pure reduction** — common-stock-only supply is a single-digit
+  denominator on quiet days, so the new rule also fires on five evenings the old one did not
+  (09-04, 09-17, 09-29, 09-30, 10-05) and drops three it did (10-15, 11-11, 11-12). ⚠ The 2%
+  line rests on ONE day in this data (next-largest SPY open gap +1.28%); the 1,000-row line
+  on one day too (10-07 lost 139 and is kept). Trigger (c) is unchanged apart from its
+  context now quoting common-stock supply.
 - **Why that denominator survives the 2026-08-22 boundary**: the obvious one — candidates in
   `mi_ep_scan_log` — is not comparable across 08-22, because #570 made the two silent D-1
   universe floors log a row and the distinct-ticker count jumps ~18/day to ~222/day for that
