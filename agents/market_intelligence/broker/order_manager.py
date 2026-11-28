@@ -2322,6 +2322,22 @@ def stop_breach_deferred_note(stop_price: float) -> str:
         f"it once the regular session is open, the shares are sold at market then.")
 
 
+def stop_deferred_page(
+    account_mode: str, ticker: str, stop_price: float, *, lead: str,
+    what: str | None = None, tail: str | None = None,
+) -> str:
+    """#730: THE "no stop resting, no sale queued" page — one builder for the four sites that page
+    a stop refused as above the market outside the regular session (`update_stop`, the stop-ACK
+    watchdog, the stream's dead full-exit restore and its partial-exit restore). Each site keeps
+    its own words through the arguments: `what` names the event in the headline ("Close order
+    CANCELED"), `lead` is the text right before the shared `stop_breach_deferred_note` line, and
+    `tail` an optional last line. Wording only — it sends nothing and decides nothing."""
+    headline = f"{what}, no stop resting, no sale queued" if what else "No stop resting, no sale queued"
+    page = (f"{mode_prefix(account_mode)}⏸ *{headline}:* {ticker}\n"
+            f"{lead}{stop_breach_deferred_note(stop_price)}")
+    return f"{page}\n{tail}" if tail else page
+
+
 # 2026-11-21 follow-up: what the evening coverage pages read to say WHY a position has no stop.
 # The two deferrals that leave NO stop resting (a raise deferred after hours keeps its old stop, so
 # `stop_raise_deferred_extended_hours` is not one of them), and the events that end one: a stop
@@ -2719,11 +2735,9 @@ async def update_stop(
             # was audit-only before, so the real emergency was quieter than the
             # false attempt-1 alarm. Alarm LOUD here: this is the one that means it.
             if sale_deferred:
-                await send_telegram_message(
-                    f"{mode_prefix(account_mode)}⏸ *No stop resting, no sale queued:* {ticker}\n"
-                    f"{float(trade['remaining_shares']):.0f} sh — "
-                    f"{stop_breach_deferred_note(new_stop_price)}"
-                )
+                await send_telegram_message(stop_deferred_page(
+                    account_mode, ticker, new_stop_price,
+                    lead=f"{float(trade['remaining_shares']):.0f} sh — "))
                 return STOP_BREACH_SALE_DEFERRED
             await send_telegram_message(
                 f"{mode_prefix(account_mode)}🚨 *STOP FAILED — position NAKED:* {ticker}\n"
@@ -5774,6 +5788,23 @@ async def _audit_stop_breach_sale_deferred(
     )
 
 
+async def _defer_breach_sale_outside_session(
+    trade_id: int, ticker: str, account_mode: str, *, stop_price: float, site: str, error: str,
+) -> bool:
+    """#730: THE session gate of the 2026-11-20/21 rulings, for a stop the broker has ALREADY
+    refused as above the market (the caller checks that). Outside the regular session
+    (`_regular_session_open_now`) → writes the one `stop_breach_sale_deferred_extended_hours` row
+    and returns True: the caller queues NO sale. Inside it → False, nothing written: the caller
+    sells exactly as before. One place for the three sites that had their own copy of the check
+    (the ruling (iii) helper below, `_retry_restore_while_shares_held`'s opt-in, and the stream's
+    dead full-exit restore)."""
+    if _regular_session_open_now():
+        return False
+    await _audit_stop_breach_sale_deferred(
+        trade_id, ticker, account_mode, stop_price=stop_price, site=site, error=error)
+    return True
+
+
 async def _sell_at_market_for_refused_stop(
     trade_id: int, ticker: str, account_mode: str, *,
     stop_price: float, site: str, refusal: "BaseException | None", exclude_ids=(),
@@ -5814,13 +5845,12 @@ async def _sell_at_market_for_refused_stop(
     if refusal is None or not _is_stop_above_market(refusal):
         return None
     error = str(refusal)
-    if not _regular_session_open_now():
+    if await _defer_breach_sale_outside_session(
+            trade_id, ticker, account_mode, stop_price=stop_price, site=site, error=error):
         # ⚖ Operator ruling 2026-11-20 (EVER 1427, PLAN #728): outside the regular session the
         # broker's "above the market" refusal is measured against an EXTENDED-HOURS print — not
         # a regular-session breach. No sale; the stop is retried by the next scheduled pass and
         # the first in-session refusal still sells (docs/setups/exit_discipline.md 2026-11-21).
-        await _audit_stop_breach_sale_deferred(
-            trade_id, ticker, account_mode, stop_price=stop_price, site=site, error=error)
         return STOP_BREACH_SALE_DEFERRED
     fallback = 0.0
     try:
@@ -6019,10 +6049,9 @@ async def _retry_restore_while_shares_held(
             logger.error(f"_restore_stop_after_failed_exit: re-placing {ticker} stop FAILED again "
                          f"(attempt {attempts}) — {e}")
             if _is_stop_above_market(e):
-                if defer_breach_sale_outside_session_site and not _regular_session_open_now():
-                    await _audit_stop_breach_sale_deferred(
+                if defer_breach_sale_outside_session_site and await _defer_breach_sale_outside_session(
                         trade_id, ticker, account_mode, stop_price=stop_price,
-                        site=defer_breach_sale_outside_session_site, error=str(e))
+                        site=defer_breach_sale_outside_session_site, error=str(e)):
                     return _end(RESTORE_DEFERRED)
                 sold = await _sell_free_shares_after_stop_breach(
                     trade_id, ticker, qty, reason, account_mode, stop_price=stop_price,

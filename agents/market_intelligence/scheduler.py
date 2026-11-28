@@ -2145,7 +2145,7 @@ async def _stop_ack_timeout_watchdog_job():
         _apply_reprotect_floor,
         _sell_at_market_for_refused_stop,
         _trade_advisory_try_lock,
-        stop_breach_deferred_note,
+        stop_deferred_page,
     )
     pool = await get_pool()
     async with pool.acquire() as conn:
@@ -2465,12 +2465,9 @@ async def _stop_ack_timeout_watchdog_job():
                                     "stop_error": f"{type(stop_err).__name__}: {str(stop_err)[:200]}",
                                 }),
                             )
-                            await send_telegram_message(
-                                f"{mode_prefix(account_mode)}⏸ *No stop resting, no sale queued:* "
-                                f"{ticker}\nTrade #{trade_id}: "
-                                f"{stop_breach_deferred_note(stop_target)}\n"
-                                f"The stop watchdog retries every 30 seconds."
-                            )
+                            await send_telegram_message(stop_deferred_page(
+                                account_mode, ticker, stop_target, lead=f"Trade #{trade_id}: ",
+                                tail="The stop watchdog retries every 30 seconds."))
                         continue
                     await log_audit_event(
                         "stop_ack_remediation_failed",
