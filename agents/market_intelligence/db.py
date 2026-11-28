@@ -1515,6 +1515,7 @@ async def initialize_schema() -> None:
                 ep_bar FLOAT,
                 score_side TEXT,
                 rank_by_prescore INT,
+                prev_close_source TEXT,
                 created_at TIMESTAMPTZ DEFAULT NOW(),
                 UNIQUE (scan_date, ticker)
             );
@@ -1568,6 +1569,7 @@ async def initialize_schema() -> None:
             ALTER TABLE mi_ep_scan_log ADD COLUMN IF NOT EXISTS ep_bar FLOAT;
             ALTER TABLE mi_ep_scan_log ADD COLUMN IF NOT EXISTS score_side TEXT;
             ALTER TABLE mi_ep_scan_log ADD COLUMN IF NOT EXISTS rank_by_prescore INT;
+            ALTER TABLE mi_ep_scan_log ADD COLUMN IF NOT EXISTS prev_close_source TEXT;
             CREATE INDEX IF NOT EXISTS idx_ep_scan_log_scan_time
                 ON mi_ep_scan_log(scan_time_et DESC);
         """)
@@ -11130,12 +11132,12 @@ async def log_ep_scan_candidates(records: list[dict]) -> None:
                      extension_pct, quality_adv_dollar, atr_pct, market_cap,
                      vol_percentile, prior_3m_change, float_shares,
                      in_active_theme, llm_catalyst_quality, score_breakdown,
-                     ep_bar, score_side, rank_by_prescore)
+                     ep_bar, score_side, rank_by_prescore, prev_close_source)
                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9,
                         $10, $11, $12, $13, $14, $15, $16,
                         $17, $18, $19, $20, $21,
                         $22, $23, $24, $25, $26, $27, $28, $29, $30,
-                        $31, $32, $33, $34, $35, $36, $37, $38, $39, $40)
+                        $31, $32, $33, $34, $35, $36, $37, $38, $39, $40, $41)
             """, [
                 (
                     r["scan_date"], r["ticker"], r.get("gap_pct"),
@@ -11165,6 +11167,7 @@ async def log_ep_scan_candidates(records: list[dict]) -> None:
                      if r.get("score_breakdown") is not None else None),
                     r.get("ep_bar"), r.get("score_side"),
                     r.get("rank_by_prescore"),
+                    r.get("prev_close_source"),   # #736: set only on a FILLED prev close
                 )
                 for r in records
             ])

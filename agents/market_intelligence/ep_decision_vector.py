@@ -120,7 +120,9 @@ GATE_VECTOR: dict[str, "tuple[str, ...]"] = {
 
 # ── 5. tripwires (see module docstring §4 — update ONLY with a conscious review) ───
 # `continue` statements inside run_ep_scan (a new one = a possible silent kill).
-EXPECTED_SCAN_CONTINUE_COUNT = 14
+# 14 -> 13 (2026-11-28): the build loop's two head `continue`s (skip / non-stock) became ONE via the shared
+# `_candidate_skip` predicate — a pure refactor, same rows skipped, no gate added or removed.
+EXPECTED_SCAN_CONTINUE_COUNT = 13
 # Bare `return` statements inside run_ep_scan's nested `_grade_admitted` (the graded tail,
 # extracted 2026-10-10 for the #624 paper lane — its three kill points were `continue`s of the
 # loop; 14 + 3 = the pre-extraction 17). A new one = a possible silent kill, same as above.

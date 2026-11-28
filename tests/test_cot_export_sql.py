@@ -91,13 +91,31 @@ KEYS = ("version", "generated_at", "report_date", "known_from", "markets", "aler
         "level", "events", "entry_price", "stop_price", "first_minute", "first_minute_big", "news_class", "z", "peer_z",
         "entry_note", "stop_rule", "failure_day", "atr", "news", "peers", "inverse",
         "news_watch", "news_watch_asof", "event", "event_date", "read", "crowd_outcome", "series", "forecast_seen_at",
-        "surprise_z", "close_z", "close_against", "verdict", "strict", "alerted")
+        "surprise_z", "close_z", "close_against", "verdict", "strict", "alerted", "figures")
 
 
 @pytest.mark.parametrize("key", KEYS)
 def test_contract_key_emitted_and_documented(key):
     assert re.search(rf"'{key}',", CODE), key
     assert f"`{key}`" in SSOT_PATH.read_text(), key
+
+
+def test_news_items_ship_the_finished_figures_string_and_mirror_series_figures():
+    """2026-11-28: each alert news[] item carries `figures` = cot_family.series_figures(series, with_why), so the dashboard
+    prints it as sent and keeps no copy of the formatter. The SQL cannot run in the unit suite; pin its shape against the
+    Python rules it mirrors: the per-figure text, the grouped 'as forecast: ' tail, and the with_why / mixed vs rule."""
+    assert "al_news_f AS (" in CODE and "FROM al_news_f an" in CODE      # the export reads the figures-added CTE
+    assert "jsonb_build_object('figures', COALESCE(fg.figures, ''))" in CODE
+    assert "' vs ' || (g.s ->> 'forecast') || ' forecast'" in CODE and "' (no forecast listed)'" in CODE
+    assert "' (previous ' || (g.s ->> 'previous') || ')'" in CODE and "'as forecast: '" in CODE
+    assert "(COALESCE(i.item ->> 'why', '') = '' OR mx.mixed)" in CODE   # with_why drops vs unless mixed
+    assert "NOT IN ('', 'as forecast')) > 1 AS mixed" in CODE            # mixed_series
+    assert "string_agg(p.part, '; ' ORDER BY p.grp, p.ord)" in CODE      # '; ' join, surprises before on-forecast
+    # the Python side the SQL mirrors: same words from the same rules
+    series = [{"name": "GDP", "label": "GDP q/q annualized", "actual": "4.3%", "forecast": "3.5%", "previous": "2.2%",
+               "vs": "stronger"}]
+    assert cot_family.series_figures(series) == "GDP q/q annualized 4.3% vs 3.5% forecast (previous 2.2%): stronger"
+    assert cot_family.series_figures(series, with_why=True) == "GDP q/q annualized 4.3% vs 3.5% forecast (previous 2.2%)"
 
 
 _FAKE_DOCKER = r"""#!/bin/sh
