@@ -2180,14 +2180,15 @@ async def _stop_refresh(*, include_same_day: bool, label: str) -> int:
                 # If the broker still refuses it as above the market, that is today's in-session
                 # path — `update_stop` → #687 ruling (iii): the shares are sold at market.
                 _src = deferred_raises[trade["id"]].get("stop_source")
-                moved = await move_stop_price_only(trade["id"], raise_target, stop_source=_src)
-                if moved is _om.STOP_SOLD_AT_MARKET:
+                moved = _om.StopMoveResult.of(
+                    await move_stop_price_only(trade["id"], raise_target, stop_source=_src))
+                if moved.kind == moved.SOLD:
                     outcome = "sold_at_market"
                     sold_at_market.append(ticker)
-                elif moved is _om.STOP_BREACH_SALE_DEFERRED:
+                elif moved.kind == moved.DEFERRED:
                     outcome = "sale_deferred_extended_hours"
                     sale_deferred.append(ticker)
-                elif moved:
+                elif moved.kind == moved.PLACED:
                     outcome = "raised"
                     already_covered.append(ticker)
                     logger.info(f"{label}: deferred stop raise made in session: {ticker} "
@@ -2212,18 +2213,18 @@ async def _stop_refresh(*, include_same_day: bool, label: str) -> int:
         # replaces a LIVE stop's price in place and otherwise hands straight to `update_stop` (whose
         # return comes back unchanged). Here the stop is normally dead (that is why this line is
         # reached), so this is `update_stop`'s re-protect, as before.
-        success = await move_stop_price_only(trade["id"], stop_price)
-        if success is _om.STOP_SOLD_AT_MARKET:
+        success = _om.StopMoveResult.of(await move_stop_price_only(trade["id"], stop_price))
+        if success.kind == success.SOLD:
             # #687 ruling (iii): price through the stop → `update_stop` sold at market and paged
             # it. Not a "No stop on X" gap: the sale fills in milliseconds, so the broker re-check
             # below would find neither a stop nor a covering order.
             sold_at_market.append(ticker)
-        elif success is _om.STOP_BREACH_SALE_DEFERRED:
+        elif success.kind == success.DEFERRED:
             # 2026-11-20 ruling (EVER 1427): the stop was refused against an extended-hours print
             # and no sale was queued. `update_stop` paged it in plain words (no stop resting,
             # when it is retried), so it is recorded here and not paged a second time below.
             sale_deferred.append(ticker)
-        elif success:
+        elif success.kind == success.PLACED:
             refreshed += 1
             refreshed_tickers.append(ticker)
             logger.info(f"{label} stop refreshed: {ticker} @${stop_price:.2f}")

@@ -2248,39 +2248,55 @@ async def _apply_reprotect_floor(
     return price
 
 
-class _StopSoldAtMarket:
-    """`update_stop`'s return when the price was through the stop and the free shares were SOLD AT
-    MARKET instead (#687 ruling (iii)). FALSY — no stop was placed, so "placed?" readers stay
-    correct; the stop refresh tells it apart by identity so it does not page "No stop on X"."""
-    __slots__ = ()
+class StopMoveResult:
+    """#730: how a stop move (`update_stop` / `move_stop_price_only`) ended, as ONE small type in
+    place of the two falsy sentinel classes. `kind` is one of:
+
+      PLACED    a stop is resting at the requested price                          — truthy
+      SOLD      #687 ruling (iii): the price was through the stop IN the regular
+                session, so the free shares were sold at market instead           — falsy
+      DEFERRED  the stop was refused as above the market OUTSIDE the regular
+                session: nothing sold, no stop placed (operator ruling 2026-11-20,
+                EVER 1427 — an after-hours print is not a regular-session breach) — falsy
+      FAILED    no stop placed, nothing sold                                      — falsy
+
+    TRUTHINESS IS UNCHANGED AND LOAD-BEARING: `bool(result)` is True only when a stop was placed,
+    exactly as the bare True/False and the old sentinels read, so every `if moved:` / "placed?"
+    caller behaves as before. `update_stop` and `move_stop_price_only` still return the plain
+    `True` / `False` for placed / failed (callers and tests compare them with `is`); only the two
+    outcomes a bool cannot say are instances — the module singletons `STOP_SOLD_AT_MARKET` and
+    `STOP_BREACH_SALE_DEFERRED`, which keep their names, their repr and their identity. A caller
+    that needs to tell the four apart reads `StopMoveResult.of(value).kind` instead of chaining
+    `is` checks.
+
+    ⚠ `_sell_at_market_for_refused_stop` also hands back `STOP_BREACH_SALE_DEFERRED`, but ITS truthy
+    value means "sold" (an `(order, qty)` tuple) — do not pass that helper's return to `of()`."""
+    __slots__ = ("kind", "_name")
+    PLACED, SOLD, DEFERRED, FAILED = "placed", "sold", "deferred", "failed"
+
+    def __init__(self, kind: str, name: str):
+        self.kind, self._name = kind, name
 
     def __bool__(self) -> bool:
-        return False
+        return self.kind == self.PLACED
 
     def __repr__(self) -> str:
-        return "STOP_SOLD_AT_MARKET"
+        return self._name
+
+    @classmethod
+    def of(cls, value) -> "StopMoveResult":
+        """Normalise what `update_stop` / `move_stop_price_only` returned: an instance is itself;
+        anything else is PLACED when truthy, FAILED when falsy (True / False / None)."""
+        if isinstance(value, cls):
+            return value
+        return STOP_MOVE_PLACED if value else STOP_MOVE_FAILED
 
 
-STOP_SOLD_AT_MARKET = _StopSoldAtMarket()
-
-
-class _StopBreachSaleDeferred:
-    """`_sell_at_market_for_refused_stop`'s (and `update_stop`'s) return when the broker refused a
-    stop as above the market OUTSIDE the regular session and the #687 ruling (iii) sale was
-    therefore NOT placed (operator ruling 2026-11-20, EVER 1427: an after-hours print is not a
-    regular-session breach). FALSY — nothing was sold and no stop was placed, so every
-    `if sold:` / "placed?" reader behaves as on None/False; callers tell it apart by identity
-    only to word their page truthfully."""
-    __slots__ = ()
-
-    def __bool__(self) -> bool:
-        return False
-
-    def __repr__(self) -> str:
-        return "STOP_BREACH_SALE_DEFERRED"
-
-
-STOP_BREACH_SALE_DEFERRED = _StopBreachSaleDeferred()
+STOP_SOLD_AT_MARKET = StopMoveResult(StopMoveResult.SOLD, "STOP_SOLD_AT_MARKET")
+STOP_BREACH_SALE_DEFERRED = StopMoveResult(StopMoveResult.DEFERRED, "STOP_BREACH_SALE_DEFERRED")
+# Only ever produced by `StopMoveResult.of` — the stop-move functions return the plain bools.
+STOP_MOVE_PLACED = StopMoveResult(StopMoveResult.PLACED, "STOP_MOVE_PLACED")
+STOP_MOVE_FAILED = StopMoveResult(StopMoveResult.FAILED, "STOP_MOVE_FAILED")
 
 _REGULAR_OPEN_ET = datetime_time(9, 30)
 
@@ -2464,7 +2480,7 @@ async def stop_deferral_reasons(trade_ids) -> dict[int, str]:
 
 async def update_stop(
     trade_id: int, new_stop_price: float, stop_source: str | None = None,
-) -> "bool | _StopSoldAtMarket | _StopBreachSaleDeferred":
+) -> "bool | StopMoveResult":
     """Cancel old stop order and place new one at updated price.
 
     Sizes the stop against `remaining_shares` MINUS any pending partial/full
@@ -5322,7 +5338,7 @@ STOP_PRICE_REPLACE_UNCONFIRMED_EVENT = "stop_price_replace_unconfirmed"
 
 async def move_stop_price_only(
     trade_id: int, new_stop_price: float, stop_source: str | None = None,
-) -> "bool | _StopSoldAtMarket | _StopBreachSaleDeferred":
+) -> "bool | StopMoveResult":
     """#728 (2026-11-21, bug fix): the entry point for every PRICE-ONLY stop move — the 16:45 trail / breakeven /
     depth lifts and the stop refresh. Same stop price, same share count, raise-only: only the MECHANISM changes.
     The live stop is moved with one atomic price-only `alpaca.replace_order` (`_replace_stop_price_only`) instead
@@ -5881,7 +5897,7 @@ async def _sell_at_market_for_refused_stop(
     trade_id: int, ticker: str, account_mode: str, *,
     stop_price: float, site: str, refusal: "BaseException | None", exclude_ids=(),
     clear_stop_pointer: bool = False, context: str | None = None,
-) -> "tuple[dict, int] | _StopBreachSaleDeferred | None":
+) -> "tuple[dict, int] | StopMoveResult | None":
     """⚖ #687 RULING (iii), operator 2026-10-02 ("the rest is ok" to extending ruling (3)): a stop
     the broker refuses BECAUSE the price is already through it → the free shares are SOLD AT
     MARKET, as the triggered stop would have. Ruling (3)'s own two sites call
