@@ -2014,43 +2014,20 @@ async def morning_stop_refresh() -> int:
     return await _stop_refresh(include_same_day=False, label="Morning")
 
 
-# 2026-11-21 follow-up (operator "Let's do it"): the stop moves that supersede a deferred raise. Each
-# writes `stop_price` on a confirmed move and carries `trade_id` in its detail. A plain re-protect
-# at the same price (`stop_coverage_repaired`, the sync's orphan repair) is not a move and does not.
-_DEFERRED_RAISE_LOOKBACK_SQL = """
-    SELECT event_type, detail FROM mi_audit_log
-    WHERE event_type IN ('stop_raise_deferred_extended_hours', 'stop_updated',
-                         'stop_update_retry_succeeded', 'breakeven_armed',
-                         'partial_exit_breakeven_armed', 'breakout_pp_stop_to_fill_after_third')
-      AND created_at > NOW() - INTERVAL '5 days'
-    ORDER BY id DESC
-"""
-
-
 async def _deferred_stop_raises(conn) -> dict[int, dict]:
     """{trade_id: deferral detail} for every trade whose LATEST stop-move event is an after-hours
     deferred raise (`stop_raise_deferred_extended_hours`, written by `move_stop_price_only` when the
     broker refused the raise against an extended-hours print and the old stop was left resting).
 
-    One read, newest first; the first row seen for a trade decides — so a deferral followed by any
-    successful stop move is superseded, and a second deferral replaces the first. The 5-day window
-    covers a long weekend (Thu 16:45 -> Tue 09:35) and keeps an old row from being replayed.
+    #730: which events supersede a deferred raise, the 5-day window and the "newest row per trade
+    decides" scan live in ONE place — `order_manager.pending_stop_deferrals` and its registry
+    (`_STOP_DEFERRAL_EVENTS`), shared with the evening pages' reader. This keeps only what is
+    particular to the retry: a row with no recorded target has nothing to replay.
     The detail carries the target (`new_stop_price`) and its `stop_source`: the retry replays the
     recorded level, it never recomputes a trail."""
-    latest: dict[int, dict | None] = {}
-    for row in await conn.fetch(_DEFERRED_RAISE_LOOKBACK_SQL):
-        try:
-            event_type = row["event_type"]
-            detail = json.loads(row["detail"] or "{}")
-            trade_id = int(detail["trade_id"])
-        except (KeyError, TypeError, ValueError):
-            continue
-        if trade_id in latest:
-            continue
-        if event_type == "breakout_pp_stop_to_fill_after_third" and not detail.get("moved"):
-            continue   # that row is written whether or not the stop moved
-        latest[trade_id] = detail if event_type == STOP_RAISE_DEFERRED_EXTENDED_HOURS else None
-    return {tid: d for tid, d in latest.items() if d and d.get("new_stop_price")}
+    from agents.market_intelligence.broker import order_manager as _om
+    pending = await _om.pending_stop_deferrals(conn, _om.STOP_DEFERRAL_RAISE)
+    return {tid: d for tid, d in pending.items() if d.get("new_stop_price")}
 
 
 def _deferred_raise_target(deferral: dict | None, stop_price, live_order: dict) -> float | None:

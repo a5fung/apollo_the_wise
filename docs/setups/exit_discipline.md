@@ -434,6 +434,17 @@ them right after its own deferral row). The pages are NOT suppressed, their slot
 with no deferral reads byte-for-byte as before, and an unreadable log sends the page without the reason. A deferred
 RAISE is never given as the reason — its old stop is resting.
 
+**2026-11-28 (#730, refactor — NO behaviour change).** The two event lists above are no longer two hand-kept SQL
+strings: both, their windows (8 hours / 5 days) and the one "newest row per trade decides" scan come from ONE
+table, `order_manager._STOP_DEFERRAL_EVENTS`, read through `order_manager.pending_stop_deferrals(conn, kind)`
+(`stop_deferral_reasons` and `_deferred_stop_raises` are thin wrappers over it). Membership is exactly as listed
+above — to change which event ends a deferral, change that table (a deferral-semantics change: his sign-off), not
+a reader. The "no stop resting, no sale queued" page has one builder (`order_manager.stop_deferred_page`) and the
+"refused outside the regular session → audit row, no sale" check one function
+(`order_manager._defer_breach_sale_outside_session`). Proof: `tests/test_730_stop_deferral_golden.py` (100
+scenarios captured on the pre-refactor code — orders, audit rows, Telegram text, audit-log SQL — byte-identical
+after) and `tests/test_730_stop_deferral_registry.py` (a new stop-writing audit event must be classified).
+
 **(c) NOT changed — the breakout stop-to-the-fill at a third's fill** (`_breakout_pp_stop_to_fill_after_third`):
 it still calls `update_stop` on a refused replace. It runs only when a third FILLS, in full, on the paper account,
 and no order this system places is eligible to fill outside the regular session (no `extended_hours` order

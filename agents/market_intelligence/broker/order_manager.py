@@ -2338,25 +2338,104 @@ def stop_deferred_page(
     return f"{page}\n{tail}" if tail else page
 
 
-# 2026-11-21 follow-up: what the evening coverage pages read to say WHY a position has no stop.
-# The two deferrals that leave NO stop resting (a raise deferred after hours keeps its old stop, so
-# `stop_raise_deferred_extended_hours` is not one of them), and the events that end one: a stop
-# placed or adopted afterwards, or the shares sold. `stop_update_failed` /
-# `naked_position_detected` are deliberately absent — `update_stop` writes them right AFTER its
-# own deferral row, about the same refusal.
-_NO_STOP_DEFERRAL_LOOKBACK_SQL = """
-    SELECT event_type, detail FROM mi_audit_log
-    WHERE event_type IN ('stop_breach_sale_deferred_extended_hours',
-                         'stop_ack_deferred_extended_hours', 'stop_updated',
-                         'stop_update_retry_succeeded', 'stop_coverage_repaired',
-                         'stop_coverage_adopted', 'stop_ack_timeout_remediated',
-                         'breakeven_armed', 'partial_exit_breakeven_armed',
-                         'stop_breach_market_sale', 'stop_ack_breach_sold_at_market')
-      AND created_at > NOW() - INTERVAL '8 hours'
-    ORDER BY id DESC
-"""
-_NO_STOP_DEFERRAL_EVENTS = frozenset({
-    STOP_BREACH_SALE_DEFERRED_EXTENDED_HOURS, STOP_ACK_DEFERRED_EXTENDED_HOURS})
+# ── #730: ONE source of truth for "is a stop deferral pending" ────────────────────────────────
+# A deferral is recorded as an audit row and stays PENDING until a later stop event for the same
+# trade ends it. Two readers ask that question — the evening coverage pages ("why has this position
+# no stop?", `stop_deferral_reasons`) and the 09:35 refresh ("which refused raise do I make now?",
+# `live_tracker._deferred_stop_raises`). Until #730 each kept its own hand-written SQL event list;
+# an event added to one and forgotten in the other silently replayed or hid a deferral. Both
+# lists, both look-back windows and the scan now come from THIS table. Behaviour is unchanged —
+# every row below is exactly a member of one or both of the 2026-11-21 lists, in their order
+# (tests/test_730_stop_deferral_registry.py pins the membership and the SQL text;
+# tests/test_730_stop_deferral_golden.py pins what the readers do).
+#
+# The two kinds of deferral (operator rulings 2026-11-20 / 2026-11-21):
+STOP_DEFERRAL_NO_STOP = "no_stop"   # stop refused after hours: NO stop resting, no sale queued
+STOP_DEFERRAL_RAISE = "raise"       # raise refused after hours: the OLD stop still rests
+
+
+class _StopDeferralEvent(NamedTuple):
+    """One audit event type the deferral readers look at. `is_deferral`: the kind of deferral the
+    row itself records (None = it is not one). `ends`: the kinds a LATER row of this type ends.
+    `only_if`: a detail key that must be truthy for the row to count at all (that row is written
+    whether or not the stop moved)."""
+    event: str
+    is_deferral: "str | None" = None
+    ends: tuple = ()
+    only_if: "str | None" = None
+
+
+_BOTH = (STOP_DEFERRAL_NO_STOP, STOP_DEFERRAL_RAISE)
+# ⚠ Adding / moving a row here changes when a deferral is replayed or named — deferral semantics
+# are the operator's ruling (THE LINE), not a refactor. Why each kind's membership is what it is:
+#  * NO_STOP is ended by a stop placed or adopted afterwards, or the shares sold.
+#    `stop_update_failed` / `naked_position_detected` are deliberately absent — `update_stop`
+#    writes them right AFTER its own deferral row, about the same refusal.
+#  * RAISE is superseded only by a confirmed stop MOVE (each writes `stop_price`). A plain
+#    re-protect at the same price (`stop_coverage_repaired`, the sync's orphan repair) is not a
+#    move and does not; nor is the other kind's deferral row.
+_STOP_DEFERRAL_EVENTS: "tuple[_StopDeferralEvent, ...]" = (
+    _StopDeferralEvent(STOP_BREACH_SALE_DEFERRED_EXTENDED_HOURS, is_deferral=STOP_DEFERRAL_NO_STOP),
+    _StopDeferralEvent(STOP_ACK_DEFERRED_EXTENDED_HOURS, is_deferral=STOP_DEFERRAL_NO_STOP),
+    _StopDeferralEvent(STOP_RAISE_DEFERRED_EXTENDED_HOURS, is_deferral=STOP_DEFERRAL_RAISE),
+    _StopDeferralEvent("stop_updated", ends=_BOTH),
+    _StopDeferralEvent("stop_update_retry_succeeded", ends=_BOTH),
+    _StopDeferralEvent("stop_coverage_repaired", ends=(STOP_DEFERRAL_NO_STOP,)),
+    _StopDeferralEvent("stop_coverage_adopted", ends=(STOP_DEFERRAL_NO_STOP,)),
+    _StopDeferralEvent("stop_ack_timeout_remediated", ends=(STOP_DEFERRAL_NO_STOP,)),
+    _StopDeferralEvent("breakeven_armed", ends=_BOTH),
+    _StopDeferralEvent("partial_exit_breakeven_armed", ends=_BOTH),
+    _StopDeferralEvent("breakout_pp_stop_to_fill_after_third", ends=(STOP_DEFERRAL_RAISE,),
+                       only_if="moved"),
+    _StopDeferralEvent("stop_breach_market_sale", ends=(STOP_DEFERRAL_NO_STOP,)),
+    _StopDeferralEvent("stop_ack_breach_sold_at_market", ends=(STOP_DEFERRAL_NO_STOP,)),
+)
+# How far back each reader looks. NO_STOP: one evening (16:00 close -> the 21:10 page). RAISE:
+# a long weekend (Thu 16:45 -> Tue 09:35), short enough that an old row is never replayed.
+_STOP_DEFERRAL_LOOKBACK = {STOP_DEFERRAL_NO_STOP: "8 hours", STOP_DEFERRAL_RAISE: "5 days"}
+
+
+def stop_deferral_event_types(kind: str) -> "tuple[str, ...]":
+    """The audit event types that decide a `kind` deferral — the deferral rows themselves and the
+    events that end one — in registry order."""
+    return tuple(row.event for row in _STOP_DEFERRAL_EVENTS
+                 if row.is_deferral == kind or kind in row.ends)
+
+
+def stop_deferral_lookback_sql(kind: str) -> str:
+    """The one audit-log read for `kind`: its event types inside its window, newest first. The
+    names are this module's own constants (never input), so they are written into the text."""
+    window = _STOP_DEFERRAL_LOOKBACK[kind]
+    types = ", ".join(f"'{event}'" for event in stop_deferral_event_types(kind))
+    return ("SELECT event_type, detail FROM mi_audit_log "
+            f"WHERE event_type IN ({types}) "
+            f"AND created_at > NOW() - INTERVAL '{window}' "
+            "ORDER BY id DESC")
+
+
+async def pending_stop_deferrals(conn, kind: str) -> dict[int, dict]:
+    """{trade_id: the deferral row's detail} for every trade whose LATEST `kind`-deciding event
+    inside the window is a `kind` deferral — i.e. the deferral is still pending.
+
+    One read, newest first; the first row seen for a trade decides: a deferral followed by any
+    event that ends it is no longer pending, and a newer deferral replaces an older one. A row
+    whose detail has no readable `trade_id`, or whose `only_if` key is falsy, is skipped as if it
+    were not there. Read-only; raises what the read raises — each caller keeps its own policy."""
+    rows = {row.event: row for row in _STOP_DEFERRAL_EVENTS}
+    latest: dict[int, "dict | None"] = {}
+    for record in await conn.fetch(stop_deferral_lookback_sql(kind)):
+        try:
+            row = rows[record["event_type"]]
+            detail = json.loads(record["detail"] or "{}")
+            trade_id = int(detail["trade_id"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if trade_id in latest:
+            continue
+        if row.only_if and not detail.get(row.only_if):
+            continue
+        latest[trade_id] = detail if row.is_deferral == kind else None
+    return {tid: detail for tid, detail in latest.items() if detail is not None}
 
 
 async def stop_deferral_reasons(trade_ids) -> dict[int, str]:
@@ -2371,20 +2450,13 @@ async def stop_deferral_reasons(trade_ids) -> dict[int, str]:
     try:
         pool = await get_pool()
         async with pool.acquire() as conn:
-            rows = await conn.fetch(_NO_STOP_DEFERRAL_LOOKBACK_SQL)
-        latest: dict[int, "str | None"] = {}
-        for row in rows:
-            try:
-                detail = json.loads(row["detail"] or "{}")
-                trade_id = int(detail["trade_id"])
-            except (KeyError, TypeError, ValueError):
-                continue
-            if trade_id not in wanted or trade_id in latest:
-                continue
+            pending = await pending_stop_deferrals(conn, STOP_DEFERRAL_NO_STOP)
+        notes: dict[int, str] = {}
+        for trade_id, detail in pending.items():
             price = detail.get("stop_price") or detail.get("stop_target")
-            latest[trade_id] = (stop_breach_deferred_note(float(price))
-                                if row["event_type"] in _NO_STOP_DEFERRAL_EVENTS and price else None)
-        return {tid: note for tid, note in latest.items() if note}
+            if trade_id in wanted and price:
+                notes[trade_id] = stop_breach_deferred_note(float(price))
+        return notes
     except Exception as e:  # loud-ok: the page is sent without the reason
         logger.warning(f"stop_deferral_reasons: read failed ({e}) — pages go without the reason")
         return {}
