@@ -441,7 +441,7 @@ table, `order_manager._STOP_DEFERRAL_EVENTS`, read through `order_manager.pendin
 above — to change which event ends a deferral, change that table (a deferral-semantics change: his sign-off), not
 a reader. The "no stop resting, no sale queued" page has one builder (`order_manager.stop_deferred_page`) and the
 "refused outside the regular session → audit row, no sale" check one function
-(`order_manager._defer_breach_sale_outside_session`). Proof: `tests/test_730_stop_deferral_golden.py` (100
+(`order_manager._defer_breach_sale_outside_session`). Proof: `tests/test_730_stop_deferral_golden.py` (98
 scenarios captured on the pre-refactor code — orders, audit rows, Telegram text, audit-log SQL — byte-identical
 after) and `tests/test_730_stop_deferral_registry.py` (a new stop-writing audit event must be classified).
 

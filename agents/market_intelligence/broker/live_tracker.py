@@ -59,7 +59,6 @@ from agents.market_intelligence.broker.order_manager import (
     finalize_stop_fill,
     move_stop_price_only,
 )
-from agents.market_intelligence.audit_events import STOP_RAISE_DEFERRED_EXTENDED_HOURS
 from agents.market_intelligence.broker.skip_reasons import (
     BLOCK_CIRCUIT_BREAKER,
     BLOCK_DAILY_LOSS,

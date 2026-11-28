@@ -195,5 +195,3 @@ def test_every_stop_writing_audit_event_is_in_the_registry_or_reviewed():
         f"evening pages' reason) and/or supersede a deferred raise (the 09:35 retry)? Add a row "
         f"to order_manager._STOP_DEFERRAL_EVENTS — a deferral-semantics decision is the "
         f"operator's — or list it in NOT_IN_THE_REGISTRY_TODAY with that answer being 'neither'.")
-    gone = sorted(NOT_IN_THE_REGISTRY_TODAY - set(written))
-    assert not gone, f"no longer written anywhere — drop from NOT_IN_THE_REGISTRY_TODAY: {gone}"

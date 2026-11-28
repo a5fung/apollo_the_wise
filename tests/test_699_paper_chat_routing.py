@@ -351,6 +351,10 @@ _BUILDERS_VIA_SENDER = {
     ("agents/market_intelligence/broker/order_ingest.py", "_handle_r2_r3i"),
     ("agents/market_intelligence/broker/order_manager.py", "_cleanup_cancel_label"),  # label in front of a send_telegram_message digest
     ("agents/market_intelligence/broker/trade_stream.py", "_full_exit_restore_page"),  # page text -> send_telegram_message
+    # #730 (2026-11-28): the one "no stop resting, no sale queued" page builder — pure text; each of its four
+    # callers (update_stop, the stop-ACK watchdog, the stream's partial-exit and dead full-exit restores) hands
+    # it to send_telegram_message, as the four inline copies it replaced did
+    ("agents/market_intelligence/broker/order_manager.py", "stop_deferred_page"),
     # breakout v1 phase 1 (2026-10-29): the nightly list message, paper-tagged ON PURPOSE (a paper setup's list ->
     # the paper chat); run_breakout_v1_list hands it to send_telegram_message
     ("agents/market_intelligence/breakout_v1_list.py", "format_list_message"),
