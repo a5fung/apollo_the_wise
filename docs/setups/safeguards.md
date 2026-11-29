@@ -469,6 +469,11 @@ not impossible.
 
 ## Change log (newest first)
 
+### 2026-11-29 — every stop placement now carries a mode-bound client order id (dual-account invariant; bug fix, id field only — his "Deploy" 11-28 covered the first three sites)
+- The stop-ACK watchdog fallback, the two stream restores (b824c45d), and the entry-fill stop remediation, the DB-failure fallback stop and `_restore_stop_after_failed_exit`'s first attempt (sat1129-simplify) now send `apollo_{mode}_{signal_type}_{TICKER}_{ms}`; price, size, side and timing are unchanged. Ids built in the same millisecond in one process no longer collide (monotonic guard).
+- **Two side effects, both intended:** (1) an id'd stop that ends up untracked (e.g. the DB-failure fallback, which is never written to the trade row) is classed by `coverage_drift` as OURS → HIGH page, where an id-less one was INFO; it already sits beside the "NAKED POSITION REMEDIATED" page. (2) On a trade whose `signal_type` is NULL the id reads `apollo_{mode}_unknown_…`, which `order_ingest` R1 rejects as `unknown_strategy` with one Telegram per 24 h, where an id-less stop was ignored silently.
+- **Open, his call (trade review #720):** the entry-fill remediation and the DB-failure fallback still place at `orb_low`, the level the watchdog stopped using on 11-21.
+
 ### 2026-11-26 — QUARTERLY REVIEW #2 (kill/scale bands): **KEEP as signed** (operator 2026-11-26: "keep bands")
 - **What:** no threshold, arm or floor changed. Live evaluator HOLD: n=44, trailing-20 +0.23R, trailing-40 −0.05R, losing streak 6, cumulative −6.2R; 0 overrides ever. Nearest arm: REDUCE on streak, 10 losses away; KILL cum −30R is ~24R away.
 - **Era:** 20 of 44 closed under the 2R stop (MRVL 08-19 on; ≈ +1.4R net, two tail winners VICR/KOD). Inputs (b) replay-regression reports and (d) demote-side forward R were NOT read — the keep rests on the live distribution and the override log; the calibration was simulated on orb_low — too few 2R trades to re-derive bands from.

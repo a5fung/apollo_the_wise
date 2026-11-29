@@ -196,7 +196,8 @@ def _get_data_client() -> StockHistoricalDataClient:
 def make_client_order_id(account_mode: str, strategy_id: str, ticker: str) -> str:
     """Generate a strict mode-bound client_order_id.
 
-    Format: ``apollo_{mode}_{strategy}_{ticker}_{ms_epoch}``
+    Format: ``apollo_{mode}_{strategy}_{ticker}_{ms_epoch}`` (ms strictly increasing per process,
+    see ``_next_coid_ms``)
 
     Example: ``apollo_live_magna53_AAPL_1715450123456``
 
@@ -210,7 +211,27 @@ def make_client_order_id(account_mode: str, strategy_id: str, ticker: str) -> st
     Mode prefix is non-optional. Use this helper at every order submission
     site to prevent ad-hoc generation drift.
     """
-    return f"apollo_{account_mode}_{strategy_id}_{ticker}_{int(time.time() * 1000)}"
+    return f"apollo_{account_mode}_{strategy_id}_{ticker}_{_next_coid_ms()}"
+
+
+# Last millisecond handed out by `_next_coid_ms` (process-local). ONE int, rebound atomically.
+_last_coid_ms = 0
+
+
+def _next_coid_ms() -> int:
+    """(Per process only: the market agent (execution_client) and apollo-execution (order_manager)
+    each hold their own guard, so a same-mode/strategy/ticker/ms pair across the two containers can
+    still collide — not reachable on any known path, noted 2026-11-29.)
+
+    The id's trailing ms-epoch field, strictly increasing within this process: two ids built
+    in the same millisecond (two tasks placing a stop for one trade) would otherwise be the SAME
+    string and the broker rejects the second as a duplicate. `max(now, last + 1)` - still the
+    wall-clock ms in every ordinary case (order_ingest.parse_coid reads its ET date from it), at
+    most a few ms ahead under a burst. No await between the read and the write, so asyncio tasks
+    cannot interleave here; never raises."""
+    global _last_coid_ms
+    _last_coid_ms = ms = max(int(time.time() * 1000), _last_coid_ms + 1)
+    return ms
 
 
 async def verify_dual_account_clients() -> dict:

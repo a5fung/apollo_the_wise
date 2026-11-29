@@ -35,6 +35,7 @@ from agents.market_intelligence.broker.skip_reasons import (
 )
 from agents.market_intelligence.briefing import send_telegram_message
 from shared.telegram_format import md_to_html   # #647: money-path pages go out on the HTML layer
+from shared.error_text import safe_err as _safe_err   # the ONE never-raises `Type: msg` formatter (#635 review)
 from agents.market_intelligence.constants import (
     BOTH_BOOKS_TAG,
     current_account_mode,
@@ -989,15 +990,6 @@ async def submit_entry(trade_id: int) -> dict | None:
 
 
 # ── Fill Checking ────────────────────────────────────────────────────────────
-
-
-def _safe_err(exc: BaseException) -> str:
-    """`Type: one-line message`, capped. NEVER raises - an exception whose own `__str__` raises
-    must not take an alarm down with it (#635 review)."""
-    try:
-        return f"{type(exc).__name__}: {' '.join(str(exc).split())[:200]}"
-    except Exception:  # loud-ok: the alarm is reporting ANOTHER failure; a hostile __str__ degrades to the type name
-        return f"{type(exc).__name__}: <unprintable>"
 
 
 # Strong refs to the fire-and-forget F10 alarms (asyncio keeps only weak refs to running tasks).
@@ -6215,7 +6207,10 @@ async def _restore_stop_after_failed_exit(
     retry: "_RestoreRetry | None" = None
     try:
         placed = await alpaca.place_stop_order(
-            ticker, qty, float(stop_price), account_mode=account_mode)
+            ticker, qty, float(stop_price), account_mode=account_mode,
+            # dual-account rule: a mode-bound id at every submission site (as the retry below)
+            client_order_id=alpaca.make_client_order_id(
+                account_mode, signal_type or "unknown", ticker))
     except Exception as e:   # loud-ok: the caller pages either way; this says WHICH failure
         logger.error(f"_restore_stop_after_failed_exit: re-placing {ticker} stop FAILED — {e}")
         if _is_stop_above_market(e):

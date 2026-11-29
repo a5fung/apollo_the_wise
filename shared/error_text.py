@@ -1,5 +1,6 @@
-"""One never-raises `Type: one-line message` formatter for log lines (hoisted 2026-11-28 from the
-#736 prev-close fill's `_safe_exc`, which copied broker/order_manager.py::_safe_err)."""
+"""`safe_err` - the ONE never-raises `Type: one-line message` formatter for log lines and alarms.
+Users: ep_detector (#736 prev-close fill), broker/order_manager (`_safe_err` is this function),
+broker/drawdown_breaker (the read-failure alarm)."""
 from __future__ import annotations
 
 

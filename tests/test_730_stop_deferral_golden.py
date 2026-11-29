@@ -506,8 +506,9 @@ def _types(cap):
 
 
 def test_the_golden_shows_each_ruling_and_not_its_opposite(golden):
-    if not golden:
+    if os.environ.get("APOLLO_730_REGEN") == "1":
         pytest.skip("regenerating")
+    assert golden, "the golden fixture is empty — an empty file must fail here, never skip (review N3)"
     for mode, prefix_word in (("live", "LIVE"), ("paper", "PAPER")):
         sold = golden[f"a1_update_stop_raise_refused_in_session_sells[{mode}]"]
         assert len(_has(sold, "close_position")) == 1 and "stop_breach_market_sale" in _types(sold)

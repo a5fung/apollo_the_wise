@@ -443,7 +443,8 @@ async def test_the_held_shares_retry_names_the_smallcap_signal_type_and_the_pape
 
     assert restored == om.RESTORE_PLACED
     first, retry = h["placed"]
-    assert first["mode"] == "paper" and first["coid"] is None
+    assert first["mode"] == "paper"
+    assert first["coid"].startswith("apollo_paper_magna53_smallcap_OKTA_"), first["coid"]   # 2026-11-29
     assert retry["mode"] == "paper"
     assert retry["coid"].startswith("apollo_paper_magna53_smallcap_OKTA_"), retry["coid"]
     assert _modes_of(h["pos"]) == {"paper"}

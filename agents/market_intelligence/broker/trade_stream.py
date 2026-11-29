@@ -915,6 +915,9 @@ async def _process_entry_fill(
             try:
                 new_stop = await alpaca.place_stop_order(
                     ticker_name, filled_qty, stop_target, account_mode=account_mode,
+                    # dual-account rule: a mode-bound id at every submission site
+                    client_order_id=alpaca.make_client_order_id(
+                        account_mode, trade.get("signal_type") or "unknown", ticker_name),
                 )
                 stop_order_id = new_stop["id"]
                 # Tag remediation stop with purpose='stop_loss' so WS fill handler
@@ -1024,6 +1027,9 @@ async def _process_entry_fill(
             try:
                 fallback = await alpaca.place_stop_order(
                     ticker, filled_qty, stop_target, account_mode=account_mode,
+                    # dual-account rule: a mode-bound id at every submission site
+                    client_order_id=alpaca.make_client_order_id(
+                        account_mode, trade.get("signal_type") or "unknown", ticker),
                 )
                 await log_audit_event(
                     "naked_position_remediation_fired",
