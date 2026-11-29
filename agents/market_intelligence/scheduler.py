@@ -2145,14 +2145,14 @@ async def _stop_ack_timeout_watchdog_job():
         _apply_reprotect_floor,
         _sell_at_market_for_refused_stop,
         _trade_advisory_try_lock,
-        stop_breach_deferred_note,
+        stop_deferred_page,
     )
     pool = await get_pool()
     async with pool.acquire() as conn:
         stuck = await conn.fetch(
             """
             SELECT id, ticker, account_mode, orb_low, stop_price, entry_shares,
-                   remaining_shares, filled_at, entry_order_id
+                   remaining_shares, filled_at, entry_order_id, signal_type
             FROM mi_live_trades
             WHERE status = 'filled'
               AND filled_at IS NOT NULL
@@ -2373,8 +2373,12 @@ async def _stop_ack_timeout_watchdog_job():
                 if stop_target > _row_stop + 1e-9:
                     stop_target_source += "+broker_floor"
                 try:
+                    # Dual-account rule: a mode-bound client order id at EVERY submission
+                    # site, built fresh per placement like every other stop.
                     fallback = await alpaca.place_stop_order(
                         ticker, qty, stop_target, account_mode=account_mode,
+                        client_order_id=alpaca.make_client_order_id(
+                            account_mode, row.get("signal_type") or "unknown", ticker),
                     )
                     # Update the row so subsequent watchdog runs don't re-fire
                     from agents.market_intelligence.broker.order_manager import set_stop_order_id  # exec-boundary-ok: moves-with-job (W2)
@@ -2465,12 +2469,9 @@ async def _stop_ack_timeout_watchdog_job():
                                     "stop_error": f"{type(stop_err).__name__}: {str(stop_err)[:200]}",
                                 }),
                             )
-                            await send_telegram_message(
-                                f"{mode_prefix(account_mode)}⏸ *No stop resting, no sale queued:* "
-                                f"{ticker}\nTrade #{trade_id}: "
-                                f"{stop_breach_deferred_note(stop_target)}\n"
-                                f"The stop watchdog retries every 30 seconds."
-                            )
+                            await send_telegram_message(stop_deferred_page(
+                                account_mode, ticker, stop_target, lead=f"Trade #{trade_id}: ",
+                                tail="The stop watchdog retries every 30 seconds."))
                         continue
                     await log_audit_event(
                         "stop_ack_remediation_failed",

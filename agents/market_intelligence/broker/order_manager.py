@@ -2248,39 +2248,55 @@ async def _apply_reprotect_floor(
     return price
 
 
-class _StopSoldAtMarket:
-    """`update_stop`'s return when the price was through the stop and the free shares were SOLD AT
-    MARKET instead (#687 ruling (iii)). FALSY — no stop was placed, so "placed?" readers stay
-    correct; the stop refresh tells it apart by identity so it does not page "No stop on X"."""
-    __slots__ = ()
+class StopMoveResult:
+    """#730: how a stop move (`update_stop` / `move_stop_price_only`) ended, as ONE small type in
+    place of the two falsy sentinel classes. `kind` is one of:
+
+      PLACED    a stop is resting at the requested price                          — truthy
+      SOLD      #687 ruling (iii): the price was through the stop IN the regular
+                session, so the free shares were sold at market instead           — falsy
+      DEFERRED  the stop was refused as above the market OUTSIDE the regular
+                session: nothing sold, no stop placed (operator ruling 2026-11-20,
+                EVER 1427 — an after-hours print is not a regular-session breach) — falsy
+      FAILED    no stop placed, nothing sold                                      — falsy
+
+    TRUTHINESS IS UNCHANGED AND LOAD-BEARING: `bool(result)` is True only when a stop was placed,
+    exactly as the bare True/False and the old sentinels read, so every `if moved:` / "placed?"
+    caller behaves as before. `update_stop` and `move_stop_price_only` still return the plain
+    `True` / `False` for placed / failed (callers and tests compare them with `is`); only the two
+    outcomes a bool cannot say are instances — the module singletons `STOP_SOLD_AT_MARKET` and
+    `STOP_BREACH_SALE_DEFERRED`, which keep their names, their repr and their identity. A caller
+    that needs to tell the four apart reads `StopMoveResult.of(value).kind` instead of chaining
+    `is` checks.
+
+    ⚠ `_sell_at_market_for_refused_stop` also hands back `STOP_BREACH_SALE_DEFERRED`, but ITS truthy
+    value means "sold" (an `(order, qty)` tuple) — do not pass that helper's return to `of()`."""
+    __slots__ = ("kind", "_name")
+    PLACED, SOLD, DEFERRED, FAILED = "placed", "sold", "deferred", "failed"
+
+    def __init__(self, kind: str, name: str):
+        self.kind, self._name = kind, name
 
     def __bool__(self) -> bool:
-        return False
+        return self.kind == self.PLACED
 
     def __repr__(self) -> str:
-        return "STOP_SOLD_AT_MARKET"
+        return self._name
+
+    @classmethod
+    def of(cls, value) -> "StopMoveResult":
+        """Normalise what `update_stop` / `move_stop_price_only` returned: an instance is itself;
+        anything else is PLACED when truthy, FAILED when falsy (True / False / None)."""
+        if isinstance(value, cls):
+            return value
+        return STOP_MOVE_PLACED if value else STOP_MOVE_FAILED
 
 
-STOP_SOLD_AT_MARKET = _StopSoldAtMarket()
-
-
-class _StopBreachSaleDeferred:
-    """`_sell_at_market_for_refused_stop`'s (and `update_stop`'s) return when the broker refused a
-    stop as above the market OUTSIDE the regular session and the #687 ruling (iii) sale was
-    therefore NOT placed (operator ruling 2026-11-20, EVER 1427: an after-hours print is not a
-    regular-session breach). FALSY — nothing was sold and no stop was placed, so every
-    `if sold:` / "placed?" reader behaves as on None/False; callers tell it apart by identity
-    only to word their page truthfully."""
-    __slots__ = ()
-
-    def __bool__(self) -> bool:
-        return False
-
-    def __repr__(self) -> str:
-        return "STOP_BREACH_SALE_DEFERRED"
-
-
-STOP_BREACH_SALE_DEFERRED = _StopBreachSaleDeferred()
+STOP_SOLD_AT_MARKET = StopMoveResult(StopMoveResult.SOLD, "STOP_SOLD_AT_MARKET")
+STOP_BREACH_SALE_DEFERRED = StopMoveResult(StopMoveResult.DEFERRED, "STOP_BREACH_SALE_DEFERRED")
+# Only ever produced by `StopMoveResult.of` — the stop-move functions return the plain bools.
+STOP_MOVE_PLACED = StopMoveResult(StopMoveResult.PLACED, "STOP_MOVE_PLACED")
+STOP_MOVE_FAILED = StopMoveResult(StopMoveResult.FAILED, "STOP_MOVE_FAILED")
 
 _REGULAR_OPEN_ET = datetime_time(9, 30)
 
@@ -2322,25 +2338,121 @@ def stop_breach_deferred_note(stop_price: float) -> str:
         f"it once the regular session is open, the shares are sold at market then.")
 
 
-# 2026-11-21 follow-up: what the evening coverage pages read to say WHY a position has no stop.
-# The two deferrals that leave NO stop resting (a raise deferred after hours keeps its old stop, so
-# `stop_raise_deferred_extended_hours` is not one of them), and the events that end one: a stop
-# placed or adopted afterwards, or the shares sold. `stop_update_failed` /
-# `naked_position_detected` are deliberately absent — `update_stop` writes them right AFTER its
-# own deferral row, about the same refusal.
-_NO_STOP_DEFERRAL_LOOKBACK_SQL = """
-    SELECT event_type, detail FROM mi_audit_log
-    WHERE event_type IN ('stop_breach_sale_deferred_extended_hours',
-                         'stop_ack_deferred_extended_hours', 'stop_updated',
-                         'stop_update_retry_succeeded', 'stop_coverage_repaired',
-                         'stop_coverage_adopted', 'stop_ack_timeout_remediated',
-                         'breakeven_armed', 'partial_exit_breakeven_armed',
-                         'stop_breach_market_sale', 'stop_ack_breach_sold_at_market')
-      AND created_at > NOW() - INTERVAL '8 hours'
-    ORDER BY id DESC
-"""
-_NO_STOP_DEFERRAL_EVENTS = frozenset({
-    STOP_BREACH_SALE_DEFERRED_EXTENDED_HOURS, STOP_ACK_DEFERRED_EXTENDED_HOURS})
+def stop_deferred_page(
+    account_mode: str, ticker: str, stop_price: float, *, lead: str,
+    what: str | None = None, tail: str | None = None,
+) -> str:
+    """#730: THE "no stop resting, no sale queued" page — one builder for the four sites that page
+    a stop refused as above the market outside the regular session (`update_stop`, the stop-ACK
+    watchdog, the stream's dead full-exit restore and its partial-exit restore). Each site keeps
+    its own words through the arguments: `what` names the event in the headline ("Close order
+    CANCELED"), `lead` is the text right before the shared `stop_breach_deferred_note` line, and
+    `tail` an optional last line. Wording only — it sends nothing and decides nothing."""
+    headline = f"{what}, no stop resting, no sale queued" if what else "No stop resting, no sale queued"
+    page = (f"{mode_prefix(account_mode)}⏸ *{headline}:* {ticker}\n"
+            f"{lead}{stop_breach_deferred_note(stop_price)}")
+    return f"{page}\n{tail}" if tail else page
+
+
+# ── #730: ONE source of truth for "is a stop deferral pending" ────────────────────────────────
+# A deferral is recorded as an audit row and stays PENDING until a later stop event for the same
+# trade ends it. Two readers ask that question — the evening coverage pages ("why has this position
+# no stop?", `stop_deferral_reasons`) and the 09:35 refresh ("which refused raise do I make now?",
+# `live_tracker._deferred_stop_raises`). Until #730 each kept its own hand-written SQL event list;
+# an event added to one and forgotten in the other silently replayed or hid a deferral. Both
+# lists, both look-back windows and the scan now come from THIS table. Behaviour is unchanged —
+# every row below is exactly a member of one or both of the 2026-11-21 lists, in their order
+# (tests/test_730_stop_deferral_registry.py pins the membership and the SQL text;
+# tests/test_730_stop_deferral_golden.py pins what the readers do).
+#
+# The two kinds of deferral (operator rulings 2026-11-20 / 2026-11-21):
+STOP_DEFERRAL_NO_STOP = "no_stop"   # stop refused after hours: NO stop resting, no sale queued
+STOP_DEFERRAL_RAISE = "raise"       # raise refused after hours: the OLD stop still rests
+
+
+class _StopDeferralEvent(NamedTuple):
+    """One audit event type the deferral readers look at. `is_deferral`: the kind of deferral the
+    row itself records (None = it is not one). `ends`: the kinds a LATER row of this type ends.
+    `only_if`: a detail key that must be truthy for the row to count at all (that row is written
+    whether or not the stop moved)."""
+    event: str
+    is_deferral: "str | None" = None
+    ends: tuple = ()
+    only_if: "str | None" = None
+
+
+_BOTH = (STOP_DEFERRAL_NO_STOP, STOP_DEFERRAL_RAISE)
+# ⚠ Adding / moving a row here changes when a deferral is replayed or named — deferral semantics
+# are the operator's ruling (THE LINE), not a refactor. Why each kind's membership is what it is:
+#  * NO_STOP is ended by a stop placed or adopted afterwards, or the shares sold.
+#    `stop_update_failed` / `naked_position_detected` are deliberately absent — `update_stop`
+#    writes them right AFTER its own deferral row, about the same refusal.
+#  * RAISE is superseded only by a confirmed stop MOVE (each writes `stop_price`). A plain
+#    re-protect at the same price (`stop_coverage_repaired`, the sync's orphan repair) is not a
+#    move and does not; nor is the other kind's deferral row.
+_STOP_DEFERRAL_EVENTS: "tuple[_StopDeferralEvent, ...]" = (
+    _StopDeferralEvent(STOP_BREACH_SALE_DEFERRED_EXTENDED_HOURS, is_deferral=STOP_DEFERRAL_NO_STOP),
+    _StopDeferralEvent(STOP_ACK_DEFERRED_EXTENDED_HOURS, is_deferral=STOP_DEFERRAL_NO_STOP),
+    _StopDeferralEvent(STOP_RAISE_DEFERRED_EXTENDED_HOURS, is_deferral=STOP_DEFERRAL_RAISE),
+    _StopDeferralEvent("stop_updated", ends=_BOTH),
+    _StopDeferralEvent("stop_update_retry_succeeded", ends=_BOTH),
+    _StopDeferralEvent("stop_coverage_repaired", ends=(STOP_DEFERRAL_NO_STOP,)),
+    _StopDeferralEvent("stop_coverage_adopted", ends=(STOP_DEFERRAL_NO_STOP,)),
+    _StopDeferralEvent("stop_ack_timeout_remediated", ends=(STOP_DEFERRAL_NO_STOP,)),
+    _StopDeferralEvent("breakeven_armed", ends=_BOTH),
+    _StopDeferralEvent("partial_exit_breakeven_armed", ends=_BOTH),
+    _StopDeferralEvent("breakout_pp_stop_to_fill_after_third", ends=(STOP_DEFERRAL_RAISE,),
+                       only_if="moved"),
+    _StopDeferralEvent("stop_breach_market_sale", ends=(STOP_DEFERRAL_NO_STOP,)),
+    _StopDeferralEvent("stop_ack_breach_sold_at_market", ends=(STOP_DEFERRAL_NO_STOP,)),
+)
+# How far back each reader looks. NO_STOP: one evening (16:00 close -> the 21:10 page). RAISE:
+# a long weekend (Thu 16:45 -> Tue 09:35), short enough that an old row is never replayed.
+_STOP_DEFERRAL_LOOKBACK = {STOP_DEFERRAL_NO_STOP: "8 hours", STOP_DEFERRAL_RAISE: "5 days"}
+
+
+def stop_deferral_event_types(kind: str) -> "tuple[str, ...]":
+    """The audit event types that decide a `kind` deferral — the deferral rows themselves and the
+    events that end one — in registry order."""
+    return tuple(row.event for row in _STOP_DEFERRAL_EVENTS
+                 if row.is_deferral == kind or kind in row.ends)
+
+
+def stop_deferral_lookback_sql(kind: str) -> str:
+    """The one audit-log read for `kind`: its event types inside its window, newest first. The
+    names are this module's own constants (never input), so they are written into the text."""
+    window = _STOP_DEFERRAL_LOOKBACK[kind]
+    types = ", ".join(f"'{event}'" for event in stop_deferral_event_types(kind))
+    return ("SELECT event_type, detail FROM mi_audit_log "
+            f"WHERE event_type IN ({types}) "
+            f"AND created_at > NOW() - INTERVAL '{window}' "
+            "ORDER BY id DESC")
+
+
+async def pending_stop_deferrals(conn, kind: str) -> dict[int, dict]:
+    """{trade_id: the deferral row's detail} for every trade whose LATEST `kind`-deciding event
+    inside the window is a `kind` deferral — i.e. the deferral is still pending.
+
+    One read, newest first; the first row seen for a trade decides: a deferral followed by any
+    event that ends it is no longer pending, and a newer deferral replaces an older one. A row
+    whose detail has no readable `trade_id`, or whose `only_if` key is falsy, is skipped as if it
+    were not there. Read-only; raises what the read raises — each caller keeps its own policy."""
+    wanted = set(stop_deferral_event_types(kind))    # only this kind's rows — never the other's
+    rows = {row.event: row for row in _STOP_DEFERRAL_EVENTS if row.event in wanted}
+    latest: dict[int, "dict | None"] = {}
+    for record in await conn.fetch(stop_deferral_lookback_sql(kind)):
+        try:
+            row = rows[record["event_type"]]
+            detail = json.loads(record["detail"] or "{}")
+            trade_id = int(detail["trade_id"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if trade_id in latest:
+            continue
+        if row.only_if and not detail.get(row.only_if):
+            continue
+        latest[trade_id] = detail if row.is_deferral == kind else None
+    return {tid: detail for tid, detail in latest.items() if detail is not None}
 
 
 async def stop_deferral_reasons(trade_ids) -> dict[int, str]:
@@ -2355,20 +2467,13 @@ async def stop_deferral_reasons(trade_ids) -> dict[int, str]:
     try:
         pool = await get_pool()
         async with pool.acquire() as conn:
-            rows = await conn.fetch(_NO_STOP_DEFERRAL_LOOKBACK_SQL)
-        latest: dict[int, "str | None"] = {}
-        for row in rows:
-            try:
-                detail = json.loads(row["detail"] or "{}")
-                trade_id = int(detail["trade_id"])
-            except (KeyError, TypeError, ValueError):
-                continue
-            if trade_id not in wanted or trade_id in latest:
-                continue
+            pending = await pending_stop_deferrals(conn, STOP_DEFERRAL_NO_STOP)
+        notes: dict[int, str] = {}
+        for trade_id, detail in pending.items():
             price = detail.get("stop_price") or detail.get("stop_target")
-            latest[trade_id] = (stop_breach_deferred_note(float(price))
-                                if row["event_type"] in _NO_STOP_DEFERRAL_EVENTS and price else None)
-        return {tid: note for tid, note in latest.items() if note}
+            if trade_id in wanted and price:
+                notes[trade_id] = stop_breach_deferred_note(float(price))
+        return notes
     except Exception as e:  # loud-ok: the page is sent without the reason
         logger.warning(f"stop_deferral_reasons: read failed ({e}) — pages go without the reason")
         return {}
@@ -2376,7 +2481,7 @@ async def stop_deferral_reasons(trade_ids) -> dict[int, str]:
 
 async def update_stop(
     trade_id: int, new_stop_price: float, stop_source: str | None = None,
-) -> "bool | _StopSoldAtMarket | _StopBreachSaleDeferred":
+) -> "bool | StopMoveResult":
     """Cancel old stop order and place new one at updated price.
 
     Sizes the stop against `remaining_shares` MINUS any pending partial/full
@@ -2719,11 +2824,9 @@ async def update_stop(
             # was audit-only before, so the real emergency was quieter than the
             # false attempt-1 alarm. Alarm LOUD here: this is the one that means it.
             if sale_deferred:
-                await send_telegram_message(
-                    f"{mode_prefix(account_mode)}⏸ *No stop resting, no sale queued:* {ticker}\n"
-                    f"{float(trade['remaining_shares']):.0f} sh — "
-                    f"{stop_breach_deferred_note(new_stop_price)}"
-                )
+                await send_telegram_message(stop_deferred_page(
+                    account_mode, ticker, new_stop_price,
+                    lead=f"{float(trade['remaining_shares']):.0f} sh — "))
                 return STOP_BREACH_SALE_DEFERRED
             await send_telegram_message(
                 f"{mode_prefix(account_mode)}🚨 *STOP FAILED — position NAKED:* {ticker}\n"
@@ -5236,7 +5339,7 @@ STOP_PRICE_REPLACE_UNCONFIRMED_EVENT = "stop_price_replace_unconfirmed"
 
 async def move_stop_price_only(
     trade_id: int, new_stop_price: float, stop_source: str | None = None,
-) -> "bool | _StopSoldAtMarket | _StopBreachSaleDeferred":
+) -> "bool | StopMoveResult":
     """#728 (2026-11-21, bug fix): the entry point for every PRICE-ONLY stop move — the 16:45 trail / breakeven /
     depth lifts and the stop refresh. Same stop price, same share count, raise-only: only the MECHANISM changes.
     The live stop is moved with one atomic price-only `alpaca.replace_order` (`_replace_stop_price_only`) instead
@@ -5774,11 +5877,28 @@ async def _audit_stop_breach_sale_deferred(
     )
 
 
+async def _defer_breach_sale_outside_session(
+    trade_id: int, ticker: str, account_mode: str, *, stop_price: float, site: str, error: str,
+) -> bool:
+    """#730: THE session gate of the 2026-11-20/21 rulings, for a stop the broker has ALREADY
+    refused as above the market (the caller checks that). Outside the regular session
+    (`_regular_session_open_now`) → writes the one `stop_breach_sale_deferred_extended_hours` row
+    and returns True: the caller queues NO sale. Inside it → False, nothing written: the caller
+    sells exactly as before. One place for the three sites that had their own copy of the check
+    (the ruling (iii) helper below, `_retry_restore_while_shares_held`'s opt-in, and the stream's
+    dead full-exit restore)."""
+    if _regular_session_open_now():
+        return False
+    await _audit_stop_breach_sale_deferred(
+        trade_id, ticker, account_mode, stop_price=stop_price, site=site, error=error)
+    return True
+
+
 async def _sell_at_market_for_refused_stop(
     trade_id: int, ticker: str, account_mode: str, *,
     stop_price: float, site: str, refusal: "BaseException | None", exclude_ids=(),
     clear_stop_pointer: bool = False, context: str | None = None,
-) -> "tuple[dict, int] | _StopBreachSaleDeferred | None":
+) -> "tuple[dict, int] | StopMoveResult | None":
     """⚖ #687 RULING (iii), operator 2026-10-02 ("the rest is ok" to extending ruling (3)): a stop
     the broker refuses BECAUSE the price is already through it → the free shares are SOLD AT
     MARKET, as the triggered stop would have. Ruling (3)'s own two sites call
@@ -5814,13 +5934,12 @@ async def _sell_at_market_for_refused_stop(
     if refusal is None or not _is_stop_above_market(refusal):
         return None
     error = str(refusal)
-    if not _regular_session_open_now():
+    if await _defer_breach_sale_outside_session(
+            trade_id, ticker, account_mode, stop_price=stop_price, site=site, error=error):
         # ⚖ Operator ruling 2026-11-20 (EVER 1427, PLAN #728): outside the regular session the
         # broker's "above the market" refusal is measured against an EXTENDED-HOURS print — not
         # a regular-session breach. No sale; the stop is retried by the next scheduled pass and
         # the first in-session refusal still sells (docs/setups/exit_discipline.md 2026-11-21).
-        await _audit_stop_breach_sale_deferred(
-            trade_id, ticker, account_mode, stop_price=stop_price, site=site, error=error)
         return STOP_BREACH_SALE_DEFERRED
     fallback = 0.0
     try:
@@ -6019,10 +6138,9 @@ async def _retry_restore_while_shares_held(
             logger.error(f"_restore_stop_after_failed_exit: re-placing {ticker} stop FAILED again "
                          f"(attempt {attempts}) — {e}")
             if _is_stop_above_market(e):
-                if defer_breach_sale_outside_session_site and not _regular_session_open_now():
-                    await _audit_stop_breach_sale_deferred(
+                if defer_breach_sale_outside_session_site and await _defer_breach_sale_outside_session(
                         trade_id, ticker, account_mode, stop_price=stop_price,
-                        site=defer_breach_sale_outside_session_site, error=str(e))
+                        site=defer_breach_sale_outside_session_site, error=str(e)):
                     return _end(RESTORE_DEFERRED)
                 sold = await _sell_free_shares_after_stop_breach(
                     trade_id, ticker, qty, reason, account_mode, stop_price=stop_price,

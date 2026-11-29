@@ -1469,14 +1469,14 @@ def _full_exit_restore_page(
         RESTORE_FLAT,
         RESTORE_PLACED,
         RESTORE_SOLD,
-        stop_breach_deferred_note,
+        stop_deferred_page,
     )
     prefix = mode_prefix(account_mode)
     if outcome == RESTORE_DEFERRED:
         # 2026-11-21: refused as above the market outside the regular session — no sale queued.
-        return (f"{prefix}⏸ *Close order {event_norm.upper()}, no stop resting, no sale queued:* "
-                f"{symbol}\nPosition still open ({restore_qty} sh), and "
-                f"{stop_breach_deferred_note(restore_price)}")
+        return stop_deferred_page(
+            account_mode, symbol, restore_price, what=f"Close order {event_norm.upper()}",
+            lead=f"Position still open ({restore_qty} sh), and ")
     if outcome == RESTORE_PLACED:
         return (f"{prefix}⚠️ *Close order {event_norm.upper()}:* {symbol}\n"
                 f"Position still open. Stop re-placed @${restore_price:.2f} for {restore_qty} sh.")
@@ -2632,7 +2632,7 @@ async def _handle_cancel_or_reject(data, event: str, account_mode: str) -> None:
 
         async with pool.acquire() as conn:
             trade_row = await conn.fetchrow("""
-                SELECT id, ticker, remaining_shares, stop_price, stop_order_id
+                SELECT id, ticker, remaining_shares, stop_price, stop_order_id, signal_type
                 FROM mi_live_trades WHERE id = $1
             """, pending_exit["trade_id"])
         if trade_row and trade_row["remaining_shares"] > 0 and trade_row["stop_price"]:
@@ -2660,6 +2660,10 @@ async def _handle_cancel_or_reject(data, event: str, account_mode: str) -> None:
                     int(trade_row["remaining_shares"]),
                     restore_price,
                     account_mode=account_mode,
+                    # dual-account rule: a mode-bound id at every submission site
+                    client_order_id=alpaca.make_client_order_id(
+                        account_mode, trade_row.get("signal_type") or "unknown",
+                        trade_row["ticker"]),
                 )
                 await set_stop_order_id(
                     trade_row["id"], restored["id"],
@@ -2697,7 +2701,7 @@ async def _handle_cancel_or_reject(data, event: str, account_mode: str) -> None:
                 from agents.market_intelligence.broker.order_manager import (
                     STOP_BREACH_SALE_DEFERRED,
                     _sell_at_market_for_refused_stop,
-                    stop_breach_deferred_note,
+                    stop_deferred_page,
                 )
                 _sold = await _sell_at_market_for_refused_stop(
                         trade_row["id"], trade_row["ticker"], account_mode,
@@ -2715,12 +2719,10 @@ async def _handle_cancel_or_reject(data, event: str, account_mode: str) -> None:
                     # 2026-11-20 ruling: refused against an extended-hours print — no sale. The
                     # pointer still names the cancelled stop, so the 16:05/21:00 sync's orphan
                     # repair picks the position up (dead stop → re-place).
-                    await send_telegram_message(
-                        f"{mode_prefix(account_mode)}⏸ *Partial exit {event_norm.upper()}, no "
-                        f"stop resting, no sale queued:* {symbol}\n"
-                        f"The partial sale did not fill, and "
-                        f"{stop_breach_deferred_note(restore_price)}"
-                    )
+                    await send_telegram_message(stop_deferred_page(
+                        account_mode, symbol, restore_price,
+                        what=f"Partial exit {event_norm.upper()}",
+                        lead="The partial sale did not fill, and "))
                     logger.warning(
                         f"WS [{account_mode}]: partial exit {event_norm} for {symbol}, stop "
                         f"refused outside the regular session — no sale, retried at the next pass")
@@ -2823,6 +2825,10 @@ async def _handle_cancel_or_reject(data, event: str, account_mode: str) -> None:
                     restore_qty,
                     restore_price,
                     account_mode=account_mode,
+                    # dual-account rule: a mode-bound id at every submission site
+                    client_order_id=alpaca.make_client_order_id(
+                        account_mode, trade_row.get("signal_type") or "unknown",
+                        trade_row["ticker"]),
                 )
                 await set_stop_order_id(
                     trade_row["id"], restored["id"],
@@ -2836,10 +2842,9 @@ async def _handle_cancel_or_reject(data, event: str, account_mode: str) -> None:
                 # the price is already through the stop → sell the shares it would have covered
                 # at market now, as the triggered stop would have. The exit rule had already
                 # decided to sell (that is what the dead order was).
-                from agents.market_intelligence.broker import order_manager as _om
                 from agents.market_intelligence.broker.order_manager import (
                     RESTORE_DEFERRED,
-                    _audit_stop_breach_sale_deferred,
+                    _defer_breach_sale_outside_session,
                     _is_shares_held_refusal,
                     _is_stop_above_market,
                     _sell_free_shares_after_stop_breach,
@@ -2862,16 +2867,16 @@ async def _handle_cancel_or_reject(data, event: str, account_mode: str) -> None:
                                    f"the background")
                     return
                 if (restore_qty > 0 and _is_stop_above_market(e)
-                        and not _om._regular_session_open_now()):
+                        and await _defer_breach_sale_outside_session(
+                            trade_row["id"], trade_row["ticker"], account_mode,
+                            stop_price=restore_price,
+                            site="trade_stream.full_exit_cancel_restore", error=str(e))):
                     # ⚖ Operator 2026-11-21 ("ok"): the dead sale's restore refused against an
                     # EXTENDED-HOURS print is not a stop-out — no sale is queued (EVER 1427: a
                     # cancelled after-hours breach sale would otherwise re-queue itself here). The
-                    # same row + wording as the 2026-11-20 ruling (iii) deferral; the next
-                    # scheduled pass re-places the stop, the first in-session refusal still sells.
-                    await _audit_stop_breach_sale_deferred(
-                        trade_row["id"], trade_row["ticker"], account_mode,
-                        stop_price=restore_price, site="trade_stream.full_exit_cancel_restore",
-                        error=str(e))
+                    # same row + wording as the 2026-11-20 ruling (iii) deferral (written by the
+                    # one gate, #730); the next scheduled pass re-places the stop, the first
+                    # in-session refusal still sells.
                     await send_telegram_message(_full_exit_restore_page(RESTORE_DEFERRED, **_page))
                     logger.warning(f"WS [{account_mode}]: full exit {event_norm} for {symbol}, stop "
                                    f"refused outside the regular session — no sale, retried at "
