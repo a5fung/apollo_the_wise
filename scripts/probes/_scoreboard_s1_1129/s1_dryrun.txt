@@ -1,0 +1,78 @@
+# Scoreboard S1 — DRY RUN (row-0 parity + the outcome-free pick counts; NO S1 outcome computed)
+# registration: docs/analysis/scoreboard_s1_our_selection_prereg_2026-11-29.md
+- anchor pins (its inputs, the frozen fit module, the cb module with the entry / exit walkers, the replay module): no drift
+- edited since the anchor's freeze (settled by the full-precision parity below, never by this line): runner: a4f016720f82 is not the hash in the anchor's freeze record; constants: 95eb727029ab is not the hash in the anchor's freeze record
+- era A daily export: 3,661,906 of 12,005,007 rows kept (2,548 tickers, 2016-01-04..2022-06-30) in 3s; `cb702/` (era B, holds 2025-26 rows) NOT opened
+
+## Parity — row 0 and row 0c rebuilt here through the imported anchor, against what is published
+  number                                                             | rebuilt            | published          | same
+  -------------------------------------------------------------------+--------------------+--------------------+-----
+  his events n                                                       | 236                | 236                | yes 
+  his filled n                                                       | 174                | 174                | yes 
+  his mature n                                                       | 174                | 174                | yes 
+  his mean R per filled trade                                        | +0.639             | +0.639             | yes 
+  his account, final equity                                          | 1.850              | 1.850              | yes 
+  his account, trades entered                                        | 146                | 146                | yes 
+  control events n                                                   | 23188              | 23188              | yes 
+  control mature n                                                   | 17939              | 17939              | yes 
+  control mean R per filled trade                                    | +0.120             | +0.120             | yes 
+  band final equity 5th pct                                          | +0.847             | +0.847             | yes 
+  band final equity median                                           | +1.111             | +1.111             | yes 
+  band final equity 95th pct                                         | +1.441             | +1.441             | yes 
+  published trade rows (ORH5, primary exit, era A): same keys        | 0                  | 0                  | yes 
+  published trade rows: realized R identical (10 significant digits) | 0                  | 0                  | yes 
+  published account curve, last equity (10 decimals)                 | 1.8499191720       | 1.8499191720       | yes 
+  published band file, final equity p5 (full precision)              | 0.8465834088759177 | 0.8465834088759177 | yes 
+  published band file, final equity p50 (full precision)             | 1.1111579185542115 | 1.1111579185542115 | yes 
+  published band file, final equity p95 (full precision)             | 1.4408939210893996 | 1.4408939210893996 | yes 
+  published band file, share of draws >= his                         | 0.005              | 0.005              | yes 
+- PARITY: EXACT — every number above reproduces (11s)
+
+## The picks (outcome-free)
+- picks: 236 of 236 slots on 156 days (K = his calls that day; a day with fewer eligible names takes what exists, never topped up)
+- days short of K: 0 (slots unfilled 0); days with NO eligible name: 0
+- picks by class: his calls 39, control rows 152, rows the control leaves out 45 (a label of any grade on that base on or before E, not one of the 236; 39 of them are another crossing of a base that holds one of his calls; walked by the same `walk_event` in the real run)
+- picks on a base that holds one of his calls: 78 of 236 (39 the call itself)
+- picks by year (his calls that year): 2017 6 (6), 2019 8 (8), 2020 156 (156), 2021 66 (66)
+- picks by security type: ADRC 38, CS 198
+- per night (median over 156): RS pool 2959, on our list 532, of them narrow 296; that day's candidate rows 130, of them on our list 61, eligible (on the list, narrow, walkable) 41
+- nights where the store holds under 300 sessions (the job's 52-week load): 1; under 252: 0
+
+## His 236 calls on OUR list the night before (outcome-free)
+- on our list: 200 of 236; of them narrow: 147; eligible (narrow + walkable): 147; PICKED (inside our top K that day): 39
+  year of E | his calls n | on our list | of them narrow | eligible | picked | median list rank | median list size | median rank among eligible | eligible rank <= 5 | eligible rank <= 20
+  ----------+-------------+-------------+----------------+----------+--------+------------------+------------------+----------------------------+--------------------+--------------------
+  2017      | 6           | 4           | 3              | 3        | 2      | 3                | 98               | 1                          | 2                  | 3                  
+  2019      | 8           | 6           | 1              | 1        | 0      | 8                | 124              | 5                          | 1                  | 1                  
+  2020      | 156         | 136         | 106            | 106      | 30     | 22               | 528              | 5                          | 63                 | 99                 
+  2021      | 66          | 54          | 37             | 37       | 7      | 52               | 658              | 8                          | 17                 | 29                 
+  all       | 236         | 200         | 147            | 147      | 39     | 26               | 529              | 5                          | 83                 | 132                
+
+## Pins (sha256) — every value below goes under `<!-- FREEZE -->` in the registration before the real run
+- live_breakout_v1: 0d191bf5495b2c9c3f90c559c5ef794bec539d45d2f7d58089b7940eb87c6d2f
+- live_breakout_v1_list: ae1a6cb2746fb87469dd6a8b570775c695336689deb04c1516fe01db2652fe70
+- live_pick_model: 39a51e5caaaf73870a43946153a985705998dd86cdd55329aa9cd63d631ca46f
+- live_setup_versions: 031db2e258d58686653971614a50661db449841ad350f408db751fe9e1c7c292
+- live_entry_narrow_of: f8a472d5bc4c8fbc7a7984c020bd3e8b58cd48aff2d4070f06095dde0b2fe42f
+- live_cb_module: e14027be38b24352dd3c19fd5a1dcd54bae2e1cf80fc58a064d1ea65c821861b
+- replay_store: 4df7e73ef7f2bd21cfc8c46941f45255b0ba9f6fb62b69380ce4d3b41f39bcb7
+- list_driver: ea826fcbb36b5682925f801e0ad08f83b0dd2793ca904d185544f66ef1210742
+- list_driver_setup: e69721886060daa3d9977b98e9a09edbab68eeb91374253e0418335acdceb367
+- anchor_module: c44785889670b31f3e9baf1ac0e1563aeacfefacc5de5ef426ee7b15724e7bfa
+- anchor_runner: a4f016720f8226933367ae3d776a7067d9d94dea634b28e5e5685e186bc3ad69
+- anchor_constants: 95eb727029abcf69886fe53f99f10b70ada984504c1dbeb003367c4d43a05593
+- labels_joined: d0299beba6f2d0def7947bb6e77eac008ced4586450bb260ceed51f7b0fdca3b
+- matched_events: 4d07d6e542bf5064cacf5e446a20566e9a1cb17fd126efee560634a2f6cd11fc
+- moments: f2c81633de6c6765477368876e300c4636d34222b43a5b13245cdf96b8d3add0
+- cand_A: 3c5a66dc3052d0a284cbfee8202f74deb4e5bb75c74565dd8147df015e1baa5a
+- export_A: 0d5d2d0eb027abc06e4186ddec7d1e8b1234fd86f92c26798a8e15f113db668d
+- sessions_A: 098a9b50c92a1045043bc089a4d4d600a9631bdb45a8e22969d872440672f2f0
+- guard_A: 876a75ec6d51744579c1ea2744c1b529cbd941355ef12eb8f0451bbe7ba1af08
+- done_A: 1277e2b2e87845bd9c38d5978e1601681b0b6a89dd5afd10ba3d3b67420f0ac6
+- sic_A: 0e476c4422d56648d615c48d941edb971a348dfb99821023116d0fd98e617346
+- s1_module: 2ea1230c3f488f05b2d336cf35948c300018931a2fa5ed47c62e6de2b4097628
+- picks: 74bc1cca30854d9c2eeba99f706e2110c42a3868f1c1b53e9219888e1cdedfb2
+- doc_body: d029e5f4699a185b325aaff20644daef0c75154e644f2373bc67fe8fb5c21f54
+- freeze record: every pin above is written under the FREEZE marker
+
+## DRY RUN ends here: no S1 pick was joined to a fill, an exit, an R or the account. (15s)

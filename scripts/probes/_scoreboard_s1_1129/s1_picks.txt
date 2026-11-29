@@ -1,0 +1,26 @@
+# Scoreboard S1 — the picks (OUTCOME-FREE: bars <= the watch night D only; no minute file, no entry / exit function)
+- live version breakout_v1.5-narrow; list order = pick_model (the switch's default; the switch itself is a prod DB row, not read)
+
+## The picks (outcome-free)
+- picks: 236 of 236 slots on 156 days (K = his calls that day; a day with fewer eligible names takes what exists, never topped up)
+- days short of K: 0 (slots unfilled 0); days with NO eligible name: 0
+- picks by class: his calls 39, control rows 152, rows the control leaves out 45 (a label of any grade on that base on or before E, not one of the 236; 39 of them are another crossing of a base that holds one of his calls; walked by the same `walk_event` in the real run)
+- picks on a base that holds one of his calls: 78 of 236 (39 the call itself)
+- picks by year (his calls that year): 2017 6 (6), 2019 8 (8), 2020 156 (156), 2021 66 (66)
+- picks by security type: ADRC 38, CS 198
+- per night (median over 156): RS pool 2959, on our list 532, of them narrow 296; that day's candidate rows 130, of them on our list 61, eligible (on the list, narrow, walkable) 41
+- nights where the store holds under 300 sessions (the job's 52-week load): 1; under 252: 0
+
+## His 236 calls on OUR list the night before (outcome-free)
+- on our list: 200 of 236; of them narrow: 147; eligible (narrow + walkable): 147; PICKED (inside our top K that day): 39
+  year of E | his calls n | on our list | of them narrow | eligible | picked | median list rank | median list size | median rank among eligible | eligible rank <= 5 | eligible rank <= 20
+  ----------+-------------+-------------+----------------+----------+--------+------------------+------------------+----------------------------+--------------------+--------------------
+  2017      | 6           | 4           | 3              | 3        | 2      | 3                | 98               | 1                          | 2                  | 3                  
+  2019      | 8           | 6           | 1              | 1        | 0      | 8                | 124              | 5                          | 1                  | 1                  
+  2020      | 156         | 136         | 106            | 106      | 30     | 22               | 528              | 5                          | 63                 | 99                 
+  2021      | 66          | 54          | 37             | 37       | 7      | 52               | 658              | 8                          | 17                 | 29                 
+  all       | 236         | 200         | 147            | 147      | 39     | 26               | 529              | 5                          | 83                 | 132                
+
+- sensitivity (outcome-free): picks that change when the industry-group input is blanked on every name (SIC codes are as of 2026, not point-in-time): 7 of 236
+
+(138s)
