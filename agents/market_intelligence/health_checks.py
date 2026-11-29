@@ -4897,9 +4897,10 @@ async def run_jsonb_encoding_check(conn=None) -> dict[str, Any]:
 #       side. A real EP must never be missed; announced once per member ever.
 #   (b) HIGH alerts PER STOCK THAT GAPPED over the last 7 days fall MORE THAN 50% vs the prior
 #       30 days (both pooled over TRADING days). Supply-normalised 2026-08-26 — see the block
-#       above _LATTICE_SUPPLY_GAP_PCT. Since #736 (2026-11-28) "stock" means a common stock or
-#       ADR, and a market-wide gap day or a day the scan lost the prior close is not judged —
-#       see the block above _LATTICE_MARKET_GAP_SPY_PCT.
+#       above _LATTICE_SUPPLY_GAP_PCT. Since #736 (2026-11-28) a market-wide gap day or a day the
+#       scan lost the prior close is not judged — see the block above
+#       _LATTICE_MARKET_GAP_SPY_PCT. Supply still counts every ticker; the common-stock-only
+#       count is reported alongside, never decided on.
 #   (c) Two consecutive trading days with ZERO EP alerts (any tier).
 #
 # Wired into _post_nightly_audit_job (17:30 ET, scheduler.py) — the existing audit surface, no
@@ -5103,8 +5104,6 @@ _LATTICE_MIN_POST_FLIP_TRADING_DAYS = 5   # trigger (b) floor: fewer post-flip t
 # out the floor values inline, so a future reader cannot reach for the scan log's per-tick
 # `gap_pct` as if it were the same measure. See tests/test_catalyst_lattice_monitor.py for the
 # pinned 42->6->4 / 52->8->3 bridge with the real tickers.
-# ⚠ #736 (2026-11-28): that bridge is the ALL-TICKER count as it stood on 2026-09-01. Supply
-# now counts common stocks / ADRs only, so GDXD (an ETF) no longer counts and 09-01 reads 3.
 _LATTICE_SUPPLY_GAP_PCT = 10.0            # open vs prior close, in percent
 
 _LATTICE_SUPPLY_MIN_PREV_CLOSE = 5.0      # mirrors ep_detector.MIN_PREV_CLOSE as of 2026-08-26
@@ -5114,28 +5113,28 @@ _LATTICE_SUPPLY_LAG_WARMUP_DAYS = 10      # extra calendar days read before the 
     # weekend plus a holiday). Warm-up rows are read, then filtered out of the result.
 
 # ── #736 (2026-11-28) — trigger (b) FALSE PAGES 11-23..11-27: the YARDSTICK was wrong on
-# three counts, the lattice was not (operator ruling 'Aligned': keep the lattice, fix the
+# two counts, the lattice was not (operator ruling 'Aligned': keep the lattice, fix the
 # monitor). The 17:30 run recorded `high_conversion_drop` five evenings running; the 11-27
 # advisor read found the lattice lowered ONE name all week. Offline replay of every weekday
 # 2026-08-24..11-27: scripts/probes/_lattice_fix_1128/replay.py -> replay_out.md.
-#   1. THE SUPPLY COUNTED FUNDS. The numerator can never contain one: the EP scan admits only
-#      CS/ADRC via `mi_security_types` and skips unclassified tickers. Leveraged ETFs gap with
-#      the index, so they sat in the denominator alone — 11-25: 45 names opened 10%+, ONE was
-#      a common stock. Supply is now counted over `COMMON_STOCK_TYPES` only; an untyped
-#      ticker is NOT counted (the scan skips it too).
-#   2. A MARKET-WIDE GAP DAY IS NOT EP SUPPLY. 11-23: SPY opened +5.0%, QQQ +7.8%, 524 names
+#   (DROPPED) A common-stock-only supply was built and REMOVED the same day: the replay showed
+#      it makes the monitor fire MORE (it adds 09-04, 09-17, 09-29, 09-30, 10-05) because the
+#      common-stock denominator falls to single digits on quiet days. Supply counts ALL tickers,
+#      exactly as before #736. The common-stock-only count is carried as a REPORTED-ONLY field
+#      (`supply_common_stock` in the payload, and in the log line) — no decision rests on it.
+#   1. A MARKET-WIDE GAP DAY IS NOT EP SUPPLY. 11-23: SPY opened +5.0%, QQQ +7.8%, 524 names
 #      (244 common stocks) opened 10%+ — against a normal day's 5-15. One such day was ~90% of
 #      the recent window's pooled supply. A day whose SPY open gap is at or above
 #      `_LATTICE_MARKET_GAP_SPY_PCT` is dropped from BOTH numerator and denominator, exactly
 #      the way an unmeasured day already is. ⚠ In 2026-08-03..11-27 this hits 11-23 ONLY (the
 #      next-largest SPY open gap is +1.28%), so 2% is a line drawn on one observation.
-#   3. A DAY THE SCAN COULD NOT SEE IS NOT A CONVERSION FAILURE. 11-27: 2,414 of 13,267
+#   2. A DAY THE SCAN COULD NOT SEE IS NOT A CONVERSION FAILURE. 11-27: 2,414 of 13,267
 #      snapshot rows were dropped for a missing prior close (#736) — the funnel never saw
 #      them, so zero alerts says nothing about grading. A day carrying an
 #      `ep_candidate_parse_error` audit row reporting >= `_LATTICE_PREV_CLOSE_BREACH_MIN_ROWS`
 #      rows with prev_close 0/missing is dropped from both sides the same way. (10-07, the
 #      only other such day, lost 139 rows — ~1% of the universe — and is deliberately kept.)
-# UP-GAPS ONLY for (2): the supply measure counts up-gaps, so only an up day inflates it.
+# UP-GAPS ONLY for (1): the supply measure counts up-gaps, so only an up day inflates it.
 # THE LINE: yardstick only. `_LATTICE_HIGH_DROP_FRACTION` (the operator-signed 50%), the
 # windows, the flip, the revert flag, trigger (a)/(c) and every grading/entry rule are
 # untouched. Every dropped day is logged and carried in the trigger payload with its reason.
@@ -5301,30 +5300,32 @@ def _lattice_era_windows(day: date, flip_date: date) -> "tuple[list[date], list[
 
 
 async def _lattice_supply_read(c, span_start: date, span_end: date
-                               ) -> "tuple[dict[date, int], dict[date, float | None]]":
+                               ) -> "tuple[dict[date, int], dict[date, float | None], dict[date, int]]":
     """Trigger (b)'s DENOMINATOR plus the index gap that decides whether a day is judged at
-    all — ONE query. Returns `(supply_by_date, market_gap_by_date)`.
+    all — ONE query. Returns `(supply_by_date, market_gap_by_date, common_stock_supply_by_date)`.
 
-    `supply_by_date`: per trading day, how many COMMON STOCKS / ADRs (`COMMON_STOCK_TYPES`,
-    #736 2026-11-28 — funds and untyped tickers can never be an EP alert, so they are not
-    supply; see the block above `_LATTICE_MARKET_GAP_SPY_PCT`) actually gapped past the D-1
-    universe floors — the tape's offer, measured, never assumed (see the block above
-    `_LATTICE_SUPPLY_GAP_PCT` for why this measure and why it survives the 2026-08-22 scan-log
-    logging boundary). Contains ONLY days whose `mi_daily_closes` ingest is complete enough to
-    trust (>= `_LATTICE_SUPPLY_MIN_UNIVERSE_ROWS` rows carrying an open price). A day that is
-    ABSENT is 'not measured' — the caller MUST drop it from both the numerator and the
-    denominator, never read it as zero supply.
+    `supply_by_date`: per trading day, how many tickers (ALL of them — funds included, exactly
+    as before #736) actually gapped past the D-1 universe floors — the tape's offer, measured,
+    never assumed (see the block above `_LATTICE_SUPPLY_GAP_PCT` for why this measure and why
+    it survives the 2026-08-22 scan-log logging boundary). Contains ONLY days whose
+    `mi_daily_closes` ingest is complete enough to trust (>= `_LATTICE_SUPPLY_MIN_UNIVERSE_ROWS`
+    rows carrying an open price). A day that is ABSENT is 'not measured' — the caller MUST drop
+    it from both the numerator and the denominator, never read it as zero supply.
 
     `market_gap_by_date`: SPY's open vs its prior close, percent, for the same measured days;
     None when SPY has no usable row that day (the day is then judged normally — an unknown
     index gap is not evidence of a market-wide gap — and the caller logs it).
 
-    ⚠ `mi_security_types` is a LEFT JOIN and the type test lives INSIDE the supply FILTER, on
-    purpose: SPY is an ETF, so an inner join on CS/ADRC would remove the very row the index
-    gap is read from (the exclusion would silently never fire) and would also shrink
-    `rows_with_open`, the ingest-completeness guard, to the typed universe.
+    `common_stock_supply_by_date`: the same count restricted to `COMMON_STOCK_TYPES`
+    (`mi_security_types`; an untyped ticker is not counted). REPORTED ONLY — no decision rests
+    on it (#736: counting only common stocks was tried and dropped, see the block above
+    `_LATTICE_MARKET_GAP_SPY_PCT`).
 
-    `({}, {})` on any query failure: trigger (b) then has no denominator and stays silent,
+    ⚠ `mi_security_types` is a LEFT JOIN, so the type test can only narrow the reported
+    column: SPY is an ETF and an inner join would remove the very row the index gap is read
+    from, and would shrink `rows_with_open`, the ingest-completeness guard.
+
+    `({}, {}, {})` on any query failure: trigger (b) then has no denominator and stays silent,
     which is the correct failure direction for a monitor that would otherwise print revert SQL
     for a trading change.
 
@@ -5334,7 +5335,7 @@ async def _lattice_supply_read(c, span_start: date, span_end: date
 
     Inline SQL on the caller's connection, not a `db.py` helper, deliberately: it matches the
     rest of this monitor (`_lattice_flip_date`, the alert-count query) and keeps the whole
-    unit testable through one fake connection."""
+    trigger-(b) read in one place."""
     try:
         rows = await c.fetch(
             """
@@ -5356,11 +5357,17 @@ async def _lattice_supply_read(c, span_start: date, span_end: date
                          -- tick) could reach the division and raise. NULL simply fails the
                          -- comparison, which is the behaviour we want.
                          AND (open_price - prev_close) / NULLIF(prev_close, 0) * 100.0 >= $6
-                         -- #736: common stocks / ADRs only. An untyped ticker has no row
-                         -- on the right side, so it is NULL here, fails ANY() and is not
-                         -- counted.
-                         AND s.security_type = ANY($7::text[])
                    ) AS supply,
+                   -- #736 REPORTED ONLY (no decision rests on it): the same count over
+                   -- common stocks / ADRs. An untyped ticker has no row on the right side,
+                   -- so it is NULL here, fails ANY() and is not counted.
+                   count(*) FILTER (
+                       WHERE open_price IS NOT NULL
+                         AND prev_close >= $4
+                         AND prev_volume >= $5
+                         AND (open_price - prev_close) / NULLIF(prev_close, 0) * 100.0 >= $6
+                         AND s.security_type = ANY($7::text[])
+                   ) AS supply_common_stock,
                    max((open_price - prev_close) / NULLIF(prev_close, 0) * 100.0)
                        FILTER (WHERE b.ticker = $8) AS market_gap_pct
             FROM b
@@ -5373,19 +5380,20 @@ async def _lattice_supply_read(c, span_start: date, span_end: date
             _LATTICE_SUPPLY_GAP_PCT, list(COMMON_STOCK_TYPES), _LATTICE_MARKET_GAP_TICKER)
     except Exception as e:
         logger.warning("catalyst_lattice_monitor: supply read failed: %s", e)
-        return {}, {}
+        return {}, {}, {}
     measured = [r for r in rows
                 if int(r["rows_with_open"] or 0) >= _LATTICE_SUPPLY_MIN_UNIVERSE_ROWS]
     supply = {r["trade_date"]: int(r["supply"]) for r in measured}
+    cs_supply = {r["trade_date"]: int(r.get("supply_common_stock") or 0) for r in measured}
     gaps: "dict[date, float | None]" = {}
     for r in measured:
         g = r.get("market_gap_pct")   # .get: asyncpg Record and the test fakes both carry it
         gaps[r["trade_date"]] = float(g) if g is not None else None
-    return supply, gaps
+    return supply, gaps, cs_supply
 
 
 async def _lattice_supply_by_date(c, span_start: date, span_end: date) -> "dict[date, int]":
-    """The supply half of `_lattice_supply_read` alone — {trade_date: gapping common stocks},
+    """The supply half of `_lattice_supply_read` alone — {trade_date: gapping tickers},
     `{}` on a query failure. Same query, same contract; kept as the name the #611
     reconciliation pins."""
     return (await _lattice_supply_read(c, span_start, span_end))[0]
@@ -5402,6 +5410,11 @@ async def _lattice_prev_close_breach_days(c, span_start: date, span_end: date
     cast out of the JSON detail: `substring` returns NULL on a row that does not match and the
     row simply drops out, where one malformed detail would raise and fail the whole read. The
     MAX over the day's ticks, never a sum — every tick re-reads the same universe.
+
+    ⚠ Worst-tick test, deliberately left as is: ONE tick at >= the threshold drops the whole
+    day, even if the other ticks saw the tape. That errs toward silence (a day not judged),
+    the safe direction for a monitor that would otherwise print revert SQL for a trading
+    change. Both real days (10-07, 11-27) breached on every tick.
 
     None = COULD NOT READ (never {}), so the caller can tell 'no such day' from 'unknown' and
     say which in the trigger payload."""
@@ -5814,8 +5827,10 @@ async def run_catalyst_lattice_monitor(conn=None, today=None) -> "dict[str, Any]
 
             # the tape's offer per trading day — trigger (b)'s denominator, and the context
             # trigger (c) prints. Measured, never assumed; {} when unmeasurable.
-            # #736: common stocks / ADRs only, and SPY's open gap per day rides the same query.
-            supply_by_date, market_gap_by_date = await _lattice_supply_read(c, span_start, day)
+            # #736: SPY's open gap per day and a REPORTED-ONLY common-stock supply ride the
+            # same query; the decision supply stays every ticker.
+            supply_by_date, market_gap_by_date, cs_supply_by_date = await _lattice_supply_read(
+                c, span_start, day)
 
             # trigger (b): HIGH alerts PER GAPPING STOCK over the last 7 days vs the prior 30,
             # trading days only, ERA-SCOPED to the flip (2026-08-24 fix — see
@@ -5861,30 +5876,45 @@ async def run_catalyst_lattice_monitor(conn=None, today=None) -> "dict[str, Any]
                     # on `out` and in the log EVERY run, fired or not — the positive record
                     # that the exclusions are live (silence alone cannot show that).
                     out["trigger_b_excluded_days"] = _excluded_payload
+                    _all_recent_m, _all_prior_m = recent_m, prior_m   # before exclusions
+                    recent_m = [d for d in recent_m if d not in _excluded]
+                    prior_m = [d for d in prior_m if d not in _excluded]
+                    # REPORTED ONLY (#736): the common-stock-only supply of the judged days.
+                    # No decision rests on it — see the block above _LATTICE_MARKET_GAP_SPY_PCT.
+                    _cs_recent = sum(cs_supply_by_date.get(d, 0) for d in recent_m)
+                    _cs_prior = sum(cs_supply_by_date.get(d, 0) for d in prior_m)
                     logger.info(
                         "catalyst_lattice_monitor: trigger (b) judged %d recent + %d prior "
-                        "day(s); dropped from both sides: %s%s%s",
-                        len(recent_m) - len(_excluded_payload["recent"]),
-                        len(prior_m) - len(_excluded_payload["prior"]),
+                        "day(s); dropped from both sides: %s%s%s "
+                        "[reported only: common-stock supply recent %d vs prior %d]",
+                        len(recent_m), len(prior_m),
                         "; ".join(_lattice_excluded_day_text(e)
                                   for e in _excluded.values()) or "none",
                         (f"; no {_LATTICE_MARKET_GAP_TICKER} open gap readable for "
                          f"{', '.join(_no_index_gap)} (judged normally)"
                          if _no_index_gap else ""),
                         ("; prev-close breach days UNREADABLE (none dropped for that)"
-                         if _breach_days is None else ""))
-                    recent_m = [d for d in recent_m if d not in _excluded]
-                    prior_m = [d for d in prior_m if d not in _excluded]
+                         if _breach_days is None else ""),
+                        _cs_recent, _cs_prior)
                     recent_supply = sum(supply_by_date[d] for d in recent_m)
                     prior_supply = sum(supply_by_date[d] for d in prior_m)
                     if not recent_m or not prior_m or not recent_supply or not prior_supply:
+                        # #736 nit: say so when the exclusions themselves emptied a window,
+                        # rather than misnaming it a supply-measurement failure.
+                        _emptied_by_exclusion = bool(
+                            (_all_recent_m and not recent_m) or (_all_prior_m and not prior_m))
                         logger.info(
-                            "catalyst_lattice_monitor: trigger (b) suppressed — gap supply "
-                            "unmeasurable (recent %d/%d day(s)=%d stocks, prior %d/%d "
+                            "catalyst_lattice_monitor: trigger (b) suppressed — %s "
+                            "(recent %d/%d day(s)=%d stocks, prior %d/%d "
                             "day(s)=%d stocks); conversion cannot be judged without a "
-                            "denominator", len(recent_m), len(recent_td), recent_supply,
+                            "denominator",
+                            "all days excluded" if _emptied_by_exclusion
+                            else "gap supply unmeasurable",
+                            len(recent_m), len(recent_td), recent_supply,
                             len(prior_m), len(prior_td), prior_supply)
-                        out["errors"].append({"supply": "unmeasurable"})
+                        out["errors"].append(
+                            {"supply": "all days excluded" if _emptied_by_exclusion
+                             else "unmeasurable"})
                     else:
                         recent_high = sum(by_date.get(d, (0, 0))[1] for d in recent_m)
                         prior_high = sum(by_date.get(d, (0, 0))[1] for d in prior_m)
@@ -5921,7 +5951,10 @@ async def run_catalyst_lattice_monitor(conn=None, today=None) -> "dict[str, Any]
                                 "supply_gap_pct": _LATTICE_SUPPLY_GAP_PCT,
                                 "supply_min_prev_close": _LATTICE_SUPPLY_MIN_PREV_CLOSE,
                                 "supply_min_prev_volume": _LATTICE_SUPPLY_MIN_PREV_VOLUME,
-                                # #736: what the yardstick counted and which days it skipped
+                                # #736: which days the yardstick skipped, plus the REPORTED-ONLY
+                                # common-stock-only supply (no decision rests on it)
+                                "supply_common_stock": {"recent": _cs_recent,
+                                                        "prior": _cs_prior},
                                 "supply_security_types": list(COMMON_STOCK_TYPES),
                                 "excluded_days": _excluded_payload,
                                 "market_gap_spy_pct": _LATTICE_MARKET_GAP_SPY_PCT,
@@ -6017,10 +6050,9 @@ async def run_catalyst_lattice_monitor(conn=None, today=None) -> "dict[str, Any]
                 # `.get` throughout — an audit row written before these keys must still render.
                 _ex = t.get("excluded_days") or {}
                 _ex_all = (_ex.get("recent") or []) + (_ex.get("prior") or [])
-                if t.get("supply_security_types"):
+                if "excluded_days" in t:
                     lines.append(
-                        "  ↳ Counted: common stocks and ADRs only (funds/ETFs cannot be an "
-                        "EP alert). "
+                        "  ↳ "
                         + ("Left out of both sides: "
                            + "; ".join(_lattice_excluded_day_text(e) for e in _ex_all) + "."
                            if _ex_all else "No day was left out.")

@@ -126,6 +126,9 @@ RULES = {
     "NEW-C": dict(stock_only=False, drop_spy=False, drop_breach=True),
     "NEW-ALL": dict(stock_only=True, drop_spy=True, drop_breach=True),
 }
+# The rule actually SHIPPED (orchestrator decision 2026-11-28): A was dropped because it made
+# the monitor fire MORE; supply counts ALL tickers, with the B and C exclusions.
+SHIPPED = dict(stock_only=False, drop_spy=True, drop_breach=True)
 
 
 def main():
@@ -173,9 +176,9 @@ def main():
           f"{sorted(str(d) for d, n in breach.items() if n >= BREACH_MIN_ROWS)}; all breach "
           f"days: { {str(d): n for d, n in breach.items()} }", ""]
     L += NOTES.splitlines()
-    L += ["", "## Next week under NEW-ALL (arithmetic, not a forecast)", "",
-          "| run evening | recent days already traded and judged | their HIGH / common-stock "
-          "supply | prior HIGH / supply (days traded so far) | stays silent only if |",
+    L += ["", "## Next week under the SHIPPED rule B+C, all-ticker supply (arithmetic, not a forecast)", "",
+          "| run evening | recent days already traded and judged | their HIGH / supply "
+          "supply (all tickers) | prior HIGH / supply (days traded so far) | stays silent only if |",
           "|---|---|---|---|---|"]
     for day in (date(2026, 11, 30), date(2026, 12, 1), date(2026, 12, 2), date(2026, 12, 3),
                 date(2026, 12, 4)):
@@ -188,15 +191,35 @@ def main():
         rm, pm = [d for d in recent_td if ok(d)], [d for d in prior_td if ok(d)]
         n_future = len([d for d in recent_td if d > END])
         rh = sum(alerts.get(d, (0, 0))[1] for d in rm)
-        rs = sum(supply[d]["stock"] for d in rm)
+        rs = sum(supply[d]["all"] for d in rm)
         ph = sum(alerts.get(d, (0, 0))[1] for d in pm)
-        ps = sum(supply[d]["stock"] for d in pm)
+        ps = sum(supply[d]["all"] for d in pm)
         half = 0.5 * ph / ps
         L.append(f"| {day} | {', '.join(str(d)[5:] for d in sorted(rm)) or 'none'} "
                  f"(+{n_future} new day(s)) | {rh}/{rs} | {ph}/{ps} | the new days' H HIGH "
-                 f"alerts on S gapping common stocks keep ({rh}+H)/({rs}+S) >= {half:.3f} "
+                 f"alerts on S gapping tickers keep ({rh}+H)/({rs}+S) >= {half:.3f} "
                  f"(about 1 HIGH per {1 / half:.0f}) |")
     L.append("")
+    ship = {d: evaluate(d, supply, alerts, breach, **SHIPPED) for d in days}
+    sf = {d for d in days if ship[d][0]}
+    L += ["", "## SHIPPED RULE (B+C)", "",
+          "All-ticker supply (exactly as on main) + drop SPY open gap >= +2% days + drop "
+          "#736 breach days. NEW-A (common-stock-only supply) was dropped: it made the "
+          "monitor fire MORE. Common-stock supply is reported only.", "",
+          "| day | trading day | real audit row | OLD | SHIPPED | OLD recent vs prior | "
+          "SHIPPED recent vs prior |", "|---|---|---|---|---|---|---|"]
+    for d in sorted(fires["OLD"] | sf):
+        L.append(f"| {d} | {'y' if d in tdays else 'NO'} | {'PAGE' if d in actual_b else '-'} "
+                 f"| {'FIRE' if d in fires['OLD'] else '-'} | {'FIRE' if d in sf else '-'} "
+                 f"| {res[d]['OLD'][1]} | {ship[d][1]} |")
+    L += ["", f"- SHIPPED fires: {len(sf)} weekday evenings ({len(sf & tdays)} trading days); "
+          f"OLD fires: {len(fires['OLD'])} ({len(fires['OLD'] & tdays)}).",
+          f"- in 11-23..11-27: SHIPPED {len([d for d in sf if d >= date(2026, 11, 23)])}, "
+          f"OLD {len([d for d in fires['OLD'] if d >= date(2026, 11, 23)])}.",
+          f"- added vs OLD: {sorted(str(d) for d in sf - fires['OLD']) or 'none'}; "
+          f"removed vs OLD: {sorted(str(d) for d in fires['OLD'] - sf) or 'none'}.",
+          f"- SHIPPED fires with no real audit row: "
+          f"{sorted(str(d) for d in sf - actual_b) or 'none'}", ""]
     (HERE / "replay_out.md").write_text("\n".join(L))
     print("\n".join(L))
 

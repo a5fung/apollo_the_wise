@@ -175,13 +175,15 @@ class _FakeConn:
 
     def __init__(self, shadow_rows=None, alert_rows=None, dedupe_hit=False,
                  flip_date=None, safeguard_transition=None, supply=None,
-                 prevented_rows=None, unknown_rows=None, market_gap=None, breach=None):
+                 prevented_rows=None, unknown_rows=None, market_gap=None, breach=None,
+                 cs_supply=None):
         # #736 (2026-11-28): `market_gap` = {date: SPY open gap %} answered in the supply
         # query's `market_gap_pct` column (a date absent from it reads an ordinary +0.1%;
         # an explicit None = SPY had no usable row). `breach` = {date: rows missing a prior
         # close} answered by the mi_audit_log read, or an Exception to make that read fail.
         # Both default to "no day is excluded", so every older test judges what it always did.
         self.market_gap = market_gap or {}
+        self.cs_supply = cs_supply or {}   # REPORTED-ONLY common-stock count per day
         self.breach = breach
         self.saw_args = []
         self.shadow_rows = shadow_rows or []
@@ -233,6 +235,7 @@ class _FakeConn:
                         if span_start <= d <= span_end]
             self.saw_args.append(args)
             return [{"trade_date": d, "rows_with_open": 12_300, "supply": n,
+                     "supply_common_stock": self.cs_supply.get(d, n // 2),
                      "market_gap_pct": self.market_gap.get(d, 0.1)}
                     for d, n in days]
         if "mi_audit_log" in sql:
@@ -1104,18 +1107,27 @@ async def test_zero_alert_days_still_page_when_the_tier_change_acted(monkeypatch
     assert tg.called is True and hc._LATTICE_REVERT_SQL in tg.call_args[0][0]
 
 
-# ── #736 (2026-11-28) — trigger (b)'s yardstick: common stocks only, and two kinds of day
-# that are not judged ────────────────────────────────────────────────────────────────────
+# ── #736 (2026-11-28) — trigger (b)'s yardstick: two kinds of day that are not judged, and a
+# REPORTED-ONLY common-stock supply (supply itself counts ALL tickers) ────────────────────
 #
 # The 17:30 run recorded `high_conversion_drop` five evenings running, 11-23..11-27, while
-# the lattice lowered one name all week. Three causes, all in the YARDSTICK (operator ruling
-# 'Aligned': keep the lattice, fix the monitor): funds in the denominator, one market-wide
-# gap day (11-23, SPY +5.0%) carrying ~90% of the window's supply, and a day the scan lost
-# the prior close on 2,414 tickers (11-27). Replay of every weekday since the flip:
+# the lattice lowered one name all week. Two causes, both in the YARDSTICK (operator ruling
+# 'Aligned': keep the lattice, fix the monitor): one market-wide gap day (11-23, SPY +5.0%)
+# carrying most of the window's supply, and a day the scan lost the prior close on 2,414
+# tickers (11-27). A common-stock-only supply was tried and DROPPED (the replay showed it
+# fires MORE); supply counts every ticker and the common-stock count is reported only. Replay of every weekday since the flip:
 # scripts/probes/_lattice_fix_1128/replay_out.md.
 #
 # Real production series 2026-10-22 -> 2026-11-27, captured once (history.out in that folder):
-# COMMON-STOCK supply (CS/ADRC opening 10%+ past the floors), live HIGH alerts, SPY open gap.
+# ALL-TICKER supply (anything opening 10%+ past the floors), live HIGH alerts, SPY open gap.
+_NOV_ALL_SUPPLY = {
+    (10, 22): 10, (10, 23): 7, (10, 26): 8, (10, 27): 15, (10, 28): 16, (10, 29): 24,
+    (10, 30): 37, (11, 2): 6, (11, 3): 19, (11, 4): 45, (11, 5): 50, (11, 6): 113,
+    (11, 9): 19, (11, 10): 15, (11, 11): 79, (11, 12): 25, (11, 13): 12, (11, 16): 22,
+    (11, 17): 5, (11, 18): 8, (11, 19): 15, (11, 20): 4, (11, 23): 524, (11, 24): 13,
+    (11, 25): 45, (11, 27): 43,
+}
+# the same days counted over common stocks / ADRs only — REPORTED ONLY, no decision rests on it
 _NOV_STOCK_SUPPLY = {
     (10, 22): 3, (10, 23): 6, (10, 26): 8, (10, 27): 11, (10, 28): 8, (10, 29): 18,
     (10, 30): 10, (11, 2): 4, (11, 3): 15, (11, 4): 25, (11, 5): 36, (11, 6): 39,
@@ -1128,7 +1140,8 @@ _NOV_HIGH = {
     (11, 3): 4, (11, 4): 3, (11, 5): 3, (11, 6): 1, (11, 9): 1, (11, 11): 4, (11, 12): 1,
     (11, 13): 0, (11, 16): 1, (11, 17): 1, (11, 19): 2, (11, 23): 2, (11, 24): 2,
 }
-_NOV_SUPPLY_D = {date(2026, m, d): n for (m, d), n in _NOV_STOCK_SUPPLY.items()}
+_NOV_SUPPLY_D = {date(2026, m, d): n for (m, d), n in _NOV_ALL_SUPPLY.items()}
+_NOV_CS_D = {date(2026, m, d): n for (m, d), n in _NOV_STOCK_SUPPLY.items()}
 _NOV_ROWS = [{"alert_date": date(2026, m, d), "n": max(n, 1), "high_n": n}
              for (m, d), n in _NOV_HIGH.items()]
 _NOV_23, _NOV_27 = date(2026, 11, 23), date(2026, 11, 27)
@@ -1145,17 +1158,27 @@ def _b(out):
 
 
 @pytest.mark.asyncio
-async def test_736_the_real_11_27_evening_is_silent_and_says_which_days_it_dropped(monkeypatch):
+async def test_736_the_real_11_27_evening_is_silent_and_says_which_days_it_dropped(
+        monkeypatch, caplog):
     """THE FALSE PAGE THIS CHANGE EXISTS FOR, on the real series. With the market-wide gap
-    day and the blind-scan day left out of both sides, 11-24/11-25 converted 2 HIGH out of 6
-    gapping common stocks against 28 out of 248 before — conversion ROSE. MUTATION (second
+    day and the blind-scan day left out of both sides, 11-24/11-25 converted 2 HIGH out of 58
+    gapping tickers against 28 out of 554 before — conversion ROSE. MUTATION (second
     half): the SAME numbers with neither day dropped fire, or this proves nothing."""
     _patch_common(monkeypatch)
     monkeypatch.setattr(hc, "_is_trading_day", _nov_weekday)
     conn = _FakeConn(alert_rows=_NOV_ROWS, flip_date=_OLD_FLIP, supply=_NOV_SUPPLY_D,
-                     market_gap=_NOV_MARKET_GAP, breach=_NOV_BREACH)
-    out = await hc.run_catalyst_lattice_monitor(conn=conn, today=_NOV_27)
+                     market_gap=_NOV_MARKET_GAP, breach=_NOV_BREACH, cs_supply=_NOV_CS_D)
+    with caplog.at_level("INFO", logger=hc.logger.name):
+        out = await hc.run_catalyst_lattice_monitor(conn=conn, today=_NOV_27)
     assert _b(out) == []
+    # the log line the 17:30 verify reads (positive record), with no read-failure warning
+    line = next(r.getMessage() for r in caplog.records if "trigger (b) judged" in r.getMessage())
+    assert line.startswith(
+        "catalyst_lattice_monitor: trigger (b) judged 2 recent + 22 prior day(s); dropped from "
+        "both sides: 2026-11-23 (the whole market gapped: SPY opened +5.0%); "
+        "2026-11-27 (the scan was missing the prior close on 2414 tickers)"), line
+    assert "reported only: common-stock supply recent" in line
+    assert not [r for r in caplog.records if "supply read failed" in r.getMessage()]
     # the POSITIVE record — present on a silent run, so "no page" is never the only evidence
     assert out["trigger_b_excluded_days"] == {
         "recent": [
@@ -1170,7 +1193,7 @@ async def test_736_the_real_11_27_evening_is_silent_and_says_which_days_it_dropp
     out = await hc.run_catalyst_lattice_monitor(conn=conn, today=_NOV_27)
     t = _b(out)
     assert len(t) == 1, "with nothing dropped the 11-23 gap day swamps the window and fires"
-    assert t[0]["recent_supply"] == 262 and t[0]["recent_high_n"] == 4
+    assert t[0]["recent_supply"] == 625 and t[0]["recent_high_n"] == 4
 
 
 @pytest.mark.asyncio
@@ -1194,6 +1217,10 @@ async def test_736_a_real_conversion_drop_on_ordinary_days_still_fires(monkeypat
     assert t[0]["excluded_days"]["recent"] == [
         {"date": gap_day.isoformat(), "reason": "market_wide_gap", "spy_open_gap_pct": 3.4}]
     assert t[0]["supply_security_types"] == ["CS", "ADRC"]
+    # REPORTED ONLY: the common-stock supply of the judged days; the decision supply is all
+    # tickers (40 a day here), the fake answers half of that for the common-stock column
+    assert t[0]["supply_common_stock"]["recent"] == 20 * (len(recent) - 1)
+    assert t[0]["recent_supply"] == 40 * (len(recent) - 1)
     assert gap_day.isoformat() not in out["lattice_days_checked"]
     logged = [c for c in audit.call_args_list if c.args[0] == "catalyst_lattice_monitor_alert"]
     assert '"excluded_days"' in logged[0].args[2] and "market_wide_gap" in logged[0].args[2]
@@ -1217,7 +1244,8 @@ async def test_736_the_page_names_what_was_counted_and_the_days_left_out(monkeyp
     assert {t["kind"] for t in out["triggers"]} == {"high_conversion_drop", "zero_alert_days"}
     assert tg.called is True
     text = tg.call_args[0][0]
-    assert "Counted: common stocks and ADRs only" in text
+    assert "Counted: common stocks" not in text      # supply counts every ticker again
+    assert "Left out of both sides" in text
     assert f"{gap_day.isoformat()} (the whole market gapped: SPY opened +5.0%)" in text
     assert (f"{recent[4].isoformat()} (the scan was missing the prior close on 2414 tickers)"
             in text)
@@ -1372,11 +1400,12 @@ async def test_736_an_unreadable_breach_list_does_not_mute_the_trigger(monkeypat
 
 
 @pytest.mark.asyncio
-async def test_736_the_supply_query_counts_common_stocks_but_reads_SPY_unfiltered(monkeypatch):
+async def test_736_the_supply_query_reports_common_stocks_but_decides_on_all_tickers(monkeypatch):
     """SPY is an ETF. An INNER join on CS/ADRC would delete the row the index gap is read
     from — the market-gap exclusion would silently never fire — and would shrink the
     ingest-completeness count to the typed universe. So: LEFT JOIN, the type test inside the
-    supply FILTER only, the types passed from the ONE constant the EP scan's pools use."""
+    REPORTED-ONLY common-stock column alone (never the decision `supply`), the types passed
+    from the ONE constant the EP scan's pools use."""
     _patch_common(monkeypatch)
     conn = _FakeConn(alert_rows=_alert_rows(_FRI, recent_high=3, prior_high=3),
                      flip_date=_OLD_FLIP)
@@ -1386,8 +1415,11 @@ async def test_736_the_supply_query_counts_common_stocks_but_reads_SPY_unfiltere
     sql = sql[0]
     assert "LEFT JOIN mi_security_types s ON s.ticker = b.ticker" in sql
     assert sql.count("JOIN") == 1
-    supply_filter = sql[sql.index("AND prev_close >= $4"):sql.index(") AS supply")]
-    assert "s.security_type = ANY($7::text[])" in supply_filter
+    supply_filter = sql[sql.index("AND prev_close >= $4"):sql.index(") AS supply,")]
+    assert "security_type" not in supply_filter, "the DECISION supply counts every ticker"
+    cs_filter = sql[sql.index("AND prev_close >= $4", sql.index(") AS supply,")):
+                    sql.index(") AS supply_common_stock")]
+    assert "s.security_type = ANY($7::text[])" in cs_filter
     assert sql.count("s.security_type") == 1, "the type test must not reach rows_with_open / SPY"
     assert "FILTER (WHERE b.ticker = $8) AS market_gap_pct" in sql
     args = conn.saw_args[0]
@@ -1407,7 +1439,8 @@ async def test_736_a_missing_SPY_reading_is_unknown_not_a_gap_day():
                     {"trade_date": date(2026, 11, 27), "rows_with_open": 40, "supply": 0,
                      "market_gap_pct": 9.9}]       # partial ingest: not measured at all
 
-    supply, gaps = await hc._lattice_supply_read(_Conn(), date(2026, 11, 20), _NOV_27)
+    supply, gaps, cs = await hc._lattice_supply_read(_Conn(), date(2026, 11, 20), _NOV_27)
+    assert set(cs) == set(supply)
     assert supply == {date(2026, 11, 23): 244, date(2026, 11, 24): 5, date(2026, 11, 25): 1}
     assert gaps == {date(2026, 11, 23): 5.0, date(2026, 11, 24): None,
                     date(2026, 11, 25): None}
@@ -1416,7 +1449,7 @@ async def test_736_a_missing_SPY_reading_is_unknown_not_a_gap_day():
     class _Down:
         async def fetch(self, sql, *args):
             raise RuntimeError("db down")
-    assert await hc._lattice_supply_read(_Down(), date(2026, 11, 20), _NOV_27) == ({}, {})
+    assert await hc._lattice_supply_read(_Down(), date(2026, 11, 20), _NOV_27) == ({}, {}, {})
 
 
 @pytest.mark.asyncio
@@ -1431,3 +1464,20 @@ async def test_736_trigger_c_still_shows_the_supply_of_a_day_trigger_b_dropped(m
     out = await hc.run_catalyst_lattice_monitor(conn=conn, today=_FRI)
     c = [t for t in out["triggers"] if t["kind"] == "zero_alert_days"]
     assert len(c) == 1 and c[0]["supply"] == [30, 30]
+
+
+@pytest.mark.asyncio
+async def test_736_when_the_exclusions_empty_a_window_the_log_says_all_days_excluded(
+        monkeypatch, caplog):
+    """Nit 6: every recent day is a market-wide gap day -> nothing left to judge. The log and
+    `errors` say 'all days excluded', not the misleading 'gap supply unmeasurable'; a plain
+    unmeasured window (no supply rows at all) keeps the old wording."""
+    _patch_common(monkeypatch)
+    recent = hc._lattice_trading_days(_FRI, hc._LATTICE_RECENT_DAYS)
+    conn = _FakeConn(alert_rows=_alert_rows(_FRI, recent_high=1, prior_high=4),
+                     flip_date=_OLD_FLIP, market_gap={d: 3.0 for d in recent})
+    with caplog.at_level("INFO", logger=hc.logger.name):
+        out = await hc.run_catalyst_lattice_monitor(conn=conn, today=_FRI)
+    assert _b(out) == []
+    assert {"supply": "all days excluded"} in out["errors"]
+    assert any("suppressed — all days excluded" in r.getMessage() for r in caplog.records)

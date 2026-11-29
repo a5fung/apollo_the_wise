@@ -80,12 +80,43 @@ Flip date used: 2026-08-24 (shadow acting record). Windows/threshold imported fr
   what silences 11-27 once B is applied. Only 11-27 clears 1000 rows; 10-07 (139) does not.
 - **NEW-ALL is not a pure reduction** — the five NEW-A additions stay. See Totals.
 
-## Next week under NEW-ALL (arithmetic, not a forecast)
+## Next week under the SHIPPED rule B+C, all-ticker supply (arithmetic, not a forecast)
 
-| run evening | recent days already traded and judged | their HIGH / common-stock supply | prior HIGH / supply (days traded so far) | stays silent only if |
+| run evening | recent days already traded and judged | their HIGH / supply (all tickers) | prior HIGH / supply (days traded so far) | stays silent only if |
 |---|---|---|---|---|
-| 2026-11-30 | 11-24, 11-25 (+1 new day(s)) | 2/6 | 28/239 | the new days' H HIGH alerts on S gapping common stocks keep (2+H)/(6+S) >= 0.059 (about 1 HIGH per 17) |
-| 2026-12-01 | 11-25 (+2 new day(s)) | 0/1 | 30/244 | the new days' H HIGH alerts on S gapping common stocks keep (0+H)/(1+S) >= 0.061 (about 1 HIGH per 16) |
-| 2026-12-02 | none (+3 new day(s)) | 0/0 | 30/237 | the new days' H HIGH alerts on S gapping common stocks keep (0+H)/(0+S) >= 0.063 (about 1 HIGH per 16) |
-| 2026-12-03 | none (+4 new day(s)) | 0/0 | 27/226 | the new days' H HIGH alerts on S gapping common stocks keep (0+H)/(0+S) >= 0.060 (about 1 HIGH per 17) |
-| 2026-12-04 | none (+5 new day(s)) | 0/0 | 25/218 | the new days' H HIGH alerts on S gapping common stocks keep (0+H)/(0+S) >= 0.057 (about 1 HIGH per 17) |
+| 2026-11-30 | 11-24, 11-25 (+1 new day(s)) | 2/58 | 28/537 | the new days' H HIGH alerts on S gapping tickers keep (2+H)/(58+S) >= 0.026 (about 1 HIGH per 38) |
+| 2026-12-01 | 11-25 (+2 new day(s)) | 0/45 | 30/550 | the new days' H HIGH alerts on S gapping tickers keep (0+H)/(45+S) >= 0.027 (about 1 HIGH per 37) |
+| 2026-12-02 | none (+3 new day(s)) | 0/0 | 30/587 | the new days' H HIGH alerts on S gapping tickers keep (0+H)/(0+S) >= 0.026 (about 1 HIGH per 39) |
+| 2026-12-03 | none (+4 new day(s)) | 0/0 | 27/572 | the new days' H HIGH alerts on S gapping tickers keep (0+H)/(0+S) >= 0.024 (about 1 HIGH per 42) |
+| 2026-12-04 | none (+5 new day(s)) | 0/0 | 25/556 | the new days' H HIGH alerts on S gapping tickers keep (0+H)/(0+S) >= 0.022 (about 1 HIGH per 44) |
+
+
+## SHIPPED RULE (B+C)
+
+All-ticker supply (exactly as on main) + drop SPY open gap >= +2% days + drop #736 breach days. NEW-A (common-stock-only supply) was dropped: it made the monitor fire MORE. Common-stock supply is reported only.
+
+| day | trading day | real audit row | OLD | SHIPPED | OLD recent vs prior | SHIPPED recent vs prior |
+|---|---|---|---|---|---|---|
+| 2026-09-15 | y | PAGE | FIRE | FIRE | 2/53 vs 31/291 drop 64.6% | 2/53 vs 31/291 drop 64.6% |
+| 2026-09-16 | y | PAGE | FIRE | FIRE | 2/49 vs 27/279 drop 57.8% | 2/49 vs 27/279 drop 57.8% |
+| 2026-09-18 | y | - | FIRE | FIRE | 4/88 vs 17/175 drop 53.2% | 4/88 vs 17/175 drop 53.2% |
+| 2026-09-21 | y | PAGE | FIRE | FIRE | 2/106 vs 8/126 drop 70.3% | 2/106 vs 8/126 drop 70.3% |
+| 2026-09-22 | y | PAGE | FIRE | FIRE | 3/111 vs 8/126 drop 57.4% | 3/111 vs 8/126 drop 57.4% |
+| 2026-09-23 | y | PAGE | FIRE | FIRE | 3/119 vs 7/112 drop 59.7% | 3/119 vs 7/112 drop 59.7% |
+| 2026-09-24 | y | PAGE | FIRE | FIRE | 1/89 vs 6/87 drop 83.7% | 1/89 vs 6/87 drop 83.7% |
+| 2026-09-25 | y | - | FIRE | FIRE | 2/90 vs 3/65 drop 51.9% | 2/90 vs 3/65 drop 51.9% |
+| 2026-10-15 | y | PAGE | FIRE | FIRE | 1/43 vs 14/285 drop 52.7% | 1/43 vs 14/285 drop 52.7% |
+| 2026-10-16 | y | PAGE | FIRE | FIRE | 0/34 vs 15/287 drop 100.0% | 0/34 vs 15/287 drop 100.0% |
+| 2026-11-10 | y | PAGE | FIRE | FIRE | 8/242 vs 21/297 drop 53.2% | 8/242 vs 21/297 drop 53.2% |
+| 2026-11-11 | y | PAGE | FIRE | FIRE | 9/276 vs 24/315 drop 57.2% | 9/276 vs 24/315 drop 57.2% |
+| 2026-11-12 | y | PAGE | FIRE | FIRE | 7/251 vs 24/357 drop 58.5% | 7/251 vs 24/357 drop 58.5% |
+| 2026-11-23 | y | PAGE | FIRE | - | 5/556 vs 29/582 drop 82.0% | 3/32 vs 29/582 |
+| 2026-11-24 | y | PAGE | FIRE | - | 6/564 vs 30/587 drop 79.2% | 4/40 vs 30/587 |
+| 2026-11-25 | y | PAGE | FIRE | - | 6/601 vs 28/563 drop 79.9% | 4/77 vs 28/563 |
+| 2026-11-26 | NO | PAGE | FIRE | - | 4/586 vs 30/575 drop 86.9% | 2/62 vs 30/575 |
+| 2026-11-27 | y | PAGE | FIRE | - | 4/625 vs 28/554 drop 87.3% | 2/58 vs 28/554 |
+
+- SHIPPED fires: 13 weekday evenings (13 trading days); OLD fires: 18 (17).
+- in 11-23..11-27: SHIPPED 0, OLD 5.
+- added vs OLD: none; removed vs OLD: ['2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26', '2026-11-27'].
+- SHIPPED fires with no real audit row: ['2026-09-18', '2026-09-25']
