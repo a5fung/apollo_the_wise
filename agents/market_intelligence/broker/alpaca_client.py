@@ -219,7 +219,11 @@ _last_coid_ms = 0
 
 
 def _next_coid_ms() -> int:
-    """The id's trailing ms-epoch field, strictly increasing within this process: two ids built
+    """(Per process only: the market agent (execution_client) and apollo-execution (order_manager)
+    each hold their own guard, so a same-mode/strategy/ticker/ms pair across the two containers can
+    still collide — not reachable on any known path, noted 2026-11-29.)
+
+    The id's trailing ms-epoch field, strictly increasing within this process: two ids built
     in the same millisecond (two tasks placing a stop for one trade) would otherwise be the SAME
     string and the broker rejects the second as a duplicate. `max(now, last + 1)` - still the
     wall-clock ms in every ordinary case (order_ingest.parse_coid reads its ET date from it), at
