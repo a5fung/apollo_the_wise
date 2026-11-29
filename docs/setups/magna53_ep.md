@@ -3345,8 +3345,11 @@ available supply halved. The trigger kind is `high_conversion_drop` (renamed fro
   common-stock-only supply (funds/ETFs out of the denominator) was built and DROPPED the same
   day: the replay showed it makes the monitor fire MORE — the denominator falls to single digits
   on quiet days, so one or two alerts swing the rate (it added 09-04, 09-17, 09-29, 09-30 and
-  10-05).** The common-stock-only count is carried as a REPORTED-ONLY field
-  (`supply_common_stock`, payload + log line); no decision rests on it. **Replay of every
+  10-05).** The common-stock-only count was carried for one day as a reported-only field
+  (`supply_common_stock`); it and the `mi_security_types` join that fed it were removed
+  2026-11-29 (no decision used it; the supply filter and count are unchanged). The breach
+  threshold has one owner (`_lattice_b_excluded_days`; the audit-row reader returns every
+  day's count). **Replay of every
   weekday evening 2026-08-24..11-27** (`scripts/probes/_lattice_fix_1128/replay_out.md`, section
   "SHIPPED RULE (B+C)"): old rule fires 18, shipped rule 13, zero in 11-23..11-27, and it adds no
   evening the old rule was silent on. ⚠ The 2% line rests on ONE day in this data (next-largest

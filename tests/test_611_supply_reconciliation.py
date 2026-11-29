@@ -179,8 +179,8 @@ def test_reconciled_supply_matches_the_alerted_4_and_3():
 
 
 @pytest.mark.asyncio
-async def test_lattice_supply_by_date_reproduces_prod_on_both_days():
-    """Pins the ACTUAL code path (`_lattice_supply_by_date`), not just the derivation above,
+async def test_lattice_supply_read_reproduces_prod_on_both_days():
+    """Pins the ACTUAL code path (`_lattice_supply_read`), not just the derivation above,
     against the real prod row counts for these two days (~12.4k rows/day, well above the
     measured-day floor). MUTATION TARGET: any change to the SQL's GROUP BY / FILTER clauses,
     or to `_LATTICE_SUPPLY_MIN_UNIVERSE_ROWS`, that would misclassify either day as unmeasured
@@ -192,7 +192,7 @@ async def test_lattice_supply_by_date_reproduces_prod_on_both_days():
                 {"trade_date": _D01, "rows_with_open": 12_377, "supply": 4},
             ]
 
-    got = await hc._lattice_supply_by_date(_Conn(), _D31, _D01)
+    got, _gaps = await hc._lattice_supply_read(_Conn(), _D31, _D01)
     assert got == {_D31: 3, _D01: 4}
 
 
