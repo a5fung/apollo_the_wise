@@ -68,6 +68,7 @@ agents/market_intelligence/outcome_tracker.py
 agents/market_intelligence/prose_markers.py
 agents/market_intelligence/regime.py
 agents/market_intelligence/rs_engine.py
+agents/market_intelligence/rule_eras.py
 agents/market_intelligence/scheduler.py
 agents/market_intelligence/shelf_distance.py
 agents/market_intelligence/state_alerts.py
