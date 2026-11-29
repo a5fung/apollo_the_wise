@@ -35,6 +35,7 @@ from agents.market_intelligence.broker.skip_reasons import (
 )
 from agents.market_intelligence.briefing import send_telegram_message
 from shared.telegram_format import md_to_html   # #647: money-path pages go out on the HTML layer
+from shared.error_text import safe_err as _safe_err   # the ONE never-raises `Type: msg` formatter (#635 review)
 from agents.market_intelligence.constants import (
     BOTH_BOOKS_TAG,
     current_account_mode,
@@ -989,15 +990,6 @@ async def submit_entry(trade_id: int) -> dict | None:
 
 
 # ── Fill Checking ────────────────────────────────────────────────────────────
-
-
-def _safe_err(exc: BaseException) -> str:
-    """`Type: one-line message`, capped. NEVER raises - an exception whose own `__str__` raises
-    must not take an alarm down with it (#635 review)."""
-    try:
-        return f"{type(exc).__name__}: {' '.join(str(exc).split())[:200]}"
-    except Exception:  # loud-ok: the alarm is reporting ANOTHER failure; a hostile __str__ degrades to the type name
-        return f"{type(exc).__name__}: <unprintable>"
 
 
 # Strong refs to the fire-and-forget F10 alarms (asyncio keeps only weak refs to running tasks).

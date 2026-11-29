@@ -63,6 +63,7 @@ from agents.market_intelligence.db import (
     get_safeguard_state,
     log_audit_event,
 )
+from shared.error_text import safe_err
 
 logger = logging.getLogger(__name__)
 
@@ -500,10 +501,7 @@ _ALERT_BG_TASKS: set = set()   # strong refs - asyncio keeps only weak ones to r
 async def _note_breaker_read_failure(mode: str, exc: Exception, page: bool) -> bool:
     """Audit row (always) + Telegram (when `page`). NEVER raises. Returns True iff a Telegram
     was attempted (tests assert on it)."""
-    try:
-        err = f"{type(exc).__name__}: {' '.join(str(exc).split())[:200]}"
-    except Exception:  # loud-ok: the alarm is reporting ANOTHER failure; a hostile __str__ degrades to the type name
-        err = f"{type(exc).__name__}: <unprintable>"
+    err = safe_err(exc)   # never raises - a hostile __str__ degrades to the type name
     try:
         await log_audit_event(
             DRAWDOWN_BREAKER_READ_ERROR,
