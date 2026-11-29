@@ -1,0 +1,2 @@
+{"monitor": {"supply_days": 26, "supply_1123": 524, "gap_1123": 5.004276539916803, "cs_1123": 244, "breach": {"2026-11-27": 3482}}, "skip_counts": {"kept": 5636, "non_stock": 7274, "skip": 319, "unclassified": 33}, "fill": {"targets": 104, "counts": {"alpaca": 0, "stored": 0}, "patched": 0, "cold_s": 0.23, "state_keys": ["failed", "key", "map"]}}
+rc=0
