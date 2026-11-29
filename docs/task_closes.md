@@ -2687,3 +2687,10 @@ EVIDENCE:
 - NOT MET, and said so: 19 settled walks, 0 at >= +3R, -4.46R in sum, ~2 settled a week (`scripts/probes/_reviews_1129/lowcap_tail.out`); at that pace the bar is years away, so the line had become a standing re-date.
 - Closed on his "go with rec" 2026-11-29 (rec: drop the task, keep the shadow running, wake on the first tail event). The shadow lane is unchanged and keeps recording.
 - The wake trigger is `lowcap_first_tail_event_624` (data_gated_reviews.yaml, fires on the first settled +3R walk); the sample gate `lowcap_lane_graduation_624` (>= 30 settled, >= 20 tickers) stays pending.
+
+## #737 — volatile breakouts: find how to profit from the high-daily-range third (2026-11-29)
+BAR: "the pre-registered replay run once with a recount, a table of variants (R per trade, share of +50% winners kept, worst-loss tail) for the volatile third vs the rest, and either a named setup proposal put to him or a written null with the untried variants listed"
+EVIDENCE:
+- Frozen prereg `docs/analysis/volatile_breakout_exits_prereg_DRAFT_2026-11-29.md` sha256 `b8b8ee38…` with his F1/F2/F5 rulings; choose run once (pick V1 hashed), confirm run once on 2021-24 (`scripts/probes/_737_volatile_exits_1129/run/out/confirm_a.txt`: variants × mean A, held-winner share, tail < −1.5A, VOL vs REST).
+- Blind recount agrees (`scripts/probes/_737_volatile_exits_1129/recount/rc_recount.out`: V0 −0.1235, V1 −0.1759 on VOL, same as the run).
+- Verdict WRITTEN NULL with the 12 untried variants listed: `docs/analysis/volatile_breakout_exits_RESULT_2026-11-29.md`. No named setup proposal (none passed). 2025-26 not opened; choose and confirm years disjoint.

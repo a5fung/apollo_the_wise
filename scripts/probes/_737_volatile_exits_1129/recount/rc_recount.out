@@ -1,0 +1,44 @@
+population: 6266 confirm events; VOL 2070 (A 963 / B 1107), REST 4193, unassigned 3; layout file matched on all 47 strata
+f01 equals 100 x the events parquet adr20 on all events; median adr20 VOL 0.0767 REST 0.0470
+era A bars daily_closes_all.csv.gz: every row <= 2024-12-31; kept 740,357 rows (2020-10-06..2022-06-29)
+era B bars cb702_daily_lt2025.csv.gz: every row <= 2024-12-31; kept 1,031,607 rows (2022-01-06..2024-12-31)
+loader proof: nbars, big (+50% flag), first_hit equal stage7/check_outcomes.tsv.gz on all 6266 events
+forward bars < 60 (degraded/truncated): VOL 21, REST 23
+
+TABLE - mean A (R after the 20% cap at 1% risk; every event trades), confirm 2021-24, population 1 (f01)
+variant       VOL n  VOL mean A  VOL mean R  REST n  REST mean A  REST mean R
+V0             2070     -0.1235     -0.1235    4193      -0.0693      -0.0749
+V0_ppcode      2070     -0.1235     -0.1235    4193      -0.0693      -0.0749
+V0_gaptgt      2070     -0.1302     -0.1302    4193      -0.0726      -0.0784
+V1             2070     -0.1759     -0.1759    4193      -0.1098      -0.1181
+V2             2070     -0.1126     -0.1126    4193      -0.0549      -0.0593
+V2_ppcode      2070     -0.1120     -0.1120    4193      -0.0541      -0.0585
+V3             2070     -0.1070     -0.1070    4193      -0.0518      -0.0561
+V3_ppcode      2070     -0.1066     -0.1066    4193      -0.0512      -0.0554
+V6             2070     -0.0975     -0.0975    4193      -0.0625      -0.0669
+V6_ppcode      2070     -0.0975     -0.0975    4193      -0.0625      -0.0669
+V0_walkpp      2070     -0.1235     -0.1235    4193      -0.0693      -0.0749
+V1_walkexit    2070     -0.1759     -0.1759    4193      -0.1099      -0.1182
+
+V1 - V0: VOL -0.0523 A (n 2070) | REST -0.0405 A
+V1 - V0_ppcode: VOL -0.0523 A (n 2070) | REST -0.0405 A
+V2 - V0: VOL +0.0110 A (n 2070) | REST +0.0144 A
+V3 - V0: VOL +0.0165 A (n 2070) | REST +0.0175 A
+V6 - V0: VOL +0.0260 A (n 2070) | REST +0.0068 A
+V2_ppcode - V0_ppcode: VOL +0.0115 A (n 2070) | REST +0.0152 A
+V3_ppcode - V0_ppcode: VOL +0.0169 A (n 2070) | REST +0.0181 A
+V6_ppcode - V0_ppcode: VOL +0.0260 A (n 2070) | REST +0.0068 A
+
+own V0 (literal 's3' trail) vs walk_pp: events differing > 1e-9: 0; own V0_ppcode vs walk_pp: 0
+own V1 vs walk_exit(r2_p33_tspd): events differing > 1e-9: 1
+V0 target-at-gap-open vs target-price reading, VOL events differing: 27
+
++50% winners in VOL: n 359 (17.3% of VOL)
+  V0         holds >= 1/3 at the first +50% close: 89/359 = 24.8%   (alt reading, same-close exits not deducted: 24.8%)
+  V0_ppcode  holds >= 1/3 at the first +50% close: 89/359 = 24.8%   (alt reading, same-close exits not deducted: 24.8%)
+  V1         holds >= 1/3 at the first +50% close: 103/359 = 28.7%   (alt reading, same-close exits not deducted: 28.7%)
+  V2         holds >= 1/3 at the first +50% close: 85/359 = 23.7%   (alt reading, same-close exits not deducted: 23.7%)
+  V3         holds >= 1/3 at the first +50% close: 85/359 = 23.7%   (alt reading, same-close exits not deducted: 23.7%)
+  V6         holds >= 1/3 at the first +50% close: 78/359 = 21.7%   (alt reading, same-close exits not deducted: 22.8%)
+
+script sha256 0a935816bcc276db4979a03df2d1744eb5838943f0ba75e86a36b6ca25b63002 | 8s
