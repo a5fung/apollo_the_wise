@@ -143,6 +143,32 @@ def _problems(text: str) -> list[str]:
     return problems
 
 
+# 4. BREAKOUT SCOREBOARD (operator 2026-11-29: *"we either get better or get it right, anything else must be
+# stopped immediately"*, after two weeks of breakout studies each on a new population lost his picks' edge
+# without any study showing where). A NEW breakout-family study must declare its row on
+# docs/analysis/breakout_scoreboard.md and the ONE layer it changes. Checked on NEW docs only — the old
+# studies predate the rule and are rows already. Decidable half only: the declaration exists; whether the
+# study really holds the frame is the reviewer's half.
+SCOREBOARD = "docs/analysis/breakout_scoreboard.md"
+_BREAKOUT_DOC = re.compile(r"(breakout|^cb_|qm_replay|consolidation|htf|flag_)", re.I)
+_ROW_LINE = re.compile(r"\*\*scoreboard row:?\*\*[^\n]*\b(selection|entry|exit|anchor)\b", re.I)
+
+
+def scoreboard_problems(path: str, text: str) -> list[str]:
+    name = path.rsplit("/", 1)[-1]
+    if path.endswith(SCOREBOARD) or not _BREAKOUT_DOC.search(name):
+        return []
+    if _EXEMPT.search(text[:600]):
+        return []
+    if not _ROW_LINE.search(text) or "breakout_scoreboard" not in text:
+        return [
+            "breakout study without a scoreboard row. Add a line '**Scoreboard row:** <#> — layer: "
+            "selection | entry | exit' citing docs/analysis/breakout_scoreboard.md. Every study holds "
+            "the one frame (his 236 calls) and changes ONE layer; an improvement that reads worse than "
+            "its row is stopped (his ruling 2026-11-29)."]
+    return []
+
+
 def _report(failed: dict, header: str, footer: str = "") -> int:
     """Print the failures. ONE printer for both entry points (2026-09-02) — the CLI-path branch
     and the pre-commit git-diff branch had their own copies of the same loop, differing only in
@@ -170,7 +196,15 @@ def main() -> int:
             print(f"usage: {sys.argv[0]} [PATH ...]   (no flags; no args = the staged diff)",
                   file=sys.stderr)
             return 2
-        failed = {path: problems for path in argv if (problems := check(path))}
+        failed = {}
+        for path in argv:
+            problems = check(path)
+            try:
+                problems += scoreboard_problems(path, open(path, encoding="utf-8").read())
+            except OSError:
+                pass
+            if problems:
+                failed[path] = problems
         return _report(failed, "✘ analysis document(s) missing required sections") if failed else 0
 
     docs = changed_docs()
@@ -180,7 +214,13 @@ def main() -> int:
     for path, is_new in docs:
         if not is_new and not _was_compliant(path):
             continue  # pre-existing document, unrelated edit — see changed_docs()
-        if problems := check(path):
+        problems = check(path)
+        if is_new:
+            try:
+                problems += scoreboard_problems(path, open(path, encoding="utf-8").read())
+            except OSError:
+                pass
+        if problems:
             failed[path] = problems
     if not failed:
         return 0

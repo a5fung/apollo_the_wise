@@ -51,3 +51,28 @@ def test_an_explicit_path_is_actually_checked(tmp_path, monkeypatch):
     r2 = subprocess.run([_sys.executable, "scripts/check_analysis_doc.py", "--bogus"],
                         capture_output=True, text=True)
     assert r2.returncode == 2 and "usage" in r2.stderr, "an unknown flag must be loud, not ignored"
+
+
+def _cad():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("cad", "scripts/check_analysis_doc.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def test_breakout_study_without_scoreboard_row_fails():
+    m = _cad()
+    assert m.scoreboard_problems("docs/analysis/breakout_new_study_2026-12-01.md", "# x\nno row here\n")
+
+
+def test_breakout_study_with_scoreboard_row_passes():
+    m = _cad()
+    text = "# x\n**Scoreboard row:** S1 — layer: selection, on docs/analysis/breakout_scoreboard.md\n"
+    assert m.scoreboard_problems("docs/analysis/breakout_new_study_2026-12-01.md", text) == []
+
+
+def test_non_breakout_doc_and_scoreboard_itself_are_not_gated():
+    m = _cad()
+    assert m.scoreboard_problems("docs/analysis/theme_rs_2026-12-01.md", "# x\n") == []
+    assert m.scoreboard_problems("docs/analysis/breakout_scoreboard.md", "# x\n") == []

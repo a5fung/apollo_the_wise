@@ -1,0 +1,35 @@
+# Breakout scoreboard — one fixed frame, one layer changed per row (2026-11-29)
+
+His ruling 2026-11-29: *"we either get better or get it right, anything else must be stopped immediately."* Every
+breakout study from today is ONE row here. A study on a different population, or one that changes two layers at once,
+does not run. Gate: `scripts/check_analysis_doc.py` check 4.
+
+## Method and population
+**The frame (fixed):** Qullamaggie's 236 stream calls, 2017-21, replayed from stored minute and daily bars on the
+first-replay account (`tests/705_qm_replay_his_calls.md`, Apollo `docs/analysis/cb_qm_replay_prereg_2026-10-23.md`). n = 236 calls,
+174 filled. Unit: mean R per filled trade and the account multiple, same account settings on every row.
+Layers: **selection** (which names), **entry** (buy point + stop), **exit** (sells). A row names the ONE layer it swaps.
+
+## Rows
+| # | Layer changed | Selection | Entry | Exit | n | R per trade | Account | Source |
+|---|---|---|---|---|---|---|---|---|
+| 0 | — (anchor) | his calls | ours (ORB) | ours (live) | 174 filled | **+0.64** | **1.85x** | 705_qm_replay_his_calls |
+| 0c | selection → random same-day breakouts (control) | random | ours | ours | 17,939 | +0.12 | 1.11x median | same |
+| E1 | entry → buy-stop at the level | his | buy-stop | ours | 216 filled | — | 1.27x (worse) | 705_qm_replay_execution_fixes |
+| E2 | entry → up to two re-entries | his | + re-entries | ours | — | — | 1.63x (worse) | same |
+| X1 | exit → 30% position cap | his | ours | + cap | — | — | **2.04x (better: new anchor for exit rows)** | same |
+| X2 | exit → speed trail (on X1) | his | ours | speed trail | — | — | **2.20x (better)** | 705_qm_replay_round3 |
+| X3 | stop → base low (on X1) | his | base-low stop | ours | — | — | 1.43x (worse) | same |
+| S1 | selection → OUR live ranking on the same days | ours | ours | ours | NOT MEASURED | | | next row |
+
+## The stop rule
+- A row that is meant as an IMPROVEMENT and reads worse than the row it builds on is STOPPED: it does not ship and the
+  line of work behind it ends there, recorded as a row.
+- A row that swaps one of OUR layers in (S1) is a measurement of what that layer costs, not an improvement; the next
+  row must fix that layer and beat it.
+- Nothing ships to paper or live that has not beaten its row here.
+
+## What this does not answer
+- The 236 calls are 2017-21; 2022-24 has 9 calls only, so the frame cannot speak for the recent regime.
+- Rows E1-X3 are copied from earlier registered replays; their n per row is in the source notes, not re-derived.
+- The 262 panel buys (+263.5% under the written rules) are a different frame and are not mixed into this table.
