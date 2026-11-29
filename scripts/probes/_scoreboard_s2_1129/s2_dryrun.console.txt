@@ -1,0 +1,51 @@
+# Scoreboard S2 — DRY RUN (pins, the 2017-20 self-test, outcome-free 2021-24 counts; NO check-year night is built)
+# registration: docs/analysis/scoreboard_s2_ranking_fix_prereg_2026-11-29.md
+bars: 12,005,007 rows / 12,532 tickers / 1635 sessions 2016-01-04..2022-06-30 (4s); 5,007 tickers have a missing session inside their span (211,391 holes)
+store A: loaded in 9s; {'raw_factor': 'pre_v2 daily_raw_close.csv.gz per bar (exact)', 'etv_tickers_typed': 92, 'etv_tickers_with_a_name': 90}
+- live version breakout_v1.5-narrow; his buys 757 (dropped at read for a 2025+ date: 0); fit-year buys 462 scored through `score_buys`, the function the check uses
+- SELF-TEST (2017-20 rebuilt from bars through the live code): base 212 buys on 130 nights (registered 212 / 130); B0 n 212 | top 5: 97 (45.8%) | top 10: 133 (62.7%) | median rank 6 (registered top 5 97, top 10 133, median 6); chosen n 212 | top 5: 108 (50.9%) | top 10: 141 (66.5%) | median rank 5 (registered top 5 108, top 10 141, median 5) -> REPRODUCES
+
+## Check years 2021-2024 — OUTCOME-FREE counts (the fixtures and the calendar only; no night built, no list, no rank)
+  year | his buys n | dated | widened
+  -----+------------+-------+--------
+  2021 | 254        | 89    | 165    
+  2022 | 33         | 10    | 23     
+  2023 | 8          | 8     | 0      
+  2024 | 0          | 0     | 0      
+  all  | 295        | 107   | 188    
+- every era-A check buy has at least one window session in the era-A calendar: 285 of 285
+- candidate nights (every session of every window): 172 in the era-A store for 285 buys; 10 dated buys after 2022-06-30 (one night each, the sealed era-B copy): FREY 2022-11-15, U 2022-11-15, PDD 2023-01-05, FCX 2023-01-06, MDGL 2023-01-24, LI 2023-04-17, AI 2023-05-17, GSIT 2023-06-01, DKNG 2023-09-11, GME 2023-12-14
+- buys outside 2017-2024: 0; buys dated 2025-01-01 or later: 0 (dropped at read, asserted)
+
+## Pins (sha256) — every value below goes under `<!-- FREEZE -->` in the registration before the real run
+- live_breakout_v1: 0d191bf5495b2c9c3f90c559c5ef794bec539d45d2f7d58089b7940eb87c6d2f
+- live_breakout_v1_list: ae1a6cb2746fb87469dd6a8b570775c695336689deb04c1516fe01db2652fe70
+- live_pick_model: 39a51e5caaaf73870a43946153a985705998dd86cdd55329aa9cd63d631ca46f
+- live_setup_versions: 031db2e258d58686653971614a50661db449841ad350f408db751fe9e1c7c292
+- live_entry_narrow_of: f8a472d5bc4c8fbc7a7984c020bd3e8b58cd48aff2d4070f06095dde0b2fe42f
+- live_cb_module: e14027be38b24352dd3c19fd5a1dcd54bae2e1cf80fc58a064d1ea65c821861b
+- replay_store: 4df7e73ef7f2bd21cfc8c46941f45255b0ba9f6fb62b69380ce4d3b41f39bcb7
+- list_driver: ea826fcbb36b5682925f801e0ad08f83b0dd2793ca904d185544f66ef1210742
+- list_driver_setup: e69721886060daa3d9977b98e9a09edbab68eeb91374253e0418335acdceb367
+- anchor_runner: a4f016720f8226933367ae3d776a7067d9d94dea634b28e5e5685e186bc3ad69
+- anchor_constants: 95eb727029abcf69886fe53f99f10b70ada984504c1dbeb003367c4d43a05593
+- s1_module: 2ea1230c3f488f05b2d336cf35948c300018931a2fa5ed47c62e6de2b4097628
+- s2_core: 3efe647a789b52dd6d0e89a4d54748b78b9c3d0ea11b24f755300008a54f5efe
+- s2_module: 3978ce6b6e550527921c762f4ae8c5f654a77ca7370acf5355fe572f755e8f42
+- buys_dated: 99915cee58cf3a45977a9babdb9cad9ab550273e3d5bcf7de0ce563fe2a8aea3
+- buys_widened: be6e48b4fc2875a8a273f7301e30d76e6f0fe66cbc51e49b773c737fb942e608
+- etv_names: 042f90db0643f2b0773802c36283b537e964bbf8d3e034e1aa649476602eb447
+- store_A_daily: 0d5d2d0eb027abc06e4186ddec7d1e8b1234fd86f92c26798a8e15f113db668d
+- store_A_raw_close: f978db45074e9109178a1755c232fa1e684a6f83dab96ab007a26b12008f1444
+- store_A_types: d18e925b82ede2f5d4ca9ec8993d3d81f34ff10ebebec91b16f8b20e1aab0ff8
+- store_A_symbol_guard: 876a75ec6d51744579c1ea2744c1b529cbd941355ef12eb8f0451bbe7ba1af08
+- sic_A: 0e476c4422d56648d615c48d941edb971a348dfb99821023116d0fd98e617346
+- store_B_sealed_daily: 7ba967a14af4416ce5f1e6052c7e05056256d61a64289feec7982a5f255b49a8
+- store_B_splits: 3199d06d5fb7dcd52ebd34e8c71e148b45ec0ca4a15f7f03ea1b715718882b0b
+- store_B_types: b8d37aae5ef85c25bc52479eef7f6b04a8a4e67557caaef7a426d8ae20194643
+- sic_B: 0e476c4422d56648d615c48d941edb971a348dfb99821023116d0fd98e617346
+- fit_numbers: 2abb73be268d91c517c0b14473928923e55439f798161547464b70a04fc095f9
+- doc_body: 8024be1f9ac8ff7628e6a4a4c0b294c1a91017eb8e3c875a08e1128511ddda46
+- freeze record: NOT YET under the FREEZE marker: live_breakout_v1, live_breakout_v1_list, live_pick_model, live_setup_versions, live_entry_narrow_of, live_cb_module, replay_store, list_driver, list_driver_setup, anchor_runner, anchor_constants, s1_module, s2_core, s2_module, buys_dated, buys_widened, etv_names, store_A_daily, store_A_raw_close, store_A_types, store_A_symbol_guard, sic_A, store_B_sealed_daily, store_B_splits, store_B_types, sic_B, fit_numbers, doc_body
+
+## DRY RUN ends here: no check-year night was built, no check-year rank or share was computed. (67s)

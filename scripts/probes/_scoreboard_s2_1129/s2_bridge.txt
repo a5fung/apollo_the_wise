@@ -1,0 +1,4 @@
+# S2 fit capture — live version breakout_v1.5-narrow; buys 757 (dropped at read for >= 2025: 0)
+- fit buys 462; their nights 240; S1 bridge nights (2017-20) 104, 26 of them extra
+- capture: 100,033 list rows on 266 nights -> /Users/alvinfung/apollo_data/s2_scoreboard_1129/fit_nights.parquet (69s)
+- BRIDGE to S1 (his_calls_on_our_list.tsv, calls with E <= 2020-12-31, n = 170): on-list flag, narrow flag, list rank and list size identical on 170 of 170; mismatches []

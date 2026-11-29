@@ -1,0 +1,104 @@
+# Scoreboard S2 — FIT YEARS ONLY (2017-2020). No night with a breakout day after 2020-12-31 is built or read.
+- live version breakout_v1.5-narrow; his buys 757 (269 dated + 488 widened; dropped at read for a 2025+ date: 0); fit-year buys 462; their nights built 240 (every breakout day <= 2020-12-31); list rows 89,958
+
+## His fit-year buys against our list (n = 462)
+  set     | n   | on list, narrow, fired | on list, narrow, not fired | on list, not narrow | not on our list
+  --------+-----+------------------------+----------------------------+---------------------+----------------
+  dated   | 162 | 104                    | 8                          | 22                  | 28             
+  widened | 300 | 65                     | 35                         | 49                  | 151            
+  all     | 462 | 169                    | 43                         | 71                  | 179            
+
+## B0 — the live order (the pick model) on 2017-20: M
+- base = his buys on our list and narrow on their night: 212 of 462, on 130 nights; eligible names a night (narrow + fired): median 108
+- **B0: n 212 | top 5: 97 (45.8%) | top 10: 133 (62.7%) | median rank 6**
+  slice                   | n   | B0 top 5 | share | B0 top 10 | median rank | eligible a night (median)
+  ------------------------+-----+----------+-------+-----------+-------------+--------------------------
+  all                     | 212 | 97       | 45.8% | 133       | 6           | 108                      
+  set: dated              | 112 | 50       | 44.6% | 70        | 6           | 110                      
+  set: widened            | 100 | 47       | 47.0% | 63        | 6           | 105                      
+  state: narrow_fired     | 169 | 67       | 39.6% | 98        | 8           | 105                      
+  state: narrow_not_fired | 43  | 30       | 69.8% | 35        | 3           | 109                      
+  year 2017               | 5   | 3        | 60.0% | 5         | 2           | 27                       
+  year 2018               | 2   | 1        | 50.0% | 1         | 9           | 36                       
+  year 2019               | 13  | 4        | 30.8% | 6         | 11          | 31                       
+  year 2020               | 192 | 89       | 46.4% | 121       | 6           | 110                      
+  big winners             | 14  | 7        | 50.0% | 10        | 6           | 66                       
+- beside, the two backup orders on the same base: dollar volume top 5 85, the order score top 5 45 (n = 212)
+- SENSITIVITY, no bar of E read (rank among ALL narrow list names, median 234 a night): B0 top 5 57 of 212 (26.9%), median rank 16
+
+## What separates his buys from the names B0 puts above them (2017-20)
+Per input: the mean within-night rank (0..1) of his buys B0 leaves OUTSIDE the first 5, against the eligible names B0 ranks above them; and the pick model's own weight on it.
+  input                            | pick-model weight | his missed buys (n = 115) | the names above them | difference
+  ---------------------------------+-------------------+---------------------------+----------------------+-----------
+  rs_3m                            | +0.56             | 0.604                     | 0.769                | -0.165    
+  rs_6m                            | +1.26             | 0.647                     | 0.783                | -0.136    
+  vs_ema21_adr                     | -0.07             | 0.482                     | 0.602                | -0.120    
+  rs_1m                            | +0.31             | 0.484                     | 0.603                | -0.119    
+  runup6m                          | +0.81             | 0.602                     | 0.714                | -0.112    
+  since_low                        | +1.24             | 0.595                     | 0.697                | -0.101    
+  adr20                            | +1.25             | 0.576                     | 0.676                | -0.100    
+  prior_move                       | +0.26             | 0.627                     | 0.725                | -0.097    
+  dist_52w                         | -0.81             | 0.547                     | 0.632                | -0.085    
+  dollar_vol20                     | +5.30             | 0.778                     | 0.854                | -0.076    
+  spread10_adr                     | -0.88             | 0.342                     | 0.399                | -0.057    
+  narrow ratio (not a model input) | -                 | 0.222                     | 0.278                | -0.056    
+  group_strength                   | -0.15             | 0.543                     | 0.539                | +0.005    
+  base_len                         | -0.28             | 0.408                     | 0.377                | +0.031    
+  depth_adr                        | +0.31             | 0.452                     | 0.409                | +0.043    
+  dist_level                       | +0.15             | 0.363                     | 0.305                | +0.058    
+- Reading: the names B0 puts above his buys are MORE extended (further over the 21-day EMA, stronger over 1-3 months, closer to the 52-week high) and less narrow. The model's weights on being extended are near zero or positive; nothing in it reads the narrow ratio.
+
+## Candidates (2017-20; base n = 212; B0 top 5 = 97; 5 night-blocked folds in time order, buys per fold [42, 42, 42, 43, 43], B0 top 5 per fold [21, 20, 15, 21, 20])
+
+### C1 narrow only: the live score - knob x mean(q_narrow)
+  knob | n   | top 5 | share | top 10 | median rank | vs B0 (points) | 95% (night-clustered) | top 5 per fold       | buys gained | buys lost | no-E reading: top 5 (B0 57)
+  -----+-----+-------+-------+--------+-------------+----------------+-----------------------+----------------------+-------------+-----------+----------------------------
+  0.25 | 212 | 97    | 45.8% | 134    | 6           | +0.0           | -1.4 .. +1.4          | [22, 20, 15, 21, 19] | 1           | 1         | 57                         
+  0.5  | 212 | 97    | 45.8% | 134    | 6           | +0.0           | -1.4 .. +1.4          | [22, 20, 15, 21, 19] | 1           | 1         | 58                         
+  0.75 | 212 | 103   | 48.6% | 134    | 6           | +2.8           | +0.9 .. +5.2          | [23, 21, 16, 23, 20] | 7           | 1         | 54                         
+  1    | 212 | 103   | 48.6% | 135    | 6           | +2.8           | -0.4 .. +6.2          | [23, 21, 16, 24, 19] | 10          | 4         | 55                         
+  1.5  | 212 | 106   | 50.0% | 134    | 6           | +4.2           | +0.0 .. +8.6          | [24, 21, 18, 24, 19] | 17          | 8         | 55                         
+  2    | 212 | 103   | 48.6% | 135    | 6           | +2.8           | -1.4 .. +7.4          | [24, 20, 17, 24, 18] | 16          | 10        | 54                         
+  2.5  | 212 | 98    | 46.2% | 134    | 6           | +0.5           | -4.4 .. +5.5          | [23, 18, 16, 24, 17] | 16          | 15        | 53                         
+  3    | 212 | 97    | 45.8% | 135    | 6           | +0.0           | -4.7 .. +5.0          | [23, 18, 16, 23, 17] | 15          | 15        | 53                         
+  4    | 212 | 95    | 44.8% | 131    | 6           | -0.9           | -6.2 .. +4.5          | [25, 17, 15, 22, 16] | 16          | 18        | 53                         
+  5    | 212 | 93    | 43.9% | 129    | 6           | -1.9           | -7.8 .. +4.3          | [24, 16, 15, 23, 15] | 18          | 22        | 50                         
+  6    | 212 | 89    | 42.0% | 126    | 7           | -3.8           | -10.4 .. +2.9         | [23, 15, 16, 21, 14] | 20          | 28        | 49                         
+  8    | 212 | 86    | 40.6% | 115    | 8           | -5.2           | -12.6 .. +2.2         | [23, 15, 15, 21, 12] | 23          | 34        | 46                         
+
+### C2 narrow + EMA21 distance: the live score - knob x mean(q_narrow, f_vs_ema21_adr)
+  knob | n   | top 5 | share | top 10 | median rank | vs B0 (points) | 95% (night-clustered) | top 5 per fold       | buys gained | buys lost | no-E reading: top 5 (B0 57)
+  -----+-----+-------+-------+--------+-------------+----------------+-----------------------+----------------------+-------------+-----------+----------------------------
+  0.25 | 212 | 100   | 47.2% | 134    | 6           | +1.4           | +0.0 .. +3.1          | [22, 20, 16, 21, 21] | 3           | 0         | 55                         
+  0.5  | 212 | 102   | 48.1% | 134    | 6           | +2.4           | +0.5 .. +4.9          | [22, 20, 18, 21, 21] | 5           | 0         | 56                         
+  0.75 | 212 | 106   | 50.0% | 135    | 6           | +4.2           | +1.5 .. +7.2          | [23, 22, 19, 21, 21] | 9           | 0         | 54                         
+  1    | 212 | 104   | 49.1% | 135    | 6           | +3.3           | -0.5 .. +7.0          | [24, 18, 19, 22, 21] | 11          | 4         | 53                         
+  1.5  | 212 | 105   | 49.5% | 138    | 6           | +3.8           | +0.0 .. +7.8          | [23, 19, 19, 23, 21] | 13          | 5         | 50                         
+  2    | 212 | 108   | 50.9% | 141    | 5           | +5.2           | +1.0 .. +9.4          | [25, 19, 19, 24, 21] | 17          | 6         | 49                         
+  2.5  | 212 | 103   | 48.6% | 142    | 6           | +2.8           | -1.5 .. +7.3          | [25, 18, 18, 22, 20] | 17          | 11        | 47                         
+  3    | 212 | 107   | 50.5% | 143    | 5           | +4.7           | -0.5 .. +9.9          | [26, 18, 19, 23, 21] | 21          | 11        | 45                         
+  4    | 212 | 108   | 50.9% | 145    | 5           | +5.2           | +0.0 .. +10.5         | [25, 18, 20, 24, 21] | 23          | 12        | 44                         
+  5    | 212 | 109   | 51.4% | 145    | 5           | +5.7           | +0.0 .. +11.4         | [25, 18, 19, 25, 22] | 25          | 13        | 41                         
+  6    | 212 | 106   | 50.0% | 143    | 6           | +4.2           | -2.3 .. +10.9         | [26, 17, 18, 22, 23] | 28          | 19        | 40                         
+  8    | 212 | 94    | 44.3% | 141    | 6           | -1.4           | -8.5 .. +5.6          | [23, 15, 15, 21, 20] | 27          | 30        | 31                         
+
+### C3 refit: a conditional logit of the buy against its night's eligible names, on the model's 16 inputs + the narrow rank; knob = the L2 penalty. OUT-OF-FOLD (fitted on 4 folds, ranked on the 5th)
+  L2  | n   | top 5 (out of fold) | share | top 10 | median rank | vs B0 (points) | 95% (night-clustered) | top 5 per fold      
+  ----+-----+---------------------+-------+--------+-------------+----------------+-----------------------+---------------------
+  0.3 | 212 | 106                 | 50.0% | 140    | 6           | +4.2           | -1.6 .. +10.1         | [28, 18, 18, 23, 19]
+  1   | 212 | 106                 | 50.0% | 141    | 6           | +4.2           | -1.5 .. +10.1         | [28, 16, 19, 23, 20]
+  3   | 212 | 102                 | 48.1% | 139    | 6           | +2.4           | -3.2 .. +8.0          | [25, 16, 19, 22, 20]
+  10  | 212 | 97                  | 45.8% | 134    | 6           | +0.0           | -5.2 .. +5.2          | [25, 17, 18, 20, 17]
+  30  | 212 | 95                  | 44.8% | 133    | 7           | -0.9           | -6.1 .. +4.1          | [24, 16, 19, 19, 17]
+- B0 itself was fitted on these same years, so B0's row is in-sample and C3's is out of fold: the comparison leans against C3.
+
+## The pick: C2 at knob 2
+- chosen: n 212 | top 5: 108 (50.9%) | top 10: 141 (66.5%) | median rank 5; B0: n 212 | top 5: 97 (45.8%) | top 10: 133 (62.7%) | median rank 6
+- chosen minus B0, top-5 share, 2017-20: +5.2 points (night-clustered paired 95%: +1.0 .. +9.4; 130 nights, 10000 draws, seed 1129)
+- top 5 per fold: chosen [25, 19, 19, 24, 21] vs B0 [21, 20, 15, 21, 20]
+- **no-E sensitivity (rank among ALL narrow names, no bar of E read): chosen top 5 49 of 212 (23.1%), median 15 — WORSE than B0's 57 (26.9%), median 16. The gain exists only among the names that break out the next day.**
+- big winners in the base (n = 14): B0 top 5 7, chosen top 5 8
+
+## Power (from 2017-20 data and fixture counts only; decides nothing)
+- check-year buys in the fixtures: 295; at the fit years' base rate (212 of 462) that is about 135 buys on about 83 nights
+- at that size the night-clustered 95% half-width of the paired difference is about 5.1 points (median of 2,000 resamples of fit-year nights). So an observed +10 points would clear zero; the fit-year gain itself is +5.2 points — under the +10 the decision needs.

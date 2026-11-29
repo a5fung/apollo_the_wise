@@ -1,0 +1,1 @@
+report_check ran end to end on the FIT buys standing in for the check buys (2017-20 only; 212 base buys); it returned False (fit-year gain is under +10 points). Its printed lines are fit-year numbers already in s2_fit.txt.

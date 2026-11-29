@@ -1,0 +1,99 @@
+B0 top5 97/212 top10 133 | by fold [21, 20, 15, 21, 20]
+
+-- live score - lam x mean(x_narrow) --
+  lam 0.25: top5  97 (0.458) top10 134 median 6 | diff vs B0 +0.0 pts (95% -1.4 .. +1.4) | by fold [22, 20, 15, 21, 19] | gained 1 lost 1
+  lam 0.50: top5  97 (0.458) top10 134 median 6 | diff vs B0 +0.0 pts (95% -1.4 .. +1.4) | by fold [22, 20, 15, 21, 19] | gained 1 lost 1
+  lam 0.75: top5 103 (0.486) top10 134 median 6 | diff vs B0 +2.8 pts (95% +0.9 .. +5.2) | by fold [23, 21, 16, 23, 20] | gained 7 lost 1
+  lam 1.00: top5 103 (0.486) top10 135 median 6 | diff vs B0 +2.8 pts (95% -0.4 .. +6.2) | by fold [23, 21, 16, 24, 19] | gained 10 lost 4
+  lam 1.50: top5 106 (0.500) top10 134 median 6 | diff vs B0 +4.2 pts (95% +0.0 .. +8.7) | by fold [24, 21, 18, 24, 19] | gained 17 lost 8
+  lam 2.00: top5 103 (0.486) top10 135 median 6 | diff vs B0 +2.8 pts (95% -1.4 .. +7.2) | by fold [24, 20, 17, 24, 18] | gained 16 lost 10
+  lam 2.50: top5  98 (0.462) top10 134 median 6 | diff vs B0 +0.5 pts (95% -4.2 .. +5.3) | by fold [23, 18, 16, 24, 17] | gained 16 lost 15
+  lam 3.00: top5  97 (0.458) top10 135 median 6 | diff vs B0 +0.0 pts (95% -4.6 .. +4.8) | by fold [23, 18, 16, 23, 17] | gained 15 lost 15
+  lam 4.00: top5  95 (0.448) top10 131 median 6 | diff vs B0 -0.9 pts (95% -6.2 .. +4.4) | by fold [25, 17, 15, 22, 16] | gained 16 lost 18
+  lam 5.00: top5  93 (0.439) top10 129 median 6 | diff vs B0 -1.9 pts (95% -7.8 .. +4.2) | by fold [24, 16, 15, 23, 15] | gained 18 lost 22
+  lam 6.00: top5  89 (0.420) top10 126 median 7 | diff vs B0 -3.8 pts (95% -10.3 .. +3.0) | by fold [23, 15, 16, 21, 14] | gained 20 lost 28
+  lam 8.00: top5  86 (0.406) top10 115 median 8 | diff vs B0 -5.2 pts (95% -12.6 .. +2.4) | by fold [23, 15, 15, 21, 12] | gained 23 lost 34
+
+-- live score - lam x mean(f_vs_ema21_adr) --
+  lam 0.25: top5 101 (0.476) top10 135 median 6 | diff vs B0 +1.9 pts (95% +0.5 .. +3.7) | by fold [22, 20, 17, 21, 21] | gained 4 lost 0
+  lam 0.50: top5 104 (0.491) top10 135 median 6 | diff vs B0 +3.3 pts (95% +0.0 .. +6.5) | by fold [23, 19, 19, 22, 21] | gained 9 lost 2
+  lam 0.75: top5 104 (0.491) top10 136 median 6 | diff vs B0 +3.3 pts (95% -0.5 .. +7.0) | by fold [24, 17, 19, 23, 21] | gained 11 lost 4
+  lam 1.00: top5 105 (0.495) top10 138 median 6 | diff vs B0 +3.8 pts (95% -0.5 .. +7.6) | by fold [24, 17, 19, 23, 22] | gained 13 lost 5
+  lam 1.50: top5 101 (0.476) top10 143 median 6 | diff vs B0 +1.9 pts (95% -2.7 .. +6.2) | by fold [24, 14, 19, 23, 21] | gained 14 lost 10
+  lam 2.00: top5 103 (0.486) top10 148 median 6 | diff vs B0 +2.8 pts (95% -2.4 .. +8.0) | by fold [25, 15, 20, 22, 21] | gained 18 lost 12
+  lam 2.50: top5 102 (0.481) top10 144 median 6 | diff vs B0 +2.4 pts (95% -3.5 .. +8.5) | by fold [23, 14, 23, 21, 21] | gained 18 lost 13
+  lam 3.00: top5 100 (0.472) top10 145 median 6 | diff vs B0 +1.4 pts (95% -4.7 .. +7.8) | by fold [24, 13, 21, 20, 22] | gained 19 lost 16
+  lam 4.00: top5  90 (0.425) top10 136 median 6 | diff vs B0 -3.3 pts (95% -10.2 .. +3.6) | by fold [23, 11, 19, 16, 21] | gained 21 lost 28
+  lam 5.00: top5  83 (0.392) top10 134 median 8 | diff vs B0 -6.6 pts (95% -13.1 .. +0.0) | by fold [21, 11, 14, 17, 20] | gained 18 lost 32
+  lam 6.00: top5  79 (0.373) top10 127 median 8 | diff vs B0 -8.5 pts (95% -15.6 .. -1.6) | by fold [22, 11, 9, 17, 20] | gained 18 lost 36
+  lam 8.00: top5  77 (0.363) top10 114 median 9 | diff vs B0 -9.4 pts (95% -17.3 .. -1.9) | by fold [22, 11, 8, 17, 19] | gained 21 lost 41
+
+-- live score - lam x mean(x_narrow , f_vs_ema21_adr) --
+  lam 0.25: top5 100 (0.472) top10 134 median 6 | diff vs B0 +1.4 pts (95% +0.0 .. +3.0) | by fold [22, 20, 16, 21, 21] | gained 3 lost 0
+  lam 0.50: top5 102 (0.481) top10 134 median 6 | diff vs B0 +2.4 pts (95% +0.5 .. +4.8) | by fold [22, 20, 18, 21, 21] | gained 5 lost 0
+  lam 0.75: top5 106 (0.500) top10 135 median 6 | diff vs B0 +4.2 pts (95% +1.5 .. +7.1) | by fold [23, 22, 19, 21, 21] | gained 9 lost 0
+  lam 1.00: top5 104 (0.491) top10 135 median 6 | diff vs B0 +3.3 pts (95% -0.5 .. +6.9) | by fold [24, 18, 19, 22, 21] | gained 11 lost 4
+  lam 1.50: top5 105 (0.495) top10 138 median 6 | diff vs B0 +3.8 pts (95% +0.0 .. +7.7) | by fold [23, 19, 19, 23, 21] | gained 13 lost 5
+  lam 2.00: top5 108 (0.509) top10 141 median 5 | diff vs B0 +5.2 pts (95% +1.0 .. +9.4) | by fold [25, 19, 19, 24, 21] | gained 17 lost 6
+  lam 2.50: top5 103 (0.486) top10 142 median 6 | diff vs B0 +2.8 pts (95% -1.8 .. +7.3) | by fold [25, 18, 18, 22, 20] | gained 17 lost 11
+  lam 3.00: top5 107 (0.505) top10 143 median 5 | diff vs B0 +4.7 pts (95% -0.5 .. +9.8) | by fold [26, 18, 19, 23, 21] | gained 21 lost 11
+  lam 4.00: top5 108 (0.509) top10 145 median 5 | diff vs B0 +5.2 pts (95% +0.0 .. +10.5) | by fold [25, 18, 20, 24, 21] | gained 23 lost 12
+  lam 5.00: top5 109 (0.514) top10 145 median 5 | diff vs B0 +5.7 pts (95% +0.0 .. +11.4) | by fold [25, 18, 19, 25, 22] | gained 25 lost 13
+  lam 6.00: top5 106 (0.500) top10 143 median 6 | diff vs B0 +4.2 pts (95% -2.1 .. +10.8) | by fold [26, 17, 18, 22, 23] | gained 28 lost 19
+  lam 8.00: top5  94 (0.443) top10 141 median 6 | diff vs B0 -1.4 pts (95% -8.5 .. +5.4) | by fold [23, 15, 15, 21, 20] | gained 27 lost 30
+
+-- live score - lam x mean(x_narrow , f_vs_ema21_adr , f_rs_1m) --
+  lam 0.25: top5 100 (0.472) top10 132 median 6 | diff vs B0 +1.4 pts (95% +0.0 .. +3.0) | by fold [22, 20, 16, 21, 21] | gained 3 lost 0
+  lam 0.50: top5 104 (0.491) top10 133 median 6 | diff vs B0 +3.3 pts (95% +1.0 .. +6.0) | by fold [23, 20, 18, 22, 21] | gained 7 lost 0
+  lam 0.75: top5 102 (0.481) top10 134 median 6 | diff vs B0 +2.4 pts (95% -0.9 .. +5.6) | by fold [23, 18, 18, 22, 21] | gained 8 lost 3
+  lam 1.00: top5 105 (0.495) top10 136 median 6 | diff vs B0 +3.8 pts (95% +0.4 .. +7.4) | by fold [24, 20, 18, 22, 21] | gained 11 lost 3
+  lam 1.50: top5 101 (0.476) top10 139 median 6 | diff vs B0 +1.9 pts (95% -2.1 .. +5.8) | by fold [23, 19, 19, 21, 19] | gained 11 lost 7
+  lam 2.00: top5 100 (0.472) top10 141 median 6 | diff vs B0 +1.4 pts (95% -3.2 .. +5.9) | by fold [25, 17, 19, 20, 19] | gained 14 lost 11
+  lam 2.50: top5 101 (0.476) top10 144 median 6 | diff vs B0 +1.9 pts (95% -3.0 .. +6.9) | by fold [25, 17, 19, 20, 20] | gained 16 lost 12
+  lam 3.00: top5  99 (0.467) top10 144 median 6 | diff vs B0 +0.9 pts (95% -4.2 .. +6.4) | by fold [24, 16, 19, 19, 21] | gained 16 lost 14
+  lam 4.00: top5 103 (0.486) top10 143 median 6 | diff vs B0 +2.8 pts (95% -2.9 .. +8.9) | by fold [24, 16, 21, 20, 22] | gained 21 lost 15
+  lam 5.00: top5  97 (0.458) top10 141 median 6 | diff vs B0 +0.0 pts (95% -6.4 .. +6.3) | by fold [24, 12, 19, 19, 23] | gained 23 lost 23
+  lam 6.00: top5  92 (0.434) top10 140 median 7 | diff vs B0 -2.4 pts (95% -8.8 .. +3.7) | by fold [24, 11, 16, 19, 22] | gained 22 lost 27
+  lam 8.00: top5  81 (0.382) top10 128 median 8 | diff vs B0 -7.5 pts (95% -14.6 .. -0.5) | by fold [22, 12, 12, 16, 19] | gained 20 lost 36
+
+-- live score - lam x mean(x_narrow , f_vs_ema21_adr , f_rs_1m , f_spread10_adr) --
+  lam 0.25: top5 100 (0.472) top10 133 median 6 | diff vs B0 +1.4 pts (95% +0.0 .. +3.0) | by fold [22, 20, 16, 21, 21] | gained 3 lost 0
+  lam 0.50: top5 104 (0.491) top10 135 median 6 | diff vs B0 +3.3 pts (95% +1.0 .. +6.0) | by fold [23, 20, 18, 22, 21] | gained 7 lost 0
+  lam 0.75: top5 102 (0.481) top10 136 median 6 | diff vs B0 +2.4 pts (95% -0.9 .. +5.6) | by fold [23, 19, 18, 21, 21] | gained 8 lost 3
+  lam 1.00: top5  99 (0.467) top10 136 median 6 | diff vs B0 +0.9 pts (95% -2.6 .. +4.4) | by fold [23, 17, 18, 21, 20] | gained 8 lost 6
+  lam 1.50: top5  99 (0.467) top10 137 median 6 | diff vs B0 +0.9 pts (95% -3.0 .. +4.8) | by fold [23, 17, 19, 21, 19] | gained 10 lost 8
+  lam 2.00: top5  99 (0.467) top10 144 median 6 | diff vs B0 +0.9 pts (95% -3.4 .. +5.2) | by fold [24, 16, 19, 21, 19] | gained 13 lost 11
+  lam 2.50: top5 100 (0.472) top10 146 median 6 | diff vs B0 +1.4 pts (95% -3.2 .. +5.9) | by fold [25, 16, 19, 21, 19] | gained 15 lost 12
+  lam 3.00: top5 104 (0.491) top10 145 median 6 | diff vs B0 +3.3 pts (95% -2.1 .. +9.1) | by fold [25, 16, 22, 21, 20] | gained 19 lost 12
+  lam 4.00: top5 100 (0.472) top10 142 median 6 | diff vs B0 +1.4 pts (95% -4.1 .. +7.0) | by fold [26, 15, 19, 20, 20] | gained 19 lost 16
+  lam 5.00: top5  97 (0.458) top10 143 median 6 | diff vs B0 +0.0 pts (95% -6.1 .. +6.0) | by fold [25, 15, 18, 19, 20] | gained 22 lost 22
+  lam 6.00: top5  94 (0.443) top10 142 median 7 | diff vs B0 -1.4 pts (95% -7.7 .. +4.5) | by fold [22, 15, 18, 19, 20] | gained 22 lost 25
+  lam 8.00: top5  92 (0.434) top10 132 median 7 | diff vs B0 -2.4 pts (95% -8.6 .. +3.6) | by fold [24, 14, 16, 18, 20] | gained 24 lost 29
+
+-- live score - lam x mean(x_narrow , f_vs_ema21_adr , f_spread10_adr) --
+  lam 0.25: top5 100 (0.472) top10 134 median 6 | diff vs B0 +1.4 pts (95% +0.0 .. +3.0) | by fold [22, 20, 16, 21, 21] | gained 3 lost 0
+  lam 0.50: top5 101 (0.476) top10 133 median 6 | diff vs B0 +1.9 pts (95% -0.5 .. +4.6) | by fold [22, 21, 17, 20, 21] | gained 5 lost 1
+  lam 0.75: top5 100 (0.472) top10 134 median 6 | diff vs B0 +1.4 pts (95% -1.5 .. +4.4) | by fold [23, 19, 18, 20, 20] | gained 7 lost 4
+  lam 1.00: top5 101 (0.476) top10 137 median 6 | diff vs B0 +1.9 pts (95% -1.5 .. +5.2) | by fold [23, 19, 19, 20, 20] | gained 9 lost 5
+  lam 1.50: top5 104 (0.491) top10 139 median 6 | diff vs B0 +3.3 pts (95% -0.5 .. +7.1) | by fold [25, 19, 19, 21, 20] | gained 12 lost 5
+  lam 2.00: top5 103 (0.486) top10 140 median 6 | diff vs B0 +2.8 pts (95% -1.0 .. +6.9) | by fold [24, 18, 20, 21, 20] | gained 15 lost 9
+  lam 2.50: top5 104 (0.491) top10 142 median 6 | diff vs B0 +3.3 pts (95% -0.5 .. +7.4) | by fold [24, 18, 21, 21, 20] | gained 16 lost 9
+  lam 3.00: top5 105 (0.495) top10 142 median 6 | diff vs B0 +3.8 pts (95% -0.5 .. +8.1) | by fold [24, 17, 22, 22, 20] | gained 18 lost 10
+  lam 4.00: top5 109 (0.514) top10 145 median 5 | diff vs B0 +5.7 pts (95% +0.0 .. +11.5) | by fold [24, 18, 24, 22, 21] | gained 25 lost 13
+  lam 5.00: top5 109 (0.514) top10 146 median 5 | diff vs B0 +5.7 pts (95% +0.0 .. +11.7) | by fold [24, 17, 24, 23, 21] | gained 26 lost 14
+  lam 6.00: top5 104 (0.491) top10 145 median 6 | diff vs B0 +3.3 pts (95% -2.3 .. +9.1) | by fold [24, 16, 21, 22, 21] | gained 25 lost 18
+  lam 8.00: top5  96 (0.453) top10 138 median 6 | diff vs B0 -0.5 pts (95% -6.8 .. +5.7) | by fold [24, 13, 18, 21, 20] | gained 23 lost 24
+
+-- live score - lam x mean(x_narrow , f_spread10_adr) --
+  lam 0.25: top5  98 (0.462) top10 135 median 6 | diff vs B0 +0.5 pts (95% -1.0 .. +2.0) | by fold [22, 20, 16, 20, 20] | gained 3 lost 2
+  lam 0.50: top5 100 (0.472) top10 131 median 6 | diff vs B0 +1.4 pts (95% -1.3 .. +4.3) | by fold [22, 21, 17, 21, 19] | gained 6 lost 3
+  lam 0.75: top5 101 (0.476) top10 132 median 6 | diff vs B0 +1.9 pts (95% -1.0 .. +5.2) | by fold [23, 20, 18, 21, 19] | gained 8 lost 4
+  lam 1.00: top5 101 (0.476) top10 134 median 6 | diff vs B0 +1.9 pts (95% -1.4 .. +5.5) | by fold [23, 20, 18, 21, 19] | gained 9 lost 5
+  lam 1.50: top5 101 (0.476) top10 136 median 6 | diff vs B0 +1.9 pts (95% -1.6 .. +5.7) | by fold [24, 19, 18, 21, 19] | gained 11 lost 7
+  lam 2.00: top5 103 (0.486) top10 137 median 6 | diff vs B0 +2.8 pts (95% -0.5 .. +6.7) | by fold [24, 19, 18, 23, 19] | gained 13 lost 7
+  lam 2.50: top5 100 (0.472) top10 139 median 6 | diff vs B0 +1.4 pts (95% -2.7 .. +5.7) | by fold [25, 18, 17, 21, 19] | gained 14 lost 11
+  lam 3.00: top5 102 (0.481) top10 143 median 6 | diff vs B0 +2.4 pts (95% -2.1 .. +6.9) | by fold [24, 19, 18, 22, 19] | gained 18 lost 13
+  lam 4.00: top5 100 (0.472) top10 141 median 6 | diff vs B0 +1.4 pts (95% -3.4 .. +6.3) | by fold [23, 19, 17, 23, 18] | gained 19 lost 16
+  lam 5.00: top5  97 (0.458) top10 140 median 6 | diff vs B0 +0.0 pts (95% -5.4 .. +5.7) | by fold [23, 17, 18, 22, 17] | gained 20 lost 20
+  lam 6.00: top5  91 (0.429) top10 141 median 6 | diff vs B0 -2.8 pts (95% -8.9 .. +3.4) | by fold [22, 15, 18, 19, 17] | gained 22 lost 28
+  lam 8.00: top5  85 (0.401) top10 137 median 7 | diff vs B0 -5.7 pts (95% -11.8 .. +0.5) | by fold [23, 14, 17, 16, 15] | gained 22 lost 34

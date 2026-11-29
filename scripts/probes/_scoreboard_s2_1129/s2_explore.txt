@@ -1,0 +1,45 @@
+== fit buys by state ==
+state    listed_not_narrow  narrow_fired  narrow_not_fired  not_listed
+set                                                                   
+dated                   22           104                 8          28
+widened                 49            65                35         151
+state  listed_not_narrow  narrow_fired  narrow_not_fired  not_listed
+year                                                                
+2017                   0             5                 0           6
+2018                   1             2                 0           6
+2019                   9            12                 1          45
+2020                  61           150                42         122
+
+== B0 M on fit years (base = on list + narrow on the chosen night) ==
+  all                          n  212 | top5  97 (0.458) top10 133 (0.627) median 6 | eligible/night median 108 | no-E: top5 57 (0.269) median 16 of 234 | dollar-vol top5 85 order-score top5 45
+  narrow_fired                 n  169 | top5  67 (0.396) top10  98 (0.580) median 8 | eligible/night median 105 | no-E: top5 42 (0.249) median 18 of 220 | dollar-vol top5 55 order-score top5 40
+  narrow_not_fired             n   43 | top5  30 (0.698) top10  35 (0.814) median 3 | eligible/night median 109 | no-E: top5 15 (0.349) median 8 of 320 | dollar-vol top5 30 order-score top5 5
+  dated                        n  112 | top5  50 (0.446) top10  70 (0.625) median 6 | eligible/night median 110 | no-E: top5 35 (0.312) median 14 of 237 | dollar-vol top5 43 order-score top5 30
+  widened                      n  100 | top5  47 (0.470) top10  63 (0.630) median 6 | eligible/night median 105 | no-E: top5 22 (0.220) median 16 of 228 | dollar-vol top5 42 order-score top5 15
+  2017                         n    5 | top5   3 (0.600) top10   5 (1.000) median 2 | eligible/night median 27 | no-E: top5 3 (0.600) median 2 of 52 | dollar-vol top5 3 order-score top5 2
+  2018                         n    2 | top5   1 (0.500) top10   1 (0.500) median 9 | eligible/night median 36 | no-E: top5 1 (0.500) median 14 of 68 | dollar-vol top5 1 order-score top5 0
+  2019                         n   13 | top5   4 (0.308) top10   6 (0.462) median 11 | eligible/night median 31 | no-E: top5 2 (0.154) median 22 of 61 | dollar-vol top5 3 order-score top5 6
+  2020                         n  192 | top5  89 (0.464) top10 121 (0.630) median 6 | eligible/night median 110 | no-E: top5 51 (0.266) median 16 of 248 | dollar-vol top5 78 order-score top5 37
+  big winners                  n   14 | top5   7 (0.500) top10  10 (0.714) median 6 | eligible/night median 66 | no-E: top5 2 (0.143) median 12 of 218 | dollar-vol top5 5 order-score top5 4
+  nights (clusters): 130
+
+== separation: buys B0 ranks OUTSIDE the top 5 (n = 115) vs the eligible names ranked above them ==
+  feature (within-night rank the model reads) | coef | buy mean | above-names mean | diff | buy's pct inside the eligible set (all base buys / missed)
+       feature   coef   buy  above   diff  pct_in_elig_all  pct_in_elig_missed
+         rs_1m  0.305 0.484  0.603 -0.119            0.489               0.453
+         rs_3m  0.560 0.604  0.769 -0.165            0.644               0.499
+         rs_6m  1.255 0.648  0.785 -0.137            0.688               0.569
+    prior_move  0.265 0.627  0.725 -0.097            0.680               0.566
+       runup6m  0.809 0.602  0.714 -0.112            0.664               0.573
+     depth_adr  0.310 0.452  0.409  0.043            0.506               0.505
+      base_len -0.276 0.408  0.377  0.031            0.464               0.475
+  spread10_adr -0.880 0.342  0.399 -0.057            0.400               0.413
+         adr20  1.249 0.576  0.676 -0.100            0.656               0.577
+  dollar_vol20  5.299 0.778  0.854 -0.076            0.827               0.755
+      dist_52w -0.810 0.547  0.632 -0.085            0.477               0.460
+    dist_level  0.148 0.363  0.305  0.058            0.601               0.585
+  vs_ema21_adr -0.070 0.482  0.602 -0.120            0.384               0.370
+     since_low  1.239 0.595  0.697 -0.101            0.658               0.563
+group_strength -0.148 0.570  0.563  0.008            0.519               0.535
+    first_base  0.365 0.104  0.074  0.031            0.494               0.515
+  narrow_ratio    NaN 0.351  0.382 -0.032            0.381               0.383

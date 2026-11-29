@@ -21,12 +21,17 @@ Layers: **selection** (which names), **entry** (buy point + stop), **exit** (sel
 | X2 | exit → speed trail (on X1) | his | ours | speed trail | — | — | **2.20x (better)** | 705_qm_replay_round3 |
 | X3 | stop → base low (on X1) | his | base-low stop | ours | — | — | 1.43x (worse) | same |
 | S1 | selection → OUR live ranking on the same days (upper bound: model fitted on his 2017-20 buys) | ours | ours | ours | 175 filled of 236 | **+0.17** (2021: +0.03) | **1.11x = the random median** | scoreboard_s1_our_selection_prereg_2026-11-29 |
+| S2 | selection → a ranking fix (narrow + less extended), judged on keeping his buys in our top 5 | fix | ours | ours | 212 of his 462 fit-year buys reach the ranking | — | — | **STOPPED before the check: best fit-year gain +5 points (in-sample, ~50 variants tried) vs the +10 bar** — scoreboard_s2_ranking_fix_prereg_2026-11-29 |
 
 ## What S1 says (2026-11-29)
 - Our selection is worth what random same-day picks are worth: 1.11x against his 1.85x, +0.17R against +0.64R.
 - The loss is the big winners: his calls hold trades up to +72R; our picks top out at +9.8R, with none at 10R or more.
 - When our list picked one of his calls (39 of 236) those made +0.66R; the names it picked instead made −0.13R.
 - Next row: fix the ranking so it keeps his calls (and their big winners) on the same frame; it must beat S1.
+
+## What S2 says (2026-11-29, fit years 2017-20 only; 2021-24 not spent)
+- Of his 462 buys in 2017-20, our list never shows 179 (39%), shows 71 but not narrow (15%), and ranks 115 of the remaining 212 outside the top 5 (25%): 97 of 462 (21%) would be picked.
+- The ranking is the smallest of the three losses; the list gates drop more of his buys than the ranking does.
 
 ## The stop rule
 - A row that is meant as an IMPROVEMENT and reads worse than the row it builds on is STOPPED: it does not ship and the

@@ -1,0 +1,87 @@
+base buys 212 on 130 nights
+B0                          top5  97/212 (0.458) top10 133 (0.627) median 6
+pm score direct             top5  97/212 (0.458) top10 133 (0.627) median 6
+dollar volume               top5  85/212 (0.401) top10 123 (0.580) median 8
+pm, ranks inside narrow     top5  99/212 (0.467) top10 134 (0.632) median 6
+
+-- signal beyond the live score: one-feature conditional logit WITH the live score as offset (choice set = the buy + the night's eligible names) --
+         feature  coef_beyond_pm  LR_chi2_1df
+  f_vs_ema21_adr          -1.423       25.789
+    f_dist_level           1.551       24.466
+      x_dist_pct           1.184       17.817
+        x_narrow          -1.726       17.788
+         f_rs_1m          -0.778       10.941
+  f_spread10_adr          -0.846        9.698
+         f_rs_3m          -0.767        6.764
+      f_dist_52w          -0.607        5.773
+         f_rs_6m          -0.674        5.221
+       x_rs_best          -0.576        4.059
+       f_runup6m          -0.560        3.666
+         x_close          -0.198        0.625
+         f_adr20          -0.191        0.490
+f_group_strength          -0.228        0.458
+     f_depth_adr           0.178        0.452
+     f_since_low          -0.164        0.304
+    f_first_base          -0.132        0.201
+  f_dollar_vol20           0.098        0.058
+    f_prior_move          -0.062        0.047
+      f_base_len           0.055        0.038
+
+fold sizes (buys): [42, 42, 42, 43, 43]  fold nights: [34, 26, 20, 24, 26]
+B0 by fold top5: ['21/42', '20/42', '15/42', '21/43', '20/43']
+
+-- one-knob variants: live score + lam x (within-night rank of one input) --
+  x_narrow         -4.0:95/131  -3.0:97/135  -2.0:103/135  -1.5:106/134  -1.0:103/135  -0.5:97/134  +0.5:98/135  +1.0:92/135  +1.5:94/134  +2.0:95/127  +3.0:86/121  +4.0:82/118
+  f_dollar_vol20   -4.0:82/116  -3.0:87/126  -2.0:95/132  -1.5:96/130  -1.0:95/129  -0.5:97/130  +0.5:98/135  +1.0:97/135  +1.5:97/136  +2.0:99/136  +3.0:97/132  +4.0:100/133
+  f_vs_ema21_adr   -4.0:90/136  -3.0:100/145  -2.0:103/148  -1.5:101/143  -1.0:105/138  -0.5:104/135  +0.5:93/134  +1.0:93/130  +1.5:86/125  +2.0:81/122  +3.0:70/111  +4.0:56/96
+  f_dist_52w       -4.0:77/122  -3.0:87/128  -2.0:87/133  -1.5:93/133  -1.0:95/135  -0.5:97/131  +0.5:97/132  +1.0:99/131  +1.5:95/130  +2.0:91/127  +3.0:82/118  +4.0:77/113
+  f_spread10_adr   -4.0:92/130  -3.0:94/138  -2.0:97/143  -1.5:99/140  -1.0:101/137  -0.5:100/136  +0.5:97/133  +1.0:94/130  +1.5:86/124  +2.0:77/117  +3.0:68/104  +4.0:64/92
+  f_rs_1m          -4.0:79/122  -3.0:91/134  -2.0:96/138  -1.5:97/136  -1.0:102/138  -0.5:104/133  +0.5:95/134  +1.0:93/131  +1.5:90/127  +2.0:85/127  +3.0:73/118  +4.0:65/106
+  f_rs_3m          -4.0:70/128  -3.0:85/137  -2.0:101/143  -1.5:101/139  -1.0:103/139  -0.5:98/135  +0.5:95/132  +1.0:96/130  +1.5:98/131  +2.0:97/133  +3.0:94/128  +4.0:89/125
+  f_rs_6m          -4.0:78/121  -3.0:89/122  -2.0:93/131  -1.5:95/131  -1.0:99/134  -0.5:98/130  +0.5:99/132  +1.0:101/134  +1.5:99/137  +2.0:95/137  +3.0:92/134  +4.0:90/132
+  f_dist_level     -4.0:73/102  -3.0:79/107  -2.0:83/124  -1.5:86/130  -1.0:92/132  -0.5:94/133  +0.5:100/133  +1.0:100/139  +1.5:100/136  +2.0:102/138  +3.0:103/137  +4.0:104/128
+  x_close          -4.0:61/100  -3.0:73/116  -2.0:86/127  -1.5:91/130  -1.0:98/132  -0.5:97/131  +0.5:95/136  +1.0:98/137  +1.5:96/133  +2.0:93/129  +3.0:83/133  +4.0:80/127
+  f_adr20          -4.0:64/102  -3.0:86/121  -2.0:96/132  -1.5:100/134  -1.0:101/131  -0.5:101/134  +0.5:95/132  +1.0:94/132  +1.5:90/130  +2.0:88/133  +3.0:89/130  +4.0:89/120
+  f_since_low      -4.0:68/109  -3.0:80/123  -2.0:87/135  -1.5:98/138  -1.0:94/136  -0.5:95/133  +0.5:98/134  +1.0:100/133  +1.5:100/132  +2.0:98/132  +3.0:96/132  +4.0:93/131
+  f_base_len       -4.0:85/123  -3.0:89/123  -2.0:91/131  -1.5:91/134  -1.0:96/135  -0.5:96/135  +0.5:98/133  +1.0:98/133  +1.5:97/135  +2.0:91/133  +3.0:78/124  +4.0:71/113
+  f_depth_adr      -4.0:80/108  -3.0:84/121  -2.0:92/127  -1.5:93/130  -1.0:93/131  -0.5:96/134  +0.5:96/131  +1.0:94/135  +1.5:91/136  +2.0:86/130  +3.0:85/126  +4.0:74/115
+  x_dist_pct       -4.0:68/95  -3.0:74/108  -2.0:85/123  -1.5:88/131  -1.0:89/131  -0.5:94/130  +0.5:101/133  +1.0:98/137  +1.5:97/137  +2.0:95/141  +3.0:93/137  +4.0:96/130
+
+-- conditional-logit REFIT (no offset) on the eligible choice sets, night-blocked 5-fold OUT-OF-FOLD --
+  model's 16                   l2   0.3  OOF top5  99/212 (0.467) top10 140 (0.660) median 6 | by fold [26, 17, 18, 20, 18] | in-sample top5 106/212 (0.500) top10 148 (0.698) median 6
+  model's 16                   l2   1.0  OOF top5  99/212 (0.467) top10 141 (0.665) median 6 | by fold [27, 16, 18, 20, 18] | in-sample top5 105/212 (0.495) top10 149 (0.703) median 6
+  model's 16                   l2   3.0  OOF top5  96/212 (0.453) top10 135 (0.637) median 7 | by fold [26, 15, 17, 20, 18] | in-sample top5 100/212 (0.472) top10 145 (0.684) median 6
+  model's 16                   l2  10.0  OOF top5  99/212 (0.467) top10 134 (0.632) median 6 | by fold [28, 16, 18, 19, 18] | in-sample top5 104/212 (0.491) top10 138 (0.651) median 6
+  model's 16                   l2  30.0  OOF top5  93/212 (0.439) top10 132 (0.623) median 7 | by fold [26, 16, 17, 17, 17] | in-sample top5 101/212 (0.476) top10 132 (0.623) median 6
+  16 + narrow                  l2   0.3  OOF top5 106/212 (0.500) top10 140 (0.660) median 6 | by fold [28, 18, 18, 23, 19] | in-sample top5 112/212 (0.528) top10 145 (0.684) median 5
+  16 + narrow                  l2   1.0  OOF top5 106/212 (0.500) top10 141 (0.665) median 6 | by fold [28, 16, 19, 23, 20] | in-sample top5 109/212 (0.514) top10 144 (0.679) median 5
+  16 + narrow                  l2   3.0  OOF top5 102/212 (0.481) top10 139 (0.656) median 6 | by fold [25, 16, 19, 22, 20] | in-sample top5 106/212 (0.500) top10 144 (0.679) median 6
+  16 + narrow                  l2  10.0  OOF top5  97/212 (0.458) top10 134 (0.632) median 6 | by fold [25, 17, 18, 20, 17] | in-sample top5 105/212 (0.495) top10 139 (0.656) median 6
+  16 + narrow                  l2  30.0  OOF top5  95/212 (0.448) top10 133 (0.627) median 7 | by fold [24, 16, 19, 19, 17] | in-sample top5 100/212 (0.472) top10 138 (0.651) median 6
+  16 ranks inside narrow       l2   0.3  OOF top5 101/212 (0.476) top10 140 (0.660) median 6 | by fold [25, 16, 20, 22, 18] | in-sample top5 110/212 (0.519) top10 149 (0.703) median 5
+  16 ranks inside narrow       l2   1.0  OOF top5 102/212 (0.481) top10 143 (0.675) median 6 | by fold [25, 17, 20, 22, 18] | in-sample top5 108/212 (0.509) top10 149 (0.703) median 5
+  16 ranks inside narrow       l2   3.0  OOF top5 103/212 (0.486) top10 145 (0.684) median 6 | by fold [28, 17, 19, 21, 18] | in-sample top5 105/212 (0.495) top10 149 (0.703) median 6
+  16 ranks inside narrow       l2  10.0  OOF top5  99/212 (0.467) top10 135 (0.637) median 6 | by fold [24, 17, 19, 20, 19] | in-sample top5 108/212 (0.509) top10 142 (0.670) median 5
+  16 ranks inside narrow       l2  30.0  OOF top5  91/212 (0.429) top10 132 (0.623) median 6 | by fold [21, 15, 19, 18, 18] | in-sample top5 101/212 (0.476) top10 139 (0.656) median 6
+  16 inside narrow + narrow    l2   0.3  OOF top5 103/212 (0.486) top10 142 (0.670) median 6 | by fold [26, 18, 19, 22, 18] | in-sample top5 113/212 (0.533) top10 147 (0.693) median 5
+  16 inside narrow + narrow    l2   1.0  OOF top5 104/212 (0.491) top10 140 (0.660) median 6 | by fold [25, 18, 20, 23, 18] | in-sample top5 111/212 (0.524) top10 144 (0.679) median 5
+  16 inside narrow + narrow    l2   3.0  OOF top5 102/212 (0.481) top10 137 (0.646) median 6 | by fold [24, 17, 20, 23, 18] | in-sample top5 111/212 (0.524) top10 142 (0.670) median 5
+  16 inside narrow + narrow    l2  10.0  OOF top5 100/212 (0.472) top10 135 (0.637) median 6 | by fold [24, 18, 20, 20, 18] | in-sample top5 108/212 (0.509) top10 142 (0.670) median 5
+  16 inside narrow + narrow    l2  30.0  OOF top5  95/212 (0.448) top10 136 (0.642) median 6 | by fold [23, 15, 20, 19, 18] | in-sample top5 103/212 (0.486) top10 141 (0.665) median 6
+
+-- offset refit (live score + correction terms), OOF --
+  narrow only                  l2   1.0  OOF top5 105/212 (0.495) top10 133 (0.627) median 6 | by fold [24, 21, 17, 24, 19]
+  narrow only                  l2   3.0  OOF top5 103/212 (0.486) top10 134 (0.632) median 6 | by fold [23, 21, 16, 24, 19]
+  narrow only                  l2  10.0  OOF top5  98/212 (0.462) top10 134 (0.632) median 6 | by fold [22, 20, 15, 21, 20]
+  narrow only                  l2  30.0  OOF top5  97/212 (0.458) top10 135 (0.637) median 6 | by fold [22, 20, 15, 21, 19]
+  narrow only                  l2 100.0  OOF top5  97/212 (0.458) top10 135 (0.637) median 6 | by fold [22, 20, 15, 21, 19]
+  narrow + ema21 + 52w         l2   1.0  OOF top5 103/212 (0.486) top10 145 (0.684) median 6 | by fold [26, 17, 18, 22, 20]
+  narrow + ema21 + 52w         l2   3.0  OOF top5 103/212 (0.486) top10 141 (0.665) median 6 | by fold [25, 17, 19, 22, 20]
+  narrow + ema21 + 52w         l2  10.0  OOF top5  99/212 (0.467) top10 137 (0.646) median 6 | by fold [23, 16, 18, 21, 21]
+  narrow + ema21 + 52w         l2  30.0  OOF top5 101/212 (0.476) top10 134 (0.632) median 6 | by fold [23, 18, 18, 21, 21]
+  narrow + ema21 + 52w         l2 100.0  OOF top5  99/212 (0.467) top10 133 (0.627) median 6 | by fold [22, 20, 16, 21, 20]
+  all 16 + narrow as corrections l2   1.0  OOF top5 104/212 (0.491) top10 142 (0.670) median 6 | by fold [27, 16, 19, 22, 20]
+  all 16 + narrow as corrections l2   3.0  OOF top5 102/212 (0.481) top10 141 (0.665) median 6 | by fold [26, 18, 20, 20, 18]
+  all 16 + narrow as corrections l2  10.0  OOF top5 102/212 (0.481) top10 141 (0.665) median 6 | by fold [26, 19, 19, 19, 19]
+  all 16 + narrow as corrections l2  30.0  OOF top5 103/212 (0.486) top10 136 (0.642) median 6 | by fold [25, 19, 18, 20, 21]
+  all 16 + narrow as corrections l2 100.0  OOF top5 102/212 (0.481) top10 135 (0.637) median 6 | by fold [23, 19, 18, 21, 21]

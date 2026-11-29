@@ -1,0 +1,78 @@
+B0: fired-eligible top5 97 top10 133 | all-narrow top5 57 top10 85 top20 123 median 16  (n 212)
+-- live score - lam x mean('q_narrow',)
+   lam -2.00: fired-eligible top5  95 top10 127 | all-narrow top5  45 top10  82 top20 120 median 17
+   lam -1.00: fired-eligible top5  92 top10 135 | all-narrow top5  53 top10  83 top20 122 median 16
+   lam  0.50: fired-eligible top5  97 top10 134 | all-narrow top5  58 top10  87 top20 120 median 15
+   lam  0.75: fired-eligible top5 103 top10 134 | all-narrow top5  54 top10  87 top20 121 median 16
+   lam  1.00: fired-eligible top5 103 top10 135 | all-narrow top5  55 top10  86 top20 121 median 15
+   lam  1.50: fired-eligible top5 106 top10 134 | all-narrow top5  55 top10  86 top20 119 median 15
+   lam  2.00: fired-eligible top5 103 top10 135 | all-narrow top5  54 top10  88 top20 121 median 16
+   lam  3.00: fired-eligible top5  97 top10 135 | all-narrow top5  53 top10  86 top20 115 median 16
+   lam  4.00: fired-eligible top5  95 top10 131 | all-narrow top5  53 top10  87 top20 119 median 18
+   lam  5.00: fired-eligible top5  93 top10 129 | all-narrow top5  50 top10  85 top20 113 median 18
+-- live score - lam x mean('f_vs_ema21_adr',)
+   lam -2.00: fired-eligible top5  81 top10 122 | all-narrow top5  48 top10  80 top20 114 median 18
+   lam -1.00: fired-eligible top5  93 top10 130 | all-narrow top5  57 top10  82 top20 119 median 16
+   lam  0.50: fired-eligible top5 104 top10 135 | all-narrow top5  50 top10  84 top20 122 median 15
+   lam  0.75: fired-eligible top5 104 top10 136 | all-narrow top5  48 top10  85 top20 124 median 15
+   lam  1.00: fired-eligible top5 105 top10 138 | all-narrow top5  48 top10  85 top20 126 median 16
+   lam  1.50: fired-eligible top5 101 top10 143 | all-narrow top5  45 top10  83 top20 123 median 16
+   lam  2.00: fired-eligible top5 103 top10 148 | all-narrow top5  44 top10  77 top20 117 median 17
+   lam  3.00: fired-eligible top5 100 top10 145 | all-narrow top5  38 top10  70 top20 101 median 22
+   lam  4.00: fired-eligible top5  90 top10 136 | all-narrow top5  33 top10  60 top20  93 median 24
+   lam  5.00: fired-eligible top5  83 top10 134 | all-narrow top5  25 top10  56 top20  88 median 26
+-- live score - lam x mean('q_narrow', 'f_vs_ema21_adr')
+   lam -2.00: fired-eligible top5  89 top10 124 | all-narrow top5  53 top10  79 top20 118 median 16
+   lam -1.00: fired-eligible top5  89 top10 132 | all-narrow top5  56 top10  82 top20 120 median 16
+   lam  0.50: fired-eligible top5 102 top10 134 | all-narrow top5  56 top10  85 top20 122 median 16
+   lam  0.75: fired-eligible top5 106 top10 135 | all-narrow top5  54 top10  86 top20 123 median 15
+   lam  1.00: fired-eligible top5 104 top10 135 | all-narrow top5  53 top10  85 top20 122 median 15
+   lam  1.50: fired-eligible top5 105 top10 138 | all-narrow top5  50 top10  84 top20 122 median 15
+   lam  2.00: fired-eligible top5 108 top10 141 | all-narrow top5  49 top10  83 top20 122 median 15
+   lam  3.00: fired-eligible top5 107 top10 143 | all-narrow top5  45 top10  78 top20 123 median 16
+   lam  4.00: fired-eligible top5 108 top10 145 | all-narrow top5  44 top10  77 top20 119 median 18
+   lam  5.00: fired-eligible top5 109 top10 145 | all-narrow top5  41 top10  73 top20 114 median 18
+-- live score - lam x mean('f_spread10_adr',)
+   lam -2.00: fired-eligible top5  77 top10 117 | all-narrow top5  45 top10  70 top20 103 median 22
+   lam -1.00: fired-eligible top5  94 top10 130 | all-narrow top5  49 top10  78 top20 118 median 17
+   lam  0.50: fired-eligible top5 100 top10 136 | all-narrow top5  54 top10  81 top20 124 median 15
+   lam  0.75: fired-eligible top5  98 top10 137 | all-narrow top5  56 top10  83 top20 126 median 15
+   lam  1.00: fired-eligible top5 101 top10 137 | all-narrow top5  56 top10  86 top20 125 median 14
+   lam  1.50: fired-eligible top5  99 top10 140 | all-narrow top5  58 top10  84 top20 124 median 15
+   lam  2.00: fired-eligible top5  97 top10 143 | all-narrow top5  58 top10  81 top20 121 median 16
+   lam  3.00: fired-eligible top5  94 top10 138 | all-narrow top5  54 top10  82 top20 121 median 16
+   lam  4.00: fired-eligible top5  92 top10 130 | all-narrow top5  52 top10  81 top20 117 median 17
+   lam  5.00: fired-eligible top5  88 top10 129 | all-narrow top5  52 top10  76 top20 117 median 17
+-- live score - lam x mean('q_narrow', 'f_spread10_adr')
+   lam -2.00: fired-eligible top5  89 top10 128 | all-narrow top5  45 top10  71 top20 116 median 17
+   lam -1.00: fired-eligible top5  96 top10 133 | all-narrow top5  51 top10  83 top20 122 median 16
+   lam  0.50: fired-eligible top5 100 top10 131 | all-narrow top5  57 top10  85 top20 122 median 14
+   lam  0.75: fired-eligible top5 101 top10 132 | all-narrow top5  57 top10  86 top20 120 median 14
+   lam  1.00: fired-eligible top5 101 top10 134 | all-narrow top5  56 top10  86 top20 120 median 14
+   lam  1.50: fired-eligible top5 101 top10 136 | all-narrow top5  53 top10  85 top20 122 median 14
+   lam  2.00: fired-eligible top5 103 top10 137 | all-narrow top5  57 top10  88 top20 125 median 14
+   lam  3.00: fired-eligible top5 102 top10 143 | all-narrow top5  55 top10  87 top20 124 median 14
+   lam  4.00: fired-eligible top5 100 top10 141 | all-narrow top5  51 top10  87 top20 124 median 16
+   lam  5.00: fired-eligible top5  97 top10 140 | all-narrow top5  49 top10  85 top20 120 median 16
+-- live score - lam x mean('f_rs_1m',)
+   lam -2.00: fired-eligible top5  85 top10 127 | all-narrow top5  40 top10  69 top20 109 median 20
+   lam -1.00: fired-eligible top5  93 top10 131 | all-narrow top5  49 top10  77 top20 116 median 18
+   lam  0.50: fired-eligible top5 104 top10 133 | all-narrow top5  55 top10  85 top20 124 median 14
+   lam  0.75: fired-eligible top5 102 top10 137 | all-narrow top5  52 top10  86 top20 125 median 15
+   lam  1.00: fired-eligible top5 102 top10 138 | all-narrow top5  50 top10  84 top20 125 median 14
+   lam  1.50: fired-eligible top5  97 top10 136 | all-narrow top5  48 top10  83 top20 125 median 14
+   lam  2.00: fired-eligible top5  96 top10 138 | all-narrow top5  45 top10  80 top20 124 median 16
+   lam  3.00: fired-eligible top5  91 top10 134 | all-narrow top5  37 top10  73 top20 112 median 18
+   lam  4.00: fired-eligible top5  79 top10 122 | all-narrow top5  33 top10  62 top20  99 median 23
+   lam  5.00: fired-eligible top5  71 top10 107 | all-narrow top5  33 top10  55 top20  92 median 26
+-- live score - lam x mean('f_dist_level',)
+   lam -2.00: fired-eligible top5 102 top10 138 | all-narrow top5  38 top10  64 top20 108 median 19
+   lam -1.00: fired-eligible top5 100 top10 139 | all-narrow top5  45 top10  74 top20 120 median 16
+   lam  0.50: fired-eligible top5  94 top10 133 | all-narrow top5  57 top10  86 top20 124 median 15
+   lam  0.75: fired-eligible top5  91 top10 131 | all-narrow top5  55 top10  85 top20 126 median 15
+   lam  1.00: fired-eligible top5  92 top10 132 | all-narrow top5  56 top10  84 top20 128 median 14
+   lam  1.50: fired-eligible top5  86 top10 130 | all-narrow top5  56 top10  86 top20 126 median 15
+   lam  2.00: fired-eligible top5  83 top10 124 | all-narrow top5  52 top10  89 top20 125 median 14
+   lam  3.00: fired-eligible top5  79 top10 107 | all-narrow top5  54 top10  82 top20 122 median 16
+   lam  4.00: fired-eligible top5  73 top10 102 | all-narrow top5  53 top10  78 top20 116 median 18
+   lam  5.00: fired-eligible top5  65 top10  93 | all-narrow top5  49 top10  73 top20 110 median 19

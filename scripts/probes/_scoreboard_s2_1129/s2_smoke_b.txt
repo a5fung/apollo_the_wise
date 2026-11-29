@@ -1,0 +1,6 @@
+# Scoreboard S2 — SMOKE: our live list on three check-year nights that hold no buy of his. Sizes only; no buy joined; no M.
+- era A, night 2022-06-14 (breakout day 2022-06-15; in no buy's window) — the era-A store past v1_replay's 2022-03-31 seam (S2's seam is 2022-06-29): on our list 99, of them narrow 40, with a pick score 99; sessions in the store to that night 1624
+- sealed copy: every row's date < 2025-01-01 (8,619,626 rows checked on the date column); calendar 2021-09-27 .. 2024-12-31 (821 sessions); notes {'rows_checked_lt_2025': 8619626, 'splits_rows_skipped_sealed': 3090, 'bridge_tickers': 8518, 'bridge_unstable_fell_back': 224, 'split_list_only_tickers': 7184}
+- era B, night 2022-11-10 (breakout day 2022-11-11; in no buy's window) — era B with under 300 sessions of history: on our list 334, of them narrow 146, with a pick score 334; sessions in the store to that night 285
+- era B, night 2024-06-12 (breakout day 2024-06-13; in no buy's window) — era B with full history: on our list 176, of them narrow 102, with a pick score 176; sessions in the store to that night 682
+- check-year buys the era-B store serves (night after 2022-06-29): 10; sessions in the store on their nights: [287, 287, 321, 322, 333, 390, 412, 422, 491, 558] (the list loads 200, the pick model 300; with fewer the window is what exists)
