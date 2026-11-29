@@ -1,0 +1,22 @@
+SET
+d|event_type|left
+2026-11-23|parabolic_short_shadow_run|{"trade_date": "2026-11-23", "armed": [], "rejected": [], "triggered": [], "settled": [], "closed": [], "deferred": [], "stale": 0, "errors": [], "disabled": fa
+2026-11-24|parabolic_short_shadow_run|{"trade_date": "2026-11-24", "armed": [], "rejected": [], "triggered": [], "settled": [], "closed": [], "deferred": [], "stale": 0, "errors": [], "disabled": fa
+2026-11-25|parabolic_short_shadow_run|{"trade_date": "2026-11-25", "armed": [], "rejected": [], "triggered": [], "settled": [], "closed": [], "deferred": [], "stale": 0, "errors": [], "disabled": fa
+2026-11-26|parabolic_short_shadow_run|{"trade_date": "2026-11-26", "armed": [], "rejected": [], "triggered": [], "settled": [], "closed": [], "deferred": [], "stale": 0, "errors": [], "disabled": fa
+2026-11-27|parabolic_short_shadow_run|{"trade_date": "2026-11-27", "armed": [], "rejected": [], "triggered": [], "settled": [], "closed": [], "deferred": [], "stale": 0, "errors": [], "disabled": fa
+(5 rows)
+scan_date|stage|count
+2026-11-23|unqualified|2
+2026-11-24|anticipation|1
+2026-11-24|unqualified|3
+2026-11-24|watch|1
+2026-11-25|anticipation|1
+2026-11-25|unqualified|2
+2026-11-25|watch|2
+2026-11-27|unqualified|2
+2026-11-27|watch|2
+(9 rows)
+shadow_rows
+0
+(1 row)
