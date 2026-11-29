@@ -1,0 +1,28 @@
+buys: not listed/not narrow 250 | listed 212 | picked top5 now 97
+ADR-only blocked that pass 4% before the base (live formula): 15
+   SHOP 2017-07-31 0.0362 0.0401
+   TDOC 2019-10-30 0.0342 0.0425
+   AMD 2020-06-08 0.0396 0.0604
+   JD 2020-07-01 0.032 0.0499
+   MU 2020-07-22 0.0301 0.0435
+   TWTR 2020-08-18 0.0325 0.0434
+   TTD 2020-08-25 0.0372 0.0521
+   LX 2019-11-14 0.0326 0.0465
+   DHT 2019-12-18 0.0299 0.0409
+   AVLR 2019-12-31 0.0313 0.0447
+   JD 2020-07-24 0.0342 0.0402
+   TSLA 2020-10-21 0.0398 0.0712
+   TSLA 2020-10-27 0.0354 0.0711
+   BILI 2020-10-28 0.0393 0.0491
+   TSLA 2020-10-29 0.0351 0.0697
+listed buys that would FAIL 4% before the base: 9 of which picked now: 4
+   KYNB 2017-08-24 0.0462 0.0375 2
+   SQM 2017-10-03 0.0498 0.025 1
+   APT 2020-02-20 0.1468 0.0322 15
+   NVDA 2020-09-24 0.0533 0.0324 3
+   AVPT 2020-12-18 0.0653 0.0163 40
+   BLDP 2019-10-23 0.0442 0.0399 29
+   JD 2020-04-03 0.0671 0.0303 6
+   SNAP 2020-11-18 0.0601 0.039 5
+   UBER 2020-11-17 0.0445 0.0375 24
+ceiling (every freed buy lands top 5, no new competitors): 23.4% vs now 21.0%
