@@ -3223,3 +3223,8 @@ Recorded in `.../stage8_blind/grades/f01_sheet2.tsv` (3 ok, 3 maybe, 6 no). New 
 > "1 no, higher lows not really there / 2 no, wide ranges, chop / 3 no higher lows, gapped up then random for long period / 4 way extended / 5 ok but extended / 6 ok / 7 no, random chop in basing period / 8 needs more tightness / 9 maybe / 10 no higher lows / 11 ok / 12 clear downtrend, short term extended"
 
 Recorded in `.../stage8_blind/grades/f09_sheet1.tsv` (3 ok, 2 maybe, 7 no). Missing higher lows is the leading reason on this sheet (3 of 7 no's).
+
+## 2026-11-29 — breakout study stage 8, blind sheet f09_sheet2 (his "sheet 6")
+> "1 no higher lows / 2 random chop / 3 ok, / 4 no tightness / 5 maybe / 6 maybe, few more tight days / 7 maybe / 8 ok but very gappy / 9 ok with few more tight days / 10 no, gappy, random bars / 11 ok / 12 maybe with more tight days"
+
+Recorded in `.../stage8_blind/grades/f09_sheet2.tsv` (4 ok, 4 maybe, 4 no). All six sheets graded (72 charts); none recognised. His reasons across the six, most frequent first: extended / already broke out; no higher lows; chop / random bars; not enough tight days; still in a base or downtrend; gappy.
