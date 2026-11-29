@@ -1,0 +1,10 @@
+# W1 tally (2017-20, his 118 dated buy days; 466 (day, name) items he names on stream; 431 really about the name)
+LIKED_NO_BUY 113 (26%) | NOT_A_SETUP 106 (25%) | HELD_OR_BOUGHT 50 (12%) | EXTENDED 42 (10%) | THIN_ILLIQUID 31 (7%)
+SHORT_OR_OTHER_TRADE 28 (6%) | NO_VERDICT 28 (6%) | SLOW_LOW_ADR 13 (3%) | CATALYST_OR_EARNINGS 12 (3%) | OTHER 8 (2%)
+Blind second reader: 39/50 agree (78%); THIN_ILLIQUID 1/3 and NO_VERDICT 2/6 below 70% (small n: unreliable).
+Counts are (day, name) pairs: one remark can cover 2-3 adjacent buy days (EHTH, NFLX).
+Medians (his 104 dated buys that broke out vs 22,171 other breakouts on the capture nights):
+  dollar volume 20d: his $158M vs others $24M | runup 6m 1.82 vs 1.40 | close over 21-day EMA (daily ranges) 0.62 vs 1.09 | RS 97 vs 93 | ADR 5.9% vs 5.4%
+  EXTENDED passes: 1.42 ranges over the 21-day EMA (his buys 0.62) | THIN passes: $41M (his buys $158M)
+Dollar-volume floor on his 82 days with a dated buy that broke out (others a day median / his buys kept of 104):
+  $5M 110/104 | $20M 66/98 | $50M 32/78 | $100M 19/61 | $200M 12/47
