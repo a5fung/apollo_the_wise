@@ -3228,3 +3228,8 @@ Recorded in `.../stage8_blind/grades/f09_sheet1.tsv` (3 ok, 2 maybe, 7 no). Miss
 > "1 no higher lows / 2 random chop / 3 ok, / 4 no tightness / 5 maybe / 6 maybe, few more tight days / 7 maybe / 8 ok but very gappy / 9 ok with few more tight days / 10 no, gappy, random bars / 11 ok / 12 maybe with more tight days"
 
 Recorded in `.../stage8_blind/grades/f09_sheet2.tsv` (4 ok, 4 maybe, 4 no). All six sheets graded (72 charts); none recognised. His reasons across the six, most frequent first: extended / already broke out; no higher lows; chop / random bars; not enough tight days; still in a base or downtrend; gappy.
+
+## 2026-11-29 — on the stage-8 result: trade the volatile breakouts differently, don't discard them
+> "yes, maybe there's a different way to trade those volatile stocks, maybe taking profits earlier to protect downside, etc. if they do in fact produce large gains, we shouldn't discard them but figure out how to profit from it, it could be a variation of breakout setup we have yet to discover/create rules for"
+
+Recorded: the volatile third (high daily range / the combination) holds the +50% breakouts ~4x as often, while his eye rates those charts worse. His direction: keep them, and find the entry / stop / profit-taking that makes them pay — possibly a new named breakout setup (its own buy and stop, per SETUP vs FAMILY). Filed as a PLAN task (Family A).
