@@ -1,0 +1,4536 @@
+[
+{
+"ticker": "LL",
+"video": "u0bYjATHWOM",
+"stream_date": "2017-08-28",
+"at_s": 72,
+"cls": "HELD_OR_BOUGHT",
+"quotes": [
+"I added to my ll position my position trade on that one"
+],
+"ids": [
+"2017-08-25:LL"
+]
+},
+{
+"ticker": "OPK",
+"video": "y090kik4xFA",
+"stream_date": "2019-10-21",
+"at_s": 2378,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"OPK is about to go red. this thing has gone down far too much to be in an interesting stock"
+],
+"ids": [
+"2019-10-21:OPK"
+]
+},
+{
+"ticker": "SEDG",
+"video": "y090kik4xFA",
+"stream_date": "2019-10-21",
+"at_s": 844,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"this solar stock SEDG is super strong"
+],
+"ids": [
+"2019-10-21:SEDG",
+"2019-10-22:SEDG"
+]
+},
+{
+"ticker": "STNE",
+"video": "V5ETDZgbnOs",
+"stream_date": "2019-10-22",
+"at_s": 4460,
+"cls": "HELD_OR_BOUGHT",
+"quotes": [
+"STNE I'm about break even on it. And it's been building higher lows for a long time."
+],
+"ids": [
+"2019-10-22:STNE"
+]
+},
+{
+"ticker": "CRSP",
+"video": "6XgAT5LW9Ks",
+"stream_date": "2019-11-19",
+"at_s": 1941,
+"cls": "SHORT_OR_OTHER_TRADE",
+"quotes": [
+"crsp setting up as a potential short if it can keep going not today but maybe for tomorrow"
+],
+"ids": [
+"2019-11-18:CRSP"
+]
+},
+{
+"ticker": "TEVA",
+"video": "6XgAT5LW9Ks",
+"stream_date": "2019-11-19",
+"at_s": 1097,
+"cls": "HELD_OR_BOUGHT",
+"quotes": [
+"Teva I am now up with a piloting 757 it's my average I bought it somewhere here yeah I'm up almost 40% on it"
+],
+"ids": [
+"2019-11-18:TEVA"
+]
+},
+{
+"ticker": "SWN",
+"video": "UmAdr1cM3RY",
+"stream_date": "2019-12-18",
+"at_s": 2743,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"SWN together with RRC and AR also one that I'm stalking to potentially buy"
+],
+"ids": [
+"2019-12-19:SWN"
+]
+},
+{
+"ticker": "APPS",
+"video": "AAs9-ZO33eA",
+"stream_date": "2020-01-17",
+"at_s": 281,
+"cls": "HELD_OR_BOUGHT",
+"quotes": [
+"I bought it when he took out these eyes he was already up like 13 percent on a days it was a little bit of a chase"
+],
+"ids": [
+"2020-01-17:APPS"
+]
+},
+{
+"ticker": "CRWD",
+"video": "8BkmpMsuORk",
+"stream_date": "2020-02-11",
+"at_s": 117,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"CrowdStrike is capping up today I'm a little bit tempted to buy it but probably wait I just don't have the buying power right now"
+],
+"ids": [
+"2020-02-10:CRWD"
+]
+},
+{
+"ticker": "SPCE",
+"video": "DrZPOU_gi7o",
+"stream_date": "2020-02-13",
+"at_s": 5372,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"if it tips back to like 675 or so I'm gonna buy like a thousand shares use like a $30 stop and just hold it for a long time"
+],
+"ids": [
+"2020-02-10:SPCE"
+]
+},
+{
+"ticker": "AXSM",
+"video": "GRjU7SZMfD8",
+"stream_date": "2020-02-18",
+"at_s": 481,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"I'm also stalking AXSM and BMYND"
+],
+"ids": [
+"2020-02-18:AXSM"
+]
+},
+{
+"ticker": "EHTH",
+"video": "v57-ET009qU",
+"stream_date": "2020-02-21",
+"at_s": 526,
+"cls": "EXTENDED",
+"quotes": [
+"EHTH has amazing numbers, but I just can't buy it. You know, it's a triple since October. I just can't buy this thing up here.",
+"EHTH has amazing numbers, but I just can't buy it. it's a triple since October. It needs to pull back and go sideways for at least a month"
+],
+"ids": [
+"2020-02-18:EHTH",
+"2020-02-21:EHTH"
+]
+},
+{
+"ticker": "INMD",
+"video": "GRjU7SZMfD8",
+"stream_date": "2020-02-18",
+"at_s": 1198,
+"cls": "HELD_OR_BOUGHT",
+"quotes": [
+"Now I have a pretty much full size on this INMD."
+],
+"ids": [
+"2020-02-18:INMD"
+]
+},
+{
+"ticker": "PLUG",
+"video": "GRjU7SZMfD8",
+"stream_date": "2020-02-18",
+"at_s": 2121,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"BLDP looks really, really good. Same thing with PLUG. Just higher lows."
+],
+"ids": [
+"2020-02-18:PLUG"
+]
+},
+{
+"ticker": "ACMR",
+"video": "v57-ET009qU",
+"stream_date": "2020-02-21",
+"at_s": 3583,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"if you can go sideways for another 3 to 5 days here. It could potentially be pretty nice set up. Thin stock"
+],
+"ids": [
+"2020-02-21:ACMR"
+]
+},
+{
+"ticker": "MNK",
+"video": "v57-ET009qU",
+"stream_date": "2020-02-21",
+"at_s": 2133,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"I'm stalking MNK and ENDP. They both look good. It really needs to take out the 630 at least."
+],
+"ids": [
+"2020-02-21:MNK"
+]
+},
+{
+"ticker": "WKHS",
+"video": "v57-ET009qU",
+"stream_date": "2020-02-21",
+"at_s": 159,
+"cls": "HELD_OR_BOUGHT",
+"quotes": [
+"I bought some Workhorse, yes today. 30,000 shares. This thing's breaking out."
+],
+"ids": [
+"2020-02-21:WKHS"
+]
+},
+{
+"ticker": "LAKE",
+"video": "e5Cc6XHg-7E",
+"stream_date": "2020-02-26",
+"at_s": 327,
+"cls": "HELD_OR_BOUGHT",
+"quotes": [
+"Lake I bought it mid day"
+],
+"ids": [
+"2020-02-24:LAKE",
+"2020-02-26:LAKE"
+]
+},
+{
+"ticker": "VIR",
+"video": "e5Cc6XHg-7E",
+"stream_date": "2020-02-26",
+"at_s": 3325,
+"cls": "THIN_ILLIQUID",
+"quotes": [
+"all of these are very thin I'm not interested in them"
+],
+"ids": [
+"2020-02-24:VIR"
+]
+},
+{
+"ticker": "VIR",
+"video": "22NgCX0FFv4",
+"stream_date": "2020-02-28",
+"at_s": 363,
+"cls": "HELD_OR_BOUGHT",
+"quotes": [
+"vir I was up like 50 K on it and then I ended up being up 10 K on it"
+],
+"ids": [
+"2020-02-26:VIR"
+]
+},
+{
+"ticker": "DDOG",
+"video": "jdzlp4nUoQI",
+"stream_date": "2020-03-06",
+"at_s": 3975,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"tdawg is holding up really well"
+],
+"ids": [
+"2020-03-05:DDOG"
+]
+},
+{
+"ticker": "VIR",
+"video": "_t_OGlyfhiI",
+"stream_date": "2020-04-06",
+"at_s": 507,
+"cls": "CATALYST_OR_EARNINGS",
+"quotes": [
+"vir I don't think they're gonna hold, file the atm offering on friday and vir has a big lockup expiration on wednesday"
+],
+"ids": [
+"2020-04-06:VIR"
+]
+},
+{
+"ticker": "AMD",
+"video": "_t_OGlyfhiI",
+"stream_date": "2020-04-06",
+"at_s": 2354,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"amd is another one okay amd doesn't look as good"
+],
+"ids": [
+"2020-04-07:AMD"
+]
+},
+{
+"ticker": "DKNG",
+"video": "Lt68eBBvMv0",
+"stream_date": "2020-04-14",
+"at_s": 3495,
+"cls": "THIN_ILLIQUID",
+"quotes": [
+"I was thinking about buying this thing yesterday oh it's so thin"
+],
+"ids": [
+"2020-04-14:DKNG"
+]
+},
+{
+"ticker": "GILD",
+"video": "SvTWDAao4pI",
+"stream_date": "2020-04-17",
+"at_s": 2550,
+"cls": "NO_VERDICT",
+"quotes": [
+"Gilead Oh some of these airlines pretty good"
+],
+"ids": [
+"2020-04-14:GILD"
+]
+},
+{
+"ticker": "MDB",
+"video": "Lt68eBBvMv0",
+"stream_date": "2020-04-14",
+"at_s": 935,
+"cls": "NO_VERDICT",
+"quotes": [
+"MDB broke out of a range to the outside I don't know it feels like they're gonna pull the rug anytime"
+],
+"ids": [
+"2020-04-14:MDB"
+]
+},
+{
+"ticker": "MSFT",
+"video": "IdhF1IIFl3I",
+"stream_date": "2020-04-13",
+"at_s": 2546,
+"cls": "SHORT_OR_OTHER_TRADE",
+"quotes": [
+"Microsoft breaking down through SMA 50 QQ 200 day"
+],
+"ids": [
+"2020-04-14:MSFT"
+]
+},
+{
+"ticker": "NFLX",
+"video": "ohS61T28TdA",
+"stream_date": "2020-04-15",
+"at_s": 3650,
+"cls": "EXTENDED",
+"quotes": [
+"I should have bought that break. I'm not gonna buy these things now"
+],
+"ids": [
+"2020-04-14:NFLX",
+"2020-04-16:NFLX"
+]
+},
+{
+"ticker": "SE",
+"video": "FAttgBCppdI",
+"stream_date": "2020-04-16",
+"at_s": 415,
+"cls": "SHORT_OR_OTHER_TRADE",
+"quotes": [
+"se nurse and cruise ties are getting tight on the 60-minute chart I think there will maybe a good reward rate they're probably on the short side"
+],
+"ids": [
+"2020-04-14:SE"
+]
+},
+{
+"ticker": "DXCM",
+"video": "SvTWDAao4pI",
+"stream_date": "2020-04-17",
+"at_s": 3497,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"Dexcom continuing also one of my favorite names I had it on the news on the last earnest breakout unfortunately I don't have it anymore"
+],
+"ids": [
+"2020-04-16:DXCM"
+]
+},
+{
+"ticker": "MRNA",
+"video": "SvTWDAao4pI",
+"stream_date": "2020-04-17",
+"at_s": 437,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"look at mRNA it's up 50 percent since this could have been a half a million dollar trade"
+],
+"ids": [
+"2020-04-16:MRNA"
+]
+},
+{
+"ticker": "AYX",
+"video": "T1oQYHFdW-Q",
+"stream_date": "2020-04-20",
+"at_s": 698,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"Everything is straight up. There are no tight setups. So, it's kind of hard for me to go long anything stuff AYX maybe"
+],
+"ids": [
+"2020-04-20:AYX"
+]
+},
+{
+"ticker": "GDS",
+"video": "OKNpuzHF3fQ",
+"stream_date": "2020-04-22",
+"at_s": 3103,
+"cls": "HELD_OR_BOUGHT",
+"quotes": [
+"GDS just broke out of our bull flag on the 60 minute shot with higher lows I wouldn't be surprised that this thing goes 240"
+],
+"ids": [
+"2020-04-20:GDS",
+"2020-04-22:GDS",
+"2020-04-23:GDS"
+]
+},
+{
+"ticker": "MRNA",
+"video": "T1oQYHFdW-Q",
+"stream_date": "2020-04-20",
+"at_s": 932,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"if I hadn't gotten stopped out of MRNA, I would have been very happy"
+],
+"ids": [
+"2020-04-20:MRNA"
+]
+},
+{
+"ticker": "NFLX",
+"video": "T1oQYHFdW-Q",
+"stream_date": "2020-04-20",
+"at_s": 702,
+"cls": "EXTENDED",
+"quotes": [
+"Netflix straight up. There are no tight setups. So, it's kind of hard for me to go long anything"
+],
+"ids": [
+"2020-04-20:NFLX"
+]
+},
+{
+"ticker": "NVAX",
+"video": "T1oQYHFdW-Q",
+"stream_date": "2020-04-20",
+"at_s": 56,
+"cls": "HELD_OR_BOUGHT",
+"quotes": [
+"I still have NVAX. NVAX, what a beast. I love it."
+],
+"ids": [
+"2020-04-20:NVAX"
+]
+},
+{
+"ticker": "SWN",
+"video": "TcLLotmFsig",
+"stream_date": "2020-04-21",
+"at_s": 2933,
+"cls": "EXTENDED",
+"quotes": [
+"swn this thing is a triple almost"
+],
+"ids": [
+"2020-04-20:SWN",
+"2020-04-22:SWN"
+]
+},
+{
+"ticker": "BNTX",
+"video": "vw3_-dq_pIQ",
+"stream_date": "2020-04-23",
+"at_s": 2519,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"BNTX had an insane volume day yesterday. So, I'm watching it. If it can build a little bit of a more of a base"
+],
+"ids": [
+"2020-04-22:BNTX",
+"2020-04-23:BNTX"
+]
+},
+{
+"ticker": "CVNA",
+"video": "MZETs09mFxM",
+"stream_date": "2020-04-24",
+"at_s": 2792,
+"cls": "NO_VERDICT",
+"quotes": [
+"Carvana, which is also I know a lot of people are bearish on both W and Carvana"
+],
+"ids": [
+"2020-04-22:CVNA",
+"2020-04-23:CVNA"
+]
+},
+{
+"ticker": "CRWD",
+"video": "MZETs09mFxM",
+"stream_date": "2020-04-24",
+"at_s": 3442,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"CrowdStrike, yeah, this is strong one. I don't think today is a day to buy breakouts."
+],
+"ids": [
+"2020-04-23:CRWD"
+]
+},
+{
+"ticker": "ENPH",
+"video": "vw3_-dq_pIQ",
+"stream_date": "2020-04-23",
+"at_s": 2938,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"Should I buy some of these solar names? Like ENPH, SEDG. Looks good."
+],
+"ids": [
+"2020-04-23:ENPH"
+]
+},
+{
+"ticker": "AMD",
+"video": "BEAQXNtA5ok",
+"stream_date": "2020-04-27",
+"at_s": 618,
+"cls": "CATALYST_OR_EARNINGS",
+"quotes": [
+"they're gonna report tomorrow so I'm gonna actually take it off my watch list because I'm not gonna buy a stock the day before earnings"
+],
+"ids": [
+"2020-04-27:AMD"
+]
+},
+{
+"ticker": "DXCM",
+"video": "RnyU_0eq5ac",
+"stream_date": "2020-04-29",
+"at_s": 1875,
+"cls": "CATALYST_OR_EARNINGS",
+"quotes": [
+"DXCM had insanely good earnings. I sold it in the low 200s, and now it's in the mid 300s",
+"DXCM, I don't know. Is it a good buy here? I don't know."
+],
+"ids": [
+"2020-04-27:DXCM",
+"2020-04-30:DXCM"
+]
+},
+{
+"ticker": "MDB",
+"video": "Na2y_RrKZZI",
+"stream_date": "2020-04-30",
+"at_s": 2810,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"MDB looks good I found it fascinating that things just keep going no pull back"
+],
+"ids": [
+"2020-04-27:MDB",
+"2020-04-30:MDB"
+]
+},
+{
+"ticker": "GILD",
+"video": "RnyU_0eq5ac",
+"stream_date": "2020-04-29",
+"at_s": 2731,
+"cls": "NO_VERDICT",
+"quotes": [
+"Gilead selling off Gilead. Okay."
+],
+"ids": [
+"2020-04-30:GILD"
+]
+},
+{
+"ticker": "DDOG",
+"video": "VTqwr9d1g0Y",
+"stream_date": "2020-05-08",
+"at_s": 1745,
+"cls": "NO_VERDICT",
+"quotes": [
+"d-dog also another stock straight up staging some kind of reversal today we'll see"
+],
+"ids": [
+"2020-05-05:DDOG"
+]
+},
+{
+"ticker": "CRSP",
+"video": "tnHw5CKxcH4",
+"stream_date": "2020-06-23",
+"at_s": 6049,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"if they set up in a few weeks or in a month or so we may get a trade of these things",
+"if they set up in a few weeks or in a month or so we may get a trade of these things they are very exciting technology"
+],
+"ids": [
+"2020-06-22:CRSP",
+"2020-06-23:CRSP"
+]
+},
+{
+"ticker": "WKHS",
+"video": "J6TJkwrTH6E",
+"stream_date": "2020-06-24",
+"at_s": 5491,
+"cls": "HELD_OR_BOUGHT",
+"quotes": [
+"I bought it because it started breaking out this long range... this is where I entered it",
+"workhorse entry was when it started coming out of this long range in the mid threes everything higher than that is a chase"
+],
+"ids": [
+"2020-06-22:WKHS",
+"2020-06-23:WKHS",
+"2020-06-25:WKHS"
+]
+},
+{
+"ticker": "OPK",
+"video": "f-SBHehrtR0",
+"stream_date": "2020-06-26",
+"at_s": 7027,
+"cls": "THIN_ILLIQUID",
+"quotes": [
+"it's thin super thin we buy not me I am not buying it absolutely not"
+],
+"ids": [
+"2020-06-23:OPK"
+]
+},
+{
+"ticker": "PENN",
+"video": "tnHw5CKxcH4",
+"stream_date": "2020-06-23",
+"at_s": 3977,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"I guess I should have bought pen instead of adding to say draftkings"
+],
+"ids": [
+"2020-06-23:PENN"
+]
+},
+{
+"ticker": "PRTS",
+"video": "WIeBGz4Og8Y",
+"stream_date": "2020-06-22",
+"at_s": 441,
+"cls": "THIN_ILLIQUID",
+"quotes": [
+"I don't trade those types but yeah it's a little bit too thin for me"
+],
+"ids": [
+"2020-06-23:PRTS"
+]
+},
+{
+"ticker": "TLRY",
+"video": "tnHw5CKxcH4",
+"stream_date": "2020-06-23",
+"at_s": 6867,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"I was watching it here didn't buy it and then I was watching it here in this range never bought it and now just like that it's up"
+],
+"ids": [
+"2020-06-23:TLRY"
+]
+},
+{
+"ticker": "ALK",
+"video": "kITl8W5eaEA",
+"stream_date": "2020-06-29",
+"at_s": 2111,
+"cls": "NO_VERDICT",
+"quotes": [
+"ALK yeah we'll see if they start bottoming here or if they're gonna get lower"
+],
+"ids": [
+"2020-06-29:ALK"
+]
+},
+{
+"ticker": "DOC",
+"video": "kITl8W5eaEA",
+"stream_date": "2020-06-29",
+"at_s": 5564,
+"cls": "THIN_ILLIQUID",
+"quotes": [
+"damn this thing has no volume I can't treat it just can't treat it"
+],
+"ids": [
+"2020-06-29:DOC",
+"2020-06-30:DOC"
+]
+},
+{
+"ticker": "SC",
+"video": "kITl8W5eaEA",
+"stream_date": "2020-06-29",
+"at_s": 574,
+"cls": "HELD_OR_BOUGHT",
+"quotes": [
+"SC surfing to 10-day"
+],
+"ids": [
+"2020-06-29:SC"
+]
+},
+{
+"ticker": "APPS",
+"video": "zxqFTq59gZU",
+"stream_date": "2020-07-02",
+"at_s": 2659,
+"cls": "THIN_ILLIQUID",
+"quotes": [
+"I passed on it on the earnings day because it was a pretty thin stock... had it been two three times more liquid I would have bought it"
+],
+"ids": [
+"2020-06-30:APPS",
+"2020-07-02:APPS"
+]
+},
+{
+"ticker": "HI",
+"video": "zxqFTq59gZU",
+"stream_date": "2020-07-02",
+"at_s": 429,
+"cls": "HELD_OR_BOUGHT",
+"quotes": [
+"H I bought some late day yesterday it's surfing the rising 20 dates building a high tide flag"
+],
+"ids": [
+"2020-06-30:HI",
+"2020-07-02:HI"
+]
+},
+{
+"ticker": "SITE",
+"video": "0pD5-sFX4Vk",
+"stream_date": "2020-06-30",
+"at_s": 2010,
+"cls": "NO_VERDICT",
+"quotes": [
+"PDD Shopify the site ID flags are running right now"
+],
+"ids": [
+"2020-06-30:SITE"
+]
+},
+{
+"ticker": "FCEL",
+"video": "6fsq62nKgH0",
+"stream_date": "2020-07-01",
+"at_s": 2118,
+"cls": "SHORT_OR_OTHER_TRADE",
+"quotes": [
+"this is not a good short candidate... this thing has no momentum"
+],
+"ids": [
+"2020-07-02:FCEL"
+]
+},
+{
+"ticker": "LNW",
+"video": "zxqFTq59gZU",
+"stream_date": "2020-07-02",
+"at_s": 2098,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"no it's not a high tide flag... it's just a random low price stock not my type not my toy"
+],
+"ids": [
+"2020-07-02:LNW"
+]
+},
+{
+"ticker": "VAC",
+"video": "6fsq62nKgH0",
+"stream_date": "2020-07-01",
+"at_s": 2054,
+"cls": "SHORT_OR_OTHER_TRADE",
+"quotes": [
+"an vac for example... this is not a good short candidate"
+],
+"ids": [
+"2020-07-02:VAC"
+]
+},
+{
+"ticker": "APT",
+"video": "XFjjt4Cm16I",
+"stream_date": "2020-07-10",
+"at_s": 4124,
+"cls": "EXTENDED",
+"quotes": [
+"I don't think there's an entry point here the entry was when he broke out this 14 15 dollar area now it's more of a continuation move"
+],
+"ids": [
+"2020-07-08:APT"
+]
+},
+{
+"ticker": "DDOG",
+"video": "hgrjw6IxFGY",
+"stream_date": "2020-07-08",
+"at_s": 375,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"d-dog looks like he wants to take another leg higher"
+],
+"ids": [
+"2020-07-08:DDOG",
+"2020-07-09:DDOG"
+]
+},
+{
+"ticker": "NIO",
+"video": "hgrjw6IxFGY",
+"stream_date": "2020-07-08",
+"at_s": 753,
+"cls": "SHORT_OR_OTHER_TRADE",
+"quotes": [
+"I sold nio yesterday... it's too random it's a pump"
+],
+"ids": [
+"2020-07-08:NIO"
+]
+},
+{
+"ticker": "PRTS",
+"video": "hgrjw6IxFGY",
+"stream_date": "2020-07-08",
+"at_s": 2956,
+"cls": "EXTENDED",
+"quotes": [
+"this thing has a pretty good break out it's too late to enter now"
+],
+"ids": [
+"2020-07-08:PRTS",
+"2020-07-09:PRTS"
+]
+},
+{
+"ticker": "APT",
+"video": "H6Zu-9jwlyo",
+"stream_date": "2020-07-18",
+"at_s": 430,
+"cls": "HELD_OR_BOUGHT",
+"quotes": [
+"I also added a little bit to my APT yesterday. Broke out of this flag."
+],
+"ids": [
+"2020-07-16:APT",
+"2020-07-17:APT"
+]
+},
+{
+"ticker": "AUDC",
+"video": "H6Zu-9jwlyo",
+"stream_date": "2020-07-18",
+"at_s": 855,
+"cls": "SLOW_LOW_ADR",
+"quotes": [
+"it was a decent setup yesterday, but it's not a momentum leader. This is more of a waste of time stock.",
+"it's not a momentum leader. This is more of a waste of time stock. Stick to the momentum leaders."
+],
+"ids": [
+"2020-07-16:AUDC",
+"2020-07-17:AUDC"
+]
+},
+{
+"ticker": "LRN",
+"video": "H6Zu-9jwlyo",
+"stream_date": "2020-07-18",
+"at_s": 940,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"I just took it off my watchlist because it's not extended enough"
+],
+"ids": [
+"2020-07-16:LRN"
+]
+},
+{
+"ticker": "AYX",
+"video": "SN9Rlh25xWs",
+"stream_date": "2020-07-20",
+"at_s": 1754,
+"cls": "NO_VERDICT",
+"quotes": [
+"ayx is breaking today they're all breaking from these tight tight like very short ranges"
+],
+"ids": [
+"2020-07-20:AYX",
+"2020-07-21:AYX"
+]
+},
+{
+"ticker": "HRTX",
+"video": "g15zVdsJUXo",
+"stream_date": "2020-07-22",
+"at_s": 637,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"omi is the biggest miss I had... I had a lot of misses yesterday this you know hrtx on the size"
+],
+"ids": [
+"2020-07-20:HRTX"
+]
+},
+{
+"ticker": "HTBX",
+"video": "QBZO0UglZ8w",
+"stream_date": "2020-07-21",
+"at_s": 1042,
+"cls": "SHORT_OR_OTHER_TRADE",
+"quotes": [
+"Reshorting some HDBX here. Taking out the opening range lows again."
+],
+"ids": [
+"2020-07-20:HTBX",
+"2020-07-21:HTBX"
+]
+},
+{
+"ticker": "IBIO",
+"video": "QBZO0UglZ8w",
+"stream_date": "2020-07-21",
+"at_s": 2320,
+"cls": "SHORT_OR_OTHER_TRADE",
+"quotes": [
+"It's a good day trading setup. It is, but swing trading not so much."
+],
+"ids": [
+"2020-07-20:IBIO",
+"2020-07-21:IBIO"
+]
+},
+{
+"ticker": "RWT",
+"video": "g15zVdsJUXo",
+"stream_date": "2020-07-22",
+"at_s": 3127,
+"cls": "THIN_ILLIQUID",
+"quotes": [
+"rwt it looks good it's too thin for me but it looks good"
+],
+"ids": [
+"2020-07-20:RWT",
+"2020-07-21:RWT",
+"2020-07-22:RWT"
+]
+},
+{
+"ticker": "SHOP",
+"video": "QBZO0UglZ8w",
+"stream_date": "2020-07-21",
+"at_s": 3424,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"This today is not a good setup. Yesterday was an okay setup when it undercut the 20 and then reclaimed."
+],
+"ids": [
+"2020-07-20:SHOP",
+"2020-07-21:SHOP"
+]
+},
+{
+"ticker": "SPOT",
+"video": "g15zVdsJUXo",
+"stream_date": "2020-07-22",
+"at_s": 1552,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"spotify is a beast one of the very few stocks actually hitting new all-time highs"
+],
+"ids": [
+"2020-07-20:SPOT",
+"2020-07-22:SPOT"
+]
+},
+{
+"ticker": "TTD",
+"video": "QBZO0UglZ8w",
+"stream_date": "2020-07-21",
+"at_s": 3028,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"it's bouncing perfectly off the rising 10-day. It's just coming out of a long, long range... It looks good."
+],
+"ids": [
+"2020-07-20:TTD"
+]
+},
+{
+"ticker": "TWLO",
+"video": "SN9Rlh25xWs",
+"stream_date": "2020-07-20",
+"at_s": 3261,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"twilio... it's at new all-time highs... i should still be in twilio too"
+],
+"ids": [
+"2020-07-20:TWLO"
+]
+},
+{
+"ticker": "HIBB",
+"video": "QBZO0UglZ8w",
+"stream_date": "2020-07-21",
+"at_s": 491,
+"cls": "NO_VERDICT",
+"quotes": [
+"What is this? HIBB? This one is intriguing. Oh, N bet that's a merger, all right."
+],
+"ids": [
+"2020-07-21:HIBB"
+]
+},
+{
+"ticker": "OPK",
+"video": "pFyOTs6xXRs",
+"stream_date": "2020-07-24",
+"at_s": 6474,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"I was watching it when it broke out here I had several alerts set... and I passed on this breakout unfortunately"
+],
+"ids": [
+"2020-07-21:OPK"
+]
+},
+{
+"ticker": "PDD",
+"video": "pFyOTs6xXRs",
+"stream_date": "2020-07-24",
+"at_s": 4746,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"pdd bouncing of the 50-day... we may have some really good long setups maybe not next week but the week after"
+],
+"ids": [
+"2020-07-21:PDD"
+]
+},
+{
+"ticker": "APT",
+"video": "pFyOTs6xXRs",
+"stream_date": "2020-07-24",
+"at_s": 3479,
+"cls": "HELD_OR_BOUGHT",
+"quotes": [
+"apt it's not even close to the tender it's holding up like a champion",
+"vir still on apt still short apple"
+],
+"ids": [
+"2020-07-22:APT",
+"2020-07-23:APT"
+]
+},
+{
+"ticker": "BNTX",
+"video": "g15zVdsJUXo",
+"stream_date": "2020-07-22",
+"at_s": 306,
+"cls": "HELD_OR_BOUGHT",
+"quotes": [
+"BNTX I bought it... first time around when I bought it down here like 53 54 area when it broke out of this range"
+],
+"ids": [
+"2020-07-22:BNTX"
+]
+},
+{
+"ticker": "APPS",
+"video": "4pNRHwHAJgw",
+"stream_date": "2020-08-19",
+"at_s": 2551,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"if you bought this five-star setup okay this is what i'm talking about big move"
+],
+"ids": [
+"2020-08-17:APPS"
+]
+},
+{
+"ticker": "CRSP",
+"video": "4pNRHwHAJgw",
+"stream_date": "2020-08-19",
+"at_s": 1300,
+"cls": "THIN_ILLIQUID",
+"quotes": [
+"crsp five-star setup yesterday i passed on it it was too thin for me"
+],
+"ids": [
+"2020-08-17:CRSP",
+"2020-08-19:CRSP"
+]
+},
+{
+"ticker": "CWH",
+"video": "0TtPc372p1Q",
+"stream_date": "2020-08-17",
+"at_s": 7071,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"cwh is a good setup too yeah it's breaking out yeah it's a good setup"
+],
+"ids": [
+"2020-08-17:CWH"
+]
+},
+{
+"ticker": "MTH",
+"video": "0TtPc372p1Q",
+"stream_date": "2020-08-17",
+"at_s": 4021,
+"cls": "SLOW_LOW_ADR",
+"quotes": [
+"the setup is decent uh you know if it breaks out over the next few days but low adr you shouldn't be trading these things"
+],
+"ids": [
+"2020-08-17:MTH"
+]
+},
+{
+"ticker": "BLDP",
+"video": "4pNRHwHAJgw",
+"stream_date": "2020-08-19",
+"at_s": 4170,
+"cls": "EXTENDED",
+"quotes": [
+"it's too early to enter bldp now i'm starting to get these random stocks"
+],
+"ids": [
+"2020-08-19:BLDP"
+]
+},
+{
+"ticker": "CWH",
+"video": "4pNRHwHAJgw",
+"stream_date": "2020-08-19",
+"at_s": 3922,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"this is a four and a half star setup yeah i talked about it last week and earlier this week"
+],
+"ids": [
+"2020-08-19:CWH"
+]
+},
+{
+"ticker": "PINS",
+"video": "4pNRHwHAJgw",
+"stream_date": "2020-08-19",
+"at_s": 2336,
+"cls": "HELD_OR_BOUGHT",
+"quotes": [
+"pinterest you know i still have my initial position from the earnings stay"
+],
+"ids": [
+"2020-08-19:PINS"
+]
+},
+{
+"ticker": "RDFN",
+"video": "WczOCnD0f5w",
+"stream_date": "2020-08-21",
+"at_s": 5296,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"it's trying to break out it can't you know um not the end of the world it could be a good setup on it next week"
+],
+"ids": [
+"2020-08-19:RDFN"
+]
+},
+{
+"ticker": "SPOT",
+"video": "4pNRHwHAJgw",
+"stream_date": "2020-08-19",
+"at_s": 1798,
+"cls": "HELD_OR_BOUGHT",
+"quotes": [
+"spotify and shopify were really good setups those i don't regret"
+],
+"ids": [
+"2020-08-19:SPOT"
+]
+},
+{
+"ticker": "BLDP",
+"video": "vTxXrU5jjAk",
+"stream_date": "2020-08-26",
+"at_s": 2394,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"there's no good setup here needs to go sideways bldp"
+],
+"ids": [
+"2020-08-24:BLDP"
+]
+},
+{
+"ticker": "DDOG",
+"video": "vTxXrU5jjAk",
+"stream_date": "2020-08-26",
+"at_s": 2488,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"i don't think it's a good setup here you know like there's so many other ones",
+"this thing was below the 10 20 and the 50 day moving average um yeah so it's a bit tough one i i don't think it's a good setup here"
+],
+"ids": [
+"2020-08-24:DDOG",
+"2020-08-26:DDOG"
+]
+},
+{
+"ticker": "FSLR",
+"video": "vTxXrU5jjAk",
+"stream_date": "2020-08-26",
+"at_s": 709,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"i i would have preferred more sideways but that that's when a breakout happened right now there is nothing here it's in limbo",
+"it broke out two days ago... there are better ones than this out"
+],
+"ids": [
+"2020-08-24:FSLR",
+"2020-08-26:FSLR"
+]
+},
+{
+"ticker": "NIO",
+"video": "gIJPs1a4cC8",
+"stream_date": "2020-08-24",
+"at_s": 1594,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"NIO has none of that. Where's the range break? Where's the tightness? None of it."
+],
+"ids": [
+"2020-08-24:NIO"
+]
+},
+{
+"ticker": "NIU",
+"video": "gIJPs1a4cC8",
+"stream_date": "2020-08-24",
+"at_s": 994,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"NIU looks really interesting. It's kind of a smart scooters, China smart scooter company."
+],
+"ids": [
+"2020-08-24:NIU"
+]
+},
+{
+"ticker": "PRTS",
+"video": "vTxXrU5jjAk",
+"stream_date": "2020-08-26",
+"at_s": 5063,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"prts needs a little bit more sideways i think or maybe this ready i don't know it's not a super clean setup"
+],
+"ids": [
+"2020-08-24:PRTS"
+]
+},
+{
+"ticker": "Z",
+"video": "gIJPs1a4cC8",
+"stream_date": "2020-08-24",
+"at_s": 3150,
+"cls": "HELD_OR_BOUGHT",
+"quotes": [
+"Zillow holding up. CS holding up fairly well."
+],
+"ids": [
+"2020-08-24:Z"
+]
+},
+{
+"ticker": "CLDX",
+"video": "IAsZLSfInT4",
+"stream_date": "2020-08-27",
+"at_s": 4695,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"thoughts on cldx uh nah it's kinda it's just a nice night no ignore this one there's nothing here"
+],
+"ids": [
+"2020-08-26:CLDX"
+]
+},
+{
+"ticker": "LPSN",
+"video": "vTxXrU5jjAk",
+"stream_date": "2020-08-26",
+"at_s": 951,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"lpsn uh no i don't know maybe if you go sideways a bit more"
+],
+"ids": [
+"2020-08-26:LPSN"
+]
+},
+{
+"ticker": "NIO",
+"video": "vTxXrU5jjAk",
+"stream_date": "2020-08-26",
+"at_s": 3458,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"nio had a setup here like i i would have preferred a few more days of sideways... i don't see any good breakout here"
+],
+"ids": [
+"2020-08-26:NIO"
+]
+},
+{
+"ticker": "PINS",
+"video": "vTxXrU5jjAk",
+"stream_date": "2020-08-26",
+"at_s": 3560,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"pinterest fading yeah what a piece of [ __ ] yep what a piece of [ __ ] it is fading"
+],
+"ids": [
+"2020-08-26:PINS"
+]
+},
+{
+"ticker": "TWST",
+"video": "vTxXrU5jjAk",
+"stream_date": "2020-08-26",
+"at_s": 2054,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"twst there's no it's not a good looking setup"
+],
+"ids": [
+"2020-08-26:TWST"
+]
+},
+{
+"ticker": "WKHS",
+"video": "vTxXrU5jjAk",
+"stream_date": "2020-08-26",
+"at_s": 3626,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"no follow through on workhorse... it's not a good setup here"
+],
+"ids": [
+"2020-08-26:WKHS"
+]
+},
+{
+"ticker": "AVTR",
+"video": "IhSrnZXH8s4",
+"stream_date": "2020-09-16",
+"at_s": 4324,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"that's a valid setup i i passed on it"
+],
+"ids": [
+"2020-09-14:AVTR",
+"2020-09-16:AVTR"
+]
+},
+{
+"ticker": "BNTX",
+"video": "Gyx4ONHsPOw",
+"stream_date": "2020-09-15",
+"at_s": 4226,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"BNTX had a good setup uh 2 days ago... it was a pretty decent setup"
+],
+"ids": [
+"2020-09-14:BNTX"
+]
+},
+{
+"ticker": "CRNC",
+"video": "Gyx4ONHsPOw",
+"stream_date": "2020-09-15",
+"at_s": 5587,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"This one looks uh okay. I would have preferred more tightness before this breakout, though."
+],
+"ids": [
+"2020-09-14:CRNC",
+"2020-09-16:CRNC"
+]
+},
+{
+"ticker": "GRWG",
+"video": "IhSrnZXH8s4",
+"stream_date": "2020-09-16",
+"at_s": 276,
+"cls": "SLOW_LOW_ADR",
+"quotes": [
+"i don't really see a good setup here it needs to get tighter like you always want tightness",
+"there is a very slow stock there's no reason to trade slow stocks... grwg i don't really see a good setup here it needs to get tighter"
+],
+"ids": [
+"2020-09-14:GRWG",
+"2020-09-16:GRWG"
+]
+},
+{
+"ticker": "HUYA",
+"video": "ftJpNQmD478",
+"stream_date": "2020-09-17",
+"at_s": 2235,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"huya chinese stock showing good relative strength and doyu and other chinese stock these things look really good"
+],
+"ids": [
+"2020-09-14:HUYA",
+"2020-09-16:HUYA"
+]
+},
+{
+"ticker": "MGM",
+"video": "IhSrnZXH8s4",
+"stream_date": "2020-09-16",
+"at_s": 3473,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"MGM, oh, wow. This is a good looking one. Looks good. I like this one."
+],
+"ids": [
+"2020-09-14:MGM"
+]
+},
+{
+"ticker": "NVDA",
+"video": "IhSrnZXH8s4",
+"stream_date": "2020-09-16",
+"at_s": 731,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"nvidia there's no setup here yet needs to go sideways a bit more"
+],
+"ids": [
+"2020-09-14:NVDA"
+]
+},
+{
+"ticker": "PDD",
+"video": "Gyx4ONHsPOw",
+"stream_date": "2020-09-15",
+"at_s": 400,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"I like PDD. Looks great on the daily. Looks great on the weekly."
+],
+"ids": [
+"2020-09-14:PDD"
+]
+},
+{
+"ticker": "PENN",
+"video": "IhSrnZXH8s4",
+"stream_date": "2020-09-16",
+"at_s": 7546,
+"cls": "NO_VERDICT",
+"quotes": [
+"i can't believe penn is up 1800 since the march lows go figure"
+],
+"ids": [
+"2020-09-14:PENN",
+"2020-09-16:PENN"
+]
+},
+{
+"ticker": "PINS",
+"video": "ftJpNQmD478",
+"stream_date": "2020-09-17",
+"at_s": 2221,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"pinterest just bounced off the rising 20 day today that one is showing peak relative strength"
+],
+"ids": [
+"2020-09-14:PINS",
+"2020-09-16:PINS"
+]
+},
+{
+"ticker": "AAL",
+"video": "Gyx4ONHsPOw",
+"stream_date": "2020-09-15",
+"at_s": 1742,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"And then we have AAL also. Uh but this one I didn't do. Maybe I should have done this one also."
+],
+"ids": [
+"2020-09-16:AAL"
+]
+},
+{
+"ticker": "APPS",
+"video": "Gyx4ONHsPOw",
+"stream_date": "2020-09-15",
+"at_s": 6109,
+"cls": "THIN_ILLIQUID",
+"quotes": [
+"apps damn. I wish I'd bought it. It was a bit too thin for me."
+],
+"ids": [
+"2020-09-16:APPS"
+]
+},
+{
+"ticker": "ARLO",
+"video": "IhSrnZXH8s4",
+"stream_date": "2020-09-16",
+"at_s": 693,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"arlo looks pretty decent yeah it's flagging nicely building higher lows has a range here yeah it looks good if it breaks out"
+],
+"ids": [
+"2020-09-16:ARLO"
+]
+},
+{
+"ticker": "CLSK",
+"video": "Gyx4ONHsPOw",
+"stream_date": "2020-09-15",
+"at_s": 3829,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"it looks okay. Bounced off the 50-day. if it can go sideways a bit and then break out, it could be a good setup."
+],
+"ids": [
+"2020-09-16:CLSK"
+]
+},
+{
+"ticker": "FSLR",
+"video": "Gyx4ONHsPOw",
+"stream_date": "2020-09-15",
+"at_s": 1911,
+"cls": "THIN_ILLIQUID",
+"quotes": [
+"FSLR, I think. Yeah, this one is breaking out today. Oh, this one looks good. Very thin, though."
+],
+"ids": [
+"2020-09-16:FSLR"
+]
+},
+{
+"ticker": "RCL",
+"video": "Gyx4ONHsPOw",
+"stream_date": "2020-09-15",
+"at_s": 2935,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"RCL got rejected at the 200-day for now. These moving averages work both ways."
+],
+"ids": [
+"2020-09-16:RCL"
+]
+},
+{
+"ticker": "UAL",
+"video": "Gyx4ONHsPOw",
+"stream_date": "2020-09-15",
+"at_s": 1734,
+"cls": "HELD_OR_BOUGHT",
+"quotes": [
+"So, I bought some SAVE, Roku, and UAL. I wasn't really excited about the airlines, but man, they're so tight."
+],
+"ids": [
+"2020-09-16:UAL"
+]
+},
+{
+"ticker": "GRWG",
+"video": "28vQw4v_YfQ",
+"stream_date": "2020-09-24",
+"at_s": 2033,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"it kind of loose right now, but if it tightens up a little bit, could be nice. Right now, it's just looking too random."
+],
+"ids": [
+"2020-09-21:GRWG"
+]
+},
+{
+"ticker": "DOCU",
+"video": "28vQw4v_YfQ",
+"stream_date": "2020-09-24",
+"at_s": 1770,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"There are so many stocks holding up really well... Roku, Docu. Roku and Docu."
+],
+"ids": [
+"2020-09-22:DOCU"
+]
+},
+{
+"ticker": "GME",
+"video": "obo0RcmxNNE",
+"stream_date": "2020-09-21",
+"at_s": 3109,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"Why has this thing doubled in the past month? It should already be bankrupt... if it has a good setup, I'll buy it."
+],
+"ids": [
+"2020-09-22:GME"
+]
+},
+{
+"ticker": "PINS",
+"video": "bwR7HYxkEAo",
+"stream_date": "2020-09-22",
+"at_s": 367,
+"cls": "HELD_OR_BOUGHT",
+"quotes": [
+"I did like the Pinterest setup. I just passed on it. I took Twitter instead. They kind of looked the same.",
+"Pinterest, I'm tempted adding to this one. It's been building higher lows."
+],
+"ids": [
+"2020-09-22:PINS",
+"2020-09-23:PINS"
+]
+},
+{
+"ticker": "VSTO",
+"video": "bwR7HYxkEAo",
+"stream_date": "2020-09-22",
+"at_s": 1507,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"V S T O, um good to continue. That looks like a good setup. I do like pins. I just bought Twitter instead."
+],
+"ids": [
+"2020-09-22:VSTO"
+]
+},
+{
+"ticker": "W",
+"video": "LMrz-rWQqac",
+"stream_date": "2020-09-25",
+"at_s": 2141,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"Wayfair Yeah, it's setting up. It's one of the strongest stocks, surfing the 50-day. Maybe next week."
+],
+"ids": [
+"2020-09-22:W"
+]
+},
+{
+"ticker": "JKS",
+"video": "q1qcQVp3UAw",
+"stream_date": "2020-11-06",
+"at_s": 2590,
+"cls": "SHORT_OR_OTHER_TRADE",
+"quotes": [
+"jks ... this one i [ __ ] up it should have been a two million dollar trade this thing went down 36 percent",
+"jks the same thing also this one i [ __ ] up this would it should have been a two million dollar trade this thing went also down what's 36 percent"
+],
+"ids": [
+"2020-11-06:JKS",
+"2020-11-05:JKS"
+]
+},
+{
+"ticker": "LTHM",
+"video": "q1qcQVp3UAw",
+"stream_date": "2020-11-06",
+"at_s": 1733,
+"cls": "THIN_ILLIQUID",
+"quotes": [
+"lthm yeah they had earnings today it's such a thin stock though i can't trade it"
+],
+"ids": [
+"2020-11-06:LTHM",
+"2020-11-05:LTHM"
+]
+},
+{
+"ticker": "MRNA",
+"video": "N9n9_WUB5V0",
+"stream_date": "2020-11-09",
+"at_s": 1995,
+"cls": "OTHER",
+"quotes": [
+"mrna oh it's not too late to buy but man these stocks are such a gamble"
+],
+"ids": [
+"2020-11-06:MRNA",
+"2020-11-09:MRNA"
+]
+},
+{
+"ticker": "ROKU",
+"video": "JTtOJdc5EKc",
+"stream_date": "2020-11-05",
+"at_s": 3702,
+"cls": "CATALYST_OR_EARNINGS",
+"quotes": [
+"not my type of setup entirely ... it's getting rejected on the declining 20-day. And it's reporting after hours",
+"not my type of setup entirely... it's getting rejected on the declining 20-day. And it has report it's reporting after hours"
+],
+"ids": [
+"2020-11-06:ROKU",
+"2020-11-05:ROKU"
+]
+},
+{
+"ticker": "BNTX",
+"video": "N9n9_WUB5V0",
+"stream_date": "2020-11-09",
+"at_s": 3586,
+"cls": "CATALYST_OR_EARNINGS",
+"quotes": [
+"bntx yeah it kept up another cell in the news because we don't know anything about the safety of this thing"
+],
+"ids": [
+"2020-11-09:BNTX"
+]
+},
+{
+"ticker": "CDNA",
+"video": "sgTXnAr2UXs",
+"stream_date": "2020-11-12",
+"at_s": 4066,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"CDNA Yeah, could work. If it breaks out in the next few days."
+],
+"ids": [
+"2020-11-09:CDNA"
+]
+},
+{
+"ticker": "CGC",
+"video": "sgTXnAr2UXs",
+"stream_date": "2020-11-12",
+"at_s": 2002,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"CGC is building on a potential high tight flag. Yep, I'm going to start watching from maybe start tomorrow"
+],
+"ids": [
+"2020-11-09:CGC"
+]
+},
+{
+"ticker": "FSLR",
+"video": "HyjEctySlqE",
+"stream_date": "2020-11-10",
+"at_s": 2853,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"fslr uh it's still holding higher lows for now for now... right now it's not really a ah great time to do anything"
+],
+"ids": [
+"2020-11-09:FSLR"
+]
+},
+{
+"ticker": "GME",
+"video": "sgTXnAr2UXs",
+"stream_date": "2020-11-12",
+"at_s": 440,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"Yeah, this GME setting up, too. Maybe in a few days."
+],
+"ids": [
+"2020-11-09:GME"
+]
+},
+{
+"ticker": "SOLO",
+"video": "sgTXnAr2UXs",
+"stream_date": "2020-11-12",
+"at_s": 1818,
+"cls": "EXTENDED",
+"quotes": [
+"Solo. This thing already broke out like last week from a base."
+],
+"ids": [
+"2020-11-09:SOLO"
+]
+},
+{
+"ticker": "TCS",
+"video": "sgTXnAr2UXs",
+"stream_date": "2020-11-12",
+"at_s": 4050,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"TCS? Yeah, yeah, yeah. Yeah, sure. Looks good if it can break out on volume."
+],
+"ids": [
+"2020-11-09:TCS"
+]
+},
+{
+"ticker": "BLD",
+"video": "9xOfbSGecQs",
+"stream_date": "2020-11-16",
+"at_s": 2422,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"it's been building higher lows for like five months it's getting tighter... bld piece oh come on i think it's gonna fade now"
+],
+"ids": [
+"2020-11-16:BLD"
+]
+},
+{
+"ticker": "ENPH",
+"video": "xv4off5Vyfk",
+"stream_date": "2020-11-18",
+"at_s": 4094,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"What is ENPH and SPWR doing? Nothing. Okay, I'm going to cut the stream. I just don't see anything."
+],
+"ids": [
+"2020-11-16:ENPH",
+"2020-11-18:ENPH"
+]
+},
+{
+"ticker": "GME",
+"video": "Yz7MMNqxNgY",
+"stream_date": "2020-11-19",
+"at_s": 2759,
+"cls": "NO_VERDICT",
+"quotes": [
+"gme there's some there's so many things breaking out there there's just so many so many"
+],
+"ids": [
+"2020-11-16:GME"
+]
+},
+{
+"ticker": "KIRK",
+"video": "XkCH6vs8cgk",
+"stream_date": "2020-11-17",
+"at_s": 1822,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"kirk is a good breakout um yeah i mean it looks like a decent setup... but is it gonna follow through in this market that i do not know"
+],
+"ids": [
+"2020-11-16:KIRK",
+"2020-11-18:KIRK"
+]
+},
+{
+"ticker": "MRNA",
+"video": "9xOfbSGecQs",
+"stream_date": "2020-11-16",
+"at_s": 580,
+"cls": "SHORT_OR_OTHER_TRADE",
+"quotes": [
+"i'm thinking if mrna could be a short near the open just like bntx and pfizer were... i shorted 30 000 shares and i covered 5 000"
+],
+"ids": [
+"2020-11-16:MRNA"
+]
+},
+{
+"ticker": "PINS",
+"video": "9xOfbSGecQs",
+"stream_date": "2020-11-16",
+"at_s": 3324,
+"cls": "HELD_OR_BOUGHT",
+"quotes": [
+"pinterest could go sideways for a bit more... i'm long it actually violated my stop i didn't even see it... so i'm still in it"
+],
+"ids": [
+"2020-11-16:PINS"
+]
+},
+{
+"ticker": "SONO",
+"video": "Yz7MMNqxNgY",
+"stream_date": "2020-11-19",
+"at_s": 232,
+"cls": "THIN_ILLIQUID",
+"quotes": [
+"sono could be an episodic pivot i'm gonna pass personally it's too thin for me"
+],
+"ids": [
+"2020-11-16:SONO"
+]
+},
+{
+"ticker": "WWR",
+"video": "9xOfbSGecQs",
+"stream_date": "2020-11-16",
+"at_s": 3529,
+"cls": "THIN_ILLIQUID",
+"quotes": [
+"wwr isn't this a lithium stock... super thin though... is it thin yes it is super thin"
+],
+"ids": [
+"2020-11-16:WWR"
+]
+},
+{
+"ticker": "APPS",
+"video": "Yz7MMNqxNgY",
+"stream_date": "2020-11-19",
+"at_s": 3669,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"apps is still setting up though... i think it goes sideways a few more days... actually no it's it's too thin for me never mind it's too thin"
+],
+"ids": [
+"2020-11-18:APPS"
+]
+},
+{
+"ticker": "BGFV",
+"video": "xv4off5Vyfk",
+"stream_date": "2020-11-18",
+"at_s": 2604,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"BGFV Yeah, sure looks like a good setup."
+],
+"ids": [
+"2020-11-18:BGFV"
+]
+},
+{
+"ticker": "DKNG",
+"video": "XkCH6vs8cgk",
+"stream_date": "2020-11-17",
+"at_s": 3391,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"draftkings yes yeah yeah but this it doesn't look like a good setup it's i don't see a set up there"
+],
+"ids": [
+"2020-11-18:DKNG"
+]
+},
+{
+"ticker": "PENN",
+"video": "xv4off5Vyfk",
+"stream_date": "2020-11-18",
+"at_s": 3736,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"PENN. Yeah, I mean it's it's a decent setup. Maybe not five star, but it's okay."
+],
+"ids": [
+"2020-11-18:PENN"
+]
+},
+{
+"ticker": "PINS",
+"video": "xv4off5Vyfk",
+"stream_date": "2020-11-18",
+"at_s": 3528,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"It's a very strong stock, but it's There's no setup here. It probably needs a week or so to set up."
+],
+"ids": [
+"2020-11-18:PINS"
+]
+},
+{
+"ticker": "FCEL",
+"video": "AXgAZwbMscQ",
+"stream_date": "2020-11-23",
+"at_s": 2718,
+"cls": "HELD_OR_BOUGHT",
+"quotes": [
+"FuelCell just broke out of a high tight flag on the 60-minute... I've been stalking that stock for a long time."
+],
+"ids": [
+"2020-11-24:FCEL"
+]
+},
+{
+"ticker": "JKS",
+"video": "AXgAZwbMscQ",
+"stream_date": "2020-11-23",
+"at_s": 427,
+"cls": "CATALYST_OR_EARNINGS",
+"quotes": [
+"JKS uh yeah. Yeah, but they have earnings tomorrow. That's the problem with JKS."
+],
+"ids": [
+"2020-11-24:JKS"
+]
+},
+{
+"ticker": "LAC",
+"video": "6UxqgsEMquQ",
+"stream_date": "2020-11-25",
+"at_s": 5069,
+"cls": "THIN_ILLIQUID",
+"quotes": [
+"lac pll they're both setting up they're both setting up very thin though pll especially very thin"
+],
+"ids": [
+"2020-11-24:LAC"
+]
+},
+{
+"ticker": "LMND",
+"video": "6UxqgsEMquQ",
+"stream_date": "2020-11-25",
+"at_s": 7706,
+"cls": "THIN_ILLIQUID",
+"quotes": [
+"lmnd lemonade yeah yeah it was a good breakout too thin for me"
+],
+"ids": [
+"2020-11-24:LMND"
+]
+},
+{
+"ticker": "NCLH",
+"video": "Vn-EBl95hes",
+"stream_date": "2020-11-27",
+"at_s": 3816,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"i kind of missed the cruise lines and airlines trade honestly... yeah i miss them but that's okay"
+],
+"ids": [
+"2020-11-24:NCLH"
+]
+},
+{
+"ticker": "SPOT",
+"video": "krq4pIAKokM",
+"stream_date": "2020-11-24",
+"at_s": 6029,
+"cls": "NO_VERDICT",
+"quotes": [
+"spotify yeah it broke out three days ago from this little consolidation with higher lows"
+],
+"ids": [
+"2020-11-24:SPOT"
+]
+},
+{
+"ticker": "TPTX",
+"video": "Vn-EBl95hes",
+"stream_date": "2020-11-27",
+"at_s": 4392,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"tptx i don't know it looks like a random stock"
+],
+"ids": [
+"2020-11-24:TPTX"
+]
+},
+{
+"ticker": "AVLR",
+"video": "BpR5Q4AVO00",
+"stream_date": "2020-12-03",
+"at_s": 1775,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"avlr uh yeah it's kind of setting up it is"
+],
+"ids": [
+"2020-11-30:AVLR"
+]
+},
+{
+"ticker": "DDOG",
+"video": "BpR5Q4AVO00",
+"stream_date": "2020-12-03",
+"at_s": 2658,
+"cls": "NO_VERDICT",
+"quotes": [
+"d-dog exactly d-dog apparently the next big thing no it's not sass it's a network as a service"
+],
+"ids": [
+"2020-11-30:DDOG",
+"2020-12-04:DDOG"
+]
+},
+{
+"ticker": "DNLI",
+"video": "BpR5Q4AVO00",
+"stream_date": "2020-12-03",
+"at_s": 1422,
+"cls": "EXTENDED",
+"quotes": [
+"it is a good setup it is but it's already kind of extended so i'm not sure how if it will work",
+"it is a good setup it is but it's already kind of extended so i'm not sure how if it will work... i would prefer more sideways"
+],
+"ids": [
+"2020-11-30:DNLI",
+"2020-12-03:DNLI"
+]
+},
+{
+"ticker": "FCEL",
+"video": "ruBcVRISGV8",
+"stream_date": "2020-11-30",
+"at_s": 4608,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"Oh, FuelCell. I missed this one, unfortunately. There's so many things on watch, man."
+],
+"ids": [
+"2020-11-30:FCEL"
+]
+},
+{
+"ticker": "OPK",
+"video": "ruBcVRISGV8",
+"stream_date": "2020-11-30",
+"at_s": 6568,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"OPK, it look like it doesn't look great. Wait, what? Looks like it's flagging on the 5-minute."
+],
+"ids": [
+"2020-11-30:OPK"
+]
+},
+{
+"ticker": "TLRY",
+"video": "ruBcVRISGV8",
+"stream_date": "2020-11-30",
+"at_s": 6517,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"I missed a perfect setup in Tilray on Friday"
+],
+"ids": [
+"2020-11-30:TLRY"
+]
+},
+{
+"ticker": "CAR",
+"video": "BHe29a_ohbc",
+"stream_date": "2020-12-04",
+"at_s": 2422,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"car sci-tite flag i wouldn't call it a high tide flag but or maybe i don't know it looks like a grinder"
+],
+"ids": [
+"2020-12-03:CAR",
+"2020-12-04:CAR"
+]
+},
+{
+"ticker": "PDD",
+"video": "BHe29a_ohbc",
+"stream_date": "2020-12-04",
+"at_s": 1934,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"pdd i'm passing on it... there was really no setup there that's what happens on mediocre setups",
+"pdd on the daily not so much... so yeah i'm passing on it... there was really no setup there"
+],
+"ids": [
+"2020-12-03:PDD",
+"2020-12-04:PDD"
+]
+},
+{
+"ticker": "QDEL",
+"video": "BpR5Q4AVO00",
+"stream_date": "2020-12-03",
+"at_s": 3251,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"qdel uh i don't see a setup here at all just around it's just a random stock in the middle of nowhere"
+],
+"ids": [
+"2020-12-03:QDEL"
+]
+},
+{
+"ticker": "DNLI",
+"video": "BHe29a_ohbc",
+"stream_date": "2020-12-04",
+"at_s": 1336,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"dnli yeah i broke out yesterday... maybe not a five star but it was a pretty decent setup"
+],
+"ids": [
+"2020-12-04:DNLI"
+]
+},
+{
+"ticker": "SP",
+"video": "uTMK9uhQZCc",
+"stream_date": "2020-12-07",
+"at_s": 540,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"blink was a setup yeah... but yeah i missed it sp was another well sp wasn't as clean never mind"
+],
+"ids": [
+"2020-12-04:SP"
+]
+},
+{
+"ticker": "TCS",
+"video": "BHe29a_ohbc",
+"stream_date": "2020-12-04",
+"at_s": 2128,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"tcs yeah it looks like a good setup it does"
+],
+"ids": [
+"2020-12-04:TCS"
+]
+},
+{
+"ticker": "APPS",
+"video": "iCQQ-m7VRuE",
+"stream_date": "2020-12-14",
+"at_s": 1854,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"was apps a good breakout setup nope i don't think it was it's very loose and wide coming into this"
+],
+"ids": [
+"2020-12-14:APPS",
+"2020-12-15:APPS"
+]
+},
+{
+"ticker": "CRNC",
+"video": "p8WQ_4XdNPY",
+"stream_date": "2020-12-17",
+"at_s": 3600,
+"cls": "OTHER",
+"quotes": [
+"i rarely buy something like crnc it's just um too random of a stock",
+"i rarely buy something like like crnc it's just um too random of a stock yes it has good momentum and everything"
+],
+"ids": [
+"2020-12-14:CRNC",
+"2020-12-16:CRNC",
+"2020-12-17:CRNC"
+]
+},
+{
+"ticker": "FSLR",
+"video": "J1LItXxFaBw",
+"stream_date": "2020-12-15",
+"at_s": 2053,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"fslr csiq oh this one is yeah solar is really strong here"
+],
+"ids": [
+"2020-12-14:FSLR",
+"2020-12-15:FSLR",
+"2020-12-16:FSLR"
+]
+},
+{
+"ticker": "DDOG",
+"video": "J1LItXxFaBw",
+"stream_date": "2020-12-15",
+"at_s": 2787,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"d-dog same as doku no d-dog is not as tight d-dog had a yeah guy it's a different type of base structure"
+],
+"ids": [
+"2020-12-15:DDOG"
+]
+},
+{
+"ticker": "SHOP",
+"video": "Feyk4S1vVRk",
+"stream_date": "2020-05-06",
+"at_s": 888,
+"cls": "EXTENDED",
+"quotes": [
+"This thing is kind of extended. I think it needs to go sideways a little bit in the low mid-600s"
+],
+"ids": [
+"2020-05-05:SHOP"
+]
+},
+{
+"ticker": "TTD",
+"video": "VTqwr9d1g0Y",
+"stream_date": "2020-05-08",
+"at_s": 2507,
+"cls": "NO_VERDICT",
+"quotes": [
+"citron was negative had a negative call on ttd at 88 ish"
+],
+"ids": [
+"2020-05-05:TTD",
+"2020-05-07:TTD"
+]
+},
+{
+"ticker": "VAPO",
+"video": "9wmeTRTVN8k",
+"stream_date": "2020-05-04",
+"at_s": 350,
+"cls": "HELD_OR_BOUGHT",
+"quotes": [
+"VAPO is still have it. Just going sideways."
+],
+"ids": [
+"2020-05-05:VAPO"
+]
+},
+{
+"ticker": "CVNA",
+"video": "VTqwr9d1g0Y",
+"stream_date": "2020-05-08",
+"at_s": 5982,
+"cls": "SHORT_OR_OTHER_TRADE",
+"quotes": [
+"could be a short candidate for monday possibly because this thing is up 50 percent almost in the past five sessions"
+],
+"ids": [
+"2020-05-07:CVNA",
+"2020-05-08:CVNA"
+]
+},
+{
+"ticker": "SPCE",
+"video": "-NtTGFhV268",
+"stream_date": "2020-05-07",
+"at_s": 2401,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"spce which I totally missed and also draftkings which I totally messed up I was looking to buy but I never did"
+],
+"ids": [
+"2020-05-07:SPCE",
+"2020-05-08:SPCE"
+]
+},
+{
+"ticker": "AMD",
+"video": "S3n57pIXboE",
+"stream_date": "2020-05-11",
+"at_s": 1440,
+"cls": "HELD_OR_BOUGHT",
+"quotes": [
+"I just bought 20,000 shares of AMD oh my god I should have been a little bit earlier"
+],
+"ids": [
+"2020-05-12:AMD"
+]
+},
+{
+"ticker": "OPK",
+"video": "wD4q_XHL8B0",
+"stream_date": "2020-05-14",
+"at_s": 6964,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"opk is interesting too I don't know if I'm going to add to it"
+],
+"ids": [
+"2020-05-12:OPK"
+]
+},
+{
+"ticker": "SRNE",
+"video": "r2A9mbmMl_0",
+"stream_date": "2020-05-15",
+"at_s": 2656,
+"cls": "CATALYST_OR_EARNINGS",
+"quotes": [
+"they haven't really been good at getting any follow-through lately... they're pumping they're really pumping this thing"
+],
+"ids": [
+"2020-05-12:SRNE"
+]
+},
+{
+"ticker": "FVRR",
+"video": "r2A9mbmMl_0",
+"stream_date": "2020-05-15",
+"at_s": 2764,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"it reminds me of apdn yesterday also had big volume was up big on the day and then it just kind of didn't really amount to anything"
+],
+"ids": [
+"2020-05-14:FVRR"
+]
+},
+{
+"ticker": "WIX",
+"video": "r2A9mbmMl_0",
+"stream_date": "2020-05-15",
+"at_s": 3724,
+"cls": "EXTENDED",
+"quotes": [
+"it's such a hard buy when a stock is already straight up like this thing is up 50 percent in in two weeks"
+],
+"ids": [
+"2020-05-14:WIX"
+]
+},
+{
+"ticker": "NIO",
+"video": "-4SriUVLDKo",
+"stream_date": "2020-05-20",
+"at_s": 2135,
+"cls": "SHORT_OR_OTHER_TRADE",
+"quotes": [
+"could be a nice bounce play maybe later today"
+],
+"ids": [
+"2020-05-18:NIO"
+]
+},
+{
+"ticker": "SRNE",
+"video": "foGdZubGoGA",
+"stream_date": "2020-05-21",
+"at_s": 5190,
+"cls": "SHORT_OR_OTHER_TRADE",
+"quotes": [
+"Like SRNE, I didn't think it was going to bounce yesterday, but still it bounced"
+],
+"ids": [
+"2020-05-18:SRNE"
+]
+},
+{
+"ticker": "BMRN",
+"video": "Ql4nFb4oPpA",
+"stream_date": "2020-05-26",
+"at_s": 4596,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"bmrn is having a big breakout over like a five-year highs wow... this thing could go to 12 bucks"
+],
+"ids": [
+"2020-05-26:BMRN"
+]
+},
+{
+"ticker": "CRWD",
+"video": "ROkbcEVTH9w",
+"stream_date": "2020-06-03",
+"at_s": 671,
+"cls": "EXTENDED",
+"quotes": [
+"CrowdStrike also had very very good numbers I don't know if it's a good buy here though it's already it's a triple in two months"
+],
+"ids": [
+"2020-06-01:CRWD"
+]
+},
+{
+"ticker": "FCX",
+"video": "ROkbcEVTH9w",
+"stream_date": "2020-06-03",
+"at_s": 1480,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"FCX see I have to put it up on my a single I don't see anything there if anything it could be a short set up"
+],
+"ids": [
+"2020-06-01:FCX",
+"2020-06-03:FCX"
+]
+},
+{
+"ticker": "COF",
+"video": "ROkbcEVTH9w",
+"stream_date": "2020-06-03",
+"at_s": 2157,
+"cls": "SHORT_OR_OTHER_TRADE",
+"quotes": [
+"COF is weakening"
+],
+"ids": [
+"2020-06-03:COF"
+]
+},
+{
+"ticker": "FSLY",
+"video": "uZFKiMA3M1I",
+"stream_date": "2020-06-02",
+"at_s": 683,
+"cls": "HELD_OR_BOUGHT",
+"quotes": [
+"fastly... this was just an incredible earnings trade... I'm still in about half size"
+],
+"ids": [
+"2020-06-03:FSLY"
+]
+},
+{
+"ticker": "PDD",
+"video": "ROkbcEVTH9w",
+"stream_date": "2020-06-03",
+"at_s": 6444,
+"cls": "HELD_OR_BOUGHT",
+"quotes": [
+"PDD another one classic flag break also shows a big relative strength during the corona sell-off"
+],
+"ids": [
+"2020-06-03:PDD"
+]
+},
+{
+"ticker": "TDG",
+"video": "ROkbcEVTH9w",
+"stream_date": "2020-06-03",
+"at_s": 6866,
+"cls": "SHORT_OR_OTHER_TRADE",
+"quotes": [
+"tdg could be an interesting short set up for tomorrow"
+],
+"ids": [
+"2020-06-03:TDG"
+]
+},
+{
+"ticker": "CGC",
+"video": "BaOesIGPVUo",
+"stream_date": "2020-06-08",
+"at_s": 5301,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"cgc it looks like [ __ ] hmm capper I don't see anything here"
+],
+"ids": [
+"2020-06-08:CGC",
+"2020-06-09:CGC"
+]
+},
+{
+"ticker": "CLH",
+"video": "BaOesIGPVUo",
+"stream_date": "2020-06-08",
+"at_s": 9527,
+"cls": "SHORT_OR_OTHER_TRADE",
+"quotes": [
+"clh actually has a very tight out point... I probably shouldn't do more short exposure but it looks interesting"
+],
+"ids": [
+"2020-06-08:CLH"
+]
+},
+{
+"ticker": "IBP",
+"video": "5S-spryFw8Y",
+"stream_date": "2020-06-09",
+"at_s": 2890,
+"cls": "NO_VERDICT",
+"quotes": [
+"biotech sector overall is flagging xpi IBP big flags I don't know"
+],
+"ids": [
+"2020-06-08:IBP"
+]
+},
+{
+"ticker": "MGM",
+"video": "BaOesIGPVUo",
+"stream_date": "2020-06-08",
+"at_s": 4526,
+"cls": "SHORT_OR_OTHER_TRADE",
+"quotes": [
+"MGM yeah it could be a short set up... another one of these overextended names"
+],
+"ids": [
+"2020-06-08:MGM"
+]
+},
+{
+"ticker": "SPCE",
+"video": "0oyd5iYY4GU",
+"stream_date": "2020-06-10",
+"at_s": 6439,
+"cls": "NO_VERDICT",
+"quotes": [
+"spce is the one that started it Virgin Galactic... had a huge run"
+],
+"ids": [
+"2020-06-08:SPCE"
+]
+},
+{
+"ticker": "TLRY",
+"video": "0oyd5iYY4GU",
+"stream_date": "2020-06-10",
+"at_s": 2527,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"I think tilray looks like a decent setup it was a better buy in the high eights but it could give us a second door entry"
+],
+"ids": [
+"2020-06-08:TLRY"
+]
+},
+{
+"ticker": "DXCM",
+"video": "5S-spryFw8Y",
+"stream_date": "2020-06-09",
+"at_s": 2365,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"this tech scum man this thing looks good should I buy it that's the question"
+],
+"ids": [
+"2020-06-09:DXCM"
+]
+},
+{
+"ticker": "ETSY",
+"video": "m8KjHohwlzM",
+"stream_date": "2020-06-11",
+"at_s": 7280,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"Etsy setting up holding up very well a few more days flag there"
+],
+"ids": [
+"2020-06-10:ETSY"
+]
+},
+{
+"ticker": "PDD",
+"video": "0oyd5iYY4GU",
+"stream_date": "2020-06-10",
+"at_s": 754,
+"cls": "HELD_OR_BOUGHT",
+"quotes": [
+"PDD riding the 10 and 20 day moving averages"
+],
+"ids": [
+"2020-06-10:PDD"
+]
+},
+{
+"ticker": "ETSY",
+"video": "fw3E0Zu7IwI",
+"stream_date": "2020-06-15",
+"at_s": 2354,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"Etsy does look good... I'm not gonna buy much more since I'm already in a bunch of stuff"
+],
+"ids": [
+"2020-06-15:ETSY"
+]
+},
+{
+"ticker": "FSLY",
+"video": "TfS-YmicyQ0",
+"stream_date": "2020-06-18",
+"at_s": 2446,
+"cls": "HELD_OR_BOUGHT",
+"quotes": [
+"fastly this one I traded from here but it actually had a good entry on Monday... I've been holding it for a while"
+],
+"ids": [
+"2020-06-15:FSLY"
+]
+},
+{
+"ticker": "FVRR",
+"video": "TfS-YmicyQ0",
+"stream_date": "2020-06-18",
+"at_s": 6986,
+"cls": "EXTENDED",
+"quotes": [
+"it had a range breakout on Monday the 62 63 area was the entry on Fiverr now it's just chasing",
+"it had a range breakout on Monday... now it's just chasing but I I don't see anything here"
+],
+"ids": [
+"2020-06-15:FVRR",
+"2020-06-19:FVRR"
+]
+},
+{
+"ticker": "PDD",
+"video": "TfS-YmicyQ0",
+"stream_date": "2020-06-18",
+"at_s": 3926,
+"cls": "HELD_OR_BOUGHT",
+"quotes": [
+"is anyone in PDD from the high tide flag breakout at 50 bucks or 51 or so"
+],
+"ids": [
+"2020-06-15:PDD"
+]
+},
+{
+"ticker": "SPOT",
+"video": "TfS-YmicyQ0",
+"stream_date": "2020-06-18",
+"at_s": 1613,
+"cls": "EXTENDED",
+"quotes": [
+"don't buy it here you know it's way out from the flag... chasing is not good",
+"don't buy it here... it's way out from the flag it's way above the flag base here... chasing is not good"
+],
+"ids": [
+"2020-06-15:SPOT",
+"2020-06-17:SPOT"
+]
+},
+{
+"ticker": "BJ",
+"video": "Nb1NvTY5Ulk",
+"stream_date": "2020-06-19",
+"at_s": 1952,
+"cls": "THIN_ILLIQUID",
+"quotes": [
+"it's flagging not really a growth name but it's a decent looking flag... low price low liquidity... I think there are better ones",
+"not really a growth name but it's a decent looking flag... low price low liquidity... I think there are better ones"
+],
+"ids": [
+"2020-06-17:BJ",
+"2020-06-19:BJ"
+]
+},
+{
+"ticker": "ROKU",
+"video": "OsnRBJF0xr0",
+"stream_date": "2020-06-17",
+"at_s": 1145,
+"cls": "SLOW_LOW_ADR",
+"quotes": [
+"Roku is an enormous laggard... if anything the entry was yesterday right now it's just in the middle of nowhere"
+],
+"ids": [
+"2020-06-17:ROKU"
+]
+},
+{
+"ticker": "BOX",
+"video": "TfS-YmicyQ0",
+"stream_date": "2020-06-18",
+"at_s": 128,
+"cls": "HELD_OR_BOUGHT",
+"quotes": [
+"I bought it one day earlier... Dropbox is also exactly yeah"
+],
+"ids": [
+"2020-06-19:BOX"
+]
+},
+{
+"ticker": "PENN",
+"video": "Nb1NvTY5Ulk",
+"stream_date": "2020-06-19",
+"at_s": 1423,
+"cls": "EXTENDED",
+"quotes": [
+"Penn is taking out our opening range highs it looks okay... every day we go higher every day the risk/reward gets worse for new positions"
+],
+"ids": [
+"2020-06-19:PENN"
+]
+},
+{
+"ticker": "ROKU",
+"video": "TfS-YmicyQ0",
+"stream_date": "2020-06-18",
+"at_s": 1135,
+"cls": "SLOW_LOW_ADR",
+"quotes": [
+"Roku it looks like [ __ ] I it's been a laggard for a while now I don't think it looks good it's not one of the momentum leaders"
+],
+"ids": [
+"2020-06-19:ROKU"
+]
+},
+{
+"ticker": "UAL",
+"video": "WIeBGz4Og8Y",
+"stream_date": "2020-06-22",
+"at_s": 4466,
+"cls": "SHORT_OR_OTHER_TRADE",
+"quotes": [
+"they had nice breakdowns late day on Friday all of them I passed on them I didn't want to hold them over the weekend"
+],
+"ids": [
+"2020-06-19:UAL"
+]
+},
+{
+"ticker": "BOX",
+"video": "J6TJkwrTH6E",
+"stream_date": "2020-06-24",
+"at_s": 4126,
+"cls": "HELD_OR_BOUGHT",
+"quotes": [
+"I bought 150,000 shares... I rebought like 35,000 shares or something when it broke out of this pattern"
+],
+"ids": [
+"2020-06-22:BOX"
+]
+},
+{
+"ticker": "ARLO",
+"video": "_JvCQKA9xXU",
+"stream_date": "2020-09-23",
+"at_s": 3069,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"it's too wide and sloppy and it's not really a momentum leader arlo uh yeah this one it looks decent it's not as tight as i would like it to be"
+],
+"ids": [
+"2020-09-23:ARLO"
+]
+},
+{
+"ticker": "CSIQ",
+"video": "_JvCQKA9xXU",
+"stream_date": "2020-09-23",
+"at_s": 894,
+"cls": "THIN_ILLIQUID",
+"quotes": [
+"the only thing i see right now the csiq it's a thin one i'm not gonna do this one"
+],
+"ids": [
+"2020-09-23:CSIQ"
+]
+},
+{
+"ticker": "TDOC",
+"video": "bwR7HYxkEAo",
+"stream_date": "2020-09-22",
+"at_s": 3105,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"Livongo and T-Doc, those are kind of holding up really well. Just need to tighten need to see them tighten up a little bit"
+],
+"ids": [
+"2020-09-23:TDOC"
+]
+},
+{
+"ticker": "TWST",
+"video": "_JvCQKA9xXU",
+"stream_date": "2020-09-23",
+"at_s": 3082,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"twst this is like the fifth time someone mentions this thing yeah it's uh it looks okay not really a momentum leader"
+],
+"ids": [
+"2020-09-23:TWST"
+]
+},
+{
+"ticker": "NOVA",
+"video": "iH1Zf6WJX_E",
+"stream_date": "2020-09-28",
+"at_s": 1078,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"nova oh no i don't know it's it looks very choppy and it's not tight it's not really not tight"
+],
+"ids": [
+"2020-09-25:NOVA"
+]
+},
+{
+"ticker": "NVAX",
+"video": "LMrz-rWQqac",
+"stream_date": "2020-09-25",
+"at_s": 3333,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"I I guess NVAX and MRNA were buys. I I miss I kind of passed on them."
+],
+"ids": [
+"2020-09-25:NVAX"
+]
+},
+{
+"ticker": "PINS",
+"video": "28vQw4v_YfQ",
+"stream_date": "2020-09-24",
+"at_s": 1820,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"Pinterest. CrowdStrike. JD. Okta. They just need a little bit more. Some of these just need one or two days of more of basing"
+],
+"ids": [
+"2020-09-25:PINS"
+]
+},
+{
+"ticker": "TDOC",
+"video": "LMrz-rWQqac",
+"stream_date": "2020-09-25",
+"at_s": 787,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"Livongo is strong and T-Doc is strong, too. Plug bounced off the 50."
+],
+"ids": [
+"2020-09-25:TDOC"
+]
+},
+{
+"ticker": "TXG",
+"video": "iH1Zf6WJX_E",
+"stream_date": "2020-09-28",
+"at_s": 4041,
+"cls": "SLOW_LOW_ADR",
+"quotes": [
+"txg no i don't like to set up i i really didn't see a setup it's just kind of a grinder of a stock it's not really explosive type of mover"
+],
+"ids": [
+"2020-09-25:TXG"
+]
+},
+{
+"ticker": "GOGO",
+"video": "-SpiSkkY8c0",
+"stream_date": "2020-10-02",
+"at_s": 5548,
+"cls": "THIN_ILLIQUID",
+"quotes": [
+"it's a high tide flag it's too thin for me personally but yeah this thing looks good"
+],
+"ids": [
+"2020-09-29:GOGO"
+]
+},
+{
+"ticker": "KIRK",
+"video": "ab4Xi3onywQ",
+"stream_date": "2020-10-01",
+"at_s": 2809,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"it's kind of shocky i don't see a clean breakout on this thing it's not tight that's the problem it's just a grinder"
+],
+"ids": [
+"2020-09-29:KIRK",
+"2020-09-30:KIRK"
+]
+},
+{
+"ticker": "MCRB",
+"video": "iH1Zf6WJX_E",
+"stream_date": "2020-09-28",
+"at_s": 409,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"mcrb uh nah i don't really like it it looks okay i guess"
+],
+"ids": [
+"2020-09-29:MCRB"
+]
+},
+{
+"ticker": "OTRK",
+"video": "JxOTlvGUSF0",
+"stream_date": "2020-09-29",
+"at_s": 1278,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"otrk nah not yet not yet need to tighten up a little bit build some higher lows"
+],
+"ids": [
+"2020-09-29:OTRK"
+]
+},
+{
+"ticker": "PRTS",
+"video": "iH1Zf6WJX_E",
+"stream_date": "2020-09-28",
+"at_s": 3814,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"there's no momentum in this thing it's just a random stock that's been going sideways for a long time workhorse i don't see anything there prts um i don't know"
+],
+"ids": [
+"2020-09-29:PRTS"
+]
+},
+{
+"ticker": "STMP",
+"video": "iH1Zf6WJX_E",
+"stream_date": "2020-09-28",
+"at_s": 1404,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"stmp um i don't see a setup here ... right now there's absolutely nothing here"
+],
+"ids": [
+"2020-09-29:STMP"
+]
+},
+{
+"ticker": "UTZ",
+"video": "ab4Xi3onywQ",
+"stream_date": "2020-10-01",
+"at_s": 3826,
+"cls": "EXTENDED",
+"quotes": [
+"utz had a breakout two days ago that was a solid breakout ... this is just chasing"
+],
+"ids": [
+"2020-09-29:UTZ",
+"2020-09-30:UTZ"
+]
+},
+{
+"ticker": "AMD",
+"video": "JxOTlvGUSF0",
+"stream_date": "2020-09-29",
+"at_s": 2884,
+"cls": "EXTENDED",
+"quotes": [
+"amd it triggered yesterday yesterday is when it took out the range today is just a follow-through move don't chase it today yesterday was the entry"
+],
+"ids": [
+"2020-09-30:AMD"
+]
+},
+{
+"ticker": "APPS",
+"video": "JxOTlvGUSF0",
+"stream_date": "2020-09-29",
+"at_s": 4280,
+"cls": "EXTENDED",
+"quotes": [
+"apps the breakout was here ... this is just a continuation move"
+],
+"ids": [
+"2020-09-30:APPS"
+]
+},
+{
+"ticker": "DNLI",
+"video": "JxOTlvGUSF0",
+"stream_date": "2020-09-29",
+"at_s": 1864,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"dnli nah i don't know just looks too random"
+],
+"ids": [
+"2020-09-30:DNLI"
+]
+},
+{
+"ticker": "MRNA",
+"video": "oKfvcX-S4M0",
+"stream_date": "2020-09-30",
+"at_s": 382,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"moderna looks intriguing ... i'm kind of fully invested and i can't really buy anymore stock"
+],
+"ids": [
+"2020-09-30:MRNA"
+]
+},
+{
+"ticker": "PFSI",
+"video": "oKfvcX-S4M0",
+"stream_date": "2020-09-30",
+"at_s": 1110,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"pfsi i don't really see it"
+],
+"ids": [
+"2020-09-30:PFSI"
+]
+},
+{
+"ticker": "PRPL",
+"video": "ab4Xi3onywQ",
+"stream_date": "2020-10-01",
+"at_s": 3060,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"prpl i don't see anything here ... way above the moving averages and there's no tightness it's not a good setup"
+],
+"ids": [
+"2020-09-30:PRPL"
+]
+},
+{
+"ticker": "UBER",
+"video": "ab4Xi3onywQ",
+"stream_date": "2020-10-01",
+"at_s": 1000,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"uber i i don't see anything here i don't see a setup here ... i don't see a tight range here that's the problem"
+],
+"ids": [
+"2020-09-30:UBER"
+]
+},
+{
+"ticker": "FSLY",
+"video": "H89VW5PKYN0",
+"stream_date": "2020-10-09",
+"at_s": 7123,
+"cls": "HELD_OR_BOUGHT",
+"quotes": [
+"i bought it just as it broke out of this range here 80 my average of fastly is 88.75"
+],
+"ids": [
+"2020-10-09:FSLY"
+]
+},
+{
+"ticker": "GPRO",
+"video": "H89VW5PKYN0",
+"stream_date": "2020-10-09",
+"at_s": 1814,
+"cls": "CATALYST_OR_EARNINGS",
+"quotes": [
+"gopro episodic pivot maybe i don't know what the news were depends what the news were"
+],
+"ids": [
+"2020-10-09:GPRO"
+]
+},
+{
+"ticker": "NCLH",
+"video": "zodqKgRJaRQ",
+"stream_date": "2020-10-08",
+"at_s": 468,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"ah no i'm taking it off i'm not gonna trade it no nclh whatever i'm not gonna trade this thing either"
+],
+"ids": [
+"2020-10-09:NCLH"
+]
+},
+{
+"ticker": "PINS",
+"video": "iobRxNCyEk0",
+"stream_date": "2020-10-12",
+"at_s": 755,
+"cls": "EXTENDED",
+"quotes": [
+"pinterest broke out like two weeks ago ... this is just a continuation move i'm not sure this was a good setup",
+"pinterest there's nothing there ... broke out like two weeks ago ... this is just a continuation move"
+],
+"ids": [
+"2020-10-09:PINS",
+"2020-10-12:PINS"
+]
+},
+{
+"ticker": "WKHS",
+"video": "iobRxNCyEk0",
+"stream_date": "2020-10-12",
+"at_s": 3623,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"workhorse too shocky it's too wide it needs to tighten up a couple of days",
+"workhorse triggered already on friday if you miss your entry you miss your entry"
+],
+"ids": [
+"2020-10-09:WKHS",
+"2020-10-12:WKHS"
+]
+},
+{
+"ticker": "CRWD",
+"video": "wMbFuyfL7Xw",
+"stream_date": "2020-10-14",
+"at_s": 2018,
+"cls": "HELD_OR_BOUGHT",
+"quotes": [
+"crowdstrike are my oldest positions ... my entry in crowdstrike was when it broke out a couple weeks ago"
+],
+"ids": [
+"2020-10-12:CRWD"
+]
+},
+{
+"ticker": "DQ",
+"video": "iobRxNCyEk0",
+"stream_date": "2020-10-12",
+"at_s": 811,
+"cls": "EXTENDED",
+"quotes": [
+"dq whoa dude dq straight up ... a lot of you need to review the youtube video"
+],
+"ids": [
+"2020-10-12:DQ"
+]
+},
+{
+"ticker": "FSLY",
+"video": "HGCjKEnCbzw",
+"stream_date": "2020-10-13",
+"at_s": 4426,
+"cls": "HELD_OR_BOUGHT",
+"quotes": [
+"i'm gonna use the 10-day as my trailing stop for fastly because it's so fast this thing is up 60 in the past three weeks"
+],
+"ids": [
+"2020-10-12:FSLY"
+]
+},
+{
+"ticker": "IGMS",
+"video": "HGCjKEnCbzw",
+"stream_date": "2020-10-13",
+"at_s": 1489,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"igms uh i don't know it's a shopping one ... it did a breakout day yesterday today there's nothing there"
+],
+"ids": [
+"2020-10-12:IGMS"
+]
+},
+{
+"ticker": "MAG",
+"video": "HGCjKEnCbzw",
+"stream_date": "2020-10-13",
+"at_s": 3247,
+"cls": "CATALYST_OR_EARNINGS",
+"quotes": [
+"it's a buyout when something gets this tight it's usually not normal you should check for news"
+],
+"ids": [
+"2020-10-12:MAG"
+]
+},
+{
+"ticker": "MRNA",
+"video": "iobRxNCyEk0",
+"stream_date": "2020-10-12",
+"at_s": 1722,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"nvx and mrna both look pretty decent they're hot sectors ... mrna broke out yesterday from tight range"
+],
+"ids": [
+"2020-10-12:MRNA"
+]
+},
+{
+"ticker": "NIO",
+"video": "iobRxNCyEk0",
+"stream_date": "2020-10-12",
+"at_s": 1437,
+"cls": "EXTENDED",
+"quotes": [
+"same thing with nio if you want to make tens of millions you buy setups like these you buy here ... continuation setups"
+],
+"ids": [
+"2020-10-12:NIO"
+]
+},
+{
+"ticker": "VXRT",
+"video": "HGCjKEnCbzw",
+"stream_date": "2020-10-13",
+"at_s": 3006,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"vxrt yeah well this is not a great setup but also it was kind of tight before ... if it's not tight it's not right"
+],
+"ids": [
+"2020-10-12:VXRT"
+]
+},
+{
+"ticker": "CDNA",
+"video": "EOp-P0wTFs4",
+"stream_date": "2020-10-29",
+"at_s": 2458,
+"cls": "CATALYST_OR_EARNINGS",
+"quotes": [
+"looks tight, but they report after the close ... very thin stock but you know looking good"
+],
+"ids": [
+"2020-10-29:CDNA"
+]
+},
+{
+"ticker": "PDD",
+"video": "EOp-P0wTFs4",
+"stream_date": "2020-10-29",
+"at_s": 3545,
+"cls": "NO_VERDICT",
+"quotes": [
+"especially China names like NIO, LI ... BILI, JD, PDD. These things are so strong, unbelievably strong."
+],
+"ids": [
+"2020-10-29:PDD"
+]
+},
+{
+"ticker": "BYD",
+"video": "s9dqGYWRmtc",
+"stream_date": "2020-11-04",
+"at_s": 2044,
+"cls": "THIN_ILLIQUID",
+"quotes": [
+"BYD company. Yeah, but this is uh thin ... I can't trade this thing. And it's already gone straight up. There's no setup here."
+],
+"ids": [
+"2020-11-05:BYD"
+]
+},
+{
+"ticker": "DOYU",
+"video": "s9dqGYWRmtc",
+"stream_date": "2020-11-04",
+"at_s": 3410,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"another China name that looks good is DouYu"
+],
+"ids": [
+"2020-11-05:DOYU"
+]
+},
+{
+"ticker": "FVRR",
+"video": "q1qcQVp3UAw",
+"stream_date": "2020-11-06",
+"at_s": 1565,
+"cls": "EXTENDED",
+"quotes": [
+"fiverr yeah it broke out yes all right well it was a hard one it kind of broke out three days"
+],
+"ids": [
+"2020-11-05:FVRR",
+"2020-11-06:FVRR"
+]
+},
+{
+"ticker": "GPRO",
+"video": "q1qcQVp3UAw",
+"stream_date": "2020-11-06",
+"at_s": 704,
+"cls": "EXTENDED",
+"quotes": [
+"it has very spotty earnings i'm unsure about this one but obviously the entry is now long gone",
+"it has very spotty earnings i'm unsure about this one but obviously the entry is now long gone ... the entry was opening range highs"
+],
+"ids": [
+"2020-11-05:GPRO",
+"2020-11-06:GPRO"
+]
+},
+{
+"ticker": "IRTC",
+"video": "q1qcQVp3UAw",
+"stream_date": "2020-11-06",
+"at_s": 2900,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"irtc i don't see anything here"
+],
+"ids": [
+"2020-11-05:IRTC",
+"2020-11-06:IRTC"
+]
+},
+{
+"ticker": "SOHU",
+"video": "JTtOJdc5EKc",
+"stream_date": "2020-11-05",
+"at_s": 1346,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"Sohu Sohu is a random piece of [ __ ] stock."
+],
+"ids": [
+"2020-11-05:SOHU"
+]
+},
+{
+"ticker": "TWLO",
+"video": "s9dqGYWRmtc",
+"stream_date": "2020-11-04",
+"at_s": 1920,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"a lot of these stocks like Twilio, CrowdStrike are gapping up into these declining moving averages. That's not really good."
+],
+"ids": [
+"2020-11-05:TWLO"
+]
+},
+{
+"ticker": "GME",
+"video": "q1qcQVp3UAw",
+"stream_date": "2020-11-06",
+"at_s": 1487,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"gme ... it's building higher lows above the 50 day that's bullish action"
+],
+"ids": [
+"2020-11-06:GME"
+]
+},
+{
+"ticker": "FVRR",
+"video": "YTRrhSIj064",
+"stream_date": "2020-12-18",
+"at_s": 147,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"fiverr has a like a high tide flag type of a setup looks really good... it's kind of a thin one but yeah you know it's a good looking one"
+],
+"ids": [
+"2020-12-15:FVRR",
+"2020-12-17:FVRR"
+]
+},
+{
+"ticker": "BLNK",
+"video": "p8WQ_4XdNPY",
+"stream_date": "2020-12-17",
+"at_s": 700,
+"cls": "EXTENDED",
+"quotes": [
+"the better breakout was on this candle here on this day here that was the better breakout this is more of a continuation breakout"
+],
+"ids": [
+"2020-12-16:BLNK",
+"2020-12-17:BLNK"
+]
+},
+{
+"ticker": "CCS",
+"video": "J1LItXxFaBw",
+"stream_date": "2020-12-15",
+"at_s": 1284,
+"cls": "SLOW_LOW_ADR",
+"quotes": [
+"no it's not a good setup it's not really a big momentum stock... this is more of a slower mover"
+],
+"ids": [
+"2020-12-16:CCS"
+]
+},
+{
+"ticker": "MARA",
+"video": "J1LItXxFaBw",
+"stream_date": "2020-12-15",
+"at_s": 3830,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"there's no set up here right it needs to tighten up... same thing goes with mara i think the 20 they need to catch up"
+],
+"ids": [
+"2020-12-16:MARA"
+]
+},
+{
+"ticker": "MGNI",
+"video": "p8WQ_4XdNPY",
+"stream_date": "2020-12-17",
+"at_s": 7405,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"mgni nah i don't maybe if know tightens up a little bit"
+],
+"ids": [
+"2020-12-17:MGNI"
+]
+},
+{
+"ticker": "SONO",
+"video": "p8WQ_4XdNPY",
+"stream_date": "2020-12-17",
+"at_s": 4688,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"sono had a great breakout two days ago i had a really good setup two days ago"
+],
+"ids": [
+"2020-12-17:SONO"
+]
+},
+{
+"ticker": "EDIT",
+"video": "l4lpLA7vvbg",
+"stream_date": "2020-12-21",
+"at_s": 1885,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"edit is going higher it broke out of a high tide flag... adr 9.6 it's up 20 on the day"
+],
+"ids": [
+"2020-12-21:EDIT"
+]
+},
+{
+"ticker": "FVRR",
+"video": "l4lpLA7vvbg",
+"stream_date": "2020-12-21",
+"at_s": 682,
+"cls": "SLOW_LOW_ADR",
+"quotes": [
+"the adr is only 3.0 you shouldn't be trading this stock no matter how good the setup it's too slow of stock"
+],
+"ids": [
+"2020-12-21:FVRR",
+"2020-12-22:FVRR"
+]
+},
+{
+"ticker": "NIU",
+"video": "l4lpLA7vvbg",
+"stream_date": "2020-12-21",
+"at_s": 8510,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"is niu a good setup now uh yeah it's a great looking setup higher lows i mean surfing the 50... would be better if it breaks out tomorrow though"
+],
+"ids": [
+"2020-12-21:NIU"
+]
+},
+{
+"ticker": "NNDM",
+"video": "yhF78G6YFmU",
+"stream_date": "2020-12-23",
+"at_s": 5750,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"it's a nice setup. Especially if it goes sideways a few more days. That would be great."
+],
+"ids": [
+"2020-12-21:NNDM",
+"2020-12-22:NNDM"
+]
+},
+{
+"ticker": "QS",
+"video": "yhF78G6YFmU",
+"stream_date": "2020-12-23",
+"at_s": 1519,
+"cls": "HELD_OR_BOUGHT",
+"quotes": [
+"Fubo and QS are fading again... I sold down a bunch of exposure."
+],
+"ids": [
+"2020-12-21:QS",
+"2020-12-22:QS"
+]
+},
+{
+"ticker": "APPS",
+"video": "BGkpQm5DZ5M",
+"stream_date": "2020-12-24",
+"at_s": 2703,
+"cls": "EXTENDED",
+"quotes": [
+"apps is straight up... where were the buy points on all of these things well about four to six weeks ago"
+],
+"ids": [
+"2020-12-22:APPS"
+]
+},
+{
+"ticker": "BLNK",
+"video": "yhF78G6YFmU",
+"stream_date": "2020-12-23",
+"at_s": 682,
+"cls": "NO_VERDICT",
+"quotes": [
+"I'm not really interested in any buying anything. BLNK, 60 would be nice. One more big up day."
+],
+"ids": [
+"2020-12-22:BLNK"
+]
+},
+{
+"ticker": "CNK",
+"video": "yhF78G6YFmU",
+"stream_date": "2020-12-23",
+"at_s": 4785,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"CNK actually could be an okay setup. If it sets up if it goes if it tightens up a little bit more."
+],
+"ids": [
+"2020-12-22:CNK"
+]
+},
+{
+"ticker": "DDOG",
+"video": "wLYBzP4qRjY",
+"stream_date": "2020-12-22",
+"at_s": 3084,
+"cls": "EXTENDED",
+"quotes": [
+"the breakout area on d-dog was here 25th of november that was really the entry day so if you're in from there that's good"
+],
+"ids": [
+"2020-12-22:DDOG"
+]
+},
+{
+"ticker": "DKNG",
+"video": "l4lpLA7vvbg",
+"stream_date": "2020-12-21",
+"at_s": 915,
+"cls": "HELD_OR_BOUGHT",
+"quotes": [
+"draftkings only broke out a few days ago it's too early to tell... draftkings is probably one of the ones i'm gonna get rid of"
+],
+"ids": [
+"2020-12-22:DKNG"
+]
+},
+{
+"ticker": "GTHX",
+"video": "l4lpLA7vvbg",
+"stream_date": "2020-12-21",
+"at_s": 5642,
+"cls": "THIN_ILLIQUID",
+"quotes": [
+"this gp is interesting so thin though oh super thin yeah i saw sndl gthx i think he needs to go slide sideways a bit more"
+],
+"ids": [
+"2020-12-22:GTHX"
+]
+},
+{
+"ticker": "KIRK",
+"video": "wLYBzP4qRjY",
+"stream_date": "2020-12-22",
+"at_s": 3629,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"kirk it's not a high tide flag it looks like [ __ ] it had a good setup down here... 17th of november that was time to buy it"
+],
+"ids": [
+"2020-12-22:KIRK"
+]
+},
+{
+"ticker": "NIU",
+"video": "wLYBzP4qRjY",
+"stream_date": "2020-12-22",
+"at_s": 2076,
+"cls": "HELD_OR_BOUGHT",
+"quotes": [
+"i bought some of these smaller ones i bought niu fuv but these are tiny positions"
+],
+"ids": [
+"2020-12-22:NIU"
+]
+},
+{
+"ticker": "SHOP",
+"video": "wLYBzP4qRjY",
+"stream_date": "2020-12-22",
+"at_s": 5071,
+"cls": "OTHER",
+"quotes": [
+"i didn't buy shopify instead i bought the draftkings... shopify it's up like 14 13 from the potential entry point"
+],
+"ids": [
+"2020-12-22:SHOP"
+]
+},
+{
+"ticker": "TWLO",
+"video": "BGkpQm5DZ5M",
+"stream_date": "2020-12-24",
+"at_s": 2733,
+"cls": "EXTENDED",
+"quotes": [
+"mdb twilio they all broke out like four to six weeks ago... now i'm just very cautious i'm waiting for things to set up again"
+],
+"ids": [
+"2020-12-22:TWLO"
+]
+},
+{
+"ticker": "WKHS",
+"video": "BGkpQm5DZ5M",
+"stream_date": "2020-12-24",
+"at_s": 2382,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"workhorse i don't like this one... this structure wasn't orderly... it's too random... i just don't see an edge there"
+],
+"ids": [
+"2020-12-22:WKHS"
+]
+},
+{
+"ticker": "BLDP",
+"video": "KfqejiJAEbE",
+"stream_date": "2020-12-29",
+"at_s": 4378,
+"cls": "EXTENDED",
+"quotes": [
+"look at where it triggered mid november early mid november that's when all of these things started to run... bldp"
+],
+"ids": [
+"2020-12-28:BLDP"
+]
+},
+{
+"ticker": "BTBT",
+"video": "gP7vW-NTQBQ",
+"stream_date": "2020-12-28",
+"at_s": 7471,
+"cls": "THIN_ILLIQUID",
+"quotes": [
+"btbt i should have bought it oh there was some i was just put off by the volume like thursday volume was less than a million shares and it's a low price stock"
+],
+"ids": [
+"2020-12-28:BTBT"
+]
+},
+{
+"ticker": "CLF",
+"video": "DuEGgCe5tuQ",
+"stream_date": "2020-12-30",
+"at_s": 2930,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"Thoughts on CLF? Well, you know, looks like a decent setup. Like all of these commodity names right now. It looks like an okay setup. I'm passing on all of them."
+],
+"ids": [
+"2020-12-28:CLF",
+"2020-12-30:CLF"
+]
+},
+{
+"ticker": "CNK",
+"video": "gP7vW-NTQBQ",
+"stream_date": "2020-12-28",
+"at_s": 3110,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"cnk also another one these value sectors are doing well"
+],
+"ids": [
+"2020-12-28:CNK"
+]
+},
+{
+"ticker": "CVE",
+"video": "KfqejiJAEbE",
+"stream_date": "2020-12-29",
+"at_s": 4860,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"cve i don't know i don't see anything here"
+],
+"ids": [
+"2020-12-28:CVE",
+"2020-12-30:CVE"
+]
+},
+{
+"ticker": "IDEX",
+"video": "gP7vW-NTQBQ",
+"stream_date": "2020-12-28",
+"at_s": 1949,
+"cls": "NO_VERDICT",
+"quotes": [
+"wait idex is also crypto related name right i guess riot the mara were both opening ranch eyes buys"
+],
+"ids": [
+"2020-12-28:IDEX"
+]
+},
+{
+"ticker": "KSS",
+"video": "gP7vW-NTQBQ",
+"stream_date": "2020-12-28",
+"at_s": 2266,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"kss yeah it is looking good i i really like this kss actually oh it's a thin one okay yeah but i i like it... adr is maybe a little bit on low side"
+],
+"ids": [
+"2020-12-28:KSS"
+]
+},
+{
+"ticker": "MGNI",
+"video": "DuEGgCe5tuQ",
+"stream_date": "2020-12-30",
+"at_s": 697,
+"cls": "SHORT_OR_OTHER_TRADE",
+"quotes": [
+"MGNI Yeah, maybe if it starts losing this 2950 area. Yeah, could work. It's been kind of building higher low lower highs... I'm going to pass on it",
+"MGNI Yeah, maybe if it starts losing this 2950 area. Yeah, could work... I'm going to pass on it"
+],
+"ids": [
+"2020-12-28:MGNI",
+"2020-12-30:MGNI"
+]
+},
+{
+"ticker": "SABR",
+"video": "KfqejiJAEbE",
+"stream_date": "2020-12-29",
+"at_s": 2499,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"sabre had a really good setup yesterday it's still intact if you bought it yesterday you know it's pulling back"
+],
+"ids": [
+"2020-12-28:SABR",
+"2020-12-30:SABR"
+]
+},
+{
+"ticker": "UAVS",
+"video": "KfqejiJAEbE",
+"stream_date": "2020-12-29",
+"at_s": 4399,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"right now there's nothing here it needs to go sideways a bit more"
+],
+"ids": [
+"2020-12-28:UAVS"
+]
+},
+{
+"ticker": "KSS",
+"video": "DuEGgCe5tuQ",
+"stream_date": "2020-12-30",
+"at_s": 980,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"KSS looks really good on a 60-minute. I'll have to give it that... But again... It feels wrong buying any breakouts here."
+],
+"ids": [
+"2020-12-30:KSS"
+]
+},
+{
+"ticker": "NNDM",
+"video": "DuEGgCe5tuQ",
+"stream_date": "2020-12-30",
+"at_s": 5650,
+"cls": "OTHER",
+"quotes": [
+"NNDM is a dilution machine... they had 4 million shares outstanding. Now, they have 46 million shares outstanding."
+],
+"ids": [
+"2020-12-30:NNDM"
+]
+},
+{
+"ticker": "PDD",
+"video": "KfqejiJAEbE",
+"stream_date": "2020-12-29",
+"at_s": 5269,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"pdd is strong but again where's the setup like it's it's loose and wide... i don't see a setup in something loose and wide i don't see any edge"
+],
+"ids": [
+"2020-12-30:PDD"
+]
+},
+{
+"ticker": "RIG",
+"video": "KfqejiJAEbE",
+"stream_date": "2020-12-29",
+"at_s": 400,
+"cls": "SHORT_OR_OTHER_TRADE",
+"quotes": [
+"shorting rig guys you know one thing you shouldn't don't short these low price small cap stocks"
+],
+"ids": [
+"2020-12-30:RIG"
+]
+},
+{
+"ticker": "SPR",
+"video": "DuEGgCe5tuQ",
+"stream_date": "2020-12-30",
+"at_s": 3517,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"SPR? Uh Um nah, I don't know. I don't like it. There were so many better setups to trigger today."
+],
+"ids": [
+"2020-12-30:SPR"
+]
+},
+{
+"ticker": "VLRS",
+"video": "KfqejiJAEbE",
+"stream_date": "2020-12-29",
+"at_s": 6139,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"vlrs yeah another south american name right... the 20 day needs to catch up"
+],
+"ids": [
+"2020-12-30:VLRS"
+]
+},
+{
+"ticker": "DOCU",
+"video": "VtBYmOR83oU",
+"stream_date": "2020-07-29",
+"at_s": 5871,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"Docu Now, Docu Yeah, well, I mean it could work. It just I don't know. It's just not as tight as I would like it to."
+],
+"ids": [
+"2020-07-27:DOCU",
+"2020-07-28:DOCU",
+"2020-07-29:DOCU",
+"2020-07-30:DOCU"
+]
+},
+{
+"ticker": "ETSY",
+"video": "VtBYmOR83oU",
+"stream_date": "2020-07-29",
+"at_s": 4941,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"ETSY looks decent.",
+"Etsy looks great. Man, some of these stocks look pretty damn good."
+],
+"ids": [
+"2020-07-27:ETSY",
+"2020-07-29:ETSY",
+"2020-07-30:ETSY"
+]
+},
+{
+"ticker": "OKTA",
+"video": "VtBYmOR83oU",
+"stream_date": "2020-07-29",
+"at_s": 5831,
+"cls": "SLOW_LOW_ADR",
+"quotes": [
+"Okta, I'm not going to trade. It's too slow of a name. It's kind of sluggish mover."
+],
+"ids": [
+"2020-07-27:OKTA",
+"2020-07-29:OKTA",
+"2020-07-30:OKTA"
+]
+},
+{
+"ticker": "PDD",
+"video": "5KN9uyYF5uo",
+"stream_date": "2020-07-28",
+"at_s": 3052,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"PDD? No, PDD is not a long setup here. It needs to go sideways a bit more and break this trend line here. There's no setup here."
+],
+"ids": [
+"2020-07-27:PDD",
+"2020-07-28:PDD"
+]
+},
+{
+"ticker": "SPCE",
+"video": "_2urSPdZVec",
+"stream_date": "2020-07-27",
+"at_s": 2949,
+"cls": "SHORT_OR_OTHER_TRADE",
+"quotes": [
+"SPCE is really strong. It totally reclaimed. Okay, good covers. That's what stops are for."
+],
+"ids": [
+"2020-07-27:SPCE",
+"2020-07-28:SPCE"
+]
+},
+{
+"ticker": "APT",
+"video": "KsozMIjFBis",
+"stream_date": "2020-07-31",
+"at_s": 1968,
+"cls": "HELD_OR_BOUGHT",
+"quotes": [
+"Same thing with APT. This thing has been It bounced perfectly off the 10-day yesterday. Their earnings has to be good, really good."
+],
+"ids": [
+"2020-07-28:APT",
+"2020-07-29:APT"
+]
+},
+{
+"ticker": "CRWD",
+"video": "_2urSPdZVec",
+"stream_date": "2020-07-27",
+"at_s": 1802,
+"cls": "NO_VERDICT",
+"quotes": [
+"CrowdStrike may have bounced off the 50-day on Friday. May have."
+],
+"ids": [
+"2020-07-28:CRWD"
+]
+},
+{
+"ticker": "CX",
+"video": "_2urSPdZVec",
+"stream_date": "2020-07-27",
+"at_s": 6142,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"CX is having a nice little breakout. It looks good. I don't know if it's going to have any follow through"
+],
+"ids": [
+"2020-07-28:CX"
+]
+},
+{
+"ticker": "NFLX",
+"video": "5KN9uyYF5uo",
+"stream_date": "2020-07-28",
+"at_s": 2524,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"if I would ever consider shorting like Netflix right now, I don't see a setup on Netflix."
+],
+"ids": [
+"2020-07-28:NFLX"
+]
+},
+{
+"ticker": "PRTS",
+"video": "5KN9uyYF5uo",
+"stream_date": "2020-07-28",
+"at_s": 4378,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"PRTS, oh, that's the one. This was like abnormally perfect. this is called a high tight flag."
+],
+"ids": [
+"2020-07-28:PRTS"
+]
+},
+{
+"ticker": "SAVE",
+"video": "KsozMIjFBis",
+"stream_date": "2020-07-31",
+"at_s": 1353,
+"cls": "SHORT_OR_OTHER_TRADE",
+"quotes": [
+"SAVE is about to break down from a big big flag. Bear flag."
+],
+"ids": [
+"2020-07-28:SAVE"
+]
+},
+{
+"ticker": "SHOP",
+"video": "VtBYmOR83oU",
+"stream_date": "2020-07-29",
+"at_s": 467,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"You want to buy them when they come off bases. Like nice bases. This thing, I don't know. It's tough. It's tough."
+],
+"ids": [
+"2020-07-28:SHOP",
+"2020-07-29:SHOP"
+]
+},
+{
+"ticker": "SPG",
+"video": "_2urSPdZVec",
+"stream_date": "2020-07-27",
+"at_s": 2055,
+"cls": "SHORT_OR_OTHER_TRADE",
+"quotes": [
+"I got stopped out of SPG SPG short. I'm going to add back my SPG position if it takes out low for the day."
+],
+"ids": [
+"2020-07-28:SPG"
+]
+},
+{
+"ticker": "AYX",
+"video": "VtBYmOR83oU",
+"stream_date": "2020-07-29",
+"at_s": 3277,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"AYX Well, AYX is going to chop. Never mind AYX."
+],
+"ids": [
+"2020-07-29:AYX",
+"2020-07-30:AYX"
+]
+},
+{
+"ticker": "FSLY",
+"video": "VtBYmOR83oU",
+"stream_date": "2020-07-29",
+"at_s": 3087,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"Fastly looks really good. There's several like Octa look like this is a little bit slower name, but looks good."
+],
+"ids": [
+"2020-07-29:FSLY"
+]
+},
+{
+"ticker": "NIO",
+"video": "TsI1kd_DHTU",
+"stream_date": "2020-07-30",
+"at_s": 4669,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"nio is actually building a big flag here it just probably needs a couple of weeks to you know build more of a range with the 50-day catch up"
+],
+"ids": [
+"2020-07-29:NIO"
+]
+},
+{
+"ticker": "PDD",
+"video": "KsozMIjFBis",
+"stream_date": "2020-07-31",
+"at_s": 1700,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"PDD going straight up. I passed on that one. I should have bought this one instead of TTD, I guess."
+],
+"ids": [
+"2020-07-29:PDD"
+]
+},
+{
+"ticker": "FSLY",
+"video": "KsozMIjFBis",
+"stream_date": "2020-07-31",
+"at_s": 284,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"Yeah, I missed Fastly, unfortunately. And NET also."
+],
+"ids": [
+"2020-07-30:FSLY",
+"2020-07-31:FSLY"
+]
+},
+{
+"ticker": "OKTA",
+"video": "KsozMIjFBis",
+"stream_date": "2020-07-31",
+"at_s": 1889,
+"cls": "HELD_OR_BOUGHT",
+"quotes": [
+"I sold Square yesterday. And that other one, Okta. Yeah, Okta, man. Got scared out of them."
+],
+"ids": [
+"2020-07-31:OKTA"
+]
+},
+{
+"ticker": "SHOP",
+"video": "TsI1kd_DHTU",
+"stream_date": "2020-07-30",
+"at_s": 6753,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"there's absolutely no setup to buy it here"
+],
+"ids": [
+"2020-07-31:SHOP"
+]
+},
+{
+"ticker": "APPS",
+"video": "2f1nX_TGelQ",
+"stream_date": "2020-08-06",
+"at_s": 193,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"can you spot the five-star breakout on apps a couple of weeks ago anyone can spot the five-star breakout"
+],
+"ids": [
+"2020-08-03:APPS"
+]
+},
+{
+"ticker": "CRNC",
+"video": "WfpvTnScSE8",
+"stream_date": "2020-08-04",
+"at_s": 1838,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"The CRNC looks good. This is a good looking shark."
+],
+"ids": [
+"2020-08-03:CRNC"
+]
+},
+{
+"ticker": "CRSP",
+"video": "X9vP9hJY6qM",
+"stream_date": "2020-08-03",
+"at_s": 2985,
+"cls": "THIN_ILLIQUID",
+"quotes": [
+"crsp looks like a decent setup thin little bit thin for me but looks like a decent setup"
+],
+"ids": [
+"2020-08-03:CRSP"
+]
+},
+{
+"ticker": "EBS",
+"video": "2f1nX_TGelQ",
+"stream_date": "2020-08-06",
+"at_s": 2815,
+"cls": "THIN_ILLIQUID",
+"quotes": [
+"oh no ebs is fading but this is a thin one too"
+],
+"ids": [
+"2020-08-03:EBS"
+]
+},
+{
+"ticker": "EQT",
+"video": "X9vP9hJY6qM",
+"stream_date": "2020-08-03",
+"at_s": 1138,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"natural gas stocks are strong eqt and rrc"
+],
+"ids": [
+"2020-08-03:EQT"
+]
+},
+{
+"ticker": "GDS",
+"video": "X9vP9hJY6qM",
+"stream_date": "2020-08-03",
+"at_s": 1557,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"this gds looks really good it's a shopping name not really a leader but it looks like a pretty decent one"
+],
+"ids": [
+"2020-08-03:GDS"
+]
+},
+{
+"ticker": "NET",
+"video": "WfpvTnScSE8",
+"stream_date": "2020-08-04",
+"at_s": 2516,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"it did have a setup here. Not a very clean setup, but uh not like maybe a three-star setup at best."
+],
+"ids": [
+"2020-08-03:NET"
+]
+},
+{
+"ticker": "NIO",
+"video": "X9vP9hJY6qM",
+"stream_date": "2020-08-03",
+"at_s": 986,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"nio is keeping up"
+],
+"ids": [
+"2020-08-03:NIO"
+]
+},
+{
+"ticker": "RRC",
+"video": "X9vP9hJY6qM",
+"stream_date": "2020-08-03",
+"at_s": 1149,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"natural gas stocks are strong eqt and rrc"
+],
+"ids": [
+"2020-08-03:RRC"
+]
+},
+{
+"ticker": "SHOP",
+"video": "WfpvTnScSE8",
+"stream_date": "2020-08-04",
+"at_s": 3158,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"Was there an entry on Shopify yesterday? No. That wasn't there. There's no setup. This is just a random Shopify range."
+],
+"ids": [
+"2020-08-03:SHOP"
+]
+},
+{
+"ticker": "TA",
+"video": "X9vP9hJY6qM",
+"stream_date": "2020-08-03",
+"at_s": 2765,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"not my type of setup... it's just a shocky one i don't know it's maybe a three star setup at best i would say avoid"
+],
+"ids": [
+"2020-08-03:TA"
+]
+},
+{
+"ticker": "TME",
+"video": "X9vP9hJY6qM",
+"stream_date": "2020-08-03",
+"at_s": 2284,
+"cls": "OTHER",
+"quotes": [
+"tme is really weak though it's reversing down"
+],
+"ids": [
+"2020-08-03:TME"
+]
+},
+{
+"ticker": "TWLO",
+"video": "YYFwzNZkRDI",
+"stream_date": "2020-08-05",
+"at_s": 5089,
+"cls": "NO_VERDICT",
+"quotes": [
+"twilio another one uh you have a big move gets shops around for a bit goes sideways"
+],
+"ids": [
+"2020-08-03:TWLO"
+]
+},
+{
+"ticker": "AAL",
+"video": "YYFwzNZkRDI",
+"stream_date": "2020-08-05",
+"at_s": 2830,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"airlines could be looking interesting they're starting to look interesting... maybe next week if you build more higher lows"
+],
+"ids": [
+"2020-08-05:AAL"
+]
+},
+{
+"ticker": "CRSP",
+"video": "2f1nX_TGelQ",
+"stream_date": "2020-08-06",
+"at_s": 479,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"crsp spot the good setup on this thing it had a very good setup recently hint not today"
+],
+"ids": [
+"2020-08-05:CRSP"
+]
+},
+{
+"ticker": "SAVE",
+"video": "YYFwzNZkRDI",
+"stream_date": "2020-08-05",
+"at_s": 2834,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"maybe next week if you build more higher lows these things could could have some shoes"
+],
+"ids": [
+"2020-08-05:SAVE"
+]
+},
+{
+"ticker": "SDC",
+"video": "WfpvTnScSE8",
+"stream_date": "2020-08-04",
+"at_s": 610,
+"cls": "CATALYST_OR_EARNINGS",
+"quotes": [
+"SDC is the only one that looks good, but I just can't figure out this report. I'm only already fully invested."
+],
+"ids": [
+"2020-08-05:SDC"
+]
+},
+{
+"ticker": "SHOP",
+"video": "aTIADs82W_k",
+"stream_date": "2020-08-07",
+"at_s": 6283,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"the shopify is getting tight it's building a high tide flag here watch it next week"
+],
+"ids": [
+"2020-08-05:SHOP"
+]
+},
+{
+"ticker": "VBIV",
+"video": "YYFwzNZkRDI",
+"stream_date": "2020-08-05",
+"at_s": 881,
+"cls": "EXTENDED",
+"quotes": [
+"very extended stock it's not a buy here if it keeps going a couple of days will be a good short"
+],
+"ids": [
+"2020-08-05:VBIV"
+]
+},
+{
+"ticker": "CWH",
+"video": "0uj98guIOpA",
+"stream_date": "2020-08-13",
+"at_s": 1968,
+"cls": "THIN_ILLIQUID",
+"quotes": [
+"i'm not trading it because it's a bit too thin for me"
+],
+"ids": [
+"2020-08-13:CWH"
+]
+},
+{
+"ticker": "FUV",
+"video": "ZdXxuBIFTZ0",
+"stream_date": "2020-08-12",
+"at_s": 1205,
+"cls": "NOT_A_SETUP",
+"quotes": [
+"fv had a good setup here where's the good setup here like what i mean this is this looks nothing like the setup"
+],
+"ids": [
+"2020-08-13:FUV"
+]
+},
+{
+"ticker": "NIO",
+"video": "vYDDihwS1oM",
+"stream_date": "2020-08-14",
+"at_s": 2653,
+"cls": "LIKED_NO_BUY",
+"quotes": [
+"I passed on a breakout in NIO. Look how strong this thing. Higher lows all the way. Surfing the 10-day, then the 20-day, and then it broke out."
+],
+"ids": [
+"2020-08-13:NIO"
+]
+}
+]

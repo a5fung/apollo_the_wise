@@ -3238,3 +3238,8 @@ Recorded: the volatile third (high daily range / the combination) holds the +50%
 - Years: pick the exit on 2017 to 2020-10-06, confirm once on 2021-24 (2025-26 stays sealed).
 - Breakout day: daily bars now; minute bars later.
 - Minimum gain for the two take-profit-at-+1R exits: 0.05 of the risk per trade.
+
+## 2026-11-29 — breakout scoreboard direction after W1 (chat)
+> "25% not a set up seems like setup filter we need to improve, this is what I've been trying to do with charts. Then liquidity"
+
+Recorded: next work on the breakout list is the SETUP FILTER — the other breakouts of his buy days that Qullamaggie calls "not a setup" (W1, `docs/analysis/scoreboard_w1_why_he_passed_RESULT_2026-11-29.md`) are today's false positives; the chart work he has been doing is meant to catch exactly these. Liquidity (his buys trade a median $158M a day vs $24M) comes after.

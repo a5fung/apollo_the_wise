@@ -26,6 +26,7 @@ Layers: **selection** (which names), **entry** (buy point + stop), **exit** (sel
 | S3 | selection → measure the 4% daily range over the 60 sessions before the base (not the base itself) | gate | ours | ours | his 462 fit-year buys | — | — | **STOPPED before the freeze: free ceiling +2.4 points (21.0% → 23.4% at best; frees 15, drops 9 listed, 4 of them picked)**; Qullamaggie's own ADR is 20 days — scoreboard_list_gates_2026-11-29 §Follow-up |
 | N1 | selection → a looser narrow limit (0.65-1.00 vs 0.60) | gate | ours | ours | his 462 fit-year buys | — | — | **STOPPED before the freeze: best +2.2 points in-sample (L 0.80) vs the +10 bar** — eligible names a night rise 108 → 156, so freed buys mostly miss the top 5 — scoreboard_n1_narrow_limit_prereg_2026-11-29 |
 | W1 | selection → why he passed on the other breakouts of his buy days (his stream words; diagnosis) | — | — | — | 466 names he discussed on 118 days | — | — | a quarter 'not a setup', a quarter liked but not bought, 10% extended, 7% thin; his buys trade $158M a day vs $24M for the rest — scoreboard_w1_why_he_passed_RESULT_2026-11-29 |
+| W2 | selection → what his 'not a setup' means and whether our checks see it (diagnosis) | — | — | — | 95 usable remarks | — | — | mostly LATE (broke out days ago / straight up / extended, 42) and NOT TIGHT (21); all 21 not-tight pass our narrow + tightness checks — scoreboard_w2_not_a_setup_traits_2026-11-29 |
 
 ## What S1 says (2026-11-29)
 - Our selection is worth what random same-day picks are worth: 1.11x against his 1.85x, +0.17R against +0.64R.
