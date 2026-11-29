@@ -2673,3 +2673,10 @@ EVIDENCE:
 - Live file read at 13:10 ET 11-27 from branch `live-breadth` (`scripts/probes/_verify_1127/breadth_live_1127.json`): `final: true`, `as_of: 2026-11-27T13:00:00 ET`.
 - Page logic run on that real file + the deployed nightly snapshot (as_of 2026-11-25) after 13:05 ET: `is_live` False, `holds_close` True → `pages/Market_Breadth.py:159` renders "Close · 2026-11-27, read at 13:00 ET" (not "Last close").
 - ADDENDUM 11-27 (advisor): the WOULD-FAIL-IF clause "a breakout name missing from the Friday list" was not separately checked at close. `friday_watchlist.py` lists the stages of the LATEST scan in the last 7 days (11-25 on 11-27), and KOD's raw TRIGGERED read was 11-24, so KOD is not expected on the 11-27 list by design; the DoD's own bar (valid `triggered_from`, 0 violations) is what the close rests on.
+
+## #397 — HTF money gate: breakout-entry shadow → paper GO / NO-GO (2026-11-29, sweep)
+BAR: "edge reviewed; paper/live GO-NO-GO recorded"
+EVIDENCE:
+- Edge reviewed three times on the takeable cohort (`would_reject_reason IS NULL`, his N ≥ 5 bar): 10-17 (10 settled), 11-22 and 11-29 (14 settled; `scripts/probes/_reviews_1129/htf_breakout_paper_graduation/q.out`): mean −0.17R, median −1R, 3 winners, 9 stopped.
+- GO / NO-GO recorded: **NO-GO for paper**, in `data_gated_reviews.yaml` `htf_breakout_paper_graduation` (resolutions 10-17, 11-22, 11-29), also held by his 09-15 ruling ("not ready to graduate another setup yet"). Live was never in reach (paper first, THE LINE).
+- The forward read does not vanish: `htf_breakout_paper_graduation` stays `pending` and re-reads Sun 12-13; a GO there re-opens the paper flip as a new task with his sign-off.
