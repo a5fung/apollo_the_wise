@@ -2759,6 +2759,22 @@ def _note_prev_close_fill_failure(st: dict, what: str) -> None:
                        f"stay on today's drop path for the rest of the morning")
 
 
+def _cross_check_prev_date(today: "date", prev_close_date: "str | None") -> "date":
+    """The KNOWN previous trading date for the §2.1 Alpaca cross-check (`_alpaca_ref_close`).
+    An explicit `prev_close_date` (≠ today) wins; else the exchange calendar's previous session,
+    holidays included — the same date the #736 fill uses (`_prev_close_fill_date`). Before
+    2026-11-29 this was `last_trading_day(today - 1)` (weekends only), which on a post-holiday
+    morning named the holiday, so the cross-check reported "unavailable" all morning; on every
+    other morning the two agree (2024-2027: 965 same, the 40 that differ are all post-holiday).
+    The outer `last_trading_day` keeps the old weekend roll-back if the calendar library fails
+    (its fail-open answer is plain yesterday)."""
+    from shared.dates import last_trading_day
+    from agents.market_intelligence.trading_calendar import previous_trading_day
+    if prev_close_date and prev_close_date != today.isoformat():
+        return date.fromisoformat(prev_close_date)
+    return last_trading_day(previous_trading_day(today))
+
+
 def _prev_close_fill_date(today: "date", prev_close_date: "str | None") -> "date | None":
     """The KNOWN previous trading date for the #736 fill. An explicit `prev_close_date` (≠ today)
     wins; else the exchange calendar's previous session, holidays included. NOT the scan's
@@ -4009,14 +4025,13 @@ async def run_ep_scan(prev_close_date: str | None = None) -> list[dict]:
 
     # #490 §2.1 — the KNOWN previous trading date, for the date-keyed Alpaca prev_close
     # cross-check (selects daily_bar vs previous_daily_bar by bar-date, no clock heuristic).
-    # last_trading_day approximates weekends only; on a post-holiday morning neither Alpaca
-    # bar matches → the cross-check cleanly reports "unavailable" (§2.1/O1 fail-safe:
-    # Polygon denominator kept unverified, RT-only admission requires Q3) — never a wrong-day compare.
-    from shared.dates import last_trading_day
-    if prev_close_date and prev_close_date != today_str:
-        _prev_trade_date = date.fromisoformat(prev_close_date)
-    else:
-        _prev_trade_date = last_trading_day(today - timedelta(days=1))
+    # #736 (2026-11-29, his "go with rec"): the exchange calendar's previous session, holidays
+    # included — the same date the #736 fill uses. Before, `last_trading_day(today - 1)` skipped
+    # weekends only, so on a post-holiday morning (11-27) it named the holiday, no Alpaca bar
+    # matched and the cross-check reported "unavailable" all morning. On every other morning the
+    # two agree. The outer `last_trading_day` keeps the old weekend roll-back if the calendar
+    # library fails (its fail-open answer is plain yesterday) — never a wrong-day compare.
+    _prev_trade_date = _cross_check_prev_date(today, prev_close_date)
 
     # Get regime for threshold adjustment
     regime = await get_latest_regime()
@@ -4242,8 +4257,8 @@ async def run_ep_scan(prev_close_date: str | None = None) -> list[dict]:
     try:
         _prev_fill_rows = _prev_close_fill_targets(
             snapshots, _known_stock_tickers, _non_stock_tickers)
-        # The fill date is resolved ONCE per scan (see `_prev_close_fill_date`); the verification
-        # date `_prev_trade_date` above is deliberately NOT the same value on a holiday morning.
+        # The fill date is resolved ONCE per scan (see `_prev_close_fill_date`); since 11-29 it
+        # equals the verification date `_prev_trade_date` above (both use the exchange calendar).
         # With no targets it is still resolved until the morning's summary row is written, so a
         # no-target morning records `n_targets` 0 (never on an empty snapshot: that saw nothing).
         if _prev_fill_rows or (snapshots and not _prev_close_fill_summary_written(today)):

@@ -661,3 +661,38 @@ def test_a_summary_write_finishing_after_the_morning_changed_does_not_mark_the_n
         return nxt
     nxt = _run(_go())
     assert nxt["summary_done"] is False and nxt["summary_inflight"] is False
+
+
+# ── 2026-11-29: the §2.1 cross-check date uses the exchange calendar (his "go with rec") ──
+
+def test_cross_check_date_post_holiday_names_the_real_previous_session():
+    from agents.market_intelligence.ep_detector import _cross_check_prev_date
+    # Fri after Thanksgiving: the old weekends-only walk named Thu 11-26 (the holiday).
+    assert _cross_check_prev_date(date(2026, 11, 27), None) == date(2026, 11, 25)
+    # Tue after Labor Day.
+    assert _cross_check_prev_date(date(2026, 9, 8), None) == date(2026, 9, 4)
+
+
+def test_cross_check_date_unchanged_on_every_ordinary_morning():
+    """WOULD-FAIL-IF the new date ever differs from the old weekends-only walk on a morning whose
+    previous weekday was a trading day."""
+    from datetime import timedelta
+    from shared.dates import last_trading_day
+    from agents.market_intelligence.ep_detector import _cross_check_prev_date
+    from agents.market_intelligence.trading_calendar import get_market_status
+    d, checked = date(2025, 1, 2), 0
+    while d <= date(2026, 12, 31):
+        if get_market_status(d).is_trading_day:
+            old = last_trading_day(d - timedelta(days=1))
+            if get_market_status(old).is_trading_day:
+                assert _cross_check_prev_date(d, None) == old, d
+                checked += 1
+        d += timedelta(days=1)
+    assert checked > 450
+
+
+def test_cross_check_date_explicit_prev_close_date_wins():
+    from agents.market_intelligence.ep_detector import _cross_check_prev_date
+    assert _cross_check_prev_date(date(2026, 11, 27), "2026-11-20") == date(2026, 11, 20)
+    # prev_close_date == today is ignored (the old rule too)
+    assert _cross_check_prev_date(date(2026, 11, 30), "2026-11-30") == date(2026, 11, 27)
