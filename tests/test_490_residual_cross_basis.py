@@ -110,13 +110,14 @@ def test_log_ep_scan_candidates_threads_g1_columns(monkeypatch):
     rec = {"scan_date": date(2026, 7, 24), "ticker": "NVVE", "gap_pct": 20.0,
            "gap_pct_rt": 20.0, "gap_pct_delayed": 1.0,
            "price_source": "alpaca_sip_universe", "rt_price_age_s": 1.2,
-           "prev_close_alpaca": 10.0}
+           "prev_close_alpaca": 10.0, "prev_close_source": "alpaca_ref"}
     asyncio.run(mdb.log_ep_scan_candidates([rec]))
     for col in ("gap_pct_rt", "gap_pct_delayed", "price_source",
                 "rt_price_age_s", "prev_close_alpaca"):
         assert col in conn.sql
-    # 16 legacy + 5 G1 + 19 #605 decision-vector params (2026-08-29)
-    assert len(conn.rows[0]) == 40
+    # 16 legacy + 5 G1 + 19 #605 decision-vector params (2026-08-29) + prev_close_source (#736, 2026-11-28)
+    assert len(conn.rows[0]) == 41
+    assert conn.rows[0][40] == "alpaca_ref"   # position 41 is prev_close_source (#736)
     # the 5 G1 params sit at positions 17-21, directly before the #605 block
     assert conn.rows[0][16:21] == (20.0, 1.0, "alpaca_sip_universe", 1.2, 10.0)
 

@@ -301,6 +301,48 @@ al_news AS (
       ) ws ON true
      WHERE jsonb_typeof(n.item) = 'object'
      GROUP BY a.id
+),
+-- Each news[] item's `figures`: the released figures as ONE finished string, the same text cot_family.series_figures
+-- prints (series_text per figure, the ones exactly on forecast grouped last as 'as forecast: ...'), so a reader prints it
+-- as sent and keeps no copy of the formatter. With a why chain following, a figure's own `vs` word is left out unless the
+-- figures disagree (cot_family.news_line's with_why rule). '' when the item carries no released figure.
+al_news_f AS (
+    SELECT an.id,
+           jsonb_agg(i.item || jsonb_build_object('figures', COALESCE(fg.figures, '')) ORDER BY i.ord) AS news
+      FROM al_news an
+     CROSS JOIN LATERAL jsonb_array_elements(an.news) WITH ORDINALITY AS i(item, ord)
+     CROSS JOIN LATERAL (
+          SELECT count(DISTINCT x.s ->> 'vs') FILTER (WHERE COALESCE(x.s ->> 'vs', '') NOT IN ('', 'as forecast')) > 1 AS mixed
+            FROM jsonb_array_elements(CASE WHEN jsonb_typeof(i.item -> 'series') = 'array' THEN i.item -> 'series'
+                                           ELSE '[]'::jsonb END) AS x(s)
+           WHERE jsonb_typeof(x.s) = 'object' AND x.s ->> 'actual' IS NOT NULL
+     ) mx
+     CROSS JOIN LATERAL (
+          SELECT string_agg(p.part, '; ' ORDER BY p.grp, p.ord) AS figures
+            FROM (
+                SELECT 0 AS grp, g.ord,
+                       COALESCE(NULLIF(g.s ->> 'label', ''), NULLIF(g.s ->> 'name', ''), '') || ' ' || (g.s ->> 'actual')
+                       || CASE WHEN COALESCE(g.s ->> 'forecast', '') <> '' THEN ' vs ' || (g.s ->> 'forecast') || ' forecast'
+                               ELSE ' (no forecast listed)' END
+                       || CASE WHEN COALESCE(g.s ->> 'previous', '') <> '' THEN ' (previous ' || (g.s ->> 'previous') || ')'
+                               ELSE '' END
+                       || CASE WHEN COALESCE(g.s ->> 'vs', '') <> '' AND (COALESCE(i.item ->> 'why', '') = '' OR mx.mixed)
+                               THEN ': ' || (g.s ->> 'vs') ELSE '' END AS part
+                  FROM jsonb_array_elements(CASE WHEN jsonb_typeof(i.item -> 'series') = 'array' THEN i.item -> 'series'
+                                                 ELSE '[]'::jsonb END) WITH ORDINALITY AS g(s, ord)
+                 WHERE jsonb_typeof(g.s) = 'object' AND g.s ->> 'actual' IS NOT NULL
+                   AND COALESCE(g.s ->> 'vs', '') <> 'as forecast'
+                UNION ALL
+                SELECT 1, 0, 'as forecast: ' || string_agg(COALESCE(NULLIF(g.s ->> 'label', ''), NULLIF(g.s ->> 'name', ''), '')
+                                                           || ' ' || (g.s ->> 'actual'), ', ' ORDER BY g.ord)
+                  FROM jsonb_array_elements(CASE WHEN jsonb_typeof(i.item -> 'series') = 'array' THEN i.item -> 'series'
+                                                 ELSE '[]'::jsonb END) WITH ORDINALITY AS g(s, ord)
+                 WHERE jsonb_typeof(g.s) = 'object' AND g.s ->> 'actual' IS NOT NULL AND g.s ->> 'vs' = 'as forecast'
+                HAVING count(*) > 0
+            ) p
+     ) fg
+     WHERE jsonb_typeof(i.item) = 'object'
+     GROUP BY an.id
 )
 SELECT json_build_object(
     'version', 1,
@@ -316,7 +358,7 @@ SELECT json_build_object(
                   'news_class', a.news_class,
                   'z', a.z, 'peer_z', a.peer_z, 'comm', a.comm, 'lspec', a.lspec, 'sspec', a.sspec,
                   'entry_note', a.entry_note, 'stop_rule', a.stop_rule, 'failure_day', a.failure_day,
-                  'atr', a.det -> 'atr', 'news', COALESCE((SELECT an.news FROM al_news an WHERE an.id = a.id), a.det -> 'news'),
+                  'atr', a.det -> 'atr', 'news', COALESCE((SELECT an.news FROM al_news_f an WHERE an.id = a.id), a.det -> 'news'),
                   'peers', (SELECT po.peers FROM peers_of po WHERE po.market = a.market)) ORDER BY a.alert_date DESC, a.id DESC) FROM al a), '[]'::json),
     'news_watch_asof', (SELECT to_char(max(updated_at) AT TIME ZONE 'America/New_York', 'YYYY-MM-DD"T"HH24:MI:SS') || ' ET'
                           FROM mi_cot_news_watch),
@@ -324,7 +366,7 @@ SELECT json_build_object(
         'index', 'Each group''s net position as a 0 to 100 index of its own lookback window: 0 is its most short, 100 its most long. comm = commercials, lspec = large speculators, sspec = small speculators.',
         'setup', 'The main rule: the crowd is at an extreme, the direction shown is the way to fade into. close_setup is the looser close list.',
         'exit_watch', 'A market that was in a set up the week before and is not now; the distance to 50 is how far each group still is from neutral.',
-        'alerts', 'The newest 60 alerts: news = a failure on a scheduled release, correlation = the peers closed the opposite way to the market, friday = the weekly confirmation. Labels only; nothing here places an order. Each alert also carries the readings behind it: z (the market''s own day move in 20-day ranges, up = positive), peer_z (the peers'' median move, stored positive = the way the set up''s crowd was leaning: UP for a short set up, DOWN for a long one; multiply by +1 for a short set up and -1 for a long one to get the peers'' move in price terms), the index at alert, entry_note, stop_rule, failure_day, atr, news[] and peers[]. Each news[] item also carries fact (the plain words for that release, e.g. inflation hotter than forecast; empty if none) and read (bullish, bearish, in line or no clear read, for THIS market), ready to print; first_minute.move in it is stored the same crowd-signed way as peer_z. Since 2026-11-27 each news[] item also carries country (whose release: US, Australia ...), release (which one, with its period when the source gave it, e.g. US GDP (Q3, second estimate)), series[] (the released figures: label, period, actual, forecast, previous, vs = which way it came out, e.g. stronger / hotter / as forecast), surprise and why (the one-line reason the news is bullish / bearish for THIS market, ending in that same word; empty when there is no read) and text (the whole line). Alerts stored before then get country, release and why filled here, and figures only when that day''s news-watch row holds them.',
+        'alerts', 'The newest 60 alerts: news = a failure on a scheduled release, correlation = the peers closed the opposite way to the market, friday = the weekly confirmation. Labels only; nothing here places an order. Each alert also carries the readings behind it: z (the market''s own day move in 20-day ranges, up = positive), peer_z (the peers'' median move, stored positive = the way the set up''s crowd was leaning: UP for a short set up, DOWN for a long one; multiply by +1 for a short set up and -1 for a long one to get the peers'' move in price terms), the index at alert, entry_note, stop_rule, failure_day, atr, news[] and peers[]. Each news[] item also carries fact (the plain words for that release, e.g. inflation hotter than forecast; empty if none) and read (bullish, bearish, in line or no clear read, for THIS market), ready to print; first_minute.move in it is stored the same crowd-signed way as peer_z. Since 2026-11-27 each news[] item also carries country (whose release: US, Australia ...), release (which one, with its period when the source gave it, e.g. US GDP (Q3, second estimate)), series[] (the released figures: label, period, actual, forecast, previous, vs = which way it came out, e.g. stronger / hotter / as forecast), surprise and why (the one-line reason the news is bullish / bearish for THIS market, ending in that same word; empty when there is no read) and text (the whole line), and figures (the released figures as one finished string, ready to print as sent, e.g. GDP q/q annualized 4.3% vs 3.5% forecast (previous 2.2%): stronger; empty when none). Alerts stored before then get country, release and why filled here, and figures only when that day''s news-watch row holds them.',
         'news_watch', 'Per market, the scheduled events of the last 7 and next 7 days. Before a release: the forecast as last read, and the news to watch for (crowd_outcome, already in plain bullish / bearish words for the market). After: the news against forecast (news_class WITH / AGAINST is the stored crowd-relative class; read it as bullish / bearish for the market with the set up direction: a short set up WITH = bullish, AGAINST = bearish; a long set up the reverse), the first minute, the close, and a verdict. verdict: failure_full = the news pointed one way, the first minute went that way, the close went the other; failure = the news pointed one way, the close went the other; followed_news / shrugged / no_failure = no failure; against_unread = closed against the set up on a news day with no clear news read; pending = no close yet. strict = the three-step rule; alerted = a news alert was sent that day (the looser live rule). Since 2026-11-27 each entry also carries country, release (with its period) and, for a judged bullish / bearish row, why; series[] items carry label and period. Labels only.',
         'not_claimed', 'Display only. Nothing here feeds a trade, a grade, an alert or any sizing.'
     )

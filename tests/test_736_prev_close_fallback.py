@@ -60,14 +60,9 @@ def _snap(prev_close, price, prev_vol=500_000, today_vol=3_000_000):
 
 @pytest.fixture(autouse=True)
 def _fresh_fill_cache(monkeypatch):
-    monkeypatch.setattr(ep_detector, "_prev_close_fill_key", None)
-    monkeypatch.setattr(ep_detector, "_prev_close_fill_map", {})
-    monkeypatch.setattr(ep_detector, "_prev_close_fill_done", set())
-    monkeypatch.setattr(ep_detector, "_prev_close_fill_date_memo", None)
-    monkeypatch.setattr(ep_detector, "_prev_close_fill_failed_ticks", 0)
+    monkeypatch.setattr(ep_detector, "_prev_close_fill_state", {})
     monkeypatch.setattr(ep_detector, "_corp_action_date", None)
     monkeypatch.setattr(ep_detector, "_corp_action_set", None)
-    monkeypatch.setattr(ep_detector, "_prev_close_fill_split_fail", (None, 0))
 
 
 # ── the fill date ─────────────────────────────────────────────────────────────────────
@@ -350,14 +345,40 @@ async def test_an_unreadable_split_reference_skips_the_fill_for_the_tick(monkeyp
 
 def test_a_failing_split_read_is_retried_on_at_most_the_capped_ticks(monkeypatch):
     calls = []
+    st = ep_detector._prev_close_fill_state_for((SESSION_DATE, PREV_SESSION))
 
     async def _splits(d):
         calls.append(d)
         return None
     monkeypatch.setattr(collector, "get_splits_today", _splits)
     for _ in range(5):
-        assert _run(ep_detector._prev_close_fill_split_holds(SESSION_DATE)) is None
+        assert _run(ep_detector._prev_close_fill_split_holds(SESSION_DATE, st)) is None
     assert len(calls) == ep_detector.EP_PREV_CLOSE_FILL_MAX_FAILED_TICKS
+
+
+def test_the_retry_cap_is_ONE_counter_shared_by_the_split_read_and_the_fill_stages(monkeypatch, caplog):
+    """#736 cleanup: one failed-tick counter. A failed split read and a failed fill stage draw on the SAME
+    budget, and the 'skipped for the rest of the morning' warning is logged once, on the crossing tick."""
+    calls = {"splits": 0}
+
+    async def _splits(d):
+        calls["splits"] += 1
+        return None
+    monkeypatch.setattr(collector, "get_splits_today", _splits)
+    seen = _patch_sources(monkeypatch, stored_exc=RuntimeError("pool exploded"))
+    st = ep_detector._prev_close_fill_state_for((SESSION_DATE, PREV_SESSION))
+    rows = {"BG": _snap(0, 80.0, prev_vol=0)}
+    # tick 1: the fill stage fails (failed=1); tick 2: the split read fails (failed=2 = the cap)
+    _run(ep_detector._fill_missing_prev_closes(rows, SESSION_DATE, PREV_SESSION))
+    assert st["failed"] == 1
+    assert _run(ep_detector._prev_close_fill_split_holds(SESSION_DATE, st)) is None
+    assert st["failed"] == 2 == ep_detector.EP_PREV_CLOSE_FILL_MAX_FAILED_TICKS
+    # capped: no further split read, no further stored read, no counter growth, no repeated warning
+    for _ in range(4):
+        assert _run(ep_detector._prev_close_fill_split_holds(SESSION_DATE, st)) is None
+    assert calls["splits"] == 1 and len(seen["stored"]) == 1 and st["failed"] == 2
+    crossing = [r for r in caplog.records if "stay on today's drop path" in r.getMessage()]
+    assert len(crossing) == 1, "the cap-crossing warning is logged once, not every tick"
 
 
 def test_a_filled_volume_comes_from_the_same_bar_as_the_close(monkeypatch):
@@ -392,3 +413,98 @@ async def test_pass2_never_verifies_an_alpaca_filled_prev_close(monkeypatch):
     assert by_t["TTC"]["prev_close_source"] == ep_detector.PREV_CLOSE_FILL_SRC_ALPACA
     assert by_t["TTC"]["prev_close_verified"] is False
     assert by_t["HAS"]["prev_close_verified"] is True    # unchanged for a Polygon row
+
+
+# ── telemetry (2026-11-28): one non-paging summary row per morning + the source on the scan-log row ──
+
+@pytest.mark.asyncio
+async def test_one_fill_summary_audit_row_with_counts_by_source_and_the_source_on_the_scan_row(monkeypatch):
+    import json
+    rows, audits = await _drive(monkeypatch, _incident_snaps(),
+                                alpaca=_INCIDENT_ALPACA, stored=_INCIDENT_STORED)
+    summ = [a for a in audits if a[0] == "ep_prev_close_fill_summary"]
+    assert len(summ) == 1
+    d = json.loads(summ[0][1][1])
+    assert d["alpaca_ref"] == 1 and d["stored_daily_close"] == 1 and d["not_found"] == 1   # TTC / BG / UFPI
+    assert d["fill_date"] == "2026-11-25" and d["n_unanswered"] == 0
+    # the stored scan-log row names where a FILLED denominator came from; Polygon rows carry none
+    assert rows["TTC"]["prev_close_source"] == ep_detector.PREV_CLOSE_FILL_SRC_ALPACA
+    assert rows["BG"]["prev_close_source"] == ep_detector.PREV_CLOSE_FILL_SRC_STORED
+    assert rows["HAS"]["prev_close_source"] is None
+
+
+def test_the_summary_event_is_not_a_paging_event_and_the_scan_log_insert_persists_the_source():
+    ev = "ep_prev_close_fill_summary"
+    assert not ev.endswith("_error")            # the L1 silent_audit_error_window counts `*_error` rows only
+    from pathlib import Path
+    db_src = (Path(ep_detector.__file__).parent / "db.py").read_text()
+    assert "ADD COLUMN IF NOT EXISTS prev_close_source TEXT" in db_src
+    assert 'r.get("prev_close_source")' in db_src and "$40, $41)" in db_src
+
+
+def test_the_summary_is_written_once_a_morning_even_across_ticks(monkeypatch):
+    sent = []
+
+    async def _audit(event, *a, **k):
+        sent.append(event)
+    monkeypatch.setattr(ep_detector, "log_audit_event", _audit)
+    _patch_sources(monkeypatch, alpaca={"TTC": _alpaca(80.0, PREV_SESSION)})
+    rows = {"TTC": _snap(0, 90.0, prev_vol=0)}
+
+    async def _ticks():
+        for _ in range(3):
+            await ep_detector._fill_missing_prev_closes(rows, SESSION_DATE, PREV_SESSION)
+            st = ep_detector._prev_close_fill_state_for((SESSION_DATE, PREV_SESSION))
+            ep_detector._prev_close_fill_summary_once(st, rows, SESSION_DATE, PREV_SESSION)
+        await asyncio.sleep(0)
+    _run(_ticks())
+    assert sent == ["ep_prev_close_fill_summary"]
+
+
+@pytest.mark.asyncio
+async def test_a_filled_row_killed_by_the_universe_floor_still_stores_its_prev_close_source(monkeypatch):
+    """Review fix 1: the pre-candidate scan-log row builder (universe-floor / gap-floor / pass-2 drop)
+    used to omit prev_close_source, storing a filled prev_close with a NULL source."""
+    snaps = {"CHEAP": _snap(0, 4.2, prev_vol=0)}          # filled close $3.0 < the $5 floor, gap +40%
+    rows, _ = await _drive(monkeypatch, snaps, alpaca={"CHEAP": _alpaca(3.0, PREV_SESSION)})
+    assert rows["CHEAP"]["prev_close"] == 3.0
+    assert rows["CHEAP"]["prev_close_source"] == ep_detector.PREV_CLOSE_FILL_SRC_ALPACA
+
+
+@pytest.mark.asyncio
+async def test_a_filled_row_below_the_gap_floor_stores_its_prev_close_source(monkeypatch):
+    snaps = {"FLAT": _snap(0, 82.0, prev_vol=0)}          # filled $80 -> +2.5%: below the gap floor
+    rows, _ = await _drive(monkeypatch, snaps, alpaca={"FLAT": _alpaca(80.0, PREV_SESSION)})
+    if "FLAT" in rows:   # captured only when inside the capture band; if present it must carry the source
+        assert rows["FLAT"]["prev_close_source"] == ep_detector.PREV_CLOSE_FILL_SRC_ALPACA
+
+
+def test_a_cap_crossed_by_the_split_read_keeps_the_fill_off_for_the_day(monkeypatch):
+    """Review fix 2 (strict, as main): once the split read itself crosses the shared cap, a later
+    successful split read does NOT switch the fill back on."""
+    st = ep_detector._prev_close_fill_state_for((SESSION_DATE, PREV_SESSION))
+    results = [None, None, {"XYZ"}]
+
+    async def _splits(d):
+        return results.pop(0)
+    monkeypatch.setattr(collector, "get_splits_today", _splits)
+    assert _run(ep_detector._prev_close_fill_split_holds(SESSION_DATE, st)) is None
+    assert _run(ep_detector._prev_close_fill_split_holds(SESSION_DATE, st)) is None
+    assert st.get("split_capped") is True
+    assert _run(ep_detector._prev_close_fill_split_holds(SESSION_DATE, st)) is None   # would have succeeded
+    assert results == [{"XYZ"}]                                                       # and was never read
+
+
+@pytest.mark.asyncio
+async def test_the_summary_is_also_written_on_the_capped_path_with_the_prefilter_target_count(monkeypatch):
+    """Review fix 4: a morning whose fill was capped off by split-read failures still gets its row."""
+    import json
+    ep_detector._prev_close_fill_state_for((SESSION_DATE, PREV_SESSION))["failed"] = \
+        ep_detector.EP_PREV_CLOSE_FILL_MAX_FAILED_TICKS - 1
+    rows, audits = await _drive(monkeypatch, _incident_snaps(), alpaca=_INCIDENT_ALPACA,
+                                stored=_INCIDENT_STORED, splits=None)
+    summ = [a for a in audits if a[0] == "ep_prev_close_fill_summary"]
+    assert len(summ) == 1
+    d = json.loads(summ[0][1][1])
+    assert d["n_targets"] == 3 and d["n_unanswered"] == 3 and d["failed_ticks"] == \
+        ep_detector.EP_PREV_CLOSE_FILL_MAX_FAILED_TICKS
