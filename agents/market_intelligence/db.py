@@ -8262,6 +8262,24 @@ async def get_flag_post_breakout_carry(
         return {}
 
 
+def _shape_flag_anchors(raw: Any) -> list[dict]:
+    """#654: the jsonb anchors list -> dicts with real dates/floats (asyncpg hands jsonb back as text)."""
+    if not raw:
+        return []
+    if isinstance(raw, str):
+        raw = json.loads(raw)
+    out = []
+    for a in raw:
+        out.append({
+            "pivot_high_date": date.fromisoformat(a["pivot_high_date"]) if a.get("pivot_high_date") else None,
+            "scan_date": date.fromisoformat(a["scan_date"]) if a.get("scan_date") else None,
+            "base_high": float(a["base_high"]) if a.get("base_high") is not None else None,
+            "base_low": float(a["base_low"]) if a.get("base_low") is not None else None,
+            "breakout_close": float(a["breakout_close"]) if a.get("breakout_close") is not None else None,
+        })
+    return out
+
+
 async def get_flag_failure_carry(
     scan_date: "str | date", lookback_days: int = 5,
 ) -> dict[str, dict[str, Any]]:
@@ -8331,19 +8349,41 @@ async def get_flag_failure_carry(
                     SELECT DISTINCT ON (c.ticker)
                         c.ticker, c.base_high AS anchor_base_high,
                         c.base_low AS anchor_base_low,
-                        c.breakout_close AS anchor_breakout_close
+                        c.breakout_close AS anchor_breakout_close,
+                        c.scan_date AS anchor_scan_date
                     FROM mi_flag_candidates c
                     JOIN latest l ON l.ticker = c.ticker AND l.pivot_high_date = c.pivot_high_date
                     WHERE c.breakout_close IS NOT NULL
                       AND c.scan_date < $1
                     ORDER BY c.ticker, c.scan_date ASC
+                ),
+                -- #654: EVERY breakout in the last 60 days (earliest row per pivot), so a pivot that re-anchored to
+                -- the breakout day can still find the breakout it came from (matched in the detector).
+                anchors AS (
+                    SELECT ticker, jsonb_agg(jsonb_build_object(
+                        'pivot_high_date', pivot_high_date, 'scan_date', scan_date,
+                        'base_high', base_high, 'base_low', base_low,
+                        'breakout_close', breakout_close)) AS anchors
+                    FROM (
+                        SELECT DISTINCT ON (ticker, pivot_high_date)
+                            ticker, pivot_high_date, scan_date, base_high, base_low, breakout_close
+                        FROM mi_flag_candidates
+                        WHERE breakout_close IS NOT NULL
+                          AND scan_date < $1
+                          AND scan_date >= $1 - 60
+                        ORDER BY ticker, pivot_high_date, scan_date ASC
+                    ) x
+                    WHERE ticker IN (SELECT ticker FROM latest)
+                    GROUP BY ticker
                 )
                 SELECT latest.ticker, latest.pivot_high_date, latest.failed_at,
                        latest.low_after_breakout, latest.undercut_after_breakout,
                        anchor.anchor_base_high, anchor.anchor_base_low,
-                       anchor.anchor_breakout_close
+                       anchor.anchor_breakout_close, anchor.anchor_scan_date,
+                       anchors.anchors
                 FROM latest
                 LEFT JOIN anchor ON anchor.ticker = latest.ticker
+                LEFT JOIN anchors ON anchors.ticker = latest.ticker
             """, scan_date, lookback_days)
         return {
             r["ticker"]: {
@@ -8362,6 +8402,8 @@ async def get_flag_failure_carry(
                 "anchor_breakout_close": (
                     float(r["anchor_breakout_close"]) if r["anchor_breakout_close"] is not None else None
                 ),
+                "anchor_scan_date": r.get("anchor_scan_date"),
+                "anchors": _shape_flag_anchors(r.get("anchors")),
             }
             for r in rows
         }

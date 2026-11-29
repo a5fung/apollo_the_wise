@@ -994,6 +994,70 @@ def post_breakout_label(r: dict) -> str:
         return ""
 
 
+def _failure_anchors(prior_failure: dict) -> list[dict]:
+    """Breakout anchors in a `get_flag_failure_carry` dict: the `anchors` list, else the single legacy anchor
+    (no breakout scan_date -> incremental path)."""
+    anchors = list(prior_failure.get("anchors") or [])
+    if not anchors and prior_failure.get("anchor_base_high") is not None:
+        anchors = [{
+            "pivot_high_date": prior_failure.get("pivot_high_date"),
+            "scan_date": prior_failure.get("anchor_scan_date"),
+            "base_high": prior_failure.get("anchor_base_high"),
+            "base_low": prior_failure.get("anchor_base_low"),
+            "breakout_close": prior_failure.get("anchor_breakout_close"),
+        }]
+    return anchors
+
+
+def _apply_failure_telemetry(base: dict, rows: list[dict], today_idx: int,
+                             prior_failure: Optional[dict], close_today: float) -> None:
+    """#354 / #654 failure columns (`failed_at`, `low_after_breakout`, `undercut_after_breakout`). Sets all three on
+    `base`. TELEMETRY ONLY - reads no stage and changes none. Only the breakout this base came from counts: the
+    anchor's pivot_high_date must equal today's pivot or today's `post_breakout_from` (a re-anchored pivot), so an
+    unrelated prior cycle never leaks in. With the breakout's scan_date the columns come from the bars (first close
+    after it under min(base_high, breakout_close); min close since; any close under base_low); an anchor without a
+    scan_date falls back to the old day-by-day carry."""
+    base["failed_at"] = base["low_after_breakout"] = base["undercut_after_breakout"] = None
+    pf = prior_failure or {}
+    pivot_date = base["pivot_high_date"]
+    pbf = base.get("post_breakout_from")
+    anchors = _failure_anchors(pf)
+    anchor = next((a for a in anchors if a.get("pivot_high_date") == pivot_date), None)
+    if anchor is None and pbf is not None:
+        anchor = next((a for a in anchors if a.get("pivot_high_date") == pbf), None)
+    same_cycle = pf.get("pivot_high_date") is not None and pf.get("pivot_high_date") in (pivot_date, pbf)
+    if same_cycle:
+        base["failed_at"] = pf.get("failed_at")
+        base["low_after_breakout"] = pf.get("low_after_breakout")
+        base["undercut_after_breakout"] = pf.get("undercut_after_breakout")
+    if anchor is None or anchor.get("base_high") is None or anchor.get("breakout_close") is None:
+        return
+    # `base_high` is the max INTRADAY HIGH of the base window, always >= the max-CLOSE level that gated TRIGGERED, so
+    # alone it is too strict; `breakout_close` is the closer upper bound - take the tighter (#354 advisor finding).
+    level = min(float(anchor["base_high"]), float(anchor["breakout_close"]))
+    low_lvl = float(anchor["base_low"]) if anchor.get("base_low") is not None else None
+    bd = anchor.get("scan_date")
+    if bd is None:  # legacy anchor: day-by-day carry
+        base["low_after_breakout"] = (
+            close_today if base["low_after_breakout"] is None else min(base["low_after_breakout"], close_today))
+        if base["failed_at"] is None and close_today < level:
+            base["failed_at"] = base["scan_date"]
+        if base["undercut_after_breakout"] is None:
+            base["undercut_after_breakout"] = False
+        if low_lvl is not None and close_today < low_lvl:
+            base["undercut_after_breakout"] = True
+        return
+    since = [r for r in rows if r["trade_date"] >= bd and r.get("close") is not None]
+    if not since:
+        return
+    closes = [float(r["close"]) for r in since]
+    base["low_after_breakout"] = min(closes)
+    if base["failed_at"] is None:
+        base["failed_at"] = next(
+            (r["trade_date"] for r in since if r["trade_date"] > bd and float(r["close"]) < level), None)
+    base["undercut_after_breakout"] = bool(low_lvl is not None and any(c < low_lvl for c in closes))
+
+
 def compute_flag_metrics(
     rows: list[dict],
     ticker: Optional[str] = None,
@@ -1174,42 +1238,6 @@ def compute_flag_metrics(
     # stops being "today", ratcheting the threshold up to chase the price
     # down (a "failure" would then fire almost immediately, not on a real
     # reversal). See get_flag_failure_carry's docstring for the query.
-    pf = (
-        prior_failure
-        if prior_failure and prior_failure.get("pivot_high_date") == base["pivot_high_date"]
-        else {}
-    )
-    base["failed_at"] = pf.get("failed_at")
-    base["low_after_breakout"] = pf.get("low_after_breakout")
-    base["undercut_after_breakout"] = pf.get("undercut_after_breakout")
-    anchor_high = pf.get("anchor_base_high")
-    anchor_low = pf.get("anchor_base_low")
-    anchor_breakout_close = pf.get("anchor_breakout_close")
-    if anchor_high is not None and anchor_breakout_close is not None:
-        # `base_high` is the max INTRADAY HIGH over the base window — always
-        # >= the max-CLOSE level (`base_high_close`) that actually gated
-        # TRIGGERED (`close_today > base_high_close`), so it alone is too
-        # strict a failure threshold: a close sitting between the two would
-        # already be back ABOVE the level that triggered the breakout yet
-        # still read as "failed". `breakout_close` (always > base_high_close
-        # by construction of that same gate) is the closer of the two
-        # available upper bounds — take the tighter one.
-        anchor_high = min(anchor_high, anchor_breakout_close)
-    if anchor_high is not None:
-        # Track the running low every day the anchor exists, not only once
-        # failed_at has fired — "how far did it pull back at its worst"
-        # is meaningful before a hard failure too.
-        base["low_after_breakout"] = (
-            close_today if base["low_after_breakout"] is None
-            else min(base["low_after_breakout"], close_today)
-        )
-        if base["failed_at"] is None and close_today < anchor_high:
-            base["failed_at"] = base["scan_date"]
-        if base["undercut_after_breakout"] is None:
-            base["undercut_after_breakout"] = False
-        if anchor_low is not None and close_today < anchor_low:
-            base["undercut_after_breakout"] = True
-
     # ── Post-breakout state (#697 item 4, 2026-10-16) ─────────────────────
     # Placed here, before the `base_age_N_below_3` return just below: the rows it exists for ARE those rows (the
     # night after a breakout re-anchors the pivot, base_age is 0). Observational only - no stage, gate or threshold
@@ -1222,6 +1250,16 @@ def compute_flag_metrics(
     except Exception as e:
         logger.warning("post-breakout state skipped for %s: %s", ticker, e)
         base["post_breakout_from"], base["days_since_breakout"] = None, None
+
+    # #654 (2026-11-29): the failure columns follow the breakout the name MADE, including after the pivot
+    # re-anchors to the breakout day (KOD 11-24 -> re-anchor 11-25 never stamped). The anchor is the frozen row of
+    # the breakout whose pivot_high_date is today's pivot OR today's post_breakout_from; failed_at / low / undercut
+    # are then recomputed from the bars (exact even over a missed night). Telemetry only; fails open.
+    try:
+        _apply_failure_telemetry(base, rows, today_idx, prior_failure, close_today)
+    except Exception as e:
+        logger.warning("failure telemetry skipped for %s: %s", ticker, e)
+        base["failed_at"] = base["low_after_breakout"] = base["undercut_after_breakout"] = None
 
     # ── Base window: strictly between pivot and today ────────────────────
     base_rows = rows[pivot_idx + 1 : today_idx]   # excludes pivot AND today

@@ -219,6 +219,12 @@ none of these read the `mi_strategies` registry row or `anticipation.py`.
   Confirm entry) stands. The Confirm entry's own round-2 read (2026-09-27) failed his 8/9 bar on the
   current wiring and is recorded in `data_gated_reviews.yaml` (`consolidation_unification_review`).
 
+### 2026-11-29 — #654 BUG FIX (telemetry only): failure columns now follow a breakout whose pivot re-anchored
+
+- Defect: `failed_at` / `low_after_breakout` / `undercut_after_breakout` were matched on today's `pivot_high_date`, but the night after a breakout the pivot re-anchors to the breakout day, so the breakout's frozen anchor was never found (KOD TRIGGERED 11-24, closed 110.38 under 112.79 on 11-25, failed_at stayed NULL; IOVA 09-14 same).
+- Fix: `get_flag_failure_carry` also returns every breakout anchor of the last 60 days (with its scan_date); `flag_detector._apply_failure_telemetry` uses the one whose pivot equals today's pivot or today's `post_breakout_from`, and computes the three columns from the daily bars (first close after the breakout under min(base_high, breakout_close); minimum close since; any close under base_low). An already-stamped failed_at is kept; an unrelated new base inherits nothing; any error leaves the columns NULL.
+- No stage, gate, threshold, admission or alert changes (BUG FIX, not a criteria change; CHANGE_PROCESS N>=10 not applicable). Tests: `tests/test_654_flag_failure_reanchor.py`.
+
 ### 2026-09-13 — #354 Sunday shadow sub-piece: failure telemetry (`failed_at` / `low_after_breakout` / `undercut_after_breakout`)
 
 NOT the five-item flag_continuation → Family A merge (still gated per the ▶ entries below — the
