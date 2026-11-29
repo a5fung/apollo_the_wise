@@ -79,28 +79,62 @@ LAST_STOP_728 = ("2026-11-21 (#728, operator ruling 2026-11-20 (1)) — the stop
                  "trade's own LAST stop ($58.00, the row's stop_price), not orb_low ($57.50)")
 REPLACE_728 = ("2026-11-21 (#728, bug fix) — a price-only stop move is ONE atomic price-only replace_order on the "
                "live stop: same price, same share count, no cancel_order / place_stop_order")
+CLIENT_ID_1128 = ("2026-11-28 (bug fix toward the dual-account rule 'mode-bound client order ids at EVERY "
+                  "submission site') — the stop-ACK watchdog's fallback and the stream's partial-exit / dead-sale "
+                  "stop restores now send a mode-bound client order id: the SAME order (price, shares, side, "
+                  "account), only client_order_id None -> apollo_{mode}_...")
 ALLOWED = {
     's16_watchdog_fresh_entry_without_a_stop': {
-        'why': WATCHDOG_ET + " (the page's fill time — a 09:31:05 ET fill read '13:31:05 ET'); " + LAST_STOP_728,
+        'why': (WATCHDOG_ET + " (the page's fill time — a 09:31:05 ET fill read '13:31:05 ET'); " + LAST_STOP_728
+                + "; " + CLIENT_ID_1128),
         'broker_calls': [
             "get_open_orders(account_mode='live', raise_on_error=True, ticker='KOD')",
-            "place_stop_order(account_mode='live', client_order_id=None, qty=10, side='sell', stop_price=58, ticker='KOD')",
+            "place_stop_order(account_mode='live', client_order_id='apollo_live_magna53_KOD_1', qty=10, side='sell', stop_price=58, ticker='KOD')",
         ],
         'pages': [
             "💰 LIVE-$ 🛡 *STOP-ACK TIMEOUT — REMEDIATED:* KOD\nTrade #401 filled at 09:31:05 ET, stop_order_id never populated.\nFallback stop placed at $58.00 (the trade’s last stop). Original OTO child stop-leg likely failed silently on Alpaca side.",
         ],
     },
     's36_watchdog_fallback_through_the_price': {
-        'why': LAST_STOP_728 + " — refused through the price, the #687 ruling (iii) sale is unchanged",
+        'why': (LAST_STOP_728 + " — refused through the price, the #687 ruling (iii) sale is unchanged; "
+                + CLIENT_ID_1128),
         'broker_calls': [
             "get_open_orders(account_mode='live', raise_on_error=True, ticker='KOD')",
-            "place_stop_order(account_mode='live', client_order_id=None, qty=10, side='sell', stop_price=58, ticker='KOD')",
+            "place_stop_order(account_mode='live', client_order_id='apollo_live_magna53_KOD_1', qty=10, side='sell', stop_price=58, ticker='KOD')",
             "get_position(account_mode='live', ticker='KOD')",
             "get_open_orders(account_mode='live', raise_on_error=True, ticker='KOD')",
             "close_position(account_mode='live', qty=10, ticker='KOD')",
         ],
         'pages': [
             "💰 LIVE-$ 🚨 <b>Price already below the stop:</b> KOD\nThe stop at $58.00 could not be placed — the broker refused it because the price is already below it. Selling 10 sh at market now (Order sell-1), as the triggered stop would have.\n<i>Confirms with real P&amp;L on fill.</i>",
+        ],
+    },
+    's14_stream_queued_sale_cancelled_stop_restored': {
+        'why': CLIENT_ID_1128,
+        'broker_calls': [
+            "get_position(account_mode='live', ticker='KOD')",
+            "get_open_orders(account_mode='live', raise_on_error=True, ticker='KOD')",
+            "place_stop_order(account_mode='live', client_order_id='apollo_live_magna53_KOD_1', qty=10, side='sell', stop_price=58, ticker='KOD')",
+        ],
+    },
+    's15_stream_queued_sale_expired_restore_through_the_price': {
+        'why': CLIENT_ID_1128,
+        'broker_calls': [
+            "get_position(account_mode='live', ticker='KOD')",
+            "get_open_orders(account_mode='live', raise_on_error=True, ticker='KOD')",
+            "place_stop_order(account_mode='live', client_order_id='apollo_live_magna53_KOD_1', qty=10, side='sell', stop_price=58, ticker='KOD')",
+            "close_position(account_mode='live', qty=10, ticker='KOD')",
+        ],
+    },
+    's37_stream_partial_exit_cancelled_restore_through_the_price': {
+        'why': CLIENT_ID_1128,
+        'broker_calls': [
+            "get_order(account_mode='live', order_id='stop-r', timeout=5)",
+            "cancel_order(account_mode='live', order_id='stop-r')",
+            "place_stop_order(account_mode='live', client_order_id='apollo_live_magna53_KOD_1', qty=10, side='sell', stop_price=58, ticker='KOD')",
+            "get_position(account_mode='live', ticker='KOD')",
+            "get_open_orders(account_mode='live', raise_on_error=True, ticker='KOD')",
+            "close_position(account_mode='live', qty=10, ticker='KOD')",
         ],
     },
     's27_1645_job_unstamped_trade_trail_raise': {
@@ -188,26 +222,47 @@ def test_the_allow_list_names_only_real_scenarios_and_says_why():
 
 
 def test_every_exception_from_main_is_one_of_the_named_changes():
-    """Three changes are built on this baseline, and nothing else may differ:
+    """Four changes are built on this baseline, and nothing else may differ:
+      * 2026-11-28 — the watchdog's fallback and the stream's stop restores carry a mode-bound client order id
+        (s14, s15, s16, s36, s37): the same calls as main with client_order_id None -> apollo_live_...;
       * 2026-10-05 — the watchdog's pages show the fill time in ET (s16's page);
       * 2026-11-21, #728 ruling (1) — the watchdog's fallback goes at the trade's LAST stop (s16, s36): the same
         calls as main with ONE number changed, 57.5 -> 58;
       * 2026-11-21, #728 — a price-only stop move is one price-only replace (s27), and the refresh reads the dead
         stop once more before main's unchanged path (s35)."""
     assert sorted(ALLOWED) == [
+        "s14_stream_queued_sale_cancelled_stop_restored",
+        "s15_stream_queued_sale_expired_restore_through_the_price",
         "s16_watchdog_fresh_entry_without_a_stop", "s27_1645_job_unstamped_trade_trail_raise",
-        "s35_refresh_replace_through_the_price", "s36_watchdog_fallback_through_the_price"]
+        "s35_refresh_replace_through_the_price", "s36_watchdog_fallback_through_the_price",
+        "s37_stream_partial_exit_cancelled_restore_through_the_price"]
     base = _BASE["scenarios"]
 
     def _calls(name):
         return _norm("broker_calls", base[name]["broker_calls"])
 
+    def _with_id(call):       # the 2026-11-28 id on a stop placement that sent none; nothing else touched
+        if not call.startswith("place_stop_order("):
+            return call
+        return call.replace("client_order_id=None", "client_order_id='apollo_live_magna53_KOD_1'")
+
     # the watchdog: main's calls and pages with the stop level 57.5 -> 58 (and s16's ET clock + source words)
     for name in ("s16_watchdog_fresh_entry_without_a_stop", "s36_watchdog_fallback_through_the_price"):
         entry = ALLOWED[name]
         assert set(entry) == {"why", "broker_calls", "pages"}
-        assert entry["broker_calls"] == [c.replace("stop_price=57.5", "stop_price=58") for c in _calls(name)]
+        assert entry["broker_calls"] == [_with_id(c.replace("stop_price=57.5", "stop_price=58"))
+                                         for c in _calls(name)]
         assert entry["broker_calls"] != _calls(name)
+
+    # 2026-11-28 — the stream's restores: main's calls with ONE field changed on the ONE stop placement,
+    # client_order_id None -> the live account's id; price, shares, side and every other call are main's
+    for name in ("s14_stream_queued_sale_cancelled_stop_restored",
+                 "s15_stream_queued_sale_expired_restore_through_the_price",
+                 "s37_stream_partial_exit_cancelled_restore_through_the_price"):
+        entry = ALLOWED[name]
+        assert set(entry) == {"why", "broker_calls"}
+        assert entry["broker_calls"] == [_with_id(c) for c in _calls(name)]
+        assert sum(a != b for a, b in zip(entry["broker_calls"], _calls(name))) == 1
 
     def _mask(pages):
         return [re.sub(r"\d{2}:\d{2}:\d{2} ET", "HH:MM:SS ET", p).replace(" (the trade’s last stop)", "")

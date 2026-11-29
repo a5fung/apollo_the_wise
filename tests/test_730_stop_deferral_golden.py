@@ -488,29 +488,13 @@ def test_the_golden_covers_exactly_these_scenarios(golden):
 
 # ── the golden must be able to FAIL: what each path is expected to show, stated once ──────────
 
-# The stop placements that send NO client order id today, as {scenario: how many}: the stop-ACK
-# watchdog's fallback (`scheduler._stop_ack_timeout_watchdog_job`) and the stream's partial-exit
-# and dead-full-exit restores (`trade_stream._handle_cancel_or_reject`, and the first attempt of
-# `order_manager._restore_stop_after_failed_exit`). They predate #730 and sit against the
-# dual-account rule "mode-bound client order ids at EVERY submission site"; the golden pins them
-# as they are. Every other `place_stop_order` / `replace_order` in the golden must carry an
-# `apollo_{mode}_` id — a new site without one fails below.
-_M = ("live", "paper")
-NO_CLIENT_ORDER_ID_TODAY = {
-    **{f"c5_watchdog_pre_market_defers_then_sells_at_the_open[{m}]": 3 for m in _M},
-    **{f"c6_watchdog_fallback_at_the_last_stop[{m}]": 1 for m in _M},
-    "c7_watchdog_fallback_refused_in_session_sells": 1,
-    "d4_watchdogs_own_deferral_then_the_evening_page": 1,
-    **{f"e1_partial_restore_refused_after_hours_defers[{m}]": 1 for m in _M},
-    **{f"e2_partial_restore_refused_in_session_sells[{m}]": 1 for m in _M},
-    **{f"e3_dead_full_exit_restore_refused_after_hours_defers[{m}]": 1 for m in _M},
-    **{f"e4_dead_full_exit_restore_refused_in_session_sells[{m}]": 1 for m in _M},
-    **{f"e5_dead_full_exit_background_retry_after_hours_defers[{m}]": 1 for m in _M},
-    **{f"e6_dead_full_exit_background_retry_in_session_sells[{m}]": 1 for m in _M},
-    "e7_dead_full_exit_other_refusal_after_hours": 1,
-    "e8_partial_restore_other_refusal_after_hours": 1,
-    "c10_1620_refresh_re_places_after_a_deferred_dead_sale_restore": 1,
-}
+# The stop placements that send NO client order id, as {scenario: how many}. EMPTY since
+# 2026-11-28: the stop-ACK watchdog's fallback (`scheduler._stop_ack_timeout_watchdog_job`) and
+# the stream's partial-exit and dead-full-exit restores (`trade_stream._handle_cancel_or_reject`)
+# sent none until then — 25 calls in 21 scenarios — against the dual-account rule "mode-bound
+# client order ids at EVERY submission site". Every `place_stop_order` / `replace_order` in the
+# golden must carry an `apollo_{mode}_` id; a site without one fails below. Keep it empty.
+NO_CLIENT_ORDER_ID_TODAY: dict = {}
 
 
 def _has(cap, method):

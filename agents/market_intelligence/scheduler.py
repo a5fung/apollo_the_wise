@@ -2152,7 +2152,7 @@ async def _stop_ack_timeout_watchdog_job():
         stuck = await conn.fetch(
             """
             SELECT id, ticker, account_mode, orb_low, stop_price, entry_shares,
-                   remaining_shares, filled_at, entry_order_id
+                   remaining_shares, filled_at, entry_order_id, signal_type
             FROM mi_live_trades
             WHERE status = 'filled'
               AND filled_at IS NOT NULL
@@ -2373,8 +2373,12 @@ async def _stop_ack_timeout_watchdog_job():
                 if stop_target > _row_stop + 1e-9:
                     stop_target_source += "+broker_floor"
                 try:
+                    # Dual-account rule: a mode-bound client order id at EVERY submission
+                    # site, built fresh per placement like every other stop.
                     fallback = await alpaca.place_stop_order(
                         ticker, qty, stop_target, account_mode=account_mode,
+                        client_order_id=alpaca.make_client_order_id(
+                            account_mode, row.get("signal_type") or "unknown", ticker),
                     )
                     # Update the row so subsequent watchdog runs don't re-fire
                     from agents.market_intelligence.broker.order_manager import set_stop_order_id  # exec-boundary-ok: moves-with-job (W2)

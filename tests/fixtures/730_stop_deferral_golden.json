@@ -8691,7 +8691,7 @@
    {
     "args": {
      "account_mode": "live",
-     "client_order_id": null,
+     "client_order_id": "apollo_live_magna53_KOD_1",
      "qty": 10,
      "side": "sell",
      "stop_price": 58,
@@ -8702,7 +8702,7 @@
    {
     "args": {
      "account_mode": "live",
-     "client_order_id": "apollo_live_magna53_KOD_1",
+     "client_order_id": "apollo_live_magna53_KOD_2",
      "qty": 10,
      "side": "sell",
      "stop_price": 58,
@@ -9847,7 +9847,7 @@
    {
     "args": {
      "account_mode": "live",
-     "client_order_id": null,
+     "client_order_id": "apollo_live_magna53_KOD_1",
      "qty": 10,
      "side": "sell",
      "stop_price": 58,
@@ -9866,7 +9866,7 @@
    {
     "args": {
      "account_mode": "live",
-     "client_order_id": null,
+     "client_order_id": "apollo_live_magna53_KOD_2",
      "qty": 10,
      "side": "sell",
      "stop_price": 58,
@@ -9885,7 +9885,7 @@
    {
     "args": {
      "account_mode": "live",
-     "client_order_id": null,
+     "client_order_id": "apollo_live_magna53_KOD_3",
      "qty": 10,
      "side": "sell",
      "stop_price": 58,
@@ -10070,7 +10070,7 @@
    {
     "args": {
      "account_mode": "paper",
-     "client_order_id": null,
+     "client_order_id": "apollo_paper_magna53_KOD_1",
      "qty": 10,
      "side": "sell",
      "stop_price": 58,
@@ -10089,7 +10089,7 @@
    {
     "args": {
      "account_mode": "paper",
-     "client_order_id": null,
+     "client_order_id": "apollo_paper_magna53_KOD_2",
      "qty": 10,
      "side": "sell",
      "stop_price": 58,
@@ -10108,7 +10108,7 @@
    {
     "args": {
      "account_mode": "paper",
-     "client_order_id": null,
+     "client_order_id": "apollo_paper_magna53_KOD_3",
      "qty": 10,
      "side": "sell",
      "stop_price": 58,
@@ -10239,7 +10239,7 @@
    {
     "args": {
      "account_mode": "live",
-     "client_order_id": null,
+     "client_order_id": "apollo_live_magna53_KOD_1",
      "qty": 10,
      "side": "sell",
      "stop_price": 58,
@@ -10344,7 +10344,7 @@
    {
     "args": {
      "account_mode": "paper",
-     "client_order_id": null,
+     "client_order_id": "apollo_paper_magna53_KOD_1",
      "qty": 10,
      "side": "sell",
      "stop_price": 58,
@@ -10462,7 +10462,7 @@
    {
     "args": {
      "account_mode": "live",
-     "client_order_id": null,
+     "client_order_id": "apollo_live_magna53_KOD_1",
      "qty": 10,
      "side": "sell",
      "stop_price": 58,
@@ -12805,7 +12805,7 @@
    {
     "args": {
      "account_mode": "live",
-     "client_order_id": null,
+     "client_order_id": "apollo_live_magna53_KOD_1",
      "qty": 10,
      "side": "sell",
      "stop_price": 58,
@@ -14946,7 +14946,7 @@
    {
     "args": {
      "account_mode": "live",
-     "client_order_id": null,
+     "client_order_id": "apollo_live_magna53_KOD_1",
      "qty": 10,
      "side": "sell",
      "stop_price": 58,
@@ -15063,7 +15063,7 @@
    {
     "args": {
      "account_mode": "paper",
-     "client_order_id": null,
+     "client_order_id": "apollo_paper_magna53_KOD_1",
      "qty": 10,
      "side": "sell",
      "stop_price": 58,
@@ -15199,7 +15199,7 @@
    {
     "args": {
      "account_mode": "live",
-     "client_order_id": null,
+     "client_order_id": "apollo_live_magna53_KOD_1",
      "qty": 10,
      "side": "sell",
      "stop_price": 58,
@@ -15368,7 +15368,7 @@
    {
     "args": {
      "account_mode": "paper",
-     "client_order_id": null,
+     "client_order_id": "apollo_paper_magna53_KOD_1",
      "qty": 10,
      "side": "sell",
      "stop_price": 58,
@@ -15518,7 +15518,7 @@
    {
     "args": {
      "account_mode": "live",
-     "client_order_id": null,
+     "client_order_id": "apollo_live_magna53_KOD_1",
      "qty": 10,
      "side": "sell",
      "stop_price": 58,
@@ -15624,7 +15624,7 @@
    {
     "args": {
      "account_mode": "paper",
-     "client_order_id": null,
+     "client_order_id": "apollo_paper_magna53_KOD_1",
      "qty": 10,
      "side": "sell",
      "stop_price": 58,
@@ -15739,7 +15739,7 @@
    {
     "args": {
      "account_mode": "live",
-     "client_order_id": null,
+     "client_order_id": "apollo_live_magna53_KOD_1",
      "qty": 10,
      "side": "sell",
      "stop_price": 58,
@@ -15872,7 +15872,7 @@
    {
     "args": {
      "account_mode": "paper",
-     "client_order_id": null,
+     "client_order_id": "apollo_paper_magna53_KOD_1",
      "qty": 10,
      "side": "sell",
      "stop_price": 58,
@@ -16017,7 +16017,7 @@
    {
     "args": {
      "account_mode": "live",
-     "client_order_id": null,
+     "client_order_id": "apollo_live_magna53_KOD_1",
      "qty": 10,
      "side": "sell",
      "stop_price": 58,
@@ -16035,7 +16035,7 @@
    {
     "args": {
      "account_mode": "live",
-     "client_order_id": "apollo_live_magna53_KOD_1",
+     "client_order_id": "apollo_live_magna53_KOD_2",
      "qty": 10,
      "side": "sell",
      "stop_price": 58,
@@ -16162,7 +16162,7 @@
    {
     "args": {
      "account_mode": "paper",
-     "client_order_id": null,
+     "client_order_id": "apollo_paper_magna53_KOD_1",
      "qty": 10,
      "side": "sell",
      "stop_price": 58,
@@ -16180,7 +16180,7 @@
    {
     "args": {
      "account_mode": "paper",
-     "client_order_id": "apollo_paper_magna53_KOD_1",
+     "client_order_id": "apollo_paper_magna53_KOD_2",
      "qty": 10,
      "side": "sell",
      "stop_price": 58,
@@ -16316,7 +16316,7 @@
    {
     "args": {
      "account_mode": "live",
-     "client_order_id": null,
+     "client_order_id": "apollo_live_magna53_KOD_1",
      "qty": 10,
      "side": "sell",
      "stop_price": 58,
@@ -16334,7 +16334,7 @@
    {
     "args": {
      "account_mode": "live",
-     "client_order_id": "apollo_live_magna53_KOD_1",
+     "client_order_id": "apollo_live_magna53_KOD_2",
      "qty": 10,
      "side": "sell",
      "stop_price": 58,
@@ -16488,7 +16488,7 @@
    {
     "args": {
      "account_mode": "paper",
-     "client_order_id": null,
+     "client_order_id": "apollo_paper_magna53_KOD_1",
      "qty": 10,
      "side": "sell",
      "stop_price": 58,
@@ -16506,7 +16506,7 @@
    {
     "args": {
      "account_mode": "paper",
-     "client_order_id": "apollo_paper_magna53_KOD_1",
+     "client_order_id": "apollo_paper_magna53_KOD_2",
      "qty": 10,
      "side": "sell",
      "stop_price": 58,
@@ -16616,7 +16616,7 @@
    {
     "args": {
      "account_mode": "live",
-     "client_order_id": null,
+     "client_order_id": "apollo_live_magna53_KOD_1",
      "qty": 10,
      "side": "sell",
      "stop_price": 58,
@@ -16708,7 +16708,7 @@
    {
     "args": {
      "account_mode": "live",
-     "client_order_id": null,
+     "client_order_id": "apollo_live_magna53_KOD_1",
      "qty": 10,
      "side": "sell",
      "stop_price": 58,

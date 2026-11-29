@@ -2632,7 +2632,7 @@ async def _handle_cancel_or_reject(data, event: str, account_mode: str) -> None:
 
         async with pool.acquire() as conn:
             trade_row = await conn.fetchrow("""
-                SELECT id, ticker, remaining_shares, stop_price, stop_order_id
+                SELECT id, ticker, remaining_shares, stop_price, stop_order_id, signal_type
                 FROM mi_live_trades WHERE id = $1
             """, pending_exit["trade_id"])
         if trade_row and trade_row["remaining_shares"] > 0 and trade_row["stop_price"]:
@@ -2660,6 +2660,10 @@ async def _handle_cancel_or_reject(data, event: str, account_mode: str) -> None:
                     int(trade_row["remaining_shares"]),
                     restore_price,
                     account_mode=account_mode,
+                    # dual-account rule: a mode-bound id at every submission site
+                    client_order_id=alpaca.make_client_order_id(
+                        account_mode, trade_row.get("signal_type") or "unknown",
+                        trade_row["ticker"]),
                 )
                 await set_stop_order_id(
                     trade_row["id"], restored["id"],
@@ -2821,6 +2825,10 @@ async def _handle_cancel_or_reject(data, event: str, account_mode: str) -> None:
                     restore_qty,
                     restore_price,
                     account_mode=account_mode,
+                    # dual-account rule: a mode-bound id at every submission site
+                    client_order_id=alpaca.make_client_order_id(
+                        account_mode, trade_row.get("signal_type") or "unknown",
+                        trade_row["ticker"]),
                 )
                 await set_stop_order_id(
                     trade_row["id"], restored["id"],
