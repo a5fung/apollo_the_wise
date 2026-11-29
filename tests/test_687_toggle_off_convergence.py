@@ -83,7 +83,45 @@ CLIENT_ID_1128 = ("2026-11-28 (bug fix toward the dual-account rule 'mode-bound 
                   "submission site') — the stop-ACK watchdog's fallback and the stream's partial-exit / dead-sale "
                   "stop restores now send a mode-bound client order id: the SAME order (price, shares, side, "
                   "account), only client_order_id None -> apollo_{mode}_...")
+CLIENT_ID_1129 = ("2026-11-29 (same bug fix, the remaining site in these paths) — the FIRST attempt of "
+                  "order_manager._restore_stop_after_failed_exit sends a mode-bound client order id like its retry "
+                  "already did: the SAME order (price, shares, side, account), only client_order_id None -> "
+                  "apollo_{mode}_...")
 ALLOWED = {
+    's02_1645_exit_sale_rejected_restored': {
+        'why': CLIENT_ID_1129,
+        'broker_calls': [
+            "cancel_order(account_mode='live', order_id='stop-1')",
+            "get_position(account_mode='live', ticker='KOD')",
+            "close_position(account_mode='live', qty=None, ticker='KOD')",
+            "get_position(account_mode='live', ticker='KOD')",
+            "get_open_orders(account_mode='live', raise_on_error=True, ticker='KOD')",
+            "place_stop_order(account_mode='live', client_order_id='apollo_live_magna53_KOD_1', qty=10, side='sell', stop_price=58, ticker='KOD')",
+        ],
+    },
+    's03_1645_exit_restore_through_the_price': {
+        'why': CLIENT_ID_1129,
+        'broker_calls': [
+            "cancel_order(account_mode='live', order_id='stop-1')",
+            "get_position(account_mode='live', ticker='KOD')",
+            "close_position(account_mode='live', qty=None, ticker='KOD')",
+            "get_position(account_mode='live', ticker='KOD')",
+            "get_open_orders(account_mode='live', raise_on_error=True, ticker='KOD')",
+            "place_stop_order(account_mode='live', client_order_id='apollo_live_magna53_KOD_1', qty=10, side='sell', stop_price=58, ticker='KOD')",
+            "close_position(account_mode='live', qty=10, ticker='KOD')",
+        ],
+    },
+    's41_1645_exit_sale_rejected_broker_unreadable': {
+        'why': CLIENT_ID_1129,
+        'broker_calls': [
+            "cancel_order(account_mode='live', order_id='stop-1')",
+            "get_position(account_mode='live', ticker='KOD')",
+            "close_position(account_mode='live', qty=None, ticker='KOD')",
+            "get_position(account_mode='live', ticker='KOD')",
+            "get_all_positions(account_mode='live', raise_on_error=True)",
+            "place_stop_order(account_mode='live', client_order_id='apollo_live_magna53_KOD_1', qty=10, side='sell', stop_price=58, ticker='KOD')",
+        ],
+    },
     's16_watchdog_fresh_entry_without_a_stop': {
         'why': (WATCHDOG_ET + " (the page's fill time — a 09:31:05 ET fill read '13:31:05 ET'); " + LAST_STOP_728
                 + "; " + CLIENT_ID_1128),
@@ -222,7 +260,9 @@ def test_the_allow_list_names_only_real_scenarios_and_says_why():
 
 
 def test_every_exception_from_main_is_one_of_the_named_changes():
-    """Four changes are built on this baseline, and nothing else may differ:
+    """Five changes are built on this baseline, and nothing else may differ:
+      * 2026-11-29 — the failed-exit stop restore's FIRST attempt carries a mode-bound client order id like its
+        retry (s02, s03, s41): the same calls as main with client_order_id None -> apollo_live_...;
       * 2026-11-28 — the watchdog's fallback and the stream's stop restores carry a mode-bound client order id
         (s14, s15, s16, s36, s37): the same calls as main with client_order_id None -> apollo_live_...;
       * 2026-10-05 — the watchdog's pages show the fill time in ET (s16's page);
@@ -231,11 +271,13 @@ def test_every_exception_from_main_is_one_of_the_named_changes():
       * 2026-11-21, #728 — a price-only stop move is one price-only replace (s27), and the refresh reads the dead
         stop once more before main's unchanged path (s35)."""
     assert sorted(ALLOWED) == [
+        "s02_1645_exit_sale_rejected_restored", "s03_1645_exit_restore_through_the_price",
         "s14_stream_queued_sale_cancelled_stop_restored",
         "s15_stream_queued_sale_expired_restore_through_the_price",
         "s16_watchdog_fresh_entry_without_a_stop", "s27_1645_job_unstamped_trade_trail_raise",
         "s35_refresh_replace_through_the_price", "s36_watchdog_fallback_through_the_price",
-        "s37_stream_partial_exit_cancelled_restore_through_the_price"]
+        "s37_stream_partial_exit_cancelled_restore_through_the_price",
+        "s41_1645_exit_sale_rejected_broker_unreadable"]
     base = _BASE["scenarios"]
 
     def _calls(name):
@@ -256,9 +298,12 @@ def test_every_exception_from_main_is_one_of_the_named_changes():
 
     # 2026-11-28 — the stream's restores: main's calls with ONE field changed on the ONE stop placement,
     # client_order_id None -> the live account's id; price, shares, side and every other call are main's
+    # 2026-11-29 — the failed-exit restore's first attempt (s02, s03, s41): the same one-field change
     for name in ("s14_stream_queued_sale_cancelled_stop_restored",
                  "s15_stream_queued_sale_expired_restore_through_the_price",
-                 "s37_stream_partial_exit_cancelled_restore_through_the_price"):
+                 "s37_stream_partial_exit_cancelled_restore_through_the_price",
+                 "s02_1645_exit_sale_rejected_restored", "s03_1645_exit_restore_through_the_price",
+                 "s41_1645_exit_sale_rejected_broker_unreadable"):
         entry = ALLOWED[name]
         assert set(entry) == {"why", "broker_calls"}
         assert entry["broker_calls"] == [_with_id(c) for c in _calls(name)]

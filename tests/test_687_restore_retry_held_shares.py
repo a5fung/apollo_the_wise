@@ -108,15 +108,16 @@ async def test_b2_the_restore_waits_for_the_release_and_restores_the_same_stop(m
 
 
 @pytest.mark.asyncio
-async def test_b2_only_the_retry_carries_a_mode_bound_client_order_id(monkeypatch):
-    """The FIRST attempt is today's call exactly (no client order id — unchanged so a restore that
-    succeeds first time is byte-identical); the retry is a new submission and carries one."""
+async def test_b2_both_attempts_carry_their_own_mode_bound_client_order_id(monkeypatch):
+    """2026-11-29 (dual-account rule: a mode-bound id at EVERY submission site): the first attempt
+    sent none until then. Each attempt is its own submission, so the two ids differ."""
     _audit_rows(monkeypatch)
     h = _b2(monkeypatch, release_at=7.0)
     await om.execute_full_exit(382, "sma_trail_stop")
     first, retry = h["placed"]
-    assert first["coid"] is None and first["mode"] == "live"
+    assert first["coid"].startswith("apollo_live_magna53_OKTA_") and first["mode"] == "live"
     assert retry["coid"].startswith("apollo_live_magna53_OKTA_") and retry["mode"] == "live"
+    assert first["coid"] != retry["coid"]
 
 
 # ── (b) the shares never come free inside the window → today's failure and today's page ───────
@@ -209,8 +210,10 @@ async def test_a_first_attempt_that_succeeds_never_polls(monkeypatch):
 
     assert await om.execute_full_exit(382, "sma_trail_stop") is False
 
-    assert [(p["qty"], p["price"], p["coid"]) for p in h["placed"]] == [(3, STOP_PRICE, None)]
-    assert h["place"].await_args.kwargs == {"account_mode": "live"}     # today's call, exactly
+    assert [(p["qty"], p["price"]) for p in h["placed"]] == [(3, STOP_PRICE)]
+    kw = h["place"].await_args.kwargs      # today's call + the mode-bound id (2026-11-29), nothing else
+    assert set(kw) == {"account_mode", "client_order_id"} and kw["account_mode"] == "live"
+    assert kw["client_order_id"].startswith("apollo_live_magna53_OKTA_")
     assert h["sleeps"] == [], "the release wait and the retry must both be skipped"
     # broker reads: the release wait's one read, then the restore sizing's position + orders.
     assert h["pos"].await_count == 2 and h["orders"].await_count == 1
@@ -338,6 +341,7 @@ async def test_the_opening_auction_sale_restore_retries_too(monkeypatch):
     h["place_stop"].side_effect = _place
     assert await om.execute_depth_open_sale(501) is False
     assert [c[:2] for c in calls] == [(6, DEPTH_STOP), (6, DEPTH_STOP)], calls
-    assert calls[0][2] is None and calls[1][2].startswith("apollo_live_magna53_KOD_")
+    assert calls[0][2].startswith("apollo_live_magna53_KOD_")      # first attempt too (2026-11-29)
+    assert calls[1][2].startswith("apollo_live_magna53_KOD_") and calls[1][2] != calls[0][2]
     assert "Stop RESTORED" in h["sent"][-1]
     assert [c for c in h["audit"].await_args_list if c.args[0] == om.STOP_RESTORE_RETRIED_EVENT]

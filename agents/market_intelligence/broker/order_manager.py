@@ -6207,7 +6207,10 @@ async def _restore_stop_after_failed_exit(
     retry: "_RestoreRetry | None" = None
     try:
         placed = await alpaca.place_stop_order(
-            ticker, qty, float(stop_price), account_mode=account_mode)
+            ticker, qty, float(stop_price), account_mode=account_mode,
+            # dual-account rule: a mode-bound id at every submission site (as the retry below)
+            client_order_id=alpaca.make_client_order_id(
+                account_mode, signal_type or "unknown", ticker))
     except Exception as e:   # loud-ok: the caller pages either way; this says WHICH failure
         logger.error(f"_restore_stop_after_failed_exit: re-placing {ticker} stop FAILED — {e}")
         if _is_stop_above_market(e):
