@@ -10,9 +10,9 @@ paper change (THE LINE): this measures, and at most PROPOSES a named setup for h
 start while any of them says PENDING** (the sha256 of this file with the rulings filled in is the freeze). Fork F4 has no
 line: the risk per trade is fixed at 1% unless he amends it before the freeze.
 
-**F1 RULING (operator):** PENDING
-**F2 RULING (operator):** PENDING
-**F5 RULING (operator):** PENDING
+**F1 RULING (operator):** (a) — choose 2017 to 2020-10-06, confirm once on 2021-24 (his pick in chat, 2026-11-29)
+**F2 RULING (operator):** (a) — daily bars now; minute bars for the breakout day are a later step (his pick in chat, 2026-11-29)
+**F5 RULING (operator):** 0.05 — the minimum gain for V2 and V3 (his pick in chat, 2026-11-29)
 
 **The decision it serves — his words, 2026-11-29** (`docs/methodology/operator_shared_notes.md`): *"maybe there's a
 different way to trade those volatile stocks, maybe taking profits earlier to protect downside, etc. if they do in fact

@@ -3233,3 +3233,8 @@ Recorded in `.../stage8_blind/grades/f09_sheet2.tsv` (4 ok, 4 maybe, 4 no). All 
 > "yes, maybe there's a different way to trade those volatile stocks, maybe taking profits earlier to protect downside, etc. if they do in fact produce large gains, we shouldn't discard them but figure out how to profit from it, it could be a variation of breakout setup we have yet to discover/create rules for"
 
 Recorded: the volatile third (high daily range / the combination) holds the +50% breakouts ~4x as often, while his eye rates those charts worse. His direction: keep them, and find the entry / stop / profit-taking that makes them pay — possibly a new named breakout setup (its own buy and stop, per SETUP vs FAMILY). Filed as a PLAN task (Family A).
+
+## 2026-11-29 — #737 test-plan rulings (chat)
+- Years: pick the exit on 2017 to 2020-10-06, confirm once on 2021-24 (2025-26 stays sealed).
+- Breakout day: daily bars now; minute bars later.
+- Minimum gain for the two take-profit-at-+1R exits: 0.05 of the risk per trade.
