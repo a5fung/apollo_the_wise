@@ -214,6 +214,7 @@ from shared.dates import _ET
 
 from agents.market_intelligence.broker.exit_logic import TRAIL_ARM_LIVE_FROM, adr20_pct_from_bars, apply_daily_exit_step, depth_stop_price, seed_exit_state  # exec-boundary-ok: exit_logic is PURE exit-ladder math (no Alpaca client, no trade-state I/O) — the #482 recorder settles every counterfactual through the SAME ladder the live tracker calls instead of re-implementing it (the giveback / pivot-stop shadow precedent); #687: the depth rule's resting stop + ADR20 are the live 16:45 job's own pure functions, so the replay cannot diverge from live; pure compute, no live execution
 from agents.market_intelligence.constants import resolve_account_mode_for_strategy
+from agents.market_intelligence.ep_rubric import scale_tag_of_copy
 from agents.market_intelligence.db import (
     _f,
     get_all_safeguard_states,
@@ -1024,6 +1025,8 @@ def _base_fields(trade: dict, arm: tuple[str, str, str, str, str, bool], *, fill
         "admission_era": era["admission_era"],
         "rubric_version": stamp.get("rubric_version"), "score_tier": stamp.get("score_tier"),
         "ep_score": _f(stamp.get("ep_score")), "judge_grade": stamp.get("judge_grade"),
+        # copied VERBATIM with the score: the alert row's own scale, never today's
+        "ep_score_scale": scale_tag_of_copy(stamp, trade.get("alert_date")),
         "judge_tier": stamp.get("judge_tier"),
         "grade_engine_authority": stamp.get("grade_engine_authority"),
         "setup_class": stamp.get("setup_class"),

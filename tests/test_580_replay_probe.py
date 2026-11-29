@@ -92,13 +92,14 @@ def test_probe_constants_match_the_running_code():
     from agents.market_intelligence.ep_theme_belonging import THEME_BONUS_STAGES
     assert rp.BREADTH_DECAY_THRESHOLD == te._BREADTH_DECAY_THRESHOLD
     assert rp.PAYING == THEME_BONUS_STAGES
-    assert rp.BAR_65 == R.SEPARATION_BAR
+    # the probe replays 2026-09 stored scores: its bar and scale are that era's (version 2),
+    # pinned to the NAMED old-scale constants since the 0-100 switch (2026-11-22)
+    assert rp.BAR_65 == R.SEPARATION_BAR_V2
     assert rp.THEME_BONUS_POINTS == R.SCORE_WEIGHTS["theme_bonus"]["points"]
-    assert rp.SEPARATION_SCALE == (R.SCORE_WEIGHTS["output_scale"]["mult"],
-                                   R.SCORE_WEIGHTS["output_scale"]["offset"])
+    assert rp.SEPARATION_SCALE == (R.OUTPUT_SCALE_V2["mult"], R.OUTPUT_SCALE_V2["offset"])
     for x in (40.0, 52.3, 61.7):
         assert rp.present(x, 1.0, "separation") == R.apply_output_scale(
-            round(x, 1), R.SCORE_WEIGHTS["output_scale"])
+            round(x, 1), R.OUTPUT_SCALE_V2)
     from agents.market_intelligence import db as dbmod
     rows = [{"close": 11.0, "sma_20": 10.0}, {"close": 9.0, "sma_20": 10.0}, {"close": None, "sma_20": 1.0}]
     assert rp.breadth_above_sma20(rows) == dbmod.breadth_above_sma20(rows)

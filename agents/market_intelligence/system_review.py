@@ -39,6 +39,9 @@ from zoneinfo import ZoneInfo
 import anthropic
 from shared.llm_client import make_async_anthropic
 
+from agents.market_intelligence.ep_rubric import (
+    old_scale_mark as _ep_old_scale_mark, shown_score as _shown_ep_score,
+)
 from agents.market_intelligence.briefing import send_telegram_message
 from agents.market_intelligence.failure_policy import advisory_fail_open
 from agents.market_intelligence.db import (
@@ -1935,7 +1938,7 @@ async def _aggregate_loser_breakdown(window_start: date) -> dict:
                 t.id, t.ticker, t.alert_date, t.signal_type, t.entry_attempt,
                 t.account_mode, t.total_pnl, t.entry_price, t.stop_price,
                 t.orb_high, t.orb_low, t.filled_at, t.closed_at, t.exits,
-                a.ep_score, a.catalyst_quality, a.catalyst AS catalyst_prose,
+                a.ep_score, a.ep_score_scale, a.catalyst_quality, a.catalyst AS catalyst_prose,
                 a.pm_rvol, a.gap_pct
             FROM mi_live_trades t
             LEFT JOIN mi_ep_alerts a
@@ -2111,7 +2114,10 @@ async def _aggregate_loser_breakdown(window_start: date) -> dict:
             "total_pnl": round(float(trade["total_pnl"]), 2),
             "entry_price": float(trade["entry_price"]) if trade.get("entry_price") else None,
             "stop_price": stop_price,
-            "ep_score": float(trade["ep_score"]) if trade.get("ep_score") else None,
+            # on TODAY'S scale (the weekly window can span a score-scale switch, §9.3);
+            # an old-rubric row is left as written and flagged
+            "ep_score": (float(_shown_ep_score(trade)) if trade.get("ep_score") else None),
+            "ep_score_old_scale": bool(_ep_old_scale_mark(trade)),
             "catalyst_quality": trade.get("catalyst_quality"),
             "earnings_boost_fired": earnings_boosted,
             "prose_negative_markers": prose_markers,

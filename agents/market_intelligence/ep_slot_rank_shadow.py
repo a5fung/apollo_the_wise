@@ -175,6 +175,7 @@ logger = logging.getLogger(__name__)
 # Module-level for test patchability (the ep_shortlist_shadow convention) — but the
 # writer takes the caller's POOL, so the money path's mocked pool bounds every read
 # and write this module makes during that call.
+from agents.market_intelligence.ep_rubric import scale_tag_of_copy  # noqa: E402
 from agents.market_intelligence.db import get_pool  # noqa: E402  (kept for parity/tests)
 
 # The briefing's OWN composite sort key — imported, never copied, so rank_composite
@@ -341,6 +342,8 @@ def compute_slot_rank_rows(
             "ticker": t,
             # raw inputs (the persisted record — replayable at $0 forever):
             "ep_score": a.get("ep_score"),
+            # the alert row's own scale, copied with its score (design C4)
+            "ep_score_scale": scale_tag_of_copy(a),
             "gap_pct": a.get("gap_pct"),
             "rs_composite": _rs(t).get("rs_composite"),
             "rs_rank": _rs(t).get("rs_rank"),
@@ -428,7 +431,7 @@ async def snapshot_slot_rank_board(
                     r["vol_percentile"],
                     r["rank_rs"], r["rank_ep_score"], r["rank_composite"],
                     r["rank_adv"], r["rank_alpha"], r["rank_vol_pct"],
-                    r["acting_key"],
+                    r["ep_score_scale"], r["acting_key"],
                 )
                 for r in rows
             ])
@@ -446,8 +449,8 @@ _INSERT_SQL = """
         ep_score, gap_pct, rs_composite, rs_rank, rs_score_date,
         adv_20, score_close, theme_stage, vol_percentile,
         rank_rs, rank_ep_score, rank_composite, rank_adv, rank_alpha, rank_vol_pct,
-        acting_key
-    ) VALUES ($1,$2,$3,$4,$5, $6,$7,$8,$9,$10, $11,$12,$13,$14, $15,$16,$17,$18,$19,$20, $21)
+        ep_score_scale, acting_key
+    ) VALUES ($1,$2,$3,$4,$5, $6,$7,$8,$9,$10, $11,$12,$13,$14, $15,$16,$17,$18,$19,$20, $21, $22)
 """
 
 

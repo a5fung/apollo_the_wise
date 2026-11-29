@@ -44,7 +44,9 @@ def _short(monkeypatch, world=None, task=_REGN_SHORT_TASK):
 def test_short_layout_sections_and_their_order(monkeypatch):
     body = _short(monkeypatch)
     lines = body.split("\n")
-    assert lines[0] == "📋 REGN 2026-10-30 — HIGH 65 · NOT BOUGHT — ran too far past ORB high to chase"
+    # a 2026-10-30 alert stored 65 on the old scale: 50 on today's 0-100 scale (the bar)
+    assert lines[0] == ("📋 REGN 2026-10-30 — HIGH 50 · EP grade C · NOT BOUGHT — "
+                        "ran too far past ORB high to chase")
     marks = ["🎯 WHY HIGH", "🧠 GRADE NOTE", "💰 ENTRY", "⏱ KEY TIMES",
              "Every section and event: /why REGN 2026-10-30 full"]
     at = [lines.index(m) for m in marks]
@@ -108,17 +110,36 @@ def test_an_order_that_existed_shows_the_tape_verdict_in_entry(monkeypatch):
 # ── `full` keeps every current line ──────────────────────────────────────────────────────────
 
 
+def _golden_on_todays_scale(lines: list[str]) -> list[str]:
+    """The pre-#716 goldens were captured on the 2026-08-22 score scale (bar 65). Since the
+    0-100 switch (operator-signed 2026-11-22) `/why` shows a STORED score on today's scale, so
+    a 2026-10-30 alert's 65 reads 50 — exactly three lines move, nothing else: the DETECTED
+    line, the grade line (both also carry the EP letter grade, design §11), and one new line under the score arithmetic (which is still worked on
+    the row's own scale, so it reconciles) saying what the stored number reads today."""
+    out = list(lines)
+    for old, new in (
+            ("🎯 DETECTED — alert tier HIGH · score 65", "🎯 DETECTED — alert tier HIGH · score 50 · EP grade C"),
+            ("   graded 09:35–09:36 ET · grade held all day · score 65 (HIGH — alerted)",
+             "   graded 09:35–09:36 ET · grade held all day · score 50 · EP grade C (HIGH — alerted)")):
+        out[out.index(old)] = new
+    assert out[27].startswith("   HIGH bar 65"), out[27]      # the score section's last line
+    out.insert(28, "   stored on an earlier score scale: 65 there = 50 on today's 0-100 "
+                   "scale, its bar 65 = 50")
+    return out
+
+
 def test_full_equals_todays_output_when_an_order_existed(monkeypatch):
     fx.wire(monkeypatch, fx.unfilled_world())
-    golden = (_FIX / "why_716_unfilled_full_before.txt").read_text()
-    assert fx.render("/why ABCD 2026-10-30 full") == golden
+    golden = (_FIX / "why_716_unfilled_full_before.txt").read_text().split("\n")
+    assert fx.render("/why ABCD 2026-10-30 full").split("\n") == _golden_on_todays_scale(golden)
 
 
 def test_full_for_regn_differs_from_todays_output_only_in_the_no_order_lines(monkeypatch):
     """Two deliberate differences, both the no-order defect: the Fill diagnosis body and the OUTCOME
     line, which printed a 'limit' for an order that never existed."""
     fx.wire(monkeypatch, fx.regn_world())
-    before = (_FIX / "why_716_regn_full_before.txt").read_text().split("\n")
+    before = _golden_on_todays_scale(
+        (_FIX / "why_716_regn_full_before.txt").read_text().split("\n"))
     old_outcome = before.index("   limit $869.88, stop $817.50")
     before[old_outcome] = "   planned buy $869.88, stop $817.50 — no order was placed"
     at = before.index("🔍 Fill diagnosis")
@@ -242,16 +263,22 @@ def test_key_times_collapse_consecutive_duplicates_and_drop_unlisted_types():
 
 
 def test_verdict_header_variants():
-    a = {"score_tier": "HIGH", "ep_score": 61.2}
+    # stored 76.2 on 2026-10-30 (the old scale) reads 61.2 on today's 0-100 scale
+    a = {"score_tier": "HIGH", "ep_score": 76.2}
     t = lambda **k: {"status": "closed", "total_pnl": 120.5, **k}     # noqa: E731
     d = fx.DAY
-    assert _why_verdict_line("X", d, a, None, None, t()).endswith("HIGH 61.2 · BOUGHT — closed +$120.50")
+    assert _why_verdict_line("X", d, a, None, None, t()).endswith(
+        "HIGH 61.2 · EP grade B · BOUGHT — closed +$120.50")
+    # a row that carries its own tag is read from the tag, whatever the date
+    assert _why_verdict_line("X", d, {**a, "ep_score": 61.2, "ep_score_scale": 3}, None, None,
+                             t()).endswith(
+        "HIGH 61.2 · EP grade B · BOUGHT — closed +$120.50")
     assert _why_verdict_line("X", d, a, None, None, t(total_pnl=-80)).endswith("closed -$80.00")
     assert _why_verdict_line("X", d, a, None, None, t(status="filled")).endswith("BOUGHT — position open")
     assert _why_verdict_line("X", d, a, None, None, None).endswith("NOT BOUGHT — no trade record")
     # never alerted, never traded: nothing to be "not bought"
-    assert _why_verdict_line("X", d, None, {"filter_reason": "r", "ep_score": 61.2}, None, None) \
-        == "📋 X 2026-10-30 — not alerted (score 61.2)"
+    assert _why_verdict_line("X", d, None, {"filter_reason": "r", "ep_score": 76.2}, None, None) \
+        == "📋 X 2026-10-30 — not alerted (score 61.2 · EP grade B)"
 
 
 def test_short_builder_survives_every_input_missing():
@@ -267,3 +294,12 @@ def test_float_line_says_it_no_longer_scores():
     assert W["float"]["points"] == 0
     line = _component_line("float", 0, {"float_shares": 20_000_000}, W)
     assert "no longer scores" in line and "pays" not in line
+
+
+def test_a_row_scored_before_the_float_drop_shows_its_float_points_against_their_old_maximum():
+    row = _scored_row()
+    row["score_breakdown"] = {**row["score_breakdown"], "float": 5}
+    out = "\n".join(score_short_lines(row))
+    raw = sum(row["score_breakdown"].values())
+    assert "/5" in out.split("raw")[0]                       # the float part is listed with its old maximum
+    assert f"raw {raw:g} of 70" in out                       # 65 possible + the 5 it was scored under

@@ -301,6 +301,42 @@ ADMISSION_SWITCHES: tuple[tuple[date, str, str, date], ...] = (
 PRE_SWITCH_ADMISSION_ERA = "adm_pre_2026-08-20"
 
 
+# ── SCORE-SCALE switches — its OWN table, read by SCORE READERS ONLY (2026-11-22) ──────────
+# docs/design/ep_score_0_100_scale_2026-11-22.md §4 + critic C5. A change of the NUMBER an EP
+# score is written as. It is NOT an admission switch (who is admitted is byte-identical: the
+# bar moves through the same map as the score) and NOT an exit switch, so it has no row in
+# ADMISSION_SWITCHES (that would relabel every fill from the switch as a new admission era with
+# an identical filter set — the #624 note above warns against exactly this) and none in
+# EXIT_SWITCHES (that would put "rules changed" into the weekly review's era sentence, #662).
+#   version 1  before 2026-08-22: the old rubric's raw numbers, per-regime bars
+#   version 2  2026-08-22: 1.25 x internal + 15, bar 65 (#533 rescale, same day as the rubric)
+#   version 3  the 0-100 switch: 1.25 x internal, bar 50 (operator-signed 2026-11-22)
+# ⚠ SCORE_SCALE_0_100_FROM is the PLANNED deploy day — Saturday 2026-11-28, a market-shut
+# day, so no trading day carries rows on two scales. If the deploy slips, change this ONE
+# date before deploying: the tag back-fill (db.backfill_ep_score_scale), the date fallback
+# for unstamped rows (ep_rubric.scale_version_for_date) and this table all read it.
+# A date cannot split 2026-08-22 itself or a day the separation switch was OFF: a row that
+# carries a stamp (`ep_score_scale`, or the scan log's `ep_bar` + `score_side`) is read from
+# the stamp, and this table is only the fallback for rows with none.
+# (Named `..._FROM`, not `..._DATE`, on purpose: a `*_DATE` name in this module is an EXIT-era
+# switch by convention — the #631 gated reads and two tests anchor on the latest one.)
+SCORE_SCALE_0_100_FROM = date(2026, 11, 28)
+PRE_SWITCH_SCORE_SCALE = 1
+SCORE_SCALE_SWITCHES: tuple[tuple[date, int, str], ...] = (
+    (SEP_SCORE_DATE, 2, "scores shown as 1.25 x internal + 15, bar 65 (#533 rescale)"),
+    (SCORE_SCALE_0_100_FROM, 3, "scores shown 0-100: 1.25 x internal, bar 50 (the +15 dropped)"),
+)
+
+
+def score_scale_as_of(d: date) -> int:
+    """The score-scale version an UNSTAMPED EP score dated `d` is on (see the table above)."""
+    version = PRE_SWITCH_SCORE_SCALE
+    for first_day, ver, _desc in SCORE_SCALE_SWITCHES:
+        if d >= first_day:
+            version = ver
+    return version
+
+
 def admission_era_as_of(d: date) -> str:
     """Label of the LATEST admission switch whose first acting session is on or before d —
     e.g. a fill on 2026-08-27 reads `adm_2026-08-26_rt_universe_authoritative` (the rubric-v4

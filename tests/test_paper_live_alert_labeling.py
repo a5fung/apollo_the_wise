@@ -58,7 +58,7 @@ async def test_insert_skipped_trade_uses_passed_account_mode(monkeypatch):
         signal_type="magna53", account_mode="live",
     )
     # account_mode is the last positional arg of the INSERT
-    assert conn.execute.await_args.args[-1] == "live"
+    assert conn.execute.await_args.args[-2] == "live"   # account_mode ($9); the last bind is ep_score_scale ($10, 2026-11-22)
 
 
 @pytest.mark.asyncio
@@ -68,7 +68,7 @@ async def test_insert_skipped_trade_defaults_to_current_mode(monkeypatch):
     monkeypatch.setattr(lt, "get_pool", AsyncMock(return_value=pool))
     monkeypatch.setattr(constants, "current_account_mode", lambda: "paper")
     await lt._insert_skipped_trade("XYZ", date(2026, 7, 8), None, None, "r", signal_type="magna53")
-    assert conn.execute.await_args.args[-1] == "paper"  # legacy fallback preserved
+    assert conn.execute.await_args.args[-2] == "paper"  # legacy fallback preserved
 
 
 def _wire_summary(monkeypatch, *, paper, live):

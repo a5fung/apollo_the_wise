@@ -181,14 +181,17 @@ def _compute_stats(trades: list[BacktestTrade], initial_capital: float) -> dict[
 
 
 def _score_band(score: float) -> str:
-    if score >= 90:
-        return "90+"
-    elif score >= 80:
-        return "80-89"
-    elif score >= 70:
-        return "70-79"
+    """10-point bands counted up from the acting HIGH bar (read from the constant: a typed
+    70/80/90 was the pre-2026-08-22 bar and went stale twice). Scores are on today's scale."""
+    from agents.market_intelligence.ep_rubric import SEPARATION_BAR as bar
+    if score >= bar + 20:
+        return f"{bar + 20}+"
+    elif score >= bar + 10:
+        return f"{bar + 10}-{bar + 19}"
+    elif score >= bar:
+        return f"{bar}-{bar + 9}"
     else:
-        return "<70"
+        return f"<{bar}"
 
 
 def _append_breakdown(

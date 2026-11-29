@@ -23,13 +23,21 @@ from agents.market_intelligence.ep_score_math import score_math_lines, theme_rea
 from shared.models import AgentRequest
 
 _ET = ZoneInfo("America/New_York")
+
+# These rows are STORED rows from before the 2026-11-28 score-scale switch (bar 65): they are
+# scored with the scale that wrote them (ep_rubric.OUTPUT_SCALE_V2), so the fixture stays the
+# real case it was captured from and `/why` is exercised on an old-scale row.
+from agents.market_intelligence.ep_rubric import (  # noqa: E402
+    OUTPUT_SCALE_V2 as _OUTPUT_SCALE_V2, SCORE_WEIGHTS as _LIVE_WEIGHTS,
+)
+_V2_WEIGHTS = {**_LIVE_WEIGHTS, "output_scale": _OUTPUT_SCALE_V2}
 _SCAN_AT = datetime(2026, 10, 29, 9, 55, tzinfo=_ET)
 
 
 def _scored_row(*, gap=10.76, quality="strong", adv_dollar=300_000_000, float_shares=120_000_000,
                 vol_pct=50.0, theme=False, mult=1.0, weights=None, bar=65.0, side="separation"):
     """A scan-log row built from the real scorer's own output."""
-    kw = {} if weights is None else {"weights": weights}
+    kw = {"weights": _V2_WEIGHTS if weights is None else weights}
     score, breakdown = _score_ep(
         gap_pct=gap, rel_volume=3.0, catalyst_quality=quality,
         profile={"floatShares": float_shares}, regime_multiplier=mult,

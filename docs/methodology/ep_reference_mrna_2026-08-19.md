@@ -1,5 +1,7 @@
 # THE REFERENCE EP — MRNA, 2026-08-19
 
+> **Score-scale note (2026-11-22):** every EP score quoted in this document is on the scale of its day. From the 2026-11-28 switch scores run 0-100 and read exactly 15 lower: MRNA's reference read 105 (Bull) / 90 (non-Bull) is **90 / 75** today, and the alert bar 65 reads **50**. Nothing about what alerts changed (`docs/setups/magna53_ep.md` change log 2026-11-22).
+
 > 📜 **THE PRINCIPLES (P1-P10) + THE GOAL live in `docs/roadmap/ep_profitability_program.md` § THE PRINCIPLES.** Read them before any analysis, card or proposal here — they are the operator's own rules, in precedence order, and they govern this document. Cite by name (P1, P2…). ⚖ THE LINE sits above all of them.
 
 

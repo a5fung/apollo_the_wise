@@ -46,6 +46,7 @@ from agents.market_intelligence.constants import (
     REGIME_SIZING_FALLBACK_MULTIPLIER,
     MAX_POSITION_PCT,
 )
+from agents.market_intelligence.ep_rubric import scale_tag_of_copy
 from agents.market_intelligence.db import (
     BREAKOUT_V1_STRATEGY_ID,
     get_pool,
@@ -708,6 +709,7 @@ async def prepare_orb_order(
         "orb_low": orb_low,
         "atr_14": atr_14,
         "ep_score": alert.get("ep_score"),
+        "ep_score_scale": scale_tag_of_copy(alert, alert.get("alert_date")),
         "catalyst_quality": alert.get("catalyst_quality"),
         "gap_pct": alert.get("gap_pct"),
         "regime": regime_record.get("regime") if regime_record else None,
@@ -1225,7 +1227,7 @@ async def attempt_day1_reentry(
         trade = await conn.fetchrow("""
             SELECT id, ticker, entry_price, entry_shares, remaining_shares,
                    orb_high, orb_low, stop_price, atr_14, stop_order_id, entry_attempt,
-                   exits, ep_score, catalyst_quality, gap_pct, regime, alert_date,
+                   exits, ep_score, ep_score_scale, catalyst_quality, gap_pct, regime, alert_date,
                    account_mode, signal_type
             FROM mi_live_trades WHERE id = $1
         """, trade_id)

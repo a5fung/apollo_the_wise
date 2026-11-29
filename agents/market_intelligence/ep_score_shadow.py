@@ -15,9 +15,11 @@ record's contract — see catalyst_tier_shadow.py):
                                    uniform bar — ep_rubric.SCORE_WEIGHTS /
                                    SEPARATION_BAR). Since the #533 RESCALE
                                    (2026-08-22) these are on the PRESENTED
-                                   scale (1.25 x raw + 15, bar 65); the row's
-                                   own sep_bar column stamps which scale a row
-                                   used (40 = pre-rescale raw, 65 = presented).
+                                   scale; the row's own sep_bar column stamps
+                                   which scale a row used (40 = pre-rescale
+                                   raw, 65 = 1.25 x raw + 15, 50 = the 0-100
+                                   scale 1.25 x raw, from 2026-11-28) — read
+                                   it with ep_rubric.scale_version_from_stamp.
   legacy_score_* / legacy_tier_* = ALWAYS the pre-2026-08-22 rubric
                                    (SCORE_WEIGHTS_LEGACY), tiered at the
                                    per-regime bar (65/70/75/80) — old raw

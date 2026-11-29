@@ -2,13 +2,13 @@
 
 THE DEFECT: the operator saw "regime Choppy, EP bar 75" while a live EP (CEG) traded at score 65.
 Since #533 (2026-08-22) the bar that acts is `ep_rubric.resolve_ep_bar(separation_on, regime_bar)`:
-SEPARATION_BAR (65) in EVERY regime while the `ep_score_separation` toggle is ON (default); the
+SEPARATION_BAR (50 since the 2026-11-28 0-100 scale; 65 before) in EVERY regime while the `ep_score_separation` toggle is ON (default); the
 per-regime bar (`mi_market_regime.ep_threshold` 65/70/75/80) acts only while it is OFF. Several
 display surfaces printed the stored regime bar as "the EP bar" / "EP filter", and the regime
 description said "raise EP bar".
 
 DISPLAY ONLY: these tests pin what the surfaces SAY. Nothing here scores, gates or sizes.
-Each surface is exercised with the toggle ON (shows 65, never the regime's 70/75) and OFF (the
+Each surface is exercised with the toggle ON (shows the separation bar, never the regime's 70/75) and OFF (the
 revert path still shows the per-regime bar — the old text must stay truthful).
 """
 from __future__ import annotations
@@ -58,7 +58,7 @@ def _choppy(**over):
 def test_toggle_on_the_acting_bar_is_the_separation_bar_in_every_regime(monkeypatch, regime_bar):
     _toggle(monkeypatch, True)
     assert asyncio.run(acting_ep_bar(regime_bar)) == (SEPARATION_BAR, True)
-    assert SEPARATION_BAR == 65
+    assert SEPARATION_BAR == 50
 
 
 @pytest.mark.parametrize("regime_bar", [65, 70, 75, 80])
@@ -82,7 +82,7 @@ def test_annotate_stamps_a_copy_and_never_mutates_the_db_row(monkeypatch):
     _toggle(monkeypatch, True)
     row = _choppy()
     out = asyncio.run(annotate_acting_bar(row))
-    assert out["acting_ep_bar"] == 65 and out["separation_on"] is True
+    assert out["acting_ep_bar"] == 50 and out["separation_on"] is True
     assert out["ep_threshold"] == 75                      # the stored row's field is untouched
     assert "acting_ep_bar" not in row and "separation_on" not in row
 
@@ -94,10 +94,10 @@ def test_a_bare_unannotated_row_renders_the_legacy_bar():
 
 # ── briefing: the regime block + the morning line ────────────────────────────────────────────
 
-def test_regime_section_shows_65_not_the_regime_bar_when_separation_is_on(monkeypatch):
+def test_regime_section_shows_the_acting_bar_not_the_regime_bar_when_separation_is_on(monkeypatch):
     _toggle(monkeypatch, True)
     out = _format_regime_section(asyncio.run(annotate_acting_bar(_choppy())))
-    assert "filter ≥65 — same bar in every regime" in out
+    assert "filter ≥50 — same bar in every regime" in out
     assert "75" not in out and "raise your bar" not in out
 
 
@@ -114,7 +114,7 @@ def test_morning_briefing_line_follows_the_toggle(monkeypatch):
         _toggle(monkeypatch, value)
         regime = asyncio.run(annotate_acting_bar(_choppy(ep_threshold=70)))
         sink.append(_format_morning_briefing(regime=regime, ep_alerts=[], briefing_date="2026-10-06"))
-    assert "EP filter ≥65 — same bar in every regime" in on[0] and "≥70" not in on[0]
+    assert "EP filter ≥50 — same bar in every regime" in on[0] and "≥70" not in on[0]
     assert "EP filter ≥70 — choppy, raise your bar" in off[0]
 
 
@@ -150,7 +150,7 @@ def test_delta_brief_flip_says_the_bar_is_unchanged_when_separation_is_on(monkey
     lines, flipped = _regime_material(_data(row, ["Correcting", "Choppy"], [75, 70]))
     text = "\n".join(lines)
     assert flipped
-    assert "EP bar ≥65 (same in every regime) · size ≈0.50×" in text
+    assert "EP bar ≥50 (same in every regime) · size ≈0.50×" in text
     assert "tightened" not in text and "EP filter" not in text
 
 
@@ -179,7 +179,7 @@ def test_delta_brief_state_line_follows_the_toggle(monkeypatch):
     on = _regime_state_line(_data(asyncio.run(annotate_acting_bar(_choppy())), ["Choppy"] * 3, [75] * 3))
     _toggle(monkeypatch, False)
     off = _regime_state_line(_data(asyncio.run(annotate_acting_bar(_choppy())), ["Choppy"] * 3, [75] * 3))
-    assert "EP bar ≥65" in on and "filter" not in on and "75" not in on
+    assert "EP bar ≥50" in on and "filter" not in on and "75" not in on
     assert "filter ≥75" in off and "EP bar" not in off
 
 
@@ -260,7 +260,7 @@ def _hud_patches(monkeypatch, regime):
 def test_hud_regime_line_shows_the_acting_bar(monkeypatch):
     agent_mod = _hud_patches(monkeypatch, {"regime": "Choppy", "ep_threshold": 75, "qqq_ema_bullish": True})
     _toggle(monkeypatch, True)
-    assert "EP bar: 65" in asyncio.run(agent_mod._build_hud_text())
+    assert "EP bar: 50" in asyncio.run(agent_mod._build_hud_text())
     _toggle(monkeypatch, False)
     off = asyncio.run(agent_mod._build_hud_text())
     assert "EP bar: 75" in off
@@ -277,7 +277,7 @@ def test_ep_query_with_no_alerts_shows_the_acting_bar(monkeypatch):
     agent = agent_mod.MarketIntelligenceAgent()
     _toggle(monkeypatch, True)
     on = asyncio.run(agent._handle_ep_query(req)).result
-    assert "(EP bar: 65+)" in on and "75" not in on
+    assert "(EP bar: 50+)" in on and "75" not in on
     _toggle(monkeypatch, False)
     assert "(EP bar: 75+)" in asyncio.run(agent._handle_ep_query(req)).result
 

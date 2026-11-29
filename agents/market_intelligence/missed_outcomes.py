@@ -39,6 +39,7 @@ from datetime import date, timedelta
 from typing import Optional
 
 from agents.market_intelligence.db import get_pool
+from agents.market_intelligence.ep_rubric import scale_version_sql
 
 # #595 — the SAME floor the live scan admits on, imported rather than restated. A second copy
 # would drift the moment the operator moves the floor (it went 10.0 -> 9.0 on 2026-08-19), and
@@ -263,6 +264,31 @@ _SKIP_CATEGORY_CASE_SQL = """
 """
 
 
+# ── EP score scale tag (design §4.3 / C4, 2026-11-22) ────────────────────────
+# Both tables COPY a score out of mi_ep_scan_log ('scan_filter' rows) or
+# mi_ep_alerts (the rest), so the tag is the SOURCE row's own scale — its tag /
+# bar stamp / date via the shared ep_rubric SQL twins — never "current".
+# `wr` = the final SELECT's `with_returns` alias in both writers.
+EP_SCORE_SCALE_TABLES = (
+    ("mi_ep_missed_outcomes", "ep_score", "alert_date"),
+    ("mi_cap_plus_one_shadow", "ep_score", "alert_date"),
+)
+_MISSED_SCALE_TAG_SQL = f"""CASE
+                WHEN wr.ep_score IS NULL THEN NULL
+                WHEN wr.source = 'scan_filter' THEN (
+                    SELECT {scale_version_sql(None, "s.scan_date", bar_col="s.ep_bar", side_col="s.score_side")}
+                      FROM mi_ep_scan_log s
+                     WHERE s.ticker = wr.ticker AND s.scan_date = wr.alert_date
+                       AND s.filter_reason IS NOT NULL
+                     ORDER BY s.created_at DESC LIMIT 1)
+                ELSE (
+                    SELECT {scale_version_sql("a.ep_score_scale", "a.alert_date")}
+                      FROM mi_ep_alerts a
+                     WHERE a.ticker = wr.ticker AND a.alert_date = wr.alert_date
+                     ORDER BY a.created_at DESC LIMIT 1)
+            END"""
+
+
 # ── Schema init ──────────────────────────────────────────────────────────────
 
 async def ensure_missed_outcomes_schema() -> None:
@@ -277,6 +303,7 @@ async def ensure_missed_outcomes_schema() -> None:
                 skip_reason TEXT,
                 skip_category TEXT NOT NULL,
                 ep_score FLOAT,
+                ep_score_scale SMALLINT,  -- which scale ep_score is on (ep_rubric SCALE_V*); no default: NULL = unstamped
                 gap_pct FLOAT,
                 rel_volume FLOAT,
                 catalyst_quality TEXT,
@@ -331,6 +358,7 @@ async def ensure_missed_outcomes_schema() -> None:
                 ticker            TEXT NOT NULL,
                 alert_date        DATE NOT NULL,
                 ep_score          FLOAT,
+                ep_score_scale    SMALLINT,  -- copied with ep_score from mi_ep_missed_outcomes
                 catalyst_quality  TEXT,
                 ret_5d            FLOAT,
                 max_high_5d       FLOAT,
@@ -340,6 +368,9 @@ async def ensure_missed_outcomes_schema() -> None:
             );
             CREATE INDEX IF NOT EXISTS idx_cap_plus_one_shadow_date
                 ON mi_cap_plus_one_shadow(alert_date DESC);
+            -- EP score 0-100 (2026-11-22): the scale tag (design §4.3). No default.
+            ALTER TABLE mi_ep_missed_outcomes ADD COLUMN IF NOT EXISTS ep_score_scale SMALLINT;
+            ALTER TABLE mi_cap_plus_one_shadow ADD COLUMN IF NOT EXISTS ep_score_scale SMALLINT;
         """)
 
 
@@ -359,9 +390,9 @@ async def record_cap_plus_one_shadow() -> dict:
     async with pool.acquire() as conn:
         await conn.execute("""
             INSERT INTO mi_cap_plus_one_shadow
-                (ticker, alert_date, ep_score, catalyst_quality,
+                (ticker, alert_date, ep_score, ep_score_scale, catalyst_quality,
                  ret_5d, max_high_5d, outcome_updated_at)
-            SELECT ticker, alert_date, ep_score, catalyst_quality,
+            SELECT ticker, alert_date, ep_score, ep_score_scale, catalyst_quality,
                    ret_5d, max_high_5d,
                    CASE WHEN ret_5d IS NOT NULL OR max_high_5d IS NOT NULL
                         THEN NOW() ELSE NULL END
@@ -369,6 +400,10 @@ async def record_cap_plus_one_shadow() -> dict:
             WHERE skip_category = 'cap_blocked'
             ON CONFLICT (ticker, alert_date) DO UPDATE SET
                 ep_score          = COALESCE(EXCLUDED.ep_score, mi_cap_plus_one_shadow.ep_score),
+                -- the tag travels with the score it describes
+                ep_score_scale    = CASE WHEN EXCLUDED.ep_score IS NOT NULL
+                                         THEN EXCLUDED.ep_score_scale
+                                         ELSE mi_cap_plus_one_shadow.ep_score_scale END,
                 catalyst_quality  = COALESCE(EXCLUDED.catalyst_quality, mi_cap_plus_one_shadow.catalyst_quality),
                 ret_5d            = COALESCE(EXCLUDED.ret_5d, mi_cap_plus_one_shadow.ret_5d),
                 max_high_5d       = COALESCE(EXCLUDED.max_high_5d, mi_cap_plus_one_shadow.max_high_5d),
@@ -661,7 +696,7 @@ async def refresh_missed_outcomes(
         )
         INSERT INTO mi_ep_missed_outcomes (
             ticker, alert_date, source, skip_reason, skip_category,
-            ep_score, gap_pct, rel_volume, catalyst_quality,
+            ep_score, ep_score_scale, gap_pct, rel_volume, catalyst_quality,
             open_d0, close_d0, open_gap_pct, setup_at_open,
             ret_1d, ret_5d, ret_20d, max_high_5d, max_high_20d,
             last_refreshed_at
@@ -674,7 +709,8 @@ async def refresh_missed_outcomes(
             -- second copy is exactly how this file's categorisation logic
             -- could silently drift out of sync with itself.
             {_SKIP_CATEGORY_CASE_SQL} AS skip_category,
-            ep_score, gap_pct, rel_volume, catalyst_quality,
+            ep_score, {_MISSED_SCALE_TAG_SQL} AS ep_score_scale,
+            gap_pct, rel_volume, catalyst_quality,
             open_d0, close_d0,
             -- #595: the gap AS IT STOOD AT THE BELL, and whether a setup still existed then.
             CASE WHEN prev_close_d0 > 0 AND open_d0 IS NOT NULL
@@ -694,11 +730,12 @@ async def refresh_missed_outcomes(
             CASE WHEN open_d0 > 0 AND max_high_20d IS NOT NULL
                  THEN (max_high_20d - open_d0) / open_d0 ELSE NULL END AS max_high_20d,
             NOW() AS last_refreshed_at
-        FROM with_returns
+        FROM with_returns wr
         ON CONFLICT (ticker, alert_date, source) DO UPDATE SET
             skip_reason       = EXCLUDED.skip_reason,
             skip_category     = EXCLUDED.skip_category,
             ep_score          = EXCLUDED.ep_score,
+            ep_score_scale    = EXCLUDED.ep_score_scale,
             gap_pct           = EXCLUDED.gap_pct,
             rel_volume        = EXCLUDED.rel_volume,
             catalyst_quality  = EXCLUDED.catalyst_quality,
@@ -937,7 +974,7 @@ _MISSED_OUTCOMES_BACKFILL_SQL = f"""
     )
     INSERT INTO mi_ep_missed_outcomes (
         ticker, alert_date, source, skip_reason, skip_category,
-        ep_score, gap_pct, rel_volume, catalyst_quality,
+        ep_score, ep_score_scale, gap_pct, rel_volume, catalyst_quality,
         open_d0, close_d0,
         ret_1d, ret_5d, ret_20d, max_high_5d, max_high_20d,
         last_refreshed_at
@@ -945,7 +982,8 @@ _MISSED_OUTCOMES_BACKFILL_SQL = f"""
     SELECT
         ticker, alert_date, source, skip_reason,
         {_SKIP_CATEGORY_CASE_SQL} AS skip_category,
-        ep_score, gap_pct, rel_volume, catalyst_quality,
+        ep_score, {_MISSED_SCALE_TAG_SQL} AS ep_score_scale,
+        gap_pct, rel_volume, catalyst_quality,
         open_d0, close_d0,
         CASE WHEN open_d0 > 0 AND close_d1 IS NOT NULL
              THEN (close_d1 - open_d0) / open_d0 ELSE NULL END AS ret_1d,
@@ -958,7 +996,7 @@ _MISSED_OUTCOMES_BACKFILL_SQL = f"""
         CASE WHEN open_d0 > 0 AND max_high_20d IS NOT NULL
              THEN (max_high_20d - open_d0) / open_d0 ELSE NULL END AS max_high_20d,
         NOW() AS last_refreshed_at
-    FROM with_returns
+    FROM with_returns wr
     ON CONFLICT (ticker, alert_date, source) DO NOTHING
 """
 

@@ -5671,11 +5671,13 @@ async def _lattice_prevented_alerts(c, window_days: "list[date]") -> "dict[str, 
         return {"prevented": [], "caused": [], "uncountable": None}
 
     from agents.market_intelligence.ep_rubric import (
-        SCORE_WEIGHTS as _epw, resolve_conviction_floor as _floor_fn, apply_output_scale)
+        SCORE_WEIGHTS as _epw, resolve_conviction_floor as _floor_fn, apply_output_scale,
+        OUTPUT_SCALE_BY_VERSION as _scale_by_ver, scale_version_from_stamp as _ver_of_bar,
+        CURRENT_SCALE_VERSION as _cur_ver, SCALE_V2 as _v2,
+        SCALE_V3_SWITCH_DATE as _switch_date)
     _cat_pts = _epw["catalyst"]["points"]
     _cat_default = _epw["catalyst"]["default"]
     _floor_rules = _epw["conviction_floor"]["rules"]
-    _scale = _epw.get("output_scale")
 
     out: "dict[str, Any]" = {"prevented": [], "caused": [], "uncountable": 0}
     for r in rows:
@@ -5698,6 +5700,17 @@ async def _lattice_prevented_alerts(c, window_days: "list[date]") -> "dict[str, 
                 or r.get("acted_catalyst_quality") != acted_cq):
             out["uncountable"] += 1
             continue
+        # THE ROW'S OWN SCALE, from the bar it was stamped with (40 = no rescale, 65 =
+        # 1.25x+15, 50 = 1.25x) — never the current table's: this window spans a scale
+        # switch, and inverting an old row with today's transform backs out a wrong regime
+        # multiplier. A separation-side row whose bar names no known scale is read by its
+        # date: before the 0-100 switch the only presented separation scale was version 2,
+        # from it today's (an undated row: today's — what this function did before).
+        _ver = _ver_of_bar(ep_bar, "separation")
+        if _ver not in _scale_by_ver:
+            _d = r.get("scan_date")
+            _ver = _v2 if (_d is not None and _d < _switch_date) else _cur_ver
+        _scale = _scale_by_ver[_ver]
         try:
             other_raw_sum = sum(v for k, v in breakdown.items()
                                  if k not in ("catalyst", "conviction_floor"))

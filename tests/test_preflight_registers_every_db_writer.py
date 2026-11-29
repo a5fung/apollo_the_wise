@@ -49,8 +49,8 @@ _UNREGISTERED_AT_GATE_BIRTH = {
     "EP_ALERT_VOL_LANDMARK_UPDATE_SQL":
         "vol_alert_vs_max telemetry UPDATE from the 16:10 EOD recap; shape pinned by "
         "tests/test_vol_profile.py, never prepared at deploy",
-    "_DELAYED_WATCH_UPSERT_SQL":
-        "delayed-entry watch-lane UPSERT (mi_delayed_entry_watch); never prepared at deploy",
+    # _DELAYED_WATCH_UPSERT_SQL left the set 2026-11-22: it writes ep_score_scale and is now
+    # prepared at deploy (scripts/preflight_db_updates.py, EP score 0-100)
 }
 
 

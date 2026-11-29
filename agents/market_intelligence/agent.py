@@ -72,7 +72,10 @@ from agents.market_intelligence.collector import et_today, search_news_perplexit
 from agents.market_intelligence.ep_detector import run_ep_scan, MIN_GAP_PCT, MIN_PREV_CLOSE, MIN_PREMARKET_SHARES, MAX_EXTENSION_PCT, EP_COOLDOWN_DAYS
 from agents.market_intelligence.rs_engine import run_rs_engine, score_single_ticker
 from agents.market_intelligence.regime import run_regime_engine, get_current_regime
-from agents.market_intelligence.ep_rubric import acting_ep_bar, annotate_acting_bar
+from agents.market_intelligence.ep_rubric import (
+    acting_ep_bar, annotate_acting_bar, attach_shown_score, grade_mark, old_scale_mark,
+    score_with_marks, shown_score,
+)
 from agents.market_intelligence.theme_engine import (
     run_theme_engine, get_today_themes, PerplexityUnavailableError,
 )
@@ -504,7 +507,7 @@ def _format_catalyst_grade_block(grade: dict, analysis_cap: int = 400) -> list[s
     _bits.append("grade held all day" if not _rc else f"grade changed {_rc}x intraday")
     if grade.get("live_ep_score") is not None:
         _tier = grade.get("live_tier")
-        _bits.append(f"score {float(grade['live_ep_score']):.0f} "
+        _bits.append(f"score {score_with_marks(grade, 'live_ep_score')} "
                      + (f"({_tier} — alerted)" if _tier == "HIGH"
                         else f"({_tier} — briefing only)" if _tier
                         else "(under the alert bar — no alert)"))
@@ -814,13 +817,21 @@ def _why_bought_phrase(trade) -> str:
 
 def _why_verdict_line(ticker: str, target_date, alert, scan, grade, trade) -> str:
     if alert:
-        what = f"{alert.get('score_tier') or 'alert'} {float(alert.get('ep_score') or 0):g}"
+        # stored rows: each on TODAY'S scale by its own stamp (design §4.4)
+        what = (f"{alert.get('score_tier') or 'alert'} "
+                f"{float(shown_score(alert, row_date=target_date) or 0):g}"
+                f"{old_scale_mark(alert, row_date=target_date)}"
+                f"{grade_mark(alert, row_date=target_date)}")
     elif scan and scan.get("filter_reason"):
-        sc = scan.get("ep_score")
-        what = "not alerted" + (f" (score {float(sc):g})" if sc is not None else "")
+        sc = shown_score(scan, row_date=target_date)
+        what = "not alerted" + (
+            f" (score {float(sc):g}{grade_mark(scan, row_date=target_date)})"
+            if sc is not None else "")
     elif grade:
-        gs = grade.get("live_ep_score")
-        what = "graded, never alerted" + (f" (score {float(gs):g})" if gs is not None else "")
+        gs = shown_score(grade, "live_ep_score", row_date=target_date)
+        what = "graded, never alerted" + (
+            f" (score {float(gs):g}{grade_mark(grade, 'live_ep_score', row_date=target_date)})"
+            if gs is not None else "")
     else:
         what = "no alert"
     # A name that never alerted and never traded has nothing to be "not bought": say only that.
@@ -1397,7 +1408,7 @@ class MarketIntelligenceAgent(BaseAgent):
                     """)
                     recent_closed = await conn.fetch("""
                         SELECT ticker, alert_date, entry_price, total_pnl,
-                               hold_days, exits, catalyst_quality, ep_score,
+                               hold_days, exits, catalyst_quality, ep_score, ep_score_scale,
                                entry_shares  -- #706: the % win/loss frame
                         FROM mi_live_trades
                         WHERE status = 'closed'
@@ -1442,6 +1453,7 @@ class MarketIntelligenceAgent(BaseAgent):
                 for _r in recent_closed:
                     _rd = dict(_r)
                     _rd["return_pct"] = trade_return_pct(_rd)  # #706
+                    attach_shown_score(_rd)   # the channel renders ep_score_shown
                     recent_closed_out.append(_rd)
 
                 closed_count = (stats["winners"] or 0) + (stats["losers"] or 0)
@@ -4209,12 +4221,13 @@ class MarketIntelligenceAgent(BaseAgent):
                 sd = r["scan_date"]
                 sds = sd.isoformat() if hasattr(sd, "isoformat") else str(sd)
                 fr = r.get("filter_reason")
-                sc = r.get("ep_score")
+                sc = shown_score(r)   # a stored row, on today's scale
                 tier = r.get("score_tier")
                 if fr:
                     lines.append(f"  {sds} · dropped — {fr}")
                 elif sc is not None:
-                    lines.append(f"  {sds} · scored {int(sc)} {tier or ''}".rstrip())
+                    lines.append(
+                        f"  {sds} · scored {int(sc)}{grade_mark(r)} {tier or ''}".rstrip())
                 else:
                     lines.append(f"  {sds} · evaluated")
 
@@ -5096,7 +5109,7 @@ class MarketIntelligenceAgent(BaseAgent):
             # mi_paper_trades column directly is simpler if it exists).
             shares_col = "entry_shares" if LIVE_TRADING_ENABLED else "NULL::float AS entry_shares"
             rows = await conn.fetch(f"""
-                SELECT ticker, alert_date, ep_score, gap_pct, catalyst_quality, regime,
+                SELECT ticker, alert_date, ep_score, ep_score_scale, gap_pct, catalyst_quality, regime,
                        status, skip_reason,
                        {entry_col} AS entry_price, orb_high, orb_low, stop_price,
                        total_pnl, hold_days,
@@ -5177,7 +5190,8 @@ class MarketIntelligenceAgent(BaseAgent):
             pnl_positive = (r["total_pnl"] or 0) > 0
             status_emoji = "🟡" if is_open else ("✅" if pnl_positive else ("⊘" if is_skipped(r) else "❌"))
             date_str = r["alert_date"].strftime("%b %d")
-            score = f"score={r['ep_score']:.0f}" if r["ep_score"] else ""
+            score = (f"score={score_with_marks(r)}"
+                     if r["ep_score"] else "")
             gap = f"gap={r['gap_pct']:.1f}%" if r["gap_pct"] else ""
 
             num_attempts = r.get("entry_attempt") or _attempt_count(r.get("entries"))
@@ -5366,12 +5380,12 @@ class MarketIntelligenceAgent(BaseAgent):
                 if scan_entry.get("gap_pct"):
                     lines.append(f"   Gap at scan time: {scan_entry['gap_pct']:.1f}%")
             elif scan_entry.get("ep_score"):
-                score = scan_entry["ep_score"]
+                score = shown_score(scan_entry)
                 tier = scan_entry.get("score_tier") or "below threshold"
                 lines.append(f"✅ Passed all filters — scored {score:.0f} ({tier})")
                 if tier not in ("HIGH", "MODERATE"):
                     # Side-agnostic since the #533 rescale: separation side has
-                    # no MODERATE cutline (skip = below the presented bar 65);
+                    # no MODERATE cutline (skip = below the presented bar);
                     # legacy side's cutline is 50. The skip row's filter_reason
                     # (handled above) carries the exact acting number.
                     root_cause = f"score {score:.0f} was below the alert bar"
@@ -5564,7 +5578,7 @@ class MarketIntelligenceAgent(BaseAgent):
                 tier_icon = "🔥" if a.get("score_tier") == "HIGH" else "⚡"
                 rs_str = f"  RS {a['rs_composite']:.0f}" if a.get("rs_composite") else ""
                 lines.append(
-                    f"  {tier_icon} `{a['ticker']}` score {a['ep_score']:.0f}"
+                    f"  {tier_icon} `{a['ticker']}` score {score_with_marks(a, row_date=dt)}"
                     f"  gap {a['gap_pct']:.1f}%  {a.get('catalyst_quality','?')}{rs_str}"
                 )
 
@@ -6604,7 +6618,7 @@ class MarketIntelligenceAgent(BaseAgent):
             target_date = _resolved or et_today()
         async with pool.acquire() as conn:
             alert = await conn.fetchrow("""
-                SELECT ticker, alert_date, score_tier, ep_score, gap_pct,
+                SELECT ticker, alert_date, score_tier, ep_score, ep_score_scale, gap_pct,
                        catalyst, catalyst_quality, rel_volume,
                        grade_engine_authority, baseline_floor_tier, judge_tier,
                        judge_direction, judge_materiality_tier, judge_rationale,
@@ -6634,7 +6648,8 @@ class MarketIntelligenceAgent(BaseAgent):
             # #171 — was it scanned but not alerted (cooldown etc.)? answers
             # "why didn't X alert?" when there's no mi_ep_alerts row.
             scan = await conn.fetchrow("""
-                SELECT filter_reason, ep_score, gap_pct, score_tier
+                SELECT filter_reason, ep_score, gap_pct, score_tier,
+                       ep_bar, score_side, scan_date
                 FROM mi_ep_scan_log
                 WHERE ticker = $1 AND scan_date = $2
                 ORDER BY scan_time_et DESC NULLS LAST, id DESC
@@ -6686,7 +6701,7 @@ class MarketIntelligenceAgent(BaseAgent):
             # both an underscore in a Markdown surface and the fusion the operator hit.
             lines.append(
                 f"🎯 DETECTED — alert tier {alert['score_tier']} · "
-                f"score {int(alert['ep_score'] or 0)}"
+                f"score {int(shown_score(alert) or 0)}{old_scale_mark(alert)}{grade_mark(alert)}"
             )
             lines.append(
                 f"   gap {float(alert.get('gap_pct') or 0):+.1f}% · catalyst grade "
@@ -6754,7 +6769,8 @@ class MarketIntelligenceAgent(BaseAgent):
                 scan_bits = [f"gap {float(scan.get('gap_pct') or 0):+.1f}%"]
                 if scan.get("ep_score") is not None:
                     scan_bits.append(
-                        f"scan score {int(scan['ep_score'])} {scan.get('score_tier') or ''}".rstrip()
+                        f"scan score {int(shown_score(scan))}{grade_mark(scan)} "
+                        f"{scan.get('score_tier') or ''}".rstrip()
                     )
                 lines.append("   " + ", ".join(scan_bits))
             else:
@@ -7812,7 +7828,7 @@ class MarketIntelligenceAgent(BaseAgent):
                 """, book, *scope_args)
                 closed_rows = await conn.fetch(f"""
                     SELECT ticker, entry_price, total_pnl, hold_days,
-                           exits, ep_score, closed_at,
+                           exits, ep_score, ep_score_scale, alert_date, closed_at,
                            hard_stop, orb_low, entry_shares  -- #696: the R frame
                     FROM mi_live_trades
                     WHERE status = 'closed'
@@ -8048,7 +8064,7 @@ class MarketIntelligenceAgent(BaseAgent):
         if view == "skipped":
             async with pool.acquire() as conn:
                 rows = await conn.fetch(f"""
-                    SELECT ticker, alert_date, ep_score, gap_pct, catalyst_quality,
+                    SELECT ticker, alert_date, ep_score, ep_score_scale, gap_pct, catalyst_quality,
                            status, skip_reason, orb_high, orb_low, atr_14
                     FROM mi_live_trades
                     WHERE status IN ('skipped', 'cancelled', 'order_failed')
@@ -8066,7 +8082,8 @@ class MarketIntelligenceAgent(BaseAgent):
             for r in rows:
                 d_str = r["alert_date"].strftime("%b %d")
                 gap = f" gap={r['gap_pct']:.1f}%" if r['gap_pct'] else ""
-                score = f" score={r['ep_score']:.0f}" if r['ep_score'] else ""
+                score = (f" score={score_with_marks(r)}"
+                         if r['ep_score'] else "")
                 reason = humanize(r['skip_reason']) or "unknown"
                 orb_hint = ""
                 if r['orb_high'] and r['orb_low']:
@@ -8081,7 +8098,7 @@ class MarketIntelligenceAgent(BaseAgent):
             async with pool.acquire() as conn:
                 rows = await conn.fetch(f"""
                     SELECT ticker, entry_price, total_pnl, hold_days,
-                           exits, ep_score, closed_at,
+                           exits, ep_score, ep_score_scale, alert_date, closed_at,
                            hard_stop, orb_low, entry_shares  -- #696: the R frame
                     FROM mi_live_trades
                     WHERE status = 'closed'

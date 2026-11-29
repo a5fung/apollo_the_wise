@@ -389,6 +389,9 @@ async def record_catalyst_tier_shadow(
                         item.get("deal_role"), item.get("deal_status"),
                         item.get("deal_consideration"),
                         _clip(item.get("deal_counterparty"), _DEAL_COUNTERPARTY_MAX_CHARS),
+                        # the scale of live_ep_score ($24), appended last ($35); NULL
+                        # with a NULL score (a pre-grade record)
+                        item.get("ep_score_scale") if item.get("ep_score") is not None else None,
                     )
                     written += 1
                 except Exception as e:
@@ -415,14 +418,16 @@ _UPSERT_SQL = """
         gap_pct_first, gap_pct_last, adv_dollar, rel_volume,
         projected_vol_multiple, live_ep_score, live_tier, grounded_len, live_side,
         claude_analysis, news_summary, grounded_head,
-        deal_role, deal_status, deal_consideration, deal_counterparty
+        deal_role, deal_status, deal_consideration, deal_counterparty,
+        ep_score_scale
     ) VALUES (
         $1,$2,$3,$3, $4,$4, $5,$5,$6,$6, 0,
         $7,$8,$9,$10, $11,$12,$13,$14,
         $15,$16,$17,$18,$19,
         $20,$20,$21,$22,$23,$24,$25,$26,$27,
         $28,$29,$30,
-        $31,$32,$33,$34
+        $31,$32,$33,$34,
+        $35::smallint
     )
     ON CONFLICT (scan_date, ticker) DO UPDATE SET
         last_seen_et       = EXCLUDED.last_seen_et,
@@ -451,6 +456,7 @@ _UPSERT_SQL = """
         rel_volume         = EXCLUDED.rel_volume,
         projected_vol_multiple = EXCLUDED.projected_vol_multiple,
         live_ep_score      = EXCLUDED.live_ep_score,
+        ep_score_scale     = EXCLUDED.ep_score_scale,
         live_tier          = EXCLUDED.live_tier,
         grounded_len       = EXCLUDED.grounded_len,
         live_side          = EXCLUDED.live_side,

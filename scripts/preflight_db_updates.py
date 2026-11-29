@@ -623,6 +623,53 @@ SHADOW_WRITER_STATEMENTS: list[tuple[str, str]] = [
 ]
 
 
+# EP score 0-100 (2026-11-22): the scale-tag back-fill's statements, DERIVED from db.py's own
+# table list (39 = 13 tables x probe + two UPDATEs). They run once at market-agent boot inside a
+# per-table try/except, so a statement Postgres rejects would be a logged warning and an
+# untagged table — prepared here instead, where it fails the deploy. The columns they name are
+# added by initialize_schema at boot, which the deploy runs before this gate.
+from agents.market_intelligence.db import ep_score_scale_backfill_statements  # noqa: E402
+
+SHADOW_WRITER_STATEMENTS.extend(ep_score_scale_backfill_statements())
+
+# ...and the module-level statements that READ or WRITE the new `ep_score_scale` column on
+# the entry path and its shadows. Before the 0-100 build none of them named a column that
+# boot adds; now a schema without it (an execution deploy run before the market-agent boot
+# that adds the column) fails HERE instead of at the first 09:31 HIGH read.
+from agents.market_intelligence.broker.live_tracker import (  # noqa: E402
+    _HIGH_ALERT_SELECT_SQL as _EP_HIGH_ALERT_SELECT_SQL,
+)
+from agents.market_intelligence.catalyst_tier_shadow import (  # noqa: E402
+    _UPSERT_SQL as _CATALYST_TIER_SHADOW_UPSERT_SQL,
+)
+from agents.market_intelligence.db import (  # noqa: E402
+    _DELAYED_WATCH_UPSERT_SQL, _EP_ALERT_ADMISSION_STAMP_SQL, _LOWCAP_PAPER_LANE_HIGHS_SQL,
+)
+from agents.market_intelligence.ep_slot_rank_shadow import (  # noqa: E402
+    _INSERT_SQL as _SLOT_RANK_INSERT_SQL,
+)
+from agents.market_intelligence.missed_outcomes import (  # noqa: E402
+    _MISSED_OUTCOMES_BACKFILL_SQL,
+)
+
+SHADOW_WRITER_STATEMENTS.extend([
+    ("live_tracker._HIGH_ALERT_SELECT_SQL: the 09:31 HIGH-alert read (names ep_score_scale)",
+     _EP_HIGH_ALERT_SELECT_SQL),
+    ("db._LOWCAP_PAPER_LANE_HIGHS_SQL: the paper lane's HIGH read (names ep_score_scale)",
+     _LOWCAP_PAPER_LANE_HIGHS_SQL),
+    ("db._EP_ALERT_ADMISSION_STAMP_SQL: the live-fill admission stamp read (names ep_score_scale)",
+     _EP_ALERT_ADMISSION_STAMP_SQL),
+    ("db._DELAYED_WATCH_UPSERT_SQL: the delayed-entry watch upsert (writes ep_score_scale)",
+     _DELAYED_WATCH_UPSERT_SQL),
+    ("ep_slot_rank_shadow._INSERT_SQL: the acting slot-order board snapshot (writes ep_score_scale)",
+     _SLOT_RANK_INSERT_SQL),
+    ("catalyst_tier_shadow._UPSERT_SQL: the graded-candidate shadow upsert (writes ep_score_scale)",
+     _CATALYST_TIER_SHADOW_UPSERT_SQL),
+    ("missed_outcomes._MISSED_OUTCOMES_BACKFILL_SQL: the missed-outcomes back-fill (copies the tag)",
+     _MISSED_OUTCOMES_BACKFILL_SQL),
+])
+
+
 async def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     print("=== Preflight: DB UPDATE prepare validation ===\n")

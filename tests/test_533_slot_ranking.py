@@ -53,10 +53,13 @@ from tests.conftest import make_mock_pool
 def test_legacy_select_is_byte_identical_to_the_pre_533_query():
     """The exact string that was inline in process_new_alerts_live before #533.
     With the flag OFF this query's own row order IS the acting order, so any
-    edit here silently moves the revert target."""
+    edit here silently moves the revert target. (2026-11-22: ONE selected column was
+    added — `ep_score_scale`, the alert's score-scale tag, so the trade row copies the
+    alert's own scale. FROM / WHERE / DISTINCT ON / ORDER BY — the row set and its
+    order — are unchanged.)"""
     assert lt._HIGH_ALERT_SELECT_SQL == """
             SELECT DISTINCT ON (ticker)
-                   ticker, alert_date, gap_pct, rel_volume, ep_score,
+                   ticker, alert_date, gap_pct, rel_volume, ep_score, ep_score_scale,
                    score_tier, catalyst, catalyst_quality, vol_percentile
             FROM mi_ep_alerts
             WHERE alert_date = $1 AND score_tier = 'HIGH'

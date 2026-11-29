@@ -9,6 +9,8 @@ made-up one. The old '· N attempt(s)' suffix is gone (operator 2026-10-07: it a
 """
 from __future__ import annotations
 
+from agents.market_intelligence.ep_rubric import score_with_marks
+
 import json
 import logging
 from typing import Callable
@@ -44,7 +46,7 @@ def fmt_closed_line(r: dict, *, parse_exits: Callable = parse_exits) -> list[str
     reason = (last.get("reason") or "?").replace("_", " ")
     entry = r.get("entry_price")
     hold = r.get("hold_days") or 0
-    score = r.get("ep_score") or 0
+    # a closed trade's score is a STORED number: shown on today's scale (design §4.4)
     entry_str = f"${entry:.2f}" if entry else "?"
     exit_str = f"${exit_price:.2f}" if exit_price else "?"
     closed_at = r.get("closed_at")
@@ -57,7 +59,7 @@ def fmt_closed_line(r: dict, *, parse_exits: Callable = parse_exits) -> list[str
     pct_str = fmt_return_suffix(r)
     out = [
         f"  {emoji} *{r['ticker']}* ${pnl:+,.0f}{r_str}{pct_str} ({hold}d){date_suffix}",
-        f"      {entry_str} → {exit_str} · {reason} · score {score:.0f}",
+        f"      {entry_str} → {exit_str} · {reason} · score {score_with_marks(r) if r.get('ep_score') is not None else '0'}",
     ]
     # ⚠ EVERY LEG, not just the last one (operator 2026-08-08). The two lines above
     # render `exits[-1]`, so a trade that TOOK PROFIT and was then stopped out showed

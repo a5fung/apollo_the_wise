@@ -579,7 +579,8 @@ def _shortlist_json(items: tuple[tuple[str, str, float], ...]) -> str | None:
 def build_belonging_shadow_row(read: BelongingRead | None, *, ticker: str, listed: bool,
                                acting_in_theme: bool, ep_score_acting: float,
                                ep_score_listed_only: float, ep_score_with_belonging: float,
-                               ep_bar: float, toggle_on: bool) -> dict[str, Any]:
+                               ep_bar: float, toggle_on: bool,
+                               ep_score_scale: int | None = None) -> dict[str, Any]:
     """The recorder's input, built from the REAL BelongingRead the scan resolved (never a
     hand-written dict — the #649 lesson: the producer's shape is the contract). `crossed_bar`
     = the two scores land on different sides of the acting bar, i.e. the fix would move the
@@ -606,6 +607,7 @@ def build_belonging_shadow_row(read: BelongingRead | None, *, ticker: str, liste
         "ep_score_listed_only": float(ep_score_listed_only),
         "ep_score_with_belonging": float(ep_score_with_belonging),
         "ep_bar": float(ep_bar),
+        "ep_score_scale": ep_score_scale,
         "crossed_bar": bool((ep_score_listed_only >= ep_bar) != (ep_score_with_belonging >= ep_bar)),
         "toggle_on": bool(toggle_on),
         "shortlist_bar": float(BELONGING_SHORTLIST_CORR_BAR),
@@ -626,7 +628,8 @@ EP_THEME_BELONGING_SHADOW_UPSERT_SQL = """
         ep_score_acting_first, ep_score_acting_last,
         ep_score_listed_only_first, ep_score_listed_only_last,
         ep_score_with_belonging_first, ep_score_with_belonging_last,
-        ep_bar, crossed_bar, toggle_on, shortlist_bar, lookback_sessions, stage_set
+        ep_bar, crossed_bar, toggle_on, shortlist_bar, lookback_sessions, stage_set,
+        ep_score_scale
     ) VALUES (
         $1::date, $2::text, $3::timestamptz, $3::timestamptz,
         $4::boolean, $5::text, $6::text, $7::double precision, $8::int, $9::int,
@@ -635,7 +638,8 @@ EP_THEME_BELONGING_SHADOW_UPSERT_SQL = """
         $19::double precision, $19::double precision,
         $20::double precision, $20::double precision,
         $21::double precision, $21::double precision,
-        $22::double precision, $23::boolean, $24::boolean, $25::double precision, $26::int, $27::text
+        $22::double precision, $23::boolean, $24::boolean, $25::double precision, $26::int, $27::text,
+        $28::smallint
     )
     ON CONFLICT (scan_date, ticker) DO UPDATE SET
         last_seen_et                  = EXCLUDED.last_seen_et,
@@ -658,6 +662,7 @@ EP_THEME_BELONGING_SHADOW_UPSERT_SQL = """
         ep_score_listed_only_last     = EXCLUDED.ep_score_listed_only_last,
         ep_score_with_belonging_last  = EXCLUDED.ep_score_with_belonging_last,
         ep_bar                        = EXCLUDED.ep_bar,
+        ep_score_scale                = EXCLUDED.ep_score_scale,
         crossed_bar                   = EXCLUDED.crossed_bar,
         toggle_on                     = EXCLUDED.toggle_on,
         shortlist_bar                 = EXCLUDED.shortlist_bar,
@@ -672,6 +677,7 @@ SHADOW_ROW_PARAM_KEYS: tuple[str, ...] = (
     "belongs_paying", "reason", "acting_in_theme",
     "ep_score_acting", "ep_score_listed_only", "ep_score_with_belonging",
     "ep_bar", "crossed_bar", "toggle_on", "shortlist_bar", "lookback_sessions", "stage_set",
+    "ep_score_scale",
 )
 
 

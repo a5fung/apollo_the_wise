@@ -54,6 +54,7 @@ from typing import Any, Callable, Optional
 
 from shared.dates import _ET
 
+from agents.market_intelligence.ep_rubric import scale_tag_of_copy
 from agents.market_intelligence.db import (
     LOWCAP_PAPER_LANE_ACCOUNT_MODE,
     LOWCAP_PAPER_LANE_STRATEGY_ID,
@@ -157,6 +158,7 @@ class LaneSink:
             "detected_at": rec.get("detected_at"),
             "score_tier": rec.get("score_tier"),
             "ep_score": _f(rec.get("ep_score") if record else scan.get("ep_score")),
+            "ep_score_scale": scale_tag_of_copy(rec if record else scan, self.today),
             "baseline_floor_tier": rec.get("baseline_floor_tier"),
             "grade_engine_authority": rec.get("grade_engine_authority"),
             "reject_stage": None if record else (stage or scan.get("reject_stage")),

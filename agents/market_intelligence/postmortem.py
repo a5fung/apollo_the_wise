@@ -11,6 +11,7 @@ Entry points:
 """
 from __future__ import annotations
 
+from agents.market_intelligence.ep_rubric import old_scale_mark, shown_score
 import json
 import logging
 import os
@@ -103,7 +104,7 @@ async def build_postmortem_context(
         ad = trade["alert_date"]
 
         alert = await conn.fetchrow("""
-            SELECT catalyst, catalyst_quality, ep_score, score_tier,
+            SELECT catalyst, catalyst_quality, ep_score, ep_score_scale, alert_date, score_tier,
                    gap_pct, rel_volume, claude_analysis, gemini_validation,
                    vol_percentile
             FROM mi_ep_alerts
@@ -140,7 +141,7 @@ async def build_postmortem_context(
         # was ON, the regime row's per-regime bar before / while OFF). A postmortem is historical,
         # so today's toggle is the wrong source — the scan log recorded the bar per tick.
         scan_bar = await conn.fetchrow("""
-            SELECT ep_bar FROM mi_ep_scan_log
+            SELECT ep_bar, score_side, scan_date FROM mi_ep_scan_log
             WHERE ticker = $1 AND scan_date = $2 AND ep_bar IS NOT NULL
             ORDER BY scan_time_et DESC NULLS LAST, id DESC
             LIMIT 1
@@ -151,7 +152,9 @@ async def build_postmortem_context(
         # Replace the stored regime row's (legacy-side) threshold so neither the narrative nor
         # the LLM reads it as the bar that decided this alert.
         regime_clean.pop("ep_threshold", None)
-        regime_clean["ep_bar"] = float(scan_bar["ep_bar"])
+        # ...and on TODAY'S score scale, like the score beside it (below): a postmortem of a
+        # pre-switch alert must not print a new-scale score against an old-scale bar.
+        regime_clean["ep_bar"] = float(shown_score(scan_bar, "ep_bar"))
 
     trade_clean = _clean(trade)
     # #228: a CLOSED/FILLED trade's skip_reason is a LATER re-entry block (the trade
@@ -171,11 +174,29 @@ async def build_postmortem_context(
         "ticker": ticker,
         "alert_date": ad.isoformat() if hasattr(ad, "isoformat") else str(ad),
         "trade": trade_clean,
-        "alert": _clean(alert),
+        "alert": _alert_on_todays_scale(alert),
         "outcome": _clean(outcome),
         "themes": [_clean(t) for t in themes] if themes else [],
         "regime": regime_clean,
     }
+
+
+def _alert_on_todays_scale(alert: Any) -> dict[str, Any] | None:
+    """The alert row for the postmortem, with its STORED score converted to today's scale
+    (design §4.4). This dict is both rendered and handed to the narrative model as JSON, so
+    the conversion happens once, here: `ep_score` = the number on today's scale,
+    `ep_score_old_scale` = True for a pre-2026-08-22 row (a different rubric, shown as
+    written). The scale tag itself is dropped — it is plumbing, not context."""
+    out = _clean(alert)
+    if out is None:
+        return None
+    mark = old_scale_mark(alert)
+    out["ep_score"] = shown_score(alert)
+    out.pop("ep_score_scale", None)
+    out.pop("alert_date", None)
+    if mark:
+        out["ep_score_old_scale"] = True
+    return out
 
 
 def _clean(row: Any) -> dict[str, Any] | None:
@@ -254,7 +275,8 @@ def _fallback_narrative(ctx: dict) -> str:
         "",
         "*Setup*",
         f"• Catalyst: {alert.get('catalyst') or 'n/a'} ({alert.get('catalyst_quality') or '—'})",
-        f"• Score: {_fmt(alert.get('ep_score'), 0)} ({alert.get('score_tier') or '—'}) · "
+        f"• Score: {_fmt(alert.get('ep_score'), 0)}"
+        f"{' (old scale)' if alert.get('ep_score_old_scale') else ''} ({alert.get('score_tier') or '—'}) · "
         f"Gap {_fmt(alert.get('gap_pct'), 1, '%')} · RVOL {_fmt(alert.get('rel_volume'), 1, 'x')}",
         f"• Regime: {regime.get('regime') or 'n/a'} (EP bar {_fmt(regime.get('ep_bar', regime.get('ep_threshold')), 0)}, "
         f"QQQ bullish={regime.get('qqq_ema_bullish')})",

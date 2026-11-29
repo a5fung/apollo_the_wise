@@ -54,9 +54,14 @@ from agents.market_intelligence.constants import (
 )
 from agents.market_intelligence.ep_rubric import (
     SEPARATION_BAR as _NEAR_MISS_HI,
-    LEGACY_MODERATE_CUTLINE as _NEAR_MISS_LO,
+    NEAR_MISS_LO as _NEAR_MISS_LO,
     acting_bar_of,
     annotate_acting_bar,
+    fmt_sub_bar_score,
+    grade_mark,
+    shown_score_text,
+    in_near_miss_band,
+    shown_score,
 )
 from agents.market_intelligence.theme_engine import get_today_themes
 from agents.market_intelligence.audit_events import EVENING_BRIEF_SENT, EVENING_BRIEF_SEND_FAILED
@@ -381,6 +386,44 @@ def _resolve_ep_rvol(ep: dict) -> tuple[str, bool]:
     return (f"{_rel_v or '?'}x", False)
 
 
+# ── EP score 0-100: the one-line notice on the FIRST alert and FIRST briefing (2026-11-22) ──
+SCORE_SCALE_NOTICE = (
+    "ℹ️ Scores now run 0-100: the alert bar is 50 (was 65) and every score reads 15 lower. "
+    "Nothing about what alerts has changed.")
+_SCORE_SCALE_NOTICE_EVENT = "ep_score_scale_notice"
+
+
+async def score_scale_notice_once(surface: str) -> str:
+    """The 0-100 notice, the FIRST time `surface` ('alert' / 'briefing') goes out after the
+    switch; "" every time after (an audit row is the once-ever marker, so a restart cannot
+    repeat it) and "" on the revert scale. Never raises: a failed check sends no notice."""
+    try:
+        from agents.market_intelligence.ep_rubric import CURRENT_SCALE_VERSION, SCALE_V3
+        if CURRENT_SCALE_VERSION != SCALE_V3:
+            return ""
+        from agents.market_intelligence.db import audit_event_exists, log_audit_event
+        if await audit_event_exists(_SCORE_SCALE_NOTICE_EVENT, surface):
+            return ""
+        await log_audit_event(_SCORE_SCALE_NOTICE_EVENT, surface)
+        return SCORE_SCALE_NOTICE
+    except Exception as e:  # loud-ok: a notice is never worth a failed alert or briefing
+        logger.warning(f"score-scale notice check failed for {surface}: {e}")
+        return ""
+
+
+def _regime_boost_tag(ep: dict) -> str:
+    """" (Bull x1.2)" when the alert's score carries the Bull-day multiplier — text only
+    (operator 2026-11-22, fork 3: the multiplier STAYS inside the score; the tag just says
+    so, so a Bull-day 90 is not read as the same thing as a 90 on a flat day). Shown only
+    when the alert dict carries `regime_multiplier` (the live scan result does; a row
+    re-read from mi_ep_alerts does not store it, so it gets no tag rather than a guess)."""
+    m = ep.get("regime_multiplier")
+    try:
+        return f" (Bull x{float(m):g})" if m is not None and float(m) > 1.0 else ""
+    except (TypeError, ValueError):
+        return ""
+
+
 def _format_ep_ticker_block(ep: dict, lead: str = "") -> list[str]:
     """Format ONE EP alert as a list of lines — the single source of truth for
     EP per-ticker rendering, shared by the morning-briefing section AND the HUD
@@ -416,12 +459,12 @@ def _format_ep_ticker_block(ep: dict, lead: str = "") -> list[str]:
         out.append(
             f"{lead}{tier_e} *{tier}* `{ep['ticker']}` gap *{ep['gap_pct']:.1f}%* "
             f"{vol_str} "
-            f"score *{ep['ep_score']:.0f}* {cat_e} {quality} catalyst{gem}{conf}{ct_suffix}"
+            f"score *{shown_score_text(ep)}*{grade_mark(ep)}{_regime_boost_tag(ep)} {cat_e} {quality} catalyst{gem}{conf}{ct_suffix}"
         )
     else:
         out.append(
             f"{lead}{tier_e} {tier} `{ep['ticker']}` gap {ep['gap_pct']:.1f}%  "
-            f"{vol_str}  score {ep['ep_score']:.0f} {cat_e} {quality} catalyst{ct_suffix}"
+            f"{vol_str}  score {shown_score_text(ep)}{grade_mark(ep)}{_regime_boost_tag(ep)} {cat_e} {quality} catalyst{ct_suffix}"
         )
     if ep.get("claude_analysis"):
         out.append(f"{lead}  _{_truncate_sentence(ep['claude_analysis'], 180)}_")
@@ -440,6 +483,7 @@ def _format_ep_section(
     ep_alerts: list[dict],
     section_num: int = 1,
     scan_log: list[dict] | None = None,
+    separation_on: bool = True,
 ) -> str:
     # #570 (2026-08-22): the two D-1 universe floors now log a filter_reason (previously
     # silent), but they are NOT real scan candidates — they never cleared MIN_PREV_CLOSE /
@@ -478,12 +522,14 @@ def _format_ep_section(
     # becomes a real MODERATE tier (mi_ep_alerts, `ep_alerts` above) via the existing
     # cutline-50/per-regime-bar path, never a scan_log skip row — so the two surfaces can't
     # double-count. See docs/setups/magna53_ep.md #533 follow-on change-log entry.
-    near_miss_band = [
-        r for r in (scan_log or [])
-        if r.get("score_tier") is None
-        and r.get("ep_score") is not None
-        and _NEAR_MISS_LO <= r["ep_score"] < _NEAR_MISS_HI
-    ]
+    #
+    # 2026-11-22 (EP score 0-100): the band is anchored on the INTERNAL score (28 up to the
+    # bar's 40) in `ep_rubric.in_near_miss_band`, so it reads [35, 50) now that the +15 is
+    # gone instead of collapsing to [50, 50); each row is read on today's scale by its own
+    # stamp. It is SEPARATION-SIDE ONLY (`separation_on`, from `acting_bar_of`): a numeric
+    # [35, 50) band would otherwise list legacy skip rows on the revert side, which the
+    # paragraph above promises is empty.
+    near_miss_band = [r for r in (scan_log or []) if in_near_miss_band(r, separation_on)]
     near_miss_tickers = {r["ticker"] for r in near_miss_band}
     near_miss_str = f"  {len(near_miss_band)} near-miss" if near_miss_band else ""
 
@@ -517,8 +563,11 @@ def _format_ep_section(
             cat = format_catalyst_grade(r.get("catalyst_quality"), default="?")
             gap = r.get("gap_pct")
             gap_str = f"{gap:.1f}%" if gap is not None else "?"
+            # one decimal where it matters: a 49.5 must not print as "50" under a
+            # "35-50" label (design C3)
             nm_lines.append(
-                f"    `{r['ticker']}` score {r['ep_score']:.0f}  gap {gap_str}  {cat}"
+                f"    `{r['ticker']}` score {fmt_sub_bar_score(shown_score(r))}  "
+                f"gap {gap_str}  {cat}"
             )
         if len(near_miss_band) > 12:
             nm_lines.append(f"    …{len(near_miss_band) - 12} more")
@@ -550,10 +599,11 @@ def _format_ep_section(
                 short = "low rel vol"
             elif reason.startswith("score ") and "catalyst=" in reason:
                 # "score 48 < 50 (catalyst=speculative)" → "s48 cat=spec"
-                # (legacy form); "score 55 < bar 65 (catalyst=routine)" →
-                # "s55 cat=rout" (separation side since the #533 rescale)
+                # (legacy form); "score 45 < bar 50 (catalyst=routine)" →
+                # "s45 cat=rout" (separation side; one decimal when the score has one)
                 import re as _re
-                m = _re.match(r"score (\d+) < (?:bar )?\d+ \(catalyst=(\w+)\)", reason)
+                m = _re.match(
+                    r"score (\d+(?:\.\d+)?) < (?:bar )?\d+(?:\.\d+)? \(catalyst=(\w+)\)", reason)
                 short = f"s{m.group(1)} cat={m.group(2)[:4]}" if m else reason
             else:
                 short = reason
@@ -2259,7 +2309,8 @@ def _format_morning_briefing(
 
     sections += [
         "",
-        _format_ep_section(sorted_eps, section_num=1, scan_log=ep_scan_log),
+        _format_ep_section(sorted_eps, section_num=1, scan_log=ep_scan_log,
+                           separation_on=acting_bar_of(regime)[1]),
     ]
 
     # Tiny-cap observe lane (operator-approved 2026-06-11, the MNTS $74M case):
@@ -2444,6 +2495,9 @@ async def send_morning_briefing(chat_id: int | None = None) -> str:
         theme_merges=theme_merge_rows,
     )
 
+    _scale_note = await score_scale_notice_once("briefing")
+    if _scale_note:
+        text += "\n\n" + _scale_note
     success = await send_telegram_message(text, chat_id)
     if success:
         logger.info(f"Morning briefing sent for {today_str}")
@@ -3394,7 +3448,7 @@ async def send_ep_alert(ep: dict, chat_id: int | None = None) -> None:
         f"{ct_line}"
         f"Gap: *{ep['gap_pct']:.1f}%* | {'pm RVOL' if _rv_pm else 'RVOL'}: *{_rv_str}*"
         + (f" (intensity *{ep['projected_vol_multiple']:.0f}x*)" if ep.get('projected_vol_multiple') else "")
-        + f" | Score: *{ep['ep_score']:.0f}*\n"
+        + f" | Score: *{shown_score_text(ep)}*{grade_mark(ep)}{_regime_boost_tag(ep)}\n"
         + fire_line
         + _outcome_block + "\n"
         f"_{_why_label}{_why_text}_\n\n"
@@ -3508,6 +3562,9 @@ async def send_ep_alert(ep: dict, chat_id: int | None = None) -> None:
     # intra-word `_` literal and consumes the `\_` that format_grade_outcome_lines' _md_escape
     # emits, so the ⚖️ Acted block reads as written. Content unchanged — delivery only.
     from shared.telegram_format import md_to_html
+    _scale_note = await score_scale_notice_once("alert")
+    if _scale_note:
+        text += "\n\n" + _scale_note
     await send_telegram_message(md_to_html(text), chat_id, parse_mode="HTML")
 
     # Post to Twitter/X

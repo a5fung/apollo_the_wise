@@ -318,7 +318,9 @@ async def main() -> int:
         desc_check = None
     try:
         from agents.market_intelligence import ep_rubric as R
-        assert (R.SCORE_WEIGHTS["output_scale"]["mult"], R.SCORE_WEIGHTS["output_scale"]["offset"]) \
+        # This probe replays scores STORED in 2026-09, on the scale of that era (1.25x + 15,
+        # bar 65) — ep_rubric keeps it as OUTPUT_SCALE_V2 since the 0-100 switch (2026-11-22).
+        assert (R.OUTPUT_SCALE_V2["mult"], R.OUTPUT_SCALE_V2["offset"]) \
             == SEPARATION_SCALE, "output scale drifted"
         assert R.SCORE_WEIGHTS["theme_bonus"]["points"] == THEME_BONUS_POINTS, "theme bonus drifted"
         assert [(r["min_gap"], r["catalyst"], r["floor"]) for r in R.SCORE_WEIGHTS["conviction_floor"]["rules"]] \
