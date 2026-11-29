@@ -2437,7 +2437,8 @@ async def pending_stop_deferrals(conn, kind: str) -> dict[int, dict]:
     event that ends it is no longer pending, and a newer deferral replaces an older one. A row
     whose detail has no readable `trade_id`, or whose `only_if` key is falsy, is skipped as if it
     were not there. Read-only; raises what the read raises — each caller keeps its own policy."""
-    rows = {row.event: row for row in _STOP_DEFERRAL_EVENTS}
+    wanted = set(stop_deferral_event_types(kind))    # only this kind's rows — never the other's
+    rows = {row.event: row for row in _STOP_DEFERRAL_EVENTS if row.event in wanted}
     latest: dict[int, "dict | None"] = {}
     for record in await conn.fetch(stop_deferral_lookback_sql(kind)):
         try:

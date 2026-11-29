@@ -109,7 +109,11 @@ def test_an_unknown_kind_is_refused():
 NOT_IN_THE_REGISTRY_TODAY = frozenset({
     "breakeven_arm_failed", "breakeven_arm_noop", "breakeven_arm_rejected",
     "breakeven_arm_reprotect_failed", "breakeven_arm_skipped", "breakeven_arm_unverified",
-    "breakout_pp_stop_held_at_placement", "breakout_pp_stop_to_fill_deferred",
+    "breakout_pp_session_third_unsold_reprotected", "breakout_pp_stop_held_at_placement",
+    "breakout_pp_stop_to_fill_deferred", "breakout_pp_stop_to_fill_reprotect_failed",
+    "breakout_pp_third_retry_third_stopped", "breakout_v1_stop_repriced",
+    "partial_exit_reprotect_failed", "position_unprotected", "position_unprotected_check_failed",
+    "stop_price_replace_reprotect_failed", "stop_restore_retried", "stop_restore_retry_ended",
     "breakout_pp_stop_to_fill_failed", "breakout_pp_third_stopped_in_race",
     "breakout_v1_fill_stop_checked", "breakout_v1_fill_stop_no_leg",
     "breakout_v1_fill_stop_successor_adopted", "breakout_v1_fill_stop_unchecked",
@@ -135,13 +139,100 @@ NOT_IN_THE_REGISTRY_TODAY = frozenset({
     "stop_update_started", "stuck_stop_processing_detected", "sync_gone_stop_fill_recorded",
     "time_stop_candidate",
 })
-_STOP_WORDS = re.compile(r"stop|breakeven|naked")
+_STOP_WORDS = re.compile(r"stop|breakeven|naked|protect")
 _MONEY_PATH = ("agents/market_intelligence/broker", "agents/market_intelligence/scheduler.py")
+# `log_audit_event` calls on the money path whose event name is COMPUTED at run time, so the scan
+# below cannot read it from the source: {(file, enclosing function): every name it can write}.
+# Read 2026-11-28, one by one. The names listed here are classified exactly like the ones the
+# scan reads itself (a stop-word name must be in the registry or in NOT_IN_THE_REGISTRY_TODAY).
+# A computed-name call in any other function fails the test below until somebody reads it and
+# lists it here; so does an entry whose call is gone.
+COMPUTED_EVENT_NAMES_REVIEWED = {
+    # `_emit(event_type, ...)` — called only with the INGEST_* constants
+    ("order_ingest.py", "_emit"): ("ingest_proposed", "ingest_reconstructed", "ingest_rejected"),
+    # the two tier maps, defaulting to drawdown_state_change
+    ("drawdown_breaker.py", "recompute_drawdown_state"): (
+        "drawdown_watch_entered", "drawdown_reduce_entered", "drawdown_block_entered",
+        "drawdown_watch_released", "drawdown_reduce_released", "drawdown_block_released",
+        "drawdown_state_change"),
+    # `_skip(..., audit_event=...)` inside submit_trade_entry — an ENTRY outcome
+    ("entry_pipeline.py", "_skip"): (
+        "orb_skipped", "orb_blocked", "orb_faded", "orb_open_below_gap_floor",
+        "orb_gap_below_floor"),
+    # `_RETRY_OUTCOME.get(action, "breakout_pp_third_retry_failed")`
+    ("live_tracker.py", "_breakout_pp_third_retry"): (
+        "breakout_pp_third_retry_sold", "breakout_pp_third_retry_third_filled",
+        "breakout_pp_third_retry_third_stopped", "breakout_pp_third_retry_failed"),
+    # `_audit_restore_retry(event, ...)` — the two STOP_RESTORE_* constants
+    ("order_manager.py", "_audit_restore_retry"): (
+        "stop_restore_retried", "stop_restore_retry_ended"),
+    # f"{reason_prefix}_reprotect_failed" — reason_prefix is one of the two callers' literals
+    ("order_manager.py", "_replace_stop_price_only"): (
+        "breakout_pp_stop_to_fill_reprotect_failed", "stop_price_replace_reprotect_failed"),
+    ("order_manager.py", "cancel_unfilled_entries"): (
+        "orb_unfilled_cancelled", "eod_unfilled_cancelled"),
+    ("order_manager.py", "scan_profit_triggers"): (
+        "profit_trigger_fired", "profit_trigger_failed", "profit_trigger_resting"),
+    # `_COVERAGE_SLOTS[slot][0]` and that name + "_repair_attempted"
+    ("scheduler.py", "_coverage_watch_job"): (
+        "coverage_checked_post_close", "coverage_checked_late", "coverage_verified_evening",
+        "coverage_checked_post_close_repair_attempted", "coverage_checked_late_repair_attempted",
+        "coverage_verified_evening_repair_attempted"),
+}
 
 
-def _audit_events_written() -> dict[str, set[str]]:
-    """{event type: files} for every `log_audit_event(<name>, ...)` call on the money path whose
-    name is a string literal or a module constant (a computed name cannot be resolved here)."""
+def _scan_audit_calls(sources: "dict[str, str]", consts: "dict[str, str]"):
+    """({event type: files}, [(file, enclosing function, line)]) for every
+    `log_audit_event(<name>, ...)` call in `sources` ({file name: text}). The first result holds
+    the names the source states outright: a string literal, an UPPER_CASE string constant (of
+    `consts` or of any scanned file, bare or as `module.NAME`), or `A if cond else B` of those.
+    The second holds the calls whose name is computed (or missing) and cannot be read here."""
+    trees = {fname: ast.parse(text) for fname, text in sources.items()}
+    known = dict(consts)
+    for tree in trees.values():
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Assign) and isinstance(node.value, ast.Constant) \
+                    and isinstance(node.value.value, str):
+                known.update({t.id: node.value.value for t in node.targets
+                              if isinstance(t, ast.Name) and t.id.isupper()})
+
+    def names(arg) -> "list[str] | None":
+        if isinstance(arg, ast.Constant) and isinstance(arg.value, str):
+            return [arg.value]
+        if isinstance(arg, ast.Name) and arg.id in known:
+            return [known[arg.id]]
+        if isinstance(arg, ast.Attribute) and arg.attr in known:
+            return [known[arg.attr]]
+        if isinstance(arg, ast.IfExp):
+            a, b = names(arg.body), names(arg.orelse)
+            return a + b if a is not None and b is not None else None
+        return None
+
+    found: dict[str, set[str]] = {}
+    unresolved: list[tuple[str, str, int]] = []
+    for fname, tree in trees.items():
+        def visit(node, func):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                func = node.name
+            if isinstance(node, ast.Call):
+                fn = node.func
+                name = fn.id if isinstance(fn, ast.Name) else getattr(fn, "attr", None)
+                if name == "log_audit_event":
+                    arg = node.args[0] if node.args else next(
+                        (k.value for k in node.keywords if k.arg == "event_type"), None)
+                    got = names(arg)
+                    if got is None:
+                        unresolved.append((fname, func, node.lineno))
+                    for event in got or ():
+                        found.setdefault(event, set()).add(fname)
+            for child in ast.iter_child_nodes(node):
+                visit(child, func)
+
+        visit(tree, "<module>")
+    return found, unresolved
+
+
+def _audit_events_written():
     consts: dict[str, str] = {}
     events_py = ROOT / "agents/market_intelligence/audit_events.py"
     for node in ast.parse(events_py.read_text()).body:
@@ -152,42 +243,31 @@ def _audit_events_written() -> dict[str, set[str]]:
     for where in _MONEY_PATH:
         p = ROOT / where
         files += sorted(p.rglob("*.py")) if p.is_dir() else [p]
-    found: dict[str, set[str]] = {}
-    for path in files:
-        tree = ast.parse(path.read_text())
-        local = dict(consts)
-        for node in ast.walk(tree):
-            if isinstance(node, ast.Assign) and isinstance(node.value, ast.Constant) \
-                    and isinstance(node.value.value, str):
-                local.update({t.id: node.value.value for t in node.targets
-                              if isinstance(t, ast.Name) and t.id.isupper()})
-        for node in ast.walk(tree):
-            if not (isinstance(node, ast.Call) and node.args):
-                continue
-            fn = node.func
-            name = fn.id if isinstance(fn, ast.Name) else getattr(fn, "attr", None)
-            if name != "log_audit_event":
-                continue
-            arg = node.args[0]
-            if isinstance(arg, ast.Constant) and isinstance(arg.value, str):
-                event = arg.value
-            elif isinstance(arg, ast.Name) and arg.id in local:
-                event = local[arg.id]
-            elif isinstance(arg, ast.Attribute) and arg.attr in local:
-                event = local[arg.attr]
-            else:
-                continue
-            found.setdefault(event, set()).add(path.name)
-    return found
+    return _scan_audit_calls({p.name: p.read_text() for p in files}, consts)
 
 
 def test_every_stop_writing_audit_event_is_in_the_registry_or_reviewed():
     # source-pin-ok: a population gate — it DERIVES the audit events the money path writes (AST)
     # so a new stop-writing event cannot be added without deciding which deferral it ends.
-    written = {e: f for e, f in _audit_events_written().items() if _STOP_WORDS.search(e)}
+    found, unresolved = _audit_events_written()
+    # a computed event name cannot be classified from the source: every such call site must be
+    # one somebody read (both directions — a listed site that no longer exists fails too)
+    sites = {(fname, func) for fname, func, _line in unresolved}
+    assert sites == set(COMPUTED_EVENT_NAMES_REVIEWED), (
+        f"log_audit_event with a computed event name — unreviewed: "
+        f"{sorted(s for s in unresolved if (s[0], s[1]) not in COMPUTED_EVENT_NAMES_REVIEWED)}; "
+        f"listed but gone: {sorted(set(COMPUTED_EVENT_NAMES_REVIEWED) - sites)}. Read what names "
+        f"it can write, make sure none is a stop event, then list (file, function) in "
+        f"COMPUTED_EVENT_NAMES_REVIEWED.")
+    for (fname, _func), listed in COMPUTED_EVENT_NAMES_REVIEWED.items():
+        for event in listed:
+            found.setdefault(event, set()).add(fname)
+    written = {e: f for e, f in found.items() if _STOP_WORDS.search(e)}
     registry = {row.event for row in om._STOP_DEFERRAL_EVENTS}
     assert registry <= set(written), sorted(registry - set(written))   # no dead registry row
     assert not (registry & NOT_IN_THE_REGISTRY_TODAY)
+    assert NOT_IN_THE_REGISTRY_TODAY <= set(written), (                # no stale reviewed name
+        sorted(NOT_IN_THE_REGISTRY_TODAY - set(written)))
     unclassified = {e: sorted(f) for e, f in written.items()
                     if e not in registry and e not in NOT_IN_THE_REGISTRY_TODAY}
     assert not unclassified, (
@@ -195,3 +275,60 @@ def test_every_stop_writing_audit_event_is_in_the_registry_or_reviewed():
         f"evening pages' reason) and/or supersede a deferred raise (the 09:35 retry)? Add a row "
         f"to order_manager._STOP_DEFERRAL_EVENTS — a deferral-semantics decision is the "
         f"operator's — or list it in NOT_IN_THE_REGISTRY_TODAY with that answer being 'neither'.")
+
+
+def test_the_scan_reports_a_computed_event_name_and_resolves_the_rest():
+    src = (
+        "LOCAL_EVENT = 'stop_local_const'\n"
+        "async def literal():\n"
+        "    await log_audit_event('position_unprotected', 's')\n"
+        "async def constant():\n"
+        "    await db.log_audit_event(LOCAL_EVENT, 's')\n"
+        "    await log_audit_event(events.SHARED_EVENT, 's')\n"
+        "    await log_audit_event(event_type='stop_by_keyword', summary='s')\n"
+        "async def computed(name):\n"
+        "    await log_audit_event(name, 's')\n"
+        "    await log_audit_event(f'stop_{name}', 's')\n"
+        "    def inner():\n"
+        "        return log_audit_event(PICK.get(name, 'stop_x'), 's')\n")
+    found, unresolved = _scan_audit_calls({"x.py": src}, {"SHARED_EVENT": "stop_shared_const"})
+    assert set(found) == {"position_unprotected", "stop_local_const", "stop_shared_const",
+                          "stop_by_keyword"}
+    assert [(f, fn) for f, fn, _ in unresolved] == [
+        ("x.py", "computed"), ("x.py", "computed"), ("x.py", "inner")]
+    assert all(_STOP_WORDS.search(e) for e in found)      # 'protect' is a stop word
+
+
+@pytest.mark.asyncio
+async def test_the_evening_page_reasons_are_only_for_the_trades_asked_about(monkeypatch):
+    rows = [_row("stop_breach_sale_deferred_extended_hours", {"trade_id": 1, "stop_price": 58.0}),
+            _row("stop_ack_deferred_extended_hours", {"trade_id": 2, "stop_target": 20.0})]
+
+    class _Pool:
+        def acquire(self):
+            return self
+
+        async def __aenter__(self):
+            return _Conn(rows)
+
+        async def __aexit__(self, *a):
+            return False
+
+    async def _pool():
+        return _Pool()
+
+    monkeypatch.setattr(om, "get_pool", _pool)
+    assert set(await om.stop_deferral_reasons([1, 2])) == {1, 2}      # both are pending…
+    notes = await om.stop_deferral_reasons([1, 999])
+    assert set(notes) == {1}                # …and a trade nobody asked about is never returned
+    assert await om.stop_deferral_reasons([]) == {}
+
+
+@pytest.mark.asyncio
+async def test_one_kinds_scan_ignores_the_other_kinds_rows():
+    # The SQL filters by kind, so production never hands the raise scan a no-stop row; if a read
+    # ever did, the other kind's deferral must not be treated as ending (or being) this one.
+    rows = [_row("stop_breach_sale_deferred_extended_hours", {"trade_id": 1, "stop_price": 58.0}),
+            _row("stop_raise_deferred_extended_hours", {"trade_id": 1, "new_stop_price": 9.0})]
+    pending = await om.pending_stop_deferrals(_Conn(rows), om.STOP_DEFERRAL_RAISE)
+    assert {t: d.get("new_stop_price") for t, d in pending.items()} == {1: 9.0}

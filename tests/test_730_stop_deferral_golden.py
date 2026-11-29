@@ -329,7 +329,10 @@ def _scenarios() -> dict:
     add("c10_1620_refresh_re_places_after_a_deferred_dead_sale_restore", w,
         _full_exit_died(), _refresh("Post-close"))
 
-    # D — the evening pages name the reason
+    # D — the evening pages name the reason. The UNPROTECTED page is LIVE-ONLY
+    # (`_coverage_watch_job` returns when live trading is off and checks the live book), so the
+    # paper d1 variants pin "a paper deferral produces no evening page" — the reason reader
+    # itself is exercised by the live ones only.
     for mode in ("live", "paper"):
         for slot in ("post_close", "late", "evening"):
             w = _expired_stop(False, mode); _breach(w)
@@ -485,6 +488,31 @@ def test_the_golden_covers_exactly_these_scenarios(golden):
 
 # ── the golden must be able to FAIL: what each path is expected to show, stated once ──────────
 
+# The stop placements that send NO client order id today, as {scenario: how many}: the stop-ACK
+# watchdog's fallback (`scheduler._stop_ack_timeout_watchdog_job`) and the stream's partial-exit
+# and dead-full-exit restores (`trade_stream._handle_cancel_or_reject`, and the first attempt of
+# `order_manager._restore_stop_after_failed_exit`). They predate #730 and sit against the
+# dual-account rule "mode-bound client order ids at EVERY submission site"; the golden pins them
+# as they are. Every other `place_stop_order` / `replace_order` in the golden must carry an
+# `apollo_{mode}_` id — a new site without one fails below.
+_M = ("live", "paper")
+NO_CLIENT_ORDER_ID_TODAY = {
+    **{f"c5_watchdog_pre_market_defers_then_sells_at_the_open[{m}]": 3 for m in _M},
+    **{f"c6_watchdog_fallback_at_the_last_stop[{m}]": 1 for m in _M},
+    "c7_watchdog_fallback_refused_in_session_sells": 1,
+    "d4_watchdogs_own_deferral_then_the_evening_page": 1,
+    **{f"e1_partial_restore_refused_after_hours_defers[{m}]": 1 for m in _M},
+    **{f"e2_partial_restore_refused_in_session_sells[{m}]": 1 for m in _M},
+    **{f"e3_dead_full_exit_restore_refused_after_hours_defers[{m}]": 1 for m in _M},
+    **{f"e4_dead_full_exit_restore_refused_in_session_sells[{m}]": 1 for m in _M},
+    **{f"e5_dead_full_exit_background_retry_after_hours_defers[{m}]": 1 for m in _M},
+    **{f"e6_dead_full_exit_background_retry_in_session_sells[{m}]": 1 for m in _M},
+    "e7_dead_full_exit_other_refusal_after_hours": 1,
+    "e8_partial_restore_other_refusal_after_hours": 1,
+    "c10_1620_refresh_re_places_after_a_deferred_dead_sale_restore": 1,
+}
+
+
 def _has(cap, method):
     return [c for c in cap["broker_calls"] if c["method"] == method]
 
@@ -520,11 +548,23 @@ def test_the_golden_shows_each_ruling_and_not_its_opposite(golden):
             if name.endswith(f"[{mode}]") or name.endswith(f",{mode}]"):
                 modes = {c["args"].get("account_mode") for c in cap["broker_calls"]}
                 assert modes <= {mode}, (name, modes)
-                ids = [c["args"].get("client_order_id") for c in cap["broker_calls"]
-                       if c["args"].get("client_order_id")]
-                assert all(i.startswith(f"apollo_{mode}_") for i in ids), (name, ids)
                 assert all(prefix_word in p.split("\n")[0] or "Position Sync" in p
                            or "UNPROTECTED" in p for p in cap["pages"]), (name, cap["pages"])
+    # dual-account: EVERY stop placement / replace carries its own account's client order id —
+    # in every scenario, suffixed or not — except the sites named in NO_CLIENT_ORDER_ID_TODAY
+    no_id: dict = {}
+    for name, cap in golden.items():
+        for c in cap["broker_calls"]:
+            coid, call_mode = c["args"].get("client_order_id"), c["args"].get("account_mode")
+            assert call_mode in ("live", "paper"), (name, c)
+            if coid:
+                assert coid.startswith(f"apollo_{call_mode}_"), (name, c)
+            elif c["method"] in ("place_stop_order", "replace_order"):
+                no_id[name] = no_id.get(name, 0) + 1
+    assert no_id == NO_CLIENT_ORDER_ID_TODAY, (
+        f"stop placements with no mode-bound client order id — new: "
+        f"{ {n: k for n, k in no_id.items() if NO_CLIENT_ORDER_ID_TODAY.get(n) != k} }, "
+        f"listed but now carrying one: {sorted(set(NO_CLIENT_ORDER_ID_TODAY) - set(no_id))}")
     for later in NO_STOP_ENDERS:
         assert not any("Why:" in p for p in golden[f"d5_deferral_ended_by[{later}]"]["pages"]), later
     for later in NO_STOP_NOT_ENDERS:
