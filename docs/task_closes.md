@@ -2680,3 +2680,10 @@ EVIDENCE:
 - Edge reviewed three times on the takeable cohort (`would_reject_reason IS NULL`, his N ≥ 5 bar): 10-17 (10 settled), 11-22 and 11-29 (14 settled; `scripts/probes/_reviews_1129/htf_breakout_paper_graduation/q.out`): mean −0.17R, median −1R, 3 winners, 9 stopped.
 - GO / NO-GO recorded: **NO-GO for paper**, in `data_gated_reviews.yaml` `htf_breakout_paper_graduation` (resolutions 10-17, 11-22, 11-29), also held by his 09-15 ruling ("not ready to graduate another setup yet"). Live was never in reach (paper first, THE LINE).
 - The forward read does not vanish: `htf_breakout_paper_graduation` stays `pending` and re-reads Sun 12-13; a GO there re-opens the paper flip as a new task with his sign-off.
+
+## #624 — low-cap EP shadow lane: pin the tail rate (2026-11-29, CLOSED ON HIS WORD, DoD NOT MET)
+BAR: "the low-cap lane has recorded enough shadow fills to pin the tail rate to better than the factor-of-five that n=46 allowed"
+EVIDENCE:
+- NOT MET, and said so: 19 settled walks, 0 at >= +3R, -4.46R in sum, ~2 settled a week (`scripts/probes/_reviews_1129/lowcap_tail.out`); at that pace the bar is years away, so the line had become a standing re-date.
+- Closed on his "go with rec" 2026-11-29 (rec: drop the task, keep the shadow running, wake on the first tail event). The shadow lane is unchanged and keeps recording.
+- The wake trigger is `lowcap_first_tail_event_624` (data_gated_reviews.yaml, fires on the first settled +3R walk); the sample gate `lowcap_lane_graduation_624` (>= 30 settled, >= 20 tickers) stays pending.

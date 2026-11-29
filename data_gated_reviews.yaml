@@ -16800,3 +16800,33 @@ reviews:
         Unit-tested at build (10-14); never seen live.
     action_when_ready: >-
       Read the first row: one exits[] leg at the fill price for the filled shares, remaining_shares unchanged by the booking, P&L for that leg only, no second leg on a duplicate event. Close with the evidence.
+  - review_id: lowcap_first_tail_event_624
+    title: "#624 low-cap EP shadow lane — the first +3R settlement (wakes the closed task)"
+    status: pending
+    kind: tripwire
+    added_on: 2026-11-29
+    earliest_review_date: 2026-11-29
+    question: |
+      #624 was CLOSED 2026-11-29 on his "go with rec": the shadow lane keeps running, but its DoD
+      (enough tail events to pin the lane's +3R rate within a factor of five) is years away at the
+      measured pace — 19 settled walks, 0 at >= +3R, -4.46R in sum, ~2 settled a week
+      (scripts/probes/_reviews_1129/lowcap_tail.out). This tripwire fires on the FIRST settled walk
+      that meets +3R (a positive event, not an absence). The sample-size gate stays
+      `lowcap_lane_graduation_624` (>= 30 settled, >= 20 tickers).
+    predicate_sql: |
+      SELECT CASE WHEN to_regclass('mi_lowcap_lane_replays') IS NULL THEN 0 ELSE (
+        SELECT COUNT(*) FROM mi_lowcap_lane_replays WHERE outcome = 'settled' AND meets_3r ) END
+    threshold: 1
+    discriminates_on: ['mi_lowcap_lane_replays.meets_3r', 'mi_lowcap_lane_replays.outcome']
+    can_fire:
+      predicate_runs: "2026-11-29: the same columns read on prod (lowcap_tail.out) — returns 0 today (19 settled, 0 meets_3r)."
+      nonzero_possible: "meets_3r is written by the nightly replay walker on every settled walk (settled AND realized_r >= 3.0); the 09-xx evidence cohort had 4 of 46, so a single tail settlement makes it fire."
+      lane_live: "mi_lowcap_lane_replays last updated 2026-11-25 23:15 UTC (nightly walker live)."
+      threshold_vs_observed: "threshold 1 vs observed 0 today (19 settled, 0 meets_3r); the 09-xx evidence cohort ran 4 tail events in 46, so 1 is reachable on the first tail walk."
+      era_scoped: "reads only mi_lowcap_lane_replays; the 09-22 re-walk put every row on the current bracket era (replay_exit_era), and new rows are walked under the current bracket, so the count is one era."
+      population_actionable: "the predicate counts outcome = 'settled' AND meets_3r; the action reads exactly those rows (same filter) — each is one tail walk to report."
+      instrument_trusted: "meets_3r is set by the shared replay walker (#593/#617, tested in tests/test_624_lowcap_lane.py) as settled AND realized_r >= 3.0; the walker wrote rows nightly through 11-25 on prod."
+    action_when_ready: |
+      Read the tail walk (ticker, signal day, realized_r, how it got there) and the lane's running
+      count; report to him with the settled n and whether the 30-walk sample gate is near. Re-open
+      a #624-style task only on his word. No live or paper change follows from this (THE LINE).
