@@ -3208,3 +3208,8 @@ Recorded in `scripts/probes/_breakout_winner_study_1124/stage8_blind/grades/comb
 > "1 - no, extended / 2 - no, short term exteded which huge gap already happened / 3 - ok / 4 - maybe, but higher low is iffy given it's just started to come out of base/bottom / 5 - ok but likely need a few of tight days to be A / 6 - no, multiple gappy days already after huge drop / 7 - maybe but need few more tight days / higher low / 8 - looks extended / 9 - ok / 10 - short term extended and choppy / 11 - ok but somewhat extended / 12 - ok"
 
 Recorded in `.../stage8_blind/grades/combo_sheet2.tsv` (5 ok, 2 maybe, 5 no). Recurring reason across both sheets: EXTENDED at the breakout (already ran / gapped before the level) — 6 of 12 no's so far. An A needs a few more tight days and a clear higher low.
+
+## 2026-11-29 — breakout study stage 8, blind sheet f01_sheet1 (his "Sheet 3")
+> "1 way extended, recovered gap down and ran multi week / 2 ok / 3 risky, need to know what happend to the major gap down and recovery / 4 ok / 5 still in choppy base, what's the breakout? / 6 maybe, prefer more tight days prior to breakout, build higher lows / 7 already broke out / 8 no higher lows, still in downtrend / 9 random chop / 10 random chop / 11 maybe but no higher lows built yet / 12 gappy, choppy, bad"
+
+Recorded in `.../stage8_blind/grades/f01_sheet1.tsv` (2 ok, 3 maybe, 7 no). New reasons: a major gap down needs its story before trusting the recovery; random chop; still in a downtrend.
