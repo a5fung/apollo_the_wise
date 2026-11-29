@@ -1,0 +1,28 @@
+# STAGE 8 DRAW - A4 sha256 14ec2e59a2cc50ad; this script sha256 07a9d439e2196edd
+check events 6266 (era A 2910, era B 3356); thirds layout bottom/mid/top/unassigned: combo 2014/1996/1977/279 | f01 2105/2088/2070/3 | f09 2105/2088/2070/3
+QM buys: dated 269 + undated-widened 488 = 757
+shown-sheet key files read: 28
+graded file _717_rank2_1114/01_graded.tsv: 60 rows
+graded file _717_wideloose_1114/graded_rows.tsv: 48 rows
+graded file _717_extended_1114/01_graded_rows.tsv: 60 rows
+must_not_trade_charts rulings parsed: 25
+shown-set: 1041 ticker-spans over 305 tickers
+gallery A identities: 835
+events removed individually, all 6,266: QM window 12, graded/shown 6, gallery-A identity 1979, identity >=3 events 4426
+info only (not applied): events whose ticker is any QM buy ticker/sym at ANY date 852
+
+## member combo
+   top    third: 1977 -> after QM windows 1974 -> after graded/shown 1972 -> after gallery A 1377 -> after identity>=3 501 -> after earlier members' draws 501
+   bottom third: 2014 -> after QM windows 2009 -> after graded/shown 2008 -> after gallery A 1324 -> after identity>=3 481 -> after earlier members' draws 481
+
+## member f01
+   top    third: 2070 -> after QM windows 2066 -> after graded/shown 2062 -> after gallery A 1457 -> after identity>=3 561 -> after earlier members' draws 549
+   bottom third: 2105 -> after QM windows 2102 -> after graded/shown 2101 -> after gallery A 1448 -> after identity>=3 532 -> after earlier members' draws 522
+
+## member f09
+   top    third: 2070 -> after QM windows 2062 -> after graded/shown 2058 -> after gallery A 1446 -> after identity>=3 496 -> after earlier members' draws 477
+   bottom third: 2105 -> after QM windows 2103 -> after graded/shown 2103 -> after gallery A 1429 -> after identity>=3 594 -> after earlier members' draws 571
+
+charts drawn 72 (expected 72); repeated identities inside the draw: 0; identities per member: combo 24, f01 24, f09 24
+shortfall: NONE
+answer_key.tsv sha256 ce0259638d1f4f86f05152fffb078f9e6a14d1199fbe0d2f52542f1b75f1d5dd

@@ -1296,6 +1296,7 @@ reviews:
     added_on: 2026-04-29
 
   - review_id: rs_theme_dash_forward_returns
+    resolution_2026_11_29: "RE-CHECKED 2026-11-29, not built: his 2026-09-07 ruling (themes not judged on returns while the engine is mid-repair) still holds - #644's forward read moved to 12-11 (n=55 < 60 on 11-28) and #655 is open. Re-check Sun 12-13, after the 12-11 read."
     resolution_2026_11_22: >-
       RE-CHECKED 2026-11-22, not built: its first gate is his 2026-09-07 ruling (themes not judged on returns while the engine is mid-repair) and it still holds (#644 reads 11-28, #655 open). Re-checked Sun 11-29 with theme_as_ep_signal.
     kind: cadence
@@ -1313,7 +1314,7 @@ reviews:
     # sat unnamed - #486) would decorate the dashboard with a number the ruling says cannot
     # stand. Parked behind the #486 theme-naming work like its sibling; not closed, because the
     # column is still wanted once the engine is fixed.
-    earliest_review_date: 2026-11-29
+    earliest_review_date: 2026-12-13
     added_on: 2026-04-29
     action_when_ready: |
       FIRST check the 2026-09-07 ruling still holds (themes not judged on returns until the
@@ -1725,6 +1726,7 @@ reviews:
     added_on: 2026-04-30
 
   - review_id: narrative_theme_discovery_promote_gate
+    resolution_2026_11_29: "RE-CHECKED 2026-11-29: neither pull-forward condition holds - the R3 mi_themes canonization merge has not shipped and he has not asked for the shadow -> canonize ruling; theme engine still mid-repair (#644 reads 12-11). Re-parked to Sun 12-13."
     resolution_2026_11_22: >-
       RE-CHECKED 2026-11-22: neither pull-forward condition holds - the R3 mi_themes canonization merge has not shipped and he has not asked for the shadow -> canonize ruling; theme engine still mid-repair (#644 reads 11-28). Re-parked to Sun 11-29 with the other theme reviews.
     title: "#167 narrative-theme discovery — shadow->canonize promote-gate"
@@ -1756,7 +1758,7 @@ reviews:
     # (#213/#214) and must NOT be rushed in. Until R3, promotion options are: hand-add
     # an EPHEMERAL (~7d) mi_themes row, stated as such; or design R3 properly post-Monday.
     # LOAD-BEARING EP/trade impact stays the SEPARATE ~Q4 North Star bar (#200/#201).
-    earliest_review_date: 2026-11-29
+    earliest_review_date: 2026-12-13
     action_when_ready: |
       Evaluate the accrued narrative_cogap proposals on precision/recall/
       actionability (via the eval-harness if built, else manual): precision =
@@ -1797,7 +1799,7 @@ reviews:
     status: deferred
     deferred_reason: "OFF the EP critical path (operator triage 2026-08-24). Narrative theme discovery is advisory-only and never gates a trade, while EP selection and exit discipline own the bench. It is also unactionable as written - the canonization mechanism (the deferred R3 mi_themes merge) is still unbuilt. PULLS FORWARD when R3 ships, or when the operator asks for the shadow->canonize ruling."
     deferred_on: 2026-08-24
-    deferred_until: 2026-11-29
+    deferred_until: 2026-12-13
     added_on: 2026-06-02
 
   - review_id: dead_zone_telemetry_smoke
@@ -2718,6 +2720,7 @@ reviews:
     resolution_2026_07_04: |
       GATE-1 CLOSED (operator 7/4, evidence pack 2026-07-04): the breaker is ACTIVE per-mode in prod (mi_safeguard_state paper=REDUCE / live=OK, live-confirmed 7/3), armed BEFORE cutover per the 6/3 tie-break; the cutover it gated occurred 6/22-6/28; tier transitions Telegram (6/12) and are TOCTOU-proof (7/3). Nothing left to promote.
   - review_id: drawdown_breaker_active_effectiveness
+    resolution_2026_11_29: "READ 2026-11-29 (scripts/probes/_reviews_1129/drawdown_breaker_active_effectiveness/q.out): WAITING. Live still REDUCE since 11-12; 0 live entries since (one 11-16 HELP skip was the gap floor, not the breaker); equity $4,769 on 11-27 (low $4,594 11-23); paper REDUCE since 11-20. Nothing the breaker sized or blocked yet - no effectiveness to judge. Re-read Sun 12-06."
     resolution_2026_11_22: >-
       READ 2026-11-22 (scripts/probes/_reviews_1122/drawdown_breaker_active_effectiveness/q.out): WAITING. Live has sat in REDUCE since 11-12 (dd -7.22%, equity flat at $4,734.81 through 11-20 - no position held); paper entered REDUCE 11-20 (dd -8.92%). Zero live entries since REDUCE (4 alerts, all skipped by entry gates: 2 gap below floor, 1 stop too wide, 1 outside the ORB window - none by the breaker), so no half-size entry exists and the 0.5x effect is still unproven; 0 lifetime block:drawdown_breaker skips. The net read needs a REDUCE-window entry to close. Re-read Sun 11-29.
     title: "Drawdown breaker — ACTIVE-phase effectiveness (post-2026-06-03 flip)"
@@ -2762,7 +2765,7 @@ reviews:
     # 2026-11-15: re-dated to the next WEEKLY re-read the 11-13 resolution set. The predicate (a live trip) is met for good,
     # so with a past earliest date it read "ripe 137d" in every weekly review although it was handled 11-13 — surfacing, not
     # triage. Each re-read moves this date one week; it fires early only by date, never by a new trip.
-    earliest_review_date: 2026-11-29
+    earliest_review_date: 2026-12-06
     action_when_ready: |
       Pull the active-phase record since 2026-06-03: tier-transition audit
       (drawdown_watch/reduce/block_entered + *_released), BLOCKED entries
@@ -6089,6 +6092,7 @@ reviews:
     added_on: 2026-05-30
 
   - review_id: theme_as_ep_signal
+    resolution_2026_11_29: "RE-CHECKED 2026-11-29, not run: his 2026-09-07 ruling ('premature') still holds - no cohort labelled by a repaired engine exists (#644 reads 12-11, #655 open). Predicate 202 >= 40. Re-check Sun 12-13."
     resolution_2026_11_22: >-
       RE-CHECKED 2026-11-22, not run: his 2026-09-07 ruling ('we are in middle of theme work, this is premature') still holds - #644 (primary -> sub-theme) reads on 11-28 and #655 is open, so no cohort labelled by the repaired engine exists. Predicate 198 vs 40 is accrual on contaminated labels; a read now would be a baseline only. Re-checked Sun 11-29, after #644's read.
     title: "Theme membership as an EP scoring signal (n=13 -> confirm forward)"
@@ -6127,7 +6131,7 @@ reviews:
         scoring weight is THE LINE either way)."
       instrument_trusted: "The join is trusted; the theme membership it splits on is the instrument still changing."
     status: pending   # ⛔ RE-OPENED 2026-09-07 within the hour — the operator: "we are in middle of theme work, this is premature." He is right and this was my error twice in one day: his 2026-09-07 ruling is *"getting themes right and returns are separate things for now"*, and I ran a RETURNS judgement of themes while the theme engine is mid-repair, then marked the question closed. #486 measured the same day that we name a theme a median 30 sessions after its first signal and that 140 of 398 themes sat unnamed in a correlation cluster — so TODAY'S themed cohort is not the cohort a fixed engine would produce, and no returns verdict taken on it can stand. DO NOT RE-RUN until the theme naming work lands and a themed cohort exists that reflects it. The measurement below is kept as a BASELINE to compare against afterwards, not as an answer.
-    earliest_review_date: 2026-11-29
+    earliest_review_date: 2026-12-13
     regated_on: 2026-08-06
     regate_kind: date
     regate_reason: >-
@@ -10400,6 +10404,7 @@ reviews:
     added_on: 2026-06-29
 
   - review_id: htf_breakout_paper_graduation
+    resolution_2026_11_29: "READ 2026-11-29 (scripts/probes/_reviews_1129/htf_breakout_paper_graduation/q.out): unchanged since 11-22 - takeable settled 14, mean -0.17R, median -1R, 3 winners; 2 open. Still NO-GO and still held by his 09-15 ruling. Re-read Sun 12-13."
     resolution_2026_11_22: >-
       READ 2026-11-22 (scripts/probes/_reviews_1122/htf_breakout_paper_graduation/q.out): still NO-GO. Takeable settled 14 (was 10 on 10-17): mean -0.17R, median -1R, 3 winners, 2 at 3R (CDNA 09-17, QMCO 09-24), 9 stopped; the 7 settled since 10-17 average 0.00R. The #396 management protocol on the same rows: -0.24R, 0 at 3R. Re-gated on #717's breakout-scoring decision (his rulings: setups judged on detection, not returns); the re-open condition is a pre-registered HTF entry/exit grid on #702's engine, not these shadow rows. Re-read Sun 11-29 after #717's Mon verify.
     title: "#356 HTF breakout-shadow -> PAPER graduation"
@@ -10424,7 +10429,7 @@ reviews:
       -- over-count, the 7/18-readiness-redteam finding). Gate arms on 5 real signals, not 5 rejects.
       SELECT COUNT(*) FROM mi_htf_breakout_shadow WHERE outcome IS NOT NULL AND would_reject_reason IS NULL;
     threshold: 5
-    earliest_review_date: 2026-11-29
+    earliest_review_date: 2026-12-13
       # settled R, and his standing rulings judge setups on DETECTION (matching Qullamaggie's setups, 11-02
       # 'setups are detection, not trading'; 11-11 'buy his setups period'). Re-read after #717's pick build
       # (Sat 11-14) decides how breakout-family setups are scored; until then a returns graduation is the wrong bar.]
@@ -13204,6 +13209,7 @@ reviews:
     discriminates_on: [api_usage.caller, api_usage.stop_reason]
     zero_verdict: "2026-10-05 WAITING — a cost watch: zero is the healthy reading (every night 09-14..10-02 under $0.51, no truncations); it fires on the first night over $1.00 or the first truncated call."
   - review_id: alert_rank_shadow_out_of_sample
+    resolution_2026_11_29: "RUNNING READ 2026-11-29 (scripts/probes/_reviews_1129/alert_rank_shadow_out_of_sample/score.out, recipe unchanged): 45 sessions, 112 rows, 101 matured at 5 days, 62 at 20 days. 5-day cells unchanged: top quartile 0 of 11 reached 8x ADR vs 3 of 90 for the rest; 8 of 11 top broke the day-0 low. Verdict unchanged: the rule does not hold out of sample (records only, never acting)."
     resolution_2026_11_22: >-
       RUNNING READ 2026-11-22 (scripts/probes/_reviews_1122/alert_rank_shadow_out_of_sample/score.out, the 11-19 recipe unchanged): 43 sessions (was 42), 101 rows, 94 matured at 5 days, 55 at 20 days. Cells IDENTICAL to 11-19: 5-day top quartile 0 of 11 reached 8x ADR vs 3 of 83 for the rest, 8 of 11 broke the day-0 low (LOSS both directions); 20-day top 1 of 7 (VICR) vs rest 2 of 48 (MIXED). Conclusion UNCHANGED: the ranking does not pick the tail.
     resolution_2026_11_19: >-
@@ -16371,6 +16377,7 @@ reviews:
         mi_live_trades.highest_price_seen is written by the live tracker that also drives the +8R trigger, so a row
         reaching the bar here is a row the trigger saw.
   - review_id: flag_breakout_first_after_close_654
+    resolution_2026_11_29: "FIRED 2026-11-29 (scripts/probes/_reviews_1129/flag654*.out): KOD TRIGGERED 2026-11-24 (base_high 112.79, close 114.68) and closed 110.38 on 11-25 - a REAL failure - yet failed_at stayed NULL on 11-25 and 11-27: WOULD-FAIL-IF met. Cause: the night after a breakout the pivot re-anchors to the breakout day, and the failure carry only matches the CURRENT pivot, so the breakout's own base is lost (IOVA 09-17 the same). Fix built 11-29 (branch flag-failure-654: failed_at/low computed from the bars since the breakout, following post_breakout_from); deploy on his OK, then re-check the next TRIGGERED row."
     title: "#654 — the first HTF flag breakout (TRIGGERED) after 10-17: watch it, and if it fails, failed_at must stamp"
     question: >-
       #654 closed 2026-10-17 on his ok ("Fix all of them per rec", after: close #597, #698 and #654 the #679 way).
@@ -16649,9 +16656,10 @@ reviews:
       with its n and the count of unreadable peaks, beside the 09-06 era (n 8: +1.09R, 38%, 50%, 42%) and the older trades
       (n 29: -0.30R, 24%, 62%, -5%). Reports only.
   - review_id: float_points_stored_era_reread_714
+    resolution_2026_11_29: "DONE 2026-11-29: answered by the 11-22 read (no replication, p 0.86) and his 'go with rec' 11-22 - the low-float points pay 0, deployed 11-22 and verified live 11-23 (#731 part 1). Nothing left to re-read."
     resolution_2026_11_22: >-
       RAN 2026-11-22 (scripts/probes/_reviews_1122/float_points_stored_era_reread_714/analyze.out; the frozen 60_fresh_block.sql, run once on the server after an ssh drop cut the first capture; analyze.py fixed for one pandas bug, definitions untouched). Fresh block 2026-10-12..10-30, 103 rows, 102 readable, 16 runners. Low float (<50M) ran 4 of 31 (12.9%) vs the rest 12 of 71 (16.9%); within-liquidity difference -6.3pp, one-sided p 0.86 - the stored-era lean (+11.0pp, p 0.059) does NOT replicate; the bar (RD>0 AND p<=0.10) fails, the sign is reversed. Counterfactual: removing float points flips 0 of 103 alerts across the bar. Keep/drop put to him 11-22 (rec drop; score change is his, THE LINE).
-    status: pending
+    status: done
     kind: cadence
     plan_ref: '#714'
     title: "Float +5 points — re-read on the stored-float block (his 'keep for now', 2026-10-31)"

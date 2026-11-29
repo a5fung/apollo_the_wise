@@ -1,0 +1,21 @@
+SET
+scan_date|stage|reason|pivot_high_date|base_age|breakout_close|post_breakout_from|days_since_breakout|universe_sources
+2026-09-11|COILED|range_0.73 vol_0.73|2026-08-20|14||||{rs_top200,rs_1m_80,flag_stage_carryforward}
+2026-09-14|TRIGGERED|close_9.26>base_high_close_8.79 vol_2.01x|2026-08-20|15|9.26|||{rs_top200,rs_1m_80,flag_stage_carryforward}
+2026-09-15|TRIGGERED|runup_149% base_16d close_vs_pivot_+0.0%|2026-08-20|16||||{rs_top200,rs_1m_80,flag_stage_carryforward}
+2026-09-16|TRIGGERED|range_0.74 vol_0.92|2026-08-20|17||||{rs_top200,rs_1m_80,flag_stage_carryforward}
+2026-09-17|unqualified|base_age_0_below_3|2026-09-16|0||||{rs_top200,rs_1m_80}
+2026-09-18|unqualified|base_age_0_below_3|2026-09-17|0||||{rs_top200,rs_1m_80,momentum_25pct}
+2026-09-21|unqualified|base_age_1_below_3|2026-09-17|1||||{rs_top200,rs_1m_80,momentum_25pct}
+2026-09-22|unqualified|base_age_2_below_3|2026-09-17|2||||{rs_top200,rs_1m_80,momentum_25pct}
+2026-11-20|INVALIDATED|close_6.90_below_base_low_close_7.31|2026-10-21|21||||{flag_pivot_window_carryforward}
+2026-11-23|INVALIDATED|close_6.81_below_base_low_close_6.90|2026-10-21|22||||{flag_pivot_window_carryforward}
+2026-11-24|INVALIDATED|close_7.33_below_sma20_8.24|2026-10-21|23||||{flag_pivot_window_carryforward}
+2026-11-25|INVALIDATED|close_7.13_below_sma20_7.86|2026-10-21|24||||{flag_pivot_window_carryforward}
+2026-11-27|INVALIDATED|close_7.12_below_sma20_7.73|2026-10-22|24||||{flag_pivot_window_carryforward}
+2026-11-20|INVALIDATED|close_97.17_below_sma20_99.86|2026-11-11|6||2026-10-12|9|{rs_top200,flag_pivot_window_carryforward}
+2026-11-23|TIGHTENING|range_0.65 vol_0.92|2026-11-11|7||2026-10-12|10|{rs_top200,rs_1m_80,flag_pivot_window_carryforward}
+2026-11-24|TRIGGERED|close_114.68>base_high_close_111.19 vol_1.61x|2026-11-11|8|114.68|2026-10-12|11|{rs_top200,rs_1m_80,flag_stage_carryforward}
+2026-11-25|unqualified|base_age_0_below_3|2026-11-24|0||2026-11-11|1|{rs_top200,rs_1m_80,flag_stage_carryforward}
+2026-11-27|unqualified|base_age_1_below_3|2026-11-24|1||2026-11-11|2|{rs_top200,rs_1m_80,flag_stage_carryforward}
+(18 rows)

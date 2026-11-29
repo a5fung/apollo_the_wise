@@ -1,0 +1,4 @@
+SET
+ticker|scan_date|stage|base_high|low_after_breakout|failed_at
+KOD|2026-11-24|TRIGGERED|112.79||
+(1 row)
