@@ -24,6 +24,7 @@ Layers: **selection** (which names), **entry** (buy point + stop), **exit** (sel
 | S2 | selection → a ranking fix (narrow + less extended), judged on keeping his buys in our top 5 | fix | ours | ours | 212 of his 462 fit-year buys reach the ranking | — | — | **STOPPED before the check: best fit-year gain +5 points (in-sample, ~50 variants tried) vs the +10 bar** — scoreboard_s2_ranking_fix_prereg_2026-11-29 |
 | G | selection → which list gates drop his 2017-20 buys (count only, no outcomes) | — | — | — | 250 dropped buys | — | — | daily range >= 4% blocks 70 (34 alone); narrow blocks 71 listed buys alone — scoreboard_list_gates_2026-11-29 |
 | S3 | selection → measure the 4% daily range over the 60 sessions before the base (not the base itself) | gate | ours | ours | his 462 fit-year buys | — | — | **STOPPED before the freeze: free ceiling +2.4 points (21.0% → 23.4% at best; frees 15, drops 9 listed, 4 of them picked)**; Qullamaggie's own ADR is 20 days — scoreboard_list_gates_2026-11-29 §Follow-up |
+| N1 | selection → a looser narrow limit (0.65-1.00 vs 0.60) | gate | ours | ours | his 462 fit-year buys | — | — | **STOPPED before the freeze: best +2.2 points in-sample (L 0.80) vs the +10 bar** — eligible names a night rise 108 → 156, so freed buys mostly miss the top 5 — scoreboard_n1_narrow_limit_prereg_2026-11-29 |
 
 ## What S1 says (2026-11-29)
 - Our selection is worth what random same-day picks are worth: 1.11x against his 1.85x, +0.17R against +0.64R.

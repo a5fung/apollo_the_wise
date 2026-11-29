@@ -1,5 +1,7 @@
 # Scoreboard N1 — a looser narrow limit (prereg, written BEFORE any read)
 
+⛔ STOPPED 2026-11-29 BEFORE THE FREEZE: no limit on the grid reaches the +10-point bar in-sample; best is L 0.80 at +2.2 points (107 of 462). Loosening frees up to 69 of his buys onto the narrow list, but the eligible names a night grow from a median 108 to 156, so most freed buys rank outside the top 5 and up to 12 of today's picks are pushed out. 2021-24 not spent. `scripts/probes/_scoreboard_n1_1129/n1_fit.{py,txt}`.
+
 **Scoreboard row:** N1, layer: selection (the narrow limit, one number) — on `docs/analysis/breakout_scoreboard.md`.
 
 - **His go:** 2026-11-29 ("Go", after row G showed narrow is the sole blocker of 71 of his 2017-20 buys).
