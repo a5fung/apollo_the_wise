@@ -66,3 +66,10 @@ Outcome-free. No fill, R, return or bar after the watch night is read. Fit years
 - **Widened buys have a window, not a day:** the night is chosen by fewest failing gates, which favours the buy (it understates failures); the first-night sensitivity moves each count by at most 3.
 - **The counterfactual rs** for names the pool never took (n = 33 universe-failed, plus no 63-day return) is an estimate of the live rank, not a live reading.
 - **One gate at a time:** "sole blocker" counts do not add up to what relaxing two gates frees.
+
+## Follow-up 2026-11-29: is the 4% daily-range cut real? (his question: "Qullamaggie always says focus on high ADR stocks")
+
+- **Formula is not the cause:** Qullamaggie's ADR (mean of high/low - 1) reads only 0.03-0.12 points above ours (mean of (h-l)/close) on the 34 buys the floor alone blocks.
+- **Timing is:** the live gate measures the 20 sessions ending the night before the buy, which is the tight base itself, so the range is at its lowest. Over the 60 sessions before the base (D-80..D-21), 17 of the 34 are at or above 4% (TSLA 2020-10 ~7.5%, AMD 2020-06 6.3%, TTD 5.4%, JD 2020-07 5.2%).
+- **The rest are genuinely slower names** he bought anyway (EW 2.0%, BABA 2.4%, CCS 3.1%, MU 2019 3.1%).
+- No outcomes read. Probe: `scripts/probes/_scoreboard_gates_1129/adr_window_probe.{py,out}`. Any change to where the range is measured is a gate change: his sign-off + CHANGE_PROCESS.
