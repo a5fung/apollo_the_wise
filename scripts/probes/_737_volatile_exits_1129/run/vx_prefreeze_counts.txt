@@ -1,0 +1,21 @@
+# #737 pre-freeze counts - OUTCOME-FREE (feature table, calendar, key columns of two earlier trade files)
+embargo dates (last E whose 60-session window ends inside the year): F1(a) choose E <= 2020-10-06; F1(b) choose E <= 2019-10-04
+
+## F1 options - n by set and third (f01 thirds, the study's)
+F1(a) choose : E 2017-01-03..2020-10-06 | all n = 4499, VOL n = 1487, REST n = 3012, unassigned 0 | VOL tickers 900, break days 617, months per era {'A': 46}, 3-month blocks 16
+F1(a) confirm: E 2021-01-04..2024-10-04 | all n = 6266, VOL n = 2070, REST n = 4193, unassigned 3 | VOL tickers 1156, break days 683, months per era {'A': 16, 'B': 30}, 3-month blocks 16
+F1(b) choose : E 2017-01-03..2019-10-04 | all n = 2224, VOL n = 732, REST n = 1492, unassigned 0 | VOL tickers 452, break days 410, months per era {'A': 34}, 3-month blocks 12
+F1(b) confirm: E 2020-01-02..2020-10-06 | all n = 2036, VOL n = 679, REST n = 1357, unassigned 0 | VOL tickers 562, break days 164, months per era {'A': 10}, 3-month blocks 4
+F1(b) embargoed out (window runs into 2020): all n = 239, VOL n = 76
+
+## the trailing daily-range cut (knowable at D): ADR20(D) >= the 2/3 quantile of ADR20(D) over the option's CHOOSE events, all thirds
+F1(a): cut = ADR20 >= 5.8850% (f01 is in percent) | admits on choose n = 1500 of 4499 | on confirm n = 2291 of 6266 (37%); in VOL 1968 of 2070 VOL; admitted but not VOL 323
+   era A: admits n = 1121 of 2910; in VOL 943 of 963
+   era B: admits n = 1170 of 3356; in VOL 1025 of 1107
+F1(b): cut = ADR20 >= 5.2753% (f01 is in percent) | admits on choose n = 742 of 2224 | on confirm n = 1187 of 2036 (58%); in VOL 679 of 679 VOL; admitted but not VOL 508
+
+## overlap with earlier exit reads (KEYS ONLY - no fill, stop, R or exit column is read)
+11-01 breakout-v1 replay trades.tsv.gz: 60480 rows; key format example ticker part only: AKAO
+VOL choose (E <= 2020-10-06): n = 1487 | same ticker and break day among the v1 replay's orders: 247 (filled: 73) | in the template grid's trade file (any rule): 111
+VOL confirm 2021-24: n = 2070 | same ticker and break day among the v1 replay's orders: 316 (filled: 126) | in the template grid's trade file (any rule): 187
+template grid rules on file: ['A', 'B', 'C', 'D']

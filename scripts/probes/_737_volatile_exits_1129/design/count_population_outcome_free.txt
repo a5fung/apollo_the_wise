@@ -1,0 +1,66 @@
+# #737 population counts - OUTCOME-FREE (feature table + level / adr20 / close(D) / open(E) only)
+thirds asserted equal to the study's: check f01 2105/2088/2070, check combo 2014/1996/1977, discovery f01 1793/1775/1762
+discovery combo layout (bottom/middle/top): (1797, 1773, 1760); not assigned f01 0, combo 0
+check     not assigned: f01 3, combo 279
+
+## DISCOVERY (choose set candidates) - population 1: f01 daily range (ADR20), top third vs the rest
+slice                                 all  VOL(top)   REST unassg | VOL: tickers  E-days  months  gap-open%  medADR%  p10ADR%  p90ADR%  | REST medADR%
+2017-19                              2463       808   1655      0 |          490     453      36      17.0     6.37     5.38     9.33  |     4.44
+2020 to 10-06                        2036       679   1357      0 |          562     164      10      29.7     8.00     6.54    12.53  |     4.97
+2020 after 10-06 (embargoed OUT)      831       275    556      0 |          275      58       3      31.6     7.37     6.08    11.59  |     4.60
+ALL                                  5330      1762   3568      0 |         1007     675      48      24.2     7.16     5.65    11.20  |     4.60
+   year 2017: all 667, VOL 219, REST 448
+   year 2018: all 917, VOL 300, REST 617
+   year 2019: all 879, VOL 289, REST 590
+   year 2020: all 2867, VOL 954, REST 1913
+
+## DISCOVERY (choose set candidates) - population 2: the combination (f01, f02, f04, f09), top third vs the rest
+slice                                 all  VOL(top)   REST unassg | VOL: tickers  E-days  months  gap-open%  medADR%  p10ADR%  p90ADR%  | REST medADR%
+2017-19                              2463       806   1657      0 |          467     457      36      17.5     6.15     4.83     9.33  |     4.48
+2020 to 10-06                        2036       678   1358      0 |          534     167      10      31.1     7.89     5.87    12.54  |     5.01
+2020 after 10-06 (embargoed OUT)      831       276    555      0 |          276      56       3      30.8     7.12     5.25    11.59  |     4.61
+ALL                                  5330      1760   3570      0 |          951     680      48      24.8     6.96     5.06    11.20  |     4.62
+   year 2017: all 667, VOL 218, REST 449
+   year 2018: all 917, VOL 300, REST 617
+   year 2019: all 879, VOL 288, REST 591
+   year 2020: all 2867, VOL 954, REST 1913
+   overlap: in both top thirds 1365; f01-top only 397; combo-top only 395
+   events per ticker in the f01 top third: max 9, tickers with >= 3: 188
+   f01 top third, events per E-day: median 2, max 26; per month: min 8, median 24, max 210
+   close(D) to level, f01 top third: level above close(D) by median 2.11% (a D-side fact)
+
+## CHECK 2021-24 (confirm set candidate) - population 1: f01 daily range (ADR20), top third vs the rest
+slice                                 all  VOL(top)   REST unassg | VOL: tickers  E-days  months  gap-open%  medADR%  p10ADR%  p90ADR%  | REST medADR%
+era A 2021-22Q1                      2910       963   1947      0 |          737     262      16      24.3     8.18     6.42    14.25  |     4.74
+era B 2022Q2-24                      3356      1107   2246      3 |          650     421      30      23.3     7.33     5.99    11.41  |     4.65
+ALL                                  6266      2070   4193      3 |         1156     683      46      23.8     7.67     6.12    13.21  |     4.70
+   year 2021: all 2472, VOL 819, REST 1653
+   year 2022: all 1523, VOL 502, REST 1018
+   year 2023: all 1273, VOL 421, REST 852
+   year 2024: all 998, VOL 328, REST 670
+
+## CHECK 2021-24 (confirm set candidate) - population 2: the combination (f01, f02, f04, f09), top third vs the rest
+slice                                 all  VOL(top)   REST unassg | VOL: tickers  E-days  months  gap-open%  medADR%  p10ADR%  p90ADR%  | REST medADR%
+era A 2021-22Q1                      2910       963   1947      0 |          705     258      16      25.3     7.85     5.49    14.25  |     4.76
+era B 2022Q2-24                      3356      1014   2063    279 |          586     413      30      24.1     7.06     5.27    10.98  |     4.69
+ALL                                  6266      1977   4010    279 |         1088     671      46      24.7     7.41     5.37    12.79  |     4.72
+   year 2021: all 2472, VOL 819, REST 1653
+   year 2022: all 1523, VOL 476, REST 971
+   year 2023: all 1273, VOL 393, REST 798
+   year 2024: all 998, VOL 289, REST 588
+   overlap: in both top thirds 1519; f01-top only 551; combo-top only 458
+   events per ticker in the f01 top third: max 8, tickers with >= 3: 229
+   f01 top third, events per E-day: median 2, max 16; per month: min 2, median 42, max 137
+   close(D) to level, f01 top third: level above close(D) by median 2.22% (a D-side fact)
+
+## Composition (D-side facts; a surprising trait here is an alarm, not a finding)
+   choose  f01   VOL n = 1487: median raw price $14.91 (under $5: 14%, NULL 0), first break after 10 quiet sessions 34%, common stock 91%, lowest ADR20 in the third 4.78% | REST n = 3012: median price $28.07 (under $5: 4%), first break 34%
+   choose  combo VOL n = 1484: median raw price $12.73 (under $5: 17%, NULL 0), first break after 10 quiet sessions 32%, common stock 90%, lowest ADR20 in the third 4.01% | REST n = 3015: median price $29.93 (under $5: 3%), first break 36%
+   confirm f01   VOL n = 2070: median raw price $13.35 (under $5: 17%, NULL 98), first break after 10 quiet sessions 31%, common stock 83%, lowest ADR20 in the third 5.21% | REST n = 4193: median price $30.23 (under $5: 4%), first break 32%
+   confirm combo VOL n = 1977: median raw price $11.62 (under $5: 19%, NULL 0), first break after 10 quiet sessions 28%, common stock 82%, lowest ADR20 in the third 4.02% | REST n = 4010: median price $32.73 (under $5: 3%), first break 33%
+
+## Choose set as proposed: discovery with E <= 2020-10-06
+   f01: VOL 1487, REST 3012, unassigned 0; of VOL, 2017-19 808 / 2020 679
+   combo: VOL 1484, REST 3015, unassigned 0; of VOL, 2017-19 806 / 2020 678
+
+month layouts written: layout_{choose,confirm}_{f01,combo}.tsv (era, month, n VOL, n REST) - counts only

@@ -1,0 +1,60 @@
+# #737 end-to-end calibration on SYNTHETIC paths - WORLD 3: UNIFORM GAIN (17% run +12 daily ranges; the same world for every name in its own unit) - fork F1(a)
+intraday steps 26; minimum gain (bar) per candidate {'V1': 0.1, 'V2': 0.1, 'V3': 0.1, 'V5': 0.1, 'V6': 0.1, 'V7': 0.1, 'V9': 0.13}; reps 400, seed 1129, bootstrap draws per test 300 (the run uses 10000); choose VOL n = 1487; confirm VOL n = 2070, REST n = 4193, trailing cut n = 2291; confirm 3-month blocks 17, t reference df = 15; choose blocks 16
+No real price after D was read. A = R after the 20% cap at 1% risk; U = P&L in daily ranges (T4's unit).
+
+## verdict rates - the FULL chain (choose -> pick -> confirm tests -> Holm -> ordered list)
+row 1 PAYS - NAMED SETUP PROPOSAL                                                                       0.00%  (n = 0 of 400)
+row 2 PAYS ON THE VOLATILE THIRD ONLY - NO TRADEABLE DAILY-RANGE CUT YET, NO PROPOSAL                   0.00%  (n = 0 of 400)
+row 3 A BETTER EXIT, NOT SHOWN TO BE SPECIFIC TO VOLATILE NAMES - TO THE PERIODIC TRADE REVIEW (#720)   0.00%  (n = 0 of 400)
+row 4 ALREADY PAYS UNDER THE LIVE EXIT RULES AT A ONE-DAILY-RANGE STOP                                 56.00%  (n = 224 of 400)
+row 5 DIRECTIONAL, NOT PROVEN - NO PROPOSAL                                                            41.50%  (n = 166 of 400)
+row 6 WRITTEN NULL                                                                                      2.50%  (n = 10 of 400)
+ANY 'PAYS' ROW (1-4): 56.00% | a pick was made: 8.0%
+picks: none 92.0%, V1 4.5%, V5 3.5%
+Holm rejections: T1 56.2%, T2 4.0%, T3 1.0%, T4 0.0%
+qualified on choose: V1 5.8%, V2 0.0%, V3 0.0%, V5 3.5%, V6 0.0%, V7 0.0%, V9 0.0%
+
+## confirm VOL: what a CORRECT pipeline reads here (mean across replications) and the spread
+         mean A      SD after slip REST mean A tail<-1.5A
+V0        0.293   0.095      0.204       0.275      0.72%
+V1        0.311   0.108      0.211       0.361      1.13%
+V2        0.249   0.085      0.159       0.232      0.67%
+V3        0.170   0.071      0.082       0.158      0.66%
+V5        0.342   0.102      0.249       0.322      0.84%
+V6        0.128   0.070      0.039       0.117      0.72%
+V7        0.043   0.071     -0.055       0.037      1.14%
+V9        0.249   0.064      0.185       0.186      0.61%
+V8        0.065   0.093     -0.106       0.044      0.93%
+V0opt     0.361   0.098      0.273       0.342      0.79%
+V9 traded 49.0% of VOL events
+day 0, V0's stop: booked stopped on E by the daily rule 10.9% of VOL events; booked although the simulated low came BEFORE the fill 4.2%
+day 0, V8's stop: booked stopped on E by the daily rule 49.1% of VOL events; booked although the simulated low came BEFORE the fill 23.1%
+
+## tests on confirm: the reading, its true spread (SD across replications), the SE the rule uses, and the test's size when centred
+   smallest true size found 4 times in 5 at the first Holm step = (t 0.9875 + t 0.80, df 15) x SD = 3.36 x SD
+statistic                 reads      SD median SE  SE/SD size@.05 size@.0125 found 4 in 5 choose reads
+T1 mean A of V0           0.293   0.095     0.110   1.16     2.2%       0.2%        0.318             
+T3 V1 minus V0            0.017   0.043     0.055   1.29     1.0%       0.0%        0.144        0.020
+T3 V2 minus V0           -0.045   0.019     0.021   1.14     5.5%       1.5%        0.063       -0.043
+T3 V3 minus V0           -0.124   0.028     0.033   1.17     5.5%       0.8%        0.095       -0.122
+T3 V5 minus V0            0.049   0.021     0.024   1.17     1.5%       0.0%        0.069        0.051
+T3 V6 minus V0           -0.165   0.032     0.038   1.19     4.5%       1.0%        0.107       -0.165
+T3 V7 minus V0           -0.251   0.048     0.057   1.19     3.8%       0.8%        0.162       -0.249
+T3 V9 minus V0opt        -0.111   0.059     0.068   1.15     4.2%       1.2%        0.198       -0.119
+T4 (U) V1                -0.082   0.046     0.061   1.31     2.2%       0.2%        0.156             
+T4 (U) V2                 0.001   0.020     0.024   1.19     3.5%       0.5%        0.068             
+T4 (U) V3                 0.002   0.025     0.030   1.17     3.2%       0.8%        0.085             
+T4 (U) V5                -0.002   0.023     0.028   1.18     1.5%       0.0%        0.079             
+T4 (U) V6                 0.005   0.030     0.036   1.19     2.8%       0.2%        0.102             
+T4 (U) V7                 0.006   0.054     0.064   1.19     2.8%       0.2%        0.181             
+T4 (U) V9                 0.001   0.054     0.060   1.12     3.2%       0.8%        0.181             
+
+## T4 in A (after the cap) beside T4 in U - why the unit is U (critique 7)
+V1   T4 in U reads  -0.082 | in A reads  -0.069
+V2   T4 in U reads   0.001 | in A reads  -0.003
+V3   T4 in U reads   0.002 | in A reads  -0.007
+V5   T4 in U reads  -0.002 | in A reads   0.002
+V6   T4 in U reads   0.005 | in A reads  -0.007
+V7   T4 in U reads   0.006 | in A reads  -0.013
+V9   T4 in U reads   0.001 | in A reads   0.044
+wall 608s
