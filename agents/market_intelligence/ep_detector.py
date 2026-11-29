@@ -2714,24 +2714,41 @@ EP_PREV_CLOSE_FILL_DB_TIMEOUT_S = float(os.environ.get("EP_PREV_CLOSE_FILL_DB_TI
 # Per-(scan date, fill date) cache: the previous day's closes do not change intra-day, so the fetch
 # runs once a morning (normally the first premarket tick), not on every ORB-window tick. A stage that
 # FAILED does not mark its tickers done — they are retried next tick (the _corp_action idiom).
-# ONE state dict (reset by .clear() when the (scan date, fill date) key changes):
-#   key    (scan date, fill date) the cache belongs to
-#   map    ticker -> (close, volume, source) when filled, None when BOTH stages answered cleanly
-#          "not found" (a ticker in the map is never asked again)
-#   failed ticks this morning whose fill OR split read had a failed stage (the single retry cap)
+# ONE state dict (reset by .clear() when the (scan date, fill date) key changes) — every key is
+# created by `_prev_close_fill_state_for`, nowhere else:
+#   key           (scan date, fill date) the cache belongs to
+#   map           ticker -> (close, volume, source) when filled, None when answered "not found"
+#                 OR left unfetched after the cap (a ticker in the map is never asked again)
+#   failed        ticks this morning whose fill OR split read had a failed stage (the single cap)
+#   split_capped  the SPLIT READ itself crossed the cap -> the fill is off for the day
+#   summary_done  the morning's summary audit row is WRITTEN (set only after the write succeeded)
+#   summary_inflight / summary_tries   a summary write is running / how many were dispatched
 _prev_close_fill_state: dict = {}
 # A failed stage is retried on the next tick at most this many times a morning, then the unfilled
 # rows are left on today's drop path for the day — an Alpaca/DB/split-reference outage must not
 # cost every ORB-window tick the full stage timeout.
 EP_PREV_CLOSE_FILL_MAX_FAILED_TICKS = int(os.environ.get("EP_PREV_CLOSE_FILL_MAX_FAILED_TICKS", "2"))
+# The summary row is retried on a later tick when its audit write failed, at most this many
+# dispatches a morning (a DB outage must not queue one write per ORB tick all day).
+_PREV_CLOSE_FILL_SUMMARY_MAX_TRIES = 3
 
 
 def _prev_close_fill_state_for(key: tuple) -> dict:
     st = _prev_close_fill_state
     if st.get("key") != key:
         st.clear()
-        st.update(key=key, map={}, failed=0)
+        st.update(key=key, map={}, failed=0, split_capped=False,
+                  summary_done=False, summary_inflight=False, summary_tries=0)
     return st
+
+
+def _prev_close_fill_summary_written(scan_date: "date") -> bool:
+    """Is this scan date's summary row already written (or given up on)? Lets a no-target tick
+    skip resolving the fill date once the morning's row exists."""
+    st = _prev_close_fill_state
+    key = st.get("key")
+    return bool(key and key[0] == scan_date and (
+        st.get("summary_done") or st.get("summary_tries", 0) >= _PREV_CLOSE_FILL_SUMMARY_MAX_TRIES))
 
 
 def _note_prev_close_fill_failure(st: dict, what: str) -> None:
@@ -2812,7 +2829,9 @@ async def _fill_missing_prev_closes(rows: dict, scan_date: "date",
     none, resolved ONCE when the match is made) and `_PREV_CLOSE_FILL_MARK` set. A row whose volume
     is still unknown is not filled — it stays a counted no-prev-close drop, never a silent
     volume-floor reject. Bounded (one wait_for per stage) and NEVER raises: any failure leaves that
-    row on today's drop path."""
+    row on today's drop path. ONE budget: once the shared failed-tick cap is reached (by a fill
+    stage or the split read), a ticker not yet in the map is marked answered WITHOUT a fetch — the
+    fill is off for the day; closes already in the map are still applied."""
     counts = {"alpaca": 0, "stored": 0}
     if not rows or fill_date is None:
         return {}, counts
@@ -2824,6 +2843,10 @@ async def _fill_missing_prev_closes(rows: dict, scan_date: "date",
             return (rows[t].get("prevDay") or {}).get("v") or 0
 
         todo = [t for t in rows if t not in fmap]
+        if todo and st["failed"] >= EP_PREV_CLOSE_FILL_MAX_FAILED_TICKS:
+            for t in todo:   # the budget is spent: no fetch, today's drop (review S1, 2026-11-29)
+                fmap[t] = None
+            todo = []
         if todo:
             clean, found = True, {}
             try:
@@ -2882,33 +2905,55 @@ async def _fill_missing_prev_closes(rows: dict, scan_date: "date",
         return {}, {"alpaca": 0, "stored": 0}
 
 
-def _prev_close_fill_summary_once(st: dict, rows: dict, scan_date: "date", fill_date: "date") -> None:
-    """#736 telemetry: ONE durable, non-paging audit row per scan morning, written the first tick
-    the FIRST settled tick (every target row answered — filled or not found — or the retry cap has
-    been reached; targets that only appear on later ticks are not counted). Counts by source over
-    the fill map at that tick: alpaca_ref / stored_daily_close /
-    not_found. `ep_prev_close_fill_summary` is a plain info event (no `_error` suffix, in no alert
-    list). Fire-and-forget with a strong ref; NEVER raises into the scan."""
+def _prev_close_fill_summary_once(st: dict, rows: dict, scan_date: "date", fill_date: "date",
+                                  *, n_snapshots: int = 0, n_split_held: int = 0) -> None:
+    """#736 telemetry: ONE durable, non-paging audit row per scan morning (per process — a restart
+    writes another), dispatched on the FIRST settled tick: every row of `rows` answered (filled or
+    not found), or the retry cap reached. `rows` empty settles at once, so a morning with NO
+    missing prev close still gets its row (`n_targets` 0; `n_snapshots` says how much the scan
+    saw) — a missing row then means the fill did not run, not "nothing to fill". Targets that only
+    appear on later ticks are not counted. Counts by source over the fill map at that tick:
+    alpaca_ref / stored_daily_close / not_found.
+    `summary_done` is set only AFTER the write succeeded; a failed write is retried on a later
+    tick, at most `_PREV_CLOSE_FILL_SUMMARY_MAX_TRIES` dispatches a morning. `ep_prev_close_fill_
+    summary` is a plain info event (no `_error` suffix, in no alert list). Fire-and-forget with a
+    strong ref; NEVER raises into the scan."""
     try:
-        if st.get("summary_done"):
+        if (st["summary_done"] or st["summary_inflight"]
+                or st["summary_tries"] >= _PREV_CLOSE_FILL_SUMMARY_MAX_TRIES):
             return
         fmap = st["map"]
         if not (all(t in fmap for t in rows) or st["failed"] >= EP_PREV_CLOSE_FILL_MAX_FAILED_TICKS):
             return
-        st["summary_done"] = True
         by_src = {PREV_CLOSE_FILL_SRC_ALPACA: 0, PREV_CLOSE_FILL_SRC_STORED: 0, "not_found": 0}
         for f in fmap.values():
             by_src[f[2] if f else "not_found"] += 1
         pending = sum(1 for t in rows if t not in fmap)
-        _t = asyncio.create_task(log_audit_event(
-            "ep_prev_close_fill_summary",
-            f"prev_close fill {scan_date} (prior session {fill_date}): "
-            f"{by_src[PREV_CLOSE_FILL_SRC_ALPACA]} alpaca_ref, "
-            f"{by_src[PREV_CLOSE_FILL_SRC_STORED]} stored_daily_close, "
-            f"{by_src['not_found']} not_found, {pending} unanswered",
-            json.dumps({**by_src, "n_unanswered": pending, "n_targets": len(rows),
-                        "failed_ticks": st["failed"], "scan_date": scan_date.isoformat(),
-                        "fill_date": fill_date.isoformat()})))
+        summary = (f"prev_close fill {scan_date} (prior session {fill_date}): "
+                   f"{by_src[PREV_CLOSE_FILL_SRC_ALPACA]} alpaca_ref, "
+                   f"{by_src[PREV_CLOSE_FILL_SRC_STORED]} stored_daily_close, "
+                   f"{by_src['not_found']} not_found, {pending} unanswered")
+        detail = json.dumps({**by_src, "n_unanswered": pending, "n_targets": len(rows),
+                             "n_split_held": n_split_held, "n_snapshots": n_snapshots,
+                             "failed_ticks": st["failed"], "scan_date": scan_date.isoformat(),
+                             "fill_date": fill_date.isoformat()})
+        key = st["key"]
+
+        async def _write() -> None:
+            ok = False
+            try:
+                # log_audit_event never raises; it returns False when the write was swallowed
+                ok = (await log_audit_event("ep_prev_close_fill_summary", summary, detail)) is not False
+            except Exception as e:   # loud-ok: telemetry only; retried on a later tick
+                logger.warning(f"#736 prev_close fill summary write failed ({_safe_err(e)})")
+            finally:
+                if st.get("key") == key:   # the dict is reused across mornings (.clear())
+                    st["summary_inflight"] = False
+                    st["summary_done"] = ok
+
+        st["summary_inflight"] = True
+        st["summary_tries"] += 1
+        _t = asyncio.create_task(_write())
         _WATCHDOG_BG_TASKS.add(_t)
         _t.add_done_callback(_WATCHDOG_BG_TASKS.discard)
     except Exception as e:   # loud-ok: telemetry only; the scan must not notice
@@ -2916,13 +2961,13 @@ def _prev_close_fill_summary_once(st: dict, rows: dict, scan_date: "date", fill_
 
 
 async def _prev_close_fill_split_holds(today: "date", st: dict) -> "set[str] | None":
-    """The §2.2 split set for the fill, or None (= do not fill this tick). Never raises. A failed /
-    timed-out read counts against the SAME per-morning cap as the fill stages (`st["failed"]`);
-    once capped, only an already-cached split set is used, so a hanging reference cannot cost every
-    ORB tick the timeout. The cap-crossing warning is logged once, by the failure counter. A cap crossed BY this read sets
-    `st["split_capped"]`: the fill then stays off for the rest of the day even if a later
-    split read succeeds elsewhere."""
-    if st.get("split_capped") or (
+    """The §2.2 split set for the fill, or None (= do not fill this tick). Never raises.
+    A failed / timed-out read counts against the SAME per-morning cap as the fill stages
+    (`st["failed"]`). Once the cap is reached the reference is not read again here: only a split
+    set already cached for today is returned, so a hanging reference cannot cost every ORB tick
+    the timeout. When THIS read is what crossed the cap, `st["split_capped"]` is set and the fill
+    stays off for the rest of the day, even if a later split read succeeds elsewhere."""
+    if st["split_capped"] or (
             st["failed"] >= EP_PREV_CLOSE_FILL_MAX_FAILED_TICKS and _corp_action_date != today):
         return None
     try:
@@ -4197,30 +4242,40 @@ async def run_ep_scan(prev_close_date: str | None = None) -> list[dict]:
     try:
         _prev_fill_rows = _prev_close_fill_targets(
             snapshots, _known_stock_tickers, _non_stock_tickers)
-        if _prev_fill_rows:
-            # the fill date is resolved ONCE per scan (see `_prev_close_fill_date`); the verification
-            # date `_prev_trade_date` above is deliberately NOT the same value on a holiday morning
+        # The fill date is resolved ONCE per scan (see `_prev_close_fill_date`); the verification
+        # date `_prev_trade_date` above is deliberately NOT the same value on a holiday morning.
+        # With no targets it is still resolved until the morning's summary row is written, so a
+        # no-target morning records `n_targets` 0 (never on an empty snapshot: that saw nothing).
+        if _prev_fill_rows or (snapshots and not _prev_close_fill_summary_written(today)):
             _prev_fill_date = _prev_close_fill_date(today, prev_close_date)
-        if _prev_fill_rows and _prev_fill_date is not None:
+        if _prev_fill_date is not None:
             _pf_state = _prev_close_fill_state_for((today, _prev_fill_date))
-            # §2.2 split guard: a filled close is a RAW pre-split prior-day close, and the delayed
-            # path has no Q3/split check — so a split-effective-today row is NOT filled (today's
-            # drop). A failed split read (None) skips the fill for this tick entirely (the failure
-            # and the cap crossing are logged by the read itself).
-            _prev_fill_all = _prev_fill_rows   # pre-filter targets, for the capped-path summary
-            _prev_fill_holds = await _prev_close_fill_split_holds(today, _pf_state)
-            if _prev_fill_holds is None:
-                _prev_fill_rows = {}
-                _prev_close_fill_summary_once(_pf_state, _prev_fill_all, today, _prev_fill_date)
-            elif _prev_fill_holds:
-                _prev_fill_rows = {t: r for t, r in _prev_fill_rows.items()
-                                   if t not in _prev_fill_holds}
-        if _prev_fill_rows and _prev_fill_date is not None:
-            _prev_patched, _prev_fill_counts = await _fill_missing_prev_closes(
-                _prev_fill_rows, today, _prev_fill_date)
-            if _prev_patched:
-                snapshots = {**snapshots, **_prev_patched}
-            _prev_close_fill_summary_once(_pf_state, _prev_fill_rows, today, _prev_fill_date)
+            _pf_summary_rows, _pf_split_held = _prev_fill_rows, 0
+            if _prev_fill_rows:
+                # §2.2 split guard: a filled close is a RAW pre-split prior-day close, and the
+                # delayed path has no Q3/split check — so a split-effective-today row is NOT
+                # filled (today's drop). A failed split read (None) skips the fill for this tick
+                # entirely (the failure and the cap crossing are logged by the read itself); the
+                # summary then counts the pre-filter targets (the capped path).
+                _prev_fill_holds = await _prev_close_fill_split_holds(today, _pf_state)
+                if _prev_fill_holds is None:
+                    _prev_fill_rows = {}
+                else:
+                    if _prev_fill_holds:
+                        _pf_split_held = len(_prev_fill_rows)
+                        _prev_fill_rows = {t: r for t, r in _prev_fill_rows.items()
+                                           if t not in _prev_fill_holds}
+                        _pf_split_held -= len(_prev_fill_rows)
+                    _pf_summary_rows = _prev_fill_rows
+            _pf_n_snapshots = len(snapshots)
+            if _prev_fill_rows:
+                _prev_patched, _prev_fill_counts = await _fill_missing_prev_closes(
+                    _prev_fill_rows, today, _prev_fill_date)
+                if _prev_patched:
+                    snapshots = {**snapshots, **_prev_patched}
+            _prev_close_fill_summary_once(
+                _pf_state, _pf_summary_rows, today, _prev_fill_date,
+                n_snapshots=_pf_n_snapshots, n_split_held=_pf_split_held)
     except Exception as _pfe:
         logger.warning(f"#736 prev_close fill skipped this tick: {_safe_err(_pfe)}")
     for ticker, snap in snapshots.items():
