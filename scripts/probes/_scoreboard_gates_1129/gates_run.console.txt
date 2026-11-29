@@ -1,0 +1,9 @@
+bars: 12,005,007 rows / 12,532 tickers / 1635 sessions 2016-01-04..2022-06-30 (4s); 5,007 tickers have a missing session inside their span (211,391 holes)
+store A: loaded in 9s; {'raw_factor': 'pre_v2 daily_raw_close.csv.gz per bar (exact)', 'etv_tickers_typed': 92, 'etv_tickers_with_a_name': 90}
+S2 states on the capture: {'narrow_fired': 169, 'not_listed': 179, 'listed_not_narrow': 71, 'narrow_not_fired': 43}
+0 250 13s
+50 250 14s
+100 250 15s
+150 250 16s
+200 250 16s
+done 250 17s

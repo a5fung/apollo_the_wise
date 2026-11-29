@@ -22,6 +22,7 @@ Layers: **selection** (which names), **entry** (buy point + stop), **exit** (sel
 | X3 | stop → base low (on X1) | his | base-low stop | ours | — | — | 1.43x (worse) | same |
 | S1 | selection → OUR live ranking on the same days (upper bound: model fitted on his 2017-20 buys) | ours | ours | ours | 175 filled of 236 | **+0.17** (2021: +0.03) | **1.11x = the random median** | scoreboard_s1_our_selection_prereg_2026-11-29 |
 | S2 | selection → a ranking fix (narrow + less extended), judged on keeping his buys in our top 5 | fix | ours | ours | 212 of his 462 fit-year buys reach the ranking | — | — | **STOPPED before the check: best fit-year gain +5 points (in-sample, ~50 variants tried) vs the +10 bar** — scoreboard_s2_ranking_fix_prereg_2026-11-29 |
+| G | selection → which list gates drop his 2017-20 buys (count only, no outcomes) | — | — | — | 250 dropped buys | — | — | daily range >= 4% blocks 70 (34 alone); narrow blocks 71 listed buys alone — scoreboard_list_gates_2026-11-29 |
 
 ## What S1 says (2026-11-29)
 - Our selection is worth what random same-day picks are worth: 1.11x against his 1.85x, +0.17R against +0.64R.

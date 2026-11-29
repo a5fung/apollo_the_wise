@@ -1,0 +1,190 @@
+## PRIMARY: each buy on its window night with the fewest failing gates (ties: earliest; the 71: listed nights only)
+### tables
+- buys 250: evaluated 250, no bar that night / not in the store 0 ({})
+#### all250 (n evaluated 250; history-failed, others unevaluated: 16; failing nothing: 0)
+  gate                  | first-failing | any-failing | sole blocker (all gates incl. narrow) | sole among LIST gates (narrow ignored)
+  ----------------------+---------------+-------------+---------------------------------------+---------------------------------------
+  listable              | 9             | 9           | 2                                     | 3
+  identity_break        | 3             | 3           | 0                                     | 0
+  history               | 16            | 16          | 0                                     | 0
+  universe              | 25            | 33          | 9                                     | 13
+  pinned                | 0             | 0           | 0                                     | 0
+  adr                   | 62            | 70          | 34                                    | 47
+  rs                    | 15            | 20          | 1                                     | 1
+  prior_move            | 12            | 33          | 1                                     | 2
+  base_depth            | 16            | 22          | 7                                     | 15
+  ema21                 | 5             | 17          | 2                                     | 4
+  sma50_falling_under   | 8             | 42          | 3                                     | 3
+  downtrend_6m          | 8             | 57          | 4                                     | 5
+  lower_line            | 0             | 5           | 0                                     | 0
+  narrow                | 71            | 124         | 71                                    | -
+  TOTAL                 | 250           |             | 134                                   | 93
+
+#### never_listed_179 (n evaluated 179; history-failed, others unevaluated: 16; failing nothing: 0)
+  gate                  | first-failing | any-failing | sole blocker (all gates incl. narrow) | sole among LIST gates (narrow ignored)
+  ----------------------+---------------+-------------+---------------------------------------+---------------------------------------
+  listable              | 9             | 9           | 2                                     | 3
+  identity_break        | 3             | 3           | 0                                     | 0
+  history               | 16            | 16          | 0                                     | 0
+  universe              | 25            | 33          | 9                                     | 13
+  pinned                | 0             | 0           | 0                                     | 0
+  adr                   | 62            | 70          | 34                                    | 47
+  rs                    | 15            | 20          | 1                                     | 1
+  prior_move            | 12            | 33          | 1                                     | 2
+  base_depth            | 16            | 22          | 7                                     | 15
+  ema21                 | 5             | 17          | 2                                     | 4
+  sma50_falling_under   | 8             | 42          | 3                                     | 3
+  downtrend_6m          | 8             | 57          | 4                                     | 5
+  lower_line            | 0             | 5           | 0                                     | 0
+  narrow                | 0             | 53          | 0                                     | -
+  TOTAL                 | 179           |             | 63                                    | 93
+
+#### listed_not_narrow_71 (n evaluated 71; history-failed, others unevaluated: 0; failing nothing: 0)
+  gate                  | first-failing | any-failing | sole blocker (all gates incl. narrow) | sole among LIST gates (narrow ignored)
+  ----------------------+---------------+-------------+---------------------------------------+---------------------------------------
+  listable              | 0             | 0           | 0                                     | 0
+  identity_break        | 0             | 0           | 0                                     | 0
+  history               | 0             | 0           | 0                                     | 0
+  universe              | 0             | 0           | 0                                     | 0
+  pinned                | 0             | 0           | 0                                     | 0
+  adr                   | 0             | 0           | 0                                     | 0
+  rs                    | 0             | 0           | 0                                     | 0
+  prior_move            | 0             | 0           | 0                                     | 0
+  base_depth            | 0             | 0           | 0                                     | 0
+  ema21                 | 0             | 0           | 0                                     | 0
+  sma50_falling_under   | 0             | 0           | 0                                     | 0
+  downtrend_6m          | 0             | 0           | 0                                     | 0
+  lower_line            | 0             | 0           | 0                                     | 0
+  narrow                | 71            | 71          | 71                                    | -
+  TOTAL                 | 71            |             | 71                                    | 0
+
+### How far off: the top sole blockers (values at the buy's night vs the threshold)
+- adr sole blockers (sole of all gates incl. narrow): n = 34; rule >= 0.04
+    his values: min 0.021  p25 0.027  median 0.031  p75 0.034  max 0.040  (n scored 34)
+    lowering the floor to 0.034 frees 9 of 34
+    lowering the floor to 0.031 frees 17 of 34
+    lowering the floor to 0.027 frees 25 of 34
+    lowering the floor to 0.021 frees 34 of 34
+
+- adr sole blockers (sole among list gates, narrow ignored): n = 47; rule >= 0.04
+    his values: min 0.019  p25 0.028  median 0.033  p75 0.037  max 0.040  (n scored 47)
+    lowering the floor to 0.037 frees 12 of 47
+    lowering the floor to 0.033 frees 24 of 47
+    lowering the floor to 0.028 frees 35 of 47
+    lowering the floor to 0.019 frees 47 of 47
+
+- base_depth sole blockers (sole of all gates incl. narrow): n = 7; rule in [1.511, 11.0]
+    his values: min 0.128  p25 0.537  median 1.118  p75 1.130  max 1.473  (n scored 7)
+    below the band: 7; above the band (> 11.0): 0
+
+- base_depth sole blockers (sole among list gates, narrow ignored): n = 15; rule in [1.511, 11.0]
+    his values: min -0.706  p25 0.537  median 1.118  p75 1.152  max 1.499  (n scored 15)
+    below the band: 15; above the band (> 11.0): 0
+
+- universe sole blockers (sole of all gates incl. narrow): n = 9; rule dollar_vol20 >= 5,000,000 and raw close >= 2
+    values (dollar_vol20 / raw close): 5.4M/1.07, 9.1M/0.69, 1.4M/1.04, 2.2M/1.34, 3.6M/3.40, 42.6M/1.72, 0.3M/1.01, 3.2M/5.27, 4.4M/0.71
+- universe sole blockers (sole among list gates, narrow ignored): n = 13; rule dollar_vol20 >= 5,000,000 and raw close >= 2
+    values (dollar_vol20 / raw close): 5.4M/1.07, 0.4M/6.06, 2.3M/0.45, 9.1M/0.69, 1.4M/1.04, 2.2M/1.34, 3.6M/3.40, 42.6M/1.72, 2.0M/4.14, 0.3M/1.01, 4.2M/3.15, 3.2M/5.27, 4.4M/0.71
+- downtrend_6m sole blockers (sole of all gates incl. narrow): n = 4; rule fails when ret126 < 0 and 50d falling
+    his values: min -0.635  p25 -0.503  median -0.406  p75 -0.290  max -0.104  (n scored 4)
+
+- downtrend_6m sole blockers (sole among list gates, narrow ignored): n = 5; rule fails when ret126 < 0 and 50d falling
+    his values: min -0.669  p25 -0.635  median -0.459  p75 -0.353  max -0.104  (n scored 5)
+
+- ema21 sole blockers (sole of all gates incl. narrow): n = 2; rule >= -0.9
+    his values: min -3.041  p25 -2.670  median -2.299  p75 -1.929  max -1.558  (n scored 2)
+    lowering the floor to -1.929 frees 1 of 2
+    lowering the floor to -2.299 frees 1 of 2
+    lowering the floor to -2.670 frees 1 of 2
+    lowering the floor to -3.041 frees 2 of 2
+
+- ema21 sole blockers (sole among list gates, narrow ignored): n = 4; rule >= -0.9
+    his values: min -3.041  p25 -2.258  median -1.777  p75 -1.530  max -1.448  (n scored 4)
+    lowering the floor to -1.530 frees 1 of 4
+    lowering the floor to -1.777 frees 2 of 4
+    lowering the floor to -2.258 frees 3 of 4
+    lowering the floor to -3.041 frees 4 of 4
+
+- listable sole blockers (sole of all gates incl. narrow): n = 2; rule 
+    (no scored value)
+- listable sole blockers (sole among list gates, narrow ignored): n = 3; rule 
+    (no scored value)
+- sma50_falling_under sole blockers (sole of all gates incl. narrow): n = 3; rule fails when close/SMA50-1 < -0.03 and 50d falling
+    his values: min -0.070  p25 -0.059  median -0.049  p75 -0.043  max -0.036  (n scored 3)
+
+- narrow sole blockers (sole of all gates incl. narrow): n = 71; rule <= 0.6
+    his values: min 0.602  p25 0.644  median 0.690  p75 0.767  max 0.992  (n scored 71)
+    ratio cut 0.60: frees 0 of 71
+    ratio cut 0.65: frees 20 of 71
+    ratio cut 0.70: frees 38 of 71
+    ratio cut 0.75: frees 50 of 71
+    ratio cut 0.80: frees 59 of 71
+    ratio cut 0.90: frees 65 of 71
+    ratio cut 1.00: frees 71 of 71
+
+
+## SENSITIVITY: each buy on the FIRST night of its window
+### tables
+- buys 250: evaluated 250, no bar that night / not in the store 0 ({})
+#### all250 (n evaluated 250; history-failed, others unevaluated: 16; failing nothing: 0)
+  gate                  | first-failing | any-failing | sole blocker (all gates incl. narrow) | sole among LIST gates (narrow ignored)
+  ----------------------+---------------+-------------+---------------------------------------+---------------------------------------
+  listable              | 9             | 9           | 2                                     | 3
+  identity_break        | 3             | 3           | 0                                     | 0
+  history               | 16            | 16          | 0                                     | 0
+  universe              | 25            | 33          | 9                                     | 13
+  pinned                | 0             | 0           | 0                                     | 0
+  adr                   | 62            | 70          | 33                                    | 46
+  rs                    | 18            | 23          | 1                                     | 1
+  prior_move            | 11            | 34          | 1                                     | 2
+  base_depth            | 16            | 23          | 7                                     | 15
+  ema21                 | 6             | 19          | 2                                     | 4
+  sma50_falling_under   | 7             | 43          | 3                                     | 3
+  downtrend_6m          | 6             | 57          | 3                                     | 4
+  lower_line            | 0             | 5           | 0                                     | 0
+  narrow                | 71            | 126         | 71                                    | -
+  TOTAL                 | 250           |             | 132                                   | 91
+
+#### never_listed_179 (n evaluated 179; history-failed, others unevaluated: 16; failing nothing: 0)
+  gate                  | first-failing | any-failing | sole blocker (all gates incl. narrow) | sole among LIST gates (narrow ignored)
+  ----------------------+---------------+-------------+---------------------------------------+---------------------------------------
+  listable              | 9             | 9           | 2                                     | 3
+  identity_break        | 3             | 3           | 0                                     | 0
+  history               | 16            | 16          | 0                                     | 0
+  universe              | 25            | 33          | 9                                     | 13
+  pinned                | 0             | 0           | 0                                     | 0
+  adr                   | 62            | 70          | 33                                    | 46
+  rs                    | 18            | 23          | 1                                     | 1
+  prior_move            | 11            | 34          | 1                                     | 2
+  base_depth            | 16            | 23          | 7                                     | 15
+  ema21                 | 6             | 19          | 2                                     | 4
+  sma50_falling_under   | 7             | 43          | 3                                     | 3
+  downtrend_6m          | 6             | 57          | 3                                     | 4
+  lower_line            | 0             | 5           | 0                                     | 0
+  narrow                | 0             | 55          | 0                                     | -
+  TOTAL                 | 179           |             | 61                                    | 91
+
+#### listed_not_narrow_71 (n evaluated 71; history-failed, others unevaluated: 0; failing nothing: 0)
+  gate                  | first-failing | any-failing | sole blocker (all gates incl. narrow) | sole among LIST gates (narrow ignored)
+  ----------------------+---------------+-------------+---------------------------------------+---------------------------------------
+  listable              | 0             | 0           | 0                                     | 0
+  identity_break        | 0             | 0           | 0                                     | 0
+  history               | 0             | 0           | 0                                     | 0
+  universe              | 0             | 0           | 0                                     | 0
+  pinned                | 0             | 0           | 0                                     | 0
+  adr                   | 0             | 0           | 0                                     | 0
+  rs                    | 0             | 0           | 0                                     | 0
+  prior_move            | 0             | 0           | 0                                     | 0
+  base_depth            | 0             | 0           | 0                                     | 0
+  ema21                 | 0             | 0           | 0                                     | 0
+  sma50_falling_under   | 0             | 0           | 0                                     | 0
+  downtrend_6m          | 0             | 0           | 0                                     | 0
+  lower_line            | 0             | 0           | 0                                     | 0
+  narrow                | 71            | 71          | 71                                    | -
+  TOTAL                 | 71            |             | 71                                    | 0
+
+
+
+## CORRECTIONS after the blind check (2026-11-29)
+- universe "failing at all" is 27, not 33: 6 names (SRTA, XP, GAN, LMND, RKT, U) have 5-17 bars and live drops them at short history first.
+- ladder labels are rounded quantiles: "3.4% frees 9" is the 3.42% cut; a literal 3.4% floor frees 12. Other quantile labels may be rounded the same way.
