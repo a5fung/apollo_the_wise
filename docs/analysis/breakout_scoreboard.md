@@ -20,7 +20,13 @@ Layers: **selection** (which names), **entry** (buy point + stop), **exit** (sel
 | X1 | exit → 30% position cap | his | ours | + cap | — | — | **2.04x (better: new anchor for exit rows)** | same |
 | X2 | exit → speed trail (on X1) | his | ours | speed trail | — | — | **2.20x (better)** | 705_qm_replay_round3 |
 | X3 | stop → base low (on X1) | his | base-low stop | ours | — | — | 1.43x (worse) | same |
-| S1 | selection → OUR live ranking on the same days | ours | ours | ours | NOT MEASURED | | | next row |
+| S1 | selection → OUR live ranking on the same days (upper bound: model fitted on his 2017-20 buys) | ours | ours | ours | 175 filled of 236 | **+0.17** (2021: +0.03) | **1.11x = the random median** | scoreboard_s1_our_selection_prereg_2026-11-29 |
+
+## What S1 says (2026-11-29)
+- Our selection is worth what random same-day picks are worth: 1.11x against his 1.85x, +0.17R against +0.64R.
+- The loss is the big winners: his calls hold trades up to +72R; our picks top out at +9.8R, with none at 10R or more.
+- When our list picked one of his calls (39 of 236) those made +0.66R; the names it picked instead made −0.13R.
+- Next row: fix the ranking so it keeps his calls (and their big winners) on the same frame; it must beat S1.
 
 ## The stop rule
 - A row that is meant as an IMPROVEMENT and reads worse than the row it builds on is STOPPED: it does not ship and the

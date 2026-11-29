@@ -1,0 +1,237 @@
+E	ticker	cls	list_rank	entry_status	entry_reason	fill	stop	status	mature	realized_r
+2017-03-08	EXAS	control	15	filled		21.991969999999995	21.77	stopped	1	-1
+2017-03-20	AMD	his	4	abstain	too_wide	14.21086333333333	13.54			
+2017-04-03	TGTX	control	7	no_trigger	no_minute_above_level					
+2017-04-04	TGTX	control	3	filled		11.432254166666665	10.9411	stopped_day0	1	-1
+2017-10-05	SQM	his	2	filled		60.50043999999999	59.46	stopped_day0	1	-1
+2017-12-19	XYZ	control	3	no_trigger	no_minute_above_level					
+2019-10-16	PDD	control	4	no_trigger	no_minute_above_level					
+2019-10-21	ACAD	control	2	filled		40.99095	40.02	stopped	1	0.04773675266
+2019-10-22	ACAD	control	5	filled		43.913869999999996	43.18	stopped_day0	1	-1
+2019-10-28	ROKU	labelled	1	filled		138.79865999999998	136.4	stopped	1	1.167504635
+2019-11-12	VC	control	9	filled		95.15325819999998	94.96	stopped_day0	1	-1.413953975
+2019-11-20	RETA	control	1	filled		211.94897724	206.1	stopped	1	-1
+2019-12-13	RETA	control	4	filled		206.08587999999997	201.25	stopped	1	-1
+2019-12-17	ENPH	control	5	filled		25.975949999999997	25.45	stopped	1	-1
+2020-01-02	PCG	control	5	filled		10.950939999999997	10.8	stopped_day0	1	-1
+2020-02-04	AXSM	control	2	abstain	too_wide	95.58548999999998	89.52			
+2020-02-05	AXSM	control	6	filled		97.78768999999998	94.71	stopped_day0	1	-1
+2020-02-18	LK	control	1	filled		38.438399999999994	37.5	stopped	1	-0.9111963626
+2020-02-18	AXSM	control	4	filled		94.89439959999999	90.28	stopped	1	-1
+2020-02-25	ENDP	control	19	no_trigger	no_minute_above_level					
+2020-03-02	LK	control	1	no_trigger	no_minute_above_level					
+2020-03-13	LAKE	his	16	abstain	too_wide	16.905777777777775	14.3			
+2020-04-20	INO	control	1	filled		103.06295999999998	97.2	trailed	1	4.437526437
+2020-05-08	SPCE	control	2	filled		426.2258	401.2	stopped_day0	1	-1
+2020-05-11	CODX	control	6	filled		501.2006999999999	474.0	stopped	1	1.993812659
+2020-05-21	TSLA	his	4	filled		55.12006499999999	53.07	stopped	1	-1
+2020-05-21	EQT	control	5	no_trigger	no_minute_above_level					
+2020-05-22	TSLA	labelled	5	filled		55.389334	54.4	stopped_day0	1	-1
+2020-05-26	TSLA	labelled	3	no_trigger	no_minute_above_level					
+2020-05-27	SPCE	control	3	filled		344.9446	336.0	stopped_day0	1	-1
+2020-05-27	PINS	control	26	no_trigger	no_minute_above_level					
+2020-05-28	INO	control	1	filled		166.20604	153.0	trailed	1	0.1782487407
+2020-05-29	INO	control	1	filled		165.76559999999998	161.4	stopped_day0	1	-1
+2020-06-03	CODX	control	5	no_trigger	no_minute_above_level					
+2020-06-04	CODX	control	5	filled		501.5009999999999	490.5	stopped_day0	1	-1
+2020-06-08	MRNA	his	2	filled		59.2592	56.72	trailed	1	1.166036547
+2020-06-08	CODX	control	6	filled		467.52305599999994	435.0	trailed	1	-0.08372694128
+2020-06-09	MRNA	labelled	2	filled		59.23917999999999	58.4101	stopped_day0	1	-1
+2020-06-09	CODX	control	8	filled		492.49199999999996	481.2	stopped_day0	1	-1
+2020-06-09	SHOP	his	13	filled		75.26518999999999	73.33	stopped	1	-1
+2020-06-15	MRNA	labelled	1	filled		66.51644999999999	63.424	stopped	1	-1
+2020-06-16	MRNA	labelled	1	no_trigger	no_minute_above_level					
+2020-06-16	NVAX	labelled	3	no_trigger	no_minute_above_level					
+2020-06-18	MRNA	his	2	filled		64.93915999999999	62.58	stopped	1	-1
+2020-06-18	DKNG	labelled	3	filled		41.87546999999999	39.76	stopped	1	-1
+2020-06-22	MRNA	labelled	2	no_trigger	no_minute_above_level					
+2020-06-24	MRNA	his	3	filled		64.62873083333332	63.14	stopped	1	-1
+2020-06-29	TSLA	his	14	abstain	too_wide	67.37564166666667	63.23			
+2020-07-09	MRNA	labelled	1	filled		62.522459999999995	58.88	trailed	1	2.340233432
+2020-07-10	MRNA	his	1	no_trigger	no_minute_above_level					
+2020-07-13	MRNA	labelled	2	filled		64.94487999999998	63.8	trailed	1	7.300724385
+2020-07-15	PENN	control	11	abstain	too_wide	34.076542499999995	31.19			
+2020-07-17	INO	control	1	filled		319.50827999999996	301.8	stopped	1	-1
+2020-07-20	WKHS	his	1	filled		45546.501	40080.0	trailed	1	0.02807993632
+2020-07-20	INO	control	2	no_trigger	no_minute_above_level					
+2020-07-21	INO	control	1	filled		325.292968	295.92	stopped	1	-1
+2020-07-23	WKHS	labelled	2	filled		50390.34	48900.0	stopped_day0	1	-1
+2020-07-27	NIO	labelled	3	filled		12.100988899999999	11.92	stopped_day0	1	-1
+2020-07-27	GOTU	control	6	abstain	too_wide	87.061975	79.31			
+2020-07-27	CRWD	his	28	filled		25.628102499999997	25.04	stopped	1	1.333042851
+2020-07-28	WKHS	labelled	1	filled		47086.73969999999	45090.0	trailed	1	0.3206528623
+2020-07-28	NIO	labelled	2	filled		11.67166	11.38	trailed	1	2.26864614
+2020-07-28	FSLY	his	4	filled		81.867786	79.01	trailed	1	3.105742464
+2020-07-28	GOTU	control	11	filled		87.28019299999998	85.09	stopped_day0	1	-1
+2020-07-29	NIO	labelled	1	filled		12.792779999999999	12.53	stopped_day0	1	-1
+2020-07-29	WKHS	labelled	3	filled		49038.99	45960.0	stopped	1	0.920324522
+2020-07-29	FSLY	labelled	4	filled		83.55346999999999	81.25	trailed	1	5.316557194
+2020-07-30	NIO	labelled	1	filled		12.912899999999999	12.56	stopped_day0	1	-1
+2020-07-30	WKHS	his	3	filled		48259.878333333334	47070.0	stopped_day0	1	-1
+2020-07-30	FSLY	labelled	4	filled		86.22613999999999	83.68	stopped	1	3.921473289
+2020-07-31	GOTU	control	8	filled		89.77332	86.01	trailed	1	3.253336593
+2020-07-31	FSLY	labelled	11	no_trigger	no_minute_above_level					
+2020-08-03	NIO	labelled	1	filled		12.712699999999998	12.46	trailed	1	3.221079013
+2020-08-03	WKHS	his	4	filled		50845.53157894737	48150.0	stopped	1	-0.1144525736
+2020-08-03	GOTU	control	6	filled		91.91181999999998	89.9	trailed	1	7.955406879
+2020-08-03	ALT	control	10	filled		27.747719999999997	25.55	stopped	1	-0.6890717046
+2020-08-03	PLUG	labelled	16	filled		8.500673999999998	8.06	trailed	1	8.568675862
+2020-08-03	XYZ	control	27	filled		132.35222	130.26	trailed	1	5.889014221
+2020-08-03	BILI	control	28	filled		45.044999999999995	44.41	stopped	1	-1
+2020-08-03	ROKU	labelled	32	filled		162.17200999999997	157.25	stopped_day0	1	-1
+2020-08-04	NIO	labelled	1	no_trigger	no_minute_above_level					
+2020-08-04	MRNA	control	2	filled		78.40832999999999	75.5	stopped	1	-1
+2020-08-04	ALT	control	10	filled		27.337309999999995	26.34	stopped	1	-1
+2020-08-05	MRNA	his	2	no_trigger	no_minute_above_level					
+2020-08-05	PENN	control	21	no_trigger	no_minute_above_level					
+2020-08-06	MRNA	labelled	1	no_trigger	no_minute_above_level					
+2020-08-10	MRNA	labelled	4	no_trigger	no_minute_above_level					
+2020-08-10	NIO	labelled	8	no_trigger	no_minute_above_level					
+2020-08-12	TSLA	his	10	filled		100.32772749999997	95.67	trailed	1	6.436387523
+2020-08-12	BE	control	13	filled		13.134521399999999	12.79	trailed	1	7.011113388
+2020-08-17	KODK	control	6	no_trigger	no_minute_above_level					
+2020-08-18	KNDI	control	13	no_trigger	no_minute_above_level					
+2020-08-18	ALT	control	15	filled		26.606579999999994	26.16	stopped_day0	1	-1.111962022
+2020-08-19	DKNG	his	14	filled		37.493956499999996	36.23	stopped_day0	1	-1
+2020-08-21	GOTU	control	4	filled		88.46837999999998	86.77	stopped	1	-1
+2020-08-21	KODK	control	10	filled		7.057049999999999	6.52	stopped	1	-1
+2020-08-21	ALT	control	15	no_trigger	no_minute_above_level					
+2020-08-21	INSG	labelled	27	no_trigger	no_minute_above_level					
+2020-08-24	GOTU	control	1	no_trigger	no_minute_above_level					
+2020-08-24	KODK	control	7	filled		6.886879999999999	6.7	stopped_day0	1	-1
+2020-08-25	GOTU	control	1	filled		87.81773	86.32	stopped	1	-1
+2020-08-25	WKHS	labelled	3	filled		52506.09	48330.0	trailed	1	-0.4252997421
+2020-08-25	KODK	control	4	filled		7.038431399999999	6.86	stopped_day0	1	-1
+2020-08-26	GOTU	control	1	no_trigger	no_minute_above_level					
+2020-08-26	KODK	control	3	no_trigger	no_minute_above_level					
+2020-08-26	WKHS	labelled	4	no_trigger	no_minute_above_level					
+2020-08-26	STMP	control	13	filled		269.26899999999995	267.11	stopped	1	-1
+2020-08-26	DKNG	labelled	16	filled		40.017978	38.53	stopped_day0	1	-1
+2020-09-01	GOTU	control	1	filled		90.25015999999998	88.39	stopped	1	-6.209229314
+2020-09-03	KODK	control	9	no_trigger	no_minute_above_level					
+2020-09-15	NIO	his	1	filled		19.249229999999997	18.88	stopped	1	-1
+2020-09-15	GRWG	control	6	filled		15.415399999999998	15.0257	stopped	1	0.4480369515
+2020-09-16	GRWG	control	7	filled		16.29628	15.633	stopped	1	-1.200518635
+2020-09-16	GOTU	control	8	filled		101.59148999999998	98.32	stopped_day0	1	-1
+2020-09-21	TSLA	control	6	no_trigger	no_minute_above_level					
+2020-09-21	PTON	control	7	filled		95.18058549999998	87.78	stopped	1	-0.6966636401
+2020-09-22	SRNE	control	5	filled		9.759749999999999	9.32	stopped	1	-1.886867538
+2020-09-22	FSLY	his	6	filled		92.387295	88.5819	stopped	1	-1
+2020-09-22	INO	control	13	no_trigger	no_minute_above_level					
+2020-09-23	FSLY	his	7	filled		94.34424999999999	91.74	stopped_day0	1	-1
+2020-09-23	GOTU	control	10	filled		105.81570999999998	104.51	stopped	1	-1
+2020-09-23	SE	control	21	filled		152.0519	149.74	stopped_day0	1	-1
+2020-09-23	CRWD	his	22	filled		35.5047	34.8	stopped_day0	1	-1
+2020-09-25	NVDA	control	17	filled		12.492479999999999	12.25	trailed	1	5.296051908
+2020-09-28	SRNE	control	5	filled		10.460449999999998	9.94	stopped_day0	1	-1
+2020-09-28	FSLY	labelled	8	no_trigger	no_minute_above_level					
+2020-09-29	NIO	his	2	filled		19.26925	18.71	trailed	1	9.412755178
+2020-09-29	SRNE	control	6	filled		10.89088	10.45	stopped	1	-1
+2020-09-29	FSLY	labelled	8	filled		93.65599486486487	91.2044	stopped	1	-1
+2020-10-01	TSLA	his	5	filled		147.41727	144.81	stopped	1	-2.668411787
+2020-10-01	FSLY	his	8	filled		98.07745315789472	93.53	stopped	1	-1.508709656
+2020-10-01	DOCU	control	12	filled		222.90257989999998	218.25	stopped	1	-1
+2020-10-01	W	control	14	filled		317.91760000000005	295.01	trailed	1	-0.6462600476
+2020-10-02	FSLY	labelled	9	filled		99.63428474999999	94.54	stopped	1	-0.3489436046
+2020-10-07	SRNE	control	1	filled		10.995984999999997	10.71	stopped	1	-0.6503313111
+2020-10-08	SRNE	control	1	no_trigger	no_minute_above_level					
+2020-10-09	WKHS	his	3	filled		74144.06999999999	70860.0	stopped	1	-1
+2020-10-09	ZM	his	7	filled		494.76627199999996	484.08	trailed	1	2.137046608
+2020-10-16	CVNA	his	14	no_trigger	no_minute_above_level					
+2020-10-16	FTCH	labelled	33	filled		28.257418378378375	27.265	stopped_day0	1	-1
+2020-11-04	JKS	control	1	no_trigger	no_minute_above_level					
+2020-11-05	JKS	control	1	filled		64.047984	60.5	stopped	1	-1
+2020-11-05	DQ	control	2	filled		39.98995	38.69	stopped	1	-1
+2020-11-05	FVRR	control	3	filled		166.55638999999996	160.095	stopped	1	-1
+2020-11-05	PTON	his	4	abstain	too_wide	126.8100166666666	117.82			
+2020-11-13	EXAS	control	41	filled		123.96467416666665	122.69	stopped_day0	1	-1
+2020-11-16	PINS	labelled	9	filled		62.11736439999999	59.12	trailed	1	1.796901616
+2020-11-18	PINS	his	10	filled		63.81375	62.7	stopped	1	0.5914702581
+2020-11-19	DKNG	control	7	filled		49.34929999999999	48.3506	stopped_day0	1	-1
+2020-11-23	APPS	labelled	8	filled		41.36132	38.8	stopped	1	-1
+2020-11-24	JKS	control	1	filled		71.85177999999998	65.5	stopped_day0	1	-1
+2020-11-24	NET	his	12	filled		67.56069319999999	65.11	trailed	1	5.483879745
+2020-11-25	NET	labelled	12	filled		68.74033833333333	66.72	trailed	1	5.607804138
+2020-11-27	NVAX	his	7	filled		110.8107	107.0	trailed	1	3.524103183
+2020-11-27	DQ	control	9	filled		47.1435965	43.6601	stopped	1	-1
+2020-11-30	APPS	labelled	5	filled		42.90286	41.2171	stopped_day0	1	-1
+2020-12-08	SOLO	control	2	filled		7.947939999999999	7.52	stopped_day0	1	-1
+2020-12-09	SOLO	control	1	no_trigger	no_minute_above_level					
+2020-12-10	BLNK	control	4	filled		29.2813612	25.7	stopped	1	-1
+2020-12-14	SOLO	control	1	no_trigger	no_minute_above_level					
+2020-12-15	SOLO	control	2	filled		6.49649	6.14	trailed	1	1.10384583
+2020-12-16	JMIA	control	3	filled		40.78448374	36.02	stopped	1	0.06824917544
+2020-12-17	NVAX	control	2	filled		130.59032653333333	123.68	stopped	1	-1
+2020-12-21	FCEL	control	1	filled		289.4008764705882	270.0	trailed	1	1.987150267
+2020-12-28	SOLO	control	3	no_trigger	no_minute_above_level					
+2020-12-28	VERI	control	24	filled		33.073628823529404	31.365	stopped_day0	1	-1
+2020-12-29	APPN	control	9	filled		163.65349	157.99	stopped_day0	1	-1
+2020-12-29	PDD	control	13	filled		156.02313999999996	147.49	trailed	1	1.469977835
+2020-12-29	FLGT	control	23	filled		50.55036653333333	46.84	trailed	1	3.637457381
+2020-12-30	SOLO	control	1	filled		6.695021666666666	6.53	stopped	1	-1
+2021-01-04	NIO	his	4	filled		52.53247999999999	50.6701	stopped	1	-1
+2021-01-05	X	control	4	filled		17.520628124999995	17.03	trailed	1	8.7969652
+2021-01-05	SOLO	control	14	filled		6.719212499999999	6.4	stopped	1	-0.07062954406
+2021-01-05	BE	control	17	filled		28.858829999999994	27.0	trailed	1	3.775405318
+2021-01-06	SOLO	control	7	filled		6.886879999999999	6.76	stopped_day0	1	-1
+2021-01-06	X	control	8	filled		19.161141999999998	18.57	trailed	1	4.796689571
+2021-01-07	EDIT	control	2	filled		85.920835	81.23	stopped	1	-1
+2021-01-08	MVIS	control	1	no_trigger	no_minute_above_level					
+2021-01-08	JMIA	control	3	no_trigger	no_minute_above_level					
+2021-01-08	EDIT	control	4	filled		95.53544	89.77	stopped_day0	1	-1
+2021-01-11	MVIS	control	1	filled		89.7897	86.71	stopped_day0	1	-1
+2021-01-12	JMIA	control	2	filled		38.226188	36.26	trailed	1	9.756855397
+2021-01-20	MVIS	control	3	filled		108.07546749999999	102.75	stopped_day0	1	-1
+2021-01-21	JKS	control	33	filled		67.6676	64.19	stopped	1	0.06874472817
+2021-01-21	OPEN	control	76	filled		31.23901336111111	29.35	stopped	1	-1.148225526
+2021-01-25	BLNK	control	2	filled		45.69564999999998	44.55	stopped_day0	1	-1
+2021-01-27	LMND	control	23	abstain	too_wide	175.4752999999999	145.31			
+2021-02-01	PLUG	his	2	no_trigger	no_minute_above_level					
+2021-02-02	PLUG	labelled	2	filled		64.78472	61.03	trailed	1	0.3233476797
+2021-02-02	TLRY	his	4	filled		208.86579999999995	193.0	trailed	1	5.260846181
+2021-02-03	MARA	control	1	filled		24.104079999999996	22.8	stopped_day0	1	-1
+2021-02-03	PLUG	labelled	2	filled		67.067	63.15	stopped	1	-0.3290273168
+2021-02-04	PLUG	labelled	2	filled		69.47940999999999	67.57	stopped_day0	1	-1
+2021-02-08	MARA	control	1	filled		27.016989999999996	26.07	stopped_day0	1	-1
+2021-02-12	BB	control	1	filled		12.47246	12.12	stopped	1	-1
+2021-02-16	BB	control	1	no_trigger	no_minute_above_level					
+2021-02-23	AMC	his	11	filled		74.97489999999999	60.1	trailed	1	0.5776016421
+2021-02-25	FLNA	control	6	filled		53.03798499999999	51.81	stopped_day0	1	-1
+2021-03-03	TLRY	control	2	no_trigger	no_minute_above_level					
+2021-03-09	MARA	control	1	filled		34.808718388888884	31.8301	trailed	1	1.639892832
+2021-03-10	SOS	control	1	filled		5285.28	4995.0	stopped_day0	1	-1
+2021-03-10	MARA	control	2	no_trigger	no_minute_above_level					
+2021-03-11	TLRY	control	1	filled		253.45319999999995	243.1	stopped	1	0.5230846502
+2021-03-12	SOS	control	1	filled		4684.679999999999	4410.0	trailed	1	2.485874472
+2021-03-12	TLRY	control	2	filled		269.96969999999993	256.6	stopped	1	-1
+2021-03-15	SOS	control	1	filled		5930.924999999999	5475.0	stopped	1	-1
+2021-03-15	TLRY	control	2	filled		278.47819999999996	269.3	stopped	1	-1
+2021-03-16	TLRY	control	2	no_trigger	no_minute_above_level					
+2021-03-17	SOS	control	1	filled		5890.884999999999	4950.0	stopped	1	-1
+2021-03-31	APHA	labelled	11	filled		18.60859	18.0628	stopped	1	-1
+2021-04-05	FLNA	control	37	no_trigger	no_minute_above_level					
+2021-04-08	APPS	labelled	9	filled		87.72370940666667	82.79	stopped	1	-1
+2021-04-14	RIOT	control	1	filled		60.8572965	58.8	stopped_day0	1	-1
+2021-04-14	MSTR	his	13	no_trigger	no_minute_above_level					
+2021-04-22	AMC	control	2	filled		101.8017	98.7	stopped_day0	1	-1
+2021-04-26	VUZI	control	2	filled		24.424399999999995	23.74	stopped	1	-1
+2021-04-26	AMC	control	3	filled		108.60849999999999	105.7	stopped	1	-1
+2021-04-26	NTLA	control	7	filled		81.21112999999998	78.8	stopped	1	-1.425803116
+2021-04-27	TIGR	control	1	no_trigger	no_minute_above_level					
+2021-04-29	FLNA	control	17	filled		48.792844099999996	45.6	stopped	1	-1
+2021-05-18	MVIS	control	1	filled		233.93369999999996	224.25	stopped	1	-2.236097773
+2021-06-08	OCGN	control	3	filled		10.731554166666665	10.13	stopped_day0	1	-1
+2021-06-10	MVIS	control	3	filled		351.50114999999994	332.25	stopped_day0	1	-1
+2021-06-17	AMC	his	4	filled		630.1517444444444	529.8	stopped	1	-1
+2021-06-22	KOSS	control	2	filled		23.236413199999998	22.6094	stopped	1	0.7674409406
+2021-06-25	BNGO	control	3	filled		4371.366999999999	4242.0	trailed	1	0.1440320947
+2021-07-07	MMAT	control	4	no_trigger	no_minute_above_level					
+2021-07-20	NTLA	control	2	filled		141.590449	133.97	trailed	1	-0.4357287871
+2021-07-21	NTLA	control	2	filled		147.72758	142.6324	stopped_day0	1	-1
+2021-07-23	NEGG	control	2	no_trigger	no_minute_above_level					
+2021-07-30	NEGG	control	2	filled		409.233825	391.8	stopped_day0	1	-1
+2021-10-13	BBIG	control	1	no_trigger	no_minute_above_level					
+2021-10-20	DVAX	his	9	filled		18.198179999999997	17.41	stopped	1	-1
+2021-11-11	STEM	control	38	filled		512.8923799999999	491.2	stopped	1	-1
+2021-12-07	CAR	control	2	no_trigger	no_minute_above_level					
+2021-12-31	SITM	control	12	filled		295.1309075	289.77	stopped	1	-1
