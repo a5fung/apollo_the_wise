@@ -156,6 +156,9 @@ reviews:
       each month: capture (read-only), `run_review.py --report ... --prev-capture 2026-11-21`, write the
       per-trade forensic column, one page to him. Read every returns number against the regime (his
       2026-11-21 note: bear market, momentum expected not to work).
+      AGENDA (his "go with rec" 2026-11-29): the entry-fill stop remediation (trade_stream ~916) and the
+      DB-failure fallback stop (~1025) still place at `orb_low`, the level the stop-ACK watchdog left on
+      11-21 for the trade's last stop — decide the level here (safeguards.md 2026-11-29).
     predicate_sql: >-
       SELECT COUNT(*) FROM mi_live_trades
       WHERE status = 'closed' AND closed_at >= TIMESTAMPTZ '2026-11-21 00:00:00-05'
@@ -12099,7 +12102,11 @@ reviews:
     # this date), so a late date can only DELAY a review whose data is already
     # ready. Data-readiness is the whole question here, and the threshold already
     # encodes it — a calendar floor adds nothing and can only get in the way.
-    earliest_review_date: 2026-07-26
+    earliest_review_date: 2026-12-22
+    # >> RAN 2026-11-27 (Opus, $0, returns join — not a pipeline replay): docs/analysis/cooldown_admission_review_2026-11-27.md.
+    #    KEEP the cooldown, no admission rule. Lead: blocked names with 50-session run-up <=25% held better
+    #    (20d mean -5.3% vs -17.3%; closers >=+20% 13 vs 3), specific to blocked re-fires (live-alert control
+    #    separates ~3 pts only). Unproven in era B (7-name remainder) and the Nov bear cohort. Re-read ~12-22.
     can_fire:
       predicate_runs: "2026-09-19 (#669 audit) - runs against prod and returns 45 (the stall term
         is 0 until 2027-01-05)."
