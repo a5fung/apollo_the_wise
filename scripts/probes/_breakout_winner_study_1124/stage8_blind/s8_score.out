@@ -1,0 +1,4 @@
+key rows 72 graded 72
+combo P=0.326 over 72 pairs | ok: top 3/12 bottom 7/12 | bad: top 8/12 bottom 4/12
+f01   P=0.340 over 72 pairs | ok: top 1/12 bottom 4/12 | bad: top 8/12 bottom 5/12
+f09   P=0.562 over 72 pairs | ok: top 4/12 bottom 3/12 | bad: top 5/12 bottom 6/12

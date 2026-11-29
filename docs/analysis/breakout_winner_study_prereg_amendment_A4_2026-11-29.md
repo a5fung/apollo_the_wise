@@ -34,3 +34,22 @@ chart) any event already drawn for an earlier member in the order above.
 - combo contains f01, so their top thirds overlap; the no-shared-chart rule keeps the sheets distinct but the two
   scores are not independent.
 - His eye on a member is a lean (0.5 = nothing), never a verdict on the member (`charts-support-never-decide`).
+
+## RESULT (stage 8, 2026-11-29) — his eye leans AWAY from the high-volatility third; not significant
+n = 72 blind charts (n = 24 per member: 12 top-third, 12 bottom-third), all graded by him (none recognised), scored by `stage8_blind/s8_score.py`, committed before the key
+was opened (`600431ea`); key sha256 verified. P = chance a top-third chart gets a better grade than a bottom-third one
+on the same sheet (0.5 = no separation). Shuffle p added after scoring, descriptive only (`s8_perm.py`).
+
+| Member | P | Shuffle p (two-sided) | Graded ok, top third vs bottom | Graded no, top vs bottom |
+|---|---|---|---|---|
+| combo | 0.326 | 0.15 | 3 of 12 vs 7 of 12 | 8 vs 4 |
+| f01 daily range | 0.340 | 0.17 | 1 of 12 vs 4 of 12 | 8 vs 5 |
+| f09 6-month move | 0.562 | 0.59 | 4 of 12 vs 3 of 12 | 5 vs 6 |
+
+- On the combination and the daily range, he graded the top third (where the +50% winners concentrate, 4x) WORSE
+  than the bottom third: his reasons on those charts are "choppy, gappy, wide range, extended". Not significant at
+  12 v 12, so a lean only.
+- The 6-month move: no separation.
+- What it cannot say: the tail is not a trade's P&L (no stop or exit), so "his eye avoids the volatile third" may be
+  right about tradeability while the third still holds the big winners. The question it raises — is the tail in the
+  volatile third reachable with a stop he would accept — is #720 / exit-replay work, not a verdict here.
