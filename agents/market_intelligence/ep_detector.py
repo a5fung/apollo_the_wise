@@ -2884,8 +2884,9 @@ async def _fill_missing_prev_closes(rows: dict, scan_date: "date",
 
 def _prev_close_fill_summary_once(st: dict, rows: dict, scan_date: "date", fill_date: "date") -> None:
     """#736 telemetry: ONE durable, non-paging audit row per scan morning, written the first tick
-    the fill has settled (every target row answered — filled or not found — or the retry cap has
-    been reached). Counts by source over the whole morning's map: alpaca_ref / stored_daily_close /
+    the FIRST settled tick (every target row answered — filled or not found — or the retry cap has
+    been reached; targets that only appear on later ticks are not counted). Counts by source over
+    the fill map at that tick: alpaca_ref / stored_daily_close /
     not_found. `ep_prev_close_fill_summary` is a plain info event (no `_error` suffix, in no alert
     list). Fire-and-forget with a strong ref; NEVER raises into the scan."""
     try:
@@ -2918,8 +2919,11 @@ async def _prev_close_fill_split_holds(today: "date", st: dict) -> "set[str] | N
     """The §2.2 split set for the fill, or None (= do not fill this tick). Never raises. A failed /
     timed-out read counts against the SAME per-morning cap as the fill stages (`st["failed"]`);
     once capped, only an already-cached split set is used, so a hanging reference cannot cost every
-    ORB tick the timeout. The cap-crossing warning is logged once, by the failure counter."""
-    if st["failed"] >= EP_PREV_CLOSE_FILL_MAX_FAILED_TICKS and _corp_action_date != today:
+    ORB tick the timeout. The cap-crossing warning is logged once, by the failure counter. A cap crossed BY this read sets
+    `st["split_capped"]`: the fill then stays off for the rest of the day even if a later
+    split read succeeds elsewhere."""
+    if st.get("split_capped") or (
+            st["failed"] >= EP_PREV_CLOSE_FILL_MAX_FAILED_TICKS and _corp_action_date != today):
         return None
     try:
         holds = await asyncio.wait_for(_corp_action_holds_today(today),
@@ -2929,6 +2933,8 @@ async def _prev_close_fill_split_holds(today: "date", st: dict) -> "set[str] | N
         holds = None
     if holds is None:
         _note_prev_close_fill_failure(st, "the split reference")
+        if st["failed"] >= EP_PREV_CLOSE_FILL_MAX_FAILED_TICKS:
+            st["split_capped"] = True   # strict: the split read crossing the cap keeps the fill off for the day
     return holds
 
 
@@ -4201,9 +4207,11 @@ async def run_ep_scan(prev_close_date: str | None = None) -> list[dict]:
             # path has no Q3/split check — so a split-effective-today row is NOT filled (today's
             # drop). A failed split read (None) skips the fill for this tick entirely (the failure
             # and the cap crossing are logged by the read itself).
+            _prev_fill_all = _prev_fill_rows   # pre-filter targets, for the capped-path summary
             _prev_fill_holds = await _prev_close_fill_split_holds(today, _pf_state)
             if _prev_fill_holds is None:
                 _prev_fill_rows = {}
+                _prev_close_fill_summary_once(_pf_state, _prev_fill_all, today, _prev_fill_date)
             elif _prev_fill_holds:
                 _prev_fill_rows = {t: r for t, r in _prev_fill_rows.items()
                                    if t not in _prev_fill_holds}
@@ -4256,6 +4264,8 @@ async def run_ep_scan(prev_close_date: str | None = None) -> list[dict]:
             if not prev_close or prev_close < MIN_PREV_CLOSE:
                 _fs = _universe_floor_skip(ticker, prev_close, prev_volume, current_price)
                 if _fs:
+                    if snap.get(_PREV_CLOSE_FILL_MARK):   # #736: a filled prev close says so
+                        _fs["prev_close_source"] = snap[_PREV_CLOSE_FILL_MARK]
                     _universe_floor_skips.append(_fs)
                     # #606: real candidate killed by the D-1 floor — record what a
                     # dollar-volume floor would have to work with (raw inputs only).
@@ -4275,6 +4285,8 @@ async def run_ep_scan(prev_close_date: str | None = None) -> list[dict]:
             if prev_volume < MIN_PREV_DAY_VOLUME:
                 _fs = _universe_floor_skip(ticker, prev_close, prev_volume, current_price)
                 if _fs:
+                    if snap.get(_PREV_CLOSE_FILL_MARK):   # #736: a filled prev close says so
+                        _fs["prev_close_source"] = snap[_PREV_CLOSE_FILL_MARK]
                     _universe_floor_skips.append(_fs)
                     # #606: same as above — the volume-floor-fail side of the D-1 gate.
                     _record_floor_shadow(ticker, prev_close, prev_volume, _fs["gap_pct"],
@@ -4412,6 +4424,7 @@ async def run_ep_scan(prev_close_date: str | None = None) -> list[dict]:
             "current_price": r.get("current_price"),
             "prev_day_volume": r.get("prev_day_volume"),
             "today_volume": r.get("today_volume"),
+            "prev_close_source": r.get("prev_close_source"),   # #736: set only on a filled row
         }
 
     if _universe_floor_skips or _below_floor_rows:

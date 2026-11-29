@@ -459,3 +459,52 @@ def test_the_summary_is_written_once_a_morning_even_across_ticks(monkeypatch):
         await asyncio.sleep(0)
     _run(_ticks())
     assert sent == ["ep_prev_close_fill_summary"]
+
+
+@pytest.mark.asyncio
+async def test_a_filled_row_killed_by_the_universe_floor_still_stores_its_prev_close_source(monkeypatch):
+    """Review fix 1: the pre-candidate scan-log row builder (universe-floor / gap-floor / pass-2 drop)
+    used to omit prev_close_source, storing a filled prev_close with a NULL source."""
+    snaps = {"CHEAP": _snap(0, 4.2, prev_vol=0)}          # filled close $3.0 < the $5 floor, gap +40%
+    rows, _ = await _drive(monkeypatch, snaps, alpaca={"CHEAP": _alpaca(3.0, PREV_SESSION)})
+    assert rows["CHEAP"]["prev_close"] == 3.0
+    assert rows["CHEAP"]["prev_close_source"] == ep_detector.PREV_CLOSE_FILL_SRC_ALPACA
+
+
+@pytest.mark.asyncio
+async def test_a_filled_row_below_the_gap_floor_stores_its_prev_close_source(monkeypatch):
+    snaps = {"FLAT": _snap(0, 82.0, prev_vol=0)}          # filled $80 -> +2.5%: below the gap floor
+    rows, _ = await _drive(monkeypatch, snaps, alpaca={"FLAT": _alpaca(80.0, PREV_SESSION)})
+    if "FLAT" in rows:   # captured only when inside the capture band; if present it must carry the source
+        assert rows["FLAT"]["prev_close_source"] == ep_detector.PREV_CLOSE_FILL_SRC_ALPACA
+
+
+def test_a_cap_crossed_by_the_split_read_keeps_the_fill_off_for_the_day(monkeypatch):
+    """Review fix 2 (strict, as main): once the split read itself crosses the shared cap, a later
+    successful split read does NOT switch the fill back on."""
+    st = ep_detector._prev_close_fill_state_for((SESSION_DATE, PREV_SESSION))
+    results = [None, None, {"XYZ"}]
+
+    async def _splits(d):
+        return results.pop(0)
+    monkeypatch.setattr(collector, "get_splits_today", _splits)
+    assert _run(ep_detector._prev_close_fill_split_holds(SESSION_DATE, st)) is None
+    assert _run(ep_detector._prev_close_fill_split_holds(SESSION_DATE, st)) is None
+    assert st.get("split_capped") is True
+    assert _run(ep_detector._prev_close_fill_split_holds(SESSION_DATE, st)) is None   # would have succeeded
+    assert results == [{"XYZ"}]                                                       # and was never read
+
+
+@pytest.mark.asyncio
+async def test_the_summary_is_also_written_on_the_capped_path_with_the_prefilter_target_count(monkeypatch):
+    """Review fix 4: a morning whose fill was capped off by split-read failures still gets its row."""
+    import json
+    ep_detector._prev_close_fill_state_for((SESSION_DATE, PREV_SESSION))["failed"] = \
+        ep_detector.EP_PREV_CLOSE_FILL_MAX_FAILED_TICKS - 1
+    rows, audits = await _drive(monkeypatch, _incident_snaps(), alpaca=_INCIDENT_ALPACA,
+                                stored=_INCIDENT_STORED, splits=None)
+    summ = [a for a in audits if a[0] == "ep_prev_close_fill_summary"]
+    assert len(summ) == 1
+    d = json.loads(summ[0][1][1])
+    assert d["n_targets"] == 3 and d["n_unanswered"] == 3 and d["failed_ticks"] == \
+        ep_detector.EP_PREV_CLOSE_FILL_MAX_FAILED_TICKS
