@@ -3203,3 +3203,8 @@ His words (Sat 11-21, Apollo session chat), on TLRY 2020-11-05 looking like a fa
 > "1 - nice uptrend but looks extended on breakout day / 2 - extended, breakout happend several weeks ago / 3 - bad, no high lowers, in chop / 4 - ok / 5 - ok / 6 - huge wide range over period, no / 7 - looks odd, tight with gappy periods, looks thinly traded maybe / 8 - ok / 9 - ok / 10 - looks like it's still in a large base / 11 - ok, but coulde be late stage as uptrend for a long time already / 12 - no, random, no tightness"
 
 Recorded in `scripts/probes/_breakout_winner_study_1124/stage8_blind/grades/combo_sheet1.tsv` (5 ok, 7 no; none recognised — he did not say). Reasons for no: extended on the breakout day or breakout weeks earlier; no higher lows / chop; a huge wide range; thin, gappy trading; still inside a large base; no tightness. Scored against the key only after all six sheets are graded (amendment A4).
+
+## 2026-11-29 — breakout study stage 8, blind sheet combo_sheet2
+> "1 - no, extended / 2 - no, short term exteded which huge gap already happened / 3 - ok / 4 - maybe, but higher low is iffy given it's just started to come out of base/bottom / 5 - ok but likely need a few of tight days to be A / 6 - no, multiple gappy days already after huge drop / 7 - maybe but need few more tight days / higher low / 8 - looks extended / 9 - ok / 10 - short term extended and choppy / 11 - ok but somewhat extended / 12 - ok"
+
+Recorded in `.../stage8_blind/grades/combo_sheet2.tsv` (5 ok, 2 maybe, 5 no). Recurring reason across both sheets: EXTENDED at the breakout (already ran / gapped before the level) — 6 of 12 no's so far. An A needs a few more tight days and a clear higher low.
