@@ -3213,3 +3213,8 @@ Recorded in `.../stage8_blind/grades/combo_sheet2.tsv` (5 ok, 2 maybe, 5 no). Re
 > "1 way extended, recovered gap down and ran multi week / 2 ok / 3 risky, need to know what happend to the major gap down and recovery / 4 ok / 5 still in choppy base, what's the breakout? / 6 maybe, prefer more tight days prior to breakout, build higher lows / 7 already broke out / 8 no higher lows, still in downtrend / 9 random chop / 10 random chop / 11 maybe but no higher lows built yet / 12 gappy, choppy, bad"
 
 Recorded in `.../stage8_blind/grades/f01_sheet1.tsv` (2 ok, 3 maybe, 7 no). New reasons: a major gap down needs its story before trusting the recovery; random chop; still in a downtrend.
+
+## 2026-11-29 — breakout study stage 8, blind sheet f01_sheet2 (his "sheet 4")
+> "1 bad, chart is complete garbage, super tight (for a period, why?) then super gappy and choppy / 2 extended, maybe / 3 ok / 4 no, random, chop / 5 ok with few more tight days / 6 no, choppy still in base, random bars / 7 extended / 8 no, still in downtrend, chop / 9 already broke out / 10 maybe, extended / 11 ok / 12 maybe, more tightness better"
+
+Recorded in `.../stage8_blind/grades/f01_sheet2.tsv` (3 ok, 3 maybe, 6 no). New reason: an unexplained super-tight stretch followed by gappy chop reads as garbage (likely a halted / deal-pinned or illiquid period).
