@@ -3218,3 +3218,8 @@ Recorded in `.../stage8_blind/grades/f01_sheet1.tsv` (2 ok, 3 maybe, 7 no). New 
 > "1 bad, chart is complete garbage, super tight (for a period, why?) then super gappy and choppy / 2 extended, maybe / 3 ok / 4 no, random, chop / 5 ok with few more tight days / 6 no, choppy still in base, random bars / 7 extended / 8 no, still in downtrend, chop / 9 already broke out / 10 maybe, extended / 11 ok / 12 maybe, more tightness better"
 
 Recorded in `.../stage8_blind/grades/f01_sheet2.tsv` (3 ok, 3 maybe, 6 no). New reason: an unexplained super-tight stretch followed by gappy chop reads as garbage (likely a halted / deal-pinned or illiquid period).
+
+## 2026-11-29 — breakout study stage 8, blind sheet f09_sheet1 (his "sheet 5")
+> "1 no, higher lows not really there / 2 no, wide ranges, chop / 3 no higher lows, gapped up then random for long period / 4 way extended / 5 ok but extended / 6 ok / 7 no, random chop in basing period / 8 needs more tightness / 9 maybe / 10 no higher lows / 11 ok / 12 clear downtrend, short term extended"
+
+Recorded in `.../stage8_blind/grades/f09_sheet1.tsv` (3 ok, 2 maybe, 7 no). Missing higher lows is the leading reason on this sheet (3 of 7 no's).
