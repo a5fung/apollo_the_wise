@@ -1,0 +1,198 @@
+# #737 volatile-breakout exits - CHOOSE (STEP 1) - fork F1(a) - minimum gain for V2 / V3: 0.05 A
+frozen doc sha256 b8b8ee385cb35c4eaabd2fd0ba1d7e5db1da58cf5de479c46008beaf3c9cb747; code {"vx_lib.py": "42d500acbfda3c02a65b754c63a54b747a74523bd9770599336bf77a50092ffc", "vx_run.py": "6d50c0f01ee758263c6de0fa5fbdd3df9550eada12e02f9894980fa5acc85db0", "consolidation_breakout.py": "e14027be38b24352dd3c19fd5a1dcd54bae2e1cf80fc58a064d1ea65c821861b", "test_vx_synthetic.py": "99aaf0da264d576fb28eadaa49cb520f211ed721b84c4741c6a28a7947aae886", "consolidation_breakout_pp.py": "bc74d54e1194a0a43b3fae908932fdfc323c7a29d7f093ef09e571b89ca05f3d"}
+family alpha 0.05 one-sided, Holm over T1-T4; bootstrap 10000 draws, default_rng(737); horizon 60 sessions; seal 2024-12-31
+
+era A: 4499 events, E 2017-01-03..2020-10-06; bars kept 2016-10-05..2020-12-31 (cap 2020-12-31; latest bar held 2020-12-31; latest row in the file 2022-06-30, ASSERT <= 2024-12-31)
++50% winner flags recomputed from this run's windows equal the study's stage file on all 4499 events (big, first hit, max close, proxy)
+
+## TABLE 1 - population and composition
+set = choose; events n = 4499 (E 2017-01-03..2020-10-06); VOL n = 1487, REST n = 3012, no third assigned n = 0
+   2017-19: VOL n = 808, REST n = 1655; VOL tickers 490, break days 453, months 36
+   2020 to 10-06: VOL n = 679, REST n = 1357; VOL tickers 562, break days 164, months 10
+   VOL n = 1487: median daily range 7.11%, median price $14.91, under $5 14%, open above the level 23%; window truncated (guard / split) 0.2%, fewer than 61 bars 1.3%, unsettled under V0 (marked at the last bar) 0.1%
+   REST n = 3012: median daily range 4.60%, median price $28.07, under $5 4%, open above the level 27%; window truncated (guard / split) 0.1%, fewer than 61 bars 1.0%, unsettled under V0 (marked at the last bar) 0.0%
+   blocks of 3 months: 16; t reference degrees of freedom: 15; the walk never reads past session 60
+   TAG carried from the study: 2017-18 have few delisted names on file - the first choose half leans on survivors.
+
+## TABLE 2 - variants on the volatile third and on the rest
+   unit A = R after the 20% position cap at 1% risk, per EVENT (not traded = 0); interval = estimate +- t(blocks - eras) x SE, SE = larger of 1.35 x the 3-month block bootstrap and the two-way (ticker, break day) clustered one
+-- VOL (top third), n = 1487
+variant traded             mean A [95%]  mean R  mean U A at 0.5% risk     minus baseline [95%] tail<-1.5A tail<-1.5R stopped on E open at 60   win median A   p90 A
+V0        1487  -0.046 [-0.163,  0.070]  -0.046  -0.046         -0.046               (baseline)      0.94%      0.94%         9.8%       0.1%   42%   -0.260   0.952
+V1        1487   0.055 [-0.164,  0.275]   0.056   0.056          0.056   0.102 [-0.029,  0.232]      1.41%      1.41%         9.8%       0.3%   36%   -1.000   2.316
+V2        1487  -0.060 [-0.159,  0.038]  -0.060  -0.060         -0.060  -0.014 [-0.052,  0.024]      0.81%      0.81%         9.8%       0.0%   46%   -0.135   0.773
+V3        1487  -0.049 [-0.145,  0.047]  -0.049  -0.049         -0.049  -0.003 [-0.042,  0.036]      0.74%      0.74%         9.8%       0.0%   47%   -0.120   0.828
+V5        1487  -0.009 [-0.161,  0.143]  -0.009  -0.009         -0.009   0.037 [-0.028,  0.102]      1.08%      1.08%         9.8%       0.1%   45%   -0.356   1.399
+V6        1487  -0.055 [-0.144,  0.035]  -0.055  -0.055         -0.055  -0.008 [-0.053,  0.037]      0.94%      0.94%         9.8%      (n/a)   42%   -0.260   1.014
+V7        1487   0.002 [-0.199,  0.202]   0.002   0.002          0.002   0.048 [-0.055,  0.151]      1.48%      1.48%         9.8%       0.0%   34%   -1.000   3.000
+V9         770  -0.013 [-0.118,  0.092]   0.004  -0.016         -0.002  -0.008 [-0.125,  0.110]      0.54%      0.87%         0.0%       0.0%   21%    0.000   0.452
+V4        1487  -0.046 [-0.170,  0.079]  -0.046  -0.046         -0.046   0.001 [-0.013,  0.015]      0.94%      0.94%         9.8%       0.1%   41%   -0.285   1.000
+V8        1487  -0.274 [-0.388, -0.160]  -0.363  -0.181         -0.363  -0.228 [-0.331, -0.125]      0.27%      0.40%        51.8%       0.0%   24%   -0.648   0.643
+B         1479   0.000 [-0.149,  0.150]   0.685  -0.042          0.079   0.047 [-0.054,  0.148]      1.08%      2.82%         0.0%       0.0%   44%   -0.346   0.803
+D1        1487  -0.026 [-0.128,  0.076]  -0.026  -0.026         -0.026   0.021 [-0.035,  0.077]      0.94%      0.94%         9.8%       0.0%   42%   -0.260   1.327
+V1c       1487  -0.025 [-0.122,  0.072]  -0.025  -0.025         -0.025   0.022 [-0.047,  0.091]      0.94%      0.94%         9.8%       0.0%   40%   -0.249   1.437
+V0opt           -0.005 [-0.116,  0.105]   (V0 under the OPTIMISTIC day-0 reading: the baseline V9 is judged against)
+-- REST (bottom + middle), n = 3012
+variant traded             mean A [95%]  mean R  mean U A at 0.5% risk     minus baseline [95%] tail<-1.5A tail<-1.5R stopped on E open at 60   win median A   p90 A
+V0        3012  -0.013 [-0.119,  0.094]  -0.011  -0.011         -0.011               (baseline)      0.53%      0.70%        11.7%       0.2%   44%   -0.231   0.979
+V1        3012   0.040 [-0.099,  0.178]   0.041   0.041          0.041   0.052 [-0.030,  0.135]      1.13%      1.46%        11.7%       0.6%   36%   -0.845   2.183
+V2        3012  -0.024 [-0.118,  0.071]  -0.024  -0.024         -0.024  -0.011 [-0.033,  0.012]      0.46%      0.56%        11.7%       0.2%   47%   -0.099   0.742
+V3        3012  -0.020 [-0.097,  0.058]  -0.020  -0.020         -0.020  -0.007 [-0.045,  0.032]      0.40%      0.50%        11.7%       0.2%   48%   -0.069   0.777
+V5        3012  -0.001 [-0.118,  0.116]   0.001   0.001          0.001   0.012 [-0.018,  0.042]      0.70%      0.90%        11.7%       0.2%   46%   -0.409   1.355
+V6        3012  -0.021 [-0.124,  0.081]  -0.021  -0.021         -0.021  -0.009 [-0.035,  0.018]      0.53%      0.70%        11.7%      (n/a)   44%   -0.231   1.014
+V7        3012   0.012 [-0.102,  0.125]   0.011   0.011          0.011   0.024 [-0.051,  0.100]      1.20%      1.59%        11.7%       0.0%   33%   -0.845   2.656
+V9        1610  -0.007 [-0.058,  0.044]  -0.014  -0.007         -0.020  -0.047 [-0.143,  0.049]      0.30%      1.53%         0.0%       0.0%   22%    0.000   0.370
+V4        3012  -0.013 [-0.123,  0.098]  -0.011  -0.011         -0.011   0.000 [-0.010,  0.010]      0.56%      0.76%        11.7%       0.2%   43%   -0.260   1.020
+V8        3012  -0.132 [-0.190, -0.073]  -0.269  -0.134         -0.251  -0.119 [-0.202, -0.036]      0.17%      1.10%        52.8%       0.2%   25%   -0.433   0.370
+B         2981   0.025 [-0.079,  0.129]   0.457   0.007          0.118   0.038 [-0.012,  0.088]      0.50%      2.99%         0.0%       0.1%   45%   -0.196   0.664
+D1        3012  -0.014 [-0.123,  0.095]  -0.012  -0.012         -0.012  -0.001 [-0.015,  0.013]      0.53%      0.70%        11.7%       0.1%   44%   -0.230   1.066
+V1c       3012  -0.018 [-0.135,  0.099]  -0.017  -0.017         -0.017  -0.006 [-0.026,  0.015]      0.56%      0.73%        11.7%       0.1%   42%   -0.221   1.159
+V0opt            0.040 [-0.084,  0.165]   (V0 under the OPTIMISTIC day-0 reading: the baseline V9 is judged against)
+   V9's 'minus baseline' is against V0opt. Description only, never picked: V4, V8, B, D1, V1c. 'open at 60' = still held at the close of session 60 (V6 sells at session 20).
+
+## TABLE 3 - halves and years
+   mean A on VOL; 'minus' = variant minus its baseline, same events
+variant            2017-19   minus      2020 to 10-06   minus |    2017    2018    2019    2020
+V0                  -0.090   0.000              0.006   0.000 |  -0.034  -0.161  -0.060   0.006
+V1                  -0.054   0.037              0.186   0.180 |  -0.015  -0.094  -0.042   0.186
+V2                  -0.093  -0.002             -0.022  -0.028 |  -0.001  -0.187  -0.064  -0.022
+V3                  -0.087   0.003             -0.004  -0.010 |  -0.002  -0.165  -0.070  -0.004
+V5                  -0.051   0.039              0.041   0.035 |  -0.005  -0.104  -0.032   0.041
+V6                  -0.084   0.007             -0.020  -0.026 |  -0.058  -0.147  -0.037  -0.020
+V7                  -0.083   0.008              0.102   0.096 |   0.001  -0.142  -0.085   0.102
+V9                  -0.078  -0.045              0.064   0.036 |  -0.094  -0.114  -0.027   0.064
+V4                  -0.093  -0.003              0.011   0.005 |  -0.039  -0.168  -0.057   0.011
+V8                  -0.278  -0.187             -0.270  -0.276 |  -0.170  -0.379  -0.255  -0.270
+B                   -0.031   0.060              0.038   0.032 |   0.032  -0.167   0.063   0.038
+D1                  -0.084   0.007              0.043   0.037 |  -0.056  -0.125  -0.062   0.043
+V1c                 -0.076   0.015              0.036   0.030 |  -0.072  -0.099  -0.054   0.036
+   n per year, VOL: 2017 n = 219, 2018 n = 300, 2019 n = 289, 2020 n = 679
+
+## TABLE 4 - readings: day 0, slippage, bar order, unsettled windows, 120 sessions
+   mean A on VOL under each reading. same-day = after a day-0 partial the rest is sold at the fill on E (close under the fill, or a gap day whose low reached it);
+   slippage = buy and every stop fill 0.05 daily range worse (0.10 under $5), a stated arithmetic adjustment; target-first = a BOUND computed outside the walkers;
+   settled = events whose walk did not end on a truncated / missing window; 120 = the same events walked to 120 sessions where the bars allow (description).
+variant  primary  same-day  slippage target-first both-touch bars settled only n settled at 60 (120-able)   at 120      n
+V0        -0.046    -0.048    -0.132       -0.043           0.20%       -0.049      1486           -0.041   -0.029   1287
+V1         0.055     0.055    -0.041        0.060           0.27%        0.053      1485            0.052    0.054   1287
+V2        -0.060    -0.073    -0.147       -0.049           0.87%       -0.062      1486           -0.058   -0.058   1287
+V3        -0.049    -0.058    -0.133       -0.036           0.87%       -0.051      1486           -0.047   -0.047   1287
+V5        -0.009    -0.011    -0.102       -0.006           0.20%       -0.011      1486            0.005    0.017   1287
+V6        -0.055    -0.057    -0.141       -0.051           0.20%       -0.057      1486           -0.057   -0.057   1287
+V7         0.002     0.002    -0.090        0.002           0.00%        0.002      1487            0.012    0.012   1287
+V9        -0.013    -0.013    -0.077       -0.009           0.67%       -0.015      1486           -0.014   -0.014   1287
+V4        -0.046    -0.048    -0.131       -0.046           0.00%       -0.048      1486           -0.039   -0.027   1287
+V8        -0.274    -0.292    -0.434       -0.236           3.03%       -0.277      1486           -0.278   -0.278   1287
+B          0.000    -0.016    -0.136        0.008           0.81%       -0.002      1486            0.018    0.018   1287
+D1        -0.026    -0.029    -0.110       -0.022           0.20%       -0.028      1486           -0.038   -0.038   1287
+V1c       -0.025    -0.025    -0.118       -0.021           0.20%       -0.027      1486           -0.039   -0.039   1287
+V0opt     -0.005   (optimistic day 0: with the open under the level, a low at the stop counts on E only if E closed at or under the stop)
+
+## TABLE 5 - the +50% winners: held and kept
+-- VOL: +50% winners n = 308 of 1487 events
+variant still holding >= 1/3 at the first +50% close  gain kept (sum of P&L % / sum of best-close gain %)
+V0                                             18.5%                                                 7.1%
+V1                                             22.1%                                                12.6%
+V2                                             16.2%                                                 5.8%
+V3                                             16.2%                                                 5.0%
+V5                                             22.7%                                                 8.7%
+V6                                             20.5%                                                 6.0%
+V7                                             22.4%                                                 8.4%
+V9                                              8.8%                                                 2.9%
+V4                                             18.8%                                                 7.5%
+V8                                              8.4%                                                 1.2%
+B                                              15.6%                                                 5.1%
+D1                                             13.3%                                                 6.7%
+V1c                                            13.6%                                                 6.8%
+-- REST: +50% winners n = 262 of 3012 events
+variant still holding >= 1/3 at the first +50% close  gain kept (sum of P&L % / sum of best-close gain %)
+V0                                             14.1%                                                 8.2%
+V1                                             14.9%                                                11.6%
+V2                                             13.7%                                                 7.5%
+V3                                             13.7%                                                 6.0%
+V5                                             16.4%                                                 9.4%
+V6                                             21.8%                                                 6.7%
+V7                                             19.1%                                                 6.2%
+V9                                              7.3%                                                 3.5%
+V4                                             14.5%                                                 8.5%
+V8                                              9.9%                                                 4.2%
+B                                              14.1%                                                 8.4%
+D1                                              9.9%                                                 7.4%
+V1c                                            11.5%                                                 7.9%
+
+## TABLE 6 - single names
+   the three largest (variant minus baseline) trades on VOL, and the mean difference without them
+V1      mean   0.102 | without the top three   0.076 | TNDM 2018-04-11 +14.49, HOME 2020-07-15 +14.38, ALT 2020-06-12 +10.61
+V2      mean  -0.014 | without the top three  -0.019 | PVH 2020-06-05 +2.35, ZYNE 2020-06-29 +2.23, ROIC 2020-06-05 +2.03
+V3      mean  -0.003 | without the top three  -0.008 | ZYNE 2020-06-29 +3.34, PVH 2020-06-05 +2.51, ROIC 2020-06-05 +2.21
+V5      mean   0.037 | without the top three   0.020 | EGO 2019-06-14 +10.96, SWBI 2020-04-20 +7.79, DNR 2018-03-06 +7.25
+V6      mean  -0.008 | without the top three  -0.014 | NFE 2020-09-08 +3.78, OTRK 2020-07-23 +2.64, RVMD 2020-09-16 +2.04
+V7      mean   0.048 | without the top three   0.041 | WVE 2020-09-10 +3.63, CVET 2020-05-08 +3.49, BNFT 2018-11-15 +3.49
+V9      mean  -0.008 | without the top three  -0.027 | WKHS 2020-06-19 +15.75, UBX 2020-08-13 +7.08, CEMI 2020-06-16 +6.45
+
+## TABLE 7 - STEP 1: qualification and the pick (choose set, VOL n = 1487)
+variant minus baseline   bar      SE diff / SE  half 1  half 2  mean A    tail V0 tail  (i) (ii) (iii)  qualifies
+V1               0.102  0.10   0.060      1.70   0.037   0.180   0.055   1.41%   0.94%  yes  yes   yes  YES
+V2              -0.014  0.05   0.018     -0.79  -0.002  -0.028  -0.060   0.81%   0.94%   no  yes    no  no
+V3              -0.003  0.05   0.018     -0.14   0.003  -0.010  -0.049   0.74%   0.94%   no  yes    no  no
+V5               0.037  0.10   0.031      1.22   0.039   0.035  -0.009   1.08%   0.94%   no  yes    no  no
+V6              -0.008  0.10   0.021     -0.39   0.007  -0.026  -0.055   0.94%   0.94%   no  yes    no  no
+V7               0.048  0.10   0.048      1.00   0.008   0.096   0.002   1.48%   0.94%   no  yes   yes  no
+V9              -0.008  0.13   0.055     -0.14  -0.045   0.036  -0.013   0.54%   0.94%   no  yes    no  no
+THE PICK: V1
+
+## TABLE 8 - the trailing daily-range cut
+   knowable at D: ADR20(D) >= 5.8850% (the 2/3 quantile of the choose events' daily range, fixed from features before any outcome)
+   admits n = 1500 of 4499; inside VOL n = 1211 of 1487 VOL; admitted but not VOL n = 289
+variant   mean A minus baseline
+V0        -0.052          0.000
+V1         0.089          0.141  <- the pick
+V2        -0.068         -0.016
+V3        -0.051          0.002
+V5        -0.019          0.034
+V6        -0.063         -0.011
+V7         0.038          0.090
+V9        -0.015         -0.000
+V4        -0.053         -0.001
+V8        -0.273         -0.221
+B         -0.005          0.047
+D1        -0.040          0.012
+V1c       -0.044          0.008
+
+   population 2 shares 1150 of its 1484 top-third events with population 1 - a second look at mostly the same trades; no verdict words
+## TABLE 9 - population 2 (the combination), replication only
+   unit A = R after the 20% position cap at 1% risk, per EVENT (not traded = 0); interval = estimate +- t(blocks - eras) x SE, SE = larger of 1.35 x the 3-month block bootstrap and the two-way (ticker, break day) clustered one
+-- VOL (top third), n = 1484
+variant traded             mean A [95%]  mean R  mean U A at 0.5% risk     minus baseline [95%] tail<-1.5A tail<-1.5R stopped on E open at 60   win median A   p90 A
+V0        1484  -0.031 [-0.150,  0.088]  -0.032  -0.032         -0.032               (baseline)      0.67%      0.67%        11.7%       0.1%   42%   -0.261   1.039
+V1        1484   0.053 [-0.154,  0.260]   0.051   0.051          0.051   0.084 [-0.052,  0.220]      1.21%      1.21%        11.7%       0.3%   35%   -1.000   2.290
+V2        1484  -0.055 [-0.155,  0.045]  -0.057  -0.057         -0.057  -0.024 [-0.068,  0.019]      0.67%      0.67%        11.7%       0.0%   46%   -0.122   0.790
+V3        1484  -0.044 [-0.136,  0.048]  -0.045  -0.045         -0.045  -0.013 [-0.055,  0.029]      0.61%      0.61%        11.7%       0.0%   47%   -0.110   0.830
+V5        1484  -0.002 [-0.146,  0.143]  -0.003  -0.003         -0.003   0.029 [-0.026,  0.084]      0.81%      0.81%        11.7%       0.1%   45%   -0.388   1.411
+V6        1484  -0.034 [-0.133,  0.066]  -0.035  -0.035         -0.035  -0.003 [-0.049,  0.043]      0.67%      0.67%        11.7%      (n/a)   42%   -0.261   1.073
+V7        1484   0.021 [-0.185,  0.227]   0.020   0.020          0.020   0.052 [-0.089,  0.193]      1.42%      1.42%        11.7%       0.0%   33%   -1.000   3.000
+V9         772  -0.006 [-0.087,  0.074]   0.023  -0.010          0.013  -0.027 [-0.150,  0.097]      0.54%      0.94%         0.0%       0.0%   21%    0.000   0.469
+V4        1484  -0.031 [-0.153,  0.091]  -0.032  -0.032         -0.032  -0.000 [-0.013,  0.013]      0.74%      0.74%        11.7%       0.1%   41%   -0.300   1.117
+V8        1484  -0.262 [-0.373, -0.151]  -0.362  -0.181         -0.358  -0.231 [-0.327, -0.135]      0.20%      0.34%        54.4%       0.0%   24%   -0.610   0.608
+B         1476   0.040 [-0.107,  0.188]   0.880  -0.005          0.143   0.071 [-0.013,  0.156]      1.01%      2.63%         0.0%       0.0%   45%   -0.286   0.956
+D1        1484  -0.020 [-0.117,  0.076]  -0.022  -0.022         -0.022   0.010 [-0.050,  0.071]      0.67%      0.67%        11.7%       0.0%   42%   -0.261   1.396
+V1c       1484  -0.024 [-0.116,  0.069]  -0.025  -0.025         -0.025   0.007 [-0.058,  0.072]      0.67%      0.67%        11.7%       0.0%   40%   -0.250   1.460
+V0opt            0.020 [-0.100,  0.140]   (V0 under the OPTIMISTIC day-0 reading: the baseline V9 is judged against)
+-- REST (bottom + middle), n = 3015
+variant traded             mean A [95%]  mean R  mean U A at 0.5% risk     minus baseline [95%] tail<-1.5A tail<-1.5R stopped on E open at 60   win median A   p90 A
+V0        3015  -0.020 [-0.123,  0.082]  -0.018  -0.018         -0.018               (baseline)      0.66%      0.83%        10.7%       0.2%   44%   -0.230   0.937
+V1        3015   0.041 [-0.113,  0.195]   0.043   0.043          0.043   0.061 [-0.027,  0.149]      1.23%      1.56%        10.7%       0.5%   36%   -0.844   2.209
+V2        3015  -0.026 [-0.117,  0.064]  -0.026  -0.026         -0.026  -0.006 [-0.029,  0.018]      0.53%      0.63%        10.7%       0.2%   47%   -0.101   0.730
+V3        3015  -0.022 [-0.100,  0.056]  -0.022  -0.022         -0.022  -0.002 [-0.038,  0.035]      0.46%      0.56%        10.7%       0.2%   48%   -0.083   0.775
+V5        3015  -0.005 [-0.120,  0.110]  -0.002  -0.002         -0.002   0.016 [-0.018,  0.049]      0.83%      1.03%        10.7%       0.2%   46%   -0.377   1.335
+V6        3015  -0.032 [-0.130,  0.067]  -0.031  -0.031         -0.031  -0.011 [-0.038,  0.016]      0.66%      0.83%        10.7%      (n/a)   44%   -0.230   0.997
+V7        3015   0.002 [-0.131,  0.135]   0.002   0.002          0.002   0.022 [-0.051,  0.095]      1.23%      1.63%        10.7%       0.0%   33%   -0.844   2.633
+V9        1608  -0.010 [-0.054,  0.035]  -0.024  -0.010         -0.027  -0.037 [-0.141,  0.066]      0.30%      1.49%         0.0%       0.0%   22%    0.000   0.375
+V4        3015  -0.020 [-0.125,  0.086]  -0.017  -0.017         -0.017   0.001 [-0.009,  0.010]      0.66%      0.86%        10.7%       0.2%   43%   -0.256   1.005
+V8        3015  -0.138 [-0.198, -0.078]  -0.269  -0.135         -0.254  -0.118 [-0.188, -0.047]      0.20%      1.13%        51.5%       0.2%   25%   -0.434   0.388
+B         2984   0.005 [-0.091,  0.102]   0.361  -0.011          0.086   0.026 [-0.025,  0.077]      0.53%      3.08%         0.0%       0.1%   44%   -0.214   0.644
+D1        3015  -0.017 [-0.122,  0.089]  -0.014  -0.014         -0.014   0.004 [-0.010,  0.018]      0.66%      0.83%        10.7%       0.1%   44%   -0.229   1.027
+V1c       3015  -0.019 [-0.132,  0.094]  -0.017  -0.017         -0.017   0.002 [-0.023,  0.026]      0.70%      0.86%        10.7%       0.1%   42%   -0.218   1.159
+V0opt            0.028 [-0.093,  0.148]   (V0 under the OPTIMISTIC day-0 reading: the baseline V9 is judged against)
+   V9's 'minus baseline' is against V0opt. Description only, never picked: V4, V8, B, D1, V1c. 'open at 60' = still held at the close of session 60 (V6 sells at session 20).
+

@@ -1,0 +1,11 @@
+{
+ "freeze": "b8b8ee385cb35c4eaabd2fd0ba1d7e5db1da58cf5de479c46008beaf3c9cb747",
+ "code": {
+  "vx_lib.py": "42d500acbfda3c02a65b754c63a54b747a74523bd9770599336bf77a50092ffc",
+  "vx_run.py": "6d50c0f01ee758263c6de0fa5fbdd3df9550eada12e02f9894980fa5acc85db0",
+  "consolidation_breakout.py": "e14027be38b24352dd3c19fd5a1dcd54bae2e1cf80fc58a064d1ea65c821861b",
+  "test_vx_synthetic.py": "99aaf0da264d576fb28eadaa49cb520f211ed721b84c4741c6a28a7947aae886",
+  "consolidation_breakout_pp.py": "bc74d54e1194a0a43b3fae908932fdfc323c7a29d7f093ef09e571b89ca05f3d"
+ },
+ "cases": 16
+}
