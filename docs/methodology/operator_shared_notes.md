@@ -3243,3 +3243,8 @@ Recorded: the volatile third (high daily range / the combination) holds the +50%
 > "25% not a set up seems like setup filter we need to improve, this is what I've been trying to do with charts. Then liquidity"
 
 Recorded: next work on the breakout list is the SETUP FILTER — the other breakouts of his buy days that Qullamaggie calls "not a setup" (W1, `docs/analysis/scoreboard_w1_why_he_passed_RESULT_2026-11-29.md`) are today's false positives; the chart work he has been doing is meant to catch exactly these. Liquidity (his buys trade a median $158M a day vs $24M) comes after.
+
+## 2026-11-29 — what "late" and "not tight" mean (his read of the W3 chart pages, chat)
+> "The second one is more clear, they are extended with multi day up with no rest and digestion. The first is harder to tell, one thing might be that it ended with a wider bar the previous days, do needs to tighten up again perhaps"
+
+Recorded as the definitions for the two setup checks (scoreboard W3): LATE = several up days in a row with no rest or digestion (no sideways / inside day) into the night we would buy; NOT TIGHT (his tentative read) = the last day or days before the buy print wider bars than the base had, so the base needs to tighten again. Pages: `scripts/probes/_scoreboard_w3_1129/sheet_{late,not_tight}.png`.
