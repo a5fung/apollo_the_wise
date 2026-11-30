@@ -68,3 +68,46 @@ Smoke gate counts (first 1,500 tickers; first failed gate per pre-screened unive
 - Small samples: with a dozen-odd trades per arm a mean R is a description of those trades, not an estimate of the setup.
 - Fit-era trades entered late in 2024 use 2025 bars for their exits.
 - A flag whose high was already crossed before session 15 can still be an L day; "first break" means the first while the flag is an L candidate.
+
+## RESULT
+
+### Fit era 2021-09-07 .. 2024-12-31 — NULL, too few to read (written before the confirm era was read)
+
+- **Verdict against the frozen bar: NULL — too few to read.** His definition, as frozen here, admits so few flags that no entry reaches the 30 trades the bar needs: 3 flag-high buys, 4 inside-day buys, 3 hybrid buys in the whole fit era.
+- **What little there is does not point up:** every L arm lost on the sourced management (flag-high buy −0.60R, inside-day buy −1.00R, hybrid −1.00R), no trade reached +3R, and the best was +0.2R.
+- **Where the candidates went:** 37 flags qualified in the fit era (78 across both eras, on 72 stocks), against 235 stocks with a candidate day under our detector. Of the 78, only 16 ever broke their flag high while 15–25 sessions old, and 6 of those 16 needed a stop wider than 8% and were refused; only 10 inside-day signals fired and 5 were cancelled by a trade under the inside day's low.
+- **The two lists barely overlap:** 8 of L's 194 fit-era candidate-days are also ours (A has 1,207); 18 of L's 35 fit-era stocks appear in A at some point; no trade is shared.
+
+| population / arm | exit | n | mean R | median R | win (R>0) | >=3R | >=5R | sum R | mean R without top 5 | best |
+|---|---|---|---|---|---|---|---|---|---|---|
+| A (ours) / B flag-high | E2 (primary) | n = 55 | −0.03 | −0.29 | 33% | 2% | 2% | −1.8 | −0.38 | +9.6 |
+| A (ours) / S inside day | E2 (primary) | n = 63 | −0.28 | −1.00 | 19% | 5% | 2% | −17.4 | −0.69 | +10.3 |
+| A (ours) / H hybrid | E2 (primary) | n = 59 | −0.19 | −1.00 | 22% | 3% | 2% | −11.1 | −0.60 | +10.3 |
+| L (his) / B flag-high | E2 (primary) | n = 3 | −0.60 | −1.00 | 33% | 0% | 0% | −1.8 | n/a (under 6 trades) | +0.2 |
+| L (his) / S inside day | E2 (primary) | n = 4 | −1.00 | −1.00 | 0% | 0% | 0% | −4.0 | n/a | −1.0 |
+| L (his) / H hybrid | E2 (primary) | n = 3 | −1.00 | −1.00 | 0% | 0% | 0% | −3.0 | n/a | −1.0 |
+| A (ours) / B flag-high | E1 (+3R/−1R) | n = 55 | −0.18 | −1.00 | 27% | 9% | 0% | −10.1 | −0.50 | +3.0 |
+| A (ours) / S inside day | E1 (+3R/−1R) | n = 63 | −0.13 | −1.00 | 24% | 19% | 0% | −8.0 | −0.40 | +3.0 |
+| A (ours) / H hybrid | E1 (+3R/−1R) | n = 59 | −0.18 | −1.00 | 25% | 12% | 0% | −10.7 | −0.48 | +3.0 |
+| L (his) / B flag-high | E1 (+3R/−1R) | n = 3 | −0.56 | −1.00 | 33% | 0% | 0% | −1.7 | n/a | +0.3 |
+| L (his) / S inside day | E1 (+3R/−1R) | n = 4 | −1.00 | −1.00 | 0% | 0% | 0% | −4.0 | n/a | −1.0 |
+| L (his) / H hybrid | E1 (+3R/−1R) | n = 3 | −1.00 | −1.00 | 0% | 0% | 0% | −3.0 | n/a | −1.0 |
+
+- A reproduces the previous study exactly (n = 55 / 63 / 59, same means), so the imported entries and exits are the same code path.
+- Not judged, fit era, E2: the looser pole from the low (LL) n = 11 / 12 / 14 trades for B / S / H, mean −0.72R / −0.62R / −0.84R, best trade +1.2R; the ASTS depth allowance (LA) adds one inside-day trade, a −1R; without the pullback rule (LP) n = 6 / 5 / 6, mean −0.23R / −0.81R / −0.52R. No looser version reaches 30 trades or a positive mean.
+- Not judged: A restricted to entries after L's first possible day (2022-08-11) reads n = 48 / 59 / 53, mean +0.06R / −0.29R / −0.17R — the missing early months do not explain the gap.
+- Not judged: on the management replay as shipped (no entry-day stop rule) the L inside-day buy reads +0.40R on n = 4, all of it one +4.6R trade whose entry day traded through its stop.
+- Nasdaq split (not judged): 6 of the 7 L trades were entered with QQQ above both its 50- and 200-day average; too few to split.
+- Gate counts, all eras (first failed gate per pre-screened universe day): not enough history n = 42,414; flag length outside 15–25 n = 142,296; pole under 90% from the low n = 4,599; flag deeper than 25% n = 19,504; flag volume not below the pole's n = 1,147; rising wedge n = 1,317; trend stack n = 1,156; pullback inside the pole n = 427; pole under 90% from the base high n = 634; passes all n = 349.
+
+Three L candidates drawn with seed 1129 from the 7 fit-era flags traded by Arm B or S (the third is a non-stop-out by the draw itself, no replacement needed). Every value was recomputed from the raw csv with separate pandas code (`<scratchpad>/htf_inside/out_soreide/verify/check3.py`) and agrees with the probe:
+
+| ticker, candidate day | pole | flag | trend (50 / 150 / 200-day, 200-day 21 sessions ago) | trade |
+|---|---|---|---|---|
+| VKTX 2023-06-21 | low 8.86 on 2023-03-27, base high 11.83, top 25.7199 on 2023-05-23: 2.90x the low, 2.17x the base high; worst give-back 23% of the gain | 19 sessions, high 25.57, low 20.05, depth 22.0%; mean volume 2.37M vs 6.07M in the pole | 21.84 / 13.24 / 10.79, was 8.78 | inside day 21.90 / 21.43; filled 21.90 on 06-22, that day's low 21.34 under the stop: entry-day stop, −1R |
+| ARVN 2024-01-23 | low 14.0244 on 2023-11-10, base high 17.79, top 42.84 on 2023-12-28: 3.05x the low, 2.41x the base high; worst give-back 35% | 16 sessions, high 42.8325, low 35.415, depth 17.3%; 0.57M vs 1.03M | 31.69 / 25.59 / 25.54, was 24.38 | inside day 37.60 / 36.11; filled 37.60 on 01-24, low 35.802 under the stop: entry-day stop, −1R |
+| LQDA 2024-03-13 | low 6.90 on 2023-12-13, base high 7.42, top 15.15 on 2024-02-12: 2.20x the low, 2.04x the base high; worst give-back 40% | 21 sessions, high 15.09, low 12.80, depth 15.5%; 0.71M vs 1.58M | 13.50 / 9.21 / 8.94, was 8.25 | flag-high buy 15.09 on 03-14 (low 14.8629, fillable), stop 14.22 (the 20-day average); trail exit 03-27, +0.20R |
+
+### Crashes and changes after the freeze
+
+- No crash. No frozen rule changed. Two structure-only reads were added after the fit run and before the confirm read: the order-flow counts above (flags, first breaks, refusals, signals) and the independent hand-check script.
