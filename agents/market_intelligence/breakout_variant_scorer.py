@@ -168,6 +168,25 @@ REGISTRY: tuple = (
     Variant("g_top20_cap30_speed", "top 20 + 30% cap + speed trail", filters=_NARROW, rank_cap=20,
             position_cap=0.30, exit="d3_p33_tspd",
             note="(f) with scoreboard X2: 1/3 at session 3, then the 10-day for fast stocks, else the 20-day"),
+    # His two later readings of Qullamaggie's sell rule (operator_shared_notes.md 10-18 and 11-22) run beside the
+    # article's, so "closest to Qullamaggie" is measured, not chosen (review 11-29).
+    Variant("e3_qm_plus2r", "top 20, 1/3 at +2R", filters=_NARROW, rank_cap=20, exit="r2_p33_t10",
+            note="(e) with the first third sold at +2R instead of session 3 (his 10-18 reading)"),
+    Variant("e4_qm_combo", "top 20, 1/3 at +2R or session 3", filters=_NARROW, rank_cap=20, exit="c3_p33_t10",
+            note="(e) with the first third at +2R or session 3, whichever comes first (10-18, 'a combination')"),
+    Variant("e5_qm_ifprofit", "top 20, 1/3 at session 3 if in profit", filters=_NARROW, rank_cap=20,
+            exit="p33_s3_t10_ifprofit", note="(e) selling the third at session 3 only when in profit (his 11-22 reading)"),
+    # Position count (operator 11-29: Qullamaggie runs 10-20 positions in strong markets, limited by funds).
+    Variant("h_top20_10pos", "top 20, 10 positions", filters=_NARROW, rank_cap=20, max_slots=10,
+            note="(b) with 10 positions open at once"),
+    Variant("h_top20_15pos", "top 20, 15 positions", filters=_NARROW, rank_cap=20, max_slots=15,
+            note="(b) with 15 positions open at once"),
+    Variant("h_top20_20pos", "top 20, 20 positions", filters=_NARROW, rank_cap=20, max_slots=20,
+            note="(b) with 20 positions open at once"),
+    Variant("h_live_20pos", "live, 20 positions", filters=_NARROW, max_slots=20,
+            note="(a) - first to break at any rank - with 20 positions"),
+    Variant("h_top20_nolimit", "top 20, no position count", filters=_NARROW, rank_cap=20, max_slots=None,
+            note="(b) with no count (his 'limited by funds'; total exposure is not modelled)"),
 )
 
 
