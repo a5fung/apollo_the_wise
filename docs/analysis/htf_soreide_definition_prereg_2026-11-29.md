@@ -140,6 +140,26 @@ Three L candidates drawn with seed 1129 from the 7 fit-era flags traded by Arm B
 
 ### What is left untested (for whoever picks HTF up next)
 
-- **Which rule makes it rare.** Flag length 15–25 sessions is the big cut (our candidates' flags are mostly days old), then the 25% depth read on the flag's low; a flag that is 3–5 weeks old AND has not yet crossed its own high is rarer still (16 first breaks from 78 flags). His three examples (CELH 2020, ASTS 2024-07, CDNA 2026-08/09) were not run through these rules as a recall check — that is the cheapest next step and would say whether the reading is too strict.
+- **A flag-length rule that keeps his own buys.** See the recall check below: measuring 3–5 weeks from the highest high rejects all three of his in-window example buys. The gate counts say flag length is the first gate most days fail, but they are first-failed counts in one fixed order, so they do not rank the gates.
 - **His entry as he draws it:** an inside day anywhere in a 3–5 week flag, bought with his ~5% stop under a recent low, not only on days the full definition holds and not with the inside day's own low as the stop.
 - **Minute bars for the entry day** — the same gap the previous study named; here it decides half the trades.
+
+### Recall check on his own examples — added after both eras were read, not judged, no rule or verdict changed
+
+- **This reading of his rules rejects all three of his in-window example buys, every time at the flag-length rule.** So the result above tests MY daily-bar reading of "flag 3–5 weeks", not his setup as he trades it.
+- The cause: rule 1 anchors the pole top at the highest high of the last 65 sessions and rule 2 counts 15–25 sessions from it. His buys come sooner after the highest high than that: the stock keeps printing marginal new highs inside what he draws as one flag, and each one restarts my count.
+
+| his example buy | highest high before it | sessions since that high | result on the buy day | any L day in the 15 sessions before |
+|---|---|---|---|---|
+| ASTS 2024-07-23 | 14.03 on 2024-07-17 (a new high almost every week of July) | n = 3 (the buy day itself made a new high) | fails flag length | none |
+| CDNA 2026-08-19 | 49.76 on 2026-08-03 | n = 12 | fails flag length | none |
+| CDNA 2026-09-04 | 53.67 on 2026-08-27 | n = 6 | fails flag length | one: 2026-08-24, session 15 after the 08-03 high; our flag-high entry bought the next day (a loser in the confirm table) |
+
+- CELH 2020-06-18 is before the first bar and could not be checked. Output: `<scratchpad>/htf_inside/out_soreide/recall_examples.txt`.
+- **What this changes in how to read the verdict:** "NULL — too few to read" stands against the frozen bar, but the rarity (78 flags in 4.3 years) belongs to this reading, not to Soreide's definition. A fair test of his definition needs a flag-length and pole-top rule that first keeps ASTS and CDNA — scored on his examples before any returns are read.
+
+### Corrections to lines above (found in review, no number in a results table changed)
+
+- **Warm-up date:** the prereg said "late July 2022". The gate runs on each stock's own 221st bar; for a stock with bars from the start of the pull that is 2022-08-11 (the date the run printed and used for the restricted A row).
+- **Gate count:** "pole under 90% from the base high n = 634" is 609 days that fail only that rule plus 25 that pass only on the ASTS depth allowance.
+- **One trade not counted:** 16 first breaks of an L flag high less 6 refused leaves 10; 9 settled. The tenth (CDTX, entered 2026-01-02) has 2 forward sessions in the data, under the 12 a trade needs.
