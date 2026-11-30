@@ -1,9 +1,25 @@
 # #333 STEP-0 — does projected revenue growth split the big winners among real EP alerts? (prereg, FROZEN before any data)
 
 - **The question (PLAN #333, review `analyst_estimates_60d_accrual_333`):** Pradeep's durable catalyst is at least 2 quarters of realized high revenue growth plus at least 4 quarters of PROJECTED high revenue growth. The rubric already scores the realized leg. On real EP alerts, do names whose stored analyst forecasts showed high projected growth on the alert day produce big winners more often than the rest?
-- **Status:** every rule below is frozen in this commit together with the probe `scripts/probes/_333_step0_1130/` (`q_pop.sql`, `q_est.sql`, `q_closes.sql`, `analyze.py`). No prod row has been read to write this: the author cannot reach prod, and the only facts used are the coverage counts in the task brief (checked 2026-11-30) and the code. Before the freeze `analyze.py` ran its inline selftest and one end-to-end pass on made-up rows. Frozen in two commits, both before any data: the first held the full definitions; the second (a pre-data review fix) scoped the judged tables to alerts on or after the first stored estimate day and guarded a zero close.
+- **Status:** every rule below is frozen with the probe `scripts/probes/_333_step0_1130/` (`q_pop.sql`, `q_est.sql`, `q_closes.sql`, `analyze.py`). No prod row has been read to write this: the author cannot reach prod, and the only facts used are the coverage counts in the task brief (checked 2026-11-30), the code, and counts already printed in earlier repo analyses. Frozen in three commits, all before any data: the full definitions; a pre-data review fix (judged tables hold only alerts on or after the first stored estimate day; zero-close guard); and the **amendment of 2026-11-30** below, which answers a second pre-data review. `analyze.py --selftest`, `--power` and an end-to-end pass on made-up dumps ran before each freeze.
 - **THE LINE:** read-only evidence, $0, no LLM call, no new fetch. Nothing in `agents/` changes. The durability axis is a detection-criterion change: his sign-off and CHANGE_PROCESS come before anything ships, shadow included, whatever this reads.
 - **The tail is the target, never the median** (`measure-the-tail-not-the-median`). Medians are printed as a secondary line and decide nothing.
+
+## AMENDMENT 2026-11-30 — made before any pull (no prod row has been read)
+
+A second pre-data review found five defects. Each rule below replaces the earlier one everywhere in this file; the sections further down already carry the new text.
+
+| # | Rule | Before | Now | Why |
+|---|---|---|---|---|
+| 1a | NULL (the outcome that kills the axis) | 30 durable + 60 rest + 10 winners + lift under 1.5 | the same, **plus the data must exclude a 2x lift**: the chance of a durable-winner count this low, if the true lift were 2x, is under 10% | under the old rule a real 2x effect read NULL 22% of the time at 30 / 60 and 24% at 30 / 90; now at most 6% on every row of the table |
+| 1b | Power table | SPLIT chance only | adds the NULL chance under no difference, a true 2x and a true 3x, and the old rule's NULL chance at 2x | the kill risk was invisible |
+| 1c | Looks at prices | stage 2 re-run monthly once the floors are met, no end date | **two looks per test at most:** the first pull (a NULL is out of reach), and ONE final look at the first monthly count that shows 30 durable + 60 rest settled. **Hard stop 2027-06-30:** a test still under those counts is closed UNREADABLE with no price read, and the recorder question goes to him with the count. A counts-only check on or after 2027-03-31 closes it early when the floors are out of reach | repeated looks raise the false-split rate; the loop had no end |
+| 2 | Judged read | forecasts read within 3 calendar days of the alert | **forecasts read on the alert day itself** (`as_of_date` = alert day). Reads 1–3 days late, and the verdict on non-earnings alerts only, are printed beside it and not judged | a read on day +1 to +3 is taken after the run has started; analysts raise numbers on the move |
+| 3 | Suspect bar | any close that triples or thirds against the bar before removes the alert | removed only when the jump bar carries a split row, when a split row is marked not applied, or when the jump gives back at least half within 2 sessions. **Any other large jump counts and is listed by name** | the old rule deleted the biggest winners from every arm |
+| 4 | First stored day | one day for both tests (the earliest row of any kind) | **one per test**: the first yfinance row of that period type. The 21-day repeat rule runs per test too | annual rows start 10-19, so alerts 09-03..10-18 were counted as an annual coverage hole |
+| 5 | Expected n | 80–110 alerts, from the 137 covered tickers | **about 45–52**, from the repo's own September alert rate | ticker coverage is wider than the alerts in the window |
+
+`q_pop.sql` gains one column (`prior_next_earnings_date`) for the earnings-day proxy of rule 2. Nothing else in the SQL changed.
 
 ## What is stored, and what is not (this shapes every definition)
 
@@ -15,25 +31,28 @@
 | Year-ago actual quarterly revenue | **not stored anywhere.** The recorder drops yfinance's `yearAgoRevenue` and `growth` on purpose (`normalize_yfinance_quarterly_estimate` docstring); the rubric's older quarters come from a live yfinance call that is never persisted (`catalyst_rubric_runtime._augment_with_yfinance_historical`) | **no — a projected year-over-year rate for a quarter cannot be computed from stored rows** |
 | Realized growth, just-reported quarter | `mi_ep_catalyst_metrics.q_revenue_yoy_pct` (percent; written only for earnings-day HIGH alerts graded strong or game-changer; extracted by a model from news) | partial coverage; descriptive only |
 | Realized growth, quarter before | `mi_fundamental_flags.sales_yoy_latest`, newest row dated before the alert day | partial coverage; descriptive only |
+| Was the alert an earnings-day gap | **not stored.** The detector's `is_earnings_day` is a live lookup. Proxy from stored rows: a just-reported-quarter growth row exists (`mi_ep_catalyst_metrics`), or the newest `mi_fundamental_flags.next_earnings_date` dated before the alert falls on the alert day or the session before | a proxy; used for unjudged lines only |
 | Forward prices | `mi_daily_closes` (open, high, low, close), `mi_splits` | yes |
 
 Consequence: projected growth here is always **one forecast divided by another forecast from the same source**. That needs no year-ago actual and no currency.
 
 ## Population (fixed before any outcome)
 
-- **Judged population (in-window):** every live-source row of `mi_ep_alerts` dated on or after the first stored estimate day (the smallest `as_of_date` in the table, 09-03 per the brief), one per (ticker, alert day), newest id (the table has no unique key on the pair). Every fresh-read table, its unknown arm and both verdicts use these alerts only.
-- **Earlier alerts (06-01 up to that day)** are pulled too and appear in the wide-read tables only, where a later read can honestly reach back to the last filing. They can never have a fresh read, so they are kept out of the judged tables and out of the judged unknown arm (a June alert is a different period, not a coverage hole).
+- **Judged population, per test:** every live-source row of `mi_ep_alerts` dated on or after **that test's** first stored day — the smallest `as_of_date` among yfinance rows of that period type (quarter rows 09-03, annual rows 10-19 per the brief) — one per (ticker, alert day), newest id (the table has no unique key on the pair). Every same-day table, its unknown arm and the verdict of a test use that test's judged alerts only.
+- **Earlier alerts (06-01 up to that day)** are pulled too and appear in that test's wide-read tables only, where a later read can honestly reach back to the last filing. They can never have a same-day read, so they are kept out of the judged tables and out of the judged unknown arm (an alert before the recorder stored that kind of row is a different period, not a coverage hole).
 - **Safeguard-blocked alerts are INCLUDED** (`real-eps-regardless-of-safeguards`): no join to trades, orders, breakers or tiers. No tier or catalyst filter.
-- A repeat alert on the same ticker within 21 calendar days of a kept alert is dropped and counted (its window overlaps the first one's). The rule runs on in-window alerts first, so an earlier alert that cannot be judged never drops one that can.
+- A repeat alert on the same ticker within 21 calendar days of a kept alert is dropped and counted (its window overlaps the first one's). The rule runs **once per test**, on that test's judged alerts first, so an alert a test cannot judge never drops one it can (a 10-10 alert does not remove a 10-25 one from the annual test).
 - His labelled EPs in the window (CHPT 2026-09-03, PENG 2026-10-07, `docs/methodology/operator_labelled_eps.md`) are printed with the arm each lands in. Two names decide nothing.
 
 ## The read (frozen)
 
 - **The only read used:** `valid_from_date <= alert day <= as_of_date`, and per (period type, period end, source) the **earliest** read on or after the alert day. This mirrors the SQL of `db.get_analyst_estimates_asof` (`ORDER BY ... as_of_date ASC`). Its docstring says "newest read wins"; the code does the opposite and the code is what is mirrored, because the earliest read is the one closest to what was known on the alert day.
 - **Thin coverage:** a row with fewer than 3 revenue analysts, no count, or a source that never reports a count is dropped (`estimate_for_scoring`, mirrored). The alert is then **unknown**, never "not durable".
-- **Fresh read (primary):** both forecasts of a pair were read within 3 calendar days of the alert day. In the normal case that is the 18:12 ET read on the alert day itself.
-- **Wide read (reported, not judged):** any read inside the honest window, however late. The honest window assumes a forecast stands unchanged from the last filing to the read. Analysts revise between filings, and they revise up after a stock runs, so a late read can carry the outcome into the forecast. A wide-read split that the fresh read does not show is treated as that leak, not as a finding.
+- **Same-day read (JUDGED):** both forecasts of a pair were read on the alert day itself (`as_of_date` = alert day): the 18:12 ET read that evening. The recorder's population is every ticker with a live alert, so a first-time name is read the same evening. A read on day +1 to +3 is taken after those sessions have traded and can already hold revisions made on the move, so it is not judged.
+- **Late read (reported, not judged):** same-day reads plus reads 1–3 calendar days late (the rule before the amendment), and a separate line for the alerts whose first usable read was 1–3 days late.
+- **Wide read (reported, not judged):** any read inside the honest window, however late. The honest window assumes a forecast stands unchanged from the last filing to the read. Analysts revise between filings, and they revise up after a stock runs, so a late read can carry the outcome into the forecast. A wide-read or late-read split that the same-day read does not show is treated as that leak, not as a finding.
 - A forecast of zero, negative or missing revenue makes the alert unknown (`zero_or_missing_forecast`), counted. How a $0 forecast should read on a live axis stays his call.
+- **Earnings-day check (reported, not judged):** the same-evening read on an earnings-day alert already holds analysts' first revisions to the print, and a big beat moves both the projected growth and the run. The verdict line is printed again for non-earnings alerts only, for earnings alerts only, and for alerts whose earnings status is unknown (never folded into non-earnings). Earnings status is the stored-row proxy in the table above; non-earnings needs a fundamentals row at most 7 calendar days old. A SPLIT that the non-earnings line does not show goes to him flagged as possibly the print, not the forecast.
 
 ## Durable (frozen)
 
@@ -55,59 +74,90 @@ Two tests, each with its own verdict.
 - Printed, not judged: 30 sessions; reach of 8 daily ranges; best close ≥ +50% over the alert-day close; the median reach and median best close per arm.
 - **60 sessions is unreadable today and is not run:** the first stored forecast is 09-03 and the bars end about 11-27, roughly 60 sessions in all, so almost no alert has 60 sessions behind it.
 - An alert counts when the calendar holds the full window after its day. A name whose own bars stop early stays in with the bars it has (no survivorship drop).
-- Excluded and listed by name: a close that triples or thirds from one bar to the next, or a split row marked not applied, anywhere from the 20 prior bars to the window end. No alert-day bar or under 10 prior bars: no outcome, counted.
+- **Large jumps:** a close that triples or thirds against the bar before it, anywhere from the 20 prior bars to the window end, is checked, never dropped on size. The alert is excluded (and listed by name) only when the jump bar carries a split row, when any bar in the span has a split row marked not applied, or when a close within the next 2 sessions gives back at least half of the jump on a log scale (a bad print; bars after the window end are read for this check only). **Every other large jump counts — a winner if it reaches the bar — and is listed by name** with how many later sessions were checked (0 = no later bar yet, flagged unverified). No alert-day bar or under 10 prior bars: no outcome, counted.
 
-## Statistic and pass bar (frozen)
+## Statistic and pass bar (frozen; amended 2026-11-30)
 
-Judged once per test, on: **fresh read, 25% line, 15 sessions.** Declared direction: durable holds MORE big winners.
+Judged per test on: **same-day read, 25% line, 15 sessions.** Declared direction: durable holds MORE big winners.
 
 - Winner rate in durable and in rest; lift = durable rate / rest rate; one-sided Fisher exact p.
 - **SPLIT** needs all of: at least 8 durable alerts; at least 3 winners among them; lift ≥ 2; p < 0.05; and with the ISO week holding the most winners removed, still at least 2 durable winners and lift ≥ 1.5. Below the NULL floors it prints as "SPLIT (thin)".
-- **NULL** needs all of: at least 30 durable alerts, at least 60 rest alerts, at least 10 winners across the two arms, and lift under 1.5.
-- **UNREADABLE** is everything else: too few alerts or winners, or a lift between 1.5 and 2 that the sample cannot call.
-- Two judged tests. Under no real difference the SPLIT rule fires about 2–3% of the time per test (table below), so roughly 1 in 20 across both.
+- **NULL** needs all of: at least 30 durable alerts, at least 60 rest alerts, at least 10 winners across the two arms, lift under 1.5, **and a 2x lift excluded**: if the durable arm truly won twice as often, each winner would sit in it with probability 2·n_durable / (2·n_durable + n_rest); the chance of seeing this few durable winners or fewer among the winners found must be under 10%.
+- **UNREADABLE** is everything else: too few alerts or winners, a lift between 1.5 and 2, or a flat-looking reading that cannot rule out 2x.
 
-What the sample can see (chance the SPLIT rule fires; exact binomial enumeration, made-up rates, run before the freeze):
+**Looks at prices (frozen).** Stage 1 reads counts only and may run any number of times. Stage 2 reads prices and is limited:
 
-| durable / rest alerts | base winner rate | no difference | true lift 2x | 3x | 4x |
-|---|---|---|---|---|---|
-| n = 8 / n = 22 | 10% | 1% | 9% | 23% | 40% |
-| n = 20 / n = 60 | 10% | 2% | 21% | 54% | 82% |
-| n = 30 / n = 90 | 10% | 3% | 31% | 73% | 94% |
-| n = 60 / n = 180 | 10% | 3% | 50% | 92% | 100% |
-| n = 20 / n = 60 | 6% | 2% | 13% | 32% | 55% |
+| Look | When | What it can read |
+|---|---|---|
+| First pull (`--look first`) | once, on the first pull | SPLIT or UNREADABLE. A NULL needs the count floors, which the first pull is not expected to meet; if a test does meet them, this is that test's final look |
+| Final look (`--look final`) | once per test, at the first monthly stage-1 count that shows 30 durable + 60 rest, settled, on the same-day read | SPLIT, NULL or UNREADABLE. No stage 2 for that test after it, whatever it reads |
+| Stop | the stage-1 count on or after **2027-06-30** with a test still under those counts | that test is **closed UNREADABLE, no price read**; the recorder question goes to him with the count |
+| Early stop | a stage-1 count on or after 2027-03-31 whose straight-line projection leaves the floors out of reach by 06-30 | the same close, earlier |
 
-- So **a NULL at the floors rules out a lift of about 3x or more, not a 2x one.** A 2x lift needs roughly 60 durable and 180 rest alerts to be seen half the time.
+- The gate is counts only (the winner floor cannot be seen without prices; it is a condition of the NULL, not of the look). "Today" is the last session in the dump, never the wall clock. `analyze.py` prints price tables only for a test that is due a look; each look is written in the ledger under RESULT.
+- The two tests share alerts and prices. A verdict line is printed only for the test being looked at.
+- **False-split rate:** under no real difference the SPLIT rule fires 1–3% of the time per look (table). Two looks on each of two tests: at most about 1 in 10 that some look somewhere prints a SPLIT by chance. A first-pull SPLIT is "thin" and is a lead for him, not a verdict.
 
-## Expected n, stated before the pull (estimates; stage 1 prints the truth before any price is read)
+What the sample can see — the chance each verdict is read. Exact binomial enumeration of the frozen rule over every (durable winners, rest winners) cell, made-up rates, without the drop-a-week step (it can only lower SPLIT). Reproduce with `python3 analyze.py --power`; the selftest checks the enumerator against the reviewer's figures for the old rule.
 
-- Alerts 09-03 to about 11-05 (the last day with 15 sessions behind it): about 80–110 after de-duplication, from the brief's 137 covered tickers over 09-03..11-27.
-- **Test Q:** about 60–80 known, of which roughly 15–20 durable and 45–60 rest; at a 6–10% base rate that is about 5–8 winners in all and 1–2 expected in the durable arm. Below the NULL floors: it can show only a lift of about 4x or more.
-- **Test A:** annual rows exist only from 10-19, so fresh reads cover about 14 sessions of alerts (10-19..11-05): about 20–30 alerts, perhaps 15–20 known, a handful durable. **Test A is expected to read UNREADABLE on this pull**, whatever the data say.
-- Coverage hole, all counted as unknown: tickers the recorder never stored, names with fewer than 3 analysts (the neglected names), every Finnhub-only name, alerts whose 10-Q landed after the alert day with no read before it, and alerts before 09-03.
+| durable / rest alerts | rest-arm winner rate | SPLIT: no difference | SPLIT: true 2x | 3x | 4x | NULL: no difference | **NULL: true 2x** | NULL: true 3x | old rule, NULL at true 2x |
+|---|---|---|---|---|---|---|---|---|---|
+| 8 / 22 | 10% | 1% | 9% | 23% | 40% | 0% | **0.0%** | 0.0% | 0% |
+| 20 / 60 | 10% | 2% | 21% | 54% | 82% | 0% | **0.0%** | 0.0% | 0% |
+| 30 / 60 | 10% | 2% | 25% | 65% | 91% | 13% | **3.4%** | 0.4% | 22% |
+| 30 / 90 | 10% | 3% | 31% | 73% | 94% | 25% | **4.6%** | 0.5% | 24% |
+| 60 / 180 | 10% | 3% | 50% | 92% | 100% | 54% | **5.7%** | 0.2% | 20% |
+| 90 / 270 | 10% | 2% | 51% | 95% | 100% | 68% | **5.9%** | 0.1% | 15% |
+| 20 / 60 | 6% | 2% | 13% | 32% | 55% | 0% | **0.0%** | 0.0% | 0% |
+| 30 / 60 | 6% | 2% | 16% | 41% | 67% | 1% | **0.8%** | 0.3% | 6% |
+| 30 / 90 | 6% | 3% | 19% | 48% | 75% | 5% | **1.8%** | 0.5% | 13% |
+| 60 / 180 | 6% | 3% | 35% | 78% | 96% | 34% | **5.8%** | 0.6% | 25% |
+
+- **A correct pipeline with a real 2x effect reads NULL at most 6% of the time on this grid** (target: at most 10%).
+- **The price of that:** at the look floors a truly flat effect reads NULL only 1–25% of the time. The final look is mostly a detector for a 3x-or-larger split (41–73% at the floors); a NULL needs about 60 durable + 180 rest alerts to be read half the time when nothing is there.
+- A 2x lift is seen as a SPLIT at most half the time at any size on this grid (the rule needs the measured lift itself to reach 2).
+
+## Expected n, stated before the pull (estimates, amended 2026-11-30; stage 1 prints the truth before any price is read)
+
+Derived from the repo's own live alert counts, not from ticker coverage (the 137 covered tickers are every name with a live alert since the recorder's rolling start, a wider set than the alerts in the window):
+
+| Fact already in the repo | Source |
+|---|---|
+| 19 live alerts on 18 market days from 09-01 | `327_delayed_entry_diagnosis_2026-09-26.md` |
+| 25 live alerts 08-27 → 09-25, about 25 a month | `327_hypotheses_2026-09-27.md` |
+| Big winners by this file's definition: 35 of 306 alerted rows, 11.4% (May 1 – Sep 3); **0 of the 20 alerts** in the 08-19..09-03 block | `684_ep_runner_selection_2026-09-28.md` |
+
+- These are September rates under today's rules: about 1.05–1.2 alerts a session. Whether they held through the bear phase is not known until stage 1.
+- **Alerts 09-03 to about 11-05** (the last day with 15 sessions behind it; 45 sessions): **about 45–52** after the repeat rule. The earlier 80–110 was about double.
+- **Test Q:** if half to two-thirds have a same-day read with at least 3 analysts, about 23–35 known; if a fifth to a third of those are durable, about 5–12 durable and 15–26 rest. At a 0–10% winner rate that is **0–3 winners in all, under 1 expected in the durable arm.** A SPLIT needs 3 durable winners. **Test Q is expected to read UNREADABLE on this pull.**
+- **Test A:** annual rows exist only from 10-19, so 14 sessions of alerts (10-19..11-05): about 15–17 alerts, 8–11 known, 2–4 durable. **Test A is expected to read UNREADABLE on this pull**, whatever the data say.
+- **Reaching the final-look floors (30 durable + 60 rest, settled):** at those shares the durable arm grows by about 0.1–0.3 alerts a session. By the 2027-06-30 stop test A has about 160 settled sessions behind it (about 17–45 durable, 57–102 rest) and test Q about 190 (about 21–53 durable, 68–122 rest). **Roughly an even chance each test meets the floors by the stop, and it turns on the durable share, which stage 1 prints on the first pull.**
+- **Reaching a NULL:** even with the floors met, a truly flat effect reads NULL 1–25% of the time. **A NULL on test A by 2027-06-30 is unlikely — on the order of 1 in 10 even if projected growth does nothing.** The realistic outcomes by the stop are a 3x-class SPLIT or UNREADABLE. Whether the recorder runs that long for that read is his call; stage 1 on the first pull replaces these guesses with counts.
+- Coverage hole, all counted as unknown: tickers the recorder never stored, names with fewer than 3 analysts (the neglected names), every Finnhub-only name, alerts whose first read came a day or more late, and alerts whose 10-Q landed after the alert day with no read before it.
 
 ## What each outcome means
 
 | Test A (annual) | Test Q (2-quarter) | Meaning for the axis | Meaning for the recorder |
 |---|---|---|---|
 | SPLIT | any | goes to him with the calls the DoD lists (the bar, flag vs exclude, the $0 forecast, which source wins); nothing ships before sign-off + CHANGE_PROCESS | keeps running |
-| NULL | not SPLIT | **the axis dies at STEP-0** | re-evaluated for retirement (his call) |
+| NULL | not SPLIT | **the axis dies at STEP-0** (a NULL now also excludes a 2x lift) | re-evaluated for retirement (his call) |
 | NULL | SPLIT | conflict: to him as one table, no verdict from me | keeps running until he rules |
 | UNREADABLE | SPLIT | a lead only (the proxy cannot exclude seasonality); the axis is not decided | keeps running |
-| UNREADABLE | NULL or UNREADABLE | **no verdict; an unreadable sample is not a NULL and kills nothing** | keeps running; stage 1 (counts only, no price) is re-run monthly and stage 2 only once the NULL floors are met for test A |
+| UNREADABLE | NULL or UNREADABLE | **no verdict; an unreadable sample is not a NULL and kills nothing** | keeps running; stage 1 (counts only, no price) monthly; one final stage-2 look per test at its floor crossing; closed UNREADABLE at the 2027-06-30 count (or the early stop) if the floors are not met, and the recorder question then goes to him with the count |
 
-- A NULL on test Q alone says the two-quarter leg does not separate winners at 3x; whether the recorder then keeps only the annual rows is his call.
-- At about 1–1.5 known alerts a session, test A reaches its NULL floors (30 durable + 60 rest, settled) no earlier than roughly late February 2027. That date is an estimate; the gate is the stage-1 count.
+- A NULL on test Q alone says the two-quarter leg does not separate winners at 2x; whether the recorder then keeps only the annual rows is his call.
+- At about 0.55–0.8 known alerts a session (the September alert rate times an assumed half to two-thirds with a same-day read), test A reaches its floors somewhere between about mid-April 2027 and never before the stop. The gate is the stage-1 count, not a date; the stop is the date.
 
 ## Limits, known before the run
 
-- The same-evening read (18:12 ET) is taken about nine hours after a 09:35–09:45 alert. On an earnings-day gap it can already hold analysts' first revisions to the print. A live axis would read at grade time, in the morning. Stage 1 prints the read-lag spread; this gap cannot be closed from stored rows.
+- The same-evening read (18:12 ET) is taken about nine hours after a 09:35–09:45 alert. On an earnings-day gap it can already hold analysts' first revisions to the print. A live axis would read at grade time, in the morning. This gap cannot be closed from stored rows; the unjudged non-earnings line is the check, and its earnings flag is a proxy (fundamentals rows can be stale or missing, which reads as unknown).
 - Fiscal-year position differs by name: for one company "next fiscal year" starts next month, for another in eleven months. Test A compares names at different distances from the projected year.
 - yfinance period ends are rebuilt, not vendor-stated, for most quarter rows. The gap rules turn a mislabelled pair into unknown rather than a wrong ratio; the count is printed.
 - All of the window sits in the bear phase he called in November 2026 (`bear-market-regime-nov-2026`): big winners are scarcer than #684's 1 in 10, and a read here is a read on this regime.
 - One period, about 45 alert sessions, one earnings season. Winners cluster by week; the drop-a-week check is the only guard.
+- The 2x-exclusion number treats each winner as landing in the durable arm with a fixed probability given the winner total. That is exact for rare events and approximate at a 10–20% winner rate; the exact enumeration in the table is the check that the NULL rate at a true 2x stays under 10%.
 - The realized leg rests on a model's extraction from news and covers only strong earnings alerts; it is printed, never judged.
-- Whether `mi_daily_closes` is split-adjusted for every name is not known to the author; the suspect-bar rule is the guard, and every exclusion is listed by name.
+- Whether `mi_daily_closes` is split-adjusted for every name is not known to the author. A split with no row in `mi_splits` whose jump holds would be counted as a move; every counted large jump is listed by name so it can be checked by eye before the verdict is reported.
 
 ## How to run (orchestrator, read-only)
 
@@ -117,10 +167,18 @@ psql -A -F '|' -f q_pop.sql    > q_pop_out.txt
 psql -A -F '|' -f q_est.sql    > q_est_out.txt
 psql -A -F '|' -f q_closes.sql > q_closes_out.txt
 python3 analyze.py --selftest
-python3 analyze.py            > stage1_out.txt    # composition; no price read
-python3 analyze.py --outcomes > stage2_out.txt    # the one outcome run
+python3 analyze.py                         > stage1_out.txt   # composition + look gate; no price read
+python3 analyze.py --outcomes --look first > stage2_out.txt   # the first-pull look (once)
+# later, monthly: re-pull, run stage 1 only; when its LOOK GATE line says a test's floors are met:
+python3 analyze.py --outcomes --look final > stage2_final_<test>.txt   # that test's one final look
 ```
 
 ## RESULT
+
+Look ledger (one line per stage-2 run, written the day it runs; a test may appear at most twice: once `first`, once `final` or `closed`):
+
+| Date | Last session in the dump | Test | Look | Settled same-day durable / rest | Verdict |
+|---|---|---|---|---|---|
+| (none yet) | | | | | |
 
 (empty — written after the run, below this line, with any crash or change after the freeze listed first)

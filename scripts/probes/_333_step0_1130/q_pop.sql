@@ -13,7 +13,8 @@ SELECT a.ticker,
        m.q_revenue_yoy_pct                                   AS realized_q0_yoy_pct,
        replace(coalesce(m.extraction_quality, ''), '|', ' ') AS extraction_quality,
        f.flag_date                                           AS prior_flag_date,
-       f.sales_yoy_latest                                    AS prior_sales_yoy_pct
+       f.sales_yoy_latest                                    AS prior_sales_yoy_pct,
+       f.next_earnings_date                                  AS prior_next_earnings_date  -- amended 2026-11-30: earnings-day proxy, unjudged lines only
 FROM (
     SELECT DISTINCT ON (ticker, alert_date) *
     FROM mi_ep_alerts
@@ -24,7 +25,7 @@ FROM (
 LEFT JOIN mi_ep_catalyst_metrics m
        ON m.ticker = a.ticker AND m.alert_date = a.alert_date
 LEFT JOIN LATERAL (
-    SELECT flag_date, sales_yoy_latest
+    SELECT flag_date, sales_yoy_latest, next_earnings_date
     FROM mi_fundamental_flags ff
     WHERE ff.ticker = a.ticker AND ff.flag_date < a.alert_date
     ORDER BY ff.flag_date DESC
