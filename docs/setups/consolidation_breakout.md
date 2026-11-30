@@ -469,7 +469,7 @@ it later. Nothing here places an order, and no live decision reads it. The paper
   (opening-range high, stop at the day's low at the fill, the one-ADR width rule), `cb.stop_variants`,
   `cb.walk_his_arms` / `cb.walk_exit`, `consolidation_breakout_pp` (the live `pp` exit). Every variant is scored on
   the **same days**; per variant: settled trades, R per trade, total R, win rate, big winners (5R or more), and —
-  counted apart, never in R — trades still open, names missed for no free slot (held at least once, never seated),
+  counted apart, never in R — trades still open, names missed for no free slot or (the `h_` rows) for funds (held at least once, never seated),
   names seated after a hold, trades marked at the 120-session horizon, and total R weighted by the position cap. The weekly review prints one line per variant (in the fold; no Telegram of its own).
 - **The starting variants** (`REGISTRY`; adding one is one line, no code):
 
@@ -494,7 +494,7 @@ it later. Nothing here places an order, and no live decision reads it. The paper
   row, whose results are unchanged): a position is min(risk ÷ stop width, position cap) of the account, and a break
   whose position would take the open positions over 100% is held exactly as for a full slot — seated if a
   breakout-day stop-out frees enough, else counted `missed_by_funds` (the script's `no $` column). Without it the
-  wider books held 200–400% of the account and would win total R on borrowed money. With a 20% position cap any stop
+  wider books could hold 200–400% of the account and win total R on borrowed money. With a 20% position cap any stop
   narrower than 5% is a 20% position, so five positions fill the account: the 10 / 15 / 20 / no-count rows differ
   from 5 slots only on days of wider stops. Funds are counted at each position's entry size against a flat account
   (not marked to market; a partial sale frees nothing until the trade ends).
