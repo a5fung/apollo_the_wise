@@ -1,0 +1,448 @@
+"""Breakout rule variants side by side (2026-11-29) - the offline SCORER (`breakout_variant_scorer.py`, pure).
+
+  1. a HAND-COMPUTED 3-day fixture: which names a variant may buy (filter, rank cap), who gets the slots, and each
+     trade's R, worked out by hand below and asserted to the cent;
+  2. PARITY: variant (a) "live as wired" against the paper book's OWN functions on the same bars -
+     `breakout_v1_entry.evaluate` / `first_break` / `stop_at_fill_decision` / `narrow_of` for the entry and stop, and the
+     live exit mapping built from `breakout_pp_rules` (`tests/test_breakout_pp_exit.live_replay`) for the exit. The
+     scorer itself may not import `broker/` (THE LINE), so the proof lives here;
+  3. the registry (a variant is DATA) and THE LINE (no broker import, pure).
+"""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import random
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from agents.market_intelligence import breakout_variant_scorer as sc
+from agents.market_intelligence import consolidation_breakout as cb
+
+ROOT = Path(__file__).resolve().parent.parent
+D0 = dt.date(2026, 12, 1)                       # a Tuesday
+DAYS = [D0 + dt.timedelta(days=k) for k in range(0, 14) if (D0 + dt.timedelta(days=k)).weekday() < 5]
+LEVEL, ADR = 10.0, 0.10
+NARROW = {"pass": True, "value": {"ratio": 0.4, "window": 40, "max": 0.6, "scored": True}}
+NOT_NARROW = {"pass": False, "value": {"ratio": 0.8, "window": 40, "max": 0.6, "scored": True}}
+
+
+def break_minutes() -> dict:
+    """Opening range 09:30-09:34 high 9.90 / low 9.70 (under the 10.00 list level, so the level stays 10.00); the
+    09:36 bar trades through it from 9.95 -> the fill is 10.00 at minute 6, the stop the day's low so far, 9.70
+    (R = 0.30, width 3%). Nothing after it comes near the stop. Day: open 9.80, high 10.20, low 9.70, close 10.10."""
+    m, o, h, l, c = [], [], [], [], []
+    for k in range(390):
+        if k < 5:
+            bar = (9.80, 9.90, 9.70, 9.80)
+        elif k == 5:
+            bar = (9.80, 9.95, 9.80, 9.95)
+        elif k == 6:
+            bar = (9.95, 10.20, 9.90, 10.10)
+        else:
+            bar = (10.10, 10.15, 10.05, 10.10)
+        m.append(k); o.append(bar[0]); h.append(bar[1]); l.append(bar[2]); c.append(bar[3])
+    return {"m": m, "o": o, "h": h, "l": l, "c": c, "v": [1000.0] * 390}
+
+
+E_BAR = {"o": 9.80, "h": 10.20, "l": 9.70, "c": 10.10, "v": 390000.0}
+PRE = {"d": [], "o": [9.0] * 20, "h": [9.1] * 20, "l": [8.9] * 20, "c": [9.0] * 20, "v": [1e6] * 20}
+
+
+def fwd(e: dt.date, bars: list) -> dict:
+    days = [e + dt.timedelta(days=k) for k in range(1, 60) if (e + dt.timedelta(days=k)).weekday() < 5][:len(bars)]
+    return {"d": [d.isoformat() for d in days], "o": [b[0] for b in bars], "h": [b[1] for b in bars],
+            "l": [b[2] for b in bars], "c": [b[3] for b in bars], "v": [1e6] * len(bars)}
+
+
+def row(ticker: str, e: dt.date, rank: int, *, bars=None, broke=True, narrow=NARROW, dv=50e6, status=None) -> dict:
+    r = {"scan_date": e - dt.timedelta(days=1), "ticker": ticker, "break_date": e,
+         "status": status or ("recorded" if broke else "no_break"), "broke": broke, "list_rank": rank,
+         "rank_pick_model": rank, "rank_order_score": rank, "rank_dollar_volume": rank, "level": LEVEL, "adr20": ADR,
+         "dollar_vol20": dv, "narrow": narrow, "e_bar": E_BAR, "minutes": None, "pre_bars": None, "fwd_bars": None,
+         "fwd_n": 0}
+    if r["status"] == "recorded":
+        r.update(minutes=break_minutes(), pre_bars=PRE, fwd_bars=fwd(e, bars or []), fwd_n=len(bars or []))
+    return r
+
+
+LOSER = [(10.0, 10.1, 9.6, 9.8)]                                    # session 1 trades down through the 9.70 stop
+WINNER = [(10.2, 10.6, 10.1, 10.5), (10.5, 11.0, 10.4, 10.9), (10.9, 11.3, 10.8, 11.2), (11.0, 11.0, 9.9, 10.0)]
+
+
+def fixture_rows() -> list:
+    d1, d2, d3 = DAYS[0], DAYS[1], DAYS[2]
+    return [
+        row("AAA", d1, 1, bars=LOSER), row("BBB", d1, 2, bars=WINNER), row("CCC", d1, 3, bars=WINNER),
+        row("DDD", d1, 4, broke=False), row("NNN", d1, 5, bars=WINNER, narrow=NOT_NARROW),
+        row("EEE", d2, 1, bars=LOSER), row("QQQQ", d2, 2, broke=False),
+        row("FFF", d3, 1, bars=[]), row("GGG", d3, 2, broke=True, status="no_minutes"),
+    ]
+
+
+def V(**kw) -> sc.Variant:
+    base = dict(key="t", label="test", filters=(("narrow_ok", "==", True),), rank_cap=2, max_slots=1,
+                exit="p33_s3_t10", slippage=0.0)
+    base.update(kw)
+    return sc.Variant(**base)
+
+
+def one(rows, v) -> dict:
+    return sc.score(rows, (v,))["variants"][0]
+
+
+# ═══════════════════════════════════════════════════════════════════════════════════════════════
+# 1. The hand-computed fixture
+# ═══════════════════════════════════════════════════════════════════════════════════════════════
+class TestHandComputed:
+    """Every name fills at 10.00 (minute 6) with the stop at 9.70: R = 0.30 a share.
+       LOSER: session 1's low 9.60 is through the stop -> sold at 9.70 = -1.00R, held 1 session.
+       WINNER (exit `p33_s3_t10`): a third at the close of session 3, 11.20 -> (11.20 - 10.00) / 3 = 0.40 a share; the
+       stop moves to the fill; session 4's low 9.90 takes the rest at 10.00 (0) -> 0.40 / 0.30 = +1.3333R, held 4.
+       FFF (day 3) has no bar after its breakout day: an OPEN MARK at its close 10.10 = +0.3333R, never settled."""
+
+    def test_one_slot_top_two(self):
+        s = one(fixture_rows(), V())
+        # day 1: AAA (rank 1) and BBB (rank 2) break in the same minute -> AAA takes the one slot; BBB is missed.
+        #        CCC is rank 3 (over the cap), NNN is not narrow, DDD did not break.
+        # day 2: AAA's slot frees only AFTER day 2's session (stopped that day) -> EEE is missed.
+        # day 3: the slot is free -> FFF is bought and is still open; GGG broke but has no minutes (unscorable).
+        got = [(t["ticker"], t["mature"]) for t in s["trade_rows"]]
+        assert got == [("AAA", True), ("FFF", False)]
+        assert s["trades"] == 1 and s["open"] == 1 and s["missed_by_slots"] == 2
+        assert s["r_per_trade"] == pytest.approx(-1.0) and s["total_r"] == pytest.approx(-1.0)
+        assert s["win_rate"] == 0.0 and s["big_winners"] == 0
+        assert s["open_mark_r"] == pytest.approx((10.10 - 10.00) / 0.30)
+        assert s["counts"]["unscorable:no_minutes"] == 1
+        aaa = s["trade_rows"][0]
+        assert (aaa["fill"], aaa["stop"], aaa["fill_minute"], aaa["status"], aaa["sessions_held"]) == \
+            (10.0, 9.70, 6, "stopped", 1)
+
+    def test_two_slots_top_two(self):
+        s = one(fixture_rows(), V(max_slots=2))
+        # day 1: AAA and BBB both seat. day 2: AAA frees after the session, BBB is held -> EEE missed.
+        # day 3: one slot free (BBB runs to its 4th session) -> FFF bought, open.
+        assert [(t["ticker"], t["mature"]) for t in s["trade_rows"]] == [("AAA", True), ("BBB", True), ("FFF", False)]
+        assert s["trades"] == 2 and s["open"] == 1 and s["missed_by_slots"] == 1
+        assert s["trade_rows"][1]["r"] == pytest.approx(0.40 / 0.30)
+        assert s["trade_rows"][1]["sessions_held"] == 4 and s["trade_rows"][1]["status"] == "stopped"
+        assert s["total_r"] == pytest.approx(-1.0 + 0.40 / 0.30)
+        assert s["r_per_trade"] == pytest.approx((-1.0 + 0.40 / 0.30) / 2)
+        assert s["win_rate"] == 0.5 and s["best_r"] == pytest.approx(0.40 / 0.30)
+        # sized R: the stop is 3% wide; a 20% position cap lets 0.20 x 0.03 / 0.01 = 0.6 of a 1%-risk position through
+        assert s["total_r_sized"] == pytest.approx(0.6 * (-1.0 + 0.40 / 0.30))
+
+    def test_the_position_cap_changes_sized_r_only(self):
+        a, b = one(fixture_rows(), V(max_slots=2)), one(fixture_rows(), V(max_slots=2, position_cap=0.30))
+        assert a["total_r"] == b["total_r"] and a["trades"] == b["trades"]
+        assert b["total_r_sized"] == pytest.approx(0.9 * b["total_r"])
+
+    def test_the_rank_cap_and_the_filter_choose_the_names(self):
+        rows = fixture_rows()
+        no_cap = one(rows, V(rank_cap=None, max_slots=None))
+        assert [t["ticker"] for t in no_cap["trade_rows"]] == ["AAA", "BBB", "CCC", "EEE", "FFF"]      # NNN: not narrow
+        original = one(rows, V(filters=(), rank_cap=None, max_slots=None))
+        assert "NNN" in [t["ticker"] for t in original["trade_rows"]]
+        top1 = one(rows, V(rank_cap=1, max_slots=None))
+        assert [t["ticker"] for t in top1["trade_rows"]] == ["AAA", "EEE", "FFF"]
+        # "eligible" scope: the top 4 of the names that PASS the filter (NNN is rank 5 on the list, 5th of 5 there)
+        scoped = one(rows, V(filters=(), rank_cap=4, rank_cap_scope="eligible", max_slots=None))
+        assert "NNN" not in [t["ticker"] for t in scoped["trade_rows"]]
+
+    def test_a_blank_filter_value_never_admits_a_name(self):
+        rows = fixture_rows()
+        rows[0]["dollar_vol20"] = None
+        s = one(rows, V(filters=(("dollar_vol20", ">=", 20e6),), rank_cap=None, max_slots=None))
+        assert "AAA" not in [t["ticker"] for t in s["trade_rows"]]
+        rows[1]["dollar_vol20"] = 5e6
+        s = one(rows, V(filters=(("dollar_vol20", ">=", 20e6),), rank_cap=None, max_slots=None))
+        assert "BBB" not in [t["ticker"] for t in s["trade_rows"]]
+
+    def test_by_rank_takes_the_best_rank_whatever_the_minute(self):
+        rows = fixture_rows()
+        late = rows[0]["minutes"]                       # AAA (rank 1) breaks LATER than BBB: shift its break to minute 9
+        for k in (6, 7, 8):
+            late["o"][k], late["h"][k], late["l"][k], late["c"][k] = 9.95, 9.95, 9.90, 9.95
+        late["o"][9], late["h"][9], late["l"][9], late["c"][9] = 9.95, 10.20, 9.90, 10.10
+        first = one(rows, V())
+        ranked = one(rows, V(slot_order="by_rank"))
+        assert first["trade_rows"][0]["ticker"] == "BBB" and ranked["trade_rows"][0]["ticker"] == "AAA"
+
+    def test_a_path_that_stopped_growing_frees_its_slot(self):
+        """A trade whose path ended unsettled (a split cut, a delisted name: 3 quiet bars, then nothing) is an open
+        mark - but it must not hold the one slot, or its ticker, for the rest of the record."""
+        d1, late = DAYS[0], DAYS[8]
+        quiet = [(10.1, 10.2, 10.0, 10.1)] * 3                           # never stopped, never settles
+        rows = [row("CUT", d1, 1, bars=quiet), row("LATE", late, 1, bars=LOSER), row("CUT", late, 2, bars=LOSER)]
+        s = one(rows, V(max_slots=1, exit="stop_only"))
+        assert [(t["ticker"], t["break_date"], t["mature"]) for t in s["trade_rows"]] == \
+            [("CUT", d1, False), ("LATE", late, True)]
+        assert s["missed_by_slots"] == 1 and "skipped:already_held" not in s["counts"]   # CUT's re-break: slot, not ticker
+        # while its bars still run THROUGH the later day, the same open trade keeps the slot
+        running = [(10.1, 10.2, 10.0, 10.1)] * 8
+        s2 = one([row("CUT", d1, 1, bars=running), row("LATE", late, 1, bars=LOSER)], V(max_slots=1, exit="stop_only"))
+        assert [t["ticker"] for t in s2["trade_rows"]] == ["CUT"] and s2["missed_by_slots"] == 1
+
+    def test_minutes_that_disagree_with_the_daily_bar_are_a_counted_abstain(self):
+        rows = fixture_rows()
+        rows[0]["e_bar"] = dict(E_BAR, h=10.50)                          # the daily high 2.9% above the minutes' high
+        s = one(rows, V(rank_cap=None, max_slots=None))
+        assert "AAA" not in [t["ticker"] for t in s["trade_rows"]]
+        assert s["counts"]["abstain:minute_daily_mismatch"] == 1
+
+    def test_every_variant_is_scored_on_the_same_days(self):
+        res = sc.score(fixture_rows())
+        assert res["n_days"] == 3 and res["first_day"] == DAYS[0] and res["last_day"] == DAYS[2]
+        assert [s["key"] for s in res["variants"]] == [v.key for v in sc.REGISTRY]
+        lines = sc.format_table(res)
+        assert len(lines) == 1 + len(sc.REGISTRY) and all("|" not in ln for ln in lines)
+        compact = sc.format_table(res, compact=True)
+        assert [ln.split()[0] for ln in compact[1:]] == [v.key for v in sc.REGISTRY]
+
+    def test_feeding_one_day_at_a_time_equals_the_whole(self):
+        rows = fixture_rows()
+        book = sc.Book(sc.REGISTRY)
+        for d in DAYS[:3]:
+            book.add_day(d, [r for r in rows if r["break_date"] == d])
+        assert json.dumps(book.result(), default=str) == json.dumps(sc.score(rows), default=str)
+        with pytest.raises(ValueError):
+            book.add_day(DAYS[1], [])                             # oldest first, once each
+
+    def test_rows_arriving_as_json_text_score_the_same(self):
+        rows = fixture_rows()
+        txt = [dict(r, **{k: (json.dumps(r[k]) if r[k] is not None else None)
+                          for k in ("narrow", "e_bar", "minutes", "pre_bars", "fwd_bars")}) for r in rows]
+        assert one(txt, V(max_slots=2))["total_r"] == pytest.approx(one(rows, V(max_slots=2))["total_r"])
+
+
+# ═══════════════════════════════════════════════════════════════════════════════════════════════
+# 2. Parity: variant (a) against the paper book's own functions
+# ═══════════════════════════════════════════════════════════════════════════════════════════════
+A_LIVE = next(v for v in sc.REGISTRY if v.key == "a_live")
+
+
+def _random_day(rng: random.Random) -> tuple:
+    """A random regular-hours minute day on the cent around a 10.00 list level, and its daily bar."""
+    px = round(rng.uniform(9.4, 10.3), 2)
+    drift = rng.choice([-0.002, 0.0, 0.002, 0.006])
+    m, o, h, l, c = [], [], [], [], []
+    for k in range(390):
+        if k > 20 and rng.random() < 0.03:
+            continue                                         # a thin minute has no bar
+        op = px
+        cl = round(max(1.0, op + rng.gauss(drift, 0.03)), 2)
+        hi = round(max(op, cl) + abs(rng.gauss(0, 0.02)), 2)
+        lo = round(min(op, cl) - abs(rng.gauss(0, 0.02)), 2)
+        m.append(k); o.append(op); h.append(hi); l.append(lo); c.append(cl)
+        px = cl
+    mins = {"m": m, "o": o, "h": h, "l": l, "c": c, "v": [float(rng.randint(100, 5000)) for _ in m]}
+    return mins, {"o": o[0], "h": max(h), "l": min(l), "c": c[-1], "v": sum(mins["v"])}
+
+
+def _live_mins(mins: dict) -> dict:
+    return {k: {"open": mins["o"][i], "high": mins["h"][i], "low": mins["l"][i], "close": mins["c"][i],
+                "volume": mins["v"][i]} for i, k in enumerate(mins["m"])}
+
+
+class TestVariantAEqualsTheLiveFunctions:
+    def test_the_registered_variant_is_the_wired_setup(self):
+        from agents.market_intelligence.broker import breakout_v1_entry as be
+        from agents.market_intelligence.setup_versions import BREAKOUT_V1, current_setup_version
+        assert A_LIVE.entry == "orh5" and cb.OPENING_RANGE_MINUTES[A_LIVE.entry] == be.OR_MINUTES
+        assert (A_LIVE.stop, A_LIVE.exit, A_LIVE.max_slots, A_LIVE.rank_cap, A_LIVE.slot_order, A_LIVE.ranking) == \
+            ("lod", "pp", 5, None, "first_to_break", "list_rank")
+        assert A_LIVE.filters == (("narrow_ok", "==", True),)
+        assert current_setup_version(BREAKOUT_V1) in A_LIVE.note          # a new buy-rule version must revisit (a)
+        assert be.VOLUME_PACE_GATE is False                               # the scorer has no volume condition either
+
+    def test_narrow_ok_is_the_paper_books_rule(self):
+        from agents.market_intelligence.broker import breakout_v1_entry as be
+        cases = [NARROW, NOT_NARROW, None, {}, {"pass": "true"}, {"pass": 1}, {"pass": None}, "garbage",
+                 json.dumps(NARROW), json.dumps(NOT_NARROW), {"pass": True}, {"pass": True, "value": "x"}, 7]
+        for n in cases:
+            assert sc.narrow_ok(n) is be.narrow_of({"narrow": n})["ok"], n
+
+    def test_entry_and_stop_equal_evaluate_first_break_and_the_stop_at_the_fill(self):
+        from agents.market_intelligence.broker import breakout_v1_entry as be
+        rng = random.Random(1129)
+        v0 = sc.with_slippage(A_LIVE, 0.0)
+        seen = {"filled": 0, "too_wide": 0, "no_trigger": 0}
+        for _ in range(400):
+            mins, e_bar = _random_day(rng)
+            adr = rng.choice([0.02, 0.04, 0.08])
+            r = {"scan_date": D0, "ticker": "X", "break_date": DAYS[1], "level": LEVEL, "adr20": adr, "e_bar": e_bar,
+                 "minutes": mins, "pre_bars": PRE, "fwd_bars": None}
+            path = sc.parse_path(r)
+            ent = sc.entry_for(r, path, v0)
+            live = _live_mins(mins)
+            if not any(k < be.OR_MINUTES for k in live):
+                assert ent["reason"] == "no_opening_range_minutes"
+                continue
+            level = be.evaluate({k: b for k, b in live.items() if k < be.OR_MINUTES}, list_level=LEVEL, adr20=adr,
+                                vol_bar=0.0, last_completed=be.OR_MINUTES - 1)["level"]
+            brk = be.first_break(live, level=level, vol_bar=0.0, from_minute=be.OR_MINUTES)
+            if brk is None:
+                assert ent["status"] in ("no_trigger", "abstain") and ent["fill"] is None, ent
+                seen["no_trigger"] += 1
+                continue
+            # the same level, the same break minute, the same low of the day at the fill (on the cent)
+            assert ent["level"] == pytest.approx(level) and ent["fill_minute"] == brk["minute"]
+            true_low = min(b["low"] for k, b in live.items() if k <= brk["minute"])
+            assert ent["stop"] == pytest.approx(true_low) and brk["stop"] == pytest.approx(be.stop_from_low(true_low))
+            assert abs(ent["stop"] - brk["stop"]) < 0.01 + 1e-9
+            # the fill the scorer books: the level, or the break minute's open when it gapped through
+            op = live[brk["minute"]]["open"]
+            assert ent["fill"] == pytest.approx(level if op <= level else op)
+            # the one-ADR width rule: the paper book's verdict AT THAT FILL (`stop_at_fill_decision`) is the scorer's
+            dec = be.stop_at_fill_decision(fill=ent["fill"], true_low=true_low, adr20=adr, placed_stop=brk["stop"])
+            if ent["stop"] >= ent["fill"]:
+                assert ent["reason"] == "stop_at_or_above_fill"
+            elif dec["action"] == "sell_all":
+                assert (ent["status"], ent["reason"]) == ("abstain", "too_wide")
+                seen["too_wide"] += 1
+            else:
+                assert ent["status"] == "filled" and ent["width_pct"] == pytest.approx(dec["width"])
+                seen["filled"] += 1
+                # and the REGISTERED variant only adds the module's slippage to that fill
+                reg = sc.entry_for(r, path, A_LIVE)
+                if reg["status"] == "filled":
+                    assert reg["fill"] == pytest.approx(ent["fill"] * (1 + cb.ENTRY_SLIPPAGE_PCT))
+                    assert reg["stop"] == ent["stop"] and reg["fill_minute"] == ent["fill_minute"]
+        assert min(seen.values()) >= 10, seen                # every branch was exercised
+
+    def test_exit_equals_the_live_exit_mapping(self):
+        """The scorer's `pp` result on a recorded path = the live jobs' decisions (`breakout_pp_rules`, replayed by
+        `tests/test_breakout_pp_exit.live_replay`) on the same bars, event for event."""
+        from agents.market_intelligence.broker import breakout_pp_rules as rules
+        from tests.test_breakout_pp_exit import _fwd_dicts, _mins, _same, live_replay
+        rng = random.Random(29)
+        v0 = sc.with_slippage(A_LIVE, 0.0)
+        compared = 0
+        for _ in range(300):
+            mins, e_bar = _random_day(rng)
+            px, bars = e_bar["c"], []
+            for _k in range(rng.choice([0, 2, 5, 12, 30])):
+                op = round(px * (1 + rng.gauss(0, 0.01)), 2)
+                cl = round(op * (1 + rng.gauss(0.004, 0.03)), 2)
+                bars.append((op, round(max(op, cl) * 1.01, 2), round(min(op, cl) * 0.99, 2), cl))
+                px = cl
+            r = {"scan_date": D0, "ticker": "X", "break_date": DAYS[1], "level": LEVEL, "adr20": 0.08,
+                 "e_bar": e_bar, "minutes": mins, "pre_bars": PRE, "fwd_bars": fwd(DAYS[1], bars)}
+            path = sc.parse_path(r)
+            ent = sc.entry_for(r, path, v0)
+            if ent["status"] != "filled":
+                continue
+            got = sc.exit_for(r, path, ent, v0)
+            facts = rules.day0_facts(_mins(path.minutes), fill=ent["fill"], stop=ent["stop"],
+                                     fill_minute=ent["fill_minute"])
+            want = live_replay(fill=ent["fill"], stop=ent["stop"], closes_before=list(path.closes_before),
+                               fwd=_fwd_dicts(path.fwd), facts=facts, adr20=0.08, horizon=sc.HORIZON,
+                               day0_minutes=_mins(path.minutes))
+            _same(got, want)
+            compared += 1
+        assert compared >= 40
+
+
+# ═══════════════════════════════════════════════════════════════════════════════════════════════
+# 3. The registry, THE LINE
+# ═══════════════════════════════════════════════════════════════════════════════════════════════
+class TestRegistryAndTheLine:
+    def test_the_starting_candidates(self):
+        by = {v.key: v for v in sc.REGISTRY}
+        assert len(by) == len(sc.REGISTRY)
+        b = by["b_top20"]
+        assert (b.rank_cap, by["c_top10"].rank_cap) == (20, 10)
+        assert by["d_top20_liquid"].filters[-1] == ("dollar_vol20", ">=", 20_000_000.0)
+        assert by["e_qm_rules"].exit == cb.PRIMARY_ARM == "p33_s3_t10" and by["e2_qm_original"].filters == ()
+        assert by["f_top20_cap30"].position_cap == 0.30 and b.position_cap == 0.20
+        g = by["g_top20_cap30_speed"]
+        assert g.exit == "d3_p33_tspd" and cb.HIS_EXIT_ARMS[g.exit].trail_mode == "speed" and g.position_cap == 0.30
+        # (b) differs from (a) by the rank cap ONLY; (f) from (b) by the position cap only: one layer per variant
+        import dataclasses
+        strip = lambda v, *ks: {k: x for k, x in dataclasses.asdict(v).items() if k not in ("key", "label", "note", *ks)}
+        assert strip(by["a_live"], "rank_cap") == strip(b, "rank_cap")
+        assert strip(b, "position_cap") == strip(by["f_top20_cap30"], "position_cap")
+
+    def test_a_new_variant_is_one_registry_entry(self):
+        new = sc.Variant("x", "60-minute range, half-ADR stop cap, the 20-day", entry="orh60", stop="lod_cap05",
+                         exit="p33_s3_t20", ranking="dollar_volume", rank_cap=15, max_slots=3)
+        res = sc.score(fixture_rows(), sc.REGISTRY + (new,))
+        assert res["variants"][-1]["key"] == "x"
+
+    def test_a_bad_variant_is_refused_at_definition(self):
+        for kw in ({"exit": "nope"}, {"entry": "orh9"}, {"stop": "base_low"}, {"ranking": "vibes"},
+                   {"filters": (("x", "~", 1),)}, {"slot_order": "random"}):
+            with pytest.raises((ValueError, KeyError)):
+                sc.Variant("bad", "bad", **kw)
+
+    def test_the_scorer_binds_no_io_and_no_clock(self):
+        names = set(vars(sc))
+        assert not names & {"get_pool", "asyncpg", "datetime", "log_audit_event", "send_telegram_message", "logging"}
+
+    @pytest.mark.parametrize("module", ["breakout_variant_scorer", "breakout_variant_recorder"])
+    def test_importing_it_loads_no_order_path(self, module):
+        """A fresh interpreter that imports the module has loaded nothing from `broker/` except the pure exit-ladder
+        math `consolidation_breakout` already imports under its sanctioned marker."""
+        code = (f"import sys; import agents.market_intelligence.{module}; "
+                "print(sorted(m for m in sys.modules if '.broker' in m))")
+        out = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True, check=True)
+        loaded = eval(out.stdout.strip().splitlines()[-1])
+        assert set(loaded) <= {"agents.market_intelligence.broker", "agents.market_intelligence.broker.exit_logic"}, loaded
+
+    def test_the_execution_boundary_gate_passes(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import check_execution_boundary as gate
+        bad = [v for v in gate.find_violations() if "breakout_variant" in v[0]]
+        assert bad == []
+
+    def test_no_live_path_reads_the_table(self):  # source-pin-ok: the ABSENCE of a reader under broker/ (or anywhere unlisted) is not exercisable behaviour - a scan of the tree is the only form the claim has
+        """`mi_breakout_variant_path` is named only by its DDL / readers in db.py, the recorder, the scorer's doc,
+        the weekly review and the offline script - never under broker/."""
+        hits = []
+        for py in (ROOT / "agents").rglob("*.py"):
+            if "mi_breakout_variant_path" in py.read_text(errors="replace") or "breakout_variant_" in py.read_text(errors="replace"):
+                hits.append(py.relative_to(ROOT).as_posix())
+        assert not [h for h in hits if "/broker/" in h], hits
+        assert set(hits) <= {"agents/market_intelligence/db.py", "agents/market_intelligence/breakout_variant_recorder.py",
+                             "agents/market_intelligence/breakout_variant_scorer.py",
+                             "agents/market_intelligence/system_review.py", "agents/market_intelligence/scheduler.py"}, hits
+
+
+class TestTheScript:
+    def _mod(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("breakout_variant_scores", ROOT / "scripts" / "breakout_variant_scores.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def test_render_lists_every_variant_with_its_note_and_trades(self):
+        mod = self._mod()
+        text = mod.render(sc.score(fixture_rows()), trades=True)
+        assert "3 recorded day(s)" in text and all(v.key + ": " + v.note in text for v in sc.REGISTRY)
+        assert "AAA" in text and "(open)" in text and "missed for no free slot" in text
+
+    def test_an_unknown_variant_key_is_refused_before_any_read(self, capsys):
+        assert self._mod().main(["--only", "nope"]) == 2
+        assert "unknown variant key" in capsys.readouterr().err
+
+    def test_the_script_reads_one_day_at_a_time_and_writes_nothing(self, monkeypatch, capsys):
+        from agents.market_intelligence import db
+        rows, asked = fixture_rows(), []
+
+        async def days(start, end):
+            return sorted({r["break_date"] for r in rows})
+
+        async def paths(start, end):
+            assert start == end
+            asked.append(start)
+            return [r for r in rows if r["break_date"] == start]
+        monkeypatch.setattr(db, "bvp_get_break_dates", days)
+        monkeypatch.setattr(db, "bvp_get_paths", paths)
+        assert self._mod().main(["--only", "a_live,b_top20", "--json"]) == 0
+        out = json.loads(capsys.readouterr().out)
+        assert [v["key"] for v in out["variants"]] == ["a_live", "b_top20"] and asked == DAYS[:3]

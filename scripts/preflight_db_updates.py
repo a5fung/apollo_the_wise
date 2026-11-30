@@ -37,7 +37,8 @@ from agents.market_intelligence.db import (
     LIVE_FILL_CF_INSERT_SQL, SUSTAIN_REJECT_REPLAY_UPSERT_SQL, THEME_RENAME_INSERT_SQL,
     GRADE_CORPUS_INSERT_SQL, UNIVERSE_FLOOR_SHADOW_INSERT_SQL, _TV_NEWS_SHADOW_UPSERT_SQL,
     CB_ENTRY_UPSERT_SQL, CB_EXIT_UPSERT_SQL, CB_SIC_UPSERT_SQL, CB_WATCH_UPSERT_SQL,
-    BV1_GRADE_UPSERT_SQL, BV1_LIST_INSERT_SQL, BV1_LIST_SELECT_SQL, BV1_UNGRADED_SQL, SECURITY_TYPES_UPSERT_SQL,
+    BV1_GRADE_UPSERT_SQL, BV1_LIST_INSERT_SQL, BV1_LIST_SELECT_SQL, BV1_UNGRADED_SQL,
+    BVP_FWD_CUT_SQL, BVP_FWD_UPDATE_SQL, BVP_LIST_ROWS_SQL, BVP_OPEN_PATHS_SQL, BVP_PATH_UPSERT_SQL, BVP_SCORER_SQL, SECURITY_TYPES_UPSERT_SQL,
     PS_SHADOW_INSERT_SQL, SHADOW_HOUR_LANE_CANDIDATES_SQL, SHADOW_TRADE_EXIT_STEP_UPDATE_SQL,
     SHADOW_TRADE_INSERT_SQL,
     get_pool)
@@ -576,6 +577,32 @@ SHADOW_WRITER_STATEMENTS: list[tuple[str, str]] = [
         # since #717 stage 2 (2026-11-07) — a schema without it would fail every tick, not the gate
         "db.bv1_get_list: the breakout v1 entry tick's list read (order_score since stage 2)",
         BV1_LIST_SELECT_SQL,
+    ),
+    (
+        # Breakout rule-variant recorder (2026-11-29): SILENT on a normal night, so a type-deduction failure on its
+        # jsonb params (or a schema without its table) would leave the table empty with only a job-failure page.
+        "db.bvp_upsert_paths: breakout variant recorder path rows",
+        BVP_PATH_UPSERT_SQL,
+    ),
+    (
+        "db.bvp_update_forward: breakout variant recorder forward daily bars",
+        BVP_FWD_UPDATE_SQL,
+    ),
+    (
+        "db.bvp_cut_forward: breakout variant recorder path stopped at a split",
+        BVP_FWD_CUT_SQL,
+    ),
+    (
+        "db.bvp_get_list_rows: breakout variant recorder's list read (the ranking columns + gates)",
+        BVP_LIST_ROWS_SQL,
+    ),
+    (
+        "db.bvp_get_open_paths: breakout variant recorder's open paths",
+        BVP_OPEN_PATHS_SQL,
+    ),
+    (
+        "db.bvp_get_paths: breakout variant scorer's read (the weekly review + scripts/breakout_variant_scores.py)",
+        BVP_SCORER_SQL,
     ),
     (
         "db.upsert_security_types_batch: mi_security_types refresh (type, exchange, name)",

@@ -1,0 +1,454 @@
+"""Breakout RULE-VARIANT scorer (2026-11-29) - PURE: no DB, no network, no clock, no order path.
+
+Scores any number of candidate rule sets ("variants") against the SAME recorded days
+(`mi_breakout_variant_path`, written by `breakout_variant_recorder.py`). Owner doc:
+`docs/setups/consolidation_breakout.md` §"Rule variants side by side".
+
+A VARIANT IS DATA (`Variant`, one `REGISTRY` entry - adding one is a registry line, never code):
+  list filter   conditions on the list row that night (`filters`: (field, op, value) triples; `narrow_ok` = the
+                narrow reading passes, exactly the paper book's rule)
+  ranking       which of the night's stored ranks orders the names (`list_rank` = the live order; `pick_model`,
+                `order_score`, `dollar_volume` = the three rankings every list row carries)
+  rank cap      only the top N by that rank may buy (`rank_cap`; `rank_cap_scope` "list" = N of the whole list,
+                "eligible" = N of the names that pass the filter)
+  slot rule     `slot_order` "first_to_break" = the day's breaks take slots in time order, rank breaking a tie in
+                the same minute (the live rule); "by_rank" = the day's breaks take slots best rank first whatever the
+                minute (an upper bound: it knows the day's breaks in advance). `max_slots` = positions open at once
+                (None = no limit)
+  entry         one of `cb.ENTRY_VARIANTS` (`orh1` / `orh5` / `orh60` / `pivot`)
+  stop          `lod` = the low of the day at the fill (the entry's own), or a `cb.stop_variants` reading
+                (`lod_cap05`, `lod_floor05`, `level_m05`)
+  exit          `pp` (the live paper exit, `consolidation_breakout_pp`) or any arm name in `cb.ARMS`,
+                `cb.HIS_EXIT_ARMS`, `cb.CUT_EXIT_ARMS`
+  sizing        `risk_pct` and `position_cap` (share of the account): they do not change which trades happen, only
+                `r_sized` - R weighted by how much of the 1-risk position the cap lets through,
+                min(1, cap x stop width / risk), the account replay's `min(r / width, cap)` in R units.
+
+NEVER RE-IMPLEMENTED. Every price decision is a call into the pure functions the forward shadow and the backtests
+already use: `cb.entry_variants` (the opening-range entry, the stop at the day's low at the fill, the one-ADR width
+rule), `cb.stop_variants`, `cb.day0_walk`, `cb.walk_his_arms` (-> `cb.walk_exit`), `consolidation_breakout_pp`
+(`day0_facts`, `walk_pp_arms`), `cb.is_mature`. The paper book's own functions live in `broker/` and import the order
+client, so this module does NOT import them (THE LINE; deploy gate 5j): `tests/test_breakout_variant_scorer.py` pins
+variant (a) against them on the same bars (`breakout_v1_entry.evaluate` / `first_break` / `stop_at_fill_decision` /
+`narrow_of`, `breakout_pp_rules`).
+
+WHAT THE MODEL DOES NOT SEE (the same for every variant; stated so a number is not over-read):
+  * the fill is booked in the break minute at the level (or that minute's open if it gapped through) plus the
+    module's slippage; the paper book places its order the minute AFTER the break, and above the level buys at
+    latest x 1.002 inside a 1.5x chase cap;
+  * breakout is given the slots to itself; the paper book shares its 5 with every paper strategy;
+  * one position per ticker per variant; a slot frees the session after a stop / cut (the minute is unknown on
+    daily bars), at the open on a trail sale, at the exit minute on a breakout-day stop-out; an open mark holds its
+    slot through its last recorded bar;
+  * `cb.entry_variants` ABSTAINS (`minute_daily_mismatch`) when the minute bars' high / low differ from the daily
+    bar's by more than 1% - the paper book has no such check, so on a feed whose minutes disagree with the daily
+    bars a variant can drop a name the paper book bought. Read `abstain:minute_daily_mismatch` in a variant's
+    counts before trusting its trade count;
+  * the paper book places no NEW order from 15:55 ET; the scorer still fills a break in the last minutes;
+  * sized R uses a flat `risk_pct` (the paper book's is regime-keyed);
+  * a trade whose path is not finished is an OPEN MARK: counted and marked, never in R per trade / total R.
+
+THE LINE: reads nothing live, writes nothing, imports nothing from `broker/`; no live decision path reads it.
+"""
+from __future__ import annotations
+
+import json
+import operator
+from collections import Counter, defaultdict
+from dataclasses import dataclass, replace
+from datetime import date
+from typing import Optional
+
+import numpy as np
+
+from agents.market_intelligence import consolidation_breakout as cb
+from agents.market_intelligence import consolidation_breakout_pp as ppx
+
+HORIZON = 60                       # sessions after E an exit may run (= breakout_variant_recorder.FWD_SESSIONS)
+BIG_WINNER_R = 5.0                 # a settled trade at or above this many R is a "big winner"
+RANK_COLS = {"list_rank": "list_rank", "pick_model": "rank_pick_model", "order_score": "rank_order_score",
+             "dollar_volume": "rank_dollar_volume"}
+SLOT_ORDERS = ("first_to_break", "by_rank")
+RANK_CAP_SCOPES = ("list", "eligible")
+STOP_RULES = ("lod", "lod_cap05", "lod_floor05", "level_m05")     # `base_low` needs the base low: not on a list row
+_OPS = {">=": operator.ge, "<=": operator.le, ">": operator.gt, "<": operator.lt, "==": operator.eq,
+        "!=": operator.ne, "in": lambda a, b: a in b}
+_LAST_MINUTE = 390                 # "after the close" for a slot freed on an unknown minute
+
+
+def exit_rule(name: str):
+    """('pp', arm name) | ('cb', cb.Arm) for an exit name; KeyError when it is not a known arm."""
+    if name in ppx.PP_ARMS:
+        return "pp", name
+    for reg in (cb.ARMS, cb.HIS_EXIT_ARMS, cb.CUT_EXIT_ARMS):
+        if name in reg:
+            return "cb", reg[name]
+    raise KeyError(f"unknown exit {name!r}")
+
+
+@dataclass(frozen=True)
+class Variant:
+    key: str
+    label: str
+    filters: tuple = ()
+    ranking: str = "list_rank"
+    rank_cap: Optional[int] = None
+    rank_cap_scope: str = "list"
+    slot_order: str = "first_to_break"
+    max_slots: Optional[int] = 5
+    entry: str = "orh5"
+    stop: str = "lod"
+    exit: str = "pp"
+    risk_pct: float = 0.01
+    position_cap: float = 0.20
+    slippage: Optional[float] = None        # None = the module's `ENTRY_SLIPPAGE_PCT`
+    note: str = ""
+
+    def __post_init__(self):
+        if self.ranking not in RANK_COLS:
+            raise ValueError(f"variant {self.key!r}: ranking must be one of {tuple(RANK_COLS)}")
+        if self.rank_cap_scope not in RANK_CAP_SCOPES or self.slot_order not in SLOT_ORDERS:
+            raise ValueError(f"variant {self.key!r}: bad rank_cap_scope / slot_order")
+        if self.entry not in cb.ENTRY_VARIANTS or self.stop not in STOP_RULES:
+            raise ValueError(f"variant {self.key!r}: entry must be one of {cb.ENTRY_VARIANTS}, stop one of {STOP_RULES}")
+        exit_rule(self.exit)
+        for f in self.filters:
+            if len(f) != 3 or f[1] not in _OPS:
+                raise ValueError(f"variant {self.key!r}: a filter is (field, op, value) with op in {tuple(_OPS)}")
+        if not (self.risk_pct > 0 and self.position_cap > 0):
+            raise ValueError(f"variant {self.key!r}: risk_pct and position_cap must be positive")
+
+
+# ── THE STARTING REGISTRY (operator 2026-11-29) ─────────────────────────────────────────────────────────────────
+# Sources: (a) the paper book as wired - `broker/breakout_v1_entry.py` (narrow names only, slots on an actual break
+# in list-rank order, 5 slots, level = max(5-minute opening-range high, list level), stop = the day's low at the fill,
+# the one-ADR width rule) and its `breakout_pp` exit; setup version `breakout_v1.5-narrow`. (b)-(d) the rank cap the
+# F1 scoreboard row found live lacks (`docs/analysis/breakout_scoreboard.md` row F1) and the liquidity read of W1.
+# (e) Qullamaggie's own rule, `docs/setups/consolidation_breakout.md` §"Entry, stop, exits" (his article, verbatim in
+# `docs/methodology/operator_shared_notes.md` §"2026-10-17 - Qullamaggie's BREAKOUT setup"): buy the opening-range
+# high ("the highs of the first 1-minute candle, the 5-minute candle or the 60-minute candle"), stop the low of the
+# day no wider than the ADR, "sell 1/3 to 1/2 of the position after 3-5 days", trail the rest on the 10-day = the
+# registered arm `p33_s3_t10` (`cb.PRIMARY_ARM`). (f) scoreboard row X1 = the account replay's `cap_30`
+# (`scripts/probes/_705_qm_replay_1023/01_replay.py` `Config("cap_30", cap=0.30)`: 1% risk, position cap 30% of the
+# account instead of 20%). (g) scoreboard row X2 = X1 + the speed trail `cb.HIS_EXIT_ARMS["d3_p33_tspd"]`
+# (`03_round3.py` W2: a third at the close of session 3, then the 10-day when ADR20 at D is above 4.79%, else the
+# 20-day). The scoreboard measured X1 / X2 on the `p33_s3_t10` exit, not on the paper book's `pp`.
+_NARROW = (("narrow_ok", "==", True),)
+REGISTRY: tuple = (
+    Variant("a_live", "live as wired", filters=_NARROW,
+            note="breakout_v1.5-narrow: narrow names, first to break at any rank, 5 slots, live entry / stop / exit"),
+    Variant("b_top20", "live + top 20 only", filters=_NARROW, rank_cap=20,
+            note="(a) where only the top 20 of the night's list may buy"),
+    Variant("c_top10", "live + top 10 only", filters=_NARROW, rank_cap=10,
+            note="(a) where only the top 10 of the night's list may buy"),
+    Variant("d_top20_liquid", "top 20 + $20M a day", filters=_NARROW + (("dollar_vol20", ">=", 20_000_000.0),),
+            rank_cap=20, note="(b) and a 20-day median dollar volume of at least $20M"),
+    Variant("e_qm_rules", "top 20, Qullamaggie's exit", filters=_NARROW, rank_cap=20, exit=cb.PRIMARY_ARM,
+            note="(b)'s names with his article rule: opening-range high, low of day, 1/3 at session 3, 10-day trail"),
+    Variant("e2_qm_original", "original list, Qullamaggie's exit", rank_cap=20, exit=cb.PRIMARY_ARM,
+            note="(e) on the ORIGINAL list (no narrow filter) - the closest to Qullamaggie"),
+    Variant("f_top20_cap30", "top 20 + 30% position cap", filters=_NARROW, rank_cap=20, position_cap=0.30,
+            note="(b) with scoreboard X1: position cap 30% of the account (changes sized R only)"),
+    Variant("g_top20_cap30_speed", "top 20 + 30% cap + speed trail", filters=_NARROW, rank_cap=20,
+            position_cap=0.30, exit="d3_p33_tspd",
+            note="(f) with scoreboard X2: 1/3 at session 3, then the 10-day for fast stocks, else the 20-day"),
+)
+
+
+# ═══════════════════════════════════════════════════════════════════════════════════════════════
+# 1. The list row
+# ═══════════════════════════════════════════════════════════════════════════════════════════════
+def _json(v):
+    if isinstance(v, (str, bytes, bytearray)):
+        try:
+            return json.loads(v)
+        except (ValueError, TypeError):      # not JSON: no reading (a filter on it then fails closed)
+            return None
+    return v
+
+
+def narrow_ok(narrow) -> bool:
+    """The paper book's narrow rule for one stored reading: True ONLY when it is a dict whose `pass` is exactly True
+    (a missing / unparsable reading is NOT narrow - the fail-safe). Pinned against `breakout_v1_entry.narrow_of`."""
+    narrow = _json(narrow)
+    return isinstance(narrow, dict) and narrow.get("pass") is True
+
+
+def field(row: dict, name: str):
+    """A filter's field: `narrow_ok`, `narrow_ratio`, else the path row's own column."""
+    if name == "narrow_ok":
+        return narrow_ok(row.get("narrow"))
+    if name == "narrow_ratio":
+        n = _json(row.get("narrow"))
+        v = n.get("value") if isinstance(n, dict) else None
+        return v.get("ratio") if isinstance(v, dict) else None
+    return row.get(name)
+
+
+def passes(row: dict, filters: tuple) -> bool:
+    """Every condition holds; a missing value FAILS its condition (never admitted on a blank)."""
+    for name, op, want in filters:
+        got = field(row, name)
+        if got is None:
+            return False
+        try:
+            if not _OPS[op](got, want):
+                return False
+        except TypeError:
+            return False
+    return True
+
+
+def _rank(row: dict, v: Variant) -> float:
+    r = row.get(RANK_COLS[v.ranking])
+    return float(r) if r is not None else float("inf")
+
+
+def eligible(day_rows: list, v: Variant) -> list:
+    """The day's list rows this variant may buy: the filter, then the rank cap. Sorted by the variant's rank."""
+    ok = sorted((r for r in day_rows if passes(r, v.filters)), key=lambda r: (_rank(r, v), r["ticker"]))
+    if v.rank_cap is None:
+        return ok
+    if v.rank_cap_scope == "eligible":
+        return ok[:int(v.rank_cap)]
+    return [r for r in ok if _rank(r, v) <= int(v.rank_cap)]
+
+
+# ═══════════════════════════════════════════════════════════════════════════════════════════════
+# 2. One recorded path -> entry -> exit (every price decision is cb's / ppx's)
+# ═══════════════════════════════════════════════════════════════════════════════════════════════
+@dataclass(frozen=True, eq=False)
+class Path:
+    minutes: "cb.MinuteBars"
+    closes_before: np.ndarray      # closes up to D, then E's close (the walk's caller contract: the last one is E's)
+    fwd: "cb.DailyBars"
+    day_high: float
+    day_low: float
+
+
+def parse_path(row: dict) -> Path:
+    m, pre, eb, fb = _json(row["minutes"]), _json(row.get("pre_bars")) or {}, _json(row["e_bar"]), _json(row.get("fwd_bars")) or {}
+    minutes = cb.minute_bars_from_lists(m["m"], m["o"], m["h"], m["l"], m["c"], m["v"])
+    closes = np.asarray(list(pre.get("c") or []) + [float(eb["c"])], dtype=float)
+    dates = [x if isinstance(x, date) else date.fromisoformat(str(x)) for x in (fb.get("d") or [])]
+    fwd = cb.daily_bars_from_arrays(dates, fb.get("o") or [], fb.get("h") or [], fb.get("l") or [],
+                                    fb.get("c") or [], fb.get("v") or [])
+    return Path(minutes, closes, fwd, float(eb["h"]), float(eb["l"]))
+
+
+def _abstain(reason: str) -> dict:
+    return {"status": "abstain", "reason": reason, "fill": None, "stop": None, "fill_minute": None,
+            "width_pct": None, "level": None, "day0": {"stopped": False, "exit_price": None, "exit_minute": None}}
+
+
+def entry_for(row: dict, path: Path, v: Variant) -> dict:
+    """The variant's entry on this path, in `cb.entry_variants`' row shape (status filled | no_trigger | abstain)."""
+    adr, level = row.get("adr20"), row.get("level")
+    if adr is None or not float(adr) > 0 or level is None:
+        return _abstain("adr_or_level_unknown")
+    kw = {} if v.slippage is None else {"slippage": float(v.slippage)}
+    ent = dict(cb.entry_variants(path.minutes, pivot=float(level), adr20=float(adr), day_high=path.day_high,
+                                 day_low=path.day_low, **kw)[v.entry])
+    if v.stop == "lod":
+        return ent
+    if ent["fill"] is None or ent["fill_minute"] is None or not (ent["status"] == "filled" or ent["reason"] == "too_wide"):
+        return ent
+    sv = cb.stop_variants(fill=ent["fill"], lod_stop=ent["stop"], pivot=float(level), base_low=ent["fill"],
+                          adr20=float(adr))[v.stop]
+    if sv["reason"] is not None:
+        return dict(ent, status="abstain", reason=sv["reason"], stop=sv["stop"], width_pct=sv["width_pct"])
+    return dict(ent, status="filled", reason=None, stop=sv["stop"], width_pct=sv["width_pct"],
+                day0=cb.day0_walk(path.minutes, fill_minute=ent["fill_minute"], stop=sv["stop"]))
+
+
+def exit_for(row: dict, path: Path, ent: dict, v: Variant) -> dict:
+    """`cb.walk_exit`'s result shape for a FILLED entry under the variant's exit, plus `day0_exit_minute`."""
+    kind, arm = exit_rule(v.exit)
+    adr = float(row["adr20"])
+    if kind == "pp":
+        facts = ppx.day0_facts(path.minutes, fill=ent["fill"], stop=ent["stop"], fill_minute=ent["fill_minute"])
+        res = ppx.walk_pp_arms(ent, facts, closes_before=path.closes_before, fwd=path.fwd, adr20=adr,
+                               horizon=HORIZON, arms=(arm,))[arm]
+        return dict(res, day0_exit_minute=facts.get("exit_minute"))
+    res = cb.walk_his_arms(ent, closes_before=path.closes_before, fwd=path.fwd, adr20=adr, minutes=path.minutes,
+                           horizon=HORIZON, arms={arm.name: arm})[arm.name]
+    return dict(res, day0_exit_minute=(ent["day0"].get("exit_minute") if arm.partial_trigger == "session" else None))
+
+
+def sized_factor(width_pct: float, v: Variant) -> float:
+    """The share of a full 1-risk position the position cap lets through: min(1, cap x stop width / risk)."""
+    return min(1.0, float(v.position_cap) * float(width_pct) / float(v.risk_pct))
+
+
+def release_moment(res: dict, path: Path, break_date: date, mature: bool) -> tuple:
+    """(date, minute) from which the trade's slot is free. An OPEN MARK holds its slot through the last forward bar
+    recorded for it: a trade still running has bars through the newest recorded night, so it keeps the slot; a path
+    that stopped growing (a split cut, a delisted name, a hole gone stale) frees it the session after its last bar
+    instead of blocking the slot - and the ticker - for the rest of the record."""
+    if not mature:
+        return (path.fwd.dates[-1] if len(path.fwd) else break_date), _LAST_MINUTE
+    j = int(res["sessions_held"])
+    if j <= 0:
+        m = res.get("day0_exit_minute")
+        return break_date, (int(m) if m is not None else _LAST_MINUTE)
+    d = path.fwd.dates[j - 1]
+    return (d, -1) if res["events"] and res["events"][-1][1] == "trail" else (d, _LAST_MINUTE)
+
+
+# ═══════════════════════════════════════════════════════════════════════════════════════════════
+# 3. The walk over the recorded days (the same days for every variant), ONE DAY AT A TIME
+# ═══════════════════════════════════════════════════════════════════════════════════════════════
+class _Cache:
+    """One day's parsed paths, entries and exits, shared by the variants (most share an entry; many an exit)."""
+
+    def __init__(self):
+        self.paths, self.entries, self.exits = {}, {}, {}
+
+    def path(self, row: dict) -> Path:
+        k = (row["scan_date"], row["ticker"])
+        if k not in self.paths:
+            self.paths[k] = parse_path(row)
+        return self.paths[k]
+
+    def entry(self, row: dict, v: Variant) -> dict:
+        k = (row["scan_date"], row["ticker"], v.entry, v.stop, v.slippage)
+        if k not in self.entries:
+            self.entries[k] = entry_for(row, self.path(row), v)
+        return self.entries[k]
+
+    def exit(self, row: dict, v: Variant) -> dict:
+        k = (row["scan_date"], row["ticker"], v.entry, v.stop, v.slippage, v.exit)
+        if k not in self.exits:
+            self.exits[k] = exit_for(row, self.path(row), self.entry(row, v), v)
+        return self.exits[k]
+
+
+class Book:
+    """Every variant's running state over the recorded days. Feed it one breakout day at a time, OLDEST FIRST
+    (`add_day`): everything a trade needs - its entry, its whole exit walk, the day its slot frees - is read off its
+    own path row on its breakout day, so a day's rows (the minute bars) can be dropped as soon as it is added. A year
+    of days costs one day of memory."""
+
+    def __init__(self, variants: tuple = REGISTRY):
+        self.variants = tuple(variants)
+        self.days: list = []
+        self.rows = 0
+        self.status: Counter = Counter()
+        self._counts = {v.key: Counter() for v in self.variants}
+        self._open = {v.key: [] for v in self.variants}          # (ticker, release moment)
+        self._trades = {v.key: [] for v in self.variants}
+
+    def add_day(self, e: date, day_rows: list) -> None:
+        if self.days and e <= self.days[-1]:
+            raise ValueError(f"days must be added oldest first, once each: {e} after {self.days[-1]}")
+        self.days.append(e)
+        self.rows += len(day_rows)
+        for r in day_rows:
+            self.status[r.get("status")] += 1
+        cache = _Cache()
+        for v in self.variants:
+            self._day(e, day_rows, v, cache)
+
+    def _day(self, e: date, day_rows: list, v: Variant, cache: _Cache) -> None:
+        counts, trades = self._counts[v.key], self._trades[v.key]
+        open_slots = self._open[v.key]
+        cands = []
+        for row in eligible(day_rows, v):
+            counts["eligible"] += 1
+            if not row.get("broke"):
+                continue
+            counts["broke"] += 1
+            if row.get("status") != "recorded":
+                counts[f"unscorable:{row.get('status')}"] += 1
+                continue
+            try:
+                ent = cache.entry(row, v)
+            except Exception as ex:  # loud-ok: counted by name in the summary; one bad path never hides the others
+                counts[f"unscorable:{type(ex).__name__}"] += 1
+                continue
+            if ent["status"] != "filled":
+                counts[f"{ent['status']}:{ent['reason']}"] += 1
+                continue
+            cands.append((row, ent))
+        key = ((lambda c: (c[1]["fill_minute"], _rank(c[0], v), c[0]["ticker"])) if v.slot_order == "first_to_break"
+               else (lambda c: (_rank(c[0], v), c[0]["ticker"])))
+        for row, ent in sorted(cands, key=key):
+            now = (e, int(ent["fill_minute"])) if v.slot_order == "first_to_break" else (e, 0)
+            open_slots[:] = [s for s in open_slots if not s[1] < now]
+            if any(s[0] == row["ticker"] for s in open_slots):
+                counts["skipped:already_held"] += 1
+                continue
+            if v.max_slots is not None and len(open_slots) >= int(v.max_slots):
+                counts["missed_by_slots"] += 1
+                continue
+            path = cache.path(row)
+            res = cache.exit(row, v)
+            mature = cb.is_mature(res["status"], len(path.fwd), HORIZON)
+            open_slots.append((row["ticker"], release_moment(res, path, e, mature)))
+            r = float(res["realized_r"])
+            trades.append({"ticker": row["ticker"], "scan_date": row["scan_date"], "break_date": e,
+                           "rank": row.get(RANK_COLS[v.ranking]), "fill": ent["fill"], "stop": ent["stop"],
+                           "fill_minute": ent["fill_minute"], "width_pct": ent["width_pct"], "status": res["status"],
+                           "sessions_held": int(res["sessions_held"]), "mature": bool(mature), "r": r,
+                           "r_sized": r * sized_factor(ent["width_pct"], v)})
+
+    def _summary(self, v: Variant) -> dict:
+        trades, counts = self._trades[v.key], self._counts[v.key]
+        settled = [t for t in trades if t["mature"]]
+        marks = [t for t in trades if not t["mature"]]
+        rs = [t["r"] for t in settled]
+        n = len(rs)
+        return {"key": v.key, "label": v.label, "note": v.note, "trades": n, "open": len(marks),
+                "r_per_trade": (sum(rs) / n) if n else None, "total_r": sum(rs),
+                "win_rate": (sum(1 for x in rs if x > 0) / n) if n else None,
+                "big_winners": sum(1 for x in rs if x >= BIG_WINNER_R), "best_r": max(rs) if rs else None,
+                "total_r_sized": sum(t["r_sized"] for t in settled), "open_mark_r": sum(t["r"] for t in marks),
+                "missed_by_slots": counts["missed_by_slots"], "counts": dict(counts), "trade_rows": list(trades)}
+
+    def result(self) -> dict:
+        ds = self.days
+        return {"n_days": len(ds), "first_day": ds[0] if ds else None, "last_day": ds[-1] if ds else None,
+                "rows": self.rows, "status": dict(self.status), "horizon": HORIZON, "big_winner_r": BIG_WINNER_R,
+                "variants": [self._summary(v) for v in self.variants]}
+
+
+def score(rows: list, variants: tuple = REGISTRY) -> dict:
+    """Every variant on the same recorded days. `rows` = `mi_breakout_variant_path` rows (dicts), any order."""
+    days: dict = defaultdict(list)
+    for r in rows:
+        days[r["break_date"]].append(r)
+    book = Book(variants)
+    for e in sorted(days):
+        book.add_day(e, days[e])
+    return book.result()
+
+
+# ═══════════════════════════════════════════════════════════════════════════════════════════════
+# 4. The table (monospace; the script prints it, the weekly review folds it)
+# ═══════════════════════════════════════════════════════════════════════════════════════════════
+def _r(x, w: int = 7) -> str:
+    return f"{'-':>{w}}" if x is None else f"{x:>+{w}.2f}"
+
+
+def format_table(result: dict, *, label_width: int = 30, compact: bool = False) -> list:
+    """Fixed-width lines, one per variant. Full: label, settled trades, R per trade, total R, total R after the
+    position cap, win rate, big winners, still open. `compact` (the weekly review, phone width): the variant's key,
+    trades, R per trade, total R, total R after the cap."""
+    if compact:
+        w = max([len(s["key"]) for s in result["variants"]] + [7])
+        lines = [f"{'variant':<{w}} {'n':>3} {'R/tr':>6} {'totR':>6} {'capR':>6}"]
+        for s in result["variants"]:
+            lines.append(f"{s['key']:<{w}} {s['trades']:>3} {_r(s['r_per_trade'], 6)} {_r(s['total_r'], 6)} "
+                         f"{_r(s['total_r_sized'], 6)}")
+        return lines
+    lines = [f"{'variant':<{label_width}} {'trades':>6} {'R/trade':>7} {'total R':>7} {'cap R':>7} {'win':>4} "
+             f"{'big':>3} {'open':>4}"]
+    for s in result["variants"]:
+        win = "-" if s["win_rate"] is None else f"{100 * s['win_rate']:.0f}%"
+        lines.append(f"{s['label'][:label_width]:<{label_width}} {s['trades']:>6} {_r(s['r_per_trade'])} "
+                     f"{_r(s['total_r'])} {_r(s['total_r_sized'])} {win:>4} {s['big_winners']:>3} {s['open']:>4}")
+    return lines
+
+
+def with_slippage(v: Variant, slippage: float) -> Variant:
+    return replace(v, slippage=float(slippage))

@@ -439,6 +439,61 @@ until it fills. The SIC is the CURRENT one, not the point-in-time one the backte
   or `pp` / `A` event that differs from the cross-check's re-walk · a registered arm's row count per entry ≠ 15 · `unbookable` on a `pp` row with no split
   recorded for the name.
 
+## Rule variants side by side — many candidate rule sets on the same recorded days (2026-11-29; NO money)
+
+His ask 2026-11-29: *"instead of going in circles, we should run parellel paper trades ... multiple variations of the
+rules ... run them all in parallel and refine them in parallel ... until we settle on one; instead of keep testing and
+updating one paper setup."* Real paper orders cannot do it (one paper account, 5 slots shared by every paper strategy,
+one buying power), so the variants run on **recorded prices**: record what each list name did, score any rule set on
+it later. Nothing here places an order, and no live decision reads it. The paper book and its rules are unchanged.
+
+- **The recorder** — `agents/market_intelligence/breakout_variant_recorder.py`, job `breakout_variant_recorder`,
+  17:59 ET mon–fri, silent, one `breakout_variant_recorder_run` audit row. Table `mi_breakout_variant_path`, one row
+  per (list night, list name): the list row as it stood (rank, the three scores and their ranks, dollar volume, level,
+  ADR20, the narrow reading, every gate, the setup version). A name whose next session traded through its level
+  (`status = recorded`) also carries that day's regular-hours minute bars, the 60 daily bars before, and the daily bars
+  after — re-read every night until 61 are stored. A name that did not break is one light row (`no_break`, no bars).
+  The last 3 sessions are re-checked each night, so a missed night is recovered; a written row is never overwritten
+  unless it was waiting on data (`no_minutes`, `no_daily_bar`). A split between the list night and the breakout day
+  voids the row (`void_split`); a split after it stops the forward path where it stands (`fwd_cut`).
+- **The scorer** — `agents/market_intelligence/breakout_variant_scorer.py` (pure) and
+  `python scripts/breakout_variant_scores.py [--since D] [--only keys] [--trades] [--json]` (read-only). A variant is
+  one `REGISTRY` entry: list filter, ranking, rank cap, slot rule (first to break / best rank first), slot count,
+  entry, stop, exit, risk and position cap. Every price decision is the existing pure code: `cb.entry_variants`
+  (opening-range high, stop at the day's low at the fill, the one-ADR width rule), `cb.stop_variants`,
+  `cb.walk_his_arms` / `cb.walk_exit`, `consolidation_breakout_pp` (the live `pp` exit). Every variant is scored on
+  the **same days**; per variant: settled trades, R per trade, total R, win rate, big winners (5R or more), and —
+  counted apart, never in R — trades still open, names missed for no free slot, and total R weighted by the position
+  cap. The weekly review prints one line per variant (in the fold; no Telegram of its own).
+- **The starting variants** (`REGISTRY`; adding one is one line, no code):
+
+| Key | What it is | Differs from |
+|---|---|---|
+| `a_live` | the paper book as wired (`breakout_v1.5-narrow`): narrow names, first to break at any rank, 5 slots, 5-minute opening-range high, stop at the day's low, the `pp` exit | — |
+| `b_top20` | only the top 20 of the night's list may buy | (a): rank cap |
+| `c_top10` | only the top 10 may buy | (a): rank cap |
+| `d_top20_liquid` | top 20 and a 20-day median dollar volume of $20M or more | (b): filter |
+| `e_qm_rules` | top 20 with Qullamaggie's article exit (§Entry, stop, exits: a third after 3 sessions, the rest trailed on the 10-day = `p33_s3_t10`); the entry and stop are already his | (b): exit |
+| `e2_qm_original` | the same on the ORIGINAL list (no narrow filter) — the closest to Qullamaggie | (e): filter |
+| `f_top20_cap30` | top 20 with a 30% position cap (scoreboard row X1) — changes cap-weighted R only | (b): cap |
+| `g_top20_cap30_speed` | (f) with the speed trail (scoreboard row X2, `d3_p33_tspd`: the 10-day for fast stocks, else the 20-day) | (f): exit |
+
+- **What the score does not see** (the same for every variant): the fill is booked in the break minute at the level
+  plus 0.1% slippage (the paper book orders the minute after, and above the level pays latest × 1.002 inside its 1.5×
+  chase cap); breakout has the 5 slots to itself (the paper book shares them); one position per ticker; cap-weighted R
+  uses a flat 1% risk (the paper book's is regime-keyed); the volume pace is not a condition (as live since 11-11); the
+  paper book places no new order from 15:55 ET, the score still fills a late break; an open trade holds its slot
+  through its last recorded bar. **Check first on the first live nights:** `cb.entry_variants` abstains
+  (`minute_daily_mismatch`) when the minute bars' high / low differ from the daily bar's by more than 1% — the paper
+  book has no such check, so if the minute feed disagrees with the daily bars a variant drops names the paper book
+  bought; the count is in each variant's `counts` (`scripts/breakout_variant_scores.py`). The
+  scoreboard measured X1 / X2 on the `p33_s3_t10` exit, not on `pp`. Variant (a) is pinned to the paper book's own
+  functions on the same bars by `tests/test_breakout_variant_scorer.py` (level, break minute, stop, the width verdict,
+  the narrow rule, and the `pp` exit event for event).
+- **Reading it**: this is a forward sample that starts the night the job first runs — a handful of trades a week per
+  variant. It ranks candidates; it does not by itself change the paper book. Changing what paper buys is still a
+  buy-rule change (CHANGE_PROCESS, his sign-off, a setup-version bump).
+
 ## Deviation list — where the forward recorder differs from the backtest
 
 1. **Does NOT share Family A's coil detection.** Family A's coil/flag detectors (`anticipation.py`, `flag_detector.py`
@@ -605,6 +660,20 @@ multiplier** to ≤ 1% of the account at the article's sizing (position = min(20
 - **The pick among a day's breakouts (2026-11-13 research; WIRED 2026-11-14 as the list's order on his sign-off — change log 2026-11-14 "the PICK MODEL orders the list"):** which of the ~68 names that fire a day Qullamaggie bought is being measured in `docs/analysis/cb_pick_model_2026-11-13.md` (pre-registered before the fit, `730db6c7`). ESTABLISHED on the test years 2021-01..2022-03 (138 of his buys fire): the live order score's daily top 5 takes 18 of them, a model fitted on 2017-2020 takes 41, and ranking by dollar volume alone takes 43 (on his stream-dated buys only, post-hoc: model 30, dollar volume 23, order score 12 of 78) — liquidity is by far the largest weight (his dated buys and his panel sightings both sit at the 96th percentile of the day's list), then 6-month strength, daily range, a long advance since the major low, and tightness; base depth / length / run-up and industry-group strength carry none. Slot mechanics move the count far less than the ranking (resting on the model's top 5: 33; break-only: 28-41 by break order). PART 2, the TEMPLATE (the average path of his 62 best-confirmed 2017-2020 setups, 90 sessions in daily ranges from the buy level): ranking by likeness to it takes 6 of his 138 test-year buys (the random floor) and 16 when multiplied into the model — it does not find his picks; it DOES lean with the operator's eye (his 4 ok charts median 88th percentile of the day, his 7 no charts 56th; 22 of 28 pairs ordered right) — a candidate shape filter, not a ranking. No ranking or filter change ships without his sign-off.
 
 ## Change log
+
+### 2026-11-29 — breakout rule variants recorded and scored side by side (OPERATOR ask 2026-11-29; a recorder and an offline scorer — NO buy rule, exit, size, slot or safeguard changed, no setup-version bump; built on branch `bv-variant-shadow`, not merged, not deployed)
+
+**Trigger**: his words 2026-11-29: *"instead of going in circles, we should run parellel paper trades ... run them all in parallel and refine them in parallel so we cna collect data for multiple candidates and improve until we settle on one"*. One paper account with 5 shared slots cannot hold several rule sets, so they run on recorded prices.
+
+**Change**: new nightly job `breakout_variant_recorder` (17:59 ET mon–fri, silent) writing `mi_breakout_variant_path`; new pure scorer `breakout_variant_scorer.py` with a registry of eight starting variants; `scripts/breakout_variant_scores.py`; one fold block in the weekly review. See §"Rule variants side by side".
+
+**Evidence**: none needed for a recorder (no criterion changes). The scorer's variant (a) equals the paper book's own functions on the same bars (test-pinned); a 3-day fixture is hand-computed.
+
+**Anticipated effect**: one path row per list name per night (150–350 rows, a few dozen with minute bars); a table of eight variants in the weekly review that fills in as breakout days accrue. The paper book buys exactly what it bought before.
+
+**Reversion-flag**: NEW.
+
+**Status**: built, not deployed.
 
 ### 2026-11-25 — breakout v1: every list row and paper trade carries a SETUP VERSION; `/trades` splits the strategy by it (OPERATOR "Go" 2026-11-25; a stamp and a display — NO buy rule, exit, size or safeguard changed; built on branch `narrow-list-717`, not merged, not deployed)
 

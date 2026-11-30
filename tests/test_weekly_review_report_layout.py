@@ -325,6 +325,9 @@ def _assemble(monkeypatch, **overrides):
     monkeypatch.setattr(ksb, "assemble_band_inputs", AsyncMock(return_value=_inputs([-1.0] * 5, _meta(5))))
     monkeypatch.setattr(rr, "run_replay_regression",
                         AsyncMock(return_value={"lines": ["", "*🔁 Replay-regression* (live R-dist)", "  live (n=5)"]}))
+    if not isinstance(sr._breakout_variants_section, AsyncMock):      # a caller's own stub is kept
+        monkeypatch.setattr(sr, "_breakout_variants_section",
+                            AsyncMock(return_value=("", "breakout variants: no recorded day yet")))
     return asyncio.run(sr._assemble_report(metrics, summary, TODAY - timedelta(days=7), TODAY,
                                            **({"prior": prior} if prior is not None else {})))
 
@@ -813,6 +816,8 @@ def _assemble_with_current_patches(monkeypatch):
     monkeypatch.setattr(ksb, "assess_bands", AsyncMock(return_value=(_inputs([-1.0] * 5, _meta(5)), verdict, None)))
     monkeypatch.setattr(ksb, "assemble_band_inputs", AsyncMock(return_value=_inputs([-1.0] * 5, _meta(5))))
     monkeypatch.setattr(rr, "run_replay_regression", AsyncMock(return_value={"lines": []}))
+    monkeypatch.setattr(sr, "_breakout_variants_section",
+                        AsyncMock(return_value=("", "breakout variants: no recorded day yet")))
     return asyncio.run(sr._assemble_report({"regime": {"current": "Up"}}, "narrative",
                                            TODAY - timedelta(days=7), TODAY))
 

@@ -613,6 +613,18 @@ async def _assemble_report(metrics: dict, summary: str, window_start: date, toda
     except Exception:
         logger.exception("spend-vs-pnl section render failed")
 
+    # Breakout rule variants side by side (2026-11-29): every candidate rule set scored on the SAME recorded
+    # days (`mi_breakout_variant_path`, no money). TELEMETRY ONLY - fold + "also checked" phrase, never an
+    # action line; it has no Telegram of its own.
+    try:
+        bv_block, phrase = await _breakout_variants_section(today)
+        if bv_block:
+            fold.append(bv_block)
+            full.append(bv_block)
+        checked.append(phrase)
+    except Exception:
+        logger.exception("breakout-variants section render failed")
+
     head_md, fold_md, meta = compose_report(header, needs_you, needs_me, checked, fold, suppressed,
                                             full_sections=full, unchanged=unchanged, changes=changes)
     meta["snapshot"] = snapshot
@@ -3731,6 +3743,45 @@ def _spend_vs_pnl_message(agg: dict, *, window_start: date, today: date) -> str:
                          + " · ".join(f"{c['caller']} ${c['spend']:,.2f}" for c in named))
     lines += [f"{label[:1].upper() + label[1:]}: {detail}" for label, detail in _book_rows(agg)]
     return "\n".join(lines)
+
+
+_BREAKOUT_VARIANT_DAYS = 120      # calendar days of recorded breakout days the weekly table reads
+
+
+def _format_breakout_variants(result: dict) -> str:
+    """The compact block: one line per variant - settled trades, R per trade, total R - over the recorded days."""
+    from agents.market_intelligence.breakout_variant_scorer import format_table
+    first, last = result.get("first_day"), result.get("last_day")
+    title = (f"\U0001F9EA *Breakout rule variants, side by side (no money):* {result['n_days']} recorded "
+             f"day{'s' if result['n_days'] != 1 else ''}"
+             + (f", {first.strftime('%b')} {first.day} \u2013 {last.strftime('%b')} {last.day}" if first and last else ""))
+    legend = " · ".join(f"{v['key'].split('_')[0]} = {v['label']}" for v in result["variants"])
+    open_n = max((v["open"] for v in result["variants"]), default=0)
+    return "\n".join([title, "```", *format_table(result, compact=True), "```",
+                      f"_{legend}. n = closed trades, capR = total R after the position cap. Same days for every "
+                      f"variant; open trades are not in R (up to {open_n} open)._"])
+
+
+async def _breakout_variants_section(today: date) -> tuple[str, str]:
+    """(fold block, the "also checked" phrase). FAIL-OPEN: a failed read prints `unavailable: <reason>` in the
+    phrase and no block; no recorded day yet prints no block. Reads `mi_breakout_variant_path` only; the scoring
+    is `breakout_variant_scorer.Book` (pure), one recorded day at a time, off the event loop."""
+    try:
+        import asyncio
+        from agents.market_intelligence import db as _db
+        from agents.market_intelligence.breakout_variant_scorer import REGISTRY, Book
+        days = await _db.bvp_get_break_dates(today - timedelta(days=_BREAKOUT_VARIANT_DAYS), today)
+        if not days:
+            return "", "breakout variants: no recorded day yet"
+        book = Book(REGISTRY)
+        for d in days:                      # one day's minute bars in memory at a time
+            await asyncio.to_thread(book.add_day, d, await _db.bvp_get_paths(d, d))
+        result = book.result()
+    except Exception as e:  # loud-ok: named in the "also checked" line; the review still goes out
+        logger.exception("breakout-variants read failed")
+        return "", f"breakout variants: unavailable: {_short_reason(e)}"
+    return (_format_breakout_variants(result),
+            f"breakout variants: {len(result['variants'])} rule sets on {result['n_days']} recorded days")
 
 
 async def _spend_vs_pnl_section(today: date) -> tuple[str, str]:

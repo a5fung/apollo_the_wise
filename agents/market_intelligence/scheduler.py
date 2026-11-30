@@ -207,6 +207,7 @@ INTELLIGENCE_OWNED_JOB_IDS = frozenset({
     "chart_axis_shadow", "chart_axis_shadow_weekly_digest", "kill_scale_band_eval",
     "ladder_watchdog",  # #312 ADR 0022 L2 (2026-10-15; act step 2026-11-07) — nightly demotion-trigger read per paper/live strategy; registry + mi_live_trades READ, ONE audit row + its own page/episode rows, no phase/sizing/order write, no broker; on a breach ONE Telegram page with Demote / No action buttons (his press moves the phase, in ladder_press.py, never this job)
     "breakout_v1_list",  # breakout v1 PAPER phase 1 (2026-10-29) — the nightly list (mi_daily_closes + mi_security_types READ, mi_breakout_v1_list + ONE audit row WRITTEN) and ONE paper-chat Telegram naming tonight's names (only when the list is non-empty); no phase/sizing/order write, no strategy row, no broker import
+    "breakout_variant_recorder",  # 2026-11-29 — breakout RULE-VARIANT recorder; mi_breakout_v1_list + mi_daily_closes + Alpaca minute-bar READ, mi_breakout_variant_path + ONE audit row WRITTEN, no phase/sizing/order write, no broker import (gate 5j), SILENT (no Telegram on a normal night)
     "consolidation_breakout_shadow",  # #702 P6 (2026-10-17) — Consolidation Breakout forward SHADOW; mi_daily_closes + Alpaca minute-bar READ, four shadow tables + ONE audit row WRITTEN, no phase/sizing/order write, no broker import (gate 5j), SILENT (no Telegram on a normal night) — same DB-only shape as ladder_watchdog
     # data / RS / regime / crypto
     "nightly_data_pull", "baseline_refresh", "minute_volume_curves_refresh",
@@ -5512,6 +5513,21 @@ async def _consolidation_breakout_shadow_job():
                 f"{res['exit_rows']} exit row(s), skipped={res['skipped']}, timed_out={res['timed_out']}")
 
 
+async def _breakout_variant_recorder_job():
+    """17:59 ET mon-fri — the breakout RULE-VARIANT recorder (`breakout_variant_recorder.py`, 2026-11-29; no money,
+    SILENT): for every name on LAST night's breakout v1 list, today's path -> `mi_breakout_variant_path` (minute bars
+    for the names that traded through their level, one light row for the rest), then the forward daily bars of every
+    open path, ONE audit row. No order path, no strategy row. The date comes from `et_today()` (the #672 recovery
+    pin reaches it); a crash propagates to `audit_wrap`, which is the one Telegram. Imported INSIDE the function:
+    `scheduler.py` is on the execution image's module list and execution must never load this module."""
+    from agents.market_intelligence.collector import et_today
+    from agents.market_intelligence.breakout_variant_recorder import run_breakout_variant_recorder
+    res = await run_breakout_variant_recorder(et_today())
+    logger.info(f"breakout variant recorder: {res['path_rows']} path row(s) {res['status']}, forward bars on "
+                f"{res['fwd_rows']} of {res['fwd_open']} open path(s), skipped={res['skipped']}, "
+                f"timed_out={res['timed_out']}")
+
+
 async def _breakout_v1_list_job():
     """17:55 ET mon-fri — breakout v1 PAPER phase 1 (`breakout_v1_list.py`): tonight's list of names passing every
     v1 gate -> `mi_breakout_v1_list`, ONE audit row, ONE paper-chat message when the list is non-empty. No order
@@ -8179,6 +8195,17 @@ def start_scheduler() -> AsyncIOScheduler:
         audit_wrap(_breakout_v1_list_job, "breakout_v1_list"),
         CronTrigger(hour=17, minute=55, day_of_week="mon-fri", timezone="America/New_York"),
         id="breakout_v1_list",
+        replace_existing=True,
+        misfire_grace_time=600,
+    )
+
+    # Breakout RULE-VARIANT recorder (2026-11-29): 17:59 ET mon-fri — after the 17:00 nightly pull (today's daily
+    # bars) and clear of the 17:48 shadow / 17:55 list jobs. It reads LAST night's list, so tonight's 17:55 list
+    # write is not an input. SILENT, no order path, no strategy row. Intelligence-owned.
+    _scheduler.add_job(
+        audit_wrap(_breakout_variant_recorder_job, "breakout_variant_recorder"),
+        CronTrigger(hour=17, minute=59, day_of_week="mon-fri", timezone="America/New_York"),
+        id="breakout_variant_recorder",
         replace_existing=True,
         misfire_grace_time=600,
     )

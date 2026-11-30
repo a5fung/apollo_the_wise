@@ -5631,6 +5631,10 @@ async def initialize_schema() -> None:
         # Breakout v1 phase 1 (2026-10-29) — the nightly list + his grades, and mi_security_types.name for the
         # single-asset fund rule. Idempotent (`_BREAKOUT_V1_DDL`, end of this file).
         await conn.execute(_BREAKOUT_V1_DDL)
+        # Breakout RULE-VARIANT recorder (2026-11-29, `breakout_variant_recorder.py`): one path row per breakout v1
+        # list name per night - NO money, no order path, read by no live decision. Idempotent
+        # (`_BREAKOUT_VARIANT_DDL`, end of this file).
+        await conn.execute(_BREAKOUT_VARIANT_DDL)
 
         # #312 (2026-11-07) — the ladder's breach pages + episodes (his one-click Demote / No action). Idempotent
         # (`_LADDER_DDL`, end of this file). Owner doc: docs/architecture/dual_account.md §Demotion.
@@ -20286,6 +20290,170 @@ async def bv1_ungraded(nights: int = 5) -> list[dict]:
     pool = await get_pool()
     async with pool.acquire() as conn:
         rows = await conn.fetch(BV1_UNGRADED_SQL, int(nights))
+    return [dict(r) for r in rows]
+
+
+# ── Breakout RULE-VARIANT recorder (2026-11-29; NO money, NO order path) ─────────────────────────────────────────
+# Owner doc: docs/setups/consolidation_breakout.md §"Rule variants side by side". The job is
+# agents/market_intelligence/breakout_variant_recorder.py; the offline scorer is breakout_variant_scorer.py.
+# RECORD THE PATH, NOT THE RULES (exit_path_shadow.py): one row per (list night D, list name). A name whose next
+# session E traded through its list level carries E's regular-hours minute bars, the daily bars before E and the
+# daily bars after it (up to 61 sessions) - enough to score ANY selection / entry / stop / exit variant later with no
+# new capture. A name that did not break carries no bars (the variants still see the whole field that night).
+# Read by NO entry / sizing / order / safeguard / grading path. KEPT FOREVER (evidence, like mi_exit_path_shadow).
+_BREAKOUT_VARIANT_DDL = """
+    CREATE TABLE IF NOT EXISTS mi_breakout_variant_path (
+        scan_date   DATE NOT NULL,                      -- the list night D (mi_breakout_v1_list.scan_date)
+        ticker      TEXT NOT NULL,
+        break_date  DATE NOT NULL,                      -- E = the session after D
+        status      TEXT NOT NULL,                      -- recorded | no_break | no_minutes | no_daily_bar | void_split
+        broke       BOOLEAN NOT NULL DEFAULT FALSE,     -- E's daily high traded through `level`
+        list_rank   INT,                                -- the list row, copied as it stood that night ...
+        level       DOUBLE PRECISION,
+        adr20       DOUBLE PRECISION,
+        vol_bar     DOUBLE PRECISION,
+        close       DOUBLE PRECISION,
+        rs_best     DOUBLE PRECISION,
+        pick_score  DOUBLE PRECISION,
+        order_score DOUBLE PRECISION,
+        dollar_vol20 DOUBLE PRECISION,
+        rank_pick_model INT,
+        rank_order_score INT,
+        rank_dollar_volume INT,
+        ranked_by   TEXT,
+        grade       TEXT,
+        setup_version TEXT,                             -- the buy-rule version the list row was written under
+        narrow      JSONB,                              -- gates->'narrow' (the narrow reading)
+        gates       JSONB,                              -- ... and every gate's pass + value
+        e_bar       JSONB,                              -- E's daily bar {o,h,l,c,v}
+        minutes     JSONB,                              -- E's regular-hours minutes {m,o,h,l,c,v} (m = minutes since 09:30 ET)
+        minutes_feed TEXT,
+        pre_bars    JSONB,                              -- daily bars up to and including D {d,o,h,l,c,v}, oldest first
+        fwd_bars    JSONB,                              -- daily bars after E {d,o,h,l,c,v}, rewritten nightly until complete
+        fwd_n       INT NOT NULL DEFAULT 0,
+        fwd_cut     TEXT,                               -- why the forward path stops early (a split after E, a missing session)
+        complete    BOOLEAN NOT NULL DEFAULT FALSE,     -- 61 forward sessions stored, or cut for good
+        last_bar_date DATE,
+        recorded_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        PRIMARY KEY (scan_date, ticker)
+    );
+    CREATE INDEX IF NOT EXISTS idx_breakout_variant_path_break_date ON mi_breakout_variant_path(break_date);
+    CREATE INDEX IF NOT EXISTS idx_breakout_variant_path_open
+        ON mi_breakout_variant_path(break_date) WHERE status = 'recorded' AND complete = FALSE;
+"""
+
+BVP_STATUS_RECORDED = "recorded"
+BVP_RETRYABLE_STATUSES = ("no_minutes", "no_daily_bar")     # the only rows a later night may overwrite
+BVP_PATH_COLS = ("scan_date", "ticker", "break_date", "status", "broke", "list_rank", "level", "adr20", "vol_bar",
+                 "close", "rs_best", "pick_score", "order_score", "dollar_vol20", "rank_pick_model",
+                 "rank_order_score", "rank_dollar_volume", "ranked_by", "grade", "setup_version", "narrow", "gates",
+                 "e_bar", "minutes", "minutes_feed", "pre_bars")
+_BVP_PATH_JSONB = frozenset({"narrow", "gates", "e_bar", "minutes", "pre_bars"})
+# A row already written is NEVER overwritten, except a retryable one (the minutes / the daily bar were not there yet).
+BVP_PATH_UPSERT_SQL = (
+    f"INSERT INTO mi_breakout_variant_path ({', '.join(BVP_PATH_COLS)}) VALUES ("
+    + _jsonb_value_list(BVP_PATH_COLS, _BVP_PATH_JSONB)
+    + ") ON CONFLICT (scan_date, ticker) DO UPDATE SET "
+    + ", ".join(f"{c} = EXCLUDED.{c}" for c in BVP_PATH_COLS if c not in ("scan_date", "ticker"))
+    + ", updated_at = NOW() WHERE mi_breakout_variant_path.status IN ('no_minutes', 'no_daily_bar')"
+)
+BVP_FWD_UPDATE_SQL = """
+    UPDATE mi_breakout_variant_path
+       SET fwd_bars = $3::jsonb, fwd_n = $4, fwd_cut = $5, complete = $6, last_bar_date = $7, updated_at = NOW()
+     WHERE scan_date = $1 AND ticker = $2 AND status = 'recorded' AND complete = FALSE
+"""
+# A split after E that moved stored bars: the forward bars already stored (read before it) stay; nothing is appended.
+BVP_FWD_CUT_SQL = """
+    UPDATE mi_breakout_variant_path SET fwd_cut = $3, complete = TRUE, updated_at = NOW()
+     WHERE scan_date = $1 AND ticker = $2 AND status = 'recorded' AND complete = FALSE
+"""
+BVP_LIST_ROWS_SQL = """
+    SELECT scan_date, ticker, level, vol_bar, adr20, rs_best, close, list_rank, order_score, pick_score,
+           dollar_vol20, rank_pick_model, rank_order_score, rank_dollar_volume, ranked_by, grade, gates
+      FROM mi_breakout_v1_list WHERE scan_date = $1 ORDER BY list_rank
+"""
+BVP_OPEN_PATHS_SQL = """
+    SELECT scan_date, ticker, break_date, fwd_n FROM mi_breakout_variant_path
+     WHERE status = 'recorded' AND complete = FALSE AND break_date >= $1 ORDER BY ticker, break_date
+"""
+BVP_SCORER_COLS = ("scan_date", "ticker", "break_date", "status", "broke", "list_rank", "level", "adr20", "vol_bar",
+                   "close", "rs_best", "pick_score", "order_score", "dollar_vol20", "rank_pick_model",
+                   "rank_order_score", "rank_dollar_volume", "ranked_by", "grade", "setup_version", "narrow", "e_bar",
+                   "minutes", "pre_bars", "fwd_bars", "fwd_n", "fwd_cut", "complete")
+BVP_SCORER_SQL = (f"SELECT {', '.join(BVP_SCORER_COLS)} FROM mi_breakout_variant_path "
+                  "WHERE break_date >= $1 AND break_date <= $2 ORDER BY break_date, list_rank, ticker")
+
+
+async def bvp_get_list_rows(scan_date: date) -> list[dict]:
+    """The WHOLE list of night `scan_date` with its `gates` jsonb (the variant recorder's one list read)."""
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        rows = await conn.fetch(BVP_LIST_ROWS_SQL, scan_date)
+    return [dict(r) for r in rows]
+
+
+async def bvp_get_states(scan_date: date) -> dict[str, str]:
+    """{ticker: status} of the path rows already written for list night `scan_date`."""
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        rows = await conn.fetch(
+            "SELECT ticker, status FROM mi_breakout_variant_path WHERE scan_date = $1", scan_date)
+    return {r["ticker"]: r["status"] for r in rows}
+
+
+async def bvp_upsert_paths(rows: list[dict]) -> int:
+    if not rows:
+        return 0
+    vals = [_row_params(r, BVP_PATH_COLS, jsonb_dict=_BVP_PATH_JSONB) for r in rows]
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        await conn.executemany(BVP_PATH_UPSERT_SQL, vals)
+    return len(rows)
+
+
+async def bvp_get_open_paths(stale_before: date) -> list[dict]:
+    """Recorded paths whose forward bars are not complete yet and whose break day is not older than `stale_before`."""
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        rows = await conn.fetch(BVP_OPEN_PATHS_SQL, stale_before)
+    return [dict(r) for r in rows]
+
+
+async def bvp_update_forward(rows: list[dict]) -> int:
+    """`rows` = {scan_date, ticker, fwd_bars, fwd_n, fwd_cut, complete, last_bar_date}."""
+    if not rows:
+        return 0
+    vals = [(r["scan_date"], r["ticker"], _jsonb_param(r["fwd_bars"]), int(r["fwd_n"]), r.get("fwd_cut"),
+             bool(r["complete"]), r.get("last_bar_date")) for r in rows]
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        await conn.executemany(BVP_FWD_UPDATE_SQL, vals)
+    return len(rows)
+
+
+async def bvp_cut_forward(scan_date: date, ticker: str, reason: str) -> None:
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        await conn.execute(BVP_FWD_CUT_SQL, scan_date, ticker, reason)
+
+
+async def bvp_get_break_dates(start: date, end: date) -> list[date]:
+    """The recorded breakout days in [start, end], oldest first (the scorer reads them one day at a time: a day's
+    minute bars are a few MB, a season's would not fit the box)."""
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        rows = await conn.fetch(
+            "SELECT DISTINCT break_date FROM mi_breakout_variant_path WHERE break_date >= $1 AND break_date <= $2 "
+            "ORDER BY break_date", start, end)
+    return [r["break_date"] for r in rows]
+
+
+async def bvp_get_paths(start: date, end: date) -> list[dict]:
+    """Every path row with break_date in [start, end] (the offline scorer's read; `gates` is left out)."""
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        rows = await conn.fetch(BVP_SCORER_SQL, start, end)
     return [dict(r) for r in rows]
 
 
