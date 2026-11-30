@@ -108,11 +108,19 @@ NEEDS: dict[str, tuple[str, ...]] = {
 GLD_OZ_PER_SHARE = 0.09162
 SLV_OZ_PER_SHARE = 0.9027
 GS_SPOT_FACTOR = SLV_OZ_PER_SHARE / GLD_OZ_PER_SHARE      # x GLD/SLV = gold price / silver price
+# Copper / gold is DISPLAYED as copper $ per pound over gold $ per ounce, x1000 (operator 2026-11-30; ~1.2-1.8), not
+# the ETF ratio CPER/GLD (~0.1). Gold $/oz = GLD / GLD_OZ_PER_SHARE. CPER is a FUTURES fund, so its price is not
+# proportional to spot over time: each month's factor = (FRED PCOPPUSDM, $/metric ton, / 2204.62 lb) / mean(CPER
+# close over that month's sessions); a month with no FRED value yet uses the latest month that has one. DISPLAY ONLY:
+# PCOPPUSDM is not in FRED_IDS / NEEDS, so no vote, score or freshness reads it; missing -> the plain CPER/GLD.
+COPPER_FRED_ID = "PCOPPUSDM"
+LB_PER_TONNE = 2204.62
+CG_UNIT = " Cu $/lb ÷ Au $/oz ×1000"
 # Per-leg natural-unit display table: id -> (unit, decimals, sign back to natural, scale). X holds the ORIENTED
 # value (up = tighter); natural = X * sign * scale. F1 is -net_liq in $ millions, shown as $ trillions.
 RAW_SPEC: dict[str, tuple[str, int, float, float]] = {
     "C3": ("%", 2, 1.0, 1.0), "F1": ("$tn", 2, -1.0, 1e-6), "F2": ("%", 2, 1.0, 1.0), "R1": ("%", 2, 1.0, 1.0),
-    "R2": ("%", 2, 1.0, 1.0), "D1": ("$", 2, 1.0, 1.0), "M1": ("", 2, 1.0, GS_SPOT_FACTOR), "M2": ("", 4, -1.0, 1.0),
+    "R2": ("%", 2, 1.0, 1.0), "D1": ("$", 2, 1.0, 1.0), "M1": ("", 2, 1.0, GS_SPOT_FACTOR), "M2": ("", 4, -1.0, 1.0),   # M2 shows CG_UNIT when copper_gold_display() has a series
     "K1": ("", 4, -1.0, 1.0), "K5": ("", 4, -1.0, 1.0),
 }
 RAW_SESSIONS = 63
@@ -359,6 +367,29 @@ def _r(v, nd: int):
     return round(v, nd) if math.isfinite(v) else None
 
 
+def copper_gold_display(inp: Inputs, grid: pd.DatetimeIndex) -> np.ndarray | None:
+    """Copper $/lb over gold $/oz x1000 on the grid, or None when PCOPPUSDM / CPER / GLD are missing (the caller
+    then keeps the plain CPER/GLD). Display only: nothing in compute() or the votes reads this."""
+    cu = inp.fred.get(COPPER_FRED_ID)
+    if cu is None or inp.adj is None or not {"CPER", "GLD"} <= set(inp.adj.columns):
+        return None
+    cu = cu.dropna()
+    cper, gld = _closes(inp.adj, "CPER", grid)[0], _closes(inp.adj, "GLD", grid)[0]
+    if cu.empty or not np.isfinite(cper).any():
+        return None
+    mon = grid.to_period("M")
+    mean = pd.Series(cper, index=grid).groupby(mon).mean()          # NaN-skipping mean of each month's sessions
+    spot = pd.Series(cu.values / LB_PER_TONNE, index=cu.index.to_period("M"))
+    spot = spot[~spot.index.duplicated(keep="last")]
+    fac = (spot / mean.reindex(spot.index)).dropna()
+    fac = fac[np.isfinite(fac) & (fac > 0)]
+    if fac.empty:
+        return None
+    f = fac.reindex(mean.index.union(fac.index)).sort_index().ffill().reindex(mon)
+    out = (cper * f.values) / (gld / GLD_OZ_PER_SHARE) * 1000.0
+    return np.where(np.isfinite(out), out, np.nan)
+
+
 def _held(m20: np.ndarray, m50: np.ndarray) -> dict:
     """Sessions the 20-day has sat on its current side of the 50-day (same run rule as a leg's trend_sessions)."""
     rs = _run_start(_side(m20, m50))
@@ -426,6 +457,10 @@ def build_block(inp: Inputs, generated_at: datetime | None = None,
                          if tl else None))
         nat = c.X[lid].values * (RAW_SPEC[lid][2] * RAW_SPEC[lid][3])
         unit, nd = RAW_SPEC[lid][0], RAW_SPEC[lid][1]
+        if lid == "M2":
+            cg = copper_gold_display(inp, grid)
+            if cg is not None:
+                nat, unit, nd = np.where(np.isnan(c.X[lid].values), np.nan, cg), CG_UNIT, 2
         m20n, m50n = _ma(nat, 20), _ma(nat, 50)
         row["raw"] = {"unit": unit, "nd": nd, "latest": _r(nat[-1], nd), "ma20": _r(m20n[-1], nd),
                       "ma50": _r(m50n[-1], nd), **_trail(nat, nd, grid)}
@@ -514,7 +549,8 @@ DEFINITIONS = {
             "sheet's Wednesday level on Friday). A stale or failed source reads unavailable and votes 0.",
     "seeds": "JNK and gold/silver tiles use raw prices (as charted); the indicator rows use dividend-adjusted closes.",
     "raw": "Each indicator's own value in its natural units (not flipped to up = tighter), with its 20- and "
-           "50-session averages and the last 63 sessions.",
+           "50-session averages and the last 63 sessions. Gold/silver is the spot ratio; copper/gold is copper $ per "
+           "pound over gold $ per ounce x1000 (copper priced from FRED's monthly copper price, CPER-calibrated).",
     "hy_spread": "ICE BofA US High Yield spread (FRED BAMLH0A0HYM2), percent; change against 21 sessions earlier.",
 }
 
@@ -629,12 +665,12 @@ async def collect_inputs(now_et: datetime | None = None) -> Inputs:
     async with httpx.AsyncClient(timeout=20.0, follow_redirects=True) as client:
         adj, raw, *res = await asyncio.gather(
             bars(ADJ_TICKERS, "all", "alpaca_adj"), bars(RAW_TICKERS, "raw", "alpaca_raw"),
-            *(_fetch_fred(client, sid, FRED_START, now_et.date()) for sid in FRED_IDS),
+            *(_fetch_fred(client, sid, FRED_START, now_et.date()) for sid in FRED_IDS + (COPPER_FRED_ID,)),
             return_exceptions=True)
     for bar_res in (adj, raw):          # bars() isolates its own fetch errors; anything else is a real failure
         if isinstance(bar_res, BaseException):
             raise bar_res
-    for sid, r in zip(FRED_IDS, res):
+    for sid, r in zip(FRED_IDS + (COPPER_FRED_ID,), res):
         if isinstance(r, BaseException):
             errors[f"fred_{sid}"] = f"{type(r).__name__}: {r}"[:200]
         else:

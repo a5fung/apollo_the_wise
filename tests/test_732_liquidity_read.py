@@ -550,12 +550,13 @@ def test_gold_silver_is_displayed_as_the_spot_ratio_not_the_etf_price_ratio(prod
 
 def test_the_scale_changes_no_vote_score_or_side():
     base = L.build_block(_inputs())
-    saved = L.RAW_SPEC["M1"]
+    saved, saved_f = L.RAW_SPEC["M1"], L.GS_SPOT_FACTOR
     try:
         L.RAW_SPEC["M1"] = (saved[0], saved[1], saved[2], 1.0)       # the old, unscaled display
+        L.GS_SPOT_FACTOR = 1.0                                       # ...on the seed tile too
         old = L.build_block(_inputs())
     finally:
-        L.RAW_SPEC["M1"] = saved
+        L.RAW_SPEC["M1"], L.GS_SPOT_FACTOR = saved, saved_f
     for key in ("score", "groups", "groups_tight", "composite_turns", "composite_trend", "caution"):
         assert base[key] == old[key], key
     for a, b in zip(base["legs"], old["legs"]):
@@ -565,7 +566,7 @@ def test_the_scale_changes_no_vote_score_or_side():
     ga, gb = base["seeds"]["gold_silver"], old["seeds"]["gold_silver"]
     for k in ("vs_ma20", "vs_ma50", "ma20_vs_ma50", "ma20_vs_ma50_sessions", "chg_1m_pct"):
         assert ga[k] == gb[k], k
-    assert 75 < ga["latest"] < 95 and 75 < gb["latest"] < 95        # the seed uses the factor directly
+    assert 75 < ga["latest"] < 95 and 7 < gb["latest"] < 11         # scaled vs the raw ETF ratio (factor really off)
 
 
 def test_compute_never_sees_the_display_factor():
@@ -580,3 +581,59 @@ def test_tiles_carry_series_trend_and_held_sessions(prod_block):
         assert t["ma20_vs_ma50"] in ("above", "below", "at") and t["ma20_vs_ma50_sessions"] >= 0
     assert prod_block["seeds"]["jnk"]["ma20_vs_ma50"] == "below"
     json.dumps(prod_block, allow_nan=False)
+
+
+# ───────────────────────────────────────────────────────────────── 7. copper / gold shown as $/lb over $/oz x1000
+def _with_copper(inp=None, drop_months=0):
+    inp = inp or _inputs()
+    cu = L.parse_fred_csv((FIX / "PCOPPUSDM.csv").read_text())
+    inp.fred[L.COPPER_FRED_ID] = cu.iloc[:len(cu) - drop_months] if drop_months else cu
+    return inp
+
+
+def test_copper_gold_displays_dollars_per_pound_over_dollars_per_ounce():
+    b = L.build_block(_with_copper())
+    r = next(l for l in b["legs"] if l["id"] == "M2")["raw"]
+    assert r["unit"] == L.CG_UNIT and r["nd"] == 2 and 1.0 < r["latest"] < 2.2
+    assert r["series"][-1] == r["latest"] and len(r["series"]) == len(r["ma50_series"]) == 63
+
+
+def test_copper_gold_calibrates_to_the_months_own_spot_and_carries_the_latest_month_forward():
+    inp = _with_copper()
+    inp.fred[L.COPPER_FRED_ID] = inp.fred[L.COPPER_FRED_ID].copy()
+    grid = L.session_grid(inp.adj)
+    cg = L.copper_gold_display(inp, grid)
+    cper = inp.adj["CPER"].reindex(grid)
+    cu = inp.fred[L.COPPER_FRED_ID]
+    m = cper.index.to_period("M")
+    mid = pd.Period("2026-08", "M")                      # a month with its own FRED value
+    sel = m == mid
+    lb = cu[cu.index.to_period("M") == mid].iloc[0] / L.LB_PER_TONNE
+    # copper $/lb implied by the display, averaged over that month, equals FRED's spot (the calibration)
+    implied_lb = cg[sel] / 1000.0 * (inp.adj["GLD"].reindex(grid)[sel] / L.GLD_OZ_PER_SHARE)
+    assert abs(implied_lb.mean() - lb) < 1e-6
+    # a month after the last FRED month uses the latest factor (Sept)
+    last = cu.index[-1].to_period("M")
+    later = m > last
+    assert later.any()
+    f_last = (cu.iloc[-1] / L.LB_PER_TONNE) / cper[m == last].mean()
+    exp = cper[later] * f_last / (inp.adj["GLD"].reindex(grid)[later] / L.GLD_OZ_PER_SHARE) * 1000
+    assert np.allclose(cg[later], exp)
+
+
+def test_copper_gold_falls_back_to_the_etf_ratio_with_no_unit_when_fred_copper_is_missing():
+    b = L.build_block(_inputs())
+    r = next(l for l in b["legs"] if l["id"] == "M2")["raw"]
+    assert r["unit"] == "" and r["nd"] == 4 and r["latest"] < 0.5
+
+
+def test_the_copper_display_changes_no_vote_score_or_side():
+    a, b = L.build_block(_with_copper()), L.build_block(_inputs())
+    for key in ("score", "groups", "groups_tight", "composite_turns", "composite_trend", "caution", "unavailable"):
+        assert a[key] == b[key], key
+    for x, y in zip(a["legs"], b["legs"]):
+        for k in ("status", "trend", "trend_since", "trend_sessions", "fast", "turn"):
+            assert x.get(k) == y.get(k), (x["id"], k)
+    ca, cb = L.compute(_with_copper()), L.compute(_inputs())
+    assert ca.X["M2"].equals(cb.X["M2"]) and ca.vote.equals(cb.vote)
+    assert -0.5 < ca.X["M2"].dropna().iloc[-1] < 0                  # compute still sees -(CPER/GLD)
