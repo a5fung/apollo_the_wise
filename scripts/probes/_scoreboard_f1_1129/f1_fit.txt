@@ -1,0 +1,17 @@
+# F1 fit 2017-20: his buys 212 on 130 nights; other eligible names 13825 (median 99 a night); live top 5 now 97
+
+## F1a not stretched: (close/EMA21-1)/ADR20 <= a: keeps his buys / cuts the rest / his buys in top 5   (bar >= 90% / >= 30%)
+  0.5: 48.1% / 73.3% / 79  
+  0.75: 63.7% / 63.8% / 100  
+  1.0: 70.3% / 53.6% / 93  
+  1.25: 81.6% / 44.3% / 103  
+  1.5: 86.8% / 35.7% / 102  
+  -> STOPPED (no passing plateau cell)
+
+## F1b liquid: 20-day median dollar volume >= f: keeps his buys / cuts the rest / his buys in top 5   (bar >= 90% / >= 30%)
+  20000000.0: 92.0% / 43.3% / 97  PASS
+  30000000.0: 84.4% / 56.1% / 94  
+  50000000.0: 76.4% / 69.9% / 92  
+  75000000.0: 69.3% / 78.3% / 84  
+  100000000.0: 65.1% / 82.7% / 81  
+  -> STOPPED (no passing plateau cell)

@@ -1,0 +1,12 @@
+SET
+b|count
+1|6
+2|9
+3|12
+4|41
+5|74
+6|313
+(6 rows)
+ERROR:  column "strategy_name" does not exist
+LINE 2:  FROM mi_paper_trades t WHERE strategy_name ILIKE '%breakout...
+                                      ^

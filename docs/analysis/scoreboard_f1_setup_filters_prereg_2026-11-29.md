@@ -1,5 +1,9 @@
 # Scoreboard F1 — two list filters at OUR buy night: not stretched (late) and liquid — prereg, before any read
 
+⛔ STOPPED 2026-11-29 on 2017-20: neither filter has a passing plateau. Not stretched: keeping 90% of his buys is not reachable on the grid (1.5 keeps 87%, cuts 36%). Liquid: $20M keeps 92% and cuts 43% (passes) but $30M keeps 84%, so no neighbour passes. 2021-24 not read. `scripts/probes/_scoreboard_f1_1129/f1_fit.{py,txt}`.
+
+**Finding found while checking how live picks (read-only prod, 2026-11-29):** the live paper book has NO rank cap — any narrow list name that breaks first takes a slot. In the last 3 weeks its 27 placed breakout buys came mostly from deep in the list (ranks 21-253; 3 from the top 5), while 6 top-5 names and 9 rank 6-10 names broke out and got no slot (`live_paper_buys_rank_1129.out`, `live_missed_by_slots_rank_1129.out`). The 2026-11-13 slot study (`cb_pick_model_2026-11-13.md` §Slot mechanics) measured exactly this case: break-only with no rank cap takes ~4 of his 138 test-year buys (the random floor); capping to the list's top 10 / 20 / 40 takes 28 / 28 / 30. The 11-14 wiring expected the pick model to roughly double his buys taken; without a cap the ranking only orders names breaking in the same minute.
+
 **Scoreboard row:** F1, layer: selection (list filters; nothing changes in live) — on `docs/analysis/breakout_scoreboard.md`.
 
 - **Why:** his direction 2026-11-29 ("setup filter ... Then liquidity"); W3 found his buys are bought from inside the base the night before, while the late names he rejects are already run up. Live fills the first 5 names to break, so a FILTER (fewer, better names) reaches live trades; a ranking change does not.
