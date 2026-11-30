@@ -72,6 +72,7 @@
 - Intraday truth: fills, the entry-day stop and "dead volume" are read from daily bars; his 5% stop "below a recent low" is approximated by the inside day's low.
 - His judgement calls: wedging flags, overhead supply, earnings dates, market filter, re-buys after a failed breakout are not modelled.
 - Arm B abstains on a gap over its entry while Arm S fills at the open: the arms differ in what a gap does.
+- The arms share candidates, not the same traded flags: Arm B refuses a first break whose stop would be wider than 8% (101 of 234, all eras), while Arm S caps the stop at 8% and takes the flag.
 - Narrow inside-day stops make R large for small moves; the width split and % return are there to show it, not to rescue a result.
 - The shipped management replay has no EMA trail until 10 held closes exist and exits a gap-down at the stop price; kept as shipped for every arm.
 - A pivot that re-anchors makes a new flag key, so one visual flag can yield more than one trade in either arm.
@@ -108,7 +109,7 @@ Depth split, fit era, E2 (E1 in brackets):
 - Order flow, all eras, counted before any settle: 178 inside-day signals, 57 cancelled by a trade under the inside low, 9 replaced by a newer inside day; Arm B 234 first breaks, 101 rejected for a stop wider than 8%, 10 gap-overs with no fill.
 - Anchor to #610 (B3, E1, by year): 2022 n = 19 mean −0.11R (the #610 table: 19, −0.11R); 2023 n = 19, −0.47R (20, −0.49R); 2024 n = 24, +0.09R (26, +0.32R). The differences are the gap-over breaks the settler now refuses (#667) and detector changes since 09-10.
 
-Three Arm-S trades checked by hand against the raw bars (first, middle and last by entry date; all agree with the probe):
+Three Arm-S trades checked by hand against the raw bars (first, middle and last by entry date; all agree with the probe). All three were stop-outs, so the scale-out and trail-exit path was not hand-checked:
 
 | ticker | inside day (high / low, volume rank in flag) | fill | stop | exit |
 |---|---|---|---|---|
@@ -121,3 +122,36 @@ Three Arm-S trades checked by hand against the raw bars (first, middle and last 
 - One crash, in the scan stage, before any outcome existed: the #610 worker reads a field the settler no longer returns for a gap-over break (#667, shipped after 09-10). Fixed in the probe by handing the #610 worker an empty result for that one shape (`_FdForThe610Worker`); the #610 file and the detector are untouched, and the worker's outcome fields are dropped anyway. No frozen rule changed.
 - One constant: the 15% depth line got a 1e-9 tolerance for float noise, before the freeze commit.
 - The fit run printed the all-era order-flow counts above (signals, rejects) — counts, no outcomes.
+
+### Confirm era 2025-01-01 .. 2026-11-27 — read once, after the fit verdict was committed (`84919531`)
+
+- **Nothing to hold: the fit era was a null, and the confirm era agrees.** All three entries lose a little per trade and are indistinguishable: Arm S −0.09R, Arm H −0.09R, Arm B −0.06R on the sourced management (gaps −0.04R, bootstrap 95% about −0.9..+0.9).
+- **Final verdict against the frozen bar: NULL.** On our detector's candidates, buying the break of a dead-volume inside day inside the flag is not better than buying the flag high, and neither makes money.
+
+| arm | exit | n | mean R | median R | win (R>0) | >=3R | >=5R | sum R |
+|---|---|---|---|---|---|---|---|---|
+| B (ours) | E2 (primary) | n = 68 | −0.06 | −1.00 | 21% | 4% | 3% | −4.0 |
+| S (inside day) | E2 (primary) | n = 47 | −0.09 | −1.00 | 21% | 4% | 2% | −4.4 |
+| H (hybrid) | E2 (primary) | n = 64 | −0.09 | −1.00 | 20% | 5% | 3% | −6.0 |
+| B (ours) | E1 (+3R/−1R) | n = 68 | −0.11 | −1.00 | 28% | 13% | 0% | −7.8 |
+| S (inside day) | E1 (+3R/−1R) | n = 47 | −0.15 | −1.00 | 21% | 21% | 0% | −7.0 |
+| H (hybrid) | E1 (+3R/−1R) | n = 64 | −0.24 | −1.00 | 22% | 16% | 0% | −15.5 |
+
+Depth split, confirm era, E2 (E1 in brackets):
+
+| arm | flags <= 15% deep | flags 15–25% deep |
+|---|---|---|
+| B (ours) | n = 32, mean −0.30R (−0.48R) | n = 36, mean +0.15R (+0.21R) |
+| S (inside day) | n = 15, mean −0.53R (−0.47R) | n = 32, mean +0.11R (0.00R) |
+| H (hybrid) | n = 32, mean −0.30R (−0.48R) | n = 32, mean +0.11R (0.00R) |
+
+- **Depth: Soreide's claim that shallow flags break out better is not visible on our candidates.** On the sourced management the deeper flags (15–25%) read better than the shallow ones in both eras for Arm B (the pre-registered read) and Arm S, with Arm H flat in the fit era (−0.17R against −0.20R); on the +3R/−1R bet the same holds in the confirm era, while in the fit era shallow reads slightly better (Arm B −0.15R against −0.21R). Not judged, and no cell is clearly above zero.
+- The entry-day stop rule matters a great deal for Arm B in this era and is why it was frozen first: with the shipped replay as it is, Arm B reads +1.21R, but +44R of its +82R total is one trade (AMSC 2025-06-23) whose stop sat 1% under the entry and whose entry-day low went through it, and +14R is another of the same kind (ODD 2025-05-22, stop 0.5% under). Under either reading Arm S (+0.25R as shipped) does not beat Arm B.
+- Entry-day stops: 20 of 68 for B, 17 of 47 for S. One Arm-S entry had fewer than 12 forward sessions and is not counted.
+- Per-trade files: `<scratchpad>/htf_inside/out/trades_fit.csv` and `trades_confirm.csv`; run logs `read_fit.txt`, `read_confirm.txt`, `scan_log.txt` (and the crash, `scan_log_crash1.txt`) beside them.
+
+### What is left untested (for whoever picks HTF up next)
+
+- Soreide's flag definition (3–5 weeks long, his trend stack) on top of his entry: our candidates' flags are as short as 3 sessions, so "an inside day near the right side of the flag" is often day 4 of a young flag.
+- An intraday read of the entry day: 36–38% of inside-day entries trade through the inside low the same day; minute bars would say which came first.
+- The stop: his is about 5% below a recent low; the inside day's own low is tighter (median 3.5%).
