@@ -118,3 +118,56 @@ Smoke gate counts (first 1,500 tickers, X = 10%; first failed gate per pre-scree
 - **2021 and early 2022:** the 200-day rule cannot be computed before 2022-08-11 for a stock with bars from the start of the pull.
 - **Small samples:** under 30 trades a mean R describes those trades, not the setup.
 - Fit-era trades entered late in 2024 use 2025 bars for their exits.
+
+## RESULT
+
+### Fit era 2021-09-07 .. 2024-12-31 — NULL, too few to read; the stop rule fires (written before the confirm era was read)
+
+- **Verdict against the frozen bar: NULL — too few to read.** The re-read definition admits about four times as many candidate-days as round 1 and still no entry reaches the 30 trades the bar needs: 16 flag-high buys, 23 inside-day buys, 23 hybrid buys.
+- **STOP RULE: the HTF candidate-definition track stops here.** No round 3 on Soreide's definition. The confirm era is read once below, for the record.
+- **The one positive number is his own example.** The inside-day buy reads +0.41R on n = 23, and all of it is ASTS 2024-07-23 at +17.2R — the buy the definition was fitted to keep. Without it the inside-day buy reads −0.36R on n = 22; without the top five, −0.85R. That trade says his ASTS entry worked; it says nothing about the definition.
+- **The flag-high buy and the hybrid lose** (−0.31R, −0.35R), with no trade at +3R or better.
+- **Population sizes:** L2 candidate-days n = 670 fit / 859 confirm (round 1: 194 / 155; ours: 1,207 / 1,355), on 144 stocks and 200 pole tops across both eras; 60 stocks in the fit era, 33 of them also in ours. Across both eras: 77 first flag-high breaks, of which 31 refused on a stop wider than 8% and 2 unfillable; 70 inside-day signals, 26 cancelled under the inside day's low, 5 replaced by a newer one; 1 trade dropped as the same flag bought twice.
+
+| population / arm | exit | n | mean R | median R | win (R>0) | >=3R | >=5R | sum R | mean R without top 5 | best |
+|---|---|---|---|---|---|---|---|---|---|---|
+| A (ours) / B flag-high | E2 (primary) | n = 55 | −0.03 | −0.29 | 33% | 2% | 2% | −1.8 | −0.38 | +9.6 |
+| A (ours) / S inside day | E2 (primary) | n = 63 | −0.28 | −1.00 | 19% | 5% | 2% | −17.4 | −0.69 | +10.3 |
+| A (ours) / H hybrid | E2 (primary) | n = 59 | −0.19 | −1.00 | 22% | 3% | 2% | −11.1 | −0.60 | +10.3 |
+| L2 (his, re-read) / B flag-high | E2 (primary) | n = 16 | −0.31 | −1.00 | 19% | 0% | 0% | −5.0 | −1.00 | +2.8 |
+| L2 (his, re-read) / S inside day | E2 (primary) | n = 23 | +0.41 | −1.00 | 26% | 9% | 4% | +9.4 | −0.85 | +17.2 |
+| L2 / S inside day, without ASTS (not judged) | E2 (primary) | n = 22 | −0.36 | −1.00 | 23% | 5% | 0% | −7.8 | n/a | +3.2 |
+| L2 (his, re-read) / H hybrid | E2 (primary) | n = 23 | −0.35 | −1.00 | 22% | 0% | 0% | −8.1 | −0.95 | +2.8 |
+| L (round 1) / B flag-high | E2 (primary) | n = 3 | −0.60 | −1.00 | 33% | 0% | 0% | −1.8 | n/a | +0.2 |
+| L (round 1) / S inside day | E2 (primary) | n = 4 | −1.00 | −1.00 | 0% | 0% | 0% | −4.0 | n/a | −1.0 |
+| L (round 1) / H hybrid | E2 (primary) | n = 3 | −1.00 | −1.00 | 0% | 0% | 0% | −3.0 | n/a | −1.0 |
+| A (ours) / B flag-high | E1 (+3R/−1R) | n = 55 | −0.18 | −1.00 | 27% | 9% | 0% | −10.1 | −0.50 | +3.0 |
+| A (ours) / S inside day | E1 (+3R/−1R) | n = 63 | −0.13 | −1.00 | 24% | 19% | 0% | −8.0 | −0.40 | +3.0 |
+| A (ours) / H hybrid | E1 (+3R/−1R) | n = 59 | −0.18 | −1.00 | 25% | 12% | 0% | −10.7 | −0.48 | +3.0 |
+| L2 (his, re-read) / B flag-high | E1 (+3R/−1R) | n = 16 | −0.09 | −1.00 | 25% | 19% | 0% | −1.4 | −1.00 | +3.0 |
+| L2 (his, re-read) / S inside day | E1 (+3R/−1R) | n = 23 | +0.06 | −1.00 | 26% | 26% | 0% | +1.3 | −0.76 | +3.0 |
+| L2 (his, re-read) / H hybrid | E1 (+3R/−1R) | n = 23 | −0.02 | −1.00 | 26% | 22% | 0% | −0.4 | −0.86 | +3.0 |
+
+- **Verdict inputs (E2, L2 against A):** flag-high buy gap −0.28R (bootstrap 95% −0.98 .. +0.48); inside-day buy gap +0.68R (−0.57 .. +2.52, the width is ASTS); hybrid gap −0.17R (−0.83 .. +0.50). No arm has n >= 30, so none is judged on returns.
+- A and round-1 L reproduce the previous studies exactly (n = 55 / 63 / 59 and 3 / 4 / 3, same means).
+- **Tail:** in 62 L2 trades across the three entries, two reached +3R (ASTS +17.2R, PRVB +3.2R, both inside-day buys) and one +5R. Take the top five out of any arm and what is left is close to all stop-outs (−1.00R / −0.85R / −0.95R).
+- **Not judged — the variants, fit era, E2 (B / S / H):** length 15–25 (L2n) n = 11 / 10 / 13, mean −0.39R / −0.39R / −0.22R; wedge rule on (L2w) n = 10 / 17 / 16, mean −0.32R / −0.32R / −0.33R (it drops ASTS); ASTS depth allowance (L2a) identical to L2; X = 8% n = 17 / 25 / 24, mean −0.46R / +0.30R / −0.52R (ASTS again); X = 3% n = 20 / 20 / 24, mean −0.60R / −0.38R / −0.65R. No variant reaches 30 trades; every positive cell is the ASTS trade.
+- Not judged: A restricted to entries after L2's first possible day (2022-08-11) reads n = 48 / 59 / 53, mean +0.06R / −0.29R / −0.17R.
+- Not judged: on the management replay as shipped (no entry-day stop rule) L2 reads −0.23R / +0.65R / −0.06R; 6 of 16 flag-high buys, 4 of 23 inside-day buys and 8 of 23 hybrid buys traded through their stop on the entry day.
+- Nasdaq split (not judged): 14 of 16 flag-high buys and 17 of 23 inside-day buys were entered with QQQ above both averages; the flag-high buys in that state read −0.45R.
+- **Does a frozen entry buy his buy days?** ASTS: yes — the candidate day 07-22 is an inside day on the flag's lowest volume and the inside-day entry buys 07-23 at 13.13 (he bought near $13). CDNA is in the confirm era and is reported there.
+- Gate counts, all eras (first failed gate per pre-screened universe day, X = 10%): not enough history n = 42,414; flag length outside 10–25 n = 113,356; pole under 90% from the low n = 12,836; flag deeper than 25% n = 28,299; flag volume not below the pole's n = 5,642; trend stack n = 4,869; pullback inside the pole n = 2,180; pole under 90% from the base high n = 2,718; passes all n = 1,529 (of which n = 616 would fail the dropped wedge rule).
+
+Three L2 candidates drawn with seed 1129 from the 33 fit-era flags traded by Arm B or S (the third is a non-stop-out by the draw itself, no replacement). Every value was recomputed from the raw csv with separate pandas code (`<scratchpad>/htf_inside/out_r2/verify/check3.py`) and agrees with the probe:
+
+| ticker, candidate day (n = 1 each) | pole | flag | trend (50 / 150 / 200-day, 200-day 21 sessions ago) | trade |
+|---|---|---|---|---|
+| CDXC 2024-11-20 | low 3.16 on 2024-09-11, base high 3.51, top 7.08 on 2024-11-06: 2.24x the low, 2.02x the base high; worst give-back 22% | n = 10 sessions, high 7.67, low 6.22, depth 12.1%; mean volume 1.17M vs 1.39M in the pole | 4.45 / 3.55 / 3.32, was 2.87 | inside day 7.61 / 7.26 on the flag's lowest volume; filled 7.61 on 11-21; 11-22 low 7.09 under the stop: −1R |
+| VKTX 2023-01-17 | low 3.54 on 2022-12-12, base high 4.47, top 9.62 on 2022-12-30: 2.72x, 2.15x; worst give-back 19% | n = 10 sessions, high 9.40, low 7.97, depth 17.2%; 2.05M vs 12.55M | 5.72 / 4.07 / 3.67, was 3.16 | inside day 9.25 / 8.72; filled 9.25 on 01-18; 01-19 low 8.70 under the stop: −1R |
+| IMVT 2022-12-12 | low 5.09 on 2022-09-30, base high 5.42, top 13.82 on 2022-11-28: 2.71x, 2.55x; worst give-back 31% | n = 10 sessions, high 15.02, low 12.40, depth 10.3%; 1.05M vs 1.36M | 11.63 / 6.90 / 6.48, was 5.68 | flag-high buy 15.02 on 12-13 (high 15.26, low 14.58, fillable), stop 14.18 (the 10-day average); trail exit 01-11, +2.30R (the exit path itself was not recomputed by hand) |
+
+- **What the hand-check shows about the definition:** all three were taken on session 10, and in CDXC and IMVT the "flag high" (7.67, 15.02) is ABOVE the pole top read (7.08, 13.82) — the stock was still making highs inside the 10% tolerance. All three would fail the dropped wedge rule. This reading admits stocks that are still climbing, not only ones resting in a flag.
+
+### Crashes and changes after the freeze
+
+- No crash. No frozen rule changed. Added after the fit run, structure or arithmetic only: the "without ASTS" row, and the hand-check script.
