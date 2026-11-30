@@ -272,25 +272,41 @@ def verdict(rows):
 
 
 # ── population ───────────────────────────────────────────────────────────────────────────
-def load_population(rows):
+def load_population(rows, first_day):
+    """One row per (ticker, day), newest id. `first_day` = the first stored estimate day.
+    IN-WINDOW alerts (on/after first_day) are the judged population: the repeat rule runs
+    on them first, so an alert that can never have a fresh read cannot drop one that can.
+    Earlier alerts are kept for the wide-read tables only, and one of them is dropped when
+    it sits within the overlap span of a kept alert on either side."""
     seen = {}
     for r in rows:
         k = (r["ticker"], _d(r["alert_date"]))
         if k not in seen or int(r["id"]) > int(seen[k]["id"]):
             seen[k] = r
-    alerts, dropped, last = [], 0, {}
-    for (t, d) in sorted(seen):
-        if t in last and (d - last[t]).days <= OVERLAP_CAL_DAYS:
+    kept, dropped = {}, 0                      # ticker -> kept alert days
+    core = sorted(k for k in seen if k[1] >= first_day)
+    pre = sorted(k for k in seen if k[1] < first_day)
+    for (t, d) in core + pre:                  # in-window first, so they always win
+        if any(abs((d - x).days) <= OVERLAP_CAL_DAYS for x in kept.get(t, [])):
             dropped += 1
             continue
-        last[t] = d
-        r = seen[(t, d)]
-        alerts.append({"ticker": t, "alert_date": d, "gap_pct": _f(r.get("gap_pct")),
-                       "score_tier": r.get("score_tier"), "judge_tier": r.get("judge_tier"),
-                       "catalyst_type": r.get("catalyst_type"),
-                       "realized_q0": _f(r.get("realized_q0_yoy_pct")),
-                       "realized_prior": _f(r.get("prior_sales_yoy_pct"))})
+        kept.setdefault(t, []).append(d)
+    alerts = []
+    for t in sorted(kept):
+        for d in sorted(kept[t]):
+            r = seen[(t, d)]
+            alerts.append({"ticker": t, "alert_date": d, "in_window": d >= first_day,
+                           "gap_pct": _f(r.get("gap_pct")),
+                           "score_tier": r.get("score_tier"), "judge_tier": r.get("judge_tier"),
+                           "catalyst_type": r.get("catalyst_type"),
+                           "realized_q0": _f(r.get("realized_q0_yoy_pct")),
+                           "realized_prior": _f(r.get("prior_sales_yoy_pct"))})
     return alerts, len(rows) - len(seen), dropped
+
+
+def scope(alerts, rname):
+    """Fresh-read tables (the judged ones) hold in-window alerts only; wide-read tables hold all."""
+    return [a for a in alerts if a["in_window"]] if rname == "fresh" else alerts
 
 
 def session_calendar(close_rows):
@@ -323,7 +339,7 @@ def fmt_pct(x):
     return "n/a" if x is None else f"{x * 100:.1f}%"
 
 
-def stage1(alerts, raw_dupes, overlap_dropped, cal, est_rows):
+def stage1(alerts, raw_dupes, overlap_dropped, cal, est_rows, first_day):
     print("=" * 96)
     print("STAGE 1 — composition only (no price read)")
     print("=" * 96)
@@ -345,25 +361,29 @@ def stage1(alerts, raw_dupes, overlap_dropped, cal, est_rows):
         al["cal_i"] = i
         al["settled"] = {w: (i is not None and i + w <= len(cal) - 1) for w in (W_PRIMARY, W_SECONDARY)}
     print(f"alerts whose day is not a session: {sum(1 for a in alerts if a['cal_i'] is None)}")
+    inw = [a for a in alerts if a["in_window"]]
+    print(f"SCOPE: first stored estimate day {first_day}. IN-WINDOW alerts (on/after it) = {len(inw)}: the "
+          f"fresh-read tables, their unknown arm and both verdicts use these only. The {len(alerts) - len(inw)} "
+          f"earlier alerts appear in the wide-read tables only.")
     for w in (W_PRIMARY, W_SECONDARY, 60):
-        n = sum(1 for a in alerts if a["cal_i"] is not None and a["cal_i"] + w <= len(cal) - 1)
-        print(f"alerts with {w} forward sessions in the calendar: {n}")
+        n = sum(1 for a in inw if a["cal_i"] is not None and a["cal_i"] + w <= len(cal) - 1)
+        print(f"in-window alerts with {w} forward sessions in the calendar: {n}")
     print(f"alerts with any honest-window row: {sum(1 for a in alerts if a['n_read_rows'])}")
     for tid, ptype, _, _ in TESTS:
         for rname in ("fresh", "wide"):
             key = (tid, rname)
             print(f"\n-- test {tid} ({ptype} consensus), {rname} read --")
-            for scope, pred in (("all alerts", lambda a: True),
+            for label, pred in (("all alerts", lambda a: True),
                                 (f"settled {W_PRIMARY} sessions", lambda a: a["settled"][W_PRIMARY]),
                                 (f"settled {W_SECONDARY} sessions", lambda a: a["settled"][W_SECONDARY])):
-                sub = [a for a in alerts if pred(a)]
+                sub = [a for a in scope(alerts, rname) if pred(a)]
                 arms = Counter(a[key]["arm"] for a in sub)
                 arms2 = Counter(a[key]["arm2"] for a in sub)
-                print(f"  {scope:<22} n={len(sub):<4} durable(>=25%)={arms['durable']:<4} rest={arms['rest']:<4} "
+                print(f"  {label:<22} n={len(sub):<4} durable(>=25%)={arms['durable']:<4} rest={arms['rest']:<4} "
                       f"unknown={arms['unknown']:<4} | at >=40%: durable={arms2['durable']} rest={arms2['rest']}")
-            why = Counter(a[key]["info"].get("reason") for a in alerts if a[key]["status"] != "ok")
+            why = Counter(a[key]["info"].get("reason") for a in scope(alerts, rname) if a[key]["status"] != "ok")
             print("  unknown, by reason:", dict(why.most_common()))
-            ok = [a for a in alerts if a[key]["status"] == "ok"]
+            ok = [a for a in scope(alerts, rname) if a[key]["status"] == "ok"]
             if ok:
                 lags = Counter(a[key]["info"]["lag"] for a in ok)
                 gs = sorted(a[key]["growth"] for a in ok)
@@ -374,18 +394,18 @@ def stage1(alerts, raw_dupes, overlap_dropped, cal, est_rows):
                       f"mixed-snapshot pairs {sum(1 for a in ok if a[key]['info']['mixed_snapshot'])}; "
                       f"base period already ended {sum(1 for a in ok if a[key]['info']['base_ended'])}")
     # descriptive: source disagreement on the quarter proxy (which source wins = his call)
-    both = [a for a in alerts if a[("Q", "fresh")]["growth"] is not None and a["finnhub_q_growth"] is not None]
+    both = [a for a in inw if a[("Q", "fresh")]["growth"] is not None and a["finnhub_q_growth"] is not None]
     flip = sum(1 for a in both if arm_of(a[("Q", "fresh")]["growth"], BAR_PRIMARY)
                != arm_of(a["finnhub_q_growth"], BAR_PRIMARY))
     print(f"\nFinnhub vs yfinance on the quarter proxy (Finnhub has no analyst count, so it is never an arm): "
           f"{len(both)} alerts have both; {flip} land on opposite sides of the 25% line")
     # descriptive: the realized leg's coverage
-    r0 = sum(1 for a in alerts if a["realized_q0"] is not None)
-    r1 = sum(1 for a in alerts if a["realized_prior"] is not None)
+    r0 = sum(1 for a in inw if a["realized_q0"] is not None)
+    r1 = sum(1 for a in inw if a["realized_prior"] is not None)
     print(f"realized leg coverage (descriptive, not a condition of any arm): just-reported quarter growth "
           f"stored for {r0} alerts; prior-quarter growth stored for {r1}")
     for tid in ("A", "Q"):
-        d = [a for a in alerts if a[(tid, "fresh")]["arm"] == "durable"]
+        d = [a for a in inw if a[(tid, "fresh")]["arm"] == "durable"]
         full = sum(1 for a in d if a["realized_q0"] is not None and a["realized_q0"] >= REALIZED_BAR_PCT)
         print(f"  test {tid} fresh durable alerts: {len(d)}; of them realized just-reported growth >= 25%: {full}")
     for t, d in LABELLED:
@@ -398,11 +418,11 @@ def stage1(alerts, raw_dupes, overlap_dropped, cal, est_rows):
                   f"({fmt_pct(a[('A', 'fresh')]['growth'])}), quarter-proxy arm {a[('Q', 'fresh')]['arm']} "
                   f"({fmt_pct(a[('Q', 'fresh')]['growth'])})")
     with open(os.path.join(HERE, "arms.tsv"), "w", encoding="utf-8") as fh:
-        fh.write("ticker\talert_date\tA_fresh\tA_fresh_growth\tA_wide\tQ_fresh\tQ_fresh_growth\tQ_wide\t"
+        fh.write("ticker\talert_date\tin_window\tA_fresh\tA_fresh_growth\tA_wide\tQ_fresh\tQ_fresh_growth\tQ_wide\t"
                  "settled15\tsettled30\n")
         for a in alerts:
             fh.write("\t".join(str(x) for x in (
-                a["ticker"], a["alert_date"], a[("A", "fresh")]["arm"], fmt_pct(a[("A", "fresh")]["growth"]),
+                a["ticker"], a["alert_date"], a["in_window"], a[("A", "fresh")]["arm"], fmt_pct(a[("A", "fresh")]["growth"]),
                 a[("A", "wide")]["arm"], a[("Q", "fresh")]["arm"], fmt_pct(a[("Q", "fresh")]["growth"]),
                 a[("Q", "wide")]["arm"], a["settled"][W_PRIMARY], a["settled"][W_SECONDARY])) + "\n")
 
@@ -424,11 +444,11 @@ def load_bars(close_rows):
 def outcome(tbars, alert_date, cal, cal_i, w):
     """(dict | None, reason). Reach in daily ranges: (max HIGH over sessions +1..+w minus the
     alert-day close) / (mean (high-low)/close over the 20 bars before the alert day x that close)."""
-    day0 = [b for b in tbars if b["d"] == alert_date and b["c"]]
+    day0 = [b for b in tbars if b["d"] == alert_date and b["c"] and b["c"] > 0]
     if not day0:
         return None, "no_alert_day_bar"
     c0 = day0[0]["c"]
-    prior = [b for b in tbars if b["d"] < alert_date][-ADR_WINDOW:]
+    prior = [b for b in tbars if b["d"] < alert_date and b["c"] and b["c"] > 0][-ADR_WINDOW:]
     vals = [(b["h"] - b["l"]) / b["c"] for b in prior if b["h"] is not None and b["l"] is not None and b["c"]]
     if len(vals) < ADR_MIN_BARS:
         return None, "short_history"
@@ -436,7 +456,7 @@ def outcome(tbars, alert_date, cal, cal_i, w):
     if adr <= 0:
         return None, "zero_range"
     end = cal[cal_i + w]
-    fwd = [b for b in tbars if alert_date < b["d"] <= end and b["c"]]
+    fwd = [b for b in tbars if alert_date < b["d"] <= end and b["c"] and b["c"] > 0]
     if not fwd:
         return None, "no_forward_bars"
     span = prior + day0[:1] + fwd
@@ -476,7 +496,7 @@ def stage2(alerts, cal, bars):
             for bar_name, arm_key in (("25%", "arm"), ("40%", "arm2")):
                 for w in (W_PRIMARY, W_SECONDARY):
                     judged = rname == "fresh" and arm_key == "arm" and w == W_PRIMARY
-                    sub = [a for a in alerts if w in a["out"]]
+                    sub = [a for a in scope(alerts, rname) if w in a["out"]]
                     print(f"\n-- test {tid} ({ptype}) | {rname} read | bar {bar_name} | {w} sessions | "
                           f"{'JUDGED' if judged else 'reported, not judged'} --")
                     for arm in ("durable", "rest", "unknown"):
@@ -630,8 +650,22 @@ def selftest():
     # population: duplicate (ticker, day) keeps the newest id; a repeat inside 21 days is dropped
     pop = [{"ticker": "AAA", "alert_date": "2026-10-06", "id": "7"}, {"ticker": "AAA", "alert_date": "2026-10-06", "id": "9"},
            {"ticker": "AAA", "alert_date": "2026-10-20", "id": "11"}, {"ticker": "AAA", "alert_date": "2026-11-20", "id": "12"}]
-    kept, dup, rep = load_population(pop)
+    kept, dup, rep = load_population(pop, D(2026, 9, 3))
     assert [(a["alert_date"]) for a in kept] == [D(2026, 10, 6), D(2026, 11, 20)] and dup == 1 and rep == 1
+    assert all(a["in_window"] for a in kept)
+    # an alert before the first stored day can never be judged, so it must not drop an in-window one:
+    # 08-25 (before) and 09-08 (in-window) are 14 days apart -> the in-window alert stays, the earlier goes
+    pop2 = [{"ticker": "BBB", "alert_date": "2026-08-25", "id": "1"}, {"ticker": "BBB", "alert_date": "2026-09-08", "id": "2"},
+            {"ticker": "BBB", "alert_date": "2026-07-01", "id": "3"}]
+    kept, dup, rep = load_population(pop2, D(2026, 9, 3))
+    assert [(a["alert_date"], a["in_window"]) for a in kept] == [(D(2026, 7, 1), False), (D(2026, 9, 8), True)], kept
+    assert rep == 1 and [a["alert_date"] for a in scope(kept, "fresh")] == [D(2026, 9, 8)] and len(scope(kept, "wide")) == 2
+    # a zero close in the prior bars is skipped, never divided by
+    zb = [{"d": D(2026, 9, 1) + timedelta(days=i), "h": 10.5, "l": 9.5, "c": 10.0, "split": False,
+           "split_applied": None} for i in range(40)]
+    zb[5] = dict(zb[5], c=0.0)
+    zcal = [b["d"] for b in zb]
+    assert outcome(zb, zcal[20], zcal, 20, 15)[1] is None
     # outcome: reach in daily ranges, and the suspect-bar guard
     cal = [D(2026, 9, 1) + timedelta(days=i) for i in range(40)]
     tb = [{"d": d, "h": 10.5, "l": 9.5, "c": 10.0, "split": False, "split_applied": None} for d in cal]
@@ -652,10 +686,13 @@ def main(argv):
     pop_rows = parse_psv("q_pop_out.txt")
     est_rows = parse_psv("q_est_out.txt")
     close_rows = parse_psv("q_closes_out.txt")
-    alerts, raw_dupes, overlap_dropped = load_population(pop_rows)
+    if not est_rows:
+        sys.exit("q_est_out.txt holds no rows — nothing to read")
+    first_day = min(_d(r["as_of_date"]) for r in est_rows)
+    alerts, raw_dupes, overlap_dropped = load_population(pop_rows, first_day)
     cal = session_calendar(close_rows)
     classify(alerts, load_estimates(est_rows))
-    stage1(alerts, raw_dupes, overlap_dropped, cal, est_rows)
+    stage1(alerts, raw_dupes, overlap_dropped, cal, est_rows, first_day)
     if "--outcomes" in argv:
         stage2(alerts, cal, load_bars(close_rows))
     else:

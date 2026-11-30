@@ -1,7 +1,7 @@
 # #333 STEP-0 — does projected revenue growth split the big winners among real EP alerts? (prereg, FROZEN before any data)
 
 - **The question (PLAN #333, review `analyst_estimates_60d_accrual_333`):** Pradeep's durable catalyst is at least 2 quarters of realized high revenue growth plus at least 4 quarters of PROJECTED high revenue growth. The rubric already scores the realized leg. On real EP alerts, do names whose stored analyst forecasts showed high projected growth on the alert day produce big winners more often than the rest?
-- **Status:** every rule below is frozen in this commit together with the probe `scripts/probes/_333_step0_1130/` (`q_pop.sql`, `q_est.sql`, `q_closes.sql`, `analyze.py`). No prod row has been read to write this: the author cannot reach prod, and the only facts used are the coverage counts in the task brief (checked 2026-11-30) and the code. Before the freeze `analyze.py` ran its inline selftest and one end-to-end pass on made-up rows.
+- **Status:** every rule below is frozen in this commit together with the probe `scripts/probes/_333_step0_1130/` (`q_pop.sql`, `q_est.sql`, `q_closes.sql`, `analyze.py`). No prod row has been read to write this: the author cannot reach prod, and the only facts used are the coverage counts in the task brief (checked 2026-11-30) and the code. Before the freeze `analyze.py` ran its inline selftest and one end-to-end pass on made-up rows. Frozen in two commits, both before any data: the first held the full definitions; the second (a pre-data review fix) scoped the judged tables to alerts on or after the first stored estimate day and guarded a zero close.
 - **THE LINE:** read-only evidence, $0, no LLM call, no new fetch. Nothing in `agents/` changes. The durability axis is a detection-criterion change: his sign-off and CHANGE_PROCESS come before anything ships, shadow included, whatever this reads.
 - **The tail is the target, never the median** (`measure-the-tail-not-the-median`). Medians are printed as a secondary line and decide nothing.
 
@@ -21,9 +21,10 @@ Consequence: projected growth here is always **one forecast divided by another f
 
 ## Population (fixed before any outcome)
 
-- Every live-source row of `mi_ep_alerts` with `alert_date >= 2026-06-01`, one per (ticker, alert day), newest id (the table has no unique key on the pair). The honest window decides which of them have a forecast; nothing before the first stored day (09-03) can have a fresh one.
+- **Judged population (in-window):** every live-source row of `mi_ep_alerts` dated on or after the first stored estimate day (the smallest `as_of_date` in the table, 09-03 per the brief), one per (ticker, alert day), newest id (the table has no unique key on the pair). Every fresh-read table, its unknown arm and both verdicts use these alerts only.
+- **Earlier alerts (06-01 up to that day)** are pulled too and appear in the wide-read tables only, where a later read can honestly reach back to the last filing. They can never have a fresh read, so they are kept out of the judged tables and out of the judged unknown arm (a June alert is a different period, not a coverage hole).
 - **Safeguard-blocked alerts are INCLUDED** (`real-eps-regardless-of-safeguards`): no join to trades, orders, breakers or tiers. No tier or catalyst filter.
-- A repeat alert on the same ticker within 21 calendar days of a kept alert is dropped and counted (its window overlaps the first one's).
+- A repeat alert on the same ticker within 21 calendar days of a kept alert is dropped and counted (its window overlaps the first one's). The rule runs on in-window alerts first, so an earlier alert that cannot be judged never drops one that can.
 - His labelled EPs in the window (CHPT 2026-09-03, PENG 2026-10-07, `docs/methodology/operator_labelled_eps.md`) are printed with the arm each lands in. Two names decide nothing.
 
 ## The read (frozen)
