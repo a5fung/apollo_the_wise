@@ -2065,22 +2065,6 @@ async def _stop_resting_now(trade_id: int, account_mode: str) -> bool:
         return False
 
 
-async def _send_no_stop_pages(pairs: list, label: str) -> None:
-    """One "No stop on ..." page per account mode, each tagged with the TRADE ROW's mode (#699: the tag
-    picks the chat, so a paper ticker must not reach the main chat nor a live one the paper group).
-    A ticker whose row carries no mode gets the MODE UNKNOWN tag (main chat), never a guessed book.
-    `pairs` is one (ticker, account_mode) per TRADE, never a map keyed by ticker: the same ticker can
-    be unprotected in both books in one pass, and a per-ticker key would send the live one to paper."""
-    groups: dict = {}
-    for t, m in pairs:
-        groups.setdefault(m, []).append(t)
-    for m, ts in groups.items():
-        await send_telegram_message(
-            f"{strategy_mode_prefix(m)}🚨 *No stop on {', '.join(ts)}* — the {label} stop refresh "
-            f"could not place one. The position is unprotected for the next session."
-        )
-
-
 async def _stop_refresh(*, include_same_day: bool, label: str) -> int:
     """Shared body for both stop-refresh passes. The ONLY difference between them is
     whether same-day fills are in scope — see each caller's docstring for why.
@@ -2272,7 +2256,18 @@ async def _stop_refresh(*, include_same_day: bool, label: str) -> int:
             f"{label}: could not place a stop for {', '.join(unprotected)}",
             json.dumps({"pass": label, "tickers": unprotected}),
         )
-        await _send_no_stop_pages(unprotected_pairs, label)
+        # One page per account mode, each tagged with the TRADE ROW's mode (#699: the tag picks the
+        # chat, so a paper ticker never reaches the main chat nor a live one the paper group; TENB
+        # 2026-11-30). Pairs per TRADE, never keyed by ticker: the same ticker can be unprotected in
+        # both books in one pass. A row with no mode gets the MODE UNKNOWN tag (main chat).
+        no_stop_groups: dict = {}
+        for _t, _m in unprotected_pairs:
+            no_stop_groups.setdefault(_m, []).append(_t)
+        for _m, _ts in no_stop_groups.items():
+            await send_telegram_message(
+                f"{strategy_mode_prefix(_m)}🚨 *No stop on {', '.join(_ts)}* — the {label} stop refresh "
+                f"could not place one. The position is unprotected for the next session."
+            )
 
     # #527 Part 1 — proof-of-run, UNCONDITIONAL (fires even when nothing needed doing;
     # that all-quiet case is exactly what was previously unprovable). Per-ticker

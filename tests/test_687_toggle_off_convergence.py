@@ -88,6 +88,14 @@ CLIENT_ID_1129 = ("2026-11-29 (same bug fix, the remaining site in these paths) 
                   "already did: the SAME order (price, shares, side, account), only client_order_id None -> "
                   "apollo_{mode}_...")
 ALLOWED = {
+    's21_refresh_genuinely_uncovered': {
+        'why': ("2026-11-30 (TENB 1579): the stop refresh's 'No stop on X' page carries the trade row's mode "
+                "tag so a paper trade's page reaches the paper chat (#699); same text, tag added"),
+        'pages': [
+            "💰 LIVE-$ 🚨 *STOP FAILED — position NAKED:* KOD\nBoth attempts to place @ $58.00 failed (Exception).\n10 sh unprotected — remediation runs at 4:05 PM ET.",
+            "💰 LIVE-$ 🚨 *No stop on KOD* — the Post-close stop refresh could not place one. The position is unprotected for the next session.",
+        ],
+    },
     's02_1645_exit_sale_rejected_restored': {
         'why': CLIENT_ID_1129,
         'broker_calls': [
@@ -260,7 +268,9 @@ def test_the_allow_list_names_only_real_scenarios_and_says_why():
 
 
 def test_every_exception_from_main_is_one_of_the_named_changes():
-    """Five changes are built on this baseline, and nothing else may differ:
+    """Six changes are built on this baseline, and nothing else may differ:
+      * 2026-11-30 (TENB 1579) — the stop refresh's "No stop on X" page carries the trade row's mode tag (s21's
+        page): the same text with the live tag in front, so a paper trade's page reaches the paper chat;
       * 2026-11-29 — the failed-exit stop restore's FIRST attempt carries a mode-bound client order id like its
         retry (s02, s03, s41): the same calls as main with client_order_id None -> apollo_live_...;
       * 2026-11-28 — the watchdog's fallback and the stream's stop restores carry a mode-bound client order id
@@ -274,7 +284,8 @@ def test_every_exception_from_main_is_one_of_the_named_changes():
         "s02_1645_exit_sale_rejected_restored", "s03_1645_exit_restore_through_the_price",
         "s14_stream_queued_sale_cancelled_stop_restored",
         "s15_stream_queued_sale_expired_restore_through_the_price",
-        "s16_watchdog_fresh_entry_without_a_stop", "s27_1645_job_unstamped_trade_trail_raise",
+        "s16_watchdog_fresh_entry_without_a_stop", "s21_refresh_genuinely_uncovered",
+        "s27_1645_job_unstamped_trade_trail_raise",
         "s35_refresh_replace_through_the_price", "s36_watchdog_fallback_through_the_price",
         "s37_stream_partial_exit_cancelled_restore_through_the_price",
         "s41_1645_exit_sale_rejected_broker_unreadable"]
