@@ -3265,3 +3265,10 @@ Recorded: in the variant simulator the number of open positions is a variant set
 > "We don't need to do this now, but stronger convictions have more capatical since not all 20 positions are equal weight, this may be where ranking comes in"
 
 Recorded for later (not now, his words): a sizing variant in the variant simulator — positions weighted by conviction, the ranking giving the weight (top-ranked names larger, the tail smaller), against equal weight at the same position count. Only after the recorder has collected enough days for the count variants.
+
+## 2026-11-29 — HTF: flag depth sets the entry (shared tweet, Leif Soreide — NOT Qullamaggie)
+He shared a screenshot of a tweet by Leif Soreide (@LeifSoreide), "saw this on HTF". Transcribed:
+> "With High Tight Flags, the depth of the flag influences where I look to buy. A breakout from a flag correcting 15% or less has better odds than one from a flag correcting closer to 25%. On shallow flags, I'll buy the breakout to new highs, where a normal 5% stop is more likely to hold. On deeper flags, I lean toward an earlier entry inside the flag, usually off an inside day on dead volume."
+(The tweet also advertises a free write-up with 8 rules and CELH / ASTS / CDNA marked up — not read.)
+
+How it maps to Apollo (`docs/setups/htf.md`): our flag-depth gate admits ≤25% on the low and has ONE entry (close above the flag high on ≥150% volume). Every candidate-day already records `depth_on_low` / `depth_on_close` (#610), so his split (≤15% vs 15-25%) can be measured on what we hold without new data. The deep-flag entry (inside day on dead volume, inside the flag) would be a SEPARATE named setup with its own buy and stop (SETUP vs FAMILY) — not a tweak to the breakout. A third source: supplementary, never ground truth over Qullamaggie's own trades. HTF stays behind EP and breakouts in priority; no change made.
