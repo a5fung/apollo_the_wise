@@ -1,5 +1,7 @@
 # Scoreboard W3 — two setup checks from his chart read: LATE (no rest) and WIDE END (needs to tighten) — prereg, before any score
 
+⛔ STOPPED 2026-11-29 on the 2017-20 labels: no cell of either grid passes. LATE catches at most 24% of his late rejections (bar 50%); WIDE END reaches 57% only by also dropping 17% of his buys and 43% of the names he liked. Diagnostic after the stop: on the stream day his late rejections and the names he liked look alike (both already at or above the prior 10-day high, about 0.8 daily ranges over the 10-day average); his buys, the night before, sit 0.5 daily ranges UNDER the prior 10-day high. The stream-day labels cannot separate late from liked; what differs is that he buys from inside the base before the run. 2021 not read. `scripts/probes/_scoreboard_w3_1129/w3_score.{py,txt}`.
+
 **Scoreboard row:** W3, layer: selection (two candidate list checks, scored on labels; nothing changes in live) — on `docs/analysis/breakout_scoreboard.md`.
 
 - **His definitions (2026-11-29, on the W3 pages):** late = "extended with multi day up with no rest and digestion"; not tight = "ended with a wider bar the previous days, so needs to tighten up again perhaps".
