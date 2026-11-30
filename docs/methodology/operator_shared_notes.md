@@ -3255,3 +3255,8 @@ Recorded as the definitions for the two setup checks (scoreboard W3): LATE = sev
 > "instead of going in circles, we should run parellel paper trades, is that possible? We can have multiple variations of the rules, the best ones we have and run them all in parallel and refine them in parallel so we cna collect data for multiple candidates and improve until we settle on one; instead of keep testing and updating one paper setup. Unless there's a limit, we should run many that are candidates, ones that are as close to qullamaggie as possible, and our finer variations, etc."
 
 Recorded: (1) the breakout target widens from his exact buys to GOOD SETUPS — his buys plus the setups he liked but skipped (W1: 28% of the breakouts he discussed). A filter is judged on not excluding good setups; the ranking on picking the best of them. His exact buys stay the recall check. (2) Parallel candidates: run several rule variants side by side on live data instead of one paper setup at a time, then keep the winner.
+
+## 2026-11-29 — Qullamaggie has no fixed position count (chat)
+> "qullamaggie doesn't really have position # limits, although ofcourse limit by funds but I've seen him have 10-15 or even 20 positions in raging bull runs though not everything is breakout setups, how should we take that into account"
+
+Recorded: in the variant simulator the number of open positions is a variant setting, not a constant — 5 (live paper today), 10, 15, 20, and a funds-limited variant (no count, total exposure capped by the account). The live paper cap of 5 shared slots is a safeguard and stays his call; the simulation measures what each count would have taken and missed.
