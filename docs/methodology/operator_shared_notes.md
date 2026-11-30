@@ -3294,3 +3294,9 @@ Source: *The High Tight Flag*, Leif Soreide / Champion Team Trading, version 12,
 **His examples:** CELH 2020-06-18 (flag 18%, double inside day ~$9.70 pre-split), ASTS 2024-07-23 (flag just over 25%, dead-volume inside day, ~$13), CDNA 2026-08-19 and 2026-09-04 (flag 9.5%, double inside day ~$50.50).
 
 No change made — any criteria change goes through CHANGE_PROCESS; HTF stays behind EP and breakouts.
+
+## 2026-11-29 — HTF buy points: run variations side by side, early inside-day buys included (chat)
+> "How about the variation on buy points, I think early buys inside days would be considered"
+> "Similar to breakouts, we can test variations"
+
+Recorded: HTF gets the same no-money variant setup as breakouts — record every HTF flag's path nightly (daily + minute bars while the flag is open, then forward bars), and score many buy-point / stop / exit variants on the same live days: our flag-high buy, Leif Soreide's dead-volume inside-day buy inside the flag (and double inside day), his depth hybrid, with his stop (~5% below a recent low, max 8%) beside the tight inside-day-low stop. Inside-day buys stay under consideration despite the 11-29 daily-bar null, which used the tight stop.
