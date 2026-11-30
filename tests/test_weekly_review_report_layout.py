@@ -852,3 +852,51 @@ def test_the_closed_pnl_query_windows_on_the_et_close_date_and_pins_no_book():
     assert "GROUP BY account_mode" in sql
     assert "pnl_attribution" not in sql and "account_mode = '" not in sql
     assert conn.fetch.await_args.args[1:] == (date(2026, 9, 22), date(2026, 10, 21))
+
+
+def test_one_incident_is_one_line_and_one_disposition(monkeypatch):
+    """2026-11-29: one Friday-morning incident (`ep_candidate_parse_error`, 07:00-09:55 ET, every 5
+    minutes) read 12 rows quiet + 25 rows live in the Sunday review (each row judged on its OWN
+    age), and the head listed all 25 as separate Needs-me items. Now the type's newest row decides
+    for every row, and several live rows of one type are ONE line. MUTATIONS: `ref = at` in
+    `_dispose_error_row` -> mixed dispositions; the per-row head list restored -> 25 head lines."""
+    rows = [_err("ep_candidate_parse_error", "x", 50.0 - i * 5 / 60,           # straddles 48h
+
+                 summary=f"{3000 - i} of 13253 snapshot rows dropped") for i in range(36)]
+    out = _run_errors(monkeypatch, rows, [])
+    t = out["top_types"][0]
+    assert {d["disposition"] for d in t["rows"]} == {"live"}
+    assert out["open_total"] == 36
+    lines = sr.collapse_error_rows(t)
+    assert len(lines) == 1 and lines[0].startswith("ep_candidate_parse_error ×36 — live:")
+    head, fold, meta = _assemble(monkeypatch, audit_errors=out)
+    assert head.count("ep_candidate_parse_error") == 1 and meta["needs_me"] == 1
+
+
+def test_an_incident_that_stopped_goes_quiet_as_a_whole(monkeypatch):
+    """The same incident read three days on: every row quiet, none open, none in the head."""
+    rows = [_err("ep_candidate_parse_error", "x", 72.0 - i * 5 / 60) for i in range(36)]   # newest 69h
+    out = _run_errors(monkeypatch, rows, [])
+    assert {d["disposition"] for d in out["top_types"][0]["rows"]} == {"quiet"} and out["open_total"] == 0
+
+
+def test_live_rows_of_different_jobs_stay_separate_lines(monkeypatch):
+    """One restart cancels two jobs under ONE type (`job_cancelled_error`): each job must stay named in
+    the head with its ledger note. MUTATION: group live rows by type alone -> job A vanished."""
+    def job_row(job_id, hours_ago):
+        return _err("job_cancelled_error", json.dumps({"job_id": job_id, "rows_written": None}),
+                    hours_ago, summary=f"{job_id}: cancelled — restart mid-run; outcome unknown")
+    out = _run_errors(monkeypatch, [job_row("A", 3), job_row("B", 3)], [])
+    lines = sr.collapse_error_rows(out["top_types"][0])
+    assert len(lines) == 2 and any("A:" in l for l in lines) and any("B:" in l for l in lines)
+    head, fold, meta = _assemble(monkeypatch, audit_errors=out)
+    assert meta["needs_me"] == 2 and head.count("no re-run or hand-close in the job ledger") == 2
+
+
+def test_an_undated_row_stays_live_and_never_borrows_another_rows_age(monkeypatch):
+    """A row whose time cannot be read is unknown, so live - even beside a dated row 3 days old."""
+    rows = [_err("foo_error", "x", 72.0), {"event_type": "foo_error", "summary": "y", "detail": "x",
+                                           "created_at": None}]
+    out = _run_errors(monkeypatch, rows, [])
+    disp = sorted(d["disposition"] for d in out["top_types"][0]["rows"])
+    assert disp == ["live", "quiet"]

@@ -142,8 +142,9 @@ def test_repeated_error_rows_collapse_to_one_line_per_type():
 
 def test_collapse_error_rows_names_each_disposition_once_and_every_live_row():
     """Direct unit: a quiet group is one span line; a recovered group is one line carrying its `why`;
-    every LIVE row keeps its own line (live rows are the ones the head escalates). MUTATION M10: the live
-    rows cut to the first - the second live row vanished."""
+    LIVE rows of one source are one line with their count (11-29: one incident wrote 25 live lines into
+    the head); rows of DIFFERENT jobs stay separate lines (test_weekly_review_report_layout). MUTATION M10
+    (re-pinned 11-29): the count dropped from the collapsed line - "×2" vanished."""
     def row(disp, when, why, summary="x"):
         return {"disposition": disp, "when": when, "why": why, "summary": summary, "at": None}
     entry = {"event_type": "foo_failed", "count": 6, "days_ago": 3, "last_seen": "2026-10-08", "rows": [
@@ -159,7 +160,8 @@ def test_collapse_error_rows_names_each_disposition_once_and_every_live_row():
     assert "5–9 of 100 rows failed" in quiet[0]                         # digit runs that differ become a range
     recovered = [l for l in lines if "recovered" in l]
     assert len(recovered) == 1 and "foo_job ran clean Tue 10-06 10:00 ET" in recovered[0]
-    assert len([l for l in lines if "live" in l]) == 2
+    live = [l for l in lines if "live" in l]
+    assert len(live) == 1 and "foo_failed ×2 — live:" in live[0] and "Boom: b" in live[0]
     assert sr.collapse_error_rows({"event_type": "bar_error", "count": 2, "days_ago": 5,
                                    "last_seen": "2026-10-06"})[0].endswith("disposition unknown")
 

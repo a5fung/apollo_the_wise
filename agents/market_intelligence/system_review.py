@@ -310,8 +310,16 @@ async def _assemble_report(metrics: dict, summary: str, window_start: date, toda
             # An older metrics shape (no dispositions) - fail toward surfacing, and say so.
             needs_me += [f"{t['event_type']} ×{t['count']} (last seen {t.get('last_seen')}) — "
                          f"disposition unknown, older metrics shape" for t in types]
-        needs_me += [f"{d['why']} — no re-run or hand-close in the job ledger" if d.get("job_id")
-                     else d["why"] for d in open_rows]
+        # one line per TYPE (11-29: one Friday-morning incident wrote 25 live rows and the head
+        # listed every one, burying the rest of the review) - the fold keeps the detail
+        for t in types:
+            for grp in _live_groups(t.get("rows") or []):
+                if len(grp) == 1:
+                    d = grp[0]
+                    needs_me.append(f"{d['why']} — no re-run or hand-close in the job ledger"
+                                    if d.get("job_id") else d["why"])
+                else:
+                    needs_me.append(_collapsed_live_line(t.get("event_type") or "?", grp))
         suppressed += ae.get("dispositioned") or []
         n_rows = ae.get("total") or 0
         if n_rows:
@@ -1135,9 +1143,31 @@ def _when_span(whens: list[str]) -> str:
     return f"{whens[0]}–{whens[-1]}"
 
 
+def _live_groups(rows: list[dict]) -> list[list[dict]]:
+    """The LIVE rows of one type, grouped by source: one group per job for job-class rows (a restart
+    cancels several jobs under one type, and each job must stay named), one group for the rest."""
+    groups: dict = {}
+    for d in rows:
+        if d.get("disposition") == "live":
+            groups.setdefault(d.get("job_id"), []).append(d)
+    return list(groups.values())
+
+
+def _collapsed_live_line(t: str, live: list[dict]) -> str:
+    """Several LIVE rows of one type and source -> ONE line: the count, the span and the newest dated
+    row's own words (the head's Needs-me line and the errors section use the same form)."""
+    span = _when_span([r.get("when") for r in live])
+    dated = [r for r in live if r.get("at")]
+    newest = max(dated, key=lambda r: r["at"]) if dated else live[-1]
+    why = str(newest.get("why") or newest.get("summary") or "?")
+    lead = f"{t} — "
+    why = why[len(lead):] if why.startswith(lead) else why
+    return f"{t} ×{len(live)} — live: {span} · newest: {why}"
+
+
 def collapse_error_rows(type_entry: dict) -> list[str]:
     """One audit error type -> its message lines (no bullet): a LIVE row keeps its own line (the head
-    escalates those); every other disposition is ONE line per group - `quiet` with its span, 'none
+    escalates those; several live rows of one source collapse to one line, 11-29); every other disposition is ONE line per group - `quiet` with its span, 'none
     since (Nd)' and the common cause, `recovered` / `closed` / `refused` with the `why` the code
     recorded. `metrics["audit_errors"]` and `report.suppressed` are NOT collapsed - this is the
     message only. A type with no recorded dispositions says so (older metrics shape)."""
@@ -1155,8 +1185,11 @@ def collapse_error_rows(type_entry: dict) -> list[str]:
     for r in rows:
         groups.setdefault(r.get("disposition") or "live", []).append(r)
     lines: list[str] = []
-    for r in groups.pop("live", []):
-        lines.append(f"{t} — live: {strip(r.get('why') or '?')}")
+    for grp in _live_groups(groups.pop("live", [])):
+        if len(grp) == 1:
+            lines.append(f"{t} — live: {strip(grp[0].get('why') or '?')}")
+        else:
+            lines.append(_collapsed_live_line(t, grp))
     for disp, grp in groups.items():
         if disp == "quiet":
             span = _when_span([r.get("when") for r in grp])
@@ -2368,7 +2401,16 @@ async def _aggregate_audit_errors(days: int) -> dict:
     typed: list[dict] = []
     for t, c in top5:
         rows = sorted(rows_by_type.get(t, []), key=lambda r: _ts(r) or now)
-        row_out = [_dispose_error_row(r, _ts(r), now, ledger) for r in rows]
+        # quiet is judged on the newest row of the same source - the job for a job-class row, else
+        # the type: one still firing keeps every row live, one that stopped goes quiet as a whole
+        # (11-29: one incident read 12 quiet + 25 live)
+        newest: dict = {}
+        for r in rows:
+            k, ts = _row_job_id(r), _ts(r)
+            if ts and (newest.get(k) is None or ts > newest[k]):
+                newest[k] = ts
+        row_out = [_dispose_error_row(r, _ts(r), now, ledger, type_newest=newest.get(_row_job_id(r)))
+                   for r in rows]
         worst = max(row_out, key=lambda d: _DISPOSITION_RANK[d["disposition"]])["disposition"] \
             if row_out else "live"
         whys = [d["why"] for d in row_out if d["why"]]
@@ -2423,7 +2465,8 @@ def _row_exception(r: dict) -> str | None:
     return head if head.isidentifier() else None
 
 
-def _dispose_error_row(r: dict, at: datetime | None, now: datetime, ledger: list[dict]) -> dict:
+def _dispose_error_row(r: dict, at: datetime | None, now: datetime, ledger: list[dict],
+                       type_newest: datetime | None = None) -> dict:
     """One row → {disposition, why, at, job_id, exception, summary}. Order matters: a refusal
     is deliberate whatever its age; a job with a later clean run or an operator hand-close is
     settled in the ledger; anything else is `quiet` once it has not recurred for
@@ -2447,7 +2490,10 @@ def _dispose_error_row(r: dict, at: datetime | None, now: datetime, ledger: list
         if closed:
             note = (closed.get("error_message") or "closed in the job ledger")[:90]
             return {**base, "disposition": "closed", "why": f"{job_id}: {note}"}
-    age = (now - at).days if at else None
+    # "has not recurred": the newest row of the same source, not this row's own age; a row with no
+    # timestamp stays unknown (live), never borrows another row's age
+    ref = (type_newest or at) if at else None
+    age = (now - ref).days if ref else None
     if age is not None and age >= _QUIET_AFTER_DAYS:
         return {**base, "disposition": "quiet",
                 "why": f"{job_id or exc or 'it'} has not recurred in {age}d ({when})"}

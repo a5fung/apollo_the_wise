@@ -132,7 +132,7 @@ never re-fetch (cost rule: capture once, read many).
 ## §3 · Stage 1 — re-score under today's rubric: what is honestly reconstructible
 
 Today's score (`ep_rubric.SCORE_WEIGHTS`, separation table, flag ON, presented scale; bar =
-`SEPARATION_BAR = 65`; regime multiplier ×1.2 Bull else ×1.0 at `ep_detector.py:2861`):
+`SEPARATION_BAR = 50` (it read 65 when this spec was written; #731 part 2, 11-29, moved the shown scale to 0-100 — the raw bar 40 is unchanged); regime multiplier ×1.2 Bull else ×1.0 at `ep_detector.py:2861`):
 
 | component | max pts (raw) | input needed | reconstructible? | policy |
 |---|---|---|---|---|
@@ -218,7 +218,7 @@ the build re-reads at the manifest SHA.
 | 6 | extension cap | `MAX_EXTENSION_PCT=50.0` — **reverted 08-29, code not the stale doc** (`ep_detector.py:213`); vs MIN(close) of last ~5 days | ✅ `mi_daily_closes` |
 | 7 | quality filters | ADV$ median-20d ≥ $1M · ATR14% ≤ 15 · mcap ≥ $500M (`backtester/filters.py:21-23`) | ADV/ATR ✅ from `mi_daily_closes` (OHLC backfilled 2026-04-25 — ATR unknown for ~2 weeks of April; missing→pass, counted). Mcap ❌ live path reads **current** mcap — the file's own `skip_mcap` flag documents this as unfit for historical scans. **D5:** approximate as current shares-outstanding × historical prev_close, flag drift, sensitivity at ±30% |
 | 8 | shortlist | prescore ordering (`SHORTLIST_WEIGHTS`, liquidity-dominant, tie-break ADV$ then ticker — fully deterministic, `ep_rubric.py`), cap `SHORTLIST_SIZE=20` per tick with grade-cache semantics | ✅ replay per 5-min tick; the cap is why the paid-grade ceiling in §7 is 20/day, not the whole pool |
-| 9 | score bar | presented ≥ `SEPARATION_BAR=65` (raw 40 through the ×1.25+15 map); no MODERATE band exists (separation ON → `resolve_moderate_cutline=None`, so the earnings MODERATE→HIGH override is dormant) | ✅ given §3's score |
+| 9 | score bar | presented ≥ `SEPARATION_BAR=50` (raw 40 through the ×1.25 map since #731 part 2, 11-29; it read 65 under the old ×1.25+15 map when this spec was written); no MODERATE band exists (separation ON → `resolve_moderate_cutline=None`, so the earnings MODERATE→HIGH override is dormant) | ✅ given §3's score |
 | 10 | post-grade filters | M&A skip · routine+gap<12 skip · pm-shares ≥25k with 5×RVOL / gap≥10+strong carve-outs (acting = lattice-corrected grade) | depends on catalyst policy (bracketed in L/U) |
 | 11 | judge overwrite | see D3 | judge-OFF + uncertainty band |
 | 12 | ORB window | alert must exist by 09:44 ET (`scheduler.py:989`: hour==9 & minute<45); pre-9:30 HIGHs → order at 09:31; ≥09:45 → `WINDOW_OUT_OF_ORB`, no entry; 10:00 cancels unfilled | ✅ alert tick from the replayed grid decides |

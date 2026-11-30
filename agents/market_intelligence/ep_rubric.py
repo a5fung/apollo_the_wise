@@ -122,7 +122,7 @@ def apply_output_scale(final_score: float, scale: dict | None) -> float:
       regime multiplier) and AFTER the multiplier — so it acts on the single
       final number, whatever branch produced it. An affine map with mult > 0
       is strictly increasing: s1 >= s2 <-> T(s1) >= T(s2), floor-forced or not.
-    - The bar goes through the SAME function (SEPARATION_BAR = T(40) = 65), so
+    - The bar goes through the SAME function (SEPARATION_BAR = T(40) = 50 since #731 part 2; 65 under the old +15 map), so
       `score >= bar` is decided identically on either scale.
     - Rounding cannot flip the boundary: the input is already rounded to one
       decimal, so with mult=1.25 (exactly 5/4 in binary) the largest sub-bar
