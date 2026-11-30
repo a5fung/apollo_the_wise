@@ -63,7 +63,7 @@ from typing import Optional
 import numpy as np
 
 from agents.market_intelligence import consolidation_breakout as cb
-from agents.market_intelligence.consolidation_breakout_shadow import _json_safe, fetch_minutes, moved_splits
+from agents.market_intelligence.consolidation_breakout_shadow import _json_safe, _public, fetch_minutes, moved_splits
 from agents.market_intelligence.db import (
     BVP_RETRYABLE_STATUSES,
     BVP_STATUS_RECORDED,
@@ -326,10 +326,6 @@ async def _run_steps(today: date, out: dict) -> Optional[BaseException]:
             logger.error(f"breakout_variant_recorder: step '{name}' failed: {e}", exc_info=True)
             first_exc = first_exc or e
     return first_exc
-
-
-def _public(out: dict) -> dict:
-    return _json_safe({k: (dict(v) if isinstance(v, Counter) else v) for k, v in out.items()})
 
 
 async def run_breakout_variant_recorder(today: Optional[date] = None) -> dict:

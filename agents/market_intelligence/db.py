@@ -8540,9 +8540,9 @@ async def get_flag_failure_carry(
                         WHERE breakout_close IS NOT NULL
                           AND scan_date < $1
                           AND scan_date >= $1 - 60
+                          AND ticker IN (SELECT ticker FROM latest)
                         ORDER BY ticker, pivot_high_date, scan_date ASC
                     ) x
-                    WHERE ticker IN (SELECT ticker FROM latest)
                     GROUP BY ticker
                 )
                 SELECT latest.ticker, latest.pivot_high_date, latest.failed_at,

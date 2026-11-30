@@ -184,6 +184,18 @@ def _report(failed: dict, header: str, footer: str = "") -> int:
     return 1
 
 
+def _doc_problems(path: str, *, scoreboard: bool) -> list:
+    """One document's problems: the section check, plus the scoreboard check when asked (an explicit CLI path
+    always; a diffed document only when it is NEW). An unreadable file adds no scoreboard problem."""
+    problems = check(path)
+    if scoreboard:
+        try:
+            problems += scoreboard_problems(path, open(path, encoding="utf-8").read())
+        except OSError:
+            pass
+    return problems
+
+
 def main() -> int:
     # ⚠ AN EXPLICIT PATH IS HONOURED (2026-09-02). Until today this ignored argv entirely and
     # always derived its targets from the git diff, so `check_analysis_doc.py <path>` — the form
@@ -198,11 +210,7 @@ def main() -> int:
             return 2
         failed = {}
         for path in argv:
-            problems = check(path)
-            try:
-                problems += scoreboard_problems(path, open(path, encoding="utf-8").read())
-            except OSError:
-                pass
+            problems = _doc_problems(path, scoreboard=True)
             if problems:
                 failed[path] = problems
         return _report(failed, "✘ analysis document(s) missing required sections") if failed else 0
@@ -214,12 +222,7 @@ def main() -> int:
     for path, is_new in docs:
         if not is_new and not _was_compliant(path):
             continue  # pre-existing document, unrelated edit — see changed_docs()
-        problems = check(path)
-        if is_new:
-            try:
-                problems += scoreboard_problems(path, open(path, encoding="utf-8").read())
-            except OSError:
-                pass
+        problems = _doc_problems(path, scoreboard=is_new)
         if problems:
             failed[path] = problems
     if not failed:

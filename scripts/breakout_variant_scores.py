@@ -23,7 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from agents.market_intelligence.breakout_variant_scorer import REGISTRY, Book, format_table  # noqa: E402
+from agents.market_intelligence.breakout_variant_scorer import REGISTRY, format_table, score_recorded_days  # noqa: E402
 
 
 def render(result: dict, *, trades: bool = False) -> str:
@@ -49,15 +49,6 @@ def render(result: dict, *, trades: bool = False) -> str:
     return "\n".join(out)
 
 
-async def _score(since: date, until: date, variants: tuple) -> dict:
-    """One recorded day in memory at a time (`Book.add_day`)."""
-    from agents.market_intelligence.db import bvp_get_break_dates, bvp_get_paths
-    book = Book(variants)
-    for d in await bvp_get_break_dates(since, until):
-        book.add_day(d, await bvp_get_paths(d, d))
-    return book.result()
-
-
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--since", type=date.fromisoformat, default=date(2026, 11, 1))
@@ -72,7 +63,7 @@ def main(argv=None) -> int:
     if unknown:
         print(f"unknown variant key(s): {sorted(unknown)}; known: {[v.key for v in REGISTRY]}", file=sys.stderr)
         return 2
-    result = asyncio.run(_score(a.since, a.until, variants))
+    result = asyncio.run(score_recorded_days(a.since, a.until, variants))
     print(json.dumps(result, default=str, indent=1) if a.json else render(result, trades=a.trades))
     return 0
 

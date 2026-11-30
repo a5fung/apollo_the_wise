@@ -1009,7 +1009,7 @@ def _failure_anchors(prior_failure: dict) -> list[dict]:
     return anchors
 
 
-def _apply_failure_telemetry(base: dict, rows: list[dict], today_idx: int,
+def _apply_failure_telemetry(base: dict, rows: list[dict],
                              prior_failure: Optional[dict], close_today: float) -> None:
     """#354 / #654 failure columns (`failed_at`, `low_after_breakout`, `undercut_after_breakout`). Sets all three on
     `base`. TELEMETRY ONLY - reads no stage and changes none. Only the breakout this base came from counts: the
@@ -1256,7 +1256,7 @@ def compute_flag_metrics(
     # the breakout whose pivot_high_date is today's pivot OR today's post_breakout_from; failed_at / low / undercut
     # are then recomputed from the bars (exact even over a missed night). Telemetry only; fails open.
     try:
-        _apply_failure_telemetry(base, rows, today_idx, prior_failure, close_today)
+        _apply_failure_telemetry(base, rows, prior_failure, close_today)
     except Exception as e:
         logger.warning("failure telemetry skipped for %s: %s", ticker, e)
         base["failed_at"] = base["low_after_breakout"] = base["undercut_after_breakout"] = None

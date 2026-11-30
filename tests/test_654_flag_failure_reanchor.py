@@ -36,7 +36,7 @@ def test_kod_reanchor_stamps_failure_and_low_on_both_rows():
     carry = {"pivot_high_date": NEW, "failed_at": None, "low_after_breakout": None,
              "undercut_after_breakout": None, "anchors": [_kod_anchor(BD, OLD)]}
     b = _base(NEW, OLD, rows[-1]["trade_date"])
-    fd._apply_failure_telemetry(b, rows, 1, carry, 110.38)
+    fd._apply_failure_telemetry(b, rows, carry, 110.38)
     assert b["failed_at"] == date(2026, 11, 25)
     assert b["low_after_breakout"] == 110.38
     assert b["undercut_after_breakout"] is False
@@ -44,7 +44,7 @@ def test_kod_reanchor_stamps_failure_and_low_on_both_rows():
     rows2 = rows + [{"trade_date": date(2026, 11, 27), "close": 111.51}]
     carry2 = {**carry, "failed_at": date(2026, 11, 25), "low_after_breakout": 110.38}
     b2 = _base(NEW, OLD, date(2026, 11, 27))
-    fd._apply_failure_telemetry(b2, rows2, 2, carry2, 111.51)
+    fd._apply_failure_telemetry(b2, rows2, carry2, 111.51)
     assert b2["failed_at"] == date(2026, 11, 25) and b2["low_after_breakout"] == 110.38
 
 
@@ -52,7 +52,7 @@ def test_missed_night_is_exact_from_bars():
     rows = _bars(BD, [114.68, 110.38, 113.0])               # 11-25 dip, no row stored; 11-26 recovered
     carry = {"pivot_high_date": NEW, "anchors": [_kod_anchor(BD, OLD)]}
     b = _base(NEW, OLD, rows[-1]["trade_date"])
-    fd._apply_failure_telemetry(b, rows, 2, carry, 113.0)
+    fd._apply_failure_telemetry(b, rows, carry, 113.0)
     assert b["failed_at"] == date(2026, 11, 25) and b["low_after_breakout"] == 110.38
 
 
@@ -60,7 +60,7 @@ def test_success_case_stays_null():
     rows = _bars(BD, [114.68, 116.0, 115.0])
     carry = {"pivot_high_date": NEW, "anchors": [_kod_anchor(BD, OLD)]}
     b = _base(NEW, OLD, rows[-1]["trade_date"])
-    fd._apply_failure_telemetry(b, rows, 2, carry, 115.0)
+    fd._apply_failure_telemetry(b, rows, carry, 115.0)
     assert b["failed_at"] is None and b["undercut_after_breakout"] is False
     assert b["low_after_breakout"] == 114.68
 
@@ -71,7 +71,7 @@ def test_unrelated_new_base_inherits_nothing():
              "low_after_breakout": 80.0, "undercut_after_breakout": True,
              "anchors": [_kod_anchor(BD, OLD)]}
     b = _base(date(2026, 12, 1), date(2026, 10, 1), date(2026, 11, 25))   # neither pivot nor pbf matches
-    fd._apply_failure_telemetry(b, rows, 1, carry, 90.0)
+    fd._apply_failure_telemetry(b, rows, carry, 90.0)
     assert (b["failed_at"], b["low_after_breakout"], b["undercut_after_breakout"]) == (None, None, None)
 
 
@@ -79,7 +79,7 @@ def test_undercut_from_bars():
     rows = _bars(BD, [114.68, 99.0])
     carry = {"pivot_high_date": NEW, "anchors": [_kod_anchor(BD, OLD)]}
     b = _base(NEW, OLD, rows[-1]["trade_date"])
-    fd._apply_failure_telemetry(b, rows, 1, carry, 99.0)
+    fd._apply_failure_telemetry(b, rows, carry, 99.0)
     assert b["undercut_after_breakout"] is True
 
 

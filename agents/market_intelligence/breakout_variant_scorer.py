@@ -1,4 +1,5 @@
-"""Breakout RULE-VARIANT scorer (2026-11-29) - PURE: no DB, no network, no clock, no order path.
+"""Breakout RULE-VARIANT scorer (2026-11-29) - no network, no clock, no order path; the scoring is PURE and the
+one DB read is `score_recorded_days` (read-only, its import inside the call).
 
 Scores any number of candidate rule sets ("variants") against the SAME recorded days
 (`mi_breakout_variant_path`, written by `breakout_variant_recorder.py`). Owner doc:
@@ -62,7 +63,8 @@ WHAT THE MODEL DOES NOT SEE (the same for every variant; stated so a number is n
   * sized R uses a flat `risk_pct` (the paper book's is regime-keyed);
   * a trade whose path is not finished is an OPEN MARK: counted and marked, never in R per trade / total R.
 
-THE LINE: reads nothing live, writes nothing, imports nothing from `broker/`; no live decision path reads it.
+THE LINE: reads only its own recorded table (`score_recorded_days`), writes nothing, imports nothing from `broker/`;
+no live decision path reads it.
 """
 from __future__ import annotations
 
@@ -150,43 +152,51 @@ class Variant:
 # (`03_round3.py` W2: a third at the close of session 3, then the 10-day when ADR20 at D is above 4.79%, else the
 # 20-day). The scoreboard measured X1 / X2 on the `p33_s3_t10` exit, not on the paper book's `pp`.
 _NARROW = (("narrow_ok", "==", True),)
+
+
+def _narrow(key: str, label: str, note: str, **kw) -> Variant:
+    """A variant on the paper book's names (the narrow filter); everything else is the keyword that differs."""
+    return Variant(key, label, note=note, **{"filters": _NARROW, **kw})
+
+
+def _top20(key: str, label: str, note: str, **kw) -> Variant:
+    """(b) - the narrow names, top 20 of the night's list - with the one layer that differs."""
+    return _narrow(key, label, note, **{"rank_cap": 20, **kw})
+
+
 REGISTRY: tuple = (
-    Variant("a_live", "live as wired", filters=_NARROW,
-            note="breakout_v1.5-narrow: narrow names, first to break at any rank, 5 slots, live entry / stop / exit"),
-    Variant("b_top20", "live + top 20 only", filters=_NARROW, rank_cap=20,
-            note="(a) where only the top 20 of the night's list may buy"),
-    Variant("c_top10", "live + top 10 only", filters=_NARROW, rank_cap=10,
-            note="(a) where only the top 10 of the night's list may buy"),
-    Variant("d_top20_liquid", "top 20 + $20M a day", filters=_NARROW + (("dollar_vol20", ">=", 20_000_000.0),),
-            rank_cap=20, note="(b) and a 20-day median dollar volume of at least $20M"),
-    Variant("e_qm_rules", "top 20, Qullamaggie's exit", filters=_NARROW, rank_cap=20, exit=cb.PRIMARY_ARM,
-            note="(b)'s names with his article rule: opening-range high, low of day, 1/3 at session 3, 10-day trail"),
-    Variant("e2_qm_original", "original list, Qullamaggie's exit", rank_cap=20, exit=cb.PRIMARY_ARM,
-            note="(e) on the ORIGINAL list (no narrow filter) - the closest to Qullamaggie"),
-    Variant("f_top20_cap30", "top 20 + 30% position cap", filters=_NARROW, rank_cap=20, position_cap=0.30,
-            note="(b) with scoreboard X1: position cap 30% of the account (changes sized R only)"),
-    Variant("g_top20_cap30_speed", "top 20 + 30% cap + speed trail", filters=_NARROW, rank_cap=20,
-            position_cap=0.30, exit="d3_p33_tspd",
-            note="(f) with scoreboard X2: 1/3 at session 3, then the 10-day for fast stocks, else the 20-day"),
+    _narrow("a_live", "live as wired",
+            "breakout_v1.5-narrow: narrow names, first to break at any rank, 5 slots, live entry / stop / exit"),
+    _top20("b_top20", "live + top 20 only", "(a) where only the top 20 of the night's list may buy"),
+    _top20("c_top10", "live + top 10 only", "(a) where only the top 10 of the night's list may buy", rank_cap=10),
+    _top20("d_top20_liquid", "top 20 + $20M a day", "(b) and a 20-day median dollar volume of at least $20M",
+           filters=_NARROW + (("dollar_vol20", ">=", 20_000_000.0),)),
+    _top20("e_qm_rules", "top 20, Qullamaggie's exit",
+           "(b)'s names with his article rule: opening-range high, low of day, 1/3 at session 3, 10-day trail",
+           exit=cb.PRIMARY_ARM),
+    _top20("e2_qm_original", "original list, Qullamaggie's exit",
+           "(e) on the ORIGINAL list (no narrow filter) - the closest to Qullamaggie", filters=(), exit=cb.PRIMARY_ARM),
+    _top20("f_top20_cap30", "top 20 + 30% position cap",
+           "(b) with scoreboard X1: position cap 30% of the account (changes sized R only)", position_cap=0.30),
+    _top20("g_top20_cap30_speed", "top 20 + 30% cap + speed trail",
+           "(f) with scoreboard X2: 1/3 at session 3, then the 10-day for fast stocks, else the 20-day",
+           position_cap=0.30, exit="d3_p33_tspd"),
     # His two later readings of Qullamaggie's sell rule (operator_shared_notes.md 10-18 and 11-22) run beside the
     # article's, so "closest to Qullamaggie" is measured, not chosen (review 11-29).
-    Variant("e3_qm_plus2r", "top 20, 1/3 at +2R", filters=_NARROW, rank_cap=20, exit="r2_p33_t10",
-            note="(e) with the first third sold at +2R instead of session 3 (his 10-18 reading)"),
-    Variant("e4_qm_combo", "top 20, 1/3 at +2R or session 3", filters=_NARROW, rank_cap=20, exit="c3_p33_t10",
-            note="(e) with the first third at +2R or session 3, whichever comes first (10-18, 'a combination')"),
-    Variant("e5_qm_ifprofit", "top 20, 1/3 at session 3 if in profit", filters=_NARROW, rank_cap=20,
-            exit="p33_s3_t10_ifprofit", note="(e) selling the third at session 3 only when in profit (his 11-22 reading)"),
+    _top20("e3_qm_plus2r", "top 20, 1/3 at +2R",
+           "(e) with the first third sold at +2R instead of session 3 (his 10-18 reading)", exit="r2_p33_t10"),
+    _top20("e4_qm_combo", "top 20, 1/3 at +2R or session 3",
+           "(e) with the first third at +2R or session 3, whichever comes first (10-18, 'a combination')",
+           exit="c3_p33_t10"),
+    _top20("e5_qm_ifprofit", "top 20, 1/3 at session 3 if in profit",
+           "(e) selling the third at session 3 only when in profit (his 11-22 reading)", exit="p33_s3_t10_ifprofit"),
     # Position count (operator 11-29: Qullamaggie runs 10-20 positions in strong markets, limited by funds).
-    Variant("h_top20_10pos", "top 20, 10 positions", filters=_NARROW, rank_cap=20, max_slots=10,
-            note="(b) with 10 positions open at once"),
-    Variant("h_top20_15pos", "top 20, 15 positions", filters=_NARROW, rank_cap=20, max_slots=15,
-            note="(b) with 15 positions open at once"),
-    Variant("h_top20_20pos", "top 20, 20 positions", filters=_NARROW, rank_cap=20, max_slots=20,
-            note="(b) with 20 positions open at once"),
-    Variant("h_live_20pos", "live, 20 positions", filters=_NARROW, max_slots=20,
-            note="(a) - first to break at any rank - with 20 positions"),
-    Variant("h_top20_nolimit", "top 20, no position count", filters=_NARROW, rank_cap=20, max_slots=None,
-            note="(b) with no count (his 'limited by funds'; total exposure is not modelled)"),
+    _top20("h_top20_10pos", "top 20, 10 positions", "(b) with 10 positions open at once", max_slots=10),
+    _top20("h_top20_15pos", "top 20, 15 positions", "(b) with 15 positions open at once", max_slots=15),
+    _top20("h_top20_20pos", "top 20, 20 positions", "(b) with 20 positions open at once", max_slots=20),
+    _narrow("h_live_20pos", "live, 20 positions", "(a) - first to break at any rank - with 20 positions", max_slots=20),
+    _top20("h_top20_nolimit", "top 20, no position count",
+           "(b) with no count (his 'limited by funds'; total exposure is not modelled)", max_slots=None),
 )
 
 
@@ -499,6 +509,23 @@ def score(rows: list, variants: tuple = REGISTRY) -> dict:
     book = Book(variants)
     for e in sorted(days):
         book.add_day(e, days[e])
+    return book.result()
+
+
+async def score_recorded_days(since: date, until: date, variants: tuple = REGISTRY, *, off_loop: bool = False) -> dict:
+    """The ONE read-and-score loop (the weekly review and `scripts/breakout_variant_scores.py`): the recorded
+    breakout days in [since, until], oldest first, one day's minute bars in memory at a time. READ-ONLY - the only
+    I/O in this module, and its `db` import is inside the call so importing the scorer still binds none.
+    `off_loop` runs each day's scoring in a worker thread (the review shares its event loop with live jobs)."""
+    import asyncio
+    from agents.market_intelligence import db
+    book = Book(variants)
+    for d in await db.bvp_get_break_dates(since, until):
+        rows = await db.bvp_get_paths(d, d)
+        if off_loop:
+            await asyncio.to_thread(book.add_day, d, rows)
+        else:
+            book.add_day(d, rows)
     return book.result()
 
 

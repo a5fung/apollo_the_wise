@@ -313,13 +313,9 @@ async def _assemble_report(metrics: dict, summary: str, window_start: date, toda
         # one line per TYPE (11-29: one Friday-morning incident wrote 25 live rows and the head
         # listed every one, burying the rest of the review) - the fold keeps the detail
         for t in types:
-            for grp in _live_groups(t.get("rows") or []):
-                if len(grp) == 1:
-                    d = grp[0]
-                    needs_me.append(f"{d['why']} — no re-run or hand-close in the job ledger"
-                                    if d.get("job_id") else d["why"])
-                else:
-                    needs_me.append(_collapsed_live_line(t.get("event_type") or "?", grp))
+            needs_me += _live_lines(
+                t.get("event_type") or "?", t.get("rows") or [],
+                lambda d: (f"{d['why']} — no re-run or hand-close in the job ledger" if d.get("job_id") else d["why"]))
         suppressed += ae.get("dispositioned") or []
         n_rows = ae.get("total") or 0
         if n_rows:
@@ -1177,6 +1173,12 @@ def _collapsed_live_line(t: str, live: list[dict]) -> str:
     return f"{t} ×{len(live)} — live: {span} · newest: {why}"
 
 
+def _live_lines(t: str, rows: list[dict], single) -> list[str]:
+    """The LIVE rows of one type as lines, ONE rule for the head's Needs-me list and the errors section: a source
+    with one live row keeps its own line (`single(row)` - each caller's wording), several collapse to one."""
+    return [single(grp[0]) if len(grp) == 1 else _collapsed_live_line(t, grp) for grp in _live_groups(rows)]
+
+
 def collapse_error_rows(type_entry: dict) -> list[str]:
     """One audit error type -> its message lines (no bullet): a LIVE row keeps its own line (the head
     escalates those; several live rows of one source collapse to one line, 11-29); every other disposition is ONE line per group - `quiet` with its span, 'none
@@ -1196,12 +1198,7 @@ def collapse_error_rows(type_entry: dict) -> list[str]:
     groups: dict[str, list[dict]] = {}
     for r in rows:
         groups.setdefault(r.get("disposition") or "live", []).append(r)
-    lines: list[str] = []
-    for grp in _live_groups(groups.pop("live", [])):
-        if len(grp) == 1:
-            lines.append(f"{t} — live: {strip(grp[0].get('why') or '?')}")
-        else:
-            lines.append(_collapsed_live_line(t, grp))
+    lines = _live_lines(t, groups.pop("live", []), lambda d: f"{t} — live: {strip(d.get('why') or '?')}")
     for disp, grp in groups.items():
         if disp == "quiet":
             span = _when_span([r.get("when") for r in grp])
@@ -3767,16 +3764,10 @@ async def _breakout_variants_section(today: date) -> tuple[str, str]:
     phrase and no block; no recorded day yet prints no block. Reads `mi_breakout_variant_path` only; the scoring
     is `breakout_variant_scorer.Book` (pure), one recorded day at a time, off the event loop."""
     try:
-        import asyncio
-        from agents.market_intelligence import db as _db
-        from agents.market_intelligence.breakout_variant_scorer import REGISTRY, Book
-        days = await _db.bvp_get_break_dates(today - timedelta(days=_BREAKOUT_VARIANT_DAYS), today)
-        if not days:
+        from agents.market_intelligence.breakout_variant_scorer import score_recorded_days
+        result = await score_recorded_days(today - timedelta(days=_BREAKOUT_VARIANT_DAYS), today, off_loop=True)
+        if not result["n_days"]:
             return "", "breakout variants: no recorded day yet"
-        book = Book(REGISTRY)
-        for d in days:                      # one day's minute bars in memory at a time
-            await asyncio.to_thread(book.add_day, d, await _db.bvp_get_paths(d, d))
-        result = book.result()
     except Exception as e:  # loud-ok: named in the "also checked" line; the review still goes out
         logger.exception("breakout-variants read failed")
         return "", f"breakout variants: unavailable: {_short_reason(e)}"
