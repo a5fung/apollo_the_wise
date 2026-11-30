@@ -187,6 +187,6 @@ Look ledger (one line per stage-2 run, written the day it runs; a test may appea
 
 ## Amendment 2 — 2026-11-30, pre-data (no prod row read)
 
--  now requires : one look on one test per run, so a later look on one test can never print a second verdict for the other (re-check finding 1c).
+- `--outcomes` now requires `--test A|Q`: one look on one test per run, so a later look on one test can never print a second verdict for the other (re-check finding 1c).
 - A first-look "SPLIT (thin)" on the annual test is a lead only and is not sent to him as a verdict; only a final-look SPLIT goes to him (outcome table and analyze.py's AXIS READ agree).
 - Corrections: #684's held-out block is 08-15..09-03; the independent wider sweep's worst NULL rate at a true 2x is 6.9% (120 durable / 180 rest, 5% winner rate), still under the 10% target.
