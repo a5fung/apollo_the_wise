@@ -1,0 +1,185 @@
+SET
+== 717a list rows stamped
+scan_date|count|stamped|v
+2026-11-27|383|383|breakout_v1.5-narrow
+2026-11-30|373|373|breakout_v1.5-narrow
+(2 rows)
+== 717b trades since 11-27
+id|ticker|account_mode|signal_type|et|setup_version|status
+1927|PANW|paper|breakout_v1|2026-11-27 09:35:10.185883||skipped
+1928|TGTX|paper|breakout_v1|2026-11-27 09:35:10.191756||skipped
+1929|NXPI|paper|breakout_v1|2026-11-27 09:35:10.193931||skipped
+1930|ULCC|paper|breakout_v1|2026-11-27 09:35:10.201123||skipped
+1931|SG|paper|breakout_v1|2026-11-27 09:35:10.203193||skipped
+1932|CELH|paper|breakout_v1|2026-11-27 09:35:10.209618||skipped
+1933|EXTR|paper|breakout_v1|2026-11-27 09:35:10.214265||skipped
+1934|RCEL|paper|breakout_v1|2026-11-27 09:35:10.237284||skipped
+1935|GLBE|paper|breakout_v1|2026-11-27 09:35:10.245957||skipped
+1936|CALY|paper|breakout_v1|2026-11-27 09:35:10.264629||skipped
+1937|CSTL|paper|breakout_v1|2026-11-27 09:35:10.272064||skipped
+1938|RGR|paper|breakout_v1|2026-11-27 09:35:10.277006||skipped
+1939|ONT|paper|breakout_v1|2026-11-27 09:35:10.278636||skipped
+1940|ENR|paper|breakout_v1|2026-11-27 09:35:10.285506||skipped
+1941|HLMN|paper|breakout_v1|2026-11-27 09:35:10.313001||skipped
+1942|TTAN|paper|breakout_v1|2026-11-27 09:36:10.090643||skipped
+1943|ALGT|paper|breakout_v1|2026-11-27 09:36:10.096895||skipped
+1944|GCT|paper|breakout_v1|2026-11-27 09:36:10.09957||skipped
+1945|COCO|paper|breakout_v1|2026-11-27 09:36:10.103179||skipped
+1946|EVER|paper|breakout_v1|2026-11-27 09:36:10.106054||skipped
+1947|ECPG|paper|breakout_v1|2026-11-27 09:36:10.108742||skipped
+1948|AGYS|paper|breakout_v1|2026-11-27 09:36:10.114805||skipped
+1949|VEON|paper|breakout_v1|2026-11-27 09:36:10.116658||skipped
+1950|FLGT|paper|breakout_v1|2026-11-27 09:36:10.11888||skipped
+1951|AHCO|paper|breakout_v1|2026-11-27 09:36:10.121098||skipped
+1952|AMRC|paper|breakout_v1|2026-11-27 09:36:10.123031||skipped
+1953|JAKK|paper|breakout_v1|2026-11-27 09:36:10.126141||skipped
+1954|SWBI|paper|breakout_v1|2026-11-27 09:36:10.128514||skipped
+1955|OLLI|paper|breakout_v1|2026-11-27 09:41:10.101029||skipped
+1956|DLTR|paper|breakout_v1|2026-11-27 09:42:10.097494||skipped
+1957|CYRX|paper|breakout_v1|2026-11-27 09:43:10.105314||skipped
+1958|BSP|paper|breakout_v1|2026-11-27 09:47:10.139152||skipped
+1959|CTKB|paper|breakout_v1|2026-11-27 09:52:10.146509||skipped
+1960|ATRC|paper|breakout_v1|2026-11-27 09:59:10.244066||skipped
+1961|PODD|paper|breakout_v1|2026-11-27 10:00:10.341644||skipped
+1962|KOD|paper|breakout_v1|2026-11-27 10:01:10.272243||skipped
+1963|NCLH|paper|breakout_v1|2026-11-27 10:02:10.18975||skipped
+1964|DCTH|paper|breakout_v1|2026-11-27 10:02:10.198509||skipped
+1965|MFP|paper|breakout_v1|2026-11-27 10:02:10.204065||skipped
+1966|FTRE|paper|breakout_v1|2026-11-27 10:06:10.201707||skipped
+1967|FRPT|paper|breakout_v1|2026-11-27 10:15:10.22294||skipped
+1968|OABI|paper|breakout_v1|2026-11-27 10:20:10.36174||skipped
+1969|SHOP|paper|breakout_v1|2026-11-30 09:35:10.160465||skipped
+1970|CHTR|paper|breakout_v1|2026-11-30 09:35:10.16527||skipped
+1971|BSP|paper|breakout_v1|2026-11-30 09:35:10.167434||skipped
+1972|LFST|paper|breakout_v1|2026-11-30 09:35:10.172047||skipped
+1973|ULCC|paper|breakout_v1|2026-11-30 09:35:10.176007||skipped
+1974|DLTR|paper|breakout_v1|2026-11-30 09:35:10.180251||skipped
+1975|PODD|paper|breakout_v1|2026-11-30 09:35:10.183032||skipped
+1976|GDDY|paper|breakout_v1|2026-11-30 09:35:10.187402||skipped
+1977|BBWI|paper|breakout_v1|2026-11-30 09:35:10.191791||skipped
+1978|DKS|paper|breakout_v1|2026-11-30 09:35:10.205702||skipped
+1979|SKY|paper|breakout_v1|2026-11-30 09:35:10.227865||skipped
+1980|FLGT|paper|breakout_v1|2026-11-30 09:35:10.246058||skipped
+1981|JAKK|paper|breakout_v1|2026-11-30 09:35:10.268356||skipped
+1982|AKAN|paper|breakout_v1|2026-11-30 09:35:10.284766||skipped
+1983|BBW|paper|breakout_v1|2026-11-30 09:35:10.288542||skipped
+1984|COCO|paper|breakout_v1|2026-11-30 09:36:10.094633||skipped
+1985|RHLD|paper|breakout_v1|2026-11-30 09:36:10.096737||skipped
+1986|EYE|paper|breakout_v1|2026-11-30 09:36:10.102039||skipped
+1987|EVER|paper|breakout_v1|2026-11-30 09:36:10.108184||skipped
+1988|WHD|paper|breakout_v1|2026-11-30 09:36:10.111223||skipped
+1989|MAX|paper|breakout_v1|2026-11-30 09:36:10.113566||skipped
+1990|PPC|paper|breakout_v1|2026-11-30 09:36:10.118036||skipped
+1991|AIN|paper|breakout_v1|2026-11-30 09:36:10.124554||skipped
+1992|SWBI|paper|breakout_v1|2026-11-30 09:36:10.128492||skipped
+1993|TTAN|paper|breakout_v1|2026-11-30 09:38:10.09615||skipped
+1994|BZ|paper|breakout_v1|2026-11-30 09:38:10.101527||skipped
+1995|VERX|paper|breakout_v1|2026-11-30 09:38:10.104853||skipped
+1996|SN|paper|breakout_v1|2026-11-30 09:38:10.18817|breakout_v1.5-narrow|closed
+1997|SG|paper|breakout_v1|2026-11-30 09:39:10.114755||skipped
+1998|ATRC|paper|breakout_v1|2026-11-30 09:39:10.119836||skipped
+1999|PTON|paper|breakout_v1|2026-11-30 09:39:10.123004||skipped
+2000|RCEL|paper|breakout_v1|2026-11-30 09:39:10.127172||skipped
+2001|PD|paper|breakout_v1|2026-11-30 09:39:10.133749||skipped
+2002|CLVT|paper|breakout_v1|2026-11-30 09:39:10.137183||skipped
+2003|VFC|paper|breakout_v1|2026-11-30 09:40:10.148922||skipped
+2004|CNXC|paper|breakout_v1|2026-11-30 09:40:10.15545||skipped
+2005|DLX|paper|breakout_v1|2026-11-30 09:40:10.160057||skipped
+2006|VVV|paper|breakout_v1|2026-11-30 09:47:10.15336||skipped
+2007|EMBC|paper|breakout_v1|2026-11-30 09:47:10.159394||skipped
+2008|DUOL|paper|breakout_v1|2026-11-30 09:52:10.157852||skipped
+2009|VYX|paper|breakout_v1|2026-11-30 09:52:10.16898||skipped
+2010|BURL|paper|breakout_v1|2026-11-30 09:53:10.144197||skipped
+2011|MH|paper|breakout_v1|2026-11-30 09:56:10.200323||skipped
+2012|RKT|paper|breakout_v1|2026-11-30 09:59:10.308404||skipped
+2013|CSGP|paper|breakout_v1|2026-11-30 09:59:10.314001||skipped
+2014|OCTV|paper|breakout_v1|2026-11-30 10:00:10.270626||skipped
+2015|ETON|paper|breakout_v1|2026-11-30 10:05:10.208218||skipped
+2016|VSTS|paper|breakout_v1|2026-11-30 10:08:10.306741||skipped
+2017|CLMB|paper|breakout_v1|2026-11-30 10:14:10.241504||skipped
+2018|FRSH|paper|breakout_v1|2026-11-30 10:15:10.388348||skipped
+2019|COAG|paper|breakout_v1|2026-11-30 10:15:10.392799||skipped
+2020|MAZE|paper|breakout_v1|2026-11-30 10:16:10.354834||skipped
+2021|CRCT|paper|breakout_v1|2026-11-30 10:17:10.414842||skipped
+2022|AII|paper|breakout_v1|2026-11-30 10:21:10.376446||skipped
+2023|EOLS|paper|breakout_v1|2026-11-30 10:24:10.440043||skipped
+2024|FISV|paper|breakout_v1|2026-11-30 10:26:10.393682||skipped
+2025|PRCH|paper|breakout_v1|2026-11-30 10:27:10.27076||skipped
+2026|GSHD|paper|breakout_v1|2026-11-30 10:28:10.441831||skipped
+2027|RGR|paper|breakout_v1|2026-11-30 10:31:10.319903||skipped
+2028|FRPT|paper|breakout_v1|2026-11-30 10:32:10.483077||skipped
+2029|PBH|paper|breakout_v1|2026-11-30 10:33:10.42897||skipped
+2030|MIRM|paper|breakout_v1|2026-11-30 10:34:10.472174||skipped
+2031|BBIO|paper|breakout_v1|2026-11-30 10:36:10.607051||skipped
+2032|PENN|paper|breakout_v1|2026-11-30 10:36:10.613936||skipped
+2033|ADMA|paper|breakout_v1|2026-11-30 10:43:10.388647||skipped
+2034|DAKT|paper|breakout_v1|2026-11-30 10:49:10.543785||skipped
+2035|CCSI|paper|breakout_v1|2026-11-30 10:57:10.402472||skipped
+2036|AMLX|paper|breakout_v1|2026-11-30 11:01:10.507587||skipped
+2037|ENTG|paper|breakout_v1|2026-11-30 11:01:10.581525|breakout_v1.5-narrow|filled
+2038|LBRX|paper|breakout_v1|2026-11-30 11:03:10.465943||skipped
+2039|PRSU|paper|breakout_v1|2026-11-30 11:03:10.484921||skipped
+2040|KARD|paper|breakout_v1|2026-11-30 11:08:10.563152||skipped
+2041|BHC|paper|breakout_v1|2026-11-30 11:09:10.58147||skipped
+2042|HNGE|paper|breakout_v1|2026-11-30 11:13:10.60432||skipped
+2043|KYMR|paper|breakout_v1|2026-11-30 11:21:10.629163||skipped
+2044|AMC|paper|breakout_v1|2026-11-30 11:24:10.596424||skipped
+2045|TDC|paper|breakout_v1|2026-11-30 11:24:10.617972||skipped
+2046|NSIT|paper|breakout_v1|2026-11-30 11:30:10.617704||skipped
+2047|ORKA|paper|breakout_v1|2026-11-30 11:38:10.607281||skipped
+2048|ANRO|paper|breakout_v1|2026-11-30 11:40:10.761823||skipped
+2049|TGTX|paper|breakout_v1|2026-11-30 12:10:10.720059||skipped
+2050|TNDM|paper|breakout_v1|2026-11-30 13:44:11.284459||skipped
+2051|ASAN|paper|breakout_v1|2026-11-30 13:46:11.414048||skipped
+2052|BOBS|paper|breakout_v1|2026-11-30 13:46:11.430059||skipped
+2053|MLKN|paper|breakout_v1|2026-11-30 14:00:11.648772||skipped
+2054|CDW|paper|breakout_v1|2026-11-30 14:15:11.555346||skipped
+2055|FLYW|paper|breakout_v1|2026-11-30 14:19:11.25131||skipped
+2056|MANE|paper|breakout_v1|2026-11-30 14:34:11.62131||skipped
+(130 rows)
+== 738 htf variant path
+n|with_min|trunc|max_daily_n|min_daily_n
+0|0|0||
+(1 row)
+t|event_type|left
+11-30 18:06|htf_variant_recorder_run|2026-11-30: 0 flag path(s) being written (0 new, 0 ended, 0 completed); 0 minute session(s) stored, 0 waiting on minutes, 0 stored as a gap; 0.0s
+(1 row)
+== 731 ep score scale today
+== 736 fill summary + catalyst monitor
+ERROR:  column "ep_score_scale" does not exist
+LINE 1: SELECT 'scan' src, ep_score_scale, count(*) FROM mi_ep_scan_...
+                           ^
+t|event_type|left
+11-30 07:00|ep_prev_close_fill_summary|prev_close fill 2026-11-30 (prior session 2026-11-27): 0 alpaca_ref, 0 stored_daily_close, 202 not_found, 0 unanswered
+11-30 07:00|ep_catalyst_provenance|CHA strong direct=True
+11-30 07:00|catalyst_earnings_revenue_weak_downgrade|CHA: strong → routine (earnings catalyst, rubric_composite_20.5_below_22_label_routine)
+11-30 07:00|ep_catalyst_provenance|LIND strong direct=True
+11-30 07:00|ep_catalyst_provenance|SLGL routine direct=True
+11-30 07:00|ep_catalyst_provenance|ARQQ routine direct=True
+11-30 07:01|ep_catalyst_provenance|GILT strong direct=True
+11-30 07:05|ep_catalyst_provenance|MIRM routine direct=False
+11-30 07:05|ep_catalyst_provenance|BOBS routine direct=False
+11-30 07:10|ep_catalyst_provenance|PHAT strong direct=True
+11-30 07:25|ep_catalyst_provenance|CBIO routine direct=True
+11-30 08:00|ep_catalyst_provenance|SMMT strong direct=True
+11-30 08:10|ep_catalyst_provenance|LINE routine direct=False
+11-30 08:15|ep_catalyst_provenance|IMUX routine direct=True
+11-30 09:25|ep_rt_prev_close_mismatch|GDHG prev_close alpaca 0.0633 vs polygon 5.064 (date-keyed) — using delayed
+11-30 09:31|ep_catalyst_provenance|SILC routine direct=False
+11-30 09:45|ep_catalyst_provenance|NEO routine direct=True
+11-30 09:50|ep_catalyst_provenance|LU routine direct=True
+11-30 09:50|ep_catalyst_provenance|ALMU routine direct=True
+11-30 17:30|catalyst_lattice_monitor_alert|catalyst lattice revert trigger: high_conversion_drop, zero_alert_days
+(20 rows)
+== 728/730 stop events today
+t|event_type|left|left
+09:00|stop_ack_broker_covered|TENB #1579: broker has 102.0 sh covering 102.0 remaining (stop_order_id=no_stop_only_market)|{"trade_id": 1579, "ticker": "TENB", "account_mode": "paper", "remaining_shares": 102.0, "broker_covered": 102.0, "synced_stop_order_id": null, "open_sell_orders": [{"id": "27b657d2-2dfc-48e3-a21b-738
+09:35|stop_update_aborted|TENB: pending exits (102) cover full remaining (102.0) — no stop sizing left|{"trade_id": 1579, "ticker": "TENB", "remaining_shares": 102.0, "pending_exit_qty": 102, "effective_qty": 0, "new_stop_price": 43.26}
+09:35|stop_refresh_failed|Morning: could not place a stop for TENB|{"pass": "Morning", "tickers": ["TENB"]}
+09:35|stop_order_id_changed|trade #1693 [paper]: stop_order_id=84f121fe-8d82-433a-9b89-2496b31b052b (reason=partial_replacement)|{"trade_id": 1693, "account_mode": "paper", "new_id": "84f121fe-8d82-433a-9b89-2496b31b052b", "reason": "partial_replacement"}
+09:35|stop_refresh_ran|Morning: examined 6, placed 0, already-covered 5, skipped 0 (none), same-day excluded 0 (none)|{"pass": "Morning", "examined": 6, "placed": 0, "placed_tickers": [], "already_covered": ["KYMR", "AXGN", "MRNA", "KSS", "CBRL"], "skipped": [], "unprotected": ["TENB"], "same_day_excluded": 0, "same_
+09:38|breakout_pp_stop_to_fill_after_third|MRNA #1693: a third sold (order fa7d2583) — the stop on the rest $212.08 -> the fill $220.28 (moved, price_only_replace)|{"trade_id": 1693, "ticker": "MRNA", "order_id": "fa7d2583-ac1e-4c24-a00b-7baaeaf49185", "old_stop": 212.08, "new_stop": 220.28, "moved": true, "mechanism": "price_only_replace", "old_stop_id": "84f12
+16:02|stop_order_id_changed|trade #2037 [paper]: stop_order_id=NULL (reason=cancel_or_reject_null)|{"trade_id": 2037, "account_mode": "paper", "new_id": null, "reason": "cancel_or_reject_null"}
+16:05|stop_order_id_changed|trade #2037 [paper]: stop_order_id=8ff9d9fc-c3db-4733-94b6-508704603d85 (reason=sync_remediation)|{"trade_id": 2037, "account_mode": "paper", "new_id": "8ff9d9fc-c3db-4733-94b6-508704603d85", "reason": "sync_remediation"}
+16:20|stop_refresh_ran|post-close: examined 6, placed 0, already-covered 6, skipped 0 (none)|{"pass": "post-close", "examined": 6, "placed": 0, "placed_tickers": [], "already_covered": ["MRNA", "ENTG", "KYMR", "AXGN", "KSS", "CBRL"], "skipped": [], "unprotected": []}
+(9 rows)

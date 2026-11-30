@@ -89,13 +89,13 @@ def test_the_23_unstamped_paper_trades_map_to_three_versions_by_date():
     assert sv.setup_version_as_of(SID, date(2026, 11, 16)) == "breakout_v1.3"
 
 
-def test_the_undeployed_narrow_version_is_reached_by_stamp_only():
-    """WOULD FAIL IF an unstamped trade (bought before the narrow deploy, on any list name) were labelled narrow:
-    that would mix the two arms he asked to compare."""
-    far = date(2027, 1, 4)
-    assert sv.versions_for(SID)[-1].first_session is None
-    assert sv.setup_version_as_of(SID, far) == "breakout_v1.4"
-    assert sv.setup_version_for_row(SID, None, far) == "breakout_v1.4"
+def test_the_narrow_version_is_dated_from_its_first_session_after_the_deploy():
+    """WOULD FAIL IF an unstamped trade bought before the narrow deploy (any list name) were labelled narrow:
+    that would mix the two arms he asked to compare. Execution deployed Fri 11-27 21:37 ET -> first session 11-30."""
+    assert sv.versions_for(SID)[-1].first_session == date(2026, 11, 30)
+    assert sv.setup_version_as_of(SID, date(2026, 11, 27)) == "breakout_v1.4"
+    assert sv.setup_version_as_of(SID, date(2026, 11, 30)) == NOW
+    assert sv.setup_version_for_row(SID, None, date(2026, 11, 27)) == "breakout_v1.4"
     assert sv.setup_version_for_row(SID, NOW, date(2026, 11, 27)) == NOW                 # the stamp wins
     assert sv.setup_version_for_row(SID, "breakout_v1.9-x", date(2026, 11, 2)) == "breakout_v1.9-x"
 

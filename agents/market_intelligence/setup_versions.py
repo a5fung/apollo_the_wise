@@ -14,7 +14,8 @@ TWO WAYS A ROW GETS ITS VERSION:
     `mi_live_trades.setup_version` (written by the entry funnel in the row's own transaction). The stamp WINS.
   * READ-TIME for rows written before the stamp: `setup_version_as_of(strategy, alert_date)` against the registry's
     `first_session` dates. A version with `first_session = None` is never returned by date — it is reached by its
-    stamp only (the narrow version is not deployed as this is written; dating it would relabel earlier trades).
+    stamp only (a new version stays undated until its first session is known; dating it early would relabel earlier
+    trades).
 
 HONESTY ABOUT THE PAST. Nothing stamped v1.0 .. v1.4 at the time. v1.0's two dates are written in the change log of
 `docs/setups/consolidation_breakout.md`; v1.1 .. v1.4 are RECONSTRUCTED (`reconstructed=True`) from that change log,
@@ -106,13 +107,13 @@ BREAKOUT_V1_VERSIONS: tuple = (
              "ON 11-16 18:09 ET on his \"ok paper on\" (PLAN.md), first paper session Tue 11-17. 18 trades "
              "11-17..11-23, and every trade until the narrow version deploys."),
     SetupVersion(
-        "breakout_v1.5-narrow", "narrow only", date(2026, 11, 25), None,
+        "breakout_v1.5-narrow", "narrow only", date(2026, 11, 25), date(2026, 11, 30),
         (("### 2026-11-25 — breakout v1 PAPER buys NARROW-list names only",
           "paper buys only list names that read narrow (swings over 40 sessions, ratio <= 0.6, unscored = "
           "narrow); the list itself is unchanged and the other names' breaks are recorded"),),
         reconstructed=False,
-        note="not deployed as this is written: reached by its STAMP only. Fill `first_session` at verify-live: it is "
-             "the first session AFTER the execution deploy, never the deploy day itself."),
+        note="execution deploy Fri 11-27 21:37 ET, so the first session is Mon 11-30 (filled at verify-live 11-30: "
+             "list rows stamped every night since 11-25, first stamped paper trades SN #1996 and ENTG #2037)."),
 )
 
 # strategy (= mi_live_trades.signal_type) -> its versions, oldest first. The LAST row is the current version.

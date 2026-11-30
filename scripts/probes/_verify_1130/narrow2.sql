@@ -1,0 +1,4 @@
+SET default_transaction_read_only = on;
+SELECT 'order' k, a.detail::jsonb->>'ticker' t, l.gates->'narrow'->>'pass' pass FROM mi_audit_log a LEFT JOIN mi_breakout_v1_list l ON l.ticker=a.detail::jsonb->>'ticker' AND l.scan_date='2026-11-27' WHERE a.event_type='breakout_v1_entry_order' AND a.created_at >= '2026-11-30 09:00-05';
+SELECT 'wb' k, a.detail::jsonb->>'reason' r, l.gates->'narrow'->>'pass' pass, count(*), min((l.gates->'narrow'->>'ratio')::numeric) minratio FROM mi_audit_log a LEFT JOIN mi_breakout_v1_list l ON l.ticker=a.detail::jsonb->>'ticker' AND l.scan_date='2026-11-27' WHERE a.event_type='breakout_v1_original_would_buy' AND a.created_at >= '2026-11-30 09:00-05' GROUP BY 1,2,3;
+SELECT detail::jsonb->'narrow_list' FROM mi_audit_log WHERE event_type='breakout_v1_entry_day' AND created_at >= '2026-11-30 09:00-05';

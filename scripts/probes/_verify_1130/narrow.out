@@ -1,0 +1,25 @@
+SET
+== event counts by day
+d|event_type|count
+2026-11-25|breakout_v1_entry_day|1
+2026-11-25|breakout_v1_entry_order|1
+2026-11-27|breakout_v1_entry_day|1
+2026-11-27|breakout_v1_original_would_buy|80
+2026-11-30|breakout_v1_entry_day|1
+2026-11-30|breakout_v1_entry_order|2
+2026-11-30|breakout_v1_original_would_buy|76
+(7 rows)
+== 11-30 orders vs narrow pass on the 11-27 list
+== 11-30 would-buy rows
+== 11-30 day row
+ERROR:  operator does not exist: text ->> unknown
+LINE 1: ...FT JOIN mi_breakout_v1_list l ON l.ticker=a.detail->>'ticker...
+                                                             ^
+HINT:  No operator matches the given name and argument types. You might need to add explicit type casts.
+ERROR:  operator does not exist: text ->> unknown
+LINE 1: ...FT JOIN mi_breakout_v1_list l ON l.ticker=a.detail->>'ticker...
+                                                             ^
+HINT:  No operator matches the given name and argument types. You might need to add explicit type casts.
+left|left
+2026-11-30: 383 list name(s) — narrow list 208, not narrow 175, no reading 0; broke today: narrow 104, original-only 76 — MRNA never_placed, FROG never_placed, OKTA never_placed, P never_placed, U never_placed, ENTG fill_checked, WING never_placed, MPWR never_placed, KYMR row_skipped, SEZL never_pla|{"date": "2026-11-30", "minute": 385, "names": 383, "actions": {"MRNA": "never_placed", "FROG": "never_placed", "OKTA": "never_placed", "P": "never_placed", "U": "never_placed", "ENTG": "fill_checked", "WING": "never_placed", "MPWR": "never_placed", "KYMR": "row_skipped", "SEZL": "never_placed", "QLYS": "never_placed", "KOD": "never_placed", "SN": "row_closed", "PANW": "never_placed", "CDNA": "never_placed", "APP": "never_placed", "ZS": "never_placed", "HNGE": "row_skipped", "CRL": "never_placed", "TGTX": "row_skipped", "ERAS": "never_placed", "GKOS": "never_placed", "RBLX": "never_placed", "ORKA": "row_skipped", "MANE": "row_skipped", "XMTR": "never_placed", "NTSK": "never_placed", "SYRE": 
+(1 row)

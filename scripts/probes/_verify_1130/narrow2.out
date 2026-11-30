@@ -1,0 +1,11 @@
+SET
+k|t|pass
+order|SN|true
+order|ENTG|true
+(2 rows)
+k|r|pass|count|minratio
+wb|not_narrow|false|76|
+(1 row)
+?column?
+{"list_names": 383, "narrow_names": 208, "narrow_breaks": ["ADPT", "AHCO", "ALGT", "AMPH", "AMPL", "APP", "ASTL", "ATEN", "AZTA", "BETR", "BGS", "BHVN", "BLMN", "BTSG", "CARS", "CDRE", "CMCO", "CODI", "COTY", "CPRI", "CRL", "CTOS", "CVLT", "CWK", "CXT", "DCTH", "DIN", "EAT", "ELMT", "ENTG", "EPAC", "ESAB", "ESTA", "EVC", "EXTR", "FOSL", "FTRE", "GDYN", "GPK", "GRNT", "GTN", "HELE", "JACK", "KIDS", "LILAK", "LIND", "MGNI", "MIR", "MLAB", "MNKD", "MRVI", "MYGN", "NAVN", "NCLH", "NTSK", "OLLI", "OSPN", "PANW", "PEPG", "PHVS", "PRAX", "PRG", "PRKS", "PRME", "PSN", "PTRN", "PUBM", "QLYS", "QNST", "RDWR", "RIGL", "RPD", "RYZ", "SBGI", "SBH", "SEZL", "SHAK", "SLVM", "SMPL", "SN", "SOLS", "SONO", "SRZN", "STGW", "SWIM", "SXC", "SYRE", "TBCH", "TDOC", "TDW", "TENB", "TLS", "TRNS", "TRUP", "TTD", "U", "UFPT", "UI", "VCTR", "WING", "XMTR", "XNCR", "YOU", "ZS"], "not_narrow_names": 175, "narrow_missing_names": 0, "original_only_breaks": ["AAON", "ANF", "ANGX", "ARXS", "AS", "ATEX", "AVLN", "BB", "BRBR", "BRKR", "CAKE", "CELH", "CERT", "CGON", "CHYM", "CNC", "COGT", "CYRX", "DAKT", "EE", "ELF", "ERAS", "FIP", "FROG", "FWRG", "GAP", "GCT", "GNRC", "GO", "GVA", "HLNE", "HUM", "IBTA", "KOD", "KSS", "KTB", "KVYO", "LOAR", "MEOH", "MITK", "MRNA", "MTW", "MWH", "NVRI", "NXPI", "OABI", "OKTA", "OMCL", "P", "PCVX", "RAL", "RDNT", "REAL", "RRX", "RVTY", "S", "SAIL", "SHLS", "SIG", "SPB", "STEP", "STRZ", "SWKS", "TDAY", "TIC", "TLN", "TNGX", "TPC", "TTWO", "TXN", "URI", "VAC", "VSXY", "VVX", "WAY", "ZYME"]}
+(1 row)
