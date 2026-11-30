@@ -14437,10 +14437,24 @@ reviews:
       HIS RULINGS 2026-11-16 ("ok" to the recommendation): (1) the 1.3-2% gap reads as STOP; (2) keep
       recording, re-read 2026-11-30 (the screened EP-low / EP-close reclaim cells reach 30 mature fires
       11-18 / 11-26); (3) the bands are NOT re-set.
+    resolution_2026_11_30: >-
+      RAN 2026-11-30 (scripts/probes/_delayed_entry_shadow_first_read_1130/, the 11-16 analyze.py with
+      the maturity cut moved to 11-30; prod read-only, one pull): 194 mature settled live fires from 48
+      campaigns (EP 08-27..10-29, fires 08-31..10-30), 176 stops, 18 held to the window close, 0 open.
+      Genuine tails (harvested R >= 4) are still the same two: CRWD (+22.4R) and ACN (+9.4R, rejected by
+      the screen). Screened: 0 tails in 120 fires. Per cell, floor 30, bands as pre-registered and NOT
+      re-set (his 11-16 ruling): EP-low reclaim screened 0 of 33 and EP-close reclaim screened 0 of 35 now
+      reach 30 -> under 1.3% -> STOP; raw cells EP-close reclaim 0 of 51, 620 1 of 71 (1.4%), EP-low
+      reclaim 1 of 62 (1.6%) -> STOP (his 11-16 ruling: 1.3-2% reads as stop); EP-high break 0 of 10 raw /
+      0 of 7 screened, too few, and no cell can reach a promote band before ~2027. VERDICT: every readable
+      cell says STOP - nothing to bring for CHANGE_PROCESS; selection must improve first. The shadow lane
+      keeps recording (his 10-08 "leave it recording"); no strategy change. ⚠ Regime: the fires span
+      September-October and the bear phase he expects to blunt momentum [[bear-market-regime-nov-2026]] -
+      the verdict is on this sample, not a verdict that delayed entries cannot work.
     earliest_review_date: 2026-11-30
     regated_on: 2026-10-09
     regate_kind: date
-    status: pending
+    status: done
     resolution_2026_10_09: >-
       RAN 2026-10-09 (Opus read + adversarial verifier; docs/analysis/delayed_entry_first_read_2026-10-09.md,
       scripts/probes/_de_first_read/): 33 mature settled live fires from 14 campaigns (08-31..09-09), 30 stops
@@ -15122,7 +15136,18 @@ reviews:
     # ticker are payload dimensions of every snapshot day, not separate questions.
     # No discriminating column exists to declare.
     discriminates_on: []
-    earliest_review_date: 2026-11-30
+    resolution_2026_11_30: >-
+      FIRED and RAN 2026-11-30: 61 stored days. STEP-0 frozen first (docs/analysis/durability_step0_prereg_2026-11-30.md,
+      two pre-data amendments after an adversarial critique), one prod pull (scripts/probes/_333_step0_1130/). Honest-window
+      same-day reads only, n<3 -> unknown. Test Q (2-quarter proxy) first look: durable 1 of 16 vs rest 1 of 15 reached 5
+      daily ranges in 15 sessions -> FROZEN VERDICT UNREADABLE (kills nothing). Test A (annual, the durability read) first
+      look not open (7 settled durable, needs 8). The axis is undecided; the recorder keeps running. Next looks are gated in
+      the prereg's look ledger: A's first look at 8 settled durable, each test's final look at 30 durable + 60 rest, closed
+      UNREADABLE at the 2027-06-30 count if the floors are not met. Lead, untested: uncovered names carry most winners in the
+      wide read (19 of 162 vs 3 of 87 covered).
+    earliest_review_date: 2026-12-28
+    regated_on: 2026-11-30
+    regate_kind: date
     status: pending
     can_fire:
       predicate_runs: "2026-11-21 read-only against prod, run exactly as written, returns 56 distinct as_of_date values (bar 60)."
@@ -15135,6 +15160,8 @@ reviews:
     kind: accrual
     added_on: 2026-08-31
     action_when_ready: >-
+      (Since 2026-11-30: run `python3 analyze.py` stage 1 in scripts/probes/_333_step0_1130/ on a fresh pull; take a
+      stage-2 look ONLY when its look gate opens and the ledger allows it, `--test A|Q` one at a time.) Original:
       Run the #333 STEP-0 (durability-split forward returns) from STORED rows
       only — read via db.get_analyst_estimates_asof (the honest-window read;
       never as_of alone, that re-creates the lookahead defect), apply the

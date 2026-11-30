@@ -1,0 +1,92 @@
+selftest OK
+================================================================================================
+STAGE 1 — composition only (no price read)
+================================================================================================
+population: 288 alerts, one per (ticker, day); 0 duplicate rows dropped
+alert dates 2026-06-01 .. 2026-11-24; 263 tickers
+stored estimate rows by (source, period): {('finnhub_calendar', 'quarter'): 3592, ('yfinance', 'annual'): 1728, ('yfinance', 'quarter'): 3128}
+stored days: 61 (2026-09-03 .. 2026-11-27)
+session calendar: 158 sessions 2026-04-15 .. 2026-11-27
+alerts whose day is not a session: 0
+alerts with any honest-window row: 166
+
+== test A (annual forecasts) ==
+SCOPE: first stored annual day of yfinance = 2026-10-19. JUDGED alerts (on/after it, after the 21-day repeat rule) = 62; earlier alerts kept for the wide read only = 225; repeats dropped = 1
+judged alerts with 15 forward sessions in the calendar: 24
+judged alerts with 30 forward sessions in the calendar: 0
+judged alerts with 60 forward sessions in the calendar: 0
+earnings-day proxy on judged alerts: earnings 28, non-earnings 4, unknown 30 (unknown is its own line, never non-earnings)
+
+-- test A, same-day read (JUDGED) --
+  all alerts             n=62   durable(>=25%)=22   rest=19   unknown=21   | at >=40%: durable=11 rest=30
+  settled 15 sessions    n=24   durable(>=25%)=7    rest=9    unknown=8    | at >=40%: durable=3 rest=13
+  settled 30 sessions    n=0    durable(>=25%)=0    rest=0    unknown=0    | at >=40%: durable=0 rest=0
+  unknown, by reason: {'no_estimate': 18, 'zero_or_missing_forecast': 2, 'thin_coverage': 1}
+  read lag in calendar days (as_of - alert day): {0: 41}
+  projected growth: min -57.7% median 30.1% max 5181.3%; mixed-snapshot pairs 0; base period already ended 2
+
+-- test A, same-day + 1-3-day-late reads (reported, not judged) --
+  all alerts             n=62   durable(>=25%)=22   rest=19   unknown=21   | at >=40%: durable=11 rest=30
+  settled 15 sessions    n=24   durable(>=25%)=7    rest=9    unknown=8    | at >=40%: durable=3 rest=13
+  settled 30 sessions    n=0    durable(>=25%)=0    rest=0    unknown=0    | at >=40%: durable=0 rest=0
+  unknown, by reason: {'no_estimate': 18, 'zero_or_missing_forecast': 2, 'thin_coverage': 1}
+  read lag in calendar days (as_of - alert day): {0: 41}
+  projected growth: min -57.7% median 30.1% max 5181.3%; mixed-snapshot pairs 0; base period already ended 2
+
+-- test A, wide read (reported, not judged) --
+  all alerts             n=287  durable(>=25%)=24   rest=27   unknown=236  | at >=40%: durable=12 rest=39
+  settled 15 sessions    n=249  durable(>=25%)=9    rest=17   unknown=223  | at >=40%: durable=4 rest=22
+  settled 30 sessions    n=225  durable(>=25%)=2    rest=8    unknown=215  | at >=40%: durable=1 rest=9
+  unknown, by reason: {'no_estimate': 231, 'zero_or_missing_forecast': 3, 'thin_coverage': 2}
+  read lag in calendar days (as_of - alert day): {0: 41, 10: 2, 13: 3, 18: 1, 24: 1, 28: 2, 91: 1}
+  projected growth: min -57.7% median 21.7% max 5181.3%; mixed-snapshot pairs 0; base period already ended 2
+
+  alerts whose first usable read came 1-3 days late (no same-day pair): 0 — unknown in the judged table, shown in the late-read table only
+
+  LOOK GATE test A: settled same-day durable 7, rest 9. First look (needs 8 durable): NOT open. Final look (needs 30 durable + 60 rest): not due. Each is taken once; check the prereg's look ledger before running stage 2.
+  projection (straight line, counts only): 7 durable and 9 rest from 14 settled sessions; about 153 more by 2027-06-30 -> about 84 durable, 107 rest
+
+== test Q (quarter forecasts) ==
+SCOPE: first stored quarter day of yfinance = 2026-09-03. JUDGED alerts (on/after it, after the 21-day repeat rule) = 95; earlier alerts kept for the wide read only = 192; repeats dropped = 1
+judged alerts with 15 forward sessions in the calendar: 57
+judged alerts with 30 forward sessions in the calendar: 33
+judged alerts with 60 forward sessions in the calendar: 0
+earnings-day proxy on judged alerts: earnings 32, non-earnings 4, unknown 59 (unknown is its own line, never non-earnings)
+
+-- test Q, same-day read (JUDGED) --
+  all alerts             n=95   durable(>=25%)=27   rest=28   unknown=40   | at >=40%: durable=21 rest=34
+  settled 15 sessions    n=57   durable(>=25%)=16   rest=15   unknown=26   | at >=40%: durable=11 rest=20
+  settled 30 sessions    n=33   durable(>=25%)=9    rest=11   unknown=13   | at >=40%: durable=6 rest=14
+  unknown, by reason: {'no_estimate': 30, 'no_read_in_lag': 5, 'zero_or_missing_forecast': 4, 'thin_coverage': 1}
+  read lag in calendar days (as_of - alert day): {0: 55}
+  projected growth: min -40.9% median 23.8% max 15735193500.0%; mixed-snapshot pairs 0; base period already ended 18
+
+-- test Q, same-day + 1-3-day-late reads (reported, not judged) --
+  all alerts             n=95   durable(>=25%)=27   rest=33   unknown=35   | at >=40%: durable=21 rest=39
+  settled 15 sessions    n=57   durable(>=25%)=16   rest=19   unknown=22   | at >=40%: durable=11 rest=24
+  settled 30 sessions    n=33   durable(>=25%)=9    rest=11   unknown=13   | at >=40%: durable=6 rest=14
+  unknown, by reason: {'no_estimate': 30, 'zero_or_missing_forecast': 4, 'thin_coverage': 1}
+  read lag in calendar days (as_of - alert day): {0: 55, 1: 3, 3: 2}
+  projected growth: min -96.1% median 21.7% max 15735193500.0%; mixed-snapshot pairs 0; base period already ended 18
+
+-- test Q, wide read (reported, not judged) --
+  all alerts             n=287  durable(>=25%)=61   rest=51   unknown=175  | at >=40%: durable=47 rest=65
+  settled 15 sessions    n=249  durable(>=25%)=50   rest=37   unknown=162  | at >=40%: durable=37 rest=50
+  settled 30 sessions    n=225  durable(>=25%)=43   rest=29   unknown=153  | at >=40%: durable=32 rest=40
+  unknown, by reason: {'no_estimate': 163, 'zero_or_missing_forecast': 6, 'thin_coverage': 5, 'one_period_only': 1}
+  read lag in calendar days (as_of - alert day): min 0 median 1.0 max 30
+  projected growth: min -99.8% median 29.9% max 15735193500.0%; mixed-snapshot pairs 0; base period already ended 18
+
+  alerts whose first usable read came 1-3 days late (no same-day pair): 5 — unknown in the judged table, shown in the late-read table only
+
+  LOOK GATE test Q: settled same-day durable 16, rest 15. First look (needs 8 durable): open. Final look (needs 30 durable + 60 rest): not due. Each is taken once; check the prereg's look ledger before running stage 2.
+  projection (straight line, counts only): 16 durable and 15 rest from 45 settled sessions; about 153 more by 2027-06-30 -> about 70 durable, 66 rest
+
+Finnhub vs yfinance on the quarter proxy, same-day reads (Finnhub has no analyst count, so it is never an arm): 50 alerts have both; 4 land on opposite sides of the 25% line
+realized leg coverage (descriptive, not a condition of any arm): just-reported quarter growth stored for 32 alerts; prior-quarter growth stored for 6
+  test A same-day durable alerts: 22; of them realized just-reported growth >= 25%: 11
+  test Q same-day durable alerts: 27; of them realized just-reported growth >= 25%: 7
+his labelled EP CHPT 2026-09-03: not in the pulled population
+his labelled EP PENG 2026-10-07: annual arm unknown (n/a, scope early), quarter-proxy arm unknown (n/a, scope judged)
+
+(stage 1 only — no price was read; add --outcomes --look first|final for the frozen outcome tables)

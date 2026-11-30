@@ -181,9 +181,17 @@ Look ledger (one line per stage-2 run, written the day it runs; a test may appea
 
 | Date | Last session in the dump | Test | Look | Settled same-day durable / rest | Verdict |
 |---|---|---|---|---|---|
-| (none yet) | | | | | |
+| 2026-11-30 | 2026-11-27 | Q (2-quarter) | first | 16 / 15 | UNREADABLE (floors for a NULL not met) |
 
-(empty — written after the run, below this line, with any crash or change after the freeze listed first)
+Changes after the freeze: none. No crash. One pull 2026-11-30 (`scripts/probes/_333_step0_1130/q_*_out.txt`, pull stamps beside them); stage 1 `stage1_out.txt`, stage 2 `stage2_first_Q.txt`.
+
+**Stage 1 (counts):** 288 live alerts 06-01..11-24; 166 have any honest-window estimate. Test A (annual, from 10-19): 62 judged alerts, 22 durable / 19 rest / 21 unknown; settled at 15 sessions 7 / 9 — first look NOT open (needs 8 durable). Test Q (2-quarter, from 09-03): 95 judged, 27 / 28 / 40; settled 16 / 15 — first look open. All judged reads were same-day (lag 0). Finnhub and yfinance land on opposite sides of 25% on 4 of 50 alerts. Straight-line projection to 2027-06-30: A about 84 durable / 107 rest, Q about 70 / 66 (Q may not reach 60 rest).
+
+**Stage 2, test Q first look (judged: same-day read, bar 25%, 15 sessions):** durable 1 of 16 reached 5 daily ranges, rest 1 of 15; lift 0.94x, one-sided Fisher p 0.77. **FROZEN VERDICT: UNREADABLE** — kills nothing, decides nothing. Test Q's next and last look is its final look at 30 durable + 60 rest.
+
+Unjudged lines, recorded so they are not re-derived: at 30 sessions durable 2 of 9 vs rest 1 of 11; at the 40% bar 30 sessions 2 of 6 vs 1 of 14 — both too thin to mean anything. ⚠ In the WIDE read the names with NO usable estimate (no coverage, thin analysts) carry most of the big winners: 19 of 162 at 15 sessions (11.7%) against 3 of 87 covered (durable 2 of 50, rest 1 of 37). That is the neglect class the sketch warned never to penalise, seen once and not tested; it is a lead, not a finding.
+
+**What it means:** no verdict on the axis; the recorder keeps running. Next: stage 1 counts monthly; test A's first look when it shows 8 settled durable (about mid-December at the current rate); each test's final look at 30 + 60; anything still under the floors at the 2027-06-30 count closes UNREADABLE and the recorder question goes to him with the counts.
 
 ## Amendment 2 — 2026-11-30, pre-data (no prod row read)
 

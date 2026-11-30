@@ -1,0 +1,288 @@
+ticker	alert_date	A_same	Q_same	xadr15	best_close15	xadr30	best_close30
+AAOI	2026-10-09	not_looked	durable	-0.425	-0.0817	-0.425	-0.0817
+ABCL	2026-08-10	not_looked	unknown	4.626	0.3383	5.483	0.3630
+ABSI	2026-06-24	not_looked	unknown	1.763	0.1533	1.763	0.1533
+ABVX	2026-06-03	not_looked	unknown	3.869	0.1639	12.412	0.6045
+ACAD	2026-06-26	not_looked	unknown	1.538	0.0430	5.595	0.1607
+ACHR	2026-08-10	not_looked	unknown	2.434	0.1134	2.434	0.1134
+ACMR	2026-08-07	not_looked	unknown	0.713	0.0220	0.713	0.0220
+ACN	2026-10-01	not_looked	unknown	6.583	0.2187	8.313	0.2490
+AEHR	2026-06-17	not_looked	unknown	0.636	0.0238	0.636	0.0238
+AEHR	2026-07-15	not_looked	unknown	2.682	0.2517	6.888	0.6586
+AEHR	2026-11-03	not_looked	unknown	0.532	0.0103		
+AEIS	2026-08-04	not_looked	unknown	0.466	0.0212	0.466	0.0212
+AEIS	2026-11-03	not_looked	rest	0.052	-0.0273		
+AEVA	2026-08-06	not_looked	unknown	1.427	0.0538	1.427	0.0538
+AGX	2026-06-05	not_looked	unknown	2.836	0.1394	3.049	0.1495
+AGX	2026-09-03	not_looked	unknown	1.507	0.0607	1.507	0.0607
+AII	2026-11-11	not_looked	unknown				
+AKAM	2026-09-25	not_looked	durable	0.223	-0.0434	0.223	-0.0434
+AKTS	2026-06-12	not_looked	unknown	8.655	0.4697	8.655	0.4697
+ALAB	2026-09-04	not_looked	durable	3.743	0.1747	5.068	0.2558
+ALAB	2026-11-06	not_looked	rest				
+ALOY	2026-06-01	not_looked	unknown	10.385	0.7925	10.385	0.7925
+AMAT	2026-11-06	not_looked	rest				
+AMD	2026-11-23	not_looked	durable				
+AMLX	2026-08-18	not_looked	unknown	2.619	0.1296	2.619	0.1296
+AMRC	2026-08-04	not_looked	unknown	0.506	0.0200	0.506	0.0200
+ANET	2026-11-04	not_looked	rest	4.696	0.1577		
+APPN	2026-11-05	not_looked	unknown	0.953	0.0389		
+APPS	2026-08-05	not_looked	unknown	2.073	0.0926	2.073	0.0926
+ARGX	2026-08-17	not_looked	unknown	2.957	0.0719	2.957	0.0719
+ARM	2026-07-30	not_looked	unknown	3.325	0.1869	3.325	0.1869
+ARM	2026-11-23	not_looked	unknown				
+ARWR	2026-07-22	not_looked	unknown	0.514	0.0100	0.514	0.0100
+ATRO	2026-08-12	not_looked	unknown	1.594	0.0633	1.594	0.0633
+AUGO	2026-06-15	not_looked	unknown	1.261	0.0234	1.261	0.0234
+AVAV	2026-06-30	not_looked	unknown	3.673	0.1564	3.673	0.1875
+BE	2026-08-12	not_looked	unknown	0.602	-0.0040	1.895	0.1838
+BE	2026-11-06	not_looked	rest				
+BLSH	2026-08-13	not_looked	unknown	6.125	0.3180	8.908	0.4811
+BLZE	2026-07-31	not_looked	unknown	8.772	0.4891	8.772	0.4891
+BRUN	2026-08-12	not_looked	unknown	1.955	0.0343	1.955	0.0343
+BSP	2026-10-14	not_looked	unknown	1.624	0.0432	1.624	0.0432
+BTDR	2026-08-04	not_looked	unknown	0.758	-0.0009	1.367	0.1134
+BULL	2026-08-20	not_looked	unknown	3.480	0.1299	3.480	0.1299
+BW	2026-08-11	not_looked	unknown	1.882	0.1197	1.882	0.1197
+CAI	2026-08-06	not_looked	unknown	7.905	0.4005	10.794	0.5460
+CAMT	2026-06-02	not_looked	unknown	1.536	0.0546	1.536	0.0546
+CAT	2026-08-04	not_looked	unknown	0.835	0.0058	0.835	0.0058
+CBRL	2026-06-10	not_looked	unknown	4.679	0.2385	4.917	0.2385
+CBRS	2026-08-17	not_looked	unknown	-0.381	-0.1269	-0.381	-0.1269
+CEG	2026-10-06	not_looked	rest	0.607	-0.0027	0.607	-0.0027
+CGEM	2026-08-13	not_looked	unknown	3.175	0.1685	3.175	0.1685
+CHRN	2026-08-27	not_looked	unknown	0.710	0.0157	0.884	0.0538
+CHTR	2026-06-29	not_looked	unknown	-0.093	-0.0271	1.870	0.0788
+CHYM	2026-11-05	not_looked	durable	4.015	0.1362		
+CIEN	2026-11-06	not_looked	rest				
+CIFR	2026-09-16	not_looked	durable	2.169	0.1417	2.169	0.1417
+CLF	2026-07-23	not_looked	unknown	3.673	0.1542	3.673	0.1542
+CLS	2026-10-27	not_looked	durable	1.939	0.0841		
+CLSK	2026-07-14	not_looked	unknown	2.435	0.1606	2.435	0.1606
+COGT	2026-11-24	not_looked	durable				
+COHR	2026-11-06	not_looked	durable				
+COHU	2026-07-31	not_looked	unknown	4.049	0.3049	4.049	0.3049
+CORT	2026-07-30	not_looked	unknown	0.638	0.0231	1.512	0.0444
+CORZ	2026-07-28	not_looked	unknown	1.913	0.1005	1.913	0.1005
+CRCL	2026-07-10	not_looked	unknown	1.373	0.0747	5.638	0.3302
+CRDO	2026-11-11	not_looked	durable				
+CRMD	2026-08-13	not_looked	unknown	1.781	0.0577	1.781	0.0577
+CRSR	2026-08-07	not_looked	unknown	0.759	-0.0446	0.759	-0.0446
+CRWD	2026-08-27	not_looked	unknown	2.250	0.0778	5.939	0.2233
+CRWV	2026-08-12	not_looked	unknown	1.098	-0.0134	1.098	-0.0134
+CRWV	2026-11-11	not_looked	unknown				
+DCTH	2026-08-06	not_looked	unknown	2.981	0.1222	2.981	0.1222
+DELL	2026-11-23	not_looked	durable				
+DFTX	2026-06-22	not_looked	unknown	5.682	0.3212	5.682	0.3212
+DFTX	2026-09-14	not_looked	unknown	0.106	0.0017	0.106	0.0017
+DG	2026-08-27	not_looked	unknown	2.568	0.0581	2.568	0.0581
+DOCN	2026-07-07	not_looked	unknown	0.976	0.0412	0.976	0.0412
+DOCS	2026-08-07	not_looked	unknown	-0.410	-0.0245	-0.071	-0.0109
+ECG	2026-08-05	not_looked	unknown	0.736	0.0188	0.736	0.0188
+EFOR	2026-07-22	not_looked	unknown	10.068	0.6109	10.106	0.6413
+ELVN	2026-06-11	not_looked	unknown	5.472	0.2599	7.019	0.3461
+EME	2026-07-30	not_looked	unknown	2.150	0.0750	2.150	0.0750
+ERO	2026-09-08	not_looked	unknown	0.545	0.0090	0.637	0.0140
+EROC	2026-08-12	not_looked	unknown	2.697	0.2590	2.697	0.2590
+ETON	2026-08-14	not_looked	unknown	2.119	0.0946	2.119	0.0946
+EXPE	2026-11-04	not_looked	unknown	-2.191	-0.1374		
+FCEL	2026-06-24	not_looked	unknown	5.004	0.6702	5.004	0.6702
+FET	2026-07-31	not_looked	unknown	9.251	0.3772	9.251	0.3772
+FIGS	2026-08-07	not_looked	unknown	1.954	0.0813	2.138	0.0813
+FLNC	2026-07-31	not_looked	unknown	1.660	0.1249	1.660	0.1249
+FN	2026-11-03	not_looked	durable	0.684	0.0156		
+FRMI	2026-08-11	not_looked	unknown	0.853	0.0674	0.853	0.0674
+FROG	2026-08-07	not_looked	unknown	2.831	0.1621	2.831	0.1621
+FTK	2026-08-03	not_looked	unknown	7.401	0.4507	7.401	0.4507
+FTNT	2026-07-30	not_looked	unknown	2.705	0.0910	2.978	0.1201
+GKOS	2026-10-29	not_looked	rest	1.202	0.0193		
+GLBE	2026-08-12	not_looked	unknown	1.622	0.0446	1.622	0.0446
+GMAB	2026-10-28	not_looked	unknown	0.776	-0.0040		
+GNRC	2026-09-17	not_looked	rest	2.847	0.0829	2.847	0.0855
+GRND	2026-07-01	not_looked	unknown	0.829	0.0236	3.478	0.1434
+GRRR	2026-06-02	not_looked	unknown	-1.292	-0.1263	-0.437	-0.0748
+HAS	2026-07-21	not_looked	unknown	4.216	0.0930	4.359	0.0930
+HELP	2026-11-16	not_looked	unknown				
+HGTY	2026-08-05	not_looked	unknown	1.084	0.0067	1.677	0.0370
+HLIT	2026-08-13	not_looked	unknown	1.683	0.0642	1.683	0.0642
+HOOD	2026-09-03	not_looked	durable	0.331	-0.0038	0.331	-0.0038
+HPE	2026-06-02	not_looked	unknown	-0.063	-0.0178	-0.063	-0.0178
+HQ	2026-06-15	not_looked	unknown	12.434	1.1543	12.434	1.1543
+HRB	2026-08-12	not_looked	unknown	0.271	-0.0048	0.271	-0.0048
+HTFL	2026-08-14	not_looked	unknown	4.436	0.1984	4.639	0.2060
+HUM	2026-10-09	not_looked	rest	0.763	0.0038	2.126	0.0680
+HUT	2026-07-20	not_looked	unknown	1.981	0.1659	1.981	0.1659
+HYMC	2026-06-15	not_looked	unknown	0.299	-0.0456	0.299	-0.0456
+IDCC	2026-06-11	not_looked	unknown	2.887	0.0766	2.887	0.0766
+IDR	2026-06-15	not_looked	unknown	0.642	0.0089	0.642	0.0089
+INIO	2026-10-27	not_looked	unknown	1.445	0.0807		
+INOD	2026-08-07	not_looked	unknown	1.141	0.0316	1.141	0.0316
+INSM	2026-08-06	not_looked	unknown	0.641	0.0166	0.641	0.0166
+INSP	2026-08-04	not_looked	unknown	-0.285	-0.0278	4.051	0.1631
+INTC	2026-09-21	not_looked	rest	1.102	0.0461	1.102	0.0461
+IONQ	2026-09-08	not_looked	rest	3.353	0.1238	3.353	0.1238
+IREN	2026-07-20	not_looked	unknown	1.016	0.0271	2.593	0.1169
+IRON	2026-10-19	not_looked	unknown	1.758	0.0551		
+ITUB	2026-10-05	not_looked	unknown	1.066	0.0242	1.066	0.0242
+JBIO	2026-06-22	not_looked	unknown	2.371	0.1584	2.371	0.1584
+JBL	2026-06-17	not_looked	unknown	0.961	0.0280	0.961	0.0280
+KC	2026-07-08	not_looked	unknown	1.621	0.0371	6.634	0.2433
+KMT	2026-08-05	not_looked	unknown	0.312	-0.0091	0.312	-0.0091
+KOD	2026-09-28	not_looked	unknown	2.839	0.1107	3.549	0.1911
+KODK	2026-08-05	not_looked	unknown	1.153	0.0274	1.153	0.0274
+KTOS	2026-08-05	not_looked	unknown	3.695	0.1670	3.695	0.1670
+KURA	2026-08-13	not_looked	unknown	8.039	0.3469	8.039	0.3469
+KYMR	2026-06-25	not_looked	unknown	0.739	0.0248	0.739	0.0248
+KYMR	2026-11-23	not_looked	durable				
+LAC	2026-06-02	not_looked	unknown	-0.529	-0.0957	-0.529	-0.0957
+LFST	2026-08-06	not_looked	unknown	6.103	0.2036	9.228	0.2552
+LIFE	2026-08-04	not_looked	unknown	5.524	0.3946	7.290	0.5197
+LIND	2026-08-03	not_looked	unknown	1.469	0.0411	1.469	0.0411
+LPTH	2026-08-14	not_looked	unknown	0.238	-0.0244	0.238	-0.0244
+LRCX	2026-07-30	not_looked	unknown	2.414	0.1549	2.414	0.1549
+LRCX	2026-11-06	not_looked	rest				
+LSCC	2026-11-03	not_looked	durable	3.491	0.1591		
+LUNR	2026-11-12	not_looked	unknown				
+LZB	2026-06-17	not_looked	unknown	1.576	0.0400	1.576	0.0400
+MANE	2026-07-15	not_looked	unknown	0.163	-0.0634	0.163	-0.0634
+MANE	2026-10-19	not_looked	unknown	2.943	0.1772		
+MLTX	2026-06-22	not_looked	unknown	0.146	-0.0424	0.146	-0.0424
+MMYT	2026-06-15	not_looked	unknown	5.406	0.2912	5.406	0.2912
+MOD	2026-11-13	not_looked	durable				
+MPWR	2026-07-31	not_looked	unknown	0.550	-0.0007	0.550	-0.0007
+MRLN	2026-06-05	not_looked	unknown	0.491	-0.0826	0.491	-0.0826
+MRNA	2026-08-19	not_looked	unknown	-1.304	-0.0892	3.460	0.1668
+MRNA	2026-11-06	not_looked	unknown				
+MRVL	2026-06-02	not_looked	unknown	1.946	0.0882	1.946	0.0882
+MRVL	2026-08-19	not_looked	unknown	1.085	0.0579	2.066	0.1299
+MRVL	2026-11-11	not_looked	durable				
+MRX	2026-08-12	not_looked	unknown	1.450	0.0261	2.710	0.1004
+MSTR	2026-09-21	not_looked	rest	0.252	-0.0069	0.252	-0.0069
+MTW	2026-08-07	not_looked	unknown	3.389	0.1095	5.612	0.2100
+MU	2026-06-25	not_looked	unknown	-0.172	-0.0488	-0.172	-0.0488
+MU	2026-11-23	not_looked	durable				
+NAVN	2026-06-11	not_looked	unknown	2.602	0.1622	3.910	0.2254
+NBIS	2026-08-12	not_looked	unknown	0.758	0.0713	0.758	0.0713
+NBIS	2026-11-06	not_looked	unknown				
+NESR	2026-08-10	not_looked	unknown	0.664	0.0145	0.664	0.0145
+NET	2026-08-07	not_looked	unknown	2.002	0.1018	3.270	0.1712
+NMAX	2026-08-14	not_looked	unknown	1.829	0.0515	2.493	0.0515
+NNE	2026-07-27	not_looked	unknown	3.930	0.2222	3.930	0.2222
+NOW	2026-06-01	not_looked	unknown	-0.447	-0.0604	-0.447	-0.0604
+NRIX	2026-06-08	not_looked	unknown	11.885	0.5512	11.975	0.5786
+NTSK	2026-11-19	not_looked	unknown				
+NU	2026-10-05	not_looked	unknown	2.062	0.0619	2.062	0.0619
+NVCR	2026-07-23	not_looked	unknown	1.445	-0.1166	1.445	-0.0895
+NVTS	2026-06-03	not_looked	unknown	0.182	-0.0055	0.182	-0.0055
+NWL	2026-07-31	not_looked	unknown	3.307	0.1357	3.307	0.1357
+NXT	2026-11-04	not_looked	durable	0.297	-0.0168		
+OKTA	2026-08-27	not_looked	unknown	2.552	0.1014	7.788	0.3425
+OMER	2026-08-13	not_looked	unknown	2.240	0.1135	3.788	0.2133
+ONON	2026-09-22	not_looked	unknown	7.682	0.2076	8.728	0.2419
+ONTO	2026-08-07	not_looked	unknown	2.061	0.1390	2.061	0.1390
+ONTO	2026-11-06	not_looked	rest				
+OUST	2026-06-29	not_looked	unknown	1.460	0.1563	1.460	0.1563
+P	2026-11-19	not_looked	unknown				
+PANW	2026-11-19	not_looked	rest				
+PBR	2026-10-05	not_looked	unknown	3.944	0.0837	3.944	0.0837
+PCOR	2026-11-04	not_looked	unknown	1.537	0.0267		
+PENG	2026-07-08	not_looked	unknown	1.286	0.0372	1.286	0.0372
+PENG	2026-10-07	not_looked	unknown	2.101	0.0901	2.101	0.0901
+PGY	2026-06-04	not_looked	unknown	1.184	0.0265	3.767	0.2141
+PHVS	2026-09-08	not_looked	unknown	1.535	0.0270	1.535	0.0270
+PLTR	2026-08-04	not_looked	unknown	2.688	0.1062	3.493	0.1458
+PLTR	2026-11-23	not_looked	rest				
+PRAA	2026-08-07	not_looked	unknown	1.928	0.0409	1.928	0.0611
+PRG	2026-07-15	not_looked	unknown	0.609	0.0219	0.609	0.0219
+PRGO	2026-08-05	not_looked	unknown	2.610	0.1123	2.952	0.1243
+PSIX	2026-08-07	not_looked	unknown	1.190	0.0534	2.167	0.1247
+PUBM	2026-08-07	not_looked	unknown	0.613	-0.0011	2.059	0.0056
+PWR	2026-07-30	not_looked	unknown	2.712	0.0978	2.712	0.0978
+QBTS	2026-07-27	not_looked	unknown	1.920	0.1189	1.920	0.1189
+QCOM	2026-09-08	not_looked	rest	6.247	0.1601	6.247	0.1601
+QDEL	2026-06-29	not_looked	unknown	0.702	0.0022	0.702	0.0022
+QNST	2026-08-07	not_looked	unknown	1.454	0.0446	1.454	0.0446
+QURE	2026-06-17	not_looked	unknown	0.779	0.0195	0.779	0.0195
+QXO	2026-11-09	not_looked	rest				
+RARE	2026-08-20	not_looked	unknown	1.216	0.0478	1.216	0.0478
+RBRK	2026-11-19	not_looked	rest				
+RDDT	2026-08-14	not_looked	unknown	0.025	-0.0763	0.025	-0.0763
+RDW	2026-08-06	not_looked	unknown	2.601	0.1488	2.601	0.1488
+REGN	2026-10-30	not_looked	unknown	2.895	0.0490		
+RIOT	2026-08-11	not_looked	unknown	1.039	0.0524	2.717	0.2317
+ROCK	2026-08-05	not_looked	unknown	-0.089	-0.0744	-0.089	-0.0744
+ROIV	2026-09-08	not_looked	durable	0.587	0.0080	0.587	0.0080
+RPD	2026-08-11	not_looked	unknown	0.501	0.0299	0.501	0.0299
+RRC	2026-10-26	not_looked	durable	2.334	0.0527		
+RSKD	2026-11-11	not_looked	unknown				
+RUM	2026-06-04	not_looked	unknown	0.753	-0.0379	0.753	-0.0379
+RXT	2026-06-16	not_looked	unknown	2.380	0.2126	2.380	0.2126
+SAIC	2026-06-01	not_looked	unknown	0.816	0.0129	0.816	0.0129
+SBAC	2026-10-23	not_looked	rest	2.763	0.0581		
+SCSC	2026-08-20	not_looked	unknown	1.453	0.0371	3.473	0.1034
+SE	2026-08-11	not_looked	unknown	0.087	-0.0259	0.087	-0.0259
+SEDG	2026-06-30	not_looked	unknown	0.279	-0.0262	0.279	-0.0262
+SEI	2026-09-08	not_looked	durable	2.233	0.1096	4.438	0.2461
+SG	2026-07-17	not_looked	unknown	0.086	-0.0410	0.138	-0.0099
+SHAZ	2026-06-12	not_looked	unknown	4.444	0.4875	4.444	0.4875
+SIMO	2026-07-30	not_looked	unknown	0.957	0.0690	1.734	0.1152
+SIMO	2026-11-06	not_looked	unknown				
+SITM	2026-08-06	not_looked	unknown	1.748	0.0901	1.748	0.0901
+SKHY	2026-11-23	not_looked	unknown				
+SKM	2026-06-01	not_looked	unknown	1.519	0.0353	1.519	0.0353
+SLN	2026-08-10	not_looked	unknown	0.897	-0.0460	0.897	-0.0415
+SLS	2026-11-17	not_looked	unknown				
+SMCI	2026-07-22	not_looked	unknown	4.155	0.2307	6.433	0.3037
+SMCI	2026-10-21	not_looked	durable	0.426	0.0067		
+SNDK	2026-11-11	not_looked	rest				
+SNOW	2026-09-03	not_looked	rest	0.027	-0.0479	1.070	0.0348
+SNPS	2026-10-01	not_looked	rest	1.224	0.0397	1.224	0.0397
+SNX	2026-06-25	not_looked	unknown	0.437	-0.0273	0.437	-0.0273
+SNY	2026-11-24	not_looked	unknown				
+SOFI	2026-10-27	not_looked	unknown	2.217	0.0738		
+SOLS	2026-08-28	not_looked	unknown	1.026	0.0157	1.026	0.0157
+SOUN	2026-08-06	not_looked	unknown	2.585	0.1328	2.585	0.1328
+SPCX	2026-10-21	not_looked	unknown	-0.799	-0.0674		
+SRRK	2026-09-14	not_looked	durable	-0.054	-0.0127	-0.054	-0.0127
+STDN	2026-08-14	not_looked	unknown	2.474	0.2442	2.474	0.2442
+STX	2026-11-06	not_looked	durable				
+SWBI	2026-06-18	not_looked	unknown	2.854	0.0367	2.854	0.0367
+SYRE	2026-06-22	not_looked	unknown	0.853	-0.0137	0.881	0.0461
+TASK	2026-08-06	not_looked	unknown	0.937	0.0499	1.476	0.0729
+TATT	2026-08-05	not_looked	unknown	0.383	-0.0218	0.383	-0.0218
+TEAM	2026-08-07	not_looked	unknown	4.876	0.2774	5.263	0.3126
+TEM	2026-08-19	not_looked	unknown	3.133	0.1868	7.448	0.3891
+TER	2026-07-29	not_looked	unknown	5.338	0.3874	5.338	0.3874
+TEVA	2026-07-29	not_looked	unknown	3.050	0.0795	3.578	0.0977
+TH	2026-08-10	not_looked	unknown	4.430	0.1798	7.003	0.3242
+THC	2026-07-24	not_looked	unknown	4.541	0.1488	6.059	0.2040
+TLN	2026-10-06	not_looked	rest	1.157	0.0242	1.268	0.0364
+TNDM	2026-06-01	not_looked	unknown	0.950	0.0173	0.950	0.0173
+TRUP	2026-08-06	not_looked	unknown	3.568	0.1307	3.568	0.1307
+TSAT	2026-08-04	not_looked	unknown	1.860	0.1215	1.860	0.1215
+TSEM	2026-07-14	not_looked	unknown	0.880	0.0193	1.282	0.0391
+TTAN	2026-06-05	not_looked	unknown	0.312	-0.0575	1.181	0.0381
+TWLO	2026-08-07	not_looked	unknown	1.449	0.0608	2.140	0.1027
+TWST	2026-08-19	not_looked	unknown	1.270	0.0752	5.635	0.3571
+TXN	2026-11-23	not_looked	rest				
+U	2026-08-06	not_looked	unknown	3.413	0.1544	3.413	0.1544
+U	2026-11-05	not_looked	unknown	2.242	0.0822		
+UUUU	2026-06-18	not_looked	unknown	0.312	-0.0266	0.312	-0.0266
+UUUU	2026-08-21	not_looked	unknown	1.444	0.0548	1.444	0.0548
+VEEV	2026-08-27	not_looked	unknown	0.900	0.0126	1.653	0.0496
+VERA	2026-08-14	not_looked	unknown	3.282	0.1641	3.393	0.1641
+VICR	2026-09-17	not_looked	durable	8.351	0.4275	8.351	0.4275
+VOYG	2026-08-04	not_looked	unknown	4.336	0.3222	4.336	0.3222
+VRT	2026-10-28	not_looked	unknown	1.191	0.0123		
+VST	2026-10-06	not_looked	rest	1.687	0.0388	1.687	0.0388
+WDC	2026-11-23	not_looked	durable				
+WDFC	2026-07-10	not_looked	unknown	0.337	-0.0323	0.337	-0.0323
+WEN	2026-06-24	not_looked	unknown	4.244	0.1374	4.244	0.1374
+WKC	2026-07-24	not_looked	unknown	2.738	0.0553	2.738	0.0553
+WLDN	2026-08-07	not_looked	unknown	0.708	0.0203	0.848	0.0203
+WOLF	2026-10-08	not_looked	unknown	0.274	-0.0132	0.274	-0.0132
+WULF	2026-07-06	not_looked	unknown	1.260	0.0446	1.260	0.0446
+WYFI	2026-08-12	not_looked	unknown	1.119	0.0619	1.119	0.0619
+XE	2026-06-15	not_looked	unknown	1.611	0.0844	1.611	0.0844
+ZBRA	2026-08-04	not_looked	unknown	1.212	0.0386	1.212	0.0386
+ZS	2026-11-19	not_looked	rest				
