@@ -9089,25 +9089,62 @@ async def _pending_full_exit_order_ids(trade_id: int) -> set[str]:
     return {str(r["alpaca_order_id"]) for r in rows if r["alpaca_order_id"]}
 
 
-async def _queued_full_exit_qty(trade_id: int, open_orders: list) -> float:
-    """#687 (f) — shares covered by OUR queued closing order: the unfilled quantity of every
-    live SELL order the broker lists whose id is one of this trade's pending full exits.
+async def _queued_full_exit_split(trade_id: int, open_orders: list) -> tuple[float, float]:
+    """#687 (f) — OUR queued closing order, read from the broker's open orders: `(unfilled, sold)`
+    summed over every live SELL order whose id is one of this trade's pending full exits.
 
-    Both halves are required — the mirror says it is ours, the broker says it is live. A mirror
-    read failure counts NOTHING (the gap is then reported, the fail-safe direction)."""
+    `unfilled` covers shares; `sold` are shares that order has ALREADY sold and the books have not
+    yet let go of. Both halves are required for either number — the mirror says it is ours, the
+    broker says it is live. A mirror read failure counts NOTHING for both (the gap is then
+    reported, the fail-safe direction)."""
     try:
         exit_ids = await _pending_full_exit_order_ids(trade_id)
     except Exception as e:   # loud-ok: counts nothing, so the gap is still reported + paged
-        logger.warning(f"_queued_full_exit_qty: mirror read failed for trade {trade_id} — {e}")
-        return 0.0
+        logger.warning(f"_queued_full_exit_split: mirror read failed for trade {trade_id} — {e}")
+        return 0.0, 0.0
     if not exit_ids:
-        return 0.0
-    return sum(
-        _unfilled_qty(o) for o in open_orders
+        return 0.0, 0.0
+    ours = [
+        o for o in open_orders
         if str(o.get("id")) in exit_ids
         and "sell" in str(o.get("side") or "").lower()
         and _canonical_order_status(o.get("status")) in _QUEUED_EXIT_LIVE_STATUSES
-    )
+    ]
+    unfilled = float(sum(_unfilled_qty(o) for o in ours))
+    sold = float(sum(
+        min(max(float(o.get("filled_qty") or 0), 0.0), float(o.get("qty") or 0)) for o in ours))
+    return unfilled, sold
+
+
+async def _queued_full_exit_qty(trade_id: int, open_orders: list) -> float:
+    """The UNFILLED quantity of our queued closing order(s) — `_queued_full_exit_split`'s first
+    number. A coverage comparison needs both numbers: use `_exits_cover_shares_held`."""
+    return (await _queued_full_exit_split(trade_id, open_orders))[0]
+
+
+def _exits_cover_shares_held(remaining: float, protected_qty: float, queued_unfilled: float,
+                             queued_sold: float) -> bool:
+    """THE coverage comparison — one copy for the stop refresh's "No stop on X" page and the #527
+    detector. PURE.
+
+    `remaining` is the books (`mi_live_trades.remaining_shares`); `protected_qty` is live stops +
+    live OCO parents; the two `queued_*` numbers are `_queued_full_exit_split`.
+
+    2026-11-30 (TENB 1579): the books do NOT fall while a closing order is filling — the stream
+    commits a sale only on its last fill (`trade_stream._handle_partial_fill`, visibility-only
+    below `cum_filled >= total_qty`). A sale for all 102 shares, 81 filled, was compared as
+    "21 covering vs 102 held" and paged "No stop ... unprotected" on a position mid-sale. Shares
+    our own live closing order has already sold are not held and need no cover:
+    `held = remaining − queued_sold`.
+
+    A real gap cannot hide in that subtraction: `queued_sold` comes only from a live order that
+    is OURS and a FULL exit, and what is left of the position after it must still be covered by a
+    stop, an OCO parent or the order's own unfilled part — a 50-share sale (30 sold) on 102 held
+    leaves 72 held against 20 covering, a gap. ⚠ If the books are ever lowered on a NON-terminal
+    partial fill this double-counts the sold shares; pinned in
+    tests/test_part_filled_queued_exit_not_unprotected.py."""
+    held = float(remaining) - float(queued_sold)
+    return float(protected_qty) + float(queued_unfilled) >= held - 0.5
 
 
 async def _resting_exits_cover_position(
@@ -9135,8 +9172,9 @@ async def _resting_exits_cover_position(
         and "sell" in str(o.get("side") or "").lower()
         and _canonical_order_status(o.get("status")) in _STOP_CONFIRMED_LIVE_STATUSES
     )
-    queued_qty = await _queued_full_exit_qty(trade_id, open_orders)
-    return float(remaining) > 0 and stop_qty + oco_qty + queued_qty >= float(remaining) - 0.5
+    queued_qty, queued_sold = await _queued_full_exit_split(trade_id, open_orders)
+    return float(remaining) > 0 and _exits_cover_shares_held(
+        remaining, stop_qty + oco_qty, queued_qty, queued_sold)
 
 
 async def _coverage_gap_already_alerted_today(trade_id: int, today) -> bool:
@@ -9325,8 +9363,12 @@ async def check_position_coverage(*, notify: bool = True) -> dict:
             # live — a plain resting LIMIT still counts for nothing (#566: a limit above the
             # market protects nothing; that reading IS the defect this detector exists for),
             # and OCO parents are already counted above from broker truth.
-            queued_exit_qty = await _queued_full_exit_qty(trade_id, open_orders)
-            if live_qty + oco_stop_qty + queued_exit_qty >= target - 0.5:
+            # 2026-11-30 (TENB 1579): the shares that closing order has ALREADY sold are not held
+            # (the books keep them until its last fill) — `_exits_cover_shares_held`, the one
+            # comparison this detector and the stop refresh's "No stop on X" page share.
+            queued_exit_qty, queued_exit_sold = await _queued_full_exit_split(trade_id, open_orders)
+            if _exits_cover_shares_held(target, live_qty + oco_stop_qty,
+                                        queued_exit_qty, queued_exit_sold):
                 covered += 1
                 logger.info(
                     f"check_position_coverage: {ticker} covered by a queued closing order "

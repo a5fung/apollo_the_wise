@@ -33,7 +33,7 @@ from agents.market_intelligence.db import (
 from agents.market_intelligence.rs_engine import run_rs_engine, ingest_daily
 from agents.market_intelligence.regime import run_regime_engine
 from agents.market_intelligence.theme_engine import run_theme_engine
-from agents.market_intelligence.trading_calendar import get_market_status
+from agents.market_intelligence.trading_calendar import get_market_status, session_close_time
 from agents.market_intelligence.ep_detector import run_ep_scan
 from agents.market_intelligence.fundamentals import compute_fundamental_flags
 from agents.market_intelligence.data_quality import (
@@ -120,6 +120,7 @@ EXECUTION_OWNED_JOB_IDS = frozenset({
     "stop_coverage_repair_retry",  # #596 — re-drives a FAILED coverage repair (touches the broker)
     "live_position_update",
     "partial_exit_scan",  # #361 — 3:45 PM market-hours partial-profit (split from 4:45)
+    "partial_exit_scan_early_close",  # the same scan's 12:45 PM slot for a 13:00 half day (2026-11-30)
     "depth_open_auction_sale",  # #687 B — 7:01 PM ET depth sale (broker writes; live opg / paper DAY market, #687 c)
     "evening_position_backstop",
     # #646 (a1) — MUST be execution-owned: it reads broker truth, and an intelligence
@@ -1875,6 +1876,48 @@ async def _time_stop_scan_job():
     return len(new_candidates)
 
 
+_PARTIAL_EXIT_SCAN_LEAD = timedelta(minutes=15)
+# The two registered slots (ET). A session close that is 15 minutes after neither is one no slot
+# runs before — paged, never a quiet stand-down.
+_PARTIAL_EXIT_SCAN_SLOTS = (_dt_time(12, 45), _dt_time(15, 45))
+
+
+def _partial_exit_scan_now() -> datetime:
+    """The scan's clock (ET). A seam so the half-day tests can set the time."""
+    return datetime.now(_ET)
+
+
+def _partial_exit_scan_due(now_et: datetime) -> tuple[bool, str]:
+    """Is `now_et` inside the scan's window — the 15 minutes before today's REAL session close?
+
+    Regular day (close 16:00): 15:45:00–15:59:59, which holds the 15:45 slot and its whole 600 s
+    misfire grace, so a regular day behaves exactly as before. Half day (close 13:00): 12:45–12:59,
+    the `partial_exit_scan_early_close` slot. Outside the window nothing acts:
+      'before_window'           the 12:45 slot on a regular day (every ordinary day; silent)
+      'session_closed'          the 15:45 slot on a half day — the 12:45 slot was the day's run
+      'session_closed_no_slot'  the session shut at a time neither slot precedes (paged)
+    The close is `trading_calendar.session_close_time`, which falls back to 16:00 on a calendar
+    error — the 15:45 run then goes ahead as it always did. PURE apart from that calendar read."""
+    close = session_close_time(now_et.date())
+    close_dt = datetime.combine(now_et.date(), close, tzinfo=_ET)
+    start_dt = close_dt - _PARTIAL_EXIT_SCAN_LEAD
+    if now_et >= close_dt:
+        if start_dt.time() in _PARTIAL_EXIT_SCAN_SLOTS:
+            return False, "session_closed"
+        return False, "session_closed_no_slot"
+    if now_et < start_dt:
+        return False, "before_window"
+    return True, "due"
+
+
+async def _partial_exit_scan_early_close_job():
+    """Run at 12:45 PM ET. The half-day slot of `_partial_exit_scan_job` — the same scan, 15 minutes
+    before a 13:00 close (the day after Thanksgiving, Christmas Eve). On a regular day the scan's own
+    window check (`_partial_exit_scan_due`) makes this a no-op; on a half day it makes the 15:45 slot
+    the no-op, so the scan runs exactly once per session, before the close. Execution-owned."""
+    await _partial_exit_scan_job()
+
+
 async def _partial_exit_scan_job():
     """Run at 3:45 PM ET (DURING market hours). Day 3-5 partial-profit exits.
 
@@ -1893,7 +1936,21 @@ async def _partial_exit_scan_job():
     from agents.market_intelligence.constants import LIVE_TRADING_ENABLED
     if not LIVE_TRADING_ENABLED:
         return
-    logger.info("Partial-exit scan starting (3:45 PM market-hours)...")
+    # 2026-11-30 (TENB 1579): the scan acts only in the 15 minutes before the REAL session close.
+    # Fri 2026-11-27 closed at 13:00; this job ran at 15:45 on a shut market, and the breakout stall
+    # cut cancelled the stop and queued a sale that could not fill until Monday's open.
+    due, why = _partial_exit_scan_due(_partial_exit_scan_now())
+    if not due:
+        if why == "session_closed_no_slot":
+            await notify_job_failure(
+                "partial_exit_scan",
+                "the session closed early at a time neither scan slot (12:45 / 15:45 ET) runs "
+                "before — no partial-exit scan ran today")
+        elif why == "session_closed":
+            logger.info("Partial-exit scan: the session has already closed (half day — the 12:45 "
+                        "slot is the day's run); standing down")
+        return
+    logger.info("Partial-exit scan starting (market hours, 15 min before the close)...")
     try:
         from agents.market_intelligence.broker.live_tracker import (  # exec-boundary-ok: moves-with-job (W2)
             run_partial_exits,
@@ -8803,6 +8860,21 @@ def start_scheduler() -> AsyncIOScheduler:
         CronTrigger(hour=15, minute=45, day_of_week="mon-fri",
                     timezone=ZoneInfo("America/New_York")),
         id="partial_exit_scan",
+        replace_existing=True,
+        misfire_grace_time=600,
+    )
+
+    # Partial-exit scan, HALF-DAY slot: 12:45 PM ET (2026-11-30, TENB 1579). On a 13:00 close the
+    # 15:45 slot above fired on a shut market (Fri 2026-11-27): the breakout stall cut cancelled
+    # the stop and queued a sale that waited for Monday's open. Same job function; its own window
+    # check (`_partial_exit_scan_due`: the 15 min before the REAL close) makes THIS slot a no-op on
+    # a regular day and the 15:45 slot a no-op on a half day. 12:45 + the same 600 s grace = 12:55,
+    # still inside the session. Execution-owned → in EXECUTION_OWNED_JOB_IDS.
+    _scheduler.add_job(
+        audit_wrap(_partial_exit_scan_early_close_job, "partial_exit_scan_early_close"),
+        CronTrigger(hour=12, minute=45, day_of_week="mon-fri",
+                    timezone=ZoneInfo("America/New_York")),
+        id="partial_exit_scan_early_close",
         replace_existing=True,
         misfire_grace_time=600,
     )

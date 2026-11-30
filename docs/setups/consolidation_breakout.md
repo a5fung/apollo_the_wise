@@ -690,6 +690,9 @@ multiplier** to ≤ 1% of the account at the article's sizing (position = min(20
 
 ## Change log
 
+### 2026-11-30 — breakout v1 PAPER: the session-3 step (stall cut / session-3 third / retry) runs before the close on a half day too (BUG FIX in job timing — no rule, level or share count changed; built on a branch, not deployed)
+- TENB 1579: on the half day Fri 2026-11-27 the 15:45 ET step ran after the 13:00 close; the stall cut's sale waited for Monday's open. The step now runs at 12:45 ET on a half day. Detail and the list of other half-day-exposed jobs: `exit_discipline.md` change log 2026-11-30. The false "No stop on TENB" page that followed: `safeguards.md` change log 2026-11-30.
+
 ### 2026-11-29 — breakout rule variants recorded and scored side by side (OPERATOR ask 2026-11-29; a recorder and an offline scorer — NO buy rule, exit, size, slot or safeguard changed, no setup-version bump; built on branch `bv-variant-shadow`, not merged, not deployed)
 
 **Trigger**: his words 2026-11-29: *"instead of going in circles, we should run parellel paper trades ... run them all in parallel and refine them in parallel so we cna collect data for multiple candidates and improve until we settle on one"*. One paper account with 5 shared slots cannot hold several rule sets, so they run on recorded prices.

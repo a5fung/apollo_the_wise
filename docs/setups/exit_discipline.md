@@ -392,6 +392,39 @@ what any live position does.
 
 ## Change log (newest first)
 
+### 2026-11-30 — the before-the-close scan (`partial_exit_scan`) runs before the REAL close: 12:45 ET on a half day, 15:45 ET otherwise (BUG FIX in the job's TIMING — no exit rule, stall-cut rule, level, share count, target or safeguard changed; built on a branch, not deployed)
+
+**Classification** (CHANGE_PROCESS): BUG FIX — restores the intended timing ("DURING market hours", #361). No
+criterion or threshold moved, so no N≥10 backtest applies. **Single case:** TENB 1579 (breakout v1 PAPER).
+
+**Trigger**: Fri 2026-11-27 was an NYSE half day (close 13:00 ET). The scan's only slot is 15:45 ET mon-fri with
+no half-day handling, so it ran on a shut market: the breakout stall cut cancelled the stop and queued a market
+sale that could not fill until Mon 11-30 09:30. The cut is meant to be taken at the close of the cut session.
+
+**Change** (`scheduler.py`):
+- The job acts only in the 15 minutes before today's real session close (`_partial_exit_scan_due`, close from
+  `trading_calendar.session_close_time`). Regular day: 15:45:00–15:59:59 — the 15:45 slot and its whole 600 s
+  misfire grace, unchanged.
+- A second slot, `partial_exit_scan_early_close`, 12:45 ET mon-fri, same job, same 600 s grace
+  (execution-owned). On a regular day it is a no-op; on a half day it is the day's run and the 15:45 slot
+  stands down — one scan per session, before the close.
+- A session that shuts at a time neither slot precedes (no scheduled NYSE early close is not 13:00) is paged
+  through `notify_job_failure`, not skipped quietly.
+- Calendar unreadable → `session_close_time` falls back to 16:00 → the 15:45 run goes ahead as before.
+
+**Day 3-5 partial ladder on a half day** rides the same job, so it also moves to 12:45 on those days (it was
+firing after the close there too — the `pending_replace` problem #361 moved it to avoid).
+
+**Next half day**: Thu 2026-12-24. **Deploy**: `deploy.sh execution` (the jobs are execution-owned).
+
+**Tests**: `tests/test_partial_exit_scan_half_day.py` (real NYSE calendar for 2026-11-27, 2026-12-24 and a
+regular day).
+
+**Not fixed here — other jobs on a fixed clock that also run after a 13:00 close** (listed, his call):
+`breakout_v1_entry` (buys until 15:55), `stop_coverage_repair_retry` and the stream's repair window (to 15:55),
+`position_coverage_check` (to 15:55), `naked_position_pre_close_check` (15:55), `stop_ack_timeout_watchdog`,
+`stuck_fill_watchdog`, `track_position_extremes` (hours 9-15).
+
 ### 2026-11-21 — Follow-ups to the after-hours stop deferrals: a deferred RAISE is made at the 09:35 refresh, in the regular session; the evening "UNPROTECTED" pages name the reason (OPERATOR "Let's do it" 2026-11-21; BUG FIX — no stop level, share count, raise-only rule or safeguard changed; built, not deployed)
 
 **Classification** (CHANGE_PROCESS): BUG FIX on the two entries below, approved by him today. No criteria or
