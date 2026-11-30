@@ -12,9 +12,11 @@ A VARIANT IS DATA (`Variant`, one `REGISTRY` entry - adding one is a registry li
   rank cap      only the top N by that rank may buy (`rank_cap`; `rank_cap_scope` "list" = N of the whole list,
                 "eligible" = N of the names that pass the filter)
   slot rule     `slot_order` "first_to_break" = the day's breaks take slots in time order, rank breaking a tie in
-                the same minute (the live rule); "by_rank" = the day's breaks take slots best rank first whatever the
-                minute (an upper bound: it knows the day's breaks in advance). `max_slots` = positions open at once
-                (None = no limit)
+                the same minute; a name that breaks with every slot taken is HELD and seats in the first later
+                minute its bar is through the level again with a slot free (the live rule: `breakout_v1_entry`
+                PASS 2 / `_hold_for_slot` / `break_this_minute`); "by_rank" = the day's breaks take slots best rank
+                first whatever the minute (it knows the day's breaks in advance, and never re-seats a name once
+                the slots are full). `max_slots` = positions open at once (None = no limit)
   entry         one of `cb.ENTRY_VARIANTS` (`orh1` / `orh5` / `orh60` / `pivot`)
   stop          `lod` = the low of the day at the fill (the entry's own), or a `cb.stop_variants` reading
                 (`lod_cap05`, `lod_floor05`, `level_m05`)
@@ -37,9 +39,21 @@ WHAT THE MODEL DOES NOT SEE (the same for every variant; stated so a number is n
     module's slippage; the paper book places its order the minute AFTER the break, and above the level buys at
     latest x 1.002 inside a 1.5x chase cap;
   * breakout is given the slots to itself; the paper book shares its 5 with every paper strategy;
+  * A NAME HELD FOR A SLOT seats at the first bar strictly AFTER the minute a slot frees whose high is through the
+    level, at `cb.entry_variants`' own price for that bar (`minutes_from`): the level (or that bar's open when it opens through it) plus slippage,
+    the stop the day's low through that bar, the one-ADR width rule at that fill (too wide = no trade, as live's
+    terminal skip). The paper book reads its last TWO completed bars, so it can seat one minute earlier on a bar
+    that broke as the slot freed; and a held name that has run pays latest x 1.002 only inside the 1.5x chase cap -
+    the scorer applies no chase cap, so a re-seated trade (`held_from_minute` set on its trade row, counted in
+    `seated_after_hold`) can be one the paper book refused. `missed_by_slots` = held at least once and never
+    seated (the live 15:55 record's definition). "by_rank" does not re-seat;
+  * THE HORIZON. A trade still open after `HORIZON` (= `cb.EXIT_HORIZON`, 120) sessions is marked at that close,
+    counted SETTLED (status `censored`; `closed_at_horizon` per variant) and frees its slot. The paper book has no
+    time limit: it would still hold the trade and the slot. 120 is the setup's registered horizon (SSoT §Entry,
+    stop, exits); it was 60 until 2026-11-29, which cut the trailing variants' longest winners short;
   * one position per ticker per variant; a slot frees the session after a stop / cut (the minute is unknown on
-    daily bars), at the open on a trail sale, at the exit minute on a breakout-day stop-out; an open mark holds its
-    slot through its last recorded bar;
+    daily bars), at the open on a trail sale, at the exit minute on a breakout-day stop-out (a name held that day
+    can then take it, above); an open mark holds its slot through its last recorded bar;
   * `cb.entry_variants` ABSTAINS (`minute_daily_mismatch`) when the minute bars' high / low differ from the daily
     bar's by more than 1% - the paper book has no such check, so on a feed whose minutes disagree with the daily
     bars a variant can drop a name the paper book bought. Read `abstain:minute_daily_mismatch` in a variant's
@@ -52,6 +66,7 @@ THE LINE: reads nothing live, writes nothing, imports nothing from `broker/`; no
 """
 from __future__ import annotations
 
+import heapq
 import json
 import operator
 from collections import Counter, defaultdict
@@ -64,7 +79,8 @@ import numpy as np
 from agents.market_intelligence import consolidation_breakout as cb
 from agents.market_intelligence import consolidation_breakout_pp as ppx
 
-HORIZON = 60                       # sessions after E an exit may run (= breakout_variant_recorder.FWD_SESSIONS)
+HORIZON = cb.EXIT_HORIZON          # sessions after E an exit may run: the setup's REGISTERED horizon (120), never a
+#                                    second number (= breakout_variant_recorder.FWD_SESSIONS, test-pinned)
 BIG_WINNER_R = 5.0                 # a settled trade at or above this many R is a "big winner"
 RANK_COLS = {"list_rank": "list_rank", "pick_model": "rank_pick_model", "order_score": "rank_order_score",
              "dollar_volume": "rank_dollar_volume"}
@@ -241,14 +257,34 @@ def _abstain(reason: str) -> dict:
             "width_pct": None, "level": None, "day0": {"stopped": False, "exit_price": None, "exit_minute": None}}
 
 
-def entry_for(row: dict, path: Path, v: Variant) -> dict:
-    """The variant's entry on this path, in `cb.entry_variants`' row shape (status filled | no_trigger | abstain)."""
+def minutes_from(minutes: "cb.MinuteBars", level: float, first_minute: int, from_minute: int) -> "cb.MinuteBars":
+    """The day's minute bars as a name HELD since its first break (`first_minute`) presents them to the entry rule
+    when it may not buy before `from_minute`: the highs of the bars in [first_minute, from_minute) are capped AT the
+    level, so none of them reads as a break (`cb._entry_one` wants a high strictly above it). Nothing else moves -
+    every low (the stop is the day's low through the fill bar), every open, the opening range (so the level), and
+    every bar from `from_minute` on. `cb.entry_variants` on these bars is then ITS OWN rule from that minute: the
+    first bar through the level, the fill, the stop, the width rule. (`consolidation_breakout.py` is a sealed module
+    - `tests/test_cb_v2_rerun.py` registers its hash - so the rule is reached this way, not by a new argument.)"""
+    held = (minutes.minute >= int(first_minute)) & (minutes.minute < int(from_minute))
+    return replace(minutes, h=np.where(held, np.minimum(minutes.h, float(level)), minutes.h))
+
+
+def entry_for(row: dict, path: Path, v: Variant, from_minute: Optional[int] = None) -> dict:
+    """The variant's entry on this path, in `cb.entry_variants`' row shape (status filled | no_trigger | abstain).
+    `from_minute` (a name held for a slot) = the entry may not happen before that minute: the same `cb` rule on
+    `minutes_from`'s bars. Only meaningful after the first-break entry filled; otherwise that entry is returned."""
     adr, level = row.get("adr20"), row.get("level")
     if adr is None or not float(adr) > 0 or level is None:
         return _abstain("adr_or_level_unknown")
     kw = {} if v.slippage is None else {"slippage": float(v.slippage)}
     ent = dict(cb.entry_variants(path.minutes, pivot=float(level), adr20=float(adr), day_high=path.day_high,
                                  day_low=path.day_low, **kw)[v.entry])
+    if from_minute is not None and ent["fill_minute"] is not None and int(from_minute) > int(ent["fill_minute"]):
+        held = minutes_from(path.minutes, ent["level"], ent["fill_minute"], from_minute)
+        ent = dict(cb.entry_variants(held, pivot=float(level), adr20=float(adr), day_high=float(held.h.max()),
+                                     day_low=path.day_low, **kw)[v.entry])
+        if ent["reason"] == "minute_high_below_pivot":           # no bar through the level from that minute on
+            ent = dict(ent, status="no_trigger", reason="no_minute_above_level")
     if v.stop == "lod":
         return ent
     if ent["fill"] is None or ent["fill_minute"] is None or not (ent["status"] == "filled" or ent["reason"] == "too_wide"):
@@ -310,16 +346,18 @@ class _Cache:
             self.paths[k] = parse_path(row)
         return self.paths[k]
 
-    def entry(self, row: dict, v: Variant) -> dict:
-        k = (row["scan_date"], row["ticker"], v.entry, v.stop, v.slippage)
+    def entry(self, row: dict, v: Variant, from_minute: Optional[int] = None) -> dict:
+        k = (row["scan_date"], row["ticker"], v.entry, v.stop, v.slippage, from_minute)
         if k not in self.entries:
-            self.entries[k] = entry_for(row, self.path(row), v)
+            self.entries[k] = entry_for(row, self.path(row), v, from_minute)
         return self.entries[k]
 
-    def exit(self, row: dict, v: Variant) -> dict:
-        k = (row["scan_date"], row["ticker"], v.entry, v.stop, v.slippage, v.exit)
+    def exit(self, row: dict, ent: dict, v: Variant) -> dict:
+        """The exit of THIS entry (`ent`): a name seated late has a different fill than its first break, so the
+        fill minute is part of the key - two variants share an exit only when they share the entry."""
+        k = (row["scan_date"], row["ticker"], v.entry, v.stop, v.slippage, v.exit, ent["fill_minute"])
         if k not in self.exits:
-            self.exits[k] = exit_for(row, self.path(row), self.entry(row, v), v)
+            self.exits[k] = exit_for(row, self.path(row), ent, v)
         return self.exits[k]
 
 
@@ -370,25 +408,45 @@ class Book:
                 counts[f"{ent['status']}:{ent['reason']}"] += 1
                 continue
             cands.append((row, ent))
-        key = ((lambda c: (c[1]["fill_minute"], _rank(c[0], v), c[0]["ticker"])) if v.slot_order == "first_to_break"
-               else (lambda c: (_rank(c[0], v), c[0]["ticker"])))
-        for row, ent in sorted(cands, key=key):
-            now = (e, int(ent["fill_minute"])) if v.slot_order == "first_to_break" else (e, 0)
+        # THE SLOTS, in event order. first_to_break: (minute, rank) - the live tick takes the names that broke in a
+        # minute in list-rank order, and a name it could not seat is judged again in every later minute. `held` is
+        # the minute of the name's FIRST break when it was held at least once (None = never held).
+        ftb = v.slot_order == "first_to_break"
+        heap: list = []
+        for n, (row, ent) in enumerate(cands):
+            heapq.heappush(heap, ((int(ent["fill_minute"]) if ftb else 0, _rank(row, v), row["ticker"]), n, row, ent, None))
+        while heap:
+            (minute, _rk, _t), n, row, ent, held = heapq.heappop(heap)
+            now = (e, minute)
             open_slots[:] = [s for s in open_slots if not s[1] < now]
             if any(s[0] == row["ticker"] for s in open_slots):
                 counts["skipped:already_held"] += 1
                 continue
             if v.max_slots is not None and len(open_slots) >= int(v.max_slots):
+                # HELD. A slot that frees later TODAY at a known minute (a breakout-day stop-out) can still seat it:
+                # the first bar through the level strictly after that minute. No such slot = nobody else seats
+                # today either (a seat needs a free slot), so the name is missed.
+                frees = [s[1][1] for s in open_slots if s[1][0] == e and s[1][1] < _LAST_MINUTE]
+                again = cache.entry(row, v, max(minute, min(frees)) + 1) if (ftb and frees) else None
+                if again is not None and again["status"] == "filled":
+                    heapq.heappush(heap, ((int(again["fill_minute"]), _rank(row, v), row["ticker"]), n, row, again,
+                                          minute if held is None else held))
+                    continue
                 counts["missed_by_slots"] += 1
+                if again is not None and again["status"] == "abstain":
+                    counts[f"held_then_abstain:{again['reason']}"] += 1    # live: a terminal skip at the seat attempt
                 continue
             path = cache.path(row)
-            res = cache.exit(row, v)
+            res = cache.exit(row, ent, v)
             mature = cb.is_mature(res["status"], len(path.fwd), HORIZON)
             open_slots.append((row["ticker"], release_moment(res, path, e, mature)))
+            if held is not None:
+                counts["seated_after_hold"] += 1
             r = float(res["realized_r"])
             trades.append({"ticker": row["ticker"], "scan_date": row["scan_date"], "break_date": e,
                            "rank": row.get(RANK_COLS[v.ranking]), "fill": ent["fill"], "stop": ent["stop"],
-                           "fill_minute": ent["fill_minute"], "width_pct": ent["width_pct"], "status": res["status"],
+                           "fill_minute": ent["fill_minute"], "held_from_minute": held,
+                           "width_pct": ent["width_pct"], "status": res["status"],
                            "sessions_held": int(res["sessions_held"]), "mature": bool(mature), "r": r,
                            "r_sized": r * sized_factor(ent["width_pct"], v)})
 
@@ -403,7 +461,9 @@ class Book:
                 "win_rate": (sum(1 for x in rs if x > 0) / n) if n else None,
                 "big_winners": sum(1 for x in rs if x >= BIG_WINNER_R), "best_r": max(rs) if rs else None,
                 "total_r_sized": sum(t["r_sized"] for t in settled), "open_mark_r": sum(t["r"] for t in marks),
-                "missed_by_slots": counts["missed_by_slots"], "counts": dict(counts), "trade_rows": list(trades)}
+                "missed_by_slots": counts["missed_by_slots"], "seated_after_hold": counts["seated_after_hold"],
+                "closed_at_horizon": sum(1 for t in settled if t["status"] == "censored"),
+                "counts": dict(counts), "trade_rows": list(trades)}
 
     def result(self) -> dict:
         ds = self.days

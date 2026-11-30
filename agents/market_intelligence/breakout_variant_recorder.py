@@ -19,12 +19,14 @@ WHAT IS STORED (`mi_breakout_variant_path`, one row per list night D x list name
   * a name whose next session E traded THROUGH its list level (`cb.breaks_out`: E's daily high above the level - a
     superset of every entry variant, whose level is max(opening-range high, list level)): status `recorded`, with
     E's regular-hours MINUTE bars, the daily bars up to D (the trails' averages need them) and, appended every night
-    after, the daily bars after E up to 61 sessions (60 + the next open a trail sale on session 60 fills at);
+    after, the daily bars after E up to 121 sessions (the setup's 120-session horizon `cb.EXIT_HORIZON` + the next open a trail sale on
+    session 120 fills at);
   * a name that did not break: status `no_break`, E's daily bar, NO minute or forward bars - the selection variants
     still see the whole field that night.
   Other statuses: `no_minutes` (Alpaca answered with no bars; retried on the look-back nights), `no_daily_bar` (no
-  bar for E in mi_daily_closes yet; retried), `void_split` (a split executed between D and E moved the stored bars,
-  so the level and the bars are in different frames).
+  bar for E in mi_daily_closes yet; retried), `void_split` (a split executing after D that has moved the
+  stored bars by the night the row is written - between D and E, or after E on a catch-up / retry night - so the
+  level and the bars are in different frames).
 
 THE NIGHT (17:59 ET mon-fri, after the close, the 17:00 nightly bar pull and the 17:48 / 17:55 breakout jobs; one job,
 one audit row). Plumbing REUSED, not copied: the minute fetch is `consolidation_breakout_shadow.fetch_minutes`
@@ -37,7 +39,7 @@ calendar / daily bars / splits are the `cb_*` readers that shadow uses, the spli
      A ticker whose minute batch RAISED gets no row tonight (it is asked again tomorrow); on the last look-back
      night it is written `no_minutes`, so a name the feed never served is a counted gap, not a missing row.
   b. FORWARD. Every `recorded` row not yet complete: its daily bars after E are re-read whole from mi_daily_closes
-     (`cb.forward_window`: cut before a missing session) and stored; complete at 61. A split after E that moved the
+     (`cb.forward_window`: cut before a missing session) and stored; complete at 121. A split after E that moved the
      stored bars stops the path where it stands (`fwd_cut`), keeping the forward bars read before it.
 
 THE LINE. This module is a passive OBSERVER:
@@ -90,7 +92,7 @@ BUDGET_S = 600                    # fail open past this; every step is idempoten
 
 LOOKBACK_SESSIONS = 3             # E = each of the last 3 sessions (the catch-up of a missed night + the retries)
 CALENDAR_SESSIONS = 400
-FWD_SESSIONS = 60                 # the scorer's horizon: sessions after E an exit may run
+FWD_SESSIONS = cb.EXIT_HORIZON    # the scorer's horizon = the setup's registered one (120): sessions after E an exit may run
 FWD_STORE = FWD_SESSIONS + 1      # + the next open a trail sale on the horizon session fills at (`cb.walk_exit`'s contract)
 PRE_SESSIONS = 60                 # daily bars up to D kept on the row (the 20-day trail needs 20 closes ending at E's)
 PRE_BACK_DAYS = 100               # calendar days read to get them (the shadow's `EXIT_CLOSES_BACK_DAYS`)
@@ -169,7 +171,7 @@ def forward_from(rows: list, break_date: date, cal_index: dict) -> tuple:
 # ═══════════════════════════════════════════════════════════════════════════════════════════════
 # 2. Step a - the paths of one breakout day
 # ═══════════════════════════════════════════════════════════════════════════════════════════════
-async def record_day(e: date, d: date, out: dict, *, oldest: bool) -> None:
+async def record_day(e: date, d: date, today: date, out: dict, *, oldest: bool) -> None:
     lrows = await bvp_get_list_rows(d)
     if not lrows:
         out["days_without_list"].append(e.isoformat())
@@ -181,7 +183,10 @@ async def record_day(e: date, d: date, out: dict, *, oldest: bool) -> None:
         return
     tickers = sorted({r["ticker"] for r in todo})
     e_bars = {r[0]: r[1:] for r in await cb_get_ticker_bars(tickers, e, e)}
-    splits = await cb_get_splits_after(tickers, d, e)          # executing in (D, E]: the level is D's, the bars E's
+    # executing in (D, TODAY]: the level is D's, the bars are read TONIGHT. On a catch-up / retry night (E before
+    # today) a split that executed AFTER E has already re-scaled E's stored bar and the bars before it, so the
+    # window must run to the night of the read, not to E (review 2026-11-29: a wrong, permanent `no_break`).
+    splits = await cb_get_splits_after(tickers, d, today)
     rows, broke = [], []
     for lrow in todo:
         t = lrow["ticker"]
@@ -239,7 +244,7 @@ async def record_day(e: date, d: date, out: dict, *, oldest: bool) -> None:
 async def record_paths(today: date, cal: list, cal_index: dict, out: dict) -> None:
     days = [(cal[i], cal[i - 1]) for i in range(max(1, len(cal) - LOOKBACK_SESSIONS), len(cal))]
     for k, (e, d) in enumerate(days):
-        await record_day(e, d, out, oldest=(k == 0))
+        await record_day(e, d, today, out, oldest=(k == 0))
 
 
 # ═══════════════════════════════════════════════════════════════════════════════════════════════

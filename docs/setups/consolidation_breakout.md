@@ -452,19 +452,24 @@ it later. Nothing here places an order, and no live decision reads it. The paper
   per (list night, list name): the list row as it stood (rank, the three scores and their ranks, dollar volume, level,
   ADR20, the narrow reading, every gate, the setup version). A name whose next session traded through its level
   (`status = recorded`) also carries that day's regular-hours minute bars, the 60 daily bars before, and the daily bars
-  after — re-read every night until 61 are stored. A name that did not break is one light row (`no_break`, no bars).
+  after — re-read every night until 121 are stored (this setup's 120-session horizon, `cb.EXIT_HORIZON`, plus the next
+  open a trail sale on session 120 fills at). A name that did not break is one light row (`no_break`, no bars).
   The last 3 sessions are re-checked each night, so a missed night is recovered; a written row is never overwritten
-  unless it was waiting on data (`no_minutes`, `no_daily_bar`). A split between the list night and the breakout day
-  voids the row (`void_split`); a split after it stops the forward path where it stands (`fwd_cut`).
+  unless it was waiting on data (`no_minutes`, `no_daily_bar`). A split after the list night that has already moved
+  the stored bars on the night the row is written voids the row (`void_split`) — between the list night and the
+  breakout day, or after the breakout day when the row is written late (a catch-up or retry night); a split after a
+  written row stops its forward path where it stands (`fwd_cut`).
 - **The scorer** — `agents/market_intelligence/breakout_variant_scorer.py` (pure) and
   `python scripts/breakout_variant_scores.py [--since D] [--only keys] [--trades] [--json]` (read-only). A variant is
-  one `REGISTRY` entry: list filter, ranking, rank cap, slot rule (first to break / best rank first), slot count,
+  one `REGISTRY` entry: list filter, ranking, rank cap, slot rule (first to break — a name that breaks with the slots
+  full is held and seats in the first later minute its bar is through the level with a slot free, as the paper book
+  does — / best rank first), slot count,
   entry, stop, exit, risk and position cap. Every price decision is the existing pure code: `cb.entry_variants`
   (opening-range high, stop at the day's low at the fill, the one-ADR width rule), `cb.stop_variants`,
   `cb.walk_his_arms` / `cb.walk_exit`, `consolidation_breakout_pp` (the live `pp` exit). Every variant is scored on
   the **same days**; per variant: settled trades, R per trade, total R, win rate, big winners (5R or more), and —
-  counted apart, never in R — trades still open, names missed for no free slot, and total R weighted by the position
-  cap. The weekly review prints one line per variant (in the fold; no Telegram of its own).
+  counted apart, never in R — trades still open, names missed for no free slot (held at least once, never seated),
+  names seated after a hold, trades marked at the 120-session horizon, and total R weighted by the position cap. The weekly review prints one line per variant (in the fold; no Telegram of its own).
 - **The starting variants** (`REGISTRY`; adding one is one line, no code):
 
 | Key | What it is | Differs from |
@@ -483,13 +488,20 @@ it later. Nothing here places an order, and no live decision reads it. The paper
   chase cap); breakout has the 5 slots to itself (the paper book shares them); one position per ticker; cap-weighted R
   uses a flat 1% risk (the paper book's is regime-keyed); the volume pace is not a condition (as live since 11-11); the
   paper book places no new order from 15:55 ET, the score still fills a late break; an open trade holds its slot
-  through its last recorded bar. **Check first on the first live nights:** `cb.entry_variants` abstains
+  through its last recorded bar. **A name held for a slot** is seated at the first bar strictly after the minute a slot
+  frees whose high is through the level, at the level (or that bar's open when it opens through it), with the stop at
+  the day's low through that bar and the one-ADR width rule at that price; the paper book reads its last two completed
+  bars (it can seat a minute earlier) and refuses a buy beyond its 1.5× chase cap, which the score does not apply — a
+  re-seated trade is flagged (`held_from_minute`) and counted (`seated_after_hold`). The best-rank-first slot rule
+  does not re-seat. **The horizon:** a trade still open after 120 sessions (`cb.EXIT_HORIZON`, this setup's registered
+  horizon) is marked at that close, counted settled (`closed_at_horizon`) and frees its slot; the paper book has no
+  time limit and would still hold it. **Check first on the first live nights:** `cb.entry_variants` abstains
   (`minute_daily_mismatch`) when the minute bars' high / low differ from the daily bar's by more than 1% — the paper
   book has no such check, so if the minute feed disagrees with the daily bars a variant drops names the paper book
   bought; the count is in each variant's `counts` (`scripts/breakout_variant_scores.py`). The
   scoreboard measured X1 / X2 on the `p33_s3_t10` exit, not on `pp`. Variant (a) is pinned to the paper book's own
   functions on the same bars by `tests/test_breakout_variant_scorer.py` (level, break minute, stop, the width verdict,
-  the narrow rule, and the `pp` exit event for event).
+  the narrow rule, a held name's seat against `break_this_minute` / `evaluate`, and the `pp` exit event for event).
 - **Reading it**: this is a forward sample that starts the night the job first runs — a handful of trades a week per
   variant. It ranks candidates; it does not by itself change the paper book. Changing what paper buys is still a
   buy-rule change (CHANGE_PROCESS, his sign-off, a setup-version bump).
@@ -672,6 +684,10 @@ multiplier** to ≤ 1% of the account at the article's sizing (position = min(20
 **Anticipated effect**: one path row per list name per night (150–350 rows, a few dozen with minute bars); a table of eight variants in the weekly review that fills in as breakout days accrue. The paper book buys exactly what it bought before.
 
 **Reversion-flag**: NEW.
+
+**Review fixes, same day (before merge; `bv-variant-shadow`)**: (1) variant (a) now follows the live slot rule in full — a name that breaks with the slots full is HELD and seats in the first later minute its bar is through the level with a slot free (it was judged once, at its own break minute, and dropped; a breakout-day stop-out frees a slot mid-day, so this was the common case). The re-seat price is `cb.entry_variants` itself on the day's bars with the held minutes' highs capped at the level (`breakout_variant_scorer.minutes_from`) — one implementation with the first-break entry, and `consolidation_breakout.py` is NOT edited (its hash is registered by the v2 re-run). (2) The horizon is this setup's registered 120 sessions (`cb.EXIT_HORIZON`) in the scorer AND the recorder (121 forward bars stored), not 60: at 60 every trailing variant's longest winners were marked early and variant (a) handed back a slot the paper book still held. A trade open at 120 is still marked there (the paper book has no time limit) — disclosed and counted per variant. (3) The recorder reads splits through the night of the read, not through the breakout day: on a catch-up night a split executed after the breakout day had already re-scaled the stored bars against an old-frame level and could write a permanent wrong `no_break`. (4) The two inline reads (`BVP_STATES_SQL`, `BVP_BREAK_DATES_SQL`) are in the deploy gate. Tests: the night with exactly 120 forward bars is not complete; a slot freed mid-day (a release judged by date alone fails); a held name's seat against the live functions. **Deploy scope**: `bash scripts/deploy.sh market-agent && bash scripts/deploy.sh execution` (`db.py` and `scheduler.py` are execution-loaded; unchanged by these fixes).
+
+**Open for him (not decided here)**: which exit is "closest to Qullamaggie" for `e_qm_rules` / `e2_qm_original`. They use his article's rule (`p33_s3_t10`); two later notes read the first sale differently — 2026-10-18 (a third at +2R, or a mix: `c3_p33_t10` / `r2_p33_t10`) and 2026-11-22 (a third "at profit" 3–5 days in: `p33_s3_t10_ifprofit`). All three arms exist; each can be a registry line.
 
 **Status**: built, not deployed.
 

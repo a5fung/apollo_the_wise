@@ -54,7 +54,8 @@ PRE = {"d": [], "o": [9.0] * 20, "h": [9.1] * 20, "l": [8.9] * 20, "c": [9.0] * 
 
 
 def fwd(e: dt.date, bars: list) -> dict:
-    days = [e + dt.timedelta(days=k) for k in range(1, 60) if (e + dt.timedelta(days=k)).weekday() < 5][:len(bars)]
+    days = [e + dt.timedelta(days=k) for k in range(1, 400) if (e + dt.timedelta(days=k)).weekday() < 5][:len(bars)]
+    assert len(days) == len(bars)
     return {"d": [d.isoformat() for d in days], "o": [b[0] for b in bars], "h": [b[1] for b in bars],
             "l": [b[2] for b in bars], "c": [b[3] for b in bars], "v": [1e6] * len(bars)}
 
@@ -220,6 +221,166 @@ class TestHandComputed:
 
 
 # ═══════════════════════════════════════════════════════════════════════════════════════════════
+# 1b. A slot that frees DURING the day, and a name held for it (review 2026-11-29, defect 1)
+# ═══════════════════════════════════════════════════════════════════════════════════════════════
+def day_minutes(break_at: int, *, stop_at=None, under_from=None, run_from=None) -> dict:
+    """`break_minutes` with the break at minute `break_at` (fill 10.00, stop 9.70) and, optionally: `stop_at` = that
+    minute trades down through 9.70 (a breakout-day stop-out; flat at 9.60 after); `under_from` = from that minute
+    on every bar is back UNDER the level (high 9.95); `run_from` = from that minute on the stock trades at 11.50."""
+    m, o, h, l, c = [], [], [], [], []
+    for k in range(390):
+        if k < 5:
+            bar = (9.80, 9.90, 9.70, 9.80)
+        elif k < break_at:
+            bar = (9.80, 9.95, 9.80, 9.95)
+        elif k == break_at:
+            bar = (9.95, 10.20, 9.90, 10.10)
+        elif stop_at is not None and k == stop_at:
+            bar = (10.10, 10.10, 9.60, 9.60)
+        elif stop_at is not None and k > stop_at:
+            bar = (9.60, 9.65, 9.60, 9.60)
+        elif under_from is not None and k >= under_from:
+            bar = (9.90, 9.95, 9.85, 9.90)
+        elif run_from is not None and k >= run_from:
+            bar = (11.50, 11.55, 11.45, 11.50)
+        else:
+            bar = (10.10, 10.15, 10.05, 10.10)
+        m.append(k); o.append(bar[0]); h.append(bar[1]); l.append(bar[2]); c.append(bar[3])
+    return {"m": m, "o": o, "h": h, "l": l, "c": c, "v": [1000.0] * 390}
+
+
+def drow(ticker: str, e: dt.date, rank: int, mins: dict, bars=None) -> dict:
+    r = row(ticker, e, rank, bars=bars or [])
+    r["minutes"] = mins
+    r["e_bar"] = {"o": mins["o"][0], "h": max(mins["h"]), "l": min(mins["l"]), "c": mins["c"][-1], "v": 390000.0}
+    return r
+
+
+class TestASlotFreedDuringTheDay:
+    """AAA (rank 1) fills at 10.00 in minute 6 and is stopped out the SAME day in minute 10 (9.70 = -1R): its slot is
+    free from minute 11 on. One slot."""
+
+    def aaa(self):
+        return drow("AAA", DAYS[0], 1, day_minutes(6, stop_at=10))
+
+    @pytest.mark.parametrize("exit_name", ["p33_s3_t10", "pp"])
+    def test_a_later_first_break_takes_the_freed_slot(self, exit_name):
+        """LATE first trades through its level in minute 20 - after the slot freed. (A release judged by DATE only
+        would call the slot taken all day.)"""
+        s = one([self.aaa(), drow("LATE", DAYS[0], 2, day_minutes(20))], V(exit=exit_name))
+        got = [(t["ticker"], t["status"], t["fill_minute"], t["held_from_minute"]) for t in s["trade_rows"]]
+        assert got == [("AAA", "stopped_day0", 6, None), ("LATE", "degraded", 20, None)]
+        assert s["missed_by_slots"] == 0 and s["seated_after_hold"] == 0
+
+    def test_a_break_in_the_stop_out_minute_itself_is_too_early(self):
+        s = one([self.aaa(), drow("SAME", DAYS[0], 2, day_minutes(10, under_from=11))], V())
+        assert [t["ticker"] for t in s["trade_rows"]] == ["AAA"] and s["missed_by_slots"] == 1
+
+    @pytest.mark.parametrize("exit_name", ["p33_s3_t10", "pp"])
+    def test_a_held_name_seats_when_the_slot_frees(self, exit_name):
+        """The review's repro. BBB breaks in minute 7 with the slot taken (HELD) and stays above its level all day.
+        Live seats it the next minute it reads a break with a slot free: minute 11, at that bar's price - it opens at
+        10.10, through the level, so the fill is 10.10; the stop is the day's low through that bar, 9.70."""
+        s = one([self.aaa(), drow("BBB", DAYS[0], 2, day_minutes(7))], V(exit=exit_name))
+        assert [(t["ticker"], t["fill_minute"], t["held_from_minute"]) for t in s["trade_rows"]] == \
+            [("AAA", 6, None), ("BBB", 11, 7)]
+        bbb = s["trade_rows"][1]
+        assert (bbb["fill"], bbb["stop"]) == (10.10, 9.70) and bbb["width_pct"] == pytest.approx(0.40 / 10.10)
+        assert s["missed_by_slots"] == 0 and s["seated_after_hold"] == 1 and s["counts"]["seated_after_hold"] == 1
+
+    def test_two_held_names_take_the_freed_slot_in_rank_order(self):
+        """CCC (rank 2) breaks in minute 8, BBB (rank 3) a minute EARLIER, both held. At minute 11 both read a break:
+        the slot goes to the better RANK (live PASS 2 sorts the minute's names by list rank), the other is missed."""
+        rows = [self.aaa(), drow("BBB", DAYS[0], 3, day_minutes(7)), drow("CCC", DAYS[0], 2, day_minutes(8))]
+        s = one(rows, V(rank_cap=None))
+        assert [(t["ticker"], t["fill_minute"], t["held_from_minute"]) for t in s["trade_rows"]] == \
+            [("AAA", 6, None), ("CCC", 11, 8)]
+        assert s["missed_by_slots"] == 1 and s["seated_after_hold"] == 1
+        two = one(rows, V(rank_cap=None, max_slots=2))            # with two slots BBB had one from the start
+        assert [(t["ticker"], t["fill_minute"]) for t in two["trade_rows"]] == [("AAA", 6), ("BBB", 7), ("CCC", 11)]
+        assert two["missed_by_slots"] == 0
+
+    def test_a_held_name_back_under_its_level_is_not_bought(self):
+        """No resting buy ahead of a break: BBB broke in minute 7 and is under its level from minute 8 on, so when
+        the slot frees no bar is through the level - missed."""
+        s = one([self.aaa(), drow("BBB", DAYS[0], 2, day_minutes(7, under_from=8))], V())
+        assert [t["ticker"] for t in s["trade_rows"]] == ["AAA"]
+        assert s["missed_by_slots"] == 1 and s["seated_after_hold"] == 0
+
+    def test_a_held_name_too_wide_at_its_seat_is_not_bought(self):
+        """BBB has run to 11.50 by the minute the slot frees: 11.50 against the 9.70 stop is 15.7% wide, over the 10%
+        ADR - the one-ADR rule at THAT minute's price refuses it (live: a terminal skip, recorded as missed)."""
+        s = one([self.aaa(), drow("BBB", DAYS[0], 2, day_minutes(7, run_from=9))], V())
+        assert [t["ticker"] for t in s["trade_rows"]] == ["AAA"]
+        assert s["missed_by_slots"] == 1 and s["counts"]["held_then_abstain:too_wide"] == 1
+
+    def test_by_rank_does_not_re_seat(self):
+        s = one([self.aaa(), drow("BBB", DAYS[0], 2, day_minutes(7))], V(slot_order="by_rank"))
+        assert [t["ticker"] for t in s["trade_rows"]] == ["AAA"] and s["missed_by_slots"] == 1
+
+    def test_a_late_seat_does_not_share_an_exit_with_the_first_break(self):
+        """Two variants on the same day: with two slots BBB is bought at its first break (minute 7, 10.00); with one
+        it is seated late (minute 11, 10.10). The exits are walked from each one's OWN fill."""
+        rows = [self.aaa(), drow("BBB", DAYS[0], 2, day_minutes(7), bars=WINNER)]
+        res = sc.score(rows, (V(key="two", max_slots=2), V(key="one")))
+        first = next(t for t in res["variants"][0]["trade_rows"] if t["ticker"] == "BBB")
+        late = next(t for t in res["variants"][1]["trade_rows"] if t["ticker"] == "BBB")
+        assert (first["fill"], late["fill"]) == (10.0, 10.10)
+        assert first["r"] == pytest.approx(0.40 / 0.30)                     # the WINNER walk from 10.00 (above)
+        # from 10.10 (R = 0.40): a third at 11.20 = 1.10 / 3; the rest at the fill -> (1.10 / 3) / 0.40
+        assert late["r"] == pytest.approx((1.10 / 3) / 0.40)
+
+
+# ═══════════════════════════════════════════════════════════════════════════════════════════════
+# 1c. The horizon is the setup's registered 120 sessions, not 60 (review 2026-11-29, defect 2)
+# ═══════════════════════════════════════════════════════════════════════════════════════════════
+def runner(n: int, drop_at=None) -> list:
+    """`n` forward sessions rising 0.5% a day from 10.20 (never near the stop or under its 10-day average); at
+    session `drop_at` the close falls 15% - under every trail."""
+    bars, px = [], 10.20
+    for j in range(1, n + 1):
+        op = px
+        px = round(px * (0.85 if j == drop_at else 1.005), 4)
+        bars.append((op, max(op, px) * 1.002, min(op, px) * 0.998, px))
+    return bars
+
+
+class TestTheHorizon:
+    def test_it_is_the_setups_registered_horizon(self):
+        from agents.market_intelligence import breakout_variant_recorder as rec
+        assert sc.HORIZON == cb.EXIT_HORIZON == rec.FWD_SESSIONS == 120
+
+    @pytest.mark.parametrize("exit_name", ["p33_s3_t10", "pp", "d3_p33_tspd"])
+    def test_a_winner_still_running_after_60_sessions_is_not_closed_there(self, exit_name):
+        """90 sessions up, the trail broken on session 80: the trade ends at ITS exit (sold at session 81's open),
+        with everything it made after session 60 - never marked at session 60."""
+        s = one([row("RUN", DAYS[0], 1, bars=runner(90, drop_at=80))], V(exit=exit_name))
+        t = s["trade_rows"][0]
+        assert t["status"] == "trailed" and t["sessions_held"] == 81 and t["mature"] is True
+        assert s["closed_at_horizon"] == 0
+        at_60 = one([row("RUN", DAYS[0], 1, bars=runner(61))], V(exit=exit_name))["trade_rows"][0]
+        assert at_60["mature"] is False                             # 61 bars and no exit: still OPEN, not settled
+        assert t["r"] > 0 and at_60["r"] > 0
+
+    def test_a_trade_open_after_120_sessions_is_marked_there_and_counted(self):
+        s = one([row("RUN", DAYS[0], 1, bars=runner(121))], V())
+        t = s["trade_rows"][0]
+        assert (t["status"], t["sessions_held"], t["mature"]) == ("censored", 120, True)
+        assert s["trades"] == 1 and s["closed_at_horizon"] == 1
+        s = one([row("RUN", DAYS[0], 1, bars=runner(120))], V())  # the 121st bar not stored yet: an open mark
+        assert s["trades"] == 0 and s["open"] == 1 and s["closed_at_horizon"] == 0
+
+    def test_a_running_trade_keeps_its_slot_past_session_60(self):
+        """One slot. RUN is still open 70 sessions on: a break on that day is missed (at a 60-session horizon the
+        slot had been handed back on session 61)."""
+        d1 = DAYS[0]
+        late = dt.date.fromisoformat(fwd(d1, runner(90))["d"][69])
+        rows = [row("RUN", d1, 1, bars=runner(90, drop_at=80)), row("NEW", late, 1, bars=LOSER)]
+        s = one(rows, V())
+        assert [t["ticker"] for t in s["trade_rows"]] == ["RUN"] and s["missed_by_slots"] == 1
+
+
+# ═══════════════════════════════════════════════════════════════════════════════════════════════
 # 2. Parity: variant (a) against the paper book's own functions
 # ═══════════════════════════════════════════════════════════════════════════════════════════════
 A_LIVE = next(v for v in sc.REGISTRY if v.key == "a_live")
@@ -313,6 +474,54 @@ class TestVariantAEqualsTheLiveFunctions:
                     assert reg["fill"] == pytest.approx(ent["fill"] * (1 + cb.ENTRY_SLIPPAGE_PCT))
                     assert reg["stop"] == ent["stop"] and reg["fill_minute"] == ent["fill_minute"]
         assert min(seen.values()) >= 10, seen                # every branch was exercised
+
+    def test_a_held_names_seat_equals_break_this_minute_and_evaluate(self):
+        """A name held for a slot that frees in minute f: the scorer seats it at `entry_for(..., from_minute=f + 1)`. The
+        paper book's tick after minute k seats a held name when `break_this_minute` reads bar k through the level
+        (lookback 1: the bar itself) and `evaluate` on the bars through k permits the buy. Same minute, same stop
+        (the day's low through that bar), same one-ADR verdict."""
+        from agents.market_intelligence.broker import breakout_v1_entry as be
+        rng = random.Random(1130)
+        v0 = sc.with_slippage(A_LIVE, 0.0)
+        seen = {"seated": 0, "no_later_break": 0, "too_wide": 0}
+        for _ in range(600):
+            mins, e_bar = _random_day(rng)
+            adr = rng.choice([0.02, 0.04, 0.08])
+            r = {"scan_date": D0, "ticker": "X", "break_date": DAYS[1], "level": LEVEL, "adr20": adr, "e_bar": e_bar,
+                 "minutes": mins, "pre_bars": PRE, "fwd_bars": None}
+            path = sc.parse_path(r)
+            first = sc.entry_for(r, path, v0)
+            if first["status"] != "filled":
+                continue
+            f = rng.randint(first["fill_minute"], 388)             # the minute the slot frees (at or after the hold)
+            got = sc.entry_for(r, path, v0, from_minute=f + 1)
+            live = _live_mins(mins)
+            want = None
+            for k in range(f + 1, 390):                            # the tick after minute k: last completed = k
+                upto = {j: b for j, b in live.items() if j <= k}
+                brk = be.break_this_minute(upto, level=first["level"], vol_bar=0.0, last_completed=k, lookback=1)
+                if brk is not None:
+                    want = (k, brk, be.evaluate(upto, list_level=LEVEL, adr20=adr, vol_bar=0.0, last_completed=k))
+                    break
+            if want is None:
+                assert (got["status"], got["fill"]) == ("no_trigger", None)
+                seen["no_later_break"] += 1
+                continue
+            k, brk, st = want
+            assert got["fill_minute"] == k and got["level"] == pytest.approx(st["level"])
+            true_low = min(b["low"] for j, b in live.items() if j <= k)
+            assert got["stop"] == pytest.approx(true_low) and abs(got["stop"] - st["stop"]) < 0.01 + 1e-9
+            op = live[k]["open"]
+            assert got["fill"] == pytest.approx(first["level"] if op <= first["level"] else op)
+            if op > first["level"] or abs((first["level"] - true_low) / first["level"] - adr) < 2e-3:
+                continue                                           # a gap through / a width on the line: not compared
+            if st["status"] == "ok":
+                assert got["status"] == "filled" and got["width_pct"] == pytest.approx(st["width"], abs=2e-3)
+                seen["seated"] += 1
+            else:
+                assert (got["status"], got["reason"]) == ("abstain", "too_wide") and "stop_too_wide" in st["reason"]
+                seen["too_wide"] += 1
+        assert min(seen.values()) >= 10, seen
 
     def test_exit_equals_the_live_exit_mapping(self):
         """The scorer's `pp` result on a recorded path = the live jobs' decisions (`breakout_pp_rules`, replayed by

@@ -38,7 +38,7 @@ from agents.market_intelligence.db import (
     GRADE_CORPUS_INSERT_SQL, UNIVERSE_FLOOR_SHADOW_INSERT_SQL, _TV_NEWS_SHADOW_UPSERT_SQL,
     CB_ENTRY_UPSERT_SQL, CB_EXIT_UPSERT_SQL, CB_SIC_UPSERT_SQL, CB_WATCH_UPSERT_SQL,
     BV1_GRADE_UPSERT_SQL, BV1_LIST_INSERT_SQL, BV1_LIST_SELECT_SQL, BV1_UNGRADED_SQL,
-    BVP_FWD_CUT_SQL, BVP_FWD_UPDATE_SQL, BVP_LIST_ROWS_SQL, BVP_OPEN_PATHS_SQL, BVP_PATH_UPSERT_SQL, BVP_SCORER_SQL, SECURITY_TYPES_UPSERT_SQL,
+    BVP_BREAK_DATES_SQL, BVP_FWD_CUT_SQL, BVP_FWD_UPDATE_SQL, BVP_LIST_ROWS_SQL, BVP_OPEN_PATHS_SQL, BVP_PATH_UPSERT_SQL, BVP_SCORER_SQL, BVP_STATES_SQL, SECURITY_TYPES_UPSERT_SQL,
     PS_SHADOW_INSERT_SQL, SHADOW_HOUR_LANE_CANDIDATES_SQL, SHADOW_TRADE_EXIT_STEP_UPDATE_SQL,
     SHADOW_TRADE_INSERT_SQL,
     get_pool)
@@ -603,6 +603,14 @@ SHADOW_WRITER_STATEMENTS: list[tuple[str, str]] = [
     (
         "db.bvp_get_paths: breakout variant scorer's read (the weekly review + scripts/breakout_variant_scores.py)",
         BVP_SCORER_SQL,
+    ),
+    (
+        "db.bvp_get_states: breakout variant recorder's read of the rows already written for a list night",
+        BVP_STATES_SQL,
+    ),
+    (
+        "db.bvp_get_break_dates: breakout variant scorer's list of recorded breakout days",
+        BVP_BREAK_DATES_SQL,
     ),
     (
         "db.upsert_security_types_batch: mi_security_types refresh (type, exchange, name)",

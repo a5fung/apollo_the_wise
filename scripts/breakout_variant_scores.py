@@ -37,12 +37,15 @@ def render(result: dict, *, trades: bool = False) -> str:
         out.append(f"{s['key']}: {s['note']}")
         out.append(f"    sized total R {s['total_r_sized']:+.2f} | best {s['best_r'] if s['best_r'] is None else round(s['best_r'], 2)}"
                    f" | open marks {s['open']} ({s['open_mark_r']:+.2f}R) | missed for no free slot {s['missed_by_slots']}"
+                   f" | seated after a hold {s['seated_after_hold']} | marked at the horizon {s['closed_at_horizon']}"
                    f" | {s['counts']}")
         if trades:
             for t in s["trade_rows"]:
                 out.append(f"      {t['break_date']} {t['ticker']:<6} rank {t['rank']} fill {t['fill']:.2f} stop {t['stop']:.2f} "
                            f"{t['status']:<12} {t['sessions_held']:>3} sessions  {t['r']:+.2f}R"
-                           + ("" if t["mature"] else "  (open)"))
+                           + ("" if t["mature"] else "  (open)")
+                           + ("" if t.get("held_from_minute") is None
+                              else f"  (held from minute {t['held_from_minute']}, seated minute {t['fill_minute']})"))
     return "\n".join(out)
 
 

@@ -20298,7 +20298,7 @@ async def bv1_ungraded(nights: int = 5) -> list[dict]:
 # agents/market_intelligence/breakout_variant_recorder.py; the offline scorer is breakout_variant_scorer.py.
 # RECORD THE PATH, NOT THE RULES (exit_path_shadow.py): one row per (list night D, list name). A name whose next
 # session E traded through its list level carries E's regular-hours minute bars, the daily bars before E and the
-# daily bars after it (up to 61 sessions) - enough to score ANY selection / entry / stop / exit variant later with no
+# daily bars after it (up to 121 sessions) - enough to score ANY selection / entry / stop / exit variant later with no
 # new capture. A name that did not break carries no bars (the variants still see the whole field that night).
 # Read by NO entry / sizing / order / safeguard / grading path. KEPT FOREVER (evidence, like mi_exit_path_shadow).
 _BREAKOUT_VARIANT_DDL = """
@@ -20332,7 +20332,7 @@ _BREAKOUT_VARIANT_DDL = """
         fwd_bars    JSONB,                              -- daily bars after E {d,o,h,l,c,v}, rewritten nightly until complete
         fwd_n       INT NOT NULL DEFAULT 0,
         fwd_cut     TEXT,                               -- why the forward path stops early (a split after E, a missing session)
-        complete    BOOLEAN NOT NULL DEFAULT FALSE,     -- 61 forward sessions stored, or cut for good
+        complete    BOOLEAN NOT NULL DEFAULT FALSE,     -- 121 forward sessions stored, or cut for good
         last_bar_date DATE,
         recorded_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
         updated_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -20377,6 +20377,9 @@ BVP_OPEN_PATHS_SQL = """
     SELECT scan_date, ticker, break_date, fwd_n FROM mi_breakout_variant_path
      WHERE status = 'recorded' AND complete = FALSE AND break_date >= $1 ORDER BY ticker, break_date
 """
+BVP_STATES_SQL = "SELECT ticker, status FROM mi_breakout_variant_path WHERE scan_date = $1"
+BVP_BREAK_DATES_SQL = ("SELECT DISTINCT break_date FROM mi_breakout_variant_path "
+                       "WHERE break_date >= $1 AND break_date <= $2 ORDER BY break_date")
 BVP_SCORER_COLS = ("scan_date", "ticker", "break_date", "status", "broke", "list_rank", "level", "adr20", "vol_bar",
                    "close", "rs_best", "pick_score", "order_score", "dollar_vol20", "rank_pick_model",
                    "rank_order_score", "rank_dollar_volume", "ranked_by", "grade", "setup_version", "narrow", "e_bar",
@@ -20397,8 +20400,7 @@ async def bvp_get_states(scan_date: date) -> dict[str, str]:
     """{ticker: status} of the path rows already written for list night `scan_date`."""
     pool = await get_pool()
     async with pool.acquire() as conn:
-        rows = await conn.fetch(
-            "SELECT ticker, status FROM mi_breakout_variant_path WHERE scan_date = $1", scan_date)
+        rows = await conn.fetch(BVP_STATES_SQL, scan_date)
     return {r["ticker"]: r["status"] for r in rows}
 
 
@@ -20443,9 +20445,7 @@ async def bvp_get_break_dates(start: date, end: date) -> list[date]:
     minute bars are a few MB, a season's would not fit the box)."""
     pool = await get_pool()
     async with pool.acquire() as conn:
-        rows = await conn.fetch(
-            "SELECT DISTINCT break_date FROM mi_breakout_variant_path WHERE break_date >= $1 AND break_date <= $2 "
-            "ORDER BY break_date", start, end)
+        rows = await conn.fetch(BVP_BREAK_DATES_SQL, start, end)
     return [r["break_date"] for r in rows]
 
 

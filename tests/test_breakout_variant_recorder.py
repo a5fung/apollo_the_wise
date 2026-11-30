@@ -3,10 +3,12 @@
 Run end to end against an in-memory store carrying the SAME write guards the SQL has (a written row is only
 replaced while it is retryable; a forward update only touches an open recorded row):
   * a name that trades through its level gets its minutes + the daily bars before; one that does not gets a light row;
-  * the forward daily bars are appended night after night until 61 are stored;
+  * the forward daily bars are appended night after night until 121 are stored (the setup's 120-session horizon
+    + the next open), and a path is NOT complete on the night it holds exactly 120;
   * a MISSED NIGHT is recovered by the next run; a raised minute batch writes nothing and is asked again; an empty
     answer is a retryable `no_minutes` row;
-  * a split between the list night and the breakout day voids the row; a split after it stops the path where it is;
+  * a split between the list night and the breakout day voids the row; so does a split AFTER the breakout day that
+    has already moved the stored bars when the row is written late; a split after a written row stops its path;
   * what is recorded scores (the recorder's rows are the scorer's input);
   * the job is registered, intelligence-owned, silent, and its SQL is in the deploy gate.
 """
@@ -38,7 +40,7 @@ def _sessions(start: dt.date, n: int) -> list:
     return out
 
 
-CAL = _sessions(dt.date(2026, 9, 14), 140)
+CAL = _sessions(dt.date(2026, 9, 14), 200)
 D = CAL[60]                 # the list night
 E = CAL[61]                 # the breakout day
 NARROW = {"pass": True, "value": {"ratio": 0.4, "window": 40, "max": 0.6, "scored": True}}
@@ -191,7 +193,9 @@ class TestTheNight:
         assert json.dumps(sorted(world.paths.items()), default=str, sort_keys=True) == before
         assert out["path_rows"] == 0 and world.minute_calls == [(E, ("AAA",))]
 
-    def test_the_forward_bars_are_appended_until_61(self, world):
+    def test_the_forward_bars_are_appended_until_121(self, world):
+        H = rec.FWD_SESSIONS
+        assert H == sc.HORIZON == rec.cb.EXIT_HORIZON == 120 and rec.FWD_STORE == H + 1     # ONE horizon, the setup's
         run(E)
         assert world.paths[(D, "AAA")]["fwd_n"] == 0
         run(CAL[62])
@@ -199,11 +203,17 @@ class TestTheNight:
         assert a["fwd_n"] == 1 and a["fwd_bars"]["d"] == [CAL[62].isoformat()] and a["complete"] is False
         run(CAL[70])
         assert a["fwd_n"] == 9 and a["last_bar_date"] == CAL[70]
-        run(CAL[61 + rec.FWD_STORE])
-        assert a["fwd_n"] == rec.FWD_STORE == 61 and a["complete"] is True
-        assert a["fwd_bars"]["d"][0] == CAL[62].isoformat() and a["fwd_bars"]["d"][-1] == CAL[122].isoformat()
-        run(CAL[125])                                             # complete: never touched again
-        assert a["fwd_n"] == 61 and a["fwd_bars"]["d"][-1] == CAL[122].isoformat()
+        # NIGHT BY NIGHT across the boundary: the night the path holds exactly the horizon's bars it is NOT complete
+        # (a trail sale signalled on the horizon session fills at the NEXT open - `cb.walk_exit`'s contract)
+        run(CAL[61 + H - 1])
+        assert a["fwd_n"] == H - 1 and a["complete"] is False
+        run(CAL[61 + H])
+        assert a["fwd_n"] == H and a["complete"] is False and a["last_bar_date"] == CAL[61 + H]
+        run(CAL[61 + H + 1])
+        assert a["fwd_n"] == rec.FWD_STORE and a["complete"] is True
+        assert a["fwd_bars"]["d"][0] == CAL[62].isoformat() and a["fwd_bars"]["d"][-1] == CAL[61 + H + 1].isoformat()
+        run(CAL[61 + H + 4])                                      # complete: never touched again
+        assert a["fwd_n"] == rec.FWD_STORE and a["fwd_bars"]["d"][-1] == CAL[61 + H + 1].isoformat()
         assert world.paths[(D, "BBB")]["fwd_n"] == 0              # a light row never grows
 
     def test_a_missed_night_is_recovered_by_the_next_run(self, world):
@@ -258,6 +268,31 @@ class TestTheNight:
         assert world.paths[(D, "AAA")]["status"] == "void_split" and world.paths[(D, "AAA")]["minutes"] is None
         assert world.minute_calls == []
 
+    def test_a_split_after_the_breakout_voids_a_row_written_late(self, world):
+        """The job missed night E. A 2-for-1 split executed on E+1 and the nightly pull applied it: E's stored bar
+        and the bars before it are now HALVED while the list level (10.00) is still in the old frame. Read as they
+        stand, AAA's high (5.10) is under its level -> a `no_break` row, which is never retried. The row is void."""
+        for d in list(world.bars["AAA"]):
+            if d <= E:
+                o, h, l, c, v = world.bars["AAA"][d]
+                world.bars["AAA"][d] = (o / 2, h / 2, l / 2, c / 2, v * 2)
+        assert rec.classify(world.lists[D][0], (E, *world.bars["AAA"][E])) == rec.STATUS_NO_BREAK   # the wrong reading
+        world.splits["AAA"] = [{"execution_date": CAL[62], "split_from": 1, "split_to": 2, "adjustment_applied": True,
+                                "adjustment_outcome": "applied", "applied_factor": 0.5}]
+        out = run(CAL[62])
+        a = world.paths[(D, "AAA")]
+        assert a["status"] == "void_split" and a["broke"] is False and a["minutes"] is None
+        assert out["status"]["void_split"] == 1 and world.paths[(D, "BBB")]["status"] == "no_break"
+        assert all(t != ("AAA",) for _d, t in world.minute_calls)
+
+    def test_a_split_after_the_breakout_does_not_touch_a_row_written_on_time(self, world):
+        run(E)                                                     # written on E: nothing after E had executed
+        world.splits["AAA"] = [{"execution_date": CAL[62], "split_from": 1, "split_to": 2, "adjustment_applied": True,
+                                "adjustment_outcome": "applied", "applied_factor": 0.5}]
+        run(CAL[62])
+        a = world.paths[(D, "AAA")]
+        assert a["status"] == "recorded" and a["fwd_cut"].startswith("split_1:2_on_")    # the path stops, the row stays
+
     def test_a_split_after_the_breakout_stops_the_path_and_keeps_what_was_read(self, world):
         run(E)
         run(CAL[64])
@@ -309,7 +344,7 @@ class TestWiring:
         import preflight_db_updates as gate
         gated = {sql for _label, sql in gate.SHADOW_WRITER_STATEMENTS}
         for name in ("BVP_PATH_UPSERT_SQL", "BVP_FWD_UPDATE_SQL", "BVP_FWD_CUT_SQL", "BVP_LIST_ROWS_SQL",
-                     "BVP_OPEN_PATHS_SQL", "BVP_SCORER_SQL"):
+                     "BVP_OPEN_PATHS_SQL", "BVP_SCORER_SQL", "BVP_STATES_SQL", "BVP_BREAK_DATES_SQL"):
             assert getattr(db, name) in gated, name
         assert "CREATE TABLE IF NOT EXISTS mi_breakout_variant_path" in db._BREAKOUT_VARIANT_DDL
         # (the boot's `conn.execute(_BREAKOUT_VARIANT_DDL)` is proven by this same gate at deploy: it PREPAREs the
