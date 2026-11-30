@@ -19,12 +19,13 @@ Stages (run in this order, capture each to a file):
     python3 analyze.py --outcomes --look first|final
                                     STAGE 2: stage 1 again, then the frozen outcome tables
                                     and the verdict lines. Writes outcomes.tsv.
-                                    `first` = the one look on the first pull (a NULL is
-                                    out of reach below the count floors). `final` = the ONE
-                                    later look a test gets, printed only for a test whose
-                                    stage-1 counts meet the NULL floors; a test still under
-                                    them on the stopping date is closed UNREADABLE with no
-                                    price table.
+                                    `first` = a test's first look, computed only when its
+                                    stage-1 count shows the SPLIT floor (8 durable); a NULL
+                                    is out of reach below the NULL count floors. `final` =
+                                    the ONE later look, computed only for a test whose
+                                    stage-1 counts meet the NULL floors (30 + 60); a test
+                                    still under them on the stopping date is closed
+                                    UNREADABLE with no outcome computed.
     python3 analyze.py --power      the prereg's power / NULL-rate table, enumerated from
                                     the same decision rule the verdict uses. Reads no file.
 
@@ -562,8 +563,10 @@ def stage1(alerts, raw_dupes, drops, cal, est_rows, first_days):
         # the look gate: counts only
         n1, n2 = look_counts(alerts, tid)
         met = n1 >= NULL_MIN_DURABLE and n2 >= NULL_MIN_REST
-        print(f"\n  LOOK GATE test {tid}: settled same-day durable {n1} (floor {NULL_MIN_DURABLE}), rest {n2} "
-              f"(floor {NULL_MIN_REST}) -> {'FLOORS MET: the one final stage-2 look is due' if met else 'floors NOT met'}")
+        print(f"\n  LOOK GATE test {tid}: settled same-day durable {n1}, rest {n2}. First look (needs "
+              f"{SPLIT_MIN_DURABLE} durable): {'open' if n1 >= SPLIT_MIN_DURABLE else 'NOT open'}. Final look (needs "
+              f"{NULL_MIN_DURABLE} durable + {NULL_MIN_REST} rest): {'DUE' if met else 'not due'}. Each is taken "
+              f"once; check the prereg's look ledger before running stage 2.")
         if cal and fd is not None and not met:
             last = cal[-1]
             done = sum(1 for d in cal if d >= fd) - W_PRIMARY
@@ -704,11 +707,15 @@ def stage2(alerts, cal, bars, look):
     for tid, _, _, _ in TESTS:
         n1, n2 = look_counts(alerts, tid)
         met = floors_met(alerts, tid)
-        if look == "first":
+        if look == "first" and n1 < SPLIT_MIN_DURABLE:
+            print(f"test {tid}: UNREADABLE BY COUNT (settled same-day durable {n1}, under the SPLIT floor of "
+                  f"{SPLIT_MIN_DURABLE}; rest {n2}): no outcome computed. Its first look stays unused, for the first "
+                  f"monthly count that shows {SPLIT_MIN_DURABLE} durable.")
+        elif look == "first":
             looked.append(tid)
-            print(f"test {tid}: FIRST-PULL look (settled same-day durable {n1}, rest {n2}). "
-                  + ("The count floors are already met, so THIS is its one final look: a NULL can be read."
-                     if met else "Under the count floors: SPLIT or UNREADABLE only, a NULL is out of reach."))
+            print(f"test {tid}: FIRST look (settled same-day durable {n1}, rest {n2}). "
+                  + ("The NULL count floors are already met, so THIS is its one final look: a NULL can be read."
+                     if met else "Under the NULL count floors: SPLIT or UNREADABLE only, a NULL is out of reach."))
         elif met:
             looked.append(tid)
             print(f"test {tid}: FINAL look (settled same-day durable {n1}, rest {n2}; floors met). "
@@ -940,8 +947,10 @@ def selftest():
     assert abs(old(30, 60, 0.10, 1) - 0.32) < 0.01 and abs(old(30, 90, 0.10, 1) - 0.58) < 0.01
     assert abs(old(30, 90, 0.06, 1) - 0.14) < 0.01
     # ... and under the amended rule a real 2x reads NULL at most 1 time in 10
-    for n1, n2, b in ((30, 60, 0.10), (30, 90, 0.10), (30, 60, 0.06), (30, 90, 0.06)):
-        assert rule_rates(n1, n2, b, 2)[1] <= 0.10, (n1, n2, b)
+    # (also off the table's grid: other arm shares, and winner rates from 3% to 15%)
+    for n1, n2 in ((30, 60), (30, 90), (60, 60), (90, 60), (30, 150)):
+        for b in (0.03, 0.06, 0.10, 0.15):
+            assert rule_rates(n1, n2, b, 2)[1] <= 0.10, (n1, n2, b)
 
     # parsing: SET echo, footer, empty field
     got = parse_psv_lines(["SET\n", "ticker|alert_date|id\n", "AAA|2026-10-06|7\n", "BBB||8\n", "(2 rows)\n"])
@@ -1063,8 +1072,8 @@ def main(argv):
     if "--outcomes" in argv:
         look = argv[argv.index("--look") + 1] if "--look" in argv and argv.index("--look") + 1 < len(argv) else None
         if look not in ("first", "final"):
-            sys.exit("--outcomes needs --look first (the one look on the first pull) or --look final "
-                     "(the one later look per test, at its floor crossing). See the prereg's look ledger.")
+            sys.exit("--outcomes needs --look first (a test's one look at the 8-durable floor) or --look final "
+                     "(its one look at the 30 + 60 floors). See the prereg's look ledger.")
     selftest()
     pop_rows = parse_psv("q_pop_out.txt")
     est_rows = parse_psv("q_est_out.txt")
