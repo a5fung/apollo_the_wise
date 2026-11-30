@@ -3272,3 +3272,25 @@ He shared a screenshot of a tweet by Leif Soreide (@LeifSoreide), "saw this on H
 (The tweet also advertises a free write-up with 8 rules and CELH / ASTS / CDNA marked up — not read.)
 
 How it maps to Apollo (`docs/setups/htf.md`): our flag-depth gate admits ≤25% on the low and has ONE entry (close above the flag high on ≥150% volume). Every candidate-day already records `depth_on_low` / `depth_on_close` (#610), so his split (≤15% vs 15-25%) can be measured on what we hold without new data. The deep-flag entry (inside day on dead volume, inside the flag) would be a SEPARATE named setup with its own buy and stop (SETUP vs FAMILY) — not a tweak to the breakout. A third source: supplementary, never ground truth over Qullamaggie's own trades. HTF stays behind EP and breakouts in priority; no change made.
+
+## 2026-11-29 — Leif Soreide's HTF guide (PDF, "Here's the HTF guide from him") — NOT Qullamaggie
+Source: *The High Tight Flag*, Leif Soreide / Champion Team Trading, version 12, 2026-11-25 (free PDF; copyrighted — summarised here, not copied). Third-party, supplementary to Qullamaggie.
+
+**His definition vs ours (`docs/setups/htf.md`, `flag_detector.py`):**
+
+| Part | His guide | Ours | Match? |
+|---|---|---|---|
+| Pole | up 90%+ (ideally 100%+) in ≤8 weeks, from a clear base high; no >50% pullback inside the pole | `pivot_high / 40d low ≥ 1.9` | yes on size; we lack the inside-pole pullback limit and the "clear base high" anchor |
+| Flag length | 3–5 weeks; longer = caution | 3–25 sessions | top matches; our minimum is far shorter than his 15 |
+| Flag depth | ≤25% high-to-low; best 10–15%; ASTS allowed just over 25% on a huge pole | ≤25% on the low | yes; the 15% split is not used |
+| Volume | big in the pole, drying up through the flag, flag drifting lower to the right | pole spike day + volatility-relative dry-up | close; "drift lower to the right" not checked |
+| Trend | 50-day > 150-day > 200-day, 200-day rising ≥1 month | close ≥ 50-day, 10 ≥ 20 ≥ 50, close ≥ 200-day, near 52-week high | different stacks |
+| Entry | **break of a dead-volume inside day (or double inside day) inside the flag** — all three examples; new-high breakout only on flags ≤15% | close above the flag high on ≥150% volume | **different** — his main entry is not ours |
+| Stop | ~5%, never past 8%, below a recent low | tightest-day low / 10–20 EMA | different |
+| Sell | sell some into strength; earnings pops are the sell; protect once up 1–3R; strong ones ride the 21-day EMA | 10/20 EMA close trail | different |
+
+**His other rules:** look left a year for overhead supply; avoid a flag that wedges up (higher highs + higher lows) into the buy point; the second stacked HTF fails more often; expect a check-back to the buy point; don't buy right before earnings without a cushion; something new (the N in CANSLIM); Nasdaq above its major averages (trade smaller otherwise); a failed first breakout can reset and buy again (ASTS, CDNA); the daily count of HTF scan passes is a market-strength read.
+**Cousins:** Low Tight Flag (pole 60–90%, flag 6–10 weeks, ≤25%, usually ≤15%); Rocket Base (pole 100%+, base 6–10 weeks, 25–50% deep — a failed HTF that rebased).
+**His examples:** CELH 2020-06-18 (flag 18%, double inside day ~$9.70 pre-split), ASTS 2024-07-23 (flag just over 25%, dead-volume inside day, ~$13), CDNA 2026-08-19 and 2026-09-04 (flag 9.5%, double inside day ~$50.50).
+
+No change made — any criteria change goes through CHANGE_PROCESS; HTF stays behind EP and breakouts.
