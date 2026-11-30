@@ -79,4 +79,45 @@
 
 ## RESULT
 
-Not run yet.
+### Fit era 2021-09-07 .. 2024-12-31 — NULL for both judged arms (written before the confirm era was read)
+
+- **Verdict against the frozen bar: NULL.** Neither the inside-day entry nor the hybrid beat our flag-high entry; both lost money per trade and both read worse than ours.
+- Arm S: mean −0.28R against Arm B −0.03R, gap −0.24R (needed +0.25R and a mean above zero). Arm H: −0.19R, gap −0.16R. The gaps' bootstrap 95% ranges (S −0.82..+0.35, H −0.76..+0.47) include zero: neither entry is shown to be better or worse, and none of the three makes money here.
+- Why Arm S reads low: 24 of its 63 trades (38%) traded through the inside day's low on the entry day itself and are booked −1R by the frozen worst-case rule; Arm B has 11 of 55 (20%). Without that rule (the shipped replay as it is, not judged) Arm S is +0.03R and Arm B +0.11R: still no gap in his entry's favour.
+- The big winners did not appear in either entry: one trade of +5R or more in each arm (best +10.3R for S, +9.6R for B); without the top five trades every arm is between −0.4R and −0.7R.
+
+| arm | exit | n | mean R | median R | win (R>0) | >=3R | >=5R | sum R |
+|---|---|---|---|---|---|---|---|---|
+| B (ours) | E2 (primary) | n = 55 | −0.03 | −0.29 | 33% | 2% | 2% | −1.8 |
+| S (inside day) | E2 (primary) | n = 63 | −0.28 | −1.00 | 19% | 5% | 2% | −17.4 |
+| H (hybrid) | E2 (primary) | n = 59 | −0.19 | −1.00 | 22% | 3% | 2% | −11.1 |
+| B (ours) | E1 (+3R/−1R) | n = 55 | −0.18 | −1.00 | 27% | 9% | 0% | −10.1 |
+| S (inside day) | E1 (+3R/−1R) | n = 63 | −0.13 | −1.00 | 24% | 19% | 0% | −8.0 |
+| H (hybrid) | E1 (+3R/−1R) | n = 59 | −0.18 | −1.00 | 25% | 12% | 0% | −10.7 |
+
+Depth split, fit era, E2 (E1 in brackets):
+
+| arm | flags <= 15% deep | flags 15–25% deep |
+|---|---|---|
+| B (ours) | n = 24, mean −0.17R (−0.15R) | n = 31, mean +0.07R (−0.21R) |
+| S (inside day) | n = 28, mean −0.37R (−0.03R) | n = 35, mean −0.20R (−0.21R) |
+| H (hybrid) | n = 24, mean −0.17R (−0.15R) | n = 35, mean −0.20R (−0.21R) |
+
+- Soreide's claim that shallow flags break out better (not judged): not visible on our candidates in the fit era. Under Arm B shallow flags read −0.17R against +0.07R for deeper ones on E2 and −0.15R against −0.21R on E1; n = 24 and 31, too few to call either way.
+- Not judged, fit era: stop width median 5.9% for B and 3.6% for S; Arm S with a stop under 2% wide n = 14, mean −0.34R, and 2% or wider n = 49, mean −0.26R (narrow stops are not what moves the result); mean % return per trade −0.5% for B, −0.7% for S, −1.3% for H; 13 of 63 Arm-S fills were gaps filled at the open, 9 were double inside days, none hit the 8% cap.
+- Order flow, all eras, counted before any settle: 178 inside-day signals, 57 cancelled by a trade under the inside low, 9 replaced by a newer inside day; Arm B 234 first breaks, 101 rejected for a stop wider than 8%, 10 gap-overs with no fill.
+- Anchor to #610 (B3, E1, by year): 2022 n = 19 mean −0.11R (the #610 table: 19, −0.11R); 2023 n = 19, −0.47R (20, −0.49R); 2024 n = 24, +0.09R (26, +0.32R). The differences are the gap-over breaks the settler now refuses (#667) and detector changes since 09-10.
+
+Three Arm-S trades checked by hand against the raw bars (first, middle and last by entry date; all agree with the probe):
+
+| ticker | inside day (high / low, volume rank in flag) | fill | stop | exit |
+|---|---|---|---|---|
+| VYGR | 2022-04-06 (9.08 / 8.66 inside 9.21 / 8.55; lowest of 10 sessions) | 2022-04-07 at 9.08 (open 8.92, high 9.38) | 8.66, 4.6% wide | 2022-04-08 low 8.01, stopped, −1R |
+| JOBY | 2023-07-17 (10.36 / 9.8102 inside 10.57 / 9.77; lowest of 11) | 2023-07-18 at 10.36 (open 10.10, high 10.68) | 9.8102, 5.3% wide | same day low 9.62, entry-day stop, −1R |
+| SEI | 2024-12-26 (29.00 / 27.83 inside 29.0007 / 27.82; second-lowest of 10) | 2024-12-27 at the open 29.08 (gap over 29.00) | 27.83, 4.3% wide | 2025-01-02 low 27.64, stopped, −1R |
+
+### Crashes and changes after the freeze
+
+- One crash, in the scan stage, before any outcome existed: the #610 worker reads a field the settler no longer returns for a gap-over break (#667, shipped after 09-10). Fixed in the probe by handing the #610 worker an empty result for that one shape (`_FdForThe610Worker`); the #610 file and the detector are untouched, and the worker's outcome fields are dropped anyway. No frozen rule changed.
+- One constant: the 15% depth line got a 1e-9 tolerance for float noise, before the freeze commit.
+- The fit run printed the all-era order-flow counts above (signals, rejects) — counts, no outcomes.

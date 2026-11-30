@@ -44,6 +44,26 @@ _spec.loader.exec_module(m610)
 fd = m610.fd
 db_rows_to_bars = m610.db_rows_to_bars
 
+
+class _FdForThe610Worker:
+    """Crash fix after the freeze (disclosed in the doc): the 610 worker reads res["realized_r"] from the settler,
+    but since #667 the settler returns {"outcome": None, "abstain_reason": ...} for an unfillable gap-over break,
+    and the worker dies with KeyError. The 610 file may not be edited, so its module-level `fd` name is pointed
+    at this pass-through, which hands the worker None for that one shape. Every other attribute is the shipped
+    flag_detector, untouched. The worker's outcome fields are dropped before the pickle either way; this probe's
+    own settle (below) calls the real function and handles the abstain itself."""
+
+    def __getattr__(self, name):
+        return getattr(fd, name)
+
+    @staticmethod
+    def _htf_settle_from_bars(*a, **k):
+        res = fd._htf_settle_from_bars(*a, **k)
+        return None if (res is not None and res.get("outcome") is None) else res
+
+
+m610.fd = _FdForThe610Worker()
+
 # ── frozen constants (prereg) ────────────────────────────────────────────────
 FIT_START, FIT_END = date(2021, 9, 7), date(2024, 12, 31)
 CONFIRM_START = date(2025, 1, 1)
