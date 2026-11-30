@@ -125,7 +125,7 @@ Derived from the repo's own live alert counts, not from ticker coverage (the 137
 |---|---|
 | 19 live alerts on 18 market days from 09-01 | `327_delayed_entry_diagnosis_2026-09-26.md` |
 | 25 live alerts 08-27 → 09-25, about 25 a month | `327_hypotheses_2026-09-27.md` |
-| Big winners by this file's definition: 35 of 306 alerted rows, 11.4% (May 1 – Sep 3); **0 of the 20 alerts** in the 08-19..09-03 block | `684_ep_runner_selection_2026-09-28.md` |
+| Big winners by this file's definition: 35 of 306 alerted rows, 11.4% (May 1 – Sep 3); **0 of the 20 alerts** in the 08-15..09-03 block | `684_ep_runner_selection_2026-09-28.md` |
 
 - These are September rates under today's rules: about 1.05–1.2 alerts a session. Whether they held through the bear phase is not known until stage 1.
 - The brief's 137 covered tickers do not contradict this: the recorder follows every ticker with a live alert in the trailing 30 days (`POPULATION_LOOKBACK_DAYS`), so rows stored from 09-03 cover alerts back to about 08-04, including the heavier weeks before the 08-22 rule change (93 alerts in August), and forward to 11-27, past the last settled day.
@@ -140,7 +140,8 @@ Derived from the repo's own live alert counts, not from ticker coverage (the 137
 
 | Test A (annual) | Test Q (2-quarter) | Meaning for the axis | Meaning for the recorder |
 |---|---|---|---|
-| SPLIT | any | goes to him with the calls the DoD lists (the bar, flag vs exclude, the $0 forecast, which source wins); nothing ships before sign-off + CHANGE_PROCESS | keeps running |
+| SPLIT (thin, first look) | any | a LEAD only: not sent to him as a verdict; the test's final look at the NULL floors decides | keeps running |
+| SPLIT (final look) | any | goes to him with the calls the DoD lists (the bar, flag vs exclude, the $0 forecast, which source wins); nothing ships before sign-off + CHANGE_PROCESS | keeps running |
 | NULL | not SPLIT | **the axis dies at STEP-0** (a NULL now also excludes a 2x lift) | re-evaluated for retirement (his call) |
 | NULL | SPLIT | conflict: to him as one table, no verdict from me | keeps running until he rules |
 | UNREADABLE | SPLIT | a lead only (the proxy cannot exclude seasonality); the axis is not decided | keeps running |
@@ -169,9 +170,9 @@ psql -A -F '|' -f q_est.sql    > q_est_out.txt
 psql -A -F '|' -f q_closes.sql > q_closes_out.txt
 python3 analyze.py --selftest
 python3 analyze.py                         > stage1_out.txt   # composition + look gate; no price read
-python3 analyze.py --outcomes --look first > stage2_out.txt   # first look: computed only for a test with 8 durable settled
+python3 analyze.py --outcomes --look first --test Q > stage2_first_Q.txt   # first look: computed only for a test with 8 durable settled
 # later, monthly: re-pull, run stage 1 only; its LOOK GATE line says which look a test is due. Check the ledger, then:
-python3 analyze.py --outcomes --look final > stage2_final_<test>.txt   # that test's one final look
+python3 analyze.py --outcomes --look final --test <A|Q> > stage2_final_<test>.txt   # that test's one final look
 ```
 
 ## RESULT
@@ -183,3 +184,9 @@ Look ledger (one line per stage-2 run, written the day it runs; a test may appea
 | (none yet) | | | | | |
 
 (empty — written after the run, below this line, with any crash or change after the freeze listed first)
+
+## Amendment 2 — 2026-11-30, pre-data (no prod row read)
+
+-  now requires : one look on one test per run, so a later look on one test can never print a second verdict for the other (re-check finding 1c).
+- A first-look "SPLIT (thin)" on the annual test is a lead only and is not sent to him as a verdict; only a final-look SPLIT goes to him (outcome table and analyze.py's AXIS READ agree).
+- Corrections: #684's held-out block is 08-15..09-03; the independent wider sweep's worst NULL rate at a true 2x is 6.9% (120 durable / 180 rest, 5% winner rate), still under the 10% target.

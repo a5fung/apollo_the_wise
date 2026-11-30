@@ -697,7 +697,7 @@ def _rows_for(sub, tid, rname, arm_key, w):
             for a in sub if a[(tid, rname)][arm_key] in ("durable", "rest")]
 
 
-def stage2(alerts, cal, bars, look):
+def stage2(alerts, cal, bars, look, only):
     print()
     print("=" * 96)
     print(f"STAGE 2 — outcomes (frozen tables) — look: {look}")
@@ -705,6 +705,9 @@ def stage2(alerts, cal, bars, look):
     last = cal[-1] if cal else None
     looked = []
     for tid, _, _, _ in TESTS:
+        if tid != only:
+            print(f"test {tid}: not looked at on this run (--test {only}); its looks are its own")
+            continue
         n1, n2 = look_counts(alerts, tid)
         met = floors_met(alerts, tid)
         if look == "first" and n1 < SPLIT_MIN_DURABLE:
@@ -801,6 +804,9 @@ def stage2(alerts, cal, bars, look):
     qs = q or "not looked at on this run"
     if a is None:
         print(f"  annual test not looked at on this run (2-quarter proxy: {qs}): no verdict on the axis from this run.")
+    elif a.startswith("SPLIT") and "thin" in a.lower():
+        print(f"  annual test {a}: a first-look SPLIT is a LEAD only (prereg); the axis is not sent to him on it. "
+              "The test's final look at the NULL floors decides.")
     elif a.startswith("SPLIT"):
         print(f"  annual test {a}: the axis goes to him with its calls; nothing ships before his sign-off.")
     elif a == "NULL" and not (q or "").startswith("SPLIT"):
@@ -1071,6 +1077,9 @@ def main(argv):
     look = None
     if "--outcomes" in argv:
         look = argv[argv.index("--look") + 1] if "--look" in argv and argv.index("--look") + 1 < len(argv) else None
+        only = argv[argv.index("--test") + 1] if "--test" in argv and argv.index("--test") + 1 < len(argv) else None
+        if only not in ("A", "Q"):
+            sys.exit("--outcomes needs --test A or --test Q: one look on one test per run (the look ledger).")
         if look not in ("first", "final"):
             sys.exit("--outcomes needs --look first (a test's one look at the 8-durable floor) or --look final "
                      "(its one look at the 30 + 60 floors). See the prereg's look ledger.")
@@ -1091,7 +1100,7 @@ def main(argv):
     classify(alerts, load_estimates(est_rows))
     stage1(alerts, raw_dupes, drops, cal, est_rows, first_days)
     if look:
-        stage2(alerts, cal, load_bars(close_rows), look)
+        stage2(alerts, cal, load_bars(close_rows), look, only)
     else:
         print("\n(stage 1 only — no price was read; add --outcomes --look first|final for the frozen outcome tables)")
 
