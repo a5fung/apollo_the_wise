@@ -318,6 +318,38 @@ class TestASlotFreedDuringTheDay:
         s = one([self.aaa(), drow("BBB", DAYS[0], 2, day_minutes(7))], V(slot_order="by_rank"))
         assert [t["ticker"] for t in s["trade_rows"]] == ["AAA"] and s["missed_by_slots"] == 1
 
+    @pytest.mark.parametrize("exit_name", ["p33_s3_t10", "r2_p33_t10", "c3_p33_t10"])
+    def test_a_breakout_day_stop_out_frees_the_slot_under_every_exit(self, exit_name):
+        """Review 11-29: under a +2R-target exit (`r2_` / `c3_`) a breakout-day stop-out returned no exit minute, so
+        the slot stayed busy to the close. AAA is stopped in minute 30; BBB first breaks in minute 60 - seated, the
+        same as under the session-partial exit."""
+        rows = [drow("AAA", DAYS[0], 1, day_minutes(6, stop_at=30)), drow("BBB", DAYS[0], 2, day_minutes(60))]
+        s = one(rows, V(exit=exit_name))
+        assert [(t["ticker"], t["status"], t["fill_minute"]) for t in s["trade_rows"]] == \
+            [("AAA", "stopped_day0", 6), ("BBB", "degraded", 60)]
+        assert s["missed_by_slots"] == 0
+
+    def test_a_breakeven_stop_out_after_the_target_frees_the_slot_at_that_minute(self):
+        """AAA (fill 10.00, stop 9.70, +2R = 10.60) touches 10.60 in minute 15 - a third sold, the stop moves to
+        the fill - then trades down to 9.90 in minute 30: out at 10.00, ABOVE the original stop, so the walk against
+        the original stop (`ent["day0"]`) never sees it. The slot is free from minute 31: BBB (first break in minute
+        60) is seated; a break in minute 30 itself is too early. Under the session-partial exit AAA is still held."""
+        mins = day_minutes(6)
+        for k in range(15, 390):
+            bar = ((10.10, 10.65, 10.05, 10.50) if k == 15 else (10.50, 10.55, 10.45, 10.50) if k < 30
+                   else (10.50, 10.50, 9.90, 9.90) if k == 30 else (9.90, 9.95, 9.85, 9.90))
+            mins["o"][k], mins["h"][k], mins["l"][k], mins["c"][k] = bar
+        aaa = drow("AAA", DAYS[0], 1, mins)
+        for exit_name in ("r2_p33_t10", "c3_p33_t10"):
+            s = one([aaa, drow("BBB", DAYS[0], 2, day_minutes(60))], V(exit=exit_name))
+            assert [(t["ticker"], t["status"], t["fill_minute"]) for t in s["trade_rows"]] == \
+                [("AAA", "stopped_day0", 6), ("BBB", "degraded", 60)], exit_name
+            assert s["trade_rows"][0]["r"] == pytest.approx((0.60 / 3) / 0.30)      # a third at +2R, the rest flat
+            early = one([aaa, drow("BBB", DAYS[0], 2, day_minutes(30, under_from=31))], V(exit=exit_name))
+            assert [t["ticker"] for t in early["trade_rows"]] == ["AAA"] and early["missed_by_slots"] == 1
+        held = one([aaa, drow("BBB", DAYS[0], 2, day_minutes(60))], V(exit="p33_s3_t10"))
+        assert [t["ticker"] for t in held["trade_rows"]] == ["AAA"] and held["missed_by_slots"] == 1
+
     def test_a_late_seat_does_not_share_an_exit_with_the_first_break(self):
         """Two variants on the same day: with two slots BBB is bought at its first break (minute 7, 10.00); with one
         it is seated late (minute 11, 10.10). The exits are walked from each one's OWN fill."""
@@ -329,6 +361,67 @@ class TestASlotFreedDuringTheDay:
         assert first["r"] == pytest.approx(0.40 / 0.30)                     # the WINNER walk from 10.00 (above)
         # from 10.10 (R = 0.40): a third at 11.20 = 1.10 / 3; the rest at the fill -> (1.10 / 3) / 0.40
         assert late["r"] == pytest.approx((1.10 / 3) / 0.40)
+
+
+# ═══════════════════════════════════════════════════════════════════════════════════════════════
+# 1b-2. Position count and FUNDS (operator 11-29: "doesn't really have position # limits, although of course limit
+#       by funds") - `max_exposure`
+# ═══════════════════════════════════════════════════════════════════════════════════════════════
+class TestPositionCountAndFunds:
+    """Twelve names break on one day, one a minute from minute 6 (rank = break order). Each: fill 10.00, stop 9.70 -
+    3% wide, so 1% risk asks for 33% of the account and the 20% position cap makes every position 20%."""
+
+    def day(self, n=12, first=None):
+        rows = [drow(f"T{i:02d}", DAYS[0], i + 1, day_minutes(6 + i), bars=WINNER) for i in range(n)]
+        if first is not None:
+            rows[0] = drow("T00", DAYS[0], 1, first)
+        return rows
+
+    def test_five_ten_and_no_limit_take_different_trades(self):
+        got = {n: one(self.day(), V(rank_cap=None, max_slots=n)) for n in (5, 10, None)}
+        assert [len(got[n]["trade_rows"]) for n in (5, 10, None)] == [5, 10, 12]
+        assert [got[n]["missed_by_slots"] for n in (5, 10, None)] == [7, 2, 0]
+        assert all(got[n]["missed_by_funds"] == 0 for n in got)                  # no funds limit on these
+        assert [t["ticker"] for t in got[10]["trade_rows"]] == [f"T{i:02d}" for i in range(10)]
+
+    @pytest.mark.parametrize("slots", [10, None])
+    def test_funds_stop_the_sixth_seat_at_100_percent(self, slots):
+        """Five 20% positions are the whole account: the sixth break is refused for FUNDS, not for a slot."""
+        v = V(rank_cap=None, max_slots=slots, max_exposure=1.0)
+        assert sc.position_share(0.03, v) == 0.20
+        s = one(self.day(6), v)
+        assert [t["ticker"] for t in s["trade_rows"]] == ["T00", "T01", "T02", "T03", "T04"]
+        assert (s["missed_by_funds"], s["missed_by_slots"]) == (1, 0) and s["counts"]["missed_by_funds"] == 1
+        free = one(self.day(6), V(rank_cap=None, max_slots=slots))               # the same day with no funds limit
+        assert len(free["trade_rows"]) == 6 and free["missed_by_funds"] == 0
+
+    def test_funds_scale_with_the_position_size(self):
+        """A 10% position cap = ten positions in a 100% account, and half the account = five."""
+        s = one(self.day(), V(rank_cap=None, max_slots=None, max_exposure=1.0, position_cap=0.10))
+        assert (len(s["trade_rows"]), s["missed_by_funds"]) == (10, 2)
+        half = one(self.day(), V(rank_cap=None, max_slots=None, max_exposure=0.5, position_cap=0.10))
+        assert (len(half["trade_rows"]), half["missed_by_funds"]) == (5, 7)
+
+    def test_a_name_held_for_funds_seats_when_a_stop_out_frees_them(self):
+        """As for a slot: T00 is stopped out in minute 20, so T05 (broke in minute 11 with the account full) is
+        seated at minute 21 - the same `held_from_minute` / `seated_after_hold` record."""
+        s = one(self.day(6, first=day_minutes(6, stop_at=20)), V(rank_cap=None, max_slots=None, max_exposure=1.0))
+        assert [(t["ticker"], t["fill_minute"], t["held_from_minute"]) for t in s["trade_rows"]][-1] == ("T05", 21, 11)
+        assert (len(s["trade_rows"]), s["missed_by_funds"], s["seated_after_hold"]) == (6, 0, 1)
+
+    def test_the_position_count_rows_are_limited_by_funds_and_nothing_else_is(self):
+        capped = {v.key for v in sc.REGISTRY if v.max_exposure is not None}
+        assert capped == {"h_top20_10pos", "h_top20_15pos", "h_top20_20pos", "h_live_20pos", "h_top20_nolimit"}
+        assert all(v.max_exposure == 1.0 and "limited by funds at 100% of equity" in v.note
+                   for v in sc.REGISTRY if v.key in capped)
+        with pytest.raises(ValueError):
+            V(max_exposure=0.0)
+
+    def test_the_full_table_shows_the_funds_misses_and_the_compact_one_is_unchanged(self):
+        res = sc.score(self.day(6), (V(rank_cap=None, max_slots=None, max_exposure=1.0),))
+        full = sc.format_table(res)
+        assert full[0].split()[-2:] == ["no", "$"] and full[1].split()[-1] == "1"
+        assert sc.format_table(res, compact=True)[0].split() == ["variant", "n", "R/tr", "totR", "capR"]
 
 
 # ═══════════════════════════════════════════════════════════════════════════════════════════════
@@ -633,7 +726,7 @@ class TestTheScript:
         mod = self._mod()
         text = mod.render(sc.score(fixture_rows()), trades=True)
         assert "3 recorded day(s)" in text and all(v.key + ": " + v.note in text for v in sc.REGISTRY)
-        assert "AAA" in text and "(open)" in text and "missed for no free slot" in text
+        assert "AAA" in text and "(open)" in text and "missed for no free slot" in text and "missed for funds" in text
 
     def test_an_unknown_variant_key_is_refused_before_any_read(self, capsys):
         assert self._mod().main(["--only", "nope"]) == 2

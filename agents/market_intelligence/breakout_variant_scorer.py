@@ -23,9 +23,14 @@ A VARIANT IS DATA (`Variant`, one `REGISTRY` entry - adding one is a registry li
                 (`lod_cap05`, `lod_floor05`, `level_m05`)
   exit          `pp` (the live paper exit, `consolidation_breakout_pp`) or any arm name in `cb.ARMS`,
                 `cb.HIS_EXIT_ARMS`, `cb.CUT_EXIT_ARMS`
-  sizing        `risk_pct` and `position_cap` (share of the account): they do not change which trades happen, only
+  sizing        `risk_pct` and `position_cap` (share of the account): a position is min(risk / stop width, cap) of
+                the account (`position_share`). WITHOUT `max_exposure` they do not change which trades happen, only
                 `r_sized` - R weighted by how much of the 1-risk position the cap lets through,
                 min(1, cap x stop width / risk), the account replay's `min(r / width, cap)` in R units.
+  funds         `max_exposure` (None = no limit, every variant before the position-count rows): the most the open
+                positions may add up to, as a share of the account (1.0 = a cash account). A break whose position
+                would take the total over it is HELD exactly as for a full slot (seated when a breakout-day stop-out
+                frees enough, else `missed_by_funds`) - so WITH it, sizing does change which trades happen.
 
 NEVER RE-IMPLEMENTED. Every price decision is a call into the pure functions the forward shadow and the backtests
 already use: `cb.entry_variants` (the opening-range entry, the stop at the day's low at the fill, the one-ADR width
@@ -61,6 +66,10 @@ WHAT THE MODEL DOES NOT SEE (the same for every variant; stated so a number is n
     counts before trusting its trade count;
   * the paper book places no NEW order from 15:55 ET; the scorer still fills a break in the last minutes;
   * sized R uses a flat `risk_pct` (the paper book's is regime-keyed);
+  * FUNDS (`max_exposure`) are counted at each position's size AT ITS ENTRY against a flat account: a position is
+    not marked to market, a partial sale frees no funds until the whole trade's slot frees, and the account does
+    not grow or shrink with the trades. A stop narrower than risk / cap sits at the position cap (20% -> five
+    positions fill a 100% account), so the 10 / 15 / 20 / no-count rows only differ from 5 on days of wider stops;
   * a trade whose path is not finished is an OPEN MARK: counted and marked, never in R per trade / total R.
 
 THE LINE: reads only its own recorded table (`score_recorded_days`), writes nothing, imports nothing from `broker/`;
@@ -120,6 +129,7 @@ class Variant:
     risk_pct: float = 0.01
     position_cap: float = 0.20
     slippage: Optional[float] = None        # None = the module's `ENTRY_SLIPPAGE_PCT`
+    max_exposure: Optional[float] = None    # most the open positions may total, share of the account; None = no limit
     note: str = ""
 
     def __post_init__(self):
@@ -135,6 +145,8 @@ class Variant:
                 raise ValueError(f"variant {self.key!r}: a filter is (field, op, value) with op in {tuple(_OPS)}")
         if not (self.risk_pct > 0 and self.position_cap > 0):
             raise ValueError(f"variant {self.key!r}: risk_pct and position_cap must be positive")
+        if self.max_exposure is not None and not self.max_exposure > 0:
+            raise ValueError(f"variant {self.key!r}: max_exposure must be positive (None = no limit)")
 
 
 # ── THE STARTING REGISTRY (operator 2026-11-29) ─────────────────────────────────────────────────────────────────
@@ -164,6 +176,8 @@ def _top20(key: str, label: str, note: str, **kw) -> Variant:
     return _narrow(key, label, note, **{"rank_cap": 20, **kw})
 
 
+_BY_FUNDS = ", limited by funds at 100% of equity, like a cash account"
+
 REGISTRY: tuple = (
     _narrow("a_live", "live as wired",
             "breakout_v1.5-narrow: narrow names, first to break at any rank, 5 slots, live entry / stop / exit"),
@@ -190,13 +204,19 @@ REGISTRY: tuple = (
            exit="c3_p33_t10"),
     _top20("e5_qm_ifprofit", "top 20, 1/3 at session 3 if in profit",
            "(e) selling the third at session 3 only when in profit (his 11-22 reading)", exit="p33_s3_t10_ifprofit"),
-    # Position count (operator 11-29: Qullamaggie runs 10-20 positions in strong markets, limited by funds).
-    _top20("h_top20_10pos", "top 20, 10 positions", "(b) with 10 positions open at once", max_slots=10),
-    _top20("h_top20_15pos", "top 20, 15 positions", "(b) with 15 positions open at once", max_slots=15),
-    _top20("h_top20_20pos", "top 20, 20 positions", "(b) with 20 positions open at once", max_slots=20),
-    _narrow("h_live_20pos", "live, 20 positions", "(a) - first to break at any rank - with 20 positions", max_slots=20),
+    # Position count (operator 11-29: Qullamaggie runs 10-20 positions in strong markets and "doesn't really have
+    # position # limits, although of course limit by funds") - so each of these is ALSO limited by funds, or the
+    # wider books would win total R on leverage.
+    _top20("h_top20_10pos", "top 20, 10 positions",
+           "(b) with 10 positions open at once" + _BY_FUNDS, max_slots=10, max_exposure=1.0),
+    _top20("h_top20_15pos", "top 20, 15 positions",
+           "(b) with 15 positions open at once" + _BY_FUNDS, max_slots=15, max_exposure=1.0),
+    _top20("h_top20_20pos", "top 20, 20 positions",
+           "(b) with 20 positions open at once" + _BY_FUNDS, max_slots=20, max_exposure=1.0),
+    _narrow("h_live_20pos", "live, 20 positions",
+            "(a) - first to break at any rank - with 20 positions" + _BY_FUNDS, max_slots=20, max_exposure=1.0),
     _top20("h_top20_nolimit", "top 20, no position count",
-           "(b) with no count (his 'limited by funds'; total exposure is not modelled)", max_slots=None),
+           "(b) with no position count" + _BY_FUNDS, max_slots=None, max_exposure=1.0),
 )
 
 
@@ -337,12 +357,28 @@ def exit_for(row: dict, path: Path, ent: dict, v: Variant) -> dict:
         return dict(res, day0_exit_minute=facts.get("exit_minute"))
     res = cb.walk_his_arms(ent, closes_before=path.closes_before, fwd=path.fwd, adr20=adr, minutes=path.minutes,
                            horizon=HORIZON, arms={arm.name: arm})[arm.name]
-    return dict(res, day0_exit_minute=(ent["day0"].get("exit_minute") if arm.partial_trigger == "session" else None))
+    if arm.partial_trigger == "session":
+        return dict(res, day0_exit_minute=ent["day0"].get("exit_minute"))
+    # A +R target / combo arm: `walk_his_arms` walked day 0 against the stop AND the target (a breakeven stop after
+    # the partial can end the day ABOVE the original stop, which `ent["day0"]` never sees) but returns no minute - so
+    # the same walk is asked for it when the trade ended on the breakout day. None = it did not end there.
+    minute = None
+    if int(res["sessions_held"]) == 0:
+        fill, stop = float(ent["fill"]), float(ent["stop"])
+        minute = cb.day0_walk_target(path.minutes, fill=fill, fill_minute=ent["fill_minute"], stop=stop,
+                                     target=fill + float(arm.partial_r) * (fill - stop),
+                                     partial_frac=arm.partial_frac, breakeven=arm.breakeven)["exit_minute"]
+    return dict(res, day0_exit_minute=minute)
 
 
 def sized_factor(width_pct: float, v: Variant) -> float:
     """The share of a full 1-risk position the position cap lets through: min(1, cap x stop width / risk)."""
     return min(1.0, float(v.position_cap) * float(width_pct) / float(v.risk_pct))
+
+
+def position_share(width_pct: float, v: Variant) -> float:
+    """The position as a share of the account: min(risk / stop width, cap) - what `max_exposure` adds up."""
+    return min(float(v.risk_pct) / float(width_pct), float(v.position_cap))
 
 
 def release_moment(res: dict, path: Path, break_date: date, mature: bool) -> tuple:
@@ -402,7 +438,7 @@ class Book:
         self.rows = 0
         self.status: Counter = Counter()
         self._counts = {v.key: Counter() for v in self.variants}
-        self._open = {v.key: [] for v in self.variants}          # (ticker, release moment)
+        self._open = {v.key: [] for v in self.variants}          # (ticker, release moment, share of the account)
         self._trades = {v.key: [] for v in self.variants}
 
     def add_day(self, e: date, day_rows: list) -> None:
@@ -451,24 +487,28 @@ class Book:
             if any(s[0] == row["ticker"] for s in open_slots):
                 counts["skipped:already_held"] += 1
                 continue
-            if v.max_slots is not None and len(open_slots) >= int(v.max_slots):
-                # HELD. A slot that frees later TODAY at a known minute (a breakout-day stop-out) can still seat it:
-                # the first bar through the level strictly after that minute. No such slot = nobody else seats
-                # today either (a seat needs a free slot), so the name is missed.
+            share = position_share(ent["width_pct"], v)
+            no_slot = v.max_slots is not None and len(open_slots) >= int(v.max_slots)
+            no_funds = (not no_slot and v.max_exposure is not None       # 1e-9: five 20% positions are exactly 100%
+                        and sum(s[2] for s in open_slots) + share > float(v.max_exposure) + 1e-9)
+            if no_slot or no_funds:
+                # HELD - for a slot or for funds, ONE path. A position that ends later TODAY at a known minute (a
+                # breakout-day stop-out) frees both, and can still seat it: the first bar through the level strictly
+                # after that minute (judged again there, at that bar's own stop width). Nothing ends today = missed.
                 frees = [s[1][1] for s in open_slots if s[1][0] == e and s[1][1] < _LAST_MINUTE]
                 again = cache.entry(row, v, max(minute, min(frees)) + 1) if (ftb and frees) else None
                 if again is not None and again["status"] == "filled":
                     heapq.heappush(heap, ((int(again["fill_minute"]), _rank(row, v), row["ticker"]), n, row, again,
                                           minute if held is None else held))
                     continue
-                counts["missed_by_slots"] += 1
+                counts["missed_by_slots" if no_slot else "missed_by_funds"] += 1
                 if again is not None and again["status"] == "abstain":
                     counts[f"held_then_abstain:{again['reason']}"] += 1    # live: a terminal skip at the seat attempt
                 continue
             path = cache.path(row)
             res = cache.exit(row, ent, v)
             mature = cb.is_mature(res["status"], len(path.fwd), HORIZON)
-            open_slots.append((row["ticker"], release_moment(res, path, e, mature)))
+            open_slots.append((row["ticker"], release_moment(res, path, e, mature), share))
             if held is not None:
                 counts["seated_after_hold"] += 1
             r = float(res["realized_r"])
@@ -490,7 +530,8 @@ class Book:
                 "win_rate": (sum(1 for x in rs if x > 0) / n) if n else None,
                 "big_winners": sum(1 for x in rs if x >= BIG_WINNER_R), "best_r": max(rs) if rs else None,
                 "total_r_sized": sum(t["r_sized"] for t in settled), "open_mark_r": sum(t["r"] for t in marks),
-                "missed_by_slots": counts["missed_by_slots"], "seated_after_hold": counts["seated_after_hold"],
+                "missed_by_slots": counts["missed_by_slots"], "missed_by_funds": counts["missed_by_funds"],
+                "seated_after_hold": counts["seated_after_hold"],
                 "closed_at_horizon": sum(1 for t in settled if t["status"] == "censored"),
                 "counts": dict(counts), "trade_rows": list(trades)}
 
@@ -538,7 +579,7 @@ def _r(x, w: int = 7) -> str:
 
 def format_table(result: dict, *, label_width: int = 30, compact: bool = False) -> list:
     """Fixed-width lines, one per variant. Full: label, settled trades, R per trade, total R, total R after the
-    position cap, win rate, big winners, still open. `compact` (the weekly review, phone width): the variant's key,
+    position cap, win rate, big winners, still open, breaks missed for funds (`max_exposure`). `compact` (the weekly review, phone width): the variant's key,
     trades, R per trade, total R, total R after the cap."""
     if compact:
         w = max([len(s["key"]) for s in result["variants"]] + [7])
@@ -548,11 +589,12 @@ def format_table(result: dict, *, label_width: int = 30, compact: bool = False) 
                          f"{_r(s['total_r_sized'], 6)}")
         return lines
     lines = [f"{'variant':<{label_width}} {'trades':>6} {'R/trade':>7} {'total R':>7} {'cap R':>7} {'win':>4} "
-             f"{'big':>3} {'open':>4}"]
+             f"{'big':>3} {'open':>4} {'no $':>4}"]
     for s in result["variants"]:
         win = "-" if s["win_rate"] is None else f"{100 * s['win_rate']:.0f}%"
         lines.append(f"{s['label'][:label_width]:<{label_width}} {s['trades']:>6} {_r(s['r_per_trade'])} "
-                     f"{_r(s['total_r'])} {_r(s['total_r_sized'])} {win:>4} {s['big_winners']:>3} {s['open']:>4}")
+                     f"{_r(s['total_r'])} {_r(s['total_r_sized'])} {win:>4} {s['big_winners']:>3} {s['open']:>4} "
+                     f"{s['missed_by_funds']:>4}")
     return lines
 
 

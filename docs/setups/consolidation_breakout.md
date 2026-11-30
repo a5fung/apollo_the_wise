@@ -459,7 +459,8 @@ it later. Nothing here places an order, and no live decision reads it. The paper
   the stored bars on the night the row is written voids the row (`void_split`) — between the list night and the
   breakout day, or after the breakout day when the row is written late (a catch-up or retry night); a split after a
   written row stops its forward path where it stands (`fwd_cut`).
-- **The scorer** — `agents/market_intelligence/breakout_variant_scorer.py` (pure) and
+- **The scorer** — `agents/market_intelligence/breakout_variant_scorer.py` (pure scoring; its one read-only DB
+  loop, `score_recorded_days`, is shared by the weekly review and the script) and
   `python scripts/breakout_variant_scores.py [--since D] [--only keys] [--trades] [--json]` (read-only). A variant is
   one `REGISTRY` entry: list filter, ranking, rank cap, slot rule (first to break — a name that breaks with the slots
   full is held and seats in the first later minute its bar is through the level with a slot free, as the paper book
@@ -482,6 +483,21 @@ it later. Nothing here places an order, and no live decision reads it. The paper
 | `e2_qm_original` | the same on the ORIGINAL list (no narrow filter) — the closest to Qullamaggie | (e): filter |
 | `f_top20_cap30` | top 20 with a 30% position cap (scoreboard row X1) — changes cap-weighted R only | (b): cap |
 | `g_top20_cap30_speed` | (f) with the speed trail (scoreboard row X2, `d3_p33_tspd`: the 10-day for fast stocks, else the 20-day) | (f): exit |
+| `e3_qm_plus2r` | (e) with the first third sold at +2R instead of session 3 (his 10-18 reading, `r2_p33_t10`) | (e): exit |
+| `e4_qm_combo` | (e) with the first third at +2R or session 3, whichever comes first (10-18, `c3_p33_t10`) | (e): exit |
+| `e5_qm_ifprofit` | (e) selling the third at session 3 only when in profit (his 11-22 reading) | (e): exit |
+| `h_top20_10pos` / `h_top20_15pos` / `h_top20_20pos` | top 20 with 10 / 15 / 20 positions open at once, **limited by funds at 100% of the account** | (b): slot count + funds |
+| `h_live_20pos` | the paper book's names (any rank) with 20 positions, limited by funds the same way | (a): slot count + funds |
+| `h_top20_nolimit` | top 20 with no position count, limited by funds only (his 11-29 note: Qullamaggie *"doesn't really have position # limits, although of course limit by funds"*) | (b): slot count + funds |
+
+- **Limited by funds** (`max_exposure`, 2026-11-29; set on the five `h_` rows only, `None` = no limit on every other
+  row, whose results are unchanged): a position is min(risk ÷ stop width, position cap) of the account, and a break
+  whose position would take the open positions over 100% is held exactly as for a full slot — seated if a
+  breakout-day stop-out frees enough, else counted `missed_by_funds` (the script's `no $` column). Without it the
+  wider books held 200–400% of the account and would win total R on borrowed money. With a 20% position cap any stop
+  narrower than 5% is a 20% position, so five positions fill the account: the 10 / 15 / 20 / no-count rows differ
+  from 5 slots only on days of wider stops. Funds are counted at each position's entry size against a flat account
+  (not marked to market; a partial sale frees nothing until the trade ends).
 
 - **What the score does not see** (the same for every variant): the fill is booked in the break minute at the level
   plus 0.1% slippage (the paper book orders the minute after, and above the level pays latest × 1.002 inside its 1.5×
@@ -686,6 +702,8 @@ multiplier** to ≤ 1% of the account at the article's sizing (position = min(20
 **Reversion-flag**: NEW.
 
 **Review fixes, same day (before merge; `bv-variant-shadow`)**: (1) variant (a) now follows the live slot rule in full — a name that breaks with the slots full is HELD and seats in the first later minute its bar is through the level with a slot free (it was judged once, at its own break minute, and dropped; a breakout-day stop-out frees a slot mid-day, so this was the common case). The re-seat price is `cb.entry_variants` itself on the day's bars with the held minutes' highs capped at the level (`breakout_variant_scorer.minutes_from`) — one implementation with the first-break entry, and `consolidation_breakout.py` is NOT edited (its hash is registered by the v2 re-run). (2) The horizon is this setup's registered 120 sessions (`cb.EXIT_HORIZON`) in the scorer AND the recorder (121 forward bars stored), not 60: at 60 every trailing variant's longest winners were marked early and variant (a) handed back a slot the paper book still held. A trade open at 120 is still marked there (the paper book has no time limit) — disclosed and counted per variant. (3) The recorder reads splits through the night of the read, not through the breakout day: on a catch-up night a split executed after the breakout day had already re-scaled the stored bars against an old-frame level and could write a permanent wrong `no_break`. (4) The two inline reads (`BVP_STATES_SQL`, `BVP_BREAK_DATES_SQL`) are in the deploy gate. Tests: the night with exactly 120 forward bars is not complete; a slot freed mid-day (a release judged by date alone fails); a held name's seat against the live functions. **Deploy scope**: `bash scripts/deploy.sh market-agent && bash scripts/deploy.sh execution` (`db.py` and `scheduler.py` are execution-loaded; the scope is the same as before these fixes).
+
+**Second review, same day (2026-11-29; advisor review + simplify)**: (5) BUG — under a +2R-target exit (`r2_p33_t10`, `c3_p33_t10`: variants `e3` / `e4`) a breakout-day stop-out returned no exit minute, so its slot stayed busy to the close and a later break that day was wrongly missed. The minute is now read from the same day-0 walk the exit itself uses (`cb.day0_walk_target`, against the stop AND the target, so a breakeven stop-out after the +2R sale is seen too). (6) FUNDS — his 11-29 note (Qullamaggie *"doesn't really have position # limits, although of course limit by funds"*): new variant field `max_exposure` (`None` = no limit = every earlier variant, results byte-identical on four fixture sets) and count `missed_by_funds`; the five position-count rows are set to 100% of the account. See "Limited by funds" above. (7) Behaviour-neutral cleanups: one read-and-score loop (`score_recorded_days`) for the review and the script; the registry built off two helpers (its `asdict` dump identical before / after). No buy rule, exit, size, slot or safeguard of the paper book changed; `consolidation_breakout.py` not edited. Tests: a breakout-day stop-out frees the slot under all three exits; a breakeven stop-out after the target frees it at that minute; 5 / 10 / no-limit slots diverge on a 12-break day; the sixth 20% position is refused at 100%; a name held for funds seats when a stop-out frees them. Deploy scope unchanged.
 
 **Open for him (not decided here)**: which exit is "closest to Qullamaggie" for `e_qm_rules` / `e2_qm_original`. They use his article's rule (`p33_s3_t10`); two later notes read the first sale differently — 2026-10-18 (a third at +2R, or a mix: `c3_p33_t10` / `r2_p33_t10`) and 2026-11-22 (a third "at profit" 3–5 days in: `p33_s3_t10_ifprofit`). All three arms exist; each can be a registry line.
 
