@@ -629,6 +629,18 @@ class TestWeeklyReviewSection:
         monkeypatch.setattr(db, "hvp_get_first_dates", boom)
         block, phrase = asyncio.run(sr._htf_variants_section(dt.date(2026, 12, 20)))
         assert block == "" and phrase.startswith("HTF buy-point variants: unavailable: ")
+        # the deploy night's state: every flag already under way is marked part-way, so there is no whole flag yet
+        rows = [dict(r, truncated=True) for r in self._rows()]
+
+        async def nights(start, end):
+            return sorted({r["first_scan_date"] for r in rows})
+
+        async def paths(start, end):
+            return [r for r in rows if r["first_scan_date"] == start]
+        monkeypatch.setattr(db, "hvp_get_first_dates", nights)
+        monkeypatch.setattr(db, "hvp_get_paths", paths)
+        assert asyncio.run(sr._htf_variants_section(dt.date(2026, 12, 20))) == \
+            ("", "HTF buy-point variants: no whole flag yet (3 first seen part-way, not scored)")
 
     def test_the_section_is_fold_only_and_never_an_ask(self, monkeypatch):
         """The whole review assembled: the block lands in the fold, its phrase on the checked line, and it raises
