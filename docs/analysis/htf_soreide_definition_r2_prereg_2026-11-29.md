@@ -171,3 +171,39 @@ Three L2 candidates drawn with seed 1129 from the 33 fit-era flags traded by Arm
 ### Crashes and changes after the freeze
 
 - No crash. No frozen rule changed. Added after the fit run, structure or arithmetic only: the "without ASTS" row, and the hand-check script.
+
+### Confirm era 2025-01-01 .. 2026-11-27 — read once, after the fit verdict was committed (`652da4c7`)
+
+- **Nothing to hold, and the confirm era agrees with the null.** Every L2 entry loses on the sourced management: flag-high buy −0.45R (n = 27), inside-day buy −0.46R (n = 13), hybrid −0.38R (n = 28). All three read worse than the same entry on our detector's candidates (−0.06R / −0.09R / −0.09R).
+- **Final verdict against the frozen bar: NULL — too few to read. The stop rule holds: the HTF candidate-definition track stops here.** Across both eras the re-read definition gave 43 flag-high buys, 36 inside-day buys and 51 hybrid buys; three trades reached +3R and one +5R, and that one is his own ASTS example.
+- **No tail to speak of in the confirm era:** best trade +3.1R (GLUE, flag-high buy); the inside-day buy's best is +1.7R; without the top five every arm is −0.79R or worse.
+
+| population / arm | exit | n | mean R | median R | win (R>0) | >=3R | >=5R | sum R | mean R without top 5 | best |
+|---|---|---|---|---|---|---|---|---|---|---|
+| A (ours) / B flag-high | E2 (primary) | n = 68 | −0.06 | −1.00 | 21% | 4% | 3% | −4.0 | −0.56 | +13.1 |
+| A (ours) / S inside day | E2 (primary) | n = 47 | −0.09 | −1.00 | 21% | 4% | 2% | −4.4 | −0.72 | +16.5 |
+| A (ours) / H hybrid | E2 (primary) | n = 64 | −0.09 | −1.00 | 20% | 5% | 3% | −6.0 | −0.68 | +16.5 |
+| L2 (his, re-read) / B flag-high | E2 (primary) | n = 27 | −0.45 | −1.00 | 19% | 4% | 0% | −12.1 | −0.86 | +3.1 |
+| L2 (his, re-read) / S inside day | E2 (primary) | n = 13 | −0.46 | −1.00 | 23% | 0% | 0% | −6.0 | −1.00 | +1.7 |
+| L2 (his, re-read) / H hybrid | E2 (primary) | n = 28 | −0.38 | −1.00 | 21% | 4% | 0% | −10.7 | −0.79 | +3.1 |
+| A (ours) / B flag-high | E1 (+3R/−1R) | n = 68 | −0.11 | −1.00 | 28% | 13% | 0% | −7.8 | −0.36 | +3.0 |
+| A (ours) / S inside day | E1 (+3R/−1R) | n = 47 | −0.15 | −1.00 | 21% | 21% | 0% | −7.0 | −0.52 | +3.0 |
+| A (ours) / H hybrid | E1 (+3R/−1R) | n = 64 | −0.24 | −1.00 | 22% | 16% | 0% | −15.5 | −0.52 | +3.0 |
+| L2 (his, re-read) / B flag-high | E1 (+3R/−1R) | n = 27 | −0.47 | −1.00 | 19% | 7% | 0% | −12.7 | −1.00 | +3.0 |
+| L2 (his, re-read) / S inside day | E1 (+3R/−1R) | n = 13 | −0.38 | −1.00 | 15% | 15% | 0% | −5.0 | −1.00 | +3.0 |
+| L2 (his, re-read) / H hybrid | E1 (+3R/−1R) | n = 28 | −0.47 | −1.00 | 18% | 11% | 0% | −13.1 | −1.00 | +3.0 |
+
+- **Gap to ours (E2, bootstrap 95%):** flag-high −0.39R (−1.07 .. +0.23); inside-day −0.37R (−1.36 .. +0.48); hybrid −0.29R (−1.07 .. +0.39).
+- **Not judged — the variants, confirm era, E2 (B / S / H):** length 15–25 n = 16 / 6 / 16, mean −0.51R / −0.15R / −0.34R; wedge rule on n = 18 / 6 / 17, mean −0.55R / −0.45R / −0.48R; ASTS allowance identical to L2; X = 8% n = 28 / 15 / 27, mean −0.47R / −0.54R / −0.39R; X = 3% n = 25 / 15 / 26, mean −0.56R / −0.43R / −0.54R. Every cell is negative.
+- **His CDNA buys under our frozen entries:** 08-19 — the flag-high entry buys that day at 48.29 with the 10-day average as its stop (46.39) and is stopped the next day, −1R (he held, with his own stop). 09-04 — not bought: the flag-high entry had already used that flag, and 09-03 is not an inside day on our bars (its low is one cent under 09-02's).
+- **Overlap, confirm era:** 76 of L2's 859 candidate-days are also ours; 58 of L2's 95 stocks appear in ours; 5 of the 27 flag-high buys and 3 of the 13 inside-day buys are the same trade as one of ours.
+- Not judged: on the replay as shipped (no entry-day stop rule) L2 reads −0.19R / −0.16R / −0.12R; 6 of 27 flag-high buys and 7 of 13 inside-day buys traded through their stop on the entry day.
+- Nasdaq split (not judged): 22 of 27 flag-high buys were entered with QQQ above both averages and read −0.63R; the 5 entered below read +0.36R on one +3.1R trade.
+- One L2 trade per entry was still open at the last bar and is marked at the last close; one more (too recent for 12 forward sessions) is not counted.
+- Per-trade files: `<scratchpad>/htf_inside/out_r2/trades_fit.csv`, `trades_confirm.csv`; logs `recall.txt`, `scan_log.txt`, `scan_smoke1500.txt`, `read_fit.txt`, `read_confirm.txt`; the hand-check `verify/check3.py`, `verify/check3_out.txt`. The previous studies' folders were read, not written.
+
+### What the two rounds say together
+
+- **Read strictly (round 1), his definition is too rare to trade on daily bars; read loosely enough to keep his own buy days (round 2), it is common enough to count and its trades lose with our entries and stops.** Neither reading reached the bar.
+- **This is not evidence his setup has no edge.** The definition here was fitted to three buys, reads only one of his two stocks the way he draws it, misses half the labelled set, and is traded with our stops, not his. It is evidence that a mechanical daily-bar version of his rules plus our frozen entries does not select winners.
+- **Stopped, per the frozen rule.** What stays untested is listed in "What this does not answer"; reopening any of it is his call.
