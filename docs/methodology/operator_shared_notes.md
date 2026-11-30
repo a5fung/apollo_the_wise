@@ -3260,3 +3260,8 @@ Recorded: (1) the breakout target widens from his exact buys to GOOD SETUPS — 
 > "qullamaggie doesn't really have position # limits, although ofcourse limit by funds but I've seen him have 10-15 or even 20 positions in raging bull runs though not everything is breakout setups, how should we take that into account"
 
 Recorded: in the variant simulator the number of open positions is a variant setting, not a constant — 5 (live paper today), 10, 15, 20, and a funds-limited variant (no count, total exposure capped by the account). The live paper cap of 5 shared slots is a safeguard and stays his call; the simulation measures what each count would have taken and missed.
+
+## 2026-11-29 — conviction sets size; the ranking decides it (chat, "not now")
+> "We don't need to do this now, but stronger convictions have more capatical since not all 20 positions are equal weight, this may be where ranking comes in"
+
+Recorded for later (not now, his words): a sizing variant in the variant simulator — positions weighted by conviction, the ranking giving the weight (top-ranked names larger, the tail smaller), against equal weight at the same position count. Only after the recorder has collected enough days for the count variants.
