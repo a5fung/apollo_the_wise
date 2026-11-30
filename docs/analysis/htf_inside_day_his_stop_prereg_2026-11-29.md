@@ -68,4 +68,54 @@
 
 ## RESULT
 
-Not yet run.
+### Fit era 2021-09-07 .. 2024-12-31 — NULL for all three judged stops (written before the confirm era was read)
+
+- **Verdict against the frozen bar: NULL.** With his stop the inside-day buy still loses money per trade, in R and in %, and is not ahead of our flag-high buy. Needed: mean R >= +0.25 and % return at least 1 point ahead of ours. Read: −0.21R / −0.22R / −0.17R, and 0.2 to 0.5 points BEHIND ours.
+- **What his stop did change:** same-day stop-outs fell from 39% of buys to 12–14% (26% on the flat 5%), and winners rose from 18% to 30% of trades. **What it did not change:** the money. The average trade lost 0.8% of the buy price under the inside-low stop and 0.8% under the 5-session-low stop and the flag-low stop (1.1% under the flat 5%). The tight stop was not what was losing; the trades that used to stop out the same day mostly stop out later, at a wider stop.
+- **Tail:** no stop arm produced the big winners. Trades of +3R or more: 1 of 57 (5-session low), 3 of 57 (flat 5%), 1 of 57 (flag low); +5R or more: 0, 1, 0. Best trade +4.8R / +7.7R / +4.8R. Without the top five trades every arm is between −0.44R and −0.60R.
+- Reproduction check passed before anything else was read: the inside-low stop on all flags gives n = 63, −0.28R, 38% same-day stops, and ours n = 55, −0.03R — the earlier study exactly.
+
+Judged set (buyout-pinned flags excluded), fit era:
+
+| arm | exit | n | mean R | mean % | median R | win (R>0) | same-day stop | >=3R | >=5R | mean R without top 5 | best | median stop width |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| B (ours) | E2 (primary) | n = 49 | −0.10 | −0.6% | −0.56 | 29% | 22% | 2% (1) | 2% (1) | −0.48 | +9.6 | 6.1% |
+| S0 (inside low) | E2 (primary) | n = 57 | −0.29 | −0.8% | −1.00 | 18% | 39% | 4% (2) | 2% (1) | −0.75 | +10.3 | 3.8% |
+| S5 (5-session low) | E2 (primary) | n = 57 | −0.21 | −0.8% | −0.38 | 30% | 14% | 2% (1) | 0% (0) | −0.49 | +4.8 | 7.3% |
+| S5b (flat 5%) | E2 (primary) | n = 57 | −0.22 | −1.1% | −1.00 | 23% | 26% | 5% (3) | 2% (1) | −0.60 | +7.7 | 5.0% |
+| SF (flag low) | E2 (primary) | n = 57 | −0.17 | −0.8% | −0.30 | 30% | 12% | 2% (1) | 0% (0) | −0.44 | +4.8 | 8.0% |
+| B (ours) | E1 (+3R/−1R) | n = 49 | −0.31 | −1.9% | −1.00 | 22% | 22% | 10% (5) | 0% (0) | −0.69 | +3.0 | 6.1% |
+| S0 (inside low) | E1 (+3R/−1R) | n = 57 | −0.18 | −0.3% | −1.00 | 23% | 39% | 18% (10) | 0% (0) | −0.48 | +3.0 | 3.8% |
+| S5 (5-session low) | E1 (+3R/−1R) | n = 57 | −0.24 | −0.9% | −1.00 | 30% | 14% | 9% (5) | 0% (0) | −0.55 | +3.0 | 7.3% |
+| S5b (flat 5%) | E1 (+3R/−1R) | n = 57 | −0.31 | −1.5% | −1.00 | 23% | 26% | 12% (7) | 0% (0) | −0.62 | +3.0 | 5.0% |
+| SF (flag low) | E1 (+3R/−1R) | n = 57 | −0.17 | −0.8% | −1.00 | 33% | 12% | 9% (5) | 0% (0) | −0.47 | +3.0 | 8.0% |
+
+Not judged — all flags, pinned kept, fit era, E2:
+
+| arm | n | mean R | mean % | median R | win (R>0) | same-day stop | >=3R | >=5R | mean R without top 5 | best |
+|---|---|---|---|---|---|---|---|---|---|---|
+| B (ours) | n = 55 | −0.03 | −0.5% | −0.29 | 33% | 20% | 2% (1) | 2% (1) | −0.38 | +9.6 |
+| S0 (inside low) | n = 63 | −0.28 | −0.7% | −1.00 | 19% | 38% | 5% (3) | 2% (1) | −0.69 | +10.3 |
+| S5 (5-session low) | n = 63 | −0.19 | −0.7% | −0.19 | 32% | 13% | 2% (1) | 0% (0) | −0.43 | +4.8 |
+| S5b (flat 5%) | n = 63 | −0.20 | −1.0% | −0.45 | 25% | 24% | 5% (3) | 2% (1) | −0.53 | +7.7 |
+| SF (flag low) | n = 63 | −0.11 | −0.7% | −0.28 | 30% | 13% | 2% (1) | 0% (0) | −0.36 | +4.8 |
+
+- **Bar inputs (judged set, E2):** 5-session low −0.214R, −0.85% against ours −0.61% (gap −0.24 points); flat 5% −0.223R, −1.11% (gap −0.51); flag low −0.173R, −0.83% (gap −0.22). Bootstrap 95% ranges on the % gaps run about −3.7 to +2.9 points: none is shown better or worse than ours, and none makes money.
+- **How the stops were actually set (judged set, n = 57):** 5-session low — 28 on the real low, 23 on the 8% cap, 6 on the 5% floor, so it is its own arm and not the flat 5% under another name. Flag low — 34 on the 8% cap, 23 on the real flag low, so it is mostly a flat 8% stop. Our entry's stop was the 10-day average on 47 of 49.
+- **The minute-bar question remains, smaller.** Entry days whose low reached the stop (booked −1R, order of fill and low unknown): 22 of 57 on the inside low, 8 on the 5-session low, 15 on the flat 5%, 7 on the flag low, 11 of 49 for ours. With the shipped replay as it is (no entry-day rule, not judged) the three stops read −0.19R / −0.14R / −0.16R against ours +0.06R: still a null, so minute bars could not turn this result.
+- **Pinned flags:** 6 of 63 inside-day fills and 6 of 55 of our breaks in the fit era. Alone they read near zero in % (+0.3% or less in every arm, stops under 1% wide on the inside low so their R is inflated); removing them moves no verdict.
+- Not judged, as shipped (no entry-day rule), judged set: B +0.06R, S0 −0.08R, S5 −0.19R, S5b −0.14R, SF −0.16R.
+
+Three fit-era trades of the 5-session-low arm (no arm won, so the frozen default), `random.Random(1129)`, first three of the shuffle; stop, partial sale, breakeven move and exit recomputed from raw bars by a separate script with no probe import (`<scratchpad>/htf_inside/out_stop/handcheck.py`) — all three agree with the probe to four decimals:
+
+| ticker | inside day | fill | stop (rule) | what happened | R |
+|---|---|---|---|---|---|
+| SEI | 2024-12-26 (29.00 / 27.83 inside 29.0007 / 27.82) | 2024-12-27 at the open 29.08 | 26.7536 — the 5-session low 25.80 is 11.3% below, so the 8% cap | day 3 (2025-01-02) sold 40% at 29.45, stop to breakeven; 2025-01-10 closed 28.64 under the buy price, out at the close | −0.05R, n = 1 |
+| EWTX | 2024-10-07 (28.02 / 26.795 inside 28.56 / 26.66) | 2024-10-08 at 28.02 | 26.11 — the 5-session low (2024-10-03), 6.8% below | day 3 (2024-10-11) sold 40% at 31.92; 2024-10-30 closed 33.32 under the 10-day EMA 33.92, out at the close | +2.48R, n = 1 |
+| MARA | 2023-07-28 (16.785 / 16.121 inside 17.33 / 15.875) | 2023-07-31 at the open 17.00 | 15.76 — the 5-session low (2023-07-24), 7.3% below | 2023-08-07 low 14.15 through the stop before any partial | −1.00R, n = 1 |
+
+- Under the inside-low stop the same SEI trade was a −1R stop-out on 2025-01-02 (earlier study's hand-check); here it survives that day and ends about flat. Two of the three are non-stop-outs, so the partial-sale and trail-exit path is hand-checked this time.
+
+### Crashes and changes after the freeze
+
+- None. The probe ran once for the fit era as frozen.
