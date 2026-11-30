@@ -297,6 +297,76 @@ ORDER BY days_since_breakout, ticker;
 ```
 **Limits, stated.** (a) The count runs from the FIRST formed close above the old top. A name that poked above it, fell back inside the flag and only later printed the decisive new high reads the later count on the re-anchor row (PBF 2026-09-03: 13 sessions ago; REPL: 7; 5 of the 71 stamp episodes in the 62-name replay began on day 3 or later, 58 on day 1). **The stamp can then contradict the board's own history:** in the replay (`scripts/probes/_697_item4/replay_equiv.py`, the prod capture's PBF bars) PBF closed above its 07-30 top on 08-17 and 08-18, then fell back inside it and the board kept reading it as that flag (COILED 08-19 and 08-20, TIGHTENING or INVALIDATED on the sessions after) until the decisive high of 09-02 re-anchored the pivot; the 09-03 row then says it broke out of the 07-30 flag 13 sessions ago, while the last unbroken run of closes above the top began 09-01 (which would read 2). Not changed: that count has no stable anchor on the nights after the re-anchor (price that dips back under the old top and closes over it again would restart it) without storing the re-anchor date, the third column rejected below, and it would change the definition `verify_live.sql` re-derives independently. (b) A flag whose pole fails the runup gate is never stamped, whatever the name did — consistent with "the detector never recognised a pole". (c) A stamp says a name broke out of a flag; it is a STATE on a board, not a setup (CLAUDE.md SETUP vs FAMILY) and carries no buy point or stop.
 
+## Buy-point variants (no money) — many buy points, stops and exits on the same recorded flags (2026-11-29)
+
+His ask 2026-11-29: *"Similar to breakouts, we can test variations"* — of the HTF buy point, especially the early
+buy inside the flag off an inside day (Leif Soreide's guide, `docs/methodology/operator_shared_notes.md`, the two
+2026-11-29 entries). The same idea as the breakout rule variants (`consolidation_breakout.md` §"Rule variants side
+by side"): record what each flag did, score any buy point / stop / exit on it later. **Nothing here places an order,
+no live decision reads it, and nothing in the detector, the stage board, `mi_flag_candidates` or the two HTF shadow
+tables changes.** The phase of this setup stays Shadow.
+
+Why it is needed: the 2026-11-29 offline studies (`docs/analysis/htf_inside_day_entry_prereg_2026-11-29.md`) read
+the entry day from DAILY bars, so a trade whose entry-day low was under its stop was booked a loss whichever came
+first — 36–38% of the inside-day entries. Minute bars say which came first.
+
+- **The recorder** — `agents/market_intelligence/htf_variant_recorder.py`, job `htf_variant_recorder`, 18:06 ET
+  mon–fri (after the 17:25 flag scan), silent, one `htf_variant_recorder_run` audit row. Table
+  `mi_htf_variant_path`, **one row per flag** = (ticker, the detector's pole-top date `pivot_high_date`), created the
+  first night the flag reads TIGHTENING or COILED ("an open night"). It carries:
+  - `nights` — the flag's fields every night under that pole top, as the scan stored them (stage, flag high, flag
+    low, age, 10/20-day averages, pole top, depth);
+  - `daily` — the daily bars from 60 sessions before the pole top, rewritten whole each night;
+  - `minutes` — the regular-hours minute bars of **every session an order could be working**: the three sessions
+    after each open night (the break of the flag high is the next session; the inside-day buy stop lives three). At
+    most 28 sessions per flag (the detector's flag is 3–25 sessions old, plus the 3 an order outlives it);
+  - after the last such session (`minute_end_date`) the daily bars keep being appended until 121 sessions past it —
+    the 120-session management horizon of an entry on that last session, plus one.
+
+  The flag is `ended` three sessions after its last open night (`end_reason` break / invalidated / loosened / gone),
+  so one held or missing night is not an end; an ended flag that reads TIGHTENING / COILED again under the same
+  pole top re-opens. The last 3 nights are re-read each run, so a missed night is recovered; a night or a minute
+  session already stored is never rewritten. A session whose minutes the feed never served inside those 3 nights is
+  stored as `null` — a counted gap. A split that had already moved the stored bars when the row is first written
+  voids it (`void_split`); a split after that stops the path where it stands (`fwd_cut`). No flag-scan row for
+  tonight = the run is skipped and the next night recovers it.
+- **The scorer** — `agents/market_intelligence/htf_variant_scorer.py` (pure scoring; its one read-only DB loop,
+  `score_recorded_flags`, is shared by the weekly review and the script) and
+  `python scripts/htf_variant_scores.py [--since D] [--only keys] [--trades] [--json]` (read-only). A variant is one
+  `REGISTRY` line: an entry, a stop, an exit. One trade per flag per variant (the first fill).
+
+  | Part | Choices |
+  |---|---|
+  | Entry | `flag_high_live` — ours, the live shadow rule: the session after a TIGHTENING / COILED / TRIGGERED night trades above that night's flag high and the live 5-minute scan's volume test passes; a buy stop-limit at the flag high (`prepare_htf_breakout_order`). `flag_high` — the same order with no volume test. `inside_day` — Soreide's buy: a dead-volume inside day inside the flag arms a buy stop at its high for 3 sessions (the prereg's Arm S, rule for rule). `double_inside` — the same, only after two inside days in a row. `hybrid` — flags 15% deep or less buy the flag high, deeper ones the inside day (Arm H). |
+  | Stop | `ours` — `prepare_htf_breakout_order`'s (tightest of flag low / 10-day / 20-day within 8%; a rejected order is no trade). `s0` — the inside day's low (8% at most). `s5` — the lowest low of the 5 sessions before the entry, held between 3% and 8%. `s5b` — flat 5%. `sf` — the flag low (8% at most). |
+  | Exit | `e1` — the shipped +3R / −1R bet in 12 sessions (`_htf_settle_from_bars`). `e2` — the shipped #396 management (`_htf_management_replay`), 120 sessions, marked at that close if still open. |
+
+  The 14 registered variants: `a_live` (the live shadow as it settles: flag high, our stop, `e1`), `b_live_mgmt` (the
+  same, managed), `c_fh_novol`, `d_fh_s5`, `e_fh_s5b`, `f_fh_sf`, `g_inside` (Arm S), `h_inside_e1`, `i_inside_s5`,
+  `j_inside_s5b`, `k_inside_sf`, `l_double`, `m_hybrid` (Arm H), `n_hybrid_s5`. Adding one is a registry line.
+- **What the minute bars change.** The fill is the first minute that trades through the order's level. From the
+  next minute the entry day is walked bar by bar: a touch of the stop is −1R that day (`cb.day0_walk`); for `e1`
+  the first of the stop and +3R wins. Only a day that resolves neither goes to the shipped daily functions. This
+  replaces the prereg's worst-case rule (entry-day low at or under the stop = −1R), so these numbers are NOT
+  comparable one-for-one with that study's tables. An inside-day order is cancelled by a trade under the inside low
+  only when that minute comes before the fill.
+- **Limits, stated** (the full list is the scorer's docstring): `flag_high_live` keeps the hindsight the live shadow
+  has (the fill is booked when price first crosses, and kept only if the volume test passes at some tick that
+  day); the volume test is replayed from minutes only on the `sip` feed, otherwise the day's volume against the
+  20-session median; the fill minute's own range is not walked; a needed session with no minute bars is an abstain;
+  the flags are our detector's, not Soreide's 3–5 week flag; a flag that went from WATCH straight to TRIGGERED has
+  no open night and is not recorded; `s5` / `s5b` / `sf` are the one-line definitions of the stop study run beside
+  this build and are to be reconciled with its frozen rules.
+- **Where it shows** — the weekly review's fold (one compact line per variant: closed trades, R per trade, % per
+  trade, total R) and its "also checked" line; never an action line. Nothing else surfaces it.
+- **Storage** (estimate, not measured in prod): our detector produced about 2,560 open flag-nights in 5.2 years
+  (the prereg's count) — 2 to 3 a night recently; with the 3 sessions an order outlives the flag that is about 4
+  to 5 minute sessions a night at ~19 KB of JSON each (~6 KB compressed): roughly 85 KB a night, 20 MB a year,
+  ~100–130 rows a year. One flag holds 0.5 MB at the very most (28 sessions).
+- **Reading it** — these are OUR detector's flags and a placeholder set of entries, stops and exits: a variant's
+  number measures that combination, not the setup (memory: entries and exits are undetermined for new setups).
+  Promotion of any buy point to paper or live is his sign-off and CHANGE_PROCESS, exactly as before.
+
 ## Known limitations / open questions (CHANGE_PROCESS rule 7 — the canonical surface)
 
 Measured 2026-09-04 from raw bars over the stored candidate history (27,446 pairs, 06-29 → 09-04;
@@ -428,6 +498,12 @@ asked for and is not added; (b) the page's population is wider than the live boa
 all 2,397 names, 5 of the 10 extras in the 60-session scope window on the live board); (c) (closed by the review, same day) the Friday watchlist now lists TRIGGERED names with their path.
 
 ## Change log
+- **2026-11-29 — HTF buy-point variants: a NO-MONEY recorder (`htf_variant_recorder`, 18:06 ET) and an offline scorer (`htf_variant_scorer`, 14 buy point / stop / exit combinations). NOT a detection-criterion change: no stage, threshold, gate, entry or exit rule of this setup moved; `compute_flag_metrics`, `prepare_htf_breakout_order`, `_htf_settle_from_bars`, `_htf_management_replay` and the two HTF shadow tables are untouched; no order path, no strategy row (THE LINE holds).**
+  **Trigger**: his ask 2026-11-29 — *"Similar to breakouts, we can test variations"* — after the day's two offline nulls on Soreide's inside-day buy (`docs/analysis/htf_inside_day_entry_prereg_2026-11-29.md`), which could not order the fill and the stop inside the entry day.
+  **What**: section "Buy-point variants (no money)" above. New table `mi_htf_variant_path` (one row per flag), new job `htf_variant_recorder`, new pure module `htf_variant_scorer.py`, `scripts/htf_variant_scores.py`, a fold block in the weekly review.
+  **Evidence**: `tests/test_htf_variant_recorder.py` (25), `tests/test_htf_variant_scorer.py` (51: every entry and stop on a hand-computed fixture, the intraday ordering, the inside-day signal pinned against the frozen probe), `tests/test_htf_variant_pg.py` (3, the SQL run against a real Postgres and compared with the in-memory store). No backtest gate applies: nothing here is a threshold of the setup.
+  **Reversion-flag**: NEW. **Removing it**: delete the scheduler job (the table and the modules are read by nothing live).
+  **Status**: built on a worktree branch, not deployed. Deploy scope `market-agent && execution` (`db.py` and `scheduler.py` are on the execution image's module list).
 - **2026-10-18 — #704: the HTF breakout-shadow settler reads the splits ingest's recorded verdict (`db.stored_price_scale`) instead of "any `mi_splits` row after the break day is unbookable". SHADOW TELEMETRY ONLY: no detection criterion, stage, threshold, entry or exit rule moved; `prepare_htf_breakout_order` is untouched; no money path.**
   **Trigger**: the 10-17 /simplify altitude review — three consumers answered "did this split move the stored bars?" three ways; this one counted EVERY row, phantoms included, while the Consolidation Breakout entry step and the parabolic-short shadow ignored a phantom. His "Aligned, let's do these tmr" 10-17.
   **What** (`scheduler._htf_breakout_settle_job` GUARD 1, `db.get_split_dates_after`): the guard asks `stored_price_scale(ticker, break_date, today)` — the product of the factors the ingest restated the bars by over the window (break_date, today]. `1.0` (no split, or only splits the ingest recorded as PHANTOM, which wrote no bar because there was no split) → settle as usual. A `skipped_no_data` split is NOT a phantom: the ingest wrote no bar, but that is also what a FAILED Polygon fetch of a real split records, so it reads at the table ratio and voids as before #704. `None` (a split executed and the 17:00 pull has not handled it) → the row WAITS for the next run: marking it unbookable would be permanent and wrong if the ingest then records a phantom - but not for ever: 30 days after the split executed (`scheduler.HTF_SPLIT_UNRESOLVED_DAYS`) it is marked `unbookable` with reason `split_unresolved_<from>:<to>_on_<date>_<n>d_unapplied`, and the job's log line counts the rows still waiting. Anything else → `unbookable`, as before, with the same `split_{from}:{to}_on_{date}_between_break_and_settle` reason (the first split that moved a bar). Back-fill: an outcome-NULL row that is applied reads as a real split at the table's ratio, i.e. exactly the old behaviour for every row written before the column.

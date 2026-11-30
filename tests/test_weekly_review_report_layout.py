@@ -328,6 +328,9 @@ def _assemble(monkeypatch, **overrides):
     if not isinstance(sr._breakout_variants_section, AsyncMock):      # a caller's own stub is kept
         monkeypatch.setattr(sr, "_breakout_variants_section",
                             AsyncMock(return_value=("", "breakout variants: no recorded day yet")))
+    if not isinstance(sr._htf_variants_section, AsyncMock):           # a caller's own stub is kept
+        monkeypatch.setattr(sr, "_htf_variants_section",
+                            AsyncMock(return_value=("", "HTF buy-point variants: no recorded flag yet")))
     return asyncio.run(sr._assemble_report(metrics, summary, TODAY - timedelta(days=7), TODAY,
                                            **({"prior": prior} if prior is not None else {})))
 
@@ -818,6 +821,8 @@ def _assemble_with_current_patches(monkeypatch):
     monkeypatch.setattr(rr, "run_replay_regression", AsyncMock(return_value={"lines": []}))
     monkeypatch.setattr(sr, "_breakout_variants_section",
                         AsyncMock(return_value=("", "breakout variants: no recorded day yet")))
+    monkeypatch.setattr(sr, "_htf_variants_section",
+                        AsyncMock(return_value=("", "HTF buy-point variants: no recorded flag yet")))
     return asyncio.run(sr._assemble_report({"regime": {"current": "Up"}}, "narrative",
                                            TODAY - timedelta(days=7), TODAY))
 

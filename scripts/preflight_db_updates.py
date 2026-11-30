@@ -38,6 +38,8 @@ from agents.market_intelligence.db import (
     GRADE_CORPUS_INSERT_SQL, UNIVERSE_FLOOR_SHADOW_INSERT_SQL, _TV_NEWS_SHADOW_UPSERT_SQL,
     CB_ENTRY_UPSERT_SQL, CB_EXIT_UPSERT_SQL, CB_SIC_UPSERT_SQL, CB_WATCH_UPSERT_SQL,
     BV1_GRADE_UPSERT_SQL, BV1_LIST_INSERT_SQL, BV1_LIST_SELECT_SQL, BV1_UNGRADED_SQL,
+    HVP_CUT_SQL, HVP_FIRST_DATES_SQL, HVP_FLAG_ROWS_SQL, HVP_KEYS_SQL, HVP_LIVE_PATHS_SQL, HVP_MINUTES_MERGE_SQL,
+    HVP_PATH_INSERT_SQL, HVP_SCAN_EXISTS_SQL, HVP_SCORER_SQL, HVP_STATE_UPDATE_SQL,
     BVP_BREAK_DATES_SQL, BVP_FWD_CUT_SQL, BVP_FWD_UPDATE_SQL, BVP_LIST_ROWS_SQL, BVP_OPEN_PATHS_SQL, BVP_PATH_UPSERT_SQL, BVP_SCORER_SQL, BVP_STATES_SQL, SECURITY_TYPES_UPSERT_SQL,
     PS_SHADOW_INSERT_SQL, SHADOW_HOUR_LANE_CANDIDATES_SQL, SHADOW_TRADE_EXIT_STEP_UPDATE_SQL,
     SHADOW_TRADE_INSERT_SQL,
@@ -611,6 +613,49 @@ SHADOW_WRITER_STATEMENTS: list[tuple[str, str]] = [
     (
         "db.bvp_get_break_dates: breakout variant scorer's list of recorded breakout days",
         BVP_BREAK_DATES_SQL,
+    ),
+    (
+        # HTF buy-point variant recorder (2026-11-29): SILENT on a normal night, and its two writes merge jsonb
+        # (`$3::jsonb || nights`) - a type-deduction failure or a schema without its table would leave the table
+        # empty with only a job-failure page.
+        "db.hvp_insert_paths: HTF variant recorder's new flag rows",
+        HVP_PATH_INSERT_SQL,
+    ),
+    (
+        "db.hvp_update_paths: HTF variant recorder's nightly state (nights merged, daily bars rewritten)",
+        HVP_STATE_UPDATE_SQL,
+    ),
+    (
+        "db.hvp_merge_minutes: HTF variant recorder's minute bars, merged by session",
+        HVP_MINUTES_MERGE_SQL,
+    ),
+    (
+        "db.hvp_cut: HTF variant recorder path stopped at a split",
+        HVP_CUT_SQL,
+    ),
+    (
+        "db.hvp_scan_exists: HTF variant recorder's check that tonight's flag scan wrote rows",
+        HVP_SCAN_EXISTS_SQL,
+    ),
+    (
+        "db.hvp_get_flag_rows: HTF variant recorder's read of mi_flag_candidates (every column it names must exist)",
+        HVP_FLAG_ROWS_SQL,
+    ),
+    (
+        "db.hvp_get_live_paths: HTF variant recorder's paths still being written",
+        HVP_LIVE_PATHS_SQL,
+    ),
+    (
+        "db.hvp_get_keys: HTF variant recorder's existing flag keys",
+        HVP_KEYS_SQL,
+    ),
+    (
+        "db.hvp_get_first_dates: HTF variant scorer's list of nights with a recorded flag",
+        HVP_FIRST_DATES_SQL,
+    ),
+    (
+        "db.hvp_get_paths: HTF variant scorer's read (the weekly review + scripts/htf_variant_scores.py)",
+        HVP_SCORER_SQL,
     ),
     (
         "db.upsert_security_types_batch: mi_security_types refresh (type, exchange, name)",

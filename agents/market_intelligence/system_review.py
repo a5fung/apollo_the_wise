@@ -621,6 +621,18 @@ async def _assemble_report(metrics: dict, summary: str, window_start: date, toda
     except Exception:
         logger.exception("breakout-variants section render failed")
 
+    # HTF buy-point variants side by side (2026-11-29): every buy point / stop / exit combination scored on the
+    # SAME recorded flags (`mi_htf_variant_path`, no money). TELEMETRY ONLY - fold + "also checked" phrase, never
+    # an action line; it has no Telegram of its own.
+    try:
+        hv_block, phrase = await _htf_variants_section(today)
+        if hv_block:
+            fold.append(hv_block)
+            full.append(hv_block)
+        checked.append(phrase)
+    except Exception:
+        logger.exception("htf-variants section render failed")
+
     head_md, fold_md, meta = compose_report(header, needs_you, needs_me, checked, fold, suppressed,
                                             full_sections=full, unchanged=unchanged, changes=changes)
     meta["snapshot"] = snapshot
@@ -3773,6 +3785,39 @@ async def _breakout_variants_section(today: date) -> tuple[str, str]:
         return "", f"breakout variants: unavailable: {_short_reason(e)}"
     return (_format_breakout_variants(result),
             f"breakout variants: {len(result['variants'])} rule sets on {result['n_days']} recorded days")
+
+
+_HTF_VARIANT_DAYS = 240           # calendar days of recorded flags the weekly table reads (a managed trade runs 120 sessions)
+
+
+def _format_htf_variants(result: dict) -> str:
+    """The compact block: one line per variant - settled trades, R per trade, % per trade, total R."""
+    from agents.market_intelligence.htf_variant_scorer import format_table
+    first, last = result.get("first_night"), result.get("last_night")
+    title = (f"\U0001F9EA *HTF buy-point variants, side by side (no money):* {result['n_flags']} recorded "
+             f"flag{'s' if result['n_flags'] != 1 else ''}"
+             + (f", {first.strftime('%b')} {first.day} \u2013 {last.strftime('%b')} {last.day}" if first and last else ""))
+    legend = " \u00b7 ".join(f"{v['key'].split('_')[0]} = {v['label']}" for v in result["variants"])
+    open_n = max((v["open"] for v in result["variants"]), default=0)
+    return "\n".join([title, "```", *format_table(result, compact=True), "```",
+                      f"_{legend}. n = closed trades, %/tr = return on the position per trade. Same flags for "
+                      f"every variant; open trades are not in R (up to {open_n} open)._"])
+
+
+async def _htf_variants_section(today: date) -> tuple[str, str]:
+    """(fold block, the "also checked" phrase). FAIL-OPEN: a failed read prints `unavailable: <reason>` in the
+    phrase and no block; no recorded flag yet prints no block. Reads `mi_htf_variant_path` only; the scoring is
+    `htf_variant_scorer.Book` (pure), one night's flags at a time, off the event loop."""
+    try:
+        from agents.market_intelligence.htf_variant_scorer import score_recorded_flags
+        result = await score_recorded_flags(today - timedelta(days=_HTF_VARIANT_DAYS), today, off_loop=True)
+        if not result["n_flags"]:
+            return "", "HTF buy-point variants: no recorded flag yet"
+    except Exception as e:  # loud-ok: named in the "also checked" line; the review still goes out
+        logger.exception("htf-variants read failed")
+        return "", f"HTF buy-point variants: unavailable: {_short_reason(e)}"
+    return (_format_htf_variants(result),
+            f"HTF buy-point variants: {len(result['variants'])} combinations on {result['n_flags']} recorded flags")
 
 
 async def _spend_vs_pnl_section(today: date) -> tuple[str, str]:

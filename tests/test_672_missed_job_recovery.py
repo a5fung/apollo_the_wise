@@ -67,6 +67,7 @@ _ADDED_SINCE_LEDGER = {
     "consolidation_breakout_shadow": "#702 P6 build 2026-10-17: new 17:48 ET mon-fri job (Consolidation Breakout forward shadow, dark)",
     "breakout_v1_list": "breakout v1 phase 1 build 2026-10-29: new 17:55 ET mon-fri job (the nightly list, no orders)",
     "breakout_variant_recorder": "breakout rule-variant recorder build 2026-11-29: new 17:59 ET mon-fri job (paths only, no orders)",
+    "htf_variant_recorder": "HTF buy-point variant recorder build 2026-11-29: new 18:06 ET mon-fri job (paths only, no orders)",
     "cot_daily": "COT family live alerts build 2026-11-15: new 17:15 ET mon-fri job (research alerts, no orders)",
 }
 

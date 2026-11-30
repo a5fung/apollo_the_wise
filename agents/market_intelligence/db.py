@@ -5635,6 +5635,10 @@ async def initialize_schema() -> None:
         # list name per night - NO money, no order path, read by no live decision. Idempotent
         # (`_BREAKOUT_VARIANT_DDL`, end of this file).
         await conn.execute(_BREAKOUT_VARIANT_DDL)
+        # HTF BUY-POINT VARIANT recorder (2026-11-29, `htf_variant_recorder.py`): one path row per high-tight-flag
+        # (ticker, pole-top date) - NO money, no order path, read by no live decision. Idempotent
+        # (`_HTF_VARIANT_DDL`, end of this file).
+        await conn.execute(_HTF_VARIANT_DDL)
 
         # #312 (2026-11-07) — the ladder's breach pages + episodes (his one-click Demote / No action). Idempotent
         # (`_LADDER_DDL`, end of this file). Owner doc: docs/architecture/dual_account.md §Demotion.
@@ -20454,6 +20458,195 @@ async def bvp_get_paths(start: date, end: date) -> list[dict]:
     pool = await get_pool()
     async with pool.acquire() as conn:
         rows = await conn.fetch(BVP_SCORER_SQL, start, end)
+    return [dict(r) for r in rows]
+
+
+# ── HTF BUY-POINT VARIANT recorder (2026-11-29; NO money, NO order path) ─────────────────────────────────────────
+# Owner doc: docs/setups/htf.md §"Buy-point variants (no money)". The job is
+# agents/market_intelligence/htf_variant_recorder.py; the offline scorer is htf_variant_scorer.py.
+# RECORD THE PATH, NOT THE RULES: one row per FLAG = (ticker, the detector's pole-top date), created the first
+# night the flag reads TIGHTENING or COILED. It carries the flag's fields night by night, the daily bars from 60
+# sessions before the pole top, the regular-hours MINUTE bars of every session an order could be working (the
+# session after an open night and the two after it - at most 28 per flag) and the daily bars after the flag until
+# 121 sessions past its last minute session. Enough to replay ANY buy point inside the flag or at its high, any
+# stop, any exit, with the fill and the stop ordered inside the entry day. Read by NO entry / sizing / order /
+# safeguard / grading path, and it changes nothing in mi_flag_candidates or the HTF shadow tables. KEPT FOREVER.
+_HTF_VARIANT_DDL = """
+    CREATE TABLE IF NOT EXISTS mi_htf_variant_path (
+        ticker          TEXT NOT NULL,
+        pivot_high_date DATE NOT NULL,                  -- the flag's identity: the detector's pole-top date
+        first_scan_date DATE NOT NULL,                  -- the first night it read TIGHTENING / COILED
+        last_open_date  DATE NOT NULL,                  -- the last such night so far
+        status          TEXT NOT NULL,                  -- open | ended | void_split
+        end_reason      TEXT,                           -- break | invalidated | loosened | gone (set when ended)
+        pivot_high_price DOUBLE PRECISION,
+        runup_start_date DATE,
+        nights          JSONB,                          -- {night: {stage, base_high, base_low, base_age, sma_10, sma_20, ...}}
+        daily           JSONB,                          -- daily bars {d,o,h,l,c,v}, oldest first, rewritten nightly until complete
+        daily_n         INT NOT NULL DEFAULT 0,
+        minutes         JSONB,                          -- {session: {m,o,h,l,c,v}} (m = minutes since 09:30 ET); null = the feed never served it
+        minutes_feed    TEXT,
+        minute_end_date DATE,                           -- the last session an order could be working (set when ended)
+        fwd_n           INT NOT NULL DEFAULT 0,         -- daily sessions stored after minute_end_date
+        fwd_cut         TEXT,                           -- why the path stops early (a split, a missing session)
+        complete        BOOLEAN NOT NULL DEFAULT FALSE, -- 121 forward sessions stored, or cut for good
+        last_bar_date   DATE,
+        recorded_at     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        PRIMARY KEY (ticker, pivot_high_date)
+    );
+    CREATE INDEX IF NOT EXISTS idx_htf_variant_path_first ON mi_htf_variant_path(first_scan_date);
+    CREATE INDEX IF NOT EXISTS idx_htf_variant_path_live
+        ON mi_htf_variant_path(ticker) WHERE complete = FALSE AND status <> 'void_split';
+"""
+
+HVP_STATUS_OPEN, HVP_STATUS_ENDED, HVP_STATUS_VOID_SPLIT = "open", "ended", "void_split"
+HVP_OPEN_STAGES = ("TIGHTENING", "COILED")
+HVP_PATH_COLS = ("ticker", "pivot_high_date", "first_scan_date", "last_open_date", "status", "pivot_high_price",
+                 "runup_start_date", "nights")
+_HVP_PATH_JSONB = frozenset({"nights"})
+HVP_NIGHT_COLS = ("stage", "held_from_stage", "base_high", "base_low", "base_age", "sma_10", "sma_20",
+                  "pivot_high_price", "flag_depth_pct", "runup_pct", "range_contraction_ratio",
+                  "vol_contraction_ratio", "triggered_from")
+# A flag row already written is NEVER replaced: the first night that sees it creates it.
+HVP_PATH_INSERT_SQL = (
+    f"INSERT INTO mi_htf_variant_path ({', '.join(HVP_PATH_COLS)}) VALUES ("
+    + _jsonb_value_list(HVP_PATH_COLS, _HVP_PATH_JSONB)
+    + ") ON CONFLICT (ticker, pivot_high_date) DO NOTHING"
+)
+# The nightly state. `$3 || nights`: a night ALREADY stored wins (the right-hand side of || wins on a shared key), so
+# a re-run or a look-back night never rewrites what an earlier night recorded. `daily` is rewritten whole when given.
+HVP_STATE_UPDATE_SQL = """
+    UPDATE mi_htf_variant_path
+       SET nights = $3::jsonb || COALESCE(nights, '{}'::jsonb), last_open_date = $4::date, status = $5::text,
+           end_reason = $6::text, minute_end_date = $7::date, daily = COALESCE($8::jsonb, daily), daily_n = $9::int,
+           fwd_n = $10::int, fwd_cut = $11::text, complete = $12::boolean, last_bar_date = $13::date,
+           updated_at = NOW()
+     WHERE ticker = $1 AND pivot_high_date = $2 AND complete = FALSE AND status <> 'void_split'
+"""
+# One or more sessions' minute bars merged in; a session already stored wins (same || rule).
+HVP_MINUTES_MERGE_SQL = """
+    UPDATE mi_htf_variant_path
+       SET minutes = $3::jsonb || COALESCE(minutes, '{}'::jsonb), minutes_feed = COALESCE(minutes_feed, $4::text),
+           updated_at = NOW()
+     WHERE ticker = $1 AND pivot_high_date = $2 AND status <> 'void_split'
+"""
+# A split after the first night that moved stored bars: what is stored (read before it) stays; nothing is appended.
+HVP_CUT_SQL = """
+    UPDATE mi_htf_variant_path SET fwd_cut = $3, complete = TRUE, updated_at = NOW()
+     WHERE ticker = $1 AND pivot_high_date = $2 AND complete = FALSE AND status <> 'void_split'
+"""
+HVP_SCAN_EXISTS_SQL = "SELECT EXISTS (SELECT 1 FROM mi_flag_candidates WHERE scan_date = $1)"
+HVP_FLAG_ROWS_SQL = f"""
+    SELECT ticker, scan_date, pivot_high_date, runup_start_date, {', '.join(HVP_NIGHT_COLS)}
+      FROM mi_flag_candidates
+     WHERE scan_date >= $1 AND scan_date <= $2 AND pivot_high_date IS NOT NULL
+       AND (stage IN ('TIGHTENING', 'COILED') OR ticker = ANY($3::text[]))
+     ORDER BY ticker, scan_date
+"""
+HVP_LIVE_PATHS_SQL = """
+    SELECT ticker, pivot_high_date, first_scan_date, last_open_date, status, end_reason, minute_end_date, nights,
+           daily_n, fwd_n, fwd_cut, last_bar_date,
+           ARRAY(SELECT jsonb_object_keys(COALESCE(minutes, '{}'::jsonb))) AS minute_days
+      FROM mi_htf_variant_path
+     WHERE complete = FALSE AND status <> 'void_split' AND (minute_end_date IS NULL OR minute_end_date >= $1)
+     ORDER BY ticker, pivot_high_date
+"""
+HVP_KEYS_SQL = "SELECT ticker, pivot_high_date FROM mi_htf_variant_path WHERE ticker = ANY($1::text[])"
+HVP_FIRST_DATES_SQL = ("SELECT DISTINCT first_scan_date FROM mi_htf_variant_path "
+                       "WHERE first_scan_date >= $1 AND first_scan_date <= $2 ORDER BY first_scan_date")
+HVP_SCORER_COLS = ("ticker", "pivot_high_date", "first_scan_date", "last_open_date", "status", "end_reason",
+                   "pivot_high_price", "nights", "daily", "daily_n", "minutes", "minutes_feed", "minute_end_date",
+                   "fwd_n", "fwd_cut", "complete")
+HVP_SCORER_SQL = (f"SELECT {', '.join(HVP_SCORER_COLS)} FROM mi_htf_variant_path "
+                  "WHERE first_scan_date >= $1 AND first_scan_date <= $2 ORDER BY first_scan_date, ticker")
+
+
+async def hvp_scan_exists(scan_date: date) -> bool:
+    """True when the flag scan has written ANY row for `scan_date` (it stores every stage, unqualified included)."""
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        return bool(await conn.fetchval(HVP_SCAN_EXISTS_SQL, scan_date))
+
+
+async def hvp_get_flag_rows(start: date, end: date, tickers: list[str]) -> list[dict]:
+    """The flag scan's rows of nights [start, end]: every TIGHTENING / COILED row, plus every row (any stage) of
+    the named tickers - the recorder's one read of `mi_flag_candidates`."""
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        rows = await conn.fetch(HVP_FLAG_ROWS_SQL, start, end, list(tickers))
+    return [dict(r) for r in rows]
+
+
+async def hvp_get_live_paths(stale_before: date) -> list[dict]:
+    """Every flag path still being written (not complete, not void), WITHOUT its minute bars - only the sessions
+    already stored (`minute_days`). A path whose last minute session is older than `stale_before` is left alone."""
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        rows = await conn.fetch(HVP_LIVE_PATHS_SQL, stale_before)
+    return [dict(r) for r in rows]
+
+
+async def hvp_get_keys(tickers: list[str]) -> set:
+    """{(ticker, pivot_high_date)} already in the table for the named tickers (any status)."""
+    if not tickers:
+        return set()
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        rows = await conn.fetch(HVP_KEYS_SQL, list(tickers))
+    return {(r["ticker"], r["pivot_high_date"]) for r in rows}
+
+
+async def hvp_insert_paths(rows: list[dict]) -> int:
+    return await _executemany_rows(HVP_PATH_INSERT_SQL, rows, HVP_PATH_COLS, jsonb_dict=_HVP_PATH_JSONB)
+
+
+async def hvp_update_paths(rows: list[dict]) -> int:
+    """`rows` = {ticker, pivot_high_date, nights, last_open_date, status, end_reason, minute_end_date, daily,
+    daily_n, fwd_n, fwd_cut, complete, last_bar_date}; `daily` None keeps the stored bars."""
+    if not rows:
+        return 0
+    vals = [(r["ticker"], r["pivot_high_date"], _jsonb_param(r.get("nights")), r["last_open_date"], r["status"],
+             r.get("end_reason"), r.get("minute_end_date"),
+             _jsonb_param(r["daily"]) if r.get("daily") is not None else None, int(r["daily_n"]), int(r["fwd_n"]),
+             r.get("fwd_cut"), bool(r["complete"]), r.get("last_bar_date")) for r in rows]
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        await conn.executemany(HVP_STATE_UPDATE_SQL, vals)
+    return len(rows)
+
+
+async def hvp_merge_minutes(rows: list[dict]) -> int:
+    """`rows` = {ticker, pivot_high_date, minutes: {session: bars | None}, minutes_feed}."""
+    if not rows:
+        return 0
+    vals = [(r["ticker"], r["pivot_high_date"], _jsonb_param(r["minutes"]), r.get("minutes_feed")) for r in rows]
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        await conn.executemany(HVP_MINUTES_MERGE_SQL, vals)
+    return len(rows)
+
+
+async def hvp_cut(ticker: str, pivot_high_date: date, reason: str) -> None:
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        await conn.execute(HVP_CUT_SQL, ticker, pivot_high_date, reason)
+
+
+async def hvp_get_first_dates(start: date, end: date) -> list[date]:
+    """The nights in [start, end] on which at least one recorded flag began, oldest first (the scorer reads one
+    night's flags at a time: a flag's minute bars are up to ~0.5 MB)."""
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        rows = await conn.fetch(HVP_FIRST_DATES_SQL, start, end)
+    return [r["first_scan_date"] for r in rows]
+
+
+async def hvp_get_paths(start: date, end: date) -> list[dict]:
+    """Every flag path that began in [start, end] (the offline scorer's read)."""
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        rows = await conn.fetch(HVP_SCORER_SQL, start, end)
     return [dict(r) for r in rows]
 
 

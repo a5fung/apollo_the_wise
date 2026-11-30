@@ -208,6 +208,7 @@ INTELLIGENCE_OWNED_JOB_IDS = frozenset({
     "ladder_watchdog",  # #312 ADR 0022 L2 (2026-10-15; act step 2026-11-07) — nightly demotion-trigger read per paper/live strategy; registry + mi_live_trades READ, ONE audit row + its own page/episode rows, no phase/sizing/order write, no broker; on a breach ONE Telegram page with Demote / No action buttons (his press moves the phase, in ladder_press.py, never this job)
     "breakout_v1_list",  # breakout v1 PAPER phase 1 (2026-10-29) — the nightly list (mi_daily_closes + mi_security_types READ, mi_breakout_v1_list + ONE audit row WRITTEN) and ONE paper-chat Telegram naming tonight's names (only when the list is non-empty); no phase/sizing/order write, no strategy row, no broker import
     "breakout_variant_recorder",  # 2026-11-29 — breakout RULE-VARIANT recorder; mi_breakout_v1_list + mi_daily_closes + Alpaca minute-bar READ, mi_breakout_variant_path + ONE audit row WRITTEN, no phase/sizing/order write, no broker import (gate 5j), SILENT (no Telegram on a normal night)
+    "htf_variant_recorder",  # 2026-11-29 — HTF BUY-POINT VARIANT recorder; mi_flag_candidates + mi_daily_closes + Alpaca minute-bar READ, mi_htf_variant_path + ONE audit row WRITTEN, no phase/sizing/order write, no broker import (gate 5j), SILENT (no Telegram on a normal night)
     "consolidation_breakout_shadow",  # #702 P6 (2026-10-17) — Consolidation Breakout forward SHADOW; mi_daily_closes + Alpaca minute-bar READ, four shadow tables + ONE audit row WRITTEN, no phase/sizing/order write, no broker import (gate 5j), SILENT (no Telegram on a normal night) — same DB-only shape as ladder_watchdog
     # data / RS / regime / crypto
     "nightly_data_pull", "baseline_refresh", "minute_volume_curves_refresh",
@@ -5513,6 +5514,22 @@ async def _consolidation_breakout_shadow_job():
                 f"{res['exit_rows']} exit row(s), skipped={res['skipped']}, timed_out={res['timed_out']}")
 
 
+async def _htf_variant_recorder_job():
+    """18:06 ET mon-fri — the HTF BUY-POINT VARIANT recorder (`htf_variant_recorder.py`, 2026-11-29; no money,
+    SILENT): every high-tight-flag the 17:25 scan reads TIGHTENING / COILED gets one path row in
+    `mi_htf_variant_path` (its fields night by night, its daily bars, the minute bars of every session an order
+    could be working, then the daily bars after it), ONE audit row. No order path, no strategy row; it does not
+    touch the flag scan's own tables. The date comes from `et_today()` (the #672 recovery pin reaches it); a crash
+    propagates to `audit_wrap`, which is the one Telegram. Imported INSIDE the function: `scheduler.py` is on the
+    execution image's module list and execution must never load this module."""
+    from agents.market_intelligence.collector import et_today
+    from agents.market_intelligence.htf_variant_recorder import run_htf_variant_recorder
+    res = await run_htf_variant_recorder(et_today())
+    logger.info(f"htf variant recorder: {res['live_paths']} flag path(s), {res['new_flags']} new, "
+                f"{res['minute_sessions']} minute session(s), skipped={res['skipped']}, "
+                f"timed_out={res['timed_out']}")
+
+
 async def _breakout_variant_recorder_job():
     """17:59 ET mon-fri — the breakout RULE-VARIANT recorder (`breakout_variant_recorder.py`, 2026-11-29; no money,
     SILENT): for every name on LAST night's breakout v1 list, today's path -> `mi_breakout_variant_path` (minute bars
@@ -8206,6 +8223,18 @@ def start_scheduler() -> AsyncIOScheduler:
         audit_wrap(_breakout_variant_recorder_job, "breakout_variant_recorder"),
         CronTrigger(hour=17, minute=59, day_of_week="mon-fri", timezone="America/New_York"),
         id="breakout_variant_recorder",
+        replace_existing=True,
+        misfire_grace_time=600,
+    )
+
+    # HTF BUY-POINT VARIANT recorder (2026-11-29): 18:06 ET mon-fri — after the 17:00 nightly pull (today's daily
+    # bars), the 17:25 flag scan (tonight's stages; its post-scan reconcile runs inside that job) and clear of the
+    # 17:59 breakout variant recorder's Alpaca minute reads. 18:06 was a free minute. SILENT, no order path, no
+    # strategy row. Intelligence-owned.
+    _scheduler.add_job(
+        audit_wrap(_htf_variant_recorder_job, "htf_variant_recorder"),
+        CronTrigger(hour=18, minute=6, day_of_week="mon-fri", timezone="America/New_York"),
+        id="htf_variant_recorder",
         replace_existing=True,
         misfire_grace_time=600,
     )
