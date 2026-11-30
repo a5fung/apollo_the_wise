@@ -96,11 +96,23 @@ NEEDS: dict[str, tuple[str, ...]] = {
     "R2": ("DGS2",), "D1": ("UUP",), "M1": ("GLD", "SLV"), "M2": ("CPER", "GLD"), "K1": ("IWM", "SPY"),
     "K5": ("ARKK", "QQQ"),
 }
+# Gold/silver is DISPLAYED as the spot ratio (oz of silver per oz of gold, ~80), not the ETF price ratio GLD/SLV
+# (~8.5): a GLD share holds ~0.09 oz of gold, an SLV share ~0.90 oz of silver, so GLD/SLV = spot * (GLD_OZ/SLV_OZ).
+# Ounces per share are NOT published as a field; derived 2026-11-30 (#732 follow-up) from the sponsors' own pages:
+#   GLD 0.09162 = SPDR Gold Shares NAV $332.98 / LBMA Gold PM $3,634.50 (ssga.com GLD page, 2026-11-27; basket
+#                 NAV $33,298,017.52 / 100,000 shares / same price)
+#   SLV 0.9027  = iShares Silver Trust 503,501,841.90 oz in trust / 557,800,000 shares (ishares.com SLV page,
+#                 2026-11-27)
+# Both decline with the sponsor fee (GLD 0.40%/yr, SLV 0.50%/yr), so the factor drifts ~0.1%/yr (fee gap): refresh
+# yearly. DISPLAY ONLY: a constant scale cannot change the 20- vs 50-day side, so no vote/score/turn moves.
+GLD_OZ_PER_SHARE = 0.09162
+SLV_OZ_PER_SHARE = 0.9027
+GS_SPOT_FACTOR = SLV_OZ_PER_SHARE / GLD_OZ_PER_SHARE      # x GLD/SLV = gold price / silver price
 # Per-leg natural-unit display table: id -> (unit, decimals, sign back to natural, scale). X holds the ORIENTED
 # value (up = tighter); natural = X * sign * scale. F1 is -net_liq in $ millions, shown as $ trillions.
 RAW_SPEC: dict[str, tuple[str, int, float, float]] = {
     "C3": ("%", 2, 1.0, 1.0), "F1": ("$tn", 2, -1.0, 1e-6), "F2": ("%", 2, 1.0, 1.0), "R1": ("%", 2, 1.0, 1.0),
-    "R2": ("%", 2, 1.0, 1.0), "D1": ("$", 2, 1.0, 1.0), "M1": ("", 2, 1.0, 1.0), "M2": ("", 4, -1.0, 1.0),
+    "R2": ("%", 2, 1.0, 1.0), "D1": ("$", 2, 1.0, 1.0), "M1": ("", 2, 1.0, GS_SPOT_FACTOR), "M2": ("", 4, -1.0, 1.0),
     "K1": ("", 4, -1.0, 1.0), "K5": ("", 4, -1.0, 1.0),
 }
 RAW_SESSIONS = 63
@@ -347,7 +359,20 @@ def _r(v, nd: int):
     return round(v, nd) if math.isfinite(v) else None
 
 
-def _seed(series: np.ndarray, nd: int, slope: bool) -> dict | None:
+def _held(m20: np.ndarray, m50: np.ndarray) -> dict:
+    """Sessions the 20-day has sat on its current side of the 50-day (same run rule as a leg's trend_sessions)."""
+    rs = _run_start(_side(m20, m50))
+    return {} if rs is None else {"ma20_vs_ma50_sessions": rs[1]}
+
+
+def _trail(series: np.ndarray, nd: int, grid: pd.DatetimeIndex) -> dict:
+    """The last RAW_SESSIONS of a series + its 50-session average (what a leg's ``raw`` carries; one code path)."""
+    k0 = max(0, len(series) - RAW_SESSIONS)
+    return {"series": [_r(x, nd) for x in series[k0:]], "ma50_series": [_r(x, nd) for x in _ma(series, 50)[k0:]],
+            "series_start": _d(grid, k0)}
+
+
+def _seed(series: np.ndarray, nd: int, slope: bool, grid: pd.DatetimeIndex | None = None) -> dict | None:
     """A seed tile: latest, its 20- and 50-session averages, the 1-month change (21 sessions back), and for JNK the
     20-day's slope per week (its change over 5 sessions)."""
     if len(series) == 0 or np.isnan(series[-1]):
@@ -361,6 +386,9 @@ def _seed(series: np.ndarray, nd: int, slope: bool) -> dict | None:
            "chg_1m_pct": (_r(100 * (series[-1] / series[-22] - 1), 1) if len(series) >= 22 else None)}
     if slope:
         out["ma20_slope_wk"] = _r(m20[-1] - m20[-6], 3) if len(series) >= 25 else None
+    if grid is not None and len(grid) == len(series):
+        out.update(_trail(series, nd, grid))
+        out.update(_held(m20, m50))
     return out
 
 
@@ -399,11 +427,8 @@ def build_block(inp: Inputs, generated_at: datetime | None = None,
         nat = c.X[lid].values * (RAW_SPEC[lid][2] * RAW_SPEC[lid][3])
         unit, nd = RAW_SPEC[lid][0], RAW_SPEC[lid][1]
         m20n, m50n = _ma(nat, 20), _ma(nat, 50)
-        k0 = max(0, n - RAW_SESSIONS)
         row["raw"] = {"unit": unit, "nd": nd, "latest": _r(nat[-1], nd), "ma20": _r(m20n[-1], nd),
-                      "ma50": _r(m50n[-1], nd),
-                      "series": [_r(x, nd) for x in nat[k0:]], "ma50_series": [_r(x, nd) for x in m50n[k0:]],
-                      "series_start": _d(grid, k0)}
+                      "ma50": _r(m50n[-1], nd), **_trail(nat, nd, grid)}
         legs.append(row)
 
     out: dict = {"version": BLOCK_VERSION, "label": LABEL, "status": "ok" if not c.reasons else "partial",
@@ -447,8 +472,8 @@ def build_block(inp: Inputs, generated_at: datetime | None = None,
         return _closes(inp.raw, t, grid)[0]
     jnk, gld, slv = raw("JNK"), raw("GLD"), raw("SLV")
     with np.errstate(invalid="ignore", divide="ignore"):
-        gs = gld / slv
-    out["seeds"] = {"jnk": _seed(jnk, 2, slope=True), "gold_silver": _seed(gs, 2, slope=False)}
+        gs = gld / slv * GS_SPOT_FACTOR           # spot-equivalent ratio (~80), see GS_SPOT_FACTOR
+    out["seeds"] = {"jnk": _seed(jnk, 2, slope=True, grid=grid), "gold_silver": _seed(gs, 2, slope=False, grid=grid)}
 
     hy, hyf = c.parts["HY"], c.parts["HY_fresh"]
     if hyf[-1] and not np.isnan(hy[-1]):
@@ -457,6 +482,11 @@ def build_block(inp: Inputs, generated_at: datetime | None = None,
                                                                   if c.fred_last_obs["BAMLH0A0HYM2"] else None),
                             "month_ago": _r(ago, 2), "chg_1m": _r(hy[-1] - ago, 2),
                             "three_months_ago": _r(hy[-64], 2) if n >= 64 else None}
+        h20, h50 = _ma(hy, 20), _ma(hy, 50)
+        if not (np.isnan(h20[-1]) or np.isnan(h50[-1])):
+            out["hy_spread"].update(ma20=_r(h20[-1], 2), ma50=_r(h50[-1], 2),
+                                    ma20_vs_ma50=_PRICE_WORD.get(int(_side(h20[-1:], h50[-1:])[0])),
+                                    **_held(h20, h50), **_trail(hy, 2, grid))
     else:
         out["hy_spread"] = None
     nl = c.parts["net_liq"]

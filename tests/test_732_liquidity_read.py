@@ -139,7 +139,10 @@ def test_seed_tiles_hy_spread_and_net_liquidity_match_the_reference(ref_text, re
     m = re.search(r"SEED gold/silver .*: ([\d.]+)  vs 20d ([\d.]+)  vs 50d ([\d.]+)  1-month change ([+-][\d.]+)%",
                   ref_text)
     g = ref_block["seeds"]["gold_silver"]
-    assert [g["latest"], g["ma20"], g["ma50"], g["chg_1m_pct"]] == [float(x) for x in m.groups()]
+    ref = [float(x) for x in m.groups()]       # the reference prints the ETF price ratio; we show the spot ratio
+    assert g["chg_1m_pct"] == ref[3]           # a constant scale leaves the percent change alone
+    for got, r in zip((g["latest"], g["ma20"], g["ma50"]), ref[:3]):
+        assert abs(got - r * L.GS_SPOT_FACTOR) < 0.06
     m = re.search(r"HY spread: ([\d.]+)%  1 month ago ([\d.]+)%  3 months ago ([\d.]+)%", ref_text)
     h = ref_block["hy_spread"]
     assert [h["latest"], h["month_ago"], h["three_months_ago"]] == [float(x) for x in m.groups()]
@@ -169,8 +172,9 @@ def test_lags_move_the_fed_series_legs_to_the_session_the_value_was_published(pr
     assert got["R1"] == ("easy", "2026-11-10", 8)
     assert got["R2"] == ("easy", "2026-11-10", 8)
     assert prod_block["composite_trend"] == {"direction": "tight", "since": "2026-11-03", "sessions": 13}
-    assert prod_block["hy_spread"] == {"latest": 3.52, "obs_date": "2026-11-19", "month_ago": 3.27, "chg_1m": 0.25,
-                                       "three_months_ago": prod_block["hy_spread"]["three_months_ago"]}
+    hy = prod_block["hy_spread"]
+    assert {k: hy[k] for k in ("latest", "obs_date", "month_ago", "chg_1m")} == {
+        "latest": 3.52, "obs_date": "2026-11-19", "month_ago": 3.27, "chg_1m": 0.25}
 
 
 def test_leg_turns_and_composite_turn_markers(prod_block):
@@ -532,4 +536,47 @@ def test_an_unavailable_leg_carries_no_raw():
 
 
 def test_the_block_with_raw_is_strict_json(prod_block):
+    json.dumps(prod_block, allow_nan=False)
+
+
+# ───────────────────────────────────────────────────────────────── 6. gold/silver shown as the spot ratio; tile series
+def test_gold_silver_is_displayed_as_the_spot_ratio_not_the_etf_price_ratio(prod_block):
+    assert abs(L.GS_SPOT_FACTOR - 9.853) < 0.01
+    gs = prod_block["seeds"]["gold_silver"]["latest"]
+    assert 75 < gs < 95                                      # ~80s, what the operator quotes
+    m1 = next(l for l in prod_block["legs"] if l["id"] == "M1")
+    assert 75 < m1["raw"]["latest"] < 95 and abs(m1["raw"]["latest"] - gs) < 2   # adj vs raw close differ slightly
+
+
+def test_the_scale_changes_no_vote_score_or_side():
+    base = L.build_block(_inputs())
+    saved = L.RAW_SPEC["M1"]
+    try:
+        L.RAW_SPEC["M1"] = (saved[0], saved[1], saved[2], 1.0)       # the old, unscaled display
+        old = L.build_block(_inputs())
+    finally:
+        L.RAW_SPEC["M1"] = saved
+    for key in ("score", "groups", "groups_tight", "composite_turns", "composite_trend", "caution"):
+        assert base[key] == old[key], key
+    for a, b in zip(base["legs"], old["legs"]):
+        for k in ("trend", "trend_since", "trend_sessions", "fast", "turn"):
+            assert a[k] == b[k], (a["id"], k)
+    # the seed tile's sides are likewise scale-free
+    ga, gb = base["seeds"]["gold_silver"], old["seeds"]["gold_silver"]
+    for k in ("vs_ma20", "vs_ma50", "ma20_vs_ma50", "ma20_vs_ma50_sessions", "chg_1m_pct"):
+        assert ga[k] == gb[k], k
+    assert 75 < ga["latest"] < 95 and 75 < gb["latest"] < 95        # the seed uses the factor directly
+
+
+def test_compute_never_sees_the_display_factor():
+    X = L.compute(_inputs()).X["M1"].values            # the raw GLD/SLV ratio (~8.7): the factor is display-only
+    assert 7 < np.nanmean(X) < 11
+
+
+def test_tiles_carry_series_trend_and_held_sessions(prod_block):
+    for t in (prod_block["seeds"]["jnk"], prod_block["seeds"]["gold_silver"], prod_block["hy_spread"]):
+        assert len(t["series"]) == len(t["ma50_series"]) == 63 and t["series_start"]
+        assert t["series"][-1] == t["latest"]
+        assert t["ma20_vs_ma50"] in ("above", "below", "at") and t["ma20_vs_ma50_sessions"] >= 0
+    assert prod_block["seeds"]["jnk"]["ma20_vs_ma50"] == "below"
     json.dumps(prod_block, allow_nan=False)

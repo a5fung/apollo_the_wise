@@ -430,8 +430,8 @@ group counts, both seed tiles, the spread and net liquidity. Two departures, bot
 | `composite_trend` | object \| null | `{direction, since, sessions}` — `tight` / `easy` / `flat`, the legs' own words (the 20- vs 50-session averages of the score) |
 | `composite_turns` | array | `{date, to, sessions}`, `to` = `tight` / `easy`, oldest first, the last 126 sessions |
 | `caution` | object \| null | `{on: false}` or `{on: true, text, since, sessions, history}`; null before the composite has history |
-| `seeds` | object | `jnk` and `gold_silver`, each null or `{latest, ma20, ma50, vs_ma20, vs_ma50, ma20_vs_ma50, chg_1m_pct}` on RAW prices (`above` / `below` / `at`); `jnk` adds `ma20_slope_wk` (the 20-day's change over 5 sessions) |
-| `hy_spread` | object \| null | `{latest, obs_date, month_ago, chg_1m, three_months_ago}` — percent; BAMLH0A0HYM2 |
+| `seeds` | object | `jnk` and `gold_silver`, each null or `{latest, ma20, ma50, vs_ma20, vs_ma50, ma20_vs_ma50, chg_1m_pct}` on RAW prices (`above` / `below` / `at`); `jnk` adds `ma20_slope_wk` (the 20-day's change over 5 sessions). **`gold_silver` is the SPOT-equivalent ratio (~80, silver-oz per gold-oz) = GLD/SLV x `GS_SPOT_FACTOR` (SLV 0.9027 oz/share ÷ GLD 0.09162 oz/share, derived 2026-11-27 from the sponsors' pages; refresh yearly, drifts ~0.1%/yr), and so is the M1 leg's `raw`; display only, the 20-vs-50 sides and every vote are unchanged (tested).** Each tile also carries optional `series` / `ma50_series` / `series_start` (last 63 sessions, same as a leg's `raw`) and `ma20_vs_ma50_sessions` (sessions the 20-day has held its side of the 50-day); the dashboard expands the tile on tap and renders an old block without them as before |
+| `hy_spread` | object \| null | `{latest, obs_date, month_ago, chg_1m, three_months_ago}` — percent; BAMLH0A0HYM2. Optional (when 50 sessions exist): `ma20`, `ma50`, `ma20_vs_ma50` (`above`/`below`/`at`), `ma20_vs_ma50_sessions`, `series`, `ma50_series`, `series_start` |
 | `net_liquidity_tn` | object \| null | `{latest, three_months_ago}` — $ trillions |
 | `definitions` | object | the rules in plain words; the page prints them |
 
