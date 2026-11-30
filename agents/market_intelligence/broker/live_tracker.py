@@ -2065,6 +2065,20 @@ async def _stop_resting_now(trade_id: int, account_mode: str) -> bool:
         return False
 
 
+async def _send_no_stop_pages(unprotected: list[str], modes: dict, label: str) -> None:
+    """One "No stop on ..." page per account mode, each tagged with the TRADE ROW's mode (#699: the tag
+    picks the chat, so a paper ticker must not reach the main chat nor a live one the paper group).
+    A ticker whose row carries no mode gets the MODE UNKNOWN tag (main chat), never a guessed book."""
+    groups: dict = {}
+    for t in unprotected:
+        groups.setdefault(modes.get(t), []).append(t)
+    for m, ts in groups.items():
+        await send_telegram_message(
+            f"{strategy_mode_prefix(m)}🚨 *No stop on {', '.join(ts)}* — the {label} stop refresh "
+            f"could not place one. The position is unprotected for the next session."
+        )
+
+
 async def _stop_refresh(*, include_same_day: bool, label: str) -> int:
     """Shared body for both stop-refresh passes. The ONLY difference between them is
     whether same-day fills are in scope — see each caller's docstring for why.
@@ -2134,6 +2148,7 @@ async def _stop_refresh(*, include_same_day: bool, label: str) -> int:
     refreshed = 0
     refreshed_tickers: list[str] = []
     unprotected: list[str] = []
+    unprotected_modes: dict = {}  # ticker -> the TRADE ROW's account_mode (never the env's)
     already_covered: list[str] = []
     covered_by_resting_exit: list[str] = []  # #687 ruling (2): no new stop, broker-covered
     sold_at_market: list[str] = []  # #687 ruling (iii): price through the stop → sold, paged
@@ -2204,6 +2219,7 @@ async def _stop_refresh(*, include_same_day: bool, label: str) -> int:
                     # the fallback cancelled the old stop and could not place the new one
                     outcome = "not_raised_no_stop"
                     unprotected.append(ticker)
+                    unprotected_modes[ticker] = trade["account_mode"]
                 deferred_raise_retried.append({
                     "ticker": ticker, "trade_id": trade["id"], "from": float(stop_price),
                     "target": raise_target, "stop_source": _src, "outcome": outcome})
@@ -2238,6 +2254,7 @@ async def _stop_refresh(*, include_same_day: bool, label: str) -> int:
             # A position we could not re-protect must never be a log line only —
             # that is the exact shape of the gap this job exists to close.
             unprotected.append(ticker)
+            unprotected_modes[ticker] = trade["account_mode"]
 
     if refreshed:
         # #475 (2026-07-15): routine housekeeping — expected every morning for
@@ -2253,10 +2270,7 @@ async def _stop_refresh(*, include_same_day: bool, label: str) -> int:
             f"{label}: could not place a stop for {', '.join(unprotected)}",
             json.dumps({"pass": label, "tickers": unprotected}),
         )
-        await send_telegram_message(
-            f"🚨 *No stop on {', '.join(unprotected)}* — the {label} stop refresh "
-            f"could not place one. The position is unprotected for the next session."
-        )
+        await _send_no_stop_pages(unprotected, unprotected_modes, label)
 
     # #527 Part 1 — proof-of-run, UNCONDITIONAL (fires even when nothing needed doing;
     # that all-quiet case is exactly what was previously unprovable). Per-ticker

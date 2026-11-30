@@ -40,6 +40,7 @@ from agents.market_intelligence.constants import (
     BOTH_BOOKS_TAG,
     current_account_mode,
     mode_prefix,
+    strategy_mode_prefix,
     active_account_modes,
     LIVE_TRADING_ENABLED,
     RISK_PCT,
@@ -3552,11 +3553,13 @@ async def execute_partial_exit(
     #
     # Falls back to the process's own mode if the row is missing — a trade we cannot read is
     # about to fail the fetch below anyway, and the breaker must not crash on the way there.
+    _row_mode = None  # the TRADE ROW's mode for the page tag; None = unread (MODE UNKNOWN, main chat)
     try:
         _pool = await get_pool()
         async with _pool.acquire() as _c:
             _bm = await _c.fetchval(
                 "SELECT account_mode FROM mi_live_trades WHERE id = $1", trade_id)
+        _row_mode = _bm
         breaker_mode = _bm or current_account_mode()
     except Exception as e:  # loud-ok: the breaker must still run, on the safest mode we know
         logger.warning(f"execute_partial_exit: account_mode lookup failed for trade "
@@ -3592,7 +3595,7 @@ async def execute_partial_exit(
             already_alerted = await _breaker_already_alerted(trade_id)
             if not already_alerted:
                 await send_telegram_message(
-                    f"🛑 *Partial-exit circuit breaker OPEN*\n"
+                    f"{strategy_mode_prefix(_row_mode)}🛑 *Partial-exit circuit breaker OPEN*\n"
                     f"{fail_count} partial-exit failures since the last clean exit — "
                     f"automatic partial exits are PAUSED to stop retries into the same "
                     f"fault.\n\n"
