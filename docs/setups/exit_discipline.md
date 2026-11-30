@@ -415,15 +415,29 @@ sale that could not fill until Mon 11-30 09:30. The cut is meant to be taken at 
 **Day 3-5 partial ladder on a half day** rides the same job, so it also moves to 12:45 on those days (it was
 firing after the close there too — the `pending_replace` problem #361 moved it to avoid).
 
-**Next half day**: Thu 2026-12-24. **Deploy**: `deploy.sh execution` (the jobs are execution-owned).
+**Next half day**: Thu 2026-12-24. **Deploy**: `deploy.sh execution` first, then `deploy.sh market-agent`
+(`scheduler.py` is shared; the jobs are execution-owned — same order as the 2026-10-28 entry).
+⚠ The 12:45 slot sits inside the weekday 12:00–13:00 deploy window: an execution restart at 12:45–12:55 on a
+half day would drop that day's only scan (the 15:45 slot stands down with a log line only).
 
 **Tests**: `tests/test_partial_exit_scan_half_day.py` (real NYSE calendar for 2026-11-27, 2026-12-24 and a
 regular day).
 
-**Not fixed here — other jobs on a fixed clock that also run after a 13:00 close** (listed, his call):
-`breakout_v1_entry` (buys until 15:55), `stop_coverage_repair_retry` and the stream's repair window (to 15:55),
-`position_coverage_check` (to 15:55), `naked_position_pre_close_check` (15:55), `stop_ack_timeout_watchdog`,
-`stuck_fill_watchdog`, `track_position_extremes` (hours 9-15).
+**Not fixed here — other jobs that still fire between 13:00 and 16:00 ET on a half day** (derived from what
+`start_scheduler` really registers, fire times on 2026-12-24; none of them reads the real session close;
+listed for his call):
+- *Can place or change an order, NOT verified whether it does after a 13:00 close:*
+  `track_position_extremes` (every 5 min to 15:55 — it runs the +2R profit-take poll `scan_profit_triggers`
+  on the bars it just read); `breakout_v1_entry` (every minute, own window 09:35–15:55, trading-day check
+  only: buys, and the 15:55 cancel of unfilled buys); `stop_coverage_repair_retry` (every 5 min, own window
+  to 15:55: re-places stops); `stop_ack_timeout_watchdog` (every 30 s: fallback stop / sale — its refused-stop
+  sale IS gated on the real close since 2026-11-21, `_regular_session_open_now`); `stuck_fill_watchdog`
+  (every minute).
+- *Pages only:* `position_coverage_check` (every 15 min, own window to 15:55) and
+  `naked_position_pre_close_check` (15:55) — both run ~3 h after a 13:00 close, where an expired DAY stop
+  reads as a gap until the 16:20 refresh.
+- *Reads only:* `check_fills_1300/1400/1500`, `order_status_reconcile`, `stream_health_watchdog`,
+  `sdk_pool_rollup`.
 
 ### 2026-11-21 — Follow-ups to the after-hours stop deferrals: a deferred RAISE is made at the 09:35 refresh, in the regular session; the evening "UNPROTECTED" pages name the reason (OPERATOR "Let's do it" 2026-11-21; BUG FIX — no stop level, share count, raise-only rule or safeguard changed; built, not deployed)
 

@@ -92,6 +92,9 @@ async def test_a_part_filled_sale_beside_a_resting_stop_is_covered(monkeypatch):
     ([_sale()], {"orders_raise": True}, "the broker could not be read"),
     ([_sale(qty=34, filled=10, order_type="limit")], {"ours": ()},
      "a resting partial exit for fewer shares than held"),
+    ([{"id": "oco-1", "side": "sell", "type": "limit", "order_class": "oco", "qty": 34,
+       "filled_qty": 10, "status": "partially_filled"}], {"ours": ()},
+     "a part-filled OCO third and no closing order: its sold shares are never subtracted"),
     ([], {}, "nothing resting at all"),
 ])
 async def test_a_real_gap_still_pages(monkeypatch, orders, kwargs, why):
@@ -104,6 +107,9 @@ async def test_a_real_gap_still_pages(monkeypatch, orders, kwargs, why):
     ([_sale(order_id="someone-else")], ["sell-1"], "not our order"),
     ([_sale(qty=50, filled=30)], ["sell-1"], "50-share sale, 102 held: 52 shares bare"),
     ([_sale(status="pending_cancel")], ["sell-1"], "sale being cancelled"),
+    ([{"id": "oco-1", "side": "sell", "type": "limit", "order_class": "oco", "qty": 34,
+       "filled_qty": 10, "status": "partially_filled"}], [],
+     "a part-filled OCO third and no closing order"),
 ])
 async def test_the_coverage_detector_still_reports_a_real_gap(orders, ours, why):
     ctx, _audited, telegram, _ = _wire([_trade(1, "TENB", float(HELD))], {"TENB": orders},
