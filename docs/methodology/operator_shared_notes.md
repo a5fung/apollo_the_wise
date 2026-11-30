@@ -3248,3 +3248,10 @@ Recorded: next work on the breakout list is the SETUP FILTER — the other break
 > "The second one is more clear, they are extended with multi day up with no rest and digestion. The first is harder to tell, one thing might be that it ended with a wider bar the previous days, do needs to tighten up again perhaps"
 
 Recorded as the definitions for the two setup checks (scoreboard W3): LATE = several up days in a row with no rest or digestion (no sideways / inside day) into the night we would buy; NOT TIGHT (his tentative read) = the last day or days before the buy print wider bars than the base had, so the base needs to tighten again. Pages: `scripts/probes/_scoreboard_w3_1129/sheet_{late,not_tight}.png`.
+
+## 2026-11-29 — good-but-skipped setups count as good; run candidate variants in parallel (chat)
+> "For setups that are good but skipped by qullamaggie, technically then, they are good setups; at the end of the day, we need to select from list of good setups if its abundant, so our filters shouldn't exclude them, our ranking need to pick top ones as best we can from the valid list."
+
+> "instead of going in circles, we should run parellel paper trades, is that possible? We can have multiple variations of the rules, the best ones we have and run them all in parallel and refine them in parallel so we cna collect data for multiple candidates and improve until we settle on one; instead of keep testing and updating one paper setup. Unless there's a limit, we should run many that are candidates, ones that are as close to qullamaggie as possible, and our finer variations, etc."
+
+Recorded: (1) the breakout target widens from his exact buys to GOOD SETUPS — his buys plus the setups he liked but skipped (W1: 28% of the breakouts he discussed). A filter is judged on not excluding good setups; the ranking on picking the best of them. His exact buys stay the recall check. (2) Parallel candidates: run several rule variants side by side on live data instead of one paper setup at a time, then keep the winner.
