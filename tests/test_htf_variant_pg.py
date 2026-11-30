@@ -37,7 +37,7 @@ CREATE TABLE mi_flag_candidates (id SERIAL PRIMARY KEY, ticker TEXT NOT NULL, sc
     sma_10 FLOAT, sma_20 FLOAT, stage TEXT NOT NULL, held_from_stage TEXT, triggered_from TEXT,
     UNIQUE (ticker, scan_date));
 """
-COMPARED = ("first_scan_date", "last_open_date", "status", "end_reason", "pivot_high_price", "runup_start_date",
+COMPARED = ("first_scan_date", "last_open_date", "status", "end_reason", "pivot_high_price", "runup_start_date", "truncated",
             "nights", "daily", "daily_n", "minutes", "minutes_feed", "minute_end_date", "fwd_n", "fwd_cut",
             "complete", "last_bar_date")
 
@@ -129,7 +129,7 @@ def test_every_statement_prepares_against_the_real_schema(env):
     n = loop.run_until_complete(go())
     assert n == {"HVP_PATH_INSERT_SQL": len(db.HVP_PATH_COLS), "HVP_STATE_UPDATE_SQL": 13, "HVP_MINUTES_MERGE_SQL": 4,
                  "HVP_CUT_SQL": 3, "HVP_SCAN_EXISTS_SQL": 1, "HVP_FLAG_ROWS_SQL": 3, "HVP_LIVE_PATHS_SQL": 1,
-                 "HVP_KEYS_SQL": 1, "HVP_FIRST_DATES_SQL": 2, "HVP_SCORER_SQL": 2}
+                 "HVP_KEYS_SQL": 1, "HVP_PRIOR_OPEN_SQL": 2, "HVP_FIRST_DATES_SQL": 2, "HVP_SCORER_SQL": 2}
 
 
 def test_the_same_nights_on_postgres_and_on_the_fake_agree(env):
@@ -144,7 +144,13 @@ def test_the_same_nights_on_postgres_and_on_the_fake_agree(env):
     for k in COMPARED:
         assert _norm(real[k]) == _norm(fake[k]), k
     assert sorted(real["minutes"]) == [CAL[i].isoformat() for i in range(64, END + 1)]
-    assert real["status"] == "ended" and real["fwd_n"] == 3 and real["complete"] is False
+    assert real["status"] == "ended" and real["fwd_n"] == 3 and real["complete"] is False and real["truncated"] is False
+
+    # the prior-open read: night 63 was open before night 65, nothing was open before night 63
+    async def prior():
+        return (await db.hvp_get_prior_open_keys(["AAA", "ZZZ"], CAL[65]), await db.hvp_get_prior_open_keys(["AAA"], CAL[63]),
+                await db.hvp_get_prior_open_keys([], CAL[65]))
+    assert loop.run_until_complete(prior()) == ({KEY}, set(), set())
 
     # the scorer's two reads return what it scores
     async def read():
@@ -152,7 +158,7 @@ def test_the_same_nights_on_postgres_and_on_the_fake_agree(env):
     firsts, rows = loop.run_until_complete(read())
     assert firsts == [CAL[63]] and len(rows) == 1 and set(db.HVP_SCORER_COLS) == set(rows[0])
     live = sc.score(rows, (sc.REGISTRY[0],))["variants"][0]["trade_rows"][0]
-    assert (live["entry_date"], live["fill"], live["fill_minute"], live["stop"]) == (CAL[BREAK], 10.0, 10, 9.4)
+    assert (live["entry_date"], live["fill"], live["fill_minute"], live["stop"]) == (CAL[BREAK], 10.0, 15, 9.4)
 
 
 def test_the_guards_hold_in_sql(env):
@@ -165,7 +171,7 @@ def test_the_guards_hold_in_sql(env):
         # a second insert of the key changes nothing; a merge never rewrites a stored night or session
         await db.hvp_insert_paths([{**{c: None for c in db.HVP_PATH_COLS}, "ticker": "AAA", "pivot_high_date": KEY[1],
                                     "first_scan_date": CAL[1], "last_open_date": CAL[1], "status": "open",
-                                    "nights": {"x": 1}}])
+                                    "truncated": True, "nights": {"x": 1}}])
         await db.hvp_merge_minutes([{"ticker": "AAA", "pivot_high_date": KEY[1], "minutes_feed": "iex",
                                      "minutes": {CAL[64].isoformat(): None, CAL[10].isoformat(): None}}])
         r = await _row(pool)
@@ -175,7 +181,7 @@ def test_the_guards_hold_in_sql(env):
                                     "fwd_cut": None, "complete": False, "last_bar_date": r["last_bar_date"]}])
         return await _row(pool)
     after = loop.run_until_complete(poke())
-    assert after["first_scan_date"] == CAL[63] and after["minutes_feed"] == "sip"
+    assert after["first_scan_date"] == CAL[63] and after["minutes_feed"] == "sip" and after["truncated"] is False
     assert after["minutes"][CAL[64].isoformat()] is not None and after["minutes"][CAL[10].isoformat()] is None
     assert after["nights"][CAL[63].isoformat()]["stage"] == "TIGHTENING"
     assert _norm(after["daily"]) == before["daily"]                 # `daily` None keeps the stored bars

@@ -3799,9 +3799,11 @@ def _format_htf_variants(result: dict) -> str:
              + (f", {first.strftime('%b')} {first.day} \u2013 {last.strftime('%b')} {last.day}" if first and last else ""))
     legend = " \u00b7 ".join(f"{v['key'].split('_')[0]} = {v['label']}" for v in result["variants"])
     open_n = max((v["open"] for v in result["variants"]), default=0)
+    part = result.get("truncated") or 0
     return "\n".join([title, "```", *format_table(result, compact=True), "```",
                       f"_{legend}. n = closed trades, %/tr = return on the position per trade. Same flags for "
-                      f"every variant; open trades are not in R (up to {open_n} open)._"])
+                      f"every variant; open trades are not in R (up to {open_n} open)"
+                      + (f"; {part} more first seen part-way, not scored" if part else "") + "._"])
 
 
 async def _htf_variants_section(today: date) -> tuple[str, str]:
@@ -3812,12 +3814,16 @@ async def _htf_variants_section(today: date) -> tuple[str, str]:
         from agents.market_intelligence.htf_variant_scorer import score_recorded_flags
         result = await score_recorded_flags(today - timedelta(days=_HTF_VARIANT_DAYS), today, off_loop=True)
         if not result["n_flags"]:
-            return "", "HTF buy-point variants: no recorded flag yet"
+            part = result.get("truncated") or 0
+            return "", ("HTF buy-point variants: no recorded flag yet" if not part else
+                        f"HTF buy-point variants: no whole flag yet ({part} first seen part-way, not scored)")
     except Exception as e:  # loud-ok: named in the "also checked" line; the review still goes out
         logger.exception("htf-variants read failed")
         return "", f"HTF buy-point variants: unavailable: {_short_reason(e)}"
+    part = result.get("truncated") or 0
     return (_format_htf_variants(result),
-            f"HTF buy-point variants: {len(result['variants'])} combinations on {result['n_flags']} recorded flags")
+            f"HTF buy-point variants: {len(result['variants'])} combinations on {result['n_flags']} recorded flags"
+            + (f" ({part} more first seen part-way, not scored)" if part else ""))
 
 
 async def _spend_vs_pnl_section(today: date) -> tuple[str, str]:

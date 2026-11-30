@@ -39,6 +39,7 @@ from agents.market_intelligence.db import (
     CB_ENTRY_UPSERT_SQL, CB_EXIT_UPSERT_SQL, CB_SIC_UPSERT_SQL, CB_WATCH_UPSERT_SQL,
     BV1_GRADE_UPSERT_SQL, BV1_LIST_INSERT_SQL, BV1_LIST_SELECT_SQL, BV1_UNGRADED_SQL,
     HVP_CUT_SQL, HVP_FIRST_DATES_SQL, HVP_FLAG_ROWS_SQL, HVP_KEYS_SQL, HVP_LIVE_PATHS_SQL, HVP_MINUTES_MERGE_SQL,
+    HVP_PRIOR_OPEN_SQL,
     HVP_PATH_INSERT_SQL, HVP_SCAN_EXISTS_SQL, HVP_SCORER_SQL, HVP_STATE_UPDATE_SQL,
     BVP_BREAK_DATES_SQL, BVP_FWD_CUT_SQL, BVP_FWD_UPDATE_SQL, BVP_LIST_ROWS_SQL, BVP_OPEN_PATHS_SQL, BVP_PATH_UPSERT_SQL, BVP_SCORER_SQL, BVP_STATES_SQL, SECURITY_TYPES_UPSERT_SQL,
     PS_SHADOW_INSERT_SQL, SHADOW_HOUR_LANE_CANDIDATES_SQL, SHADOW_TRADE_EXIT_STEP_UPDATE_SQL,
@@ -648,6 +649,10 @@ SHADOW_WRITER_STATEMENTS: list[tuple[str, str]] = [
     (
         "db.hvp_get_keys: HTF variant recorder's existing flag keys",
         HVP_KEYS_SQL,
+    ),
+    (
+        "db.hvp_get_prior_open_keys: HTF variant recorder's check that a new flag was not already open (mi_flag_candidates read)",
+        HVP_PRIOR_OPEN_SQL,
     ),
     (
         "db.hvp_get_first_dates: HTF variant scorer's list of nights with a recorded flag",

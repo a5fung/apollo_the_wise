@@ -20475,7 +20475,9 @@ _HTF_VARIANT_DDL = """
     CREATE TABLE IF NOT EXISTS mi_htf_variant_path (
         ticker          TEXT NOT NULL,
         pivot_high_date DATE NOT NULL,                  -- the flag's identity: the detector's pole-top date
-        first_scan_date DATE NOT NULL,                  -- the first night it read TIGHTENING / COILED
+        first_scan_date DATE NOT NULL,                  -- the first night it read TIGHTENING / COILED that the recorder saw
+        truncated       BOOLEAN NOT NULL DEFAULT FALSE, -- TRUE = it was already TIGHTENING / COILED before first_scan_date (the
+                                                        -- deploy night, or > 3 missed nights): the scorer counts it, never scores it
         last_open_date  DATE NOT NULL,                  -- the last such night so far
         status          TEXT NOT NULL,                  -- open | ended | void_split
         end_reason      TEXT,                           -- break | invalidated | loosened | gone (set when ended)
@@ -20495,6 +20497,7 @@ _HTF_VARIANT_DDL = """
         updated_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
         PRIMARY KEY (ticker, pivot_high_date)
     );
+    ALTER TABLE mi_htf_variant_path ADD COLUMN IF NOT EXISTS truncated BOOLEAN NOT NULL DEFAULT FALSE;
     CREATE INDEX IF NOT EXISTS idx_htf_variant_path_first ON mi_htf_variant_path(first_scan_date);
     CREATE INDEX IF NOT EXISTS idx_htf_variant_path_live
         ON mi_htf_variant_path(ticker) WHERE complete = FALSE AND status <> 'void_split';
@@ -20502,8 +20505,8 @@ _HTF_VARIANT_DDL = """
 
 HVP_STATUS_OPEN, HVP_STATUS_ENDED, HVP_STATUS_VOID_SPLIT = "open", "ended", "void_split"
 HVP_OPEN_STAGES = ("TIGHTENING", "COILED")
-HVP_PATH_COLS = ("ticker", "pivot_high_date", "first_scan_date", "last_open_date", "status", "pivot_high_price",
-                 "runup_start_date", "nights")
+HVP_PATH_COLS = ("ticker", "pivot_high_date", "first_scan_date", "truncated", "last_open_date", "status",
+                 "pivot_high_price", "runup_start_date", "nights")
 _HVP_PATH_JSONB = frozenset({"nights"})
 HVP_NIGHT_COLS = ("stage", "held_from_stage", "base_high", "base_low", "base_age", "sma_10", "sma_20",
                   "pivot_high_price", "flag_depth_pct", "runup_pct", "range_contraction_ratio",
@@ -20553,9 +20556,16 @@ HVP_LIVE_PATHS_SQL = """
      ORDER BY ticker, pivot_high_date
 """
 HVP_KEYS_SQL = "SELECT ticker, pivot_high_date FROM mi_htf_variant_path WHERE ticker = ANY($1::text[])"
+# Was this flag already open BEFORE the recorder's look-back window? (the `truncated` mark, set once at creation)
+HVP_PRIOR_OPEN_SQL = """
+    SELECT DISTINCT ticker, pivot_high_date
+      FROM mi_flag_candidates
+     WHERE ticker = ANY($1::text[]) AND scan_date < $2 AND pivot_high_date IS NOT NULL
+       AND stage IN ('TIGHTENING', 'COILED')
+"""
 HVP_FIRST_DATES_SQL = ("SELECT DISTINCT first_scan_date FROM mi_htf_variant_path "
                        "WHERE first_scan_date >= $1 AND first_scan_date <= $2 ORDER BY first_scan_date")
-HVP_SCORER_COLS = ("ticker", "pivot_high_date", "first_scan_date", "last_open_date", "status", "end_reason",
+HVP_SCORER_COLS = ("ticker", "pivot_high_date", "first_scan_date", "truncated", "last_open_date", "status", "end_reason",
                    "pivot_high_price", "nights", "daily", "daily_n", "minutes", "minutes_feed", "minute_end_date",
                    "fwd_n", "fwd_cut", "complete")
 HVP_SCORER_SQL = (f"SELECT {', '.join(HVP_SCORER_COLS)} FROM mi_htf_variant_path "
@@ -20594,6 +20604,16 @@ async def hvp_get_keys(tickers: list[str]) -> set:
     pool = await get_pool()
     async with pool.acquire() as conn:
         rows = await conn.fetch(HVP_KEYS_SQL, list(tickers))
+    return {(r["ticker"], r["pivot_high_date"]) for r in rows}
+
+
+async def hvp_get_prior_open_keys(tickers: list[str], before: date) -> set:
+    """{(ticker, pivot_high_date)} the flag scan read TIGHTENING / COILED on any night BEFORE `before` (read-only)."""
+    if not tickers:
+        return set()
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        rows = await conn.fetch(HVP_PRIOR_OPEN_SQL, list(tickers), before)
     return {(r["ticker"], r["pivot_high_date"]) for r in rows}
 
 

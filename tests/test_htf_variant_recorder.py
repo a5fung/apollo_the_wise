@@ -51,11 +51,12 @@ KEY = ("AAA", CAL[P])
 
 def _minutes(day: dt.date) -> list:
     """Alpaca-shaped minutes (UTC `ts`): ten quiet bars at 9.60, bar 10 opens 9.90 and trades 10.10 on 100,000
-    shares, then the stock sits above 10.00."""
+    shares, then the stock sits above 10.00 (each later bar opens at 10.00). The live scan first passes at the 09:45
+    tick, so the live order fills at 10.00 in minute 15."""
     out = []
     for k in range(390):
         o, h, l, c, v = ((9.6, 9.7, 9.5, 9.6, 5000) if k < 10 else (9.9, 10.1, 9.9, 10.05, 100000) if k == 10
-                         else (10.2, 10.6, 10.0, 10.2, 5000))
+                         else (10.0, 10.6, 10.0, 10.2, 5000))
         ts = dt.datetime(day.year, day.month, day.day, 9, 30, tzinfo=ET) + dt.timedelta(minutes=k)
         out.append({"ts": ts.astimezone(dt.timezone.utc), "open": o, "high": h, "low": l, "close": c, "volume": v})
     return out
@@ -129,6 +130,11 @@ class World:
     async def hvp_get_keys(self, tickers):
         return {k for k in self.paths if k[0] in tickers}
 
+    async def hvp_get_prior_open_keys(self, tickers, before):
+        return {(t, r["pivot_high_date"]) for (sd, t), r in self.flags.items()
+                if t in tickers and sd < before and r["pivot_high_date"] is not None
+                and r["stage"] in ("TIGHTENING", "COILED")}
+
     async def hvp_insert_paths(self, rows):
         for r in rows:
             assert set(db.HVP_PATH_COLS) <= set(r), set(db.HVP_PATH_COLS) - set(r)
@@ -182,7 +188,7 @@ class World:
 
 
 DB_NAMES = ("cb_get_calendar", "cb_get_ticker_bars", "cb_get_splits_after", "hvp_scan_exists", "hvp_get_flag_rows",
-            "hvp_get_live_paths", "hvp_get_keys", "hvp_insert_paths", "hvp_update_paths", "hvp_merge_minutes",
+            "hvp_get_live_paths", "hvp_get_keys", "hvp_get_prior_open_keys", "hvp_insert_paths", "hvp_update_paths", "hvp_merge_minutes",
             "hvp_cut", "log_audit_event")
 
 
@@ -228,6 +234,33 @@ class TestTheNight:
         assert p["minutes"] is None and world.minute_calls == []
         assert [a[0] for a in world.audit][-1] == rec.AUDIT_RUN_EVENT and out["new_flags"] == 1
         assert out["live_paths"] == 1 and out["skipped"] is None
+
+    def test_a_flag_already_open_before_the_first_night_seen_is_marked(self, world):
+        """The flag reads TIGHTENING on nights 63, 64, 65. A first run on night 67 (the deploy night, or after more
+        than 3 missed nights) sees only night 65 of them: the row is created from there and MARKED, because whatever
+        its orders did on 64-65 is not on record. The scorer counts such a row and does not score it."""
+        out = run(67)
+        p = world.paths[KEY]
+        assert (p["first_scan_date"], p["truncated"], out["new_flags"], out["truncated_flags"]) == (CAL[65], True, 1, 1)
+        for i in range(68, 72):
+            run(i)
+        res = sc.score([p])
+        assert (res["n_flags"], res["truncated"]) == (0, 1) and all(v["trades"] == 0 for v in res["variants"])
+
+    @pytest.mark.parametrize("first_run", [63, 64, 65])
+    def test_a_flag_seen_from_its_first_open_night_is_whole(self, world, first_run):
+        out = run(first_run)                       # the 3-night look-back still reaches night 63
+        p = world.paths[KEY]
+        assert (p["first_scan_date"], p["truncated"], out["truncated_flags"]) == (CAL[63], False, 0)
+
+    def test_a_flag_that_loosened_and_reopened_before_the_window_is_marked_too(self, world):
+        """Open on 63, WATCH on 64-65, open again on 66; first run on night 68 (look-back 66-68)."""
+        world.flag(64, "WATCH")
+        world.flag(65, "WATCH")
+        world.flag(66, "TIGHTENING")
+        run(68)
+        p = world.paths[KEY]
+        assert (p["first_scan_date"], p["truncated"]) == (CAL[66], True)
 
     def test_minutes_are_recorded_for_every_session_an_order_could_work(self, world):
         for i in range(63, 72):
@@ -479,8 +512,8 @@ class TestWhatIsRecordedScores:
         res = sc.score([p])
         by = {s["key"]: s for s in res["variants"]}
         live = by["a_live"]["trade_rows"][0]
-        # the flag-high buy on session 66: filled 10.00 in minute 10, our stop 9.40, +3R on session 68
-        assert (live["entry_date"], live["fill"], live["fill_minute"], live["stop"]) == (CAL[BREAK], 10.0, 10, 9.4)
+        # the flag-high buy on session 66: filled 10.00 in minute 15 (the scan's 09:45 tick), our stop 9.40, +3R on 68
+        assert (live["entry_date"], live["fill"], live["fill_minute"], live["stop"]) == (CAL[BREAK], 10.0, 15, 9.4)
         assert (live["status"], live["r"]) == ("capture", 3.0) and by["a_live"]["counts"]["volume_test:minute_pace"] == 1
         assert by["b_live_mgmt"]["trades"] == 1 and by["b_live_mgmt"]["trade_rows"][0]["mature"] is True
         assert by["g_inside"]["trades"] == 0                       # no inside day in this flag
@@ -513,10 +546,12 @@ class TestWiring:
         import preflight_db_updates as gate
         gated = {sql for _label, sql in gate.SHADOW_WRITER_STATEMENTS}
         names = [n for n in vars(db) if n.startswith("HVP_") and n.endswith("_SQL")]
-        assert len(names) == 10
+        assert len(names) == 11
         for name in names:
             assert getattr(db, name) in gated, name
         assert "CREATE TABLE IF NOT EXISTS mi_htf_variant_path" in db._HTF_VARIANT_DDL
+        assert "truncated" in db.HVP_PATH_COLS and "truncated" in db.HVP_SCORER_COLS
+        assert re.findall(r"FROM\s+(mi_\w+)", db.HVP_PRIOR_OPEN_SQL) == ["mi_flag_candidates"]
         for col in db.HVP_PATH_COLS + db.HVP_SCORER_COLS + ("minutes", "last_bar_date", "runup_start_date"):
             assert re.search(rf"^\s+{col}\s", db._HTF_VARIANT_DDL, re.M), col
         # a stored night / session wins a merge; a created row is never replaced; a finished one never updated
@@ -538,7 +573,7 @@ class TestWiring:
         for sql in (db.HVP_PATH_INSERT_SQL, db.HVP_STATE_UPDATE_SQL, db.HVP_MINUTES_MERGE_SQL, db.HVP_CUT_SQL):
             assert re.findall(r"(?:INSERT INTO|UPDATE)\s+(mi_\w+)", sql) == ["mi_htf_variant_path"]
         for sql in (db.HVP_SCAN_EXISTS_SQL, db.HVP_FLAG_ROWS_SQL, db.HVP_LIVE_PATHS_SQL, db.HVP_KEYS_SQL,
-                    db.HVP_FIRST_DATES_SQL, db.HVP_SCORER_SQL):
+                    db.HVP_PRIOR_OPEN_SQL, db.HVP_FIRST_DATES_SQL, db.HVP_SCORER_SQL):
             assert sql.lstrip().upper().startswith("SELECT") and not re.search(r"\b(INSERT|UPDATE|DELETE)\b", sql)
         assert not any("telegram" in n.lower() or n.startswith("notify") for n in vars(rec))
         assert "flag_detector" not in vars(rec) and "fd" not in vars(rec)          # detection is not even imported
@@ -573,6 +608,12 @@ class TestWeeklyReviewSection:
         assert max(len(ln) for ln in table) <= 46                       # fits a phone's monospace line
         assert phrase == f"HTF buy-point variants: {len(sc.REGISTRY)} combinations on 3 recorded flags"
         assert len(seen) == 1
+        # a flag first seen part-way is left out of every row and SAID
+        rows.append(dict(rows[0], ticker="LATE", truncated=True))
+        block, phrase = asyncio.run(sr._htf_variants_section(dt.date(2026, 12, 20)))
+        assert "3 recorded flags" in block.splitlines()[0] and "1 more first seen part-way, not scored" in block
+        assert phrase == (f"HTF buy-point variants: {len(sc.REGISTRY)} combinations on 3 recorded flags "
+                          "(1 more first seen part-way, not scored)")
 
     def test_no_recorded_flag_prints_no_block_and_a_failed_read_says_so(self, monkeypatch):
         from agents.market_intelligence import system_review as sr

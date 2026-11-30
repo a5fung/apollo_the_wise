@@ -36,7 +36,10 @@ window call, batching, retry and feed-down stop the breakout recorders use), the
 are the `cb_*` readers, the split reading is `scale_from_split_rows` / `scale_unmoved` (#704).
   a. FLAGS. The flag scan's rows of the last `LOOKBACK_SESSIONS` (3) nights: a (ticker, pole top) with an open
      night and no row yet is created, dated at its first open night in the window. So a MISSED NIGHT IS
-     RECOVERED by the next run (the scan's rows and Alpaca's past minutes are both still there).
+     RECOVERED by the next run (the scan's rows and Alpaca's past minutes are both still there). A flag that the
+     scan already read TIGHTENING / COILED BEFORE that window (every flag under way on the deploy night; any flag
+     after more than 3 missed nights) is created with `truncated = TRUE`: its earlier sessions' minutes were
+     never stored, so the scorer counts the row and does not score it.
   b. NIGHTS + MINUTES. Every path still being written gets its new nights merged (a night already stored is
      never rewritten) and the minutes of each look-back session it needs and does not hold. A ticker whose
      minute batch RAISED, or that the feed answered with no bars, is asked again on the next nights; on the
@@ -82,6 +85,7 @@ from agents.market_intelligence.db import (
     hvp_get_flag_rows,
     hvp_get_keys,
     hvp_get_live_paths,
+    hvp_get_prior_open_keys,
     hvp_insert_paths,
     hvp_merge_minutes,
     hvp_scan_exists,
@@ -231,6 +235,9 @@ async def create_paths(today: date, look: list, groups: dict, live_keys: set, ou
     if not cands:
         return []
     first_of = {k: min(d for d, r in g.items() if r["stage"] in OPEN_STAGES) for k, g in cands.items()}
+    # already open before the window (the deploy night; more than LOOKBACK_SESSIONS missed nights): what its orders
+    # did then is not on record, so the row is MARKED and the scorer counts it without scoring it.
+    prior = await hvp_get_prior_open_keys(sorted({k[0] for k in cands}), look[0])
     splits = await cb_get_splits_after(sorted({k[0] for k in cands}), min(first_of.values()), today)
     rows, new = [], []
     for key, g in sorted(cands.items()):
@@ -248,10 +255,11 @@ async def create_paths(today: date, look: list, groups: dict, live_keys: set, ou
                 status = STATUS_VOID_SPLIT
         nights = {d.isoformat(): night_fields(r) for d, r in sorted(g.items()) if d >= first}
         fr = g[first]
-        rows.append({"ticker": ticker, "pivot_high_date": pivot, "first_scan_date": first,
+        rows.append({"ticker": ticker, "pivot_high_date": pivot, "first_scan_date": first, "truncated": key in prior,
                      "last_open_date": max(d for d, r in g.items() if r["stage"] in OPEN_STAGES), "status": status,
                      "pivot_high_price": fr.get("pivot_high_price"), "runup_start_date": fr.get("runup_start_date"),
                      "nights": nights})
+        out["truncated_flags"] += key in prior
         if status == STATUS_VOID_SPLIT:
             out["void_split"] += 1
         else:
@@ -383,7 +391,7 @@ async def advance_paths(today: date, cal: list, cal_index: dict, look: list, pat
 # ═══════════════════════════════════════════════════════════════════════════════════════════════
 def _new_out(today: date) -> dict:
     return {"date": today.isoformat(), "skipped": None, "timed_out": False, "step_errors": [],
-            "live_paths": 0, "new_flags": 0, "path_rows": 0, "status": Counter(), "void_split": 0, "ended": 0, "completed": 0,
+            "live_paths": 0, "new_flags": 0, "truncated_flags": 0, "path_rows": 0, "status": Counter(), "void_split": 0, "ended": 0, "completed": 0,
             "split_deferred": 0, "cut_split": 0, "minute_sessions": 0, "minute_rows": 0, "minutes_deferred": 0,
             "minute_gaps": 0, "minute_cap": 0, "minutes_feed_down": False, "daily_would_shrink": 0,
             "ahead_of_today": 0, "path_errors": [], "wall_s": 0.0}
@@ -451,6 +459,8 @@ async def run_htf_variant_recorder(today: Optional[date] = None) -> dict:
                    f"ended, {out['completed']} completed); {out['minute_sessions']} minute session(s) stored, "
                    f"{out['minutes_deferred']} waiting on minutes, {out['minute_gaps']} stored as a gap; "
                    f"{out['wall_s']}s"
+                   + (f"; {out['truncated_flags']} new flag(s) already open before this window (marked, not scored)"
+                      if out["truncated_flags"] else "")
                    + (f"; {out['ahead_of_today']} row(s) newer than this date left alone" if out["ahead_of_today"] else "")
                    + (f"; {len(out['path_errors'])} FLAG PATH ERROR(S)" if out["path_errors"] else "")
                    + (f"; ERROR: {out['step_errors']}" if out["step_errors"] else ""))

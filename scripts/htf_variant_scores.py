@@ -28,7 +28,9 @@ from agents.market_intelligence.htf_variant_scorer import REGISTRY, format_table
 
 def render(result: dict, *, trades: bool = False) -> str:
     out = [f"HTF buy-point variants - {result['n_flags']} recorded flag(s), first open night "
-           f"{result['first_night']} .. {result['last_night']}, rows {result['status']}",
+           f"{result['first_night']} .. {result['last_night']}, rows {result['status']}"
+           + (f"; {result['truncated']} more flag(s) first seen part-way (already open before the recorder's first "
+              f"night on them) - not scored" if result.get("truncated") else ""),
            f"(settled trades only; managed trades run up to {result['horizon']} sessions; 3R+ = trades of "
            f"{result['big_r']:.0f}R or more; day0 = stopped on the entry day)",
            ""]
@@ -38,13 +40,17 @@ def render(result: dict, *, trades: bool = False) -> str:
         out.append(f"{s['key']}: {s['note']}")
         out.append(f"    best {s['best_r'] if s['best_r'] is None else round(s['best_r'], 2)}"
                    f" | open marks {s['open']} ({s['open_mark_r']:+.2f}R) | stopped on the entry day {s['same_day_stops']}"
-                   f" | {s['counts']}")
+                   f" | buyout-pinned {s['pinned']}"
+                   + ("" if not s["pinned"] or s["r_per_trade_ex_pinned"] is None else
+                      f" (without them: {s['trades_ex_pinned']} trades, {s['r_per_trade_ex_pinned']:+.2f}R, "
+                      f"{100 * s['pct_per_trade_ex_pinned']:+.1f}% per trade)")
+                   + f" | {s['counts']}")
         if trades:
             for t in s["trade_rows"]:
                 out.append(f"      {t['entry_date']} {t['ticker']:<6} {t['leg']:<10} fill {t['fill']:.2f} "
                            f"(minute {t['fill_minute']}) stop {t['stop']:.2f} ({100 * t['width_pct']:.1f}%) "
                            f"{t['status']:<18} {t['r']:+.2f}R {100 * t['pct']:+.1f}%"
-                           + ("" if t["mature"] else "  (open)"))
+                           + ("  (pinned)" if t["pinned"] else "") + ("" if t["mature"] else "  (open)"))
     return "\n".join(out)
 
 

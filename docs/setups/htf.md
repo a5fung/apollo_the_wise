@@ -334,7 +334,10 @@ first — 36–38% of the inside-day entries. Minute bars say which came first.
   is counted and written as a `htf_variant_recorder_error` audit row while the others record, and the job only
   fails (one page) when every flag failed. On the first night after a deploy, or after more than 3 missed
   nights, a flag already open is created from the 3-night window, so its `first_scan_date` is the first night
-  SEEN, not the first night it was open.
+  SEEN, not the first night it was open. Such a row is created with **`truncated = TRUE`** (the recorder asks
+  `mi_flag_candidates` whether the same ticker and pole top read TIGHTENING / COILED on any night before the
+  window): its earlier breaks and inside days are not on record, so the scorer **counts it and does not score
+  it** — the script's header and the weekly block say how many.
 - **The scorer** — `agents/market_intelligence/htf_variant_scorer.py` (pure scoring; its one read-only DB loop,
   `score_recorded_flags`, is shared by the weekly review and the script) and
   `python scripts/htf_variant_scores.py [--since D] [--only keys] [--trades] [--json]` (read-only). A variant is one
@@ -342,26 +345,34 @@ first — 36–38% of the inside-day entries. Minute bars say which came first.
 
   | Part | Choices |
   |---|---|
-  | Entry | `flag_high_live` — ours, the live shadow rule: the session after a TIGHTENING / COILED / TRIGGERED night trades above that night's flag high and the live 5-minute scan's volume test passes; a buy stop-limit at the flag high (`prepare_htf_breakout_order`). `flag_high` — the same order with no volume test. `inside_day` — Soreide's buy: a dead-volume inside day inside the flag arms a buy stop at its high for 3 sessions (the prereg's Arm S, rule for rule). `double_inside` — the same, only after two inside days in a row. `hybrid` — flags 15% deep or less buy the flag high, deeper ones the inside day (Arm H). |
-  | Stop | `ours` — `prepare_htf_breakout_order`'s (tightest of flag low / 10-day / 20-day within 8%; a rejected order is no trade). `s0` — the inside day's low (8% at most). `s5` — the lowest low of the 5 sessions before the entry, held between 3% and 8%. `s5b` — flat 5%. `sf` — the flag low (8% at most). |
+  | Entry | `flag_high_live` — ours, the live shadow rule: the session after a TIGHTENING / COILED / TRIGGERED night trades above that night's flag high and the live 5-minute scan's volume test passes; **the order goes in at the tick the test first passes** and buys at or under `prepare_htf_breakout_order`'s limit (above the limit all day = no fill). `flag_high` — a buy stop-limit resting at the flag high from the open, no volume test, TIGHTENING / COILED parents only. `inside_day` — Soreide's buy: a dead-volume inside day inside the flag arms a buy stop at its high for 3 sessions (the prereg's Arm S, rule for rule). `double_inside` — the same, only after two inside days in a row. `hybrid` — flags 15% deep or less take the `flag_high_live` buy, deeper ones the inside day. The depth split is the prereg's; it is **not that study's Arm H**, whose flag-high leg was Arm B (TIGHTENING / COILED parents only, the day's whole volume against the 20-session median). |
+  | Stop | `ours` — `prepare_htf_breakout_order`'s (tightest of flag low / 10-day / 20-day within 8%; a rejected order is no trade). `s0` — the inside day's low (8% at most). `s5` — the lowest low of the 5 sessions ending on the signal day (the inside day; the parent day for a flag-high buy); less than 3% under the fill → fill × 0.95, more than 8% → fill × 0.92. `s5b` — flat 5%. `sf` — the flag's low through the signal day (8% at most). These three are the frozen rules of `docs/analysis/htf_inside_day_his_stop_prereg_2026-11-29.md`: only bars up to the signal day, plus the fill. |
   | Exit | `e1` — the shipped +3R / −1R bet in 12 sessions (`_htf_settle_from_bars`). `e2` — the shipped #396 management (`_htf_management_replay`), 120 sessions, marked at that close if still open. |
 
   The 14 registered variants: `a_live` (the live shadow as it settles: flag high, our stop, `e1`), `b_live_mgmt` (the
   same, managed), `c_fh_novol`, `d_fh_s5`, `e_fh_s5b`, `f_fh_sf`, `g_inside` (Arm S), `h_inside_e1`, `i_inside_s5`,
-  `j_inside_s5b`, `k_inside_sf`, `l_double`, `m_hybrid` (Arm H), `n_hybrid_s5`. Adding one is a registry line.
-- **What the minute bars change.** The fill is the first minute that trades through the order's level. From the
+  `j_inside_s5b`, `k_inside_sf`, `l_double`, `m_hybrid`, `n_hybrid_s5`. Adding one is a registry line.
+- **What the minute bars change.** The fill is the first minute that trades through the order's level (for
+  `flag_high_live`: the first minute at or after the scan's passing tick that trades at or under the limit). From the
   next minute the entry day is walked bar by bar: a touch of the stop is −1R that day (`cb.day0_walk`); for `e1`
   the first of the stop and +3R wins. Only a day that resolves neither goes to the shipped daily functions. This
   replaces the prereg's worst-case rule (entry-day low at or under the stop = −1R), so these numbers are NOT
   comparable one-for-one with that study's tables. An inside-day order is cancelled by a trade under the inside low
   only when that minute comes before the fill.
-- **Limits, stated** (the full list is the scorer's docstring): `flag_high_live` keeps the hindsight the live shadow
-  has (the fill is booked when price first crosses, and kept only if the volume test passes at some tick that
-  day); the volume test is replayed from minutes only on the `sip` feed, otherwise the day's volume against the
-  20-session median; the fill minute's own range is not walked; a needed session with no minute bars is an abstain;
+- **Buyout-pinned flags** (the stop study's rule: 5 or more of the flag's sessions, the day after the pole top
+  through the trade's own signal day, with a range under 1% of the close). Every trade row carries `pinned`; pinned
+  trades stay in each variant's row, and each summary also gives their count and the row without them
+  (`trades_ex_pinned`, `r_per_trade_ex_pinned`, `pct_per_trade_ex_pinned`) — the set that study judged. The script
+  prints both; the weekly block prints the full row only.
+- **Limits, stated** (the full list is the scorer's docstring): `flag_high_live` is filled as a
+  limit buy placed when the scan fires, so its fill is usually above the flag high, where the live shadow table
+  books the flag high itself; the volume test is replayed from minutes only on the `sip` feed — on any other feed
+  it is the day's volume against the 20-session median, which names no minute, so the fill is the resting buy
+  stop's and keeps the hindsight (a trade chosen on volume known only at the close); the fill minute's own range is not walked; a needed session with no minute bars is an abstain; a day whose daily bar crosses an order's level that no minute bar
+  shows ends the flag for that entry (`minute_daily_mismatch`), for the inside-day order as for the flag-high one;
   the flags are our detector's, not Soreide's 3–5 week flag; a flag that went from WATCH straight to TRIGGERED has
-  no open night and is not recorded; `s5` / `s5b` / `sf` are the one-line definitions of the stop study run beside
-  this build and are to be reconciled with its frozen rules.
+  no open night and is not recorded; the stop study booked an entry-day low at or under the stop as −1R and ran on
+  a different flag set, so its tables are a reference, not numbers to reproduce.
 - **Where it shows** — the weekly review's fold (one compact line per variant: closed trades, R per trade, % per
   trade, total R) and its "also checked" line; never an action line. Nothing else surfaces it.
 - **Storage** (estimate, not measured in prod): our detector produced about 2,560 open flag-nights in 5.2 years
@@ -510,6 +521,7 @@ all 2,397 names, 5 of the 10 extras in the 60-session scope window on the live b
   **Evidence**: `tests/test_htf_variant_recorder.py` (28), `tests/test_htf_variant_scorer.py` (51: every entry and stop on a hand-computed fixture, the intraday ordering, the inside-day signal pinned against the frozen probe), `tests/test_htf_variant_pg.py` (3, the SQL run against a real Postgres and compared with the in-memory store). No backtest gate applies: nothing here is a threshold of the setup.
   **Reversion-flag**: NEW. **Removing it**: delete the scheduler job (the table and the modules are read by nothing live).
   **Status**: built on a worktree branch, not deployed. Deploy scope `market-agent && execution` (`db.py` and `scheduler.py` are on the execution image's module list).
+  **Review fixes, 2026-11-30, before any variant number was read** (same branch; still no detection criterion, no order path): (1) `s5` and `sf` now follow the frozen stop study (`htf_inside_day_his_stop_prereg_2026-11-29.md`, `be1078bc`) — the 5 sessions end on the signal day, a too-tight low becomes 5% (was 3%), and the buyout-pinned rule is tagged on every trade with a without-pinned row in each summary; (2) the live flag-high buy is placed at the tick the scan's volume test first passes and filled at or under its limit — it was booked at the first cross, before the test that admits it had passed, and charged or credited with moves made before any order could exist; (3) a flag already open before the recorder's first night on it is stored `truncated` (new column, new read `HVP_PRIOR_OPEN_SQL` of `mi_flag_candidates`, in the deploy gate) and is counted, not scored; (4) the hybrid is no longer labelled the study's Arm H (its flag-high leg is the live buy, not Arm B); (5) an inside-day order on a day whose daily bar crosses its level with no minute bar showing it ends the flag instead of staying alive. Tests: recorder 34, scorer 68, Postgres 4 (the Postgres file needs `CB_SHADOW_TEST_PG_DSN` and was NOT run on the build machine after these fixes).
 - **2026-10-18 — #704: the HTF breakout-shadow settler reads the splits ingest's recorded verdict (`db.stored_price_scale`) instead of "any `mi_splits` row after the break day is unbookable". SHADOW TELEMETRY ONLY: no detection criterion, stage, threshold, entry or exit rule moved; `prepare_htf_breakout_order` is untouched; no money path.**
   **Trigger**: the 10-17 /simplify altitude review — three consumers answered "did this split move the stored bars?" three ways; this one counted EVERY row, phantoms included, while the Consolidation Breakout entry step and the parabolic-short shadow ignored a phantom. His "Aligned, let's do these tmr" 10-17.
   **What** (`scheduler._htf_breakout_settle_job` GUARD 1, `db.get_split_dates_after`): the guard asks `stored_price_scale(ticker, break_date, today)` — the product of the factors the ingest restated the bars by over the window (break_date, today]. `1.0` (no split, or only splits the ingest recorded as PHANTOM, which wrote no bar because there was no split) → settle as usual. A `skipped_no_data` split is NOT a phantom: the ingest wrote no bar, but that is also what a FAILED Polygon fetch of a real split records, so it reads at the table ratio and voids as before #704. `None` (a split executed and the 17:00 pull has not handled it) → the row WAITS for the next run: marking it unbookable would be permanent and wrong if the ingest then records a phantom - but not for ever: 30 days after the split executed (`scheduler.HTF_SPLIT_UNRESOLVED_DAYS`) it is marked `unbookable` with reason `split_unresolved_<from>:<to>_on_<date>_<n>d_unapplied`, and the job's log line counts the rows still waiting. Anything else → `unbookable`, as before, with the same `split_{from}:{to}_on_{date}_between_break_and_settle` reason (the first split that moved a bar). Back-fill: an outcome-NULL row that is applied reads as a real split at the table's ratio, i.e. exactly the old behaviour for every row written before the column.

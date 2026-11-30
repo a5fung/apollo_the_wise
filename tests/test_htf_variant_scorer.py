@@ -3,8 +3,9 @@
 Every number below is worked by hand from the fixture bars in the comments beside it:
   * each ENTRY (the flag-high buy stop-limit with and without the live volume test, the dead-volume inside day,
     the double inside day, the depth hybrid) fills where and when its rule says;
-  * each STOP (ours = `prepare_htf_breakout_order`'s, the inside day's low, the 5-session low held to 3-8%, flat
+  * each STOP (ours = `prepare_htf_breakout_order`'s, the inside day's low, the stop study's 5-session low, flat
     5%, the flag low) lands on its hand-computed price;
+  * the live flag-high buy is placed at the tick the scan's volume test first passes, never at the first cross;
   * the ORDER inside the entry day comes from the minute bars: a low BEFORE the fill is not a stop-out, a low
     after it is; an inside-day order is cancelled only by a trade under its low that comes BEFORE the fill;
   * one trade per flag per variant; a session with no minute bars is an abstain, never a daily-bar guess;
@@ -94,8 +95,14 @@ class Fx:
 
 
 # The break day's minutes: ten quiet bars at 9.60 (low 9.50), then bar 10 opens 9.90 and trades 10.10 on 100,000
-# shares, then the stock sits above 10.00.
-BREAK_MINUTES = flat(10, 9.6, 9.7, 9.5, 9.6) + [(9.9, 10.1, 9.9, 10.05, 100000.0)] + flat(379, 10.2, 10.6, 10.0, 10.2)
+# shares, then the stock sits above 10.00 (every later bar opens AT 10.00 and closes 10.20).
+# The live scan first passes at the 09:45 tick (minute 15): the last close is 10.20 and 170,000 shares have traded
+# (50,000 + 100,000 + 20,000) - a 4.4M pace against the 1M median, and over the first half-hour's 150,000 floor. The
+# 09:40 tick reads bars 0-9, still at 9.60. So the live order goes in at minute 15 and fills at that bar's 10.00
+# open. A RESTING buy stop (`flag_high`, no volume test) fills at 10.00 in minute 10.
+BREAK_MINUTES = flat(10, 9.6, 9.7, 9.5, 9.6) + [(9.9, 10.1, 9.9, 10.05, 100000.0)] + flat(379, 10.0, 10.6, 10.0, 10.2)
+# The same break, sold off after the fill: 20 more bars above 10.00, then minute 31 trades 9.35 (under the 9.40 stop).
+LATE_STOP = BREAK_MINUTES[:31] + [(10.0, 10.0, 9.35, 9.5, 5000.0)] + flat(358, 9.5, 9.6, 9.45, 9.5)
 
 
 def break_fx(minutes=None, feed="sip", **night_kw) -> Fx:
@@ -172,7 +179,7 @@ class TestFlagHigh:
         spec, reject = fd.prepare_htf_breakout_order(base_high=10.0, base_low=9.3, sma_10=9.4, sma_20=9.0)
         assert reject is None and spec["stop_kind"] == "sma_10"       # 9.40: the tightest of 9.30 / 9.40 inside 8%
         assert (t["fill"], t["stop"]) == (spec["entry_price"], spec["stop_loss_price"]) == (10.0, 9.4)
-        assert t["fill_minute"] == 10 and t["entry_date"] == CAL[66] and t["signal_date"] == CAL[65]
+        assert t["fill_minute"] == 15 and t["entry_date"] == CAL[66] and t["signal_date"] == CAL[65]   # the 09:45 tick
         assert t["leg"] == "flag_high" and t["width_pct"] == pytest.approx(0.06)
         # +3R = 10.00 + 3 x 0.60 = 11.80: the entry day tops at 10.60, session 67 at 11.00, session 68 trades 12.00
         assert (t["status"], t["r"], t["mature"], t["same_day_stop"]) == ("capture", 3.0, True, False)
@@ -201,7 +208,7 @@ class TestFlagHigh:
 
     def test_a_low_before_the_fill_is_not_a_stop_out(self):
         """The daily bar's low is 9.30 - UNDER the 9.40 stop - but it printed in the first ten minutes, before the
-        10.00 fill in minute 10. The prereg's daily rule booked -1R; the minutes say the trade was never stopped."""
+        10.00 fill in minute 15. The prereg's daily rule booked -1R; the minutes say the trade was never stopped."""
         early = flat(10, 9.6, 9.7, 9.3, 9.6) + BREAK_MINUTES[10:]
         fx = break_fx(early).day(66, 9.6, 10.6, 9.3, 10.5, 2e6)
         e1, _ = one(fx, "a_live")
@@ -210,21 +217,20 @@ class TestFlagHigh:
         assert e2["status"] != "entry_day_stop" and not e2["same_day_stop"]
 
     def test_a_low_after_the_fill_is_a_same_day_stop_out(self):
-        late = BREAK_MINUTES[:11] + flat(20, 10.2, 10.3, 10.0, 10.2) + [(10.0, 10.0, 9.35, 9.5, 5000.0)] \
-            + flat(358, 9.5, 9.6, 9.45, 9.5)
-        fx = break_fx(late).day(66, 9.6, 10.3, 9.35, 9.5, 2e6)
+        fx = break_fx(LATE_STOP).day(66, 9.6, 10.6, 9.35, 9.5, 2e6)
         for key, status in (("a_live", "stop"), ("b_live_mgmt", "entry_day_stop")):
             t, _ = one(fx, key)
             assert (t["status"], t["r"], t["same_day_stop"], t["mature"]) == (status, -1.0, True, True)
             assert t["pct"] == pytest.approx(-0.06)
 
     def test_the_3r_bet_is_decided_inside_the_entry_day_in_minute_order(self):
-        up = BREAK_MINUTES[:11] + [(10.2, 11.9, 10.1, 11.8, 5000.0)] + flat(378, 11.0, 11.2, 9.0, 11.0)
+        # filled 10.00 in minute 15 (the scan's tick); +3R = 11.80
+        up = BREAK_MINUTES[:16] + [(10.2, 11.9, 10.1, 11.8, 5000.0)] + flat(373, 11.0, 11.2, 9.0, 11.0)
         t, _ = one(break_fx(up).day(66, 9.6, 11.9, 9.0, 11.0, 2e6), "a_live")       # +3R first, the 9.00 low after
-        assert (t["status"], t["r"], t["same_day_stop"]) == ("capture", 3.0, False)
-        dn = BREAK_MINUTES[:11] + [(10.0, 10.1, 9.0, 9.5, 5000.0)] + flat(378, 11.0, 12.0, 10.9, 11.0)
+        assert (t["fill_minute"], t["status"], t["r"], t["same_day_stop"]) == (15, "capture", 3.0, False)
+        dn = BREAK_MINUTES[:16] + [(10.0, 10.1, 9.0, 9.5, 5000.0)] + flat(373, 11.0, 12.0, 10.9, 11.0)
         t, _ = one(break_fx(dn).day(66, 9.6, 12.0, 9.0, 11.0, 2e6), "a_live")       # the stop first
-        assert (t["status"], t["r"], t["same_day_stop"]) == ("stop", -1.0, True)
+        assert (t["fill_minute"], t["status"], t["r"], t["same_day_stop"]) == (15, "stop", -1.0, True)
 
     def test_the_live_volume_test_is_the_5_minute_scans(self):
         """adv = 1,000,000 (the median of the 20 sessions before). Quiet minutes: by the 09:45 tick 15 bars x 5,000
@@ -233,7 +239,9 @@ class TestFlagHigh:
         quiet = flat(10, 9.6, 9.7, 9.5, 9.6) + flat(380, 10.05, 10.1, 9.9, 10.05)
         f = sc.Flag(break_fx(quiet).row())
         assert sc.adv20(f, 66) == 1_000_000
-        assert sc.scan_confirms(f, 66, f.minutes[CAL[66]], 10.0) == (True, "minute_pace")
+        assert sc.scan_confirms(f, 66, f.minutes[CAL[66]], 10.0) == (True, "minute_pace", 30)
+        f = sc.Flag(break_fx().row())
+        assert sc.scan_confirms(f, 66, f.minutes[CAL[66]], 10.0) == (True, "minute_pace", 15)
         thin = [(o, h, l, c, 100.0) for o, h, l, c, _v in BREAK_MINUTES]                           # 39,000 all day
         t, counts = one(break_fx(thin), "a_live")
         assert t is None and counts["break_without_volume"] == 1 and counts["no_entry:no_break"] == 1
@@ -242,18 +250,24 @@ class TestFlagHigh:
         # price back under the flag high at every tick: no scan fires however heavy the volume
         fade = flat(10, 9.6, 9.7, 9.5, 9.6) + [(9.9, 10.1, 9.9, 9.95, 500000.0)] + flat(379, 9.95, 9.99, 9.9, 9.95, 50000.0)
         f = sc.Flag(break_fx(fade).row())
-        assert sc.scan_confirms(f, 66, f.minutes[CAL[66]], 10.0) == (False, "minute_pace")
+        assert sc.scan_confirms(f, 66, f.minutes[CAL[66]], 10.0) == (False, "minute_pace", None)
 
     def test_off_the_sip_feed_the_volume_test_is_the_daily_proxy(self):
         thin = flat(10, 9.6, 9.7, 9.5, 9.6, 100.0) + flat(380, 10.05, 10.1, 9.9, 10.05, 100.0)
         t, counts = one(break_fx(thin, feed="iex"), "a_live")     # one venue's minutes; the day traded 2M >= 1M
         assert t is not None and counts["volume_test:daily_proxy"] == 1
+        # the day's volume names no minute, so there is no tick to place the order at: the resting buy stop's fill
+        # (minute 10, a bar that opens 10.05 - over the 10.00 level, inside the 10.05 limit)
+        assert (t["fill"], t["fill_minute"]) == (10.05, 10)
+        f = sc.Flag(break_fx(thin, feed="iex").row())
+        assert sc.scan_confirms(f, 66, f.minutes[CAL[66]], 10.0) == (True, "daily_proxy", None)
         t, counts = one(break_fx(thin, feed="iex").day(66, 9.6, 10.6, 9.5, 10.5, 9e5), "a_live")
         assert t is None and counts["break_without_volume"] == 1
 
     def test_a_gap_over_the_limit_waits_for_the_limit(self):
         """Limit = max(10.00 x 1.005, 10.02) = 10.05. A bar wholly above it does not fill; the first bar back at or
-        under 10.05 fills at the limit (or at its open when it opens under)."""
+        under 10.05 fills at the limit (or at its open when it opens under). Heavy volume from the open: the scan
+        fires at its first tick (minute 5), so the live order is working from minute 5."""
         never = flat(390, 10.3, 10.6, 10.2, 10.4, 50000.0)
         t, counts = one(break_fx(never).day(66, 10.3, 10.6, 10.2, 10.4, 2e6), "a_live")
         assert t is None and counts["no_entry:unfilled_past_limit"] == 1
@@ -261,8 +275,13 @@ class TestFlagHigh:
             + flat(369, 10.2, 10.6, 10.1, 10.3, 5000.0)
         t, _ = one(break_fx(back).day(66, 10.3, 10.6, 10.03, 10.3, 2e6), "a_live")
         assert (t["fill"], t["fill_minute"]) == (10.05, 20)
-        opens_in = [(10.03, 10.2, 10.0, 10.1, 50000.0)] + flat(389, 10.2, 10.6, 10.1, 10.3, 50000.0)
-        t, _ = one(break_fx(opens_in).day(66, 10.03, 10.6, 10.0, 10.3, 2e6), "a_live")
+        opens_in = flat(5, 10.3, 10.6, 10.2, 10.4, 50000.0) + [(10.03, 10.2, 10.0, 10.1, 50000.0)] \
+            + flat(384, 10.2, 10.6, 10.1, 10.3, 50000.0)
+        t, _ = one(break_fx(opens_in).day(66, 10.3, 10.6, 10.0, 10.3, 2e6), "a_live")
+        assert (t["fill"], t["fill_minute"]) == (10.03, 5)
+        # the RESTING buy stop (no volume test) is in the book from the open: a first bar that opens 10.03 fills there
+        rests = [(10.03, 10.2, 10.0, 10.1, 50000.0)] + flat(389, 10.2, 10.6, 10.1, 10.3, 50000.0)
+        t, _ = one(break_fx(rests).day(66, 10.03, 10.6, 10.0, 10.3, 2e6), "c_fh_novol")
         assert (t["fill"], t["fill_minute"]) == (10.03, 0)
 
     def test_an_order_our_rule_rejects_is_no_trade_but_other_stops_take_it(self):
@@ -319,13 +338,11 @@ class TestInsideDay:
 
     def test_the_stops_are_held_inside_their_limits(self):
         f = sc.Flag(inside_fx().row())
-        ent = {"leg": "inside_day", "i": 65, "fill": 10.0, "inside_low": 9.0, "night": {"base_low": 8.0},
+        ent = {"leg": "inside_day", "i": 65, "sig_i": 64, "fill": 10.0, "inside_low": 9.0, "night": {"base_low": 8.0},
                "reject": None, "spec": None}
         assert sc.stop_for(f, ent, "s0") == (9.2, None)            # a 10% inside low: held at 8%
         assert sc.stop_for(f, ent, "sf") == (9.2, None)            # a 20% flag low: held at 8%
         assert sc.stop_for(f, ent, "s5") == (9.2, None)            # the 8.90 five-session low is 11%: held at 8%
-        f.l[60:65] = [9.9] * 5
-        assert sc.stop_for(f, ent, "s5") == (9.7, None)            # a 1% five-session low: no tighter than 3%
         assert sc.stop_for(f, dict(ent, fill=9.0), "s0") == (None, "stop_at_or_above_fill")
 
     def test_the_signal_is_the_preregs(self):
@@ -426,6 +443,167 @@ class TestInsideDay:
         assert [t["entry_date"] for t in res["trade_rows"]] == [CAL[65]]
 
 
+class TestTheLiveOrderWaitsForTheScan:
+    """The live flag-high buy exists only once the 5-minute scan's volume test has passed (review 2026-11-30): the
+    order goes in at that tick, fills at or under its limit, and is walked from there - never from the first cross."""
+
+    def test_a_cross_and_a_sell_off_before_the_volume_came_is_not_a_stop_out(self):
+        """Flag high 10.00, limit 10.05, our stop 9.40. Minute 1 touches 10.05 on 100 shares, minute 30 trades 9.35,
+        and only from minute 200 does volume carry the stock to 10.50 - the scan first passes at the 12:55 tick
+        (minute 205: 20,000 + 5 x 120,000 = 620,000 shares, a 1.18M pace; at minute 200 the last close is 9.60). An
+        order placed then is above its 10.05 limit all afternoon: no fill, and no -1R for a low 175 minutes earlier."""
+        bars = ([(9.95, 9.97, 9.94, 9.96, 100.0), (9.96, 10.05, 9.95, 10.02, 100.0)] + flat(28, 9.8, 9.82, 9.78, 9.8, 100.0)
+                + [(9.6, 9.6, 9.35, 9.5, 100.0)] + flat(169, 9.6, 9.65, 9.55, 9.6, 100.0)
+                + flat(190, 10.5, 10.55, 10.45, 10.5, 120000.0))
+        assert len(bars) == 390
+        fx = break_fx(bars).day(66, 9.95, 10.55, 9.35, 10.5, 22.82e6)
+        f = sc.Flag(fx.row())
+        assert sc.scan_confirms(f, 66, f.minutes[CAL[66]], 10.0) == (True, "minute_pace", 205)
+        for key in ("a_live", "b_live_mgmt", "d_fh_s5", "e_fh_s5b", "f_fh_sf", "m_hybrid"):
+            t, counts = one(fx, key)
+            assert t is None and counts["no_entry:unfilled_past_limit"] == 1, key
+        t, _ = one(fx, "c_fh_novol")                  # the resting buy stop DID fill at 10.00 in minute 1, and was stopped
+        assert (t["fill"], t["fill_minute"], t["status"], t["same_day_stop"]) == (10.0, 1, "entry_day_stop", True)
+
+    def test_a_run_that_finished_before_the_volume_came_is_not_credited(self):
+        """Minute 10 crosses on 100 shares and minute 11 runs to 11.90 (+3R off a 10.00 fill would be 11.80); the
+        stock is back at 10.03 when volume arrives from minute 40. The scan passes at the 10:15 tick (minute 45:
+        40 x 100 + 5 x 50,000 = 254,000 shares, a 2.2M pace; at minute 40 only 4,000 had traded) and the order fills
+        at that bar's 10.03 open - the morning's run is not this trade's."""
+        bars = (flat(10, 9.6, 9.7, 9.5, 9.6, 100.0) + [(9.9, 10.1, 9.9, 10.05, 100.0), (10.05, 11.9, 10.05, 11.8, 100.0)]
+                + flat(28, 10.03, 10.04, 10.01, 10.03, 100.0) + flat(350, 10.03, 10.04, 10.01, 10.03, 50000.0))
+        fx = break_fx(bars).day(66, 9.6, 11.9, 9.5, 10.03, 17.5e6)
+        f = sc.Flag(fx.row())
+        assert sc.scan_confirms(f, 66, f.minutes[CAL[66]], 10.0) == (True, "minute_pace", 45)
+        t, _ = one(fx, "a_live")
+        assert (t["fill"], t["fill_minute"], t["stop"]) == (10.03, 45, 9.4)
+        # +3R = 10.03 + 3 x 0.63 = 11.92: not on the entry day after the fill (10.04 high), not on session 67 (11.00);
+        # session 68 trades 12.00
+        assert (t["status"], t["r"], t["same_day_stop"]) == ("capture", 3.0, False)
+        young = break_fx(bars).day(66, 9.6, 11.9, 9.5, 10.03, 17.5e6)
+        for i in range(67, 199):
+            del young.daily[i]                        # the entry day alone: the 11.90 print before the fill settles nothing
+        s = sc.score([young.row()], (V["a_live"],))["variants"][0]
+        assert (s["trades"], s["open"]) == (0, 1) and s["trade_rows"][0]["status"] == "open"
+
+    def test_the_order_fills_at_or_under_its_limit_from_the_tick(self):
+        f = sc.Flag(break_fx().row())
+        mb = f.minutes[CAL[66]]
+        assert sc.order_at_tick_fill(mb, 15, 10.05) == (15, 10.0)      # that bar opens 10.00
+        assert sc.order_at_tick_fill(mb, 0, 10.05) == (0, 9.6)         # (an order live from the open would buy the open)
+        up = sc.Flag(break_fx(flat(20, 10.3, 10.6, 10.2, 10.4) + [(10.2, 10.3, 10.03, 10.2, 1.0)]
+                              + flat(369, 10.2, 10.6, 10.1, 10.3)).row()).minutes[CAL[66]]
+        assert sc.order_at_tick_fill(up, 5, 10.05) == (20, 10.05)      # the first bar back under the limit: at the limit
+        assert sc.order_at_tick_fill(up, 21, 10.05) is None
+
+
+class TestTheStopStudysRules:
+    """`s5` / `s5b` / `sf` are the FROZEN rules of `docs/analysis/htf_inside_day_his_stop_prereg_2026-11-29.md`
+    (commit be1078bc): every stop uses only bars up to the signal day, plus the fill price."""
+
+    ENT = {"leg": "inside_day", "i": 66, "sig_i": 64, "fill": 10.0, "inside_low": 9.0, "night": {"base_low": 8.0},
+           "reject": None, "spec": None}
+
+    @pytest.mark.parametrize("low,stop", [
+        (9.9, 9.5),     # 1% under the fill - narrower than 3%: fill x 0.95 (NOT fill x 0.97)
+        (9.71, 9.5),    # 2.9%: still the 5% floor
+        (9.7, 9.7),     # exactly 3% keeps the low
+        (9.5, 9.5),     # 5%: the low
+        (9.2, 9.2),     # exactly 8% keeps the low
+        (9.19, 9.2),    # wider than 8%: fill x 0.92
+    ])
+    def test_the_five_session_low_is_floored_at_5pct_and_capped_at_8pct(self, low, stop):
+        f = sc.Flag(inside_fx().row())
+        f.l[60:65] = [low] * 5
+        assert sc.stop_for(f, self.ENT, "s5") == (stop, None)
+
+    def test_the_five_sessions_end_on_the_inside_day_not_before_the_entry(self):
+        """Inside day = session 64, filled on 66 (inside + 2). Only sessions 60..64 count: 60 (inside - 4) is in,
+        65 (after the signal) is out."""
+        f = sc.Flag(inside_fx().row())
+        f.l[59:67] = [9.0, 9.4, 9.6, 9.6, 9.6, 9.6, 9.3, 9.6]
+        assert sc.stop_for(f, self.ENT, "s5") == (9.4, None)       # session 60's 9.40; not 59's 9.00, not 65's 9.30
+        # the whole trade: the buy stop of the session-64 inside day fills on 66; sessions 60..64 lows are
+        # 8.90 / 9.30 / 9.30 / 9.20 / 9.30 -> 8.90 (7.3% under 9.60), although 61..65 would read 9.20
+        quiet = flat(390, 9.45, 9.55, 9.4, 9.5)
+        go = flat(5, 9.45, 9.5, 9.4, 9.45) + [(9.55, 9.7, 9.5, 9.65, 5000.0)] + flat(384, 9.65, 9.8, 9.6, 9.7)
+        fx = inside_fx(quiet).day(65, 9.45, 9.55, 9.4, 9.5).day(66, 9.45, 9.8, 9.4, 9.7).mins(66, go).drift(67, 30, 9.7)
+        t, _ = one(fx, "i_inside_s5")
+        assert (t["signal_date"], t["entry_date"], t["fill"], t["stop"]) == (CAL[64], CAL[66], 9.6, 8.9)
+
+    def test_the_flag_high_buys_window_ends_on_its_parent_day(self):
+        fx = break_fx()
+        for i in range(61, 66):
+            fx.day(i, 9.8, 9.9, 9.75, 9.8)                          # 2.5% under the 10.00 fill: the 5% floor
+        t, _ = one(fx, "d_fh_s5")
+        assert (t["fill"], t["stop"]) == (10.0, 9.5)
+        t, _ = one(fx, "n_hybrid_s5")
+        assert (t["leg"], t["stop"]) == ("flag_high", 9.5)
+
+    def test_the_flag_low_runs_through_the_signal_day(self):
+        """The detector's `base_low` stops the session BEFORE its night; the study takes it with the signal day's own
+        low. An inside day cannot undercut it (its low is inside the day before); a flag-high parent day can."""
+        t, _ = one(break_fx().day(65, 9.5, 9.6, 9.25, 9.5), "f_fh_sf")
+        assert t["stop"] == 9.25                                    # the parent day's 9.25, under that night's 9.30
+        t, _ = one(inside_fx(), "k_inside_sf")
+        assert t["stop"] == 9.2
+
+    def test_buyout_pinned_flags_are_counted_at_the_arms_own_signal_day(self):
+        """Pinned = 5 or more of the flag's sessions (the day after the pole top through the signal day, nothing
+        later) with (high - low) / close under 1%."""
+        fx = break_fx()
+        for i in range(61, 66):
+            fx.day(i, 9.5, 9.54, 9.46, 9.5)                          # 0.84% ranges: sessions 61..65
+        f = sc.Flag(fx.row())
+        assert sc.pinned(f, 65) is True and sc.pinned(f, 64) is False          # five through 65; four through 64
+        assert sc.pinned(sc.Flag(break_fx().row()), 65) is False              # 3% ranges
+        wide = break_fx()
+        for i in range(61, 66):
+            wide.day(i, 9.5, 9.595, 9.5, 9.5)                        # exactly 1.0%: not under 1%
+        assert sc.pinned(sc.Flag(wide.row()), 65) is False
+        res = sc.score([fx.row(), dict(break_fx().row(), ticker="BBB")], (V["a_live"],))
+        s = res["variants"][0]
+        assert sorted((t["ticker"], t["pinned"]) for t in s["trade_rows"]) == [("AAA", True), ("BBB", False)]
+        # both capture +3R; the pinned one stays in the variant's row and is counted, with the row without it beside
+        assert (s["trades"], s["pinned"], s["trades_ex_pinned"]) == (2, 1, 1)
+        assert s["r_per_trade_ex_pinned"] == 3.0 and s["pct_per_trade_ex_pinned"] == pytest.approx(0.18)
+
+
+class TestReviewFixes:
+    def test_a_flag_first_seen_part_way_is_counted_and_not_scored(self):
+        """A row the recorder marked `truncated` (the flag was already open before the first night it could see):
+        its earlier breaks and inside days are not on record, so its "first fill" may be its second."""
+        rows = [break_fx().row(), dict(break_fx().row(), ticker="LATE", truncated=True)]
+        res = sc.score(rows, (V["a_live"], V["g_inside"]))
+        assert (res["n_flags"], res["truncated"]) == (1, 1)
+        assert [t["ticker"] for t in res["variants"][0]["trade_rows"]] == ["AAA"]
+        assert sc.score([break_fx().row()])["truncated"] == 0       # a row without the column is a whole flag
+
+    def test_the_hybrid_is_not_called_the_studys_arm_h(self):
+        """Its flag-high leg is the LIVE buy (TRIGGERED parents allowed, the scan's minute-pace volume test at its
+        tick); the study's Arm H used Arm B (TIGHTENING / COILED parents, the day's whole volume)."""
+        for v in sc.REGISTRY:
+            assert "Arm H" not in v.note and "Arm H" not in v.label, v.key
+        assert "Arm H)" not in sc.__doc__ and "not the study's Arm H" in " ".join(sc.__doc__.split())
+        fx = break_fx().night(65, stage="TRIGGERED")                 # the break comes off a held-TRIGGERED night
+        t, _ = one(fx, "m_hybrid")
+        assert (t["leg"], t["signal_date"], t["fill"]) == ("flag_high", CAL[65], 10.0)
+        t, counts = one(fx, "c_fh_novol")                            # Arm B's parents would not take it
+        assert t is None and counts["no_entry:no_break"] == 1
+
+    def test_an_inside_day_order_the_minutes_cannot_place_ends_the_flag(self):
+        """Session 65's DAILY bar trades over the 9.60 inside high, but no minute bar shows it (nor a trade under
+        9.30). The order either filled or was cancelled that day; it cannot stay alive to fill on session 66."""
+        quiet = flat(390, 9.45, 9.55, 9.4, 9.5)
+        go = flat(5, 9.45, 9.5, 9.4, 9.45) + [(9.55, 9.7, 9.5, 9.65, 5000.0)] + flat(384, 9.65, 9.8, 9.6, 9.7)
+        fx = inside_fx(quiet).day(65, 9.45, 9.8, 9.4, 9.5).day(66, 9.45, 9.8, 9.4, 9.7).mins(66, go).drift(67, 30, 9.7)
+        t, counts = one(fx, "g_inside")
+        assert t is None and counts["no_entry:minute_daily_mismatch"] == 1
+        fx = inside_fx(quiet).day(65, 9.45, 9.55, 9.2, 9.5).day(66, 9.45, 9.8, 9.4, 9.7).mins(66, go).drift(67, 30, 9.7)
+        t, counts = one(fx, "g_inside")                              # the same for a daily low under 9.30
+        assert t is None and counts["no_entry:minute_daily_mismatch"] == 1
+
+
 class TestHybrid:
     def test_a_shallow_flag_buys_the_flag_high_with_our_stop(self):
         t, counts = one(break_fx(), "m_hybrid")                     # 1 - 9.30 / 10.00 = 7% deep
@@ -450,9 +628,7 @@ class TestHybrid:
 
 class TestTheBook:
     def test_the_summary_is_hand_countable(self):
-        late = BREAK_MINUTES[:11] + flat(20, 10.2, 10.3, 10.0, 10.2) + [(10.0, 10.0, 9.35, 9.5, 5000.0)] \
-            + flat(358, 9.5, 9.6, 9.45, 9.5)
-        stopped = dict(break_fx(late).day(66, 9.6, 10.3, 9.35, 9.5, 2e6).row(), ticker="BBB")
+        stopped = dict(break_fx(LATE_STOP).day(66, 9.6, 10.6, 9.35, 9.5, 2e6).row(), ticker="BBB")
         young = break_fx()
         for i in range(70, 199):
             del young.daily[i]                                      # only 3 sessions after the entry: not settled
@@ -563,6 +739,9 @@ class TestTheScript:
         mod = self._mod()
         text = mod.render(sc.score(fixture_rows()), trades=True)
         assert "3 recorded flag(s)" in text and all(v.key + ": " + v.note in text for v in sc.REGISTRY)
+        assert "buyout-pinned 0" in text and "seen part-way" not in text
+        late = mod.render(sc.score(fixture_rows() + [dict(fixture_rows()[0], ticker="LATE", truncated=True)]))
+        assert "3 recorded flag(s)" in late and "1 more flag(s) first seen part-way" in late
         assert "AAA" in text and "stopped on the entry day" in text and "flag_high" in text and "inside_day" in text
 
     def test_an_unknown_variant_key_is_refused_before_any_read(self, capsys):

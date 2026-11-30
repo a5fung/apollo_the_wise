@@ -9,21 +9,32 @@ there for a daily-bar study); what this module adds is the ORDER of events insid
 A VARIANT IS DATA (`Variant`, one `REGISTRY` entry - adding one is a registry line, never code):
   entry   `flag_high_live`  ours, the live shadow rule: the session after a TIGHTENING / COILED / TRIGGERED night
                             whose close was not above that night's flag high trades above it AND the live 5-minute
-                            scan's volume test passes that day; a buy stop-limit at the flag high
-                            (`flag_detector.prepare_htf_breakout_order`'s entry and limit).
-          `flag_high`       the same order with NO volume test, parents TIGHTENING / COILED only (the plain buy stop).
+                            scan's volume test passes that day. The order goes in AT THE TICK THE SCAN FIRST PASSES
+                            (never before: until then there is no order) and buys at or under
+                            `flag_detector.prepare_htf_breakout_order`'s limit.
+          `flag_high`       a buy stop-limit RESTING at the flag high from the open (the same entry and limit), NO
+                            volume test, parents TIGHTENING / COILED only (the plain buy stop).
           `inside_day`      Leif Soreide's early buy: a dead-volume inside day inside the flag arms a buy stop at its
                             high for 3 sessions (the prereg's Arm S, rule for rule).
           `double_inside`   the same, only when the day before the inside day was an inside day too.
           `hybrid`          his depth rule: a flag 15% deep or less takes the `flag_high_live` buy, a deeper one
-                            the `inside_day` buy; the earlier fill wins, the flag-high one on a tie (Arm H).
+                            the `inside_day` buy; the earlier fill wins, the flag-high one on a tie. The depth
+                            split is the prereg's, but this is not the study's Arm H: that arm's flag-high leg was
+                            Arm B (TIGHTENING / COILED parents, the day's WHOLE volume against the 20-session
+                            median - known only at the close); this one is the live buy (TRIGGERED parents too,
+                            the scan's volume test at its tick).
   stop    `ours`  `prepare_htf_breakout_order`'s stop: the tightest of flag low / 10-day / 20-day average within
                   8% of the flag high; an order it would reject (no stop inside 8%) is no trade. Flag-high buys only.
           `s0`    the inside day's low, never more than 8% under the fill. Inside-day buys (in `hybrid` the
-                  flag-high leg keeps `ours`, as Arm H did).
-          `s5`    the lowest low of the 5 sessions before the entry day, held between 3% and 8% under the fill.
+                  flag-high leg keeps `ours`).
+          `s5`    the lowest low of the 5 sessions ENDING ON THE SIGNAL DAY (the inside day; for a flag-high buy
+                  the parent day). Less than 3% under the fill: fill x 0.95. More than 8% under: fill x 0.92.
+                  Exactly 3% and exactly 8% keep the low.
           `s5b`   5% under the fill.
-          `sf`    the flag low that night, never more than 8% under the fill.
+          `sf`    the flag's low through the signal day (that night's flag low, which stops the session before,
+                  taken with the signal day's own low); more than 8% under the fill: fill x 0.92.
+          `s5` / `s5b` / `sf` are the FROZEN rules of `docs/analysis/htf_inside_day_his_stop_prereg_2026-11-29.md`
+          (commit be1078bc): every stop uses only bars up to the signal day, plus the fill price.
   exit    `e1`    the shipped +3R / -1R bet over 12 sessions (`flag_detector._htf_settle_from_bars`).
           `e2`    the shipped #396 management (`flag_detector._htf_management_replay`: sell 40% on day 3-5, stop to
                   breakeven, out on a close under the higher of the 10 / 20-day EMA), 120 sessions, a trade still
@@ -32,8 +43,17 @@ A VARIANT IS DATA (`Variant`, one `REGISTRY` entry - adding one is a registry li
 ONE TRADE PER FLAG PER VARIANT - the first fill; a first break that cannot be traded (rejected stop, no fill
 inside the limit) uses the flag up, as in the prereg.
 
+WHICH FLAGS, AND TWO TAGS. A row the recorder marked `truncated` (the flag was already TIGHTENING / COILED before
+the first night the recorder could see: the deploy night, or after more than 3 missed nights) is COUNTED and NOT
+SCORED - its earlier breaks and inside days are not on record, so its "first fill" could be its second. Every
+trade carries `pinned`: the stop study's buyout-pinned rule (5 or more of the flag's sessions, the day after the
+pole top through the trade's own signal day, with (high - low) / close under 1%). Pinned trades STAY in every
+variant's row; each summary also gives their count and the row without them (`*_ex_pinned`), which is the set the
+stop study judged.
+
 INTRADAY ORDER (what the daily studies could not see). The fill is the first minute that trades through the
-order's level. From the NEXT minute on the entry day is walked bar by bar: under `e2` a minute that touches the
+order's level (for `flag_high_live`: the first minute at or after the scan's passing tick that trades at or under
+the limit). From the NEXT minute on the entry day is walked bar by bar: under `e2` a minute that touches the
 stop books -1R (`cb.day0_walk`); under `e1` the first of stop / +3R wins. Only a day that resolves neither goes
 on to the shipped daily functions, with the entry day's bar replaced by its after-the-fill range. This REPLACES
 the prereg's worst-case rule ("the entry day's low at or under the stop = -1R"): a low made BEFORE the fill no
@@ -45,26 +65,31 @@ named above; none of them is edited. `flag_detector`'s detection is not called a
 levels are the ones the 17:25 scan stored.
 
 WHAT THE MODEL DOES NOT SEE (the same for every variant; stated so a number is not over-read):
-  * `flag_high_live` books the fill when price first trades through the flag high, and keeps the trade only if
-    the live scan's volume test passes at some 5-minute tick that day - the same hindsight the live shadow has
-    (it books the flag high as the entry whenever the scan fires). The volume test is replayed from minute bars
-    only when the recorded feed is `sip`; on any other feed minute volume is one venue's, so the test falls back
-    to the prereg's daily proxy (the day's volume at or above the 20-session median) - `volume_test` in each
-    variant's counts says which was used;
+  * `flag_high_live` places its order at the first 5-minute tick where the live scan's volume test passes (the
+    last completed bar's close above the flag high, the day's volume so far on pace): a marketable limit buy,
+    filled at a bar's open when that is at or under the limit, else at the limit when the bar trades down to it,
+    else not at all (`unfilled_past_limit`). So its fill is usually ABOVE the flag high, where the live shadow
+    table books the flag high itself whenever the scan fires - this is the order a real account could have had.
+    The volume test is replayed from minute bars only when the recorded feed is `sip`; on any other feed minute
+    volume is one venue's, so the test falls back to the prereg's daily proxy (the day's volume at or above the
+    20-session median), which names no minute: the fill is then the resting buy stop's and KEEPS the hindsight
+    (a trade chosen on volume known only at the close) - `volume_test` in each variant's counts says which was
+    used;
   * the fill minute's own range is not walked (the low of that minute may precede the fill): the stop is checked
     from the next minute;
   * a session whose minute bars were never served (`null` in the path) is an ABSTAIN (`no_minutes`) for a flag
     whose order would have triggered or cancelled that day - never a daily-bar guess;
   * minute bars and the daily bar can disagree (one venue's minutes): a daily high through the level that no
-    minute shows is counted `minute_daily_mismatch` and is no fill;
+    minute shows is `minute_daily_mismatch` and ends the flag for that entry - for an inside-day order too (the
+    day's bar says it filled or was cancelled; it is never carried to a later session);
   * the flag is the detector's (3-25 sessions, our depth and trend rules), not Soreide's 3-5 week flag; a pole
     top that re-anchors is a new flag and can trade again; one order per FLAG, where the prereg kept one per
     ticker;
   * a flag that went straight from WATCH to TRIGGERED never had an open night and is not recorded; and the live
     scan also buys off a TRIGGERED night, but minute bars stop three sessions after the flag's last TIGHTENING /
     COILED night - a `flag_high_live` break later than that is a `no_minutes` abstain;
-  * `s5` / `s5b` / `sf` are the one-line definitions of the stop study run beside this build; reconcile them
-    with that study's frozen rules when it lands;
+  * the stop study booked an entry-day low at or under the stop as -1R; here the entry day is ordered by minute,
+    and the flags are the recorder's, so its tables are a reference, not a number to reproduce;
   * `e2` exits a gap under the stop at the stop price and starts its EMA trail only after 10 held closes (the
     shipped replay, unchanged); a trade whose path is not finished is an OPEN MARK: counted and marked, never in
     R per trade / total R.
@@ -90,9 +115,11 @@ POP_STAGES = ("TIGHTENING", "COILED")                       # the prereg's popul
 LIVE_PARENT_STAGES = ("TIGHTENING", "COILED", "TRIGGERED")  # the live break scan's parents
 S_VALID_SESSIONS = 3               # the inside-day buy stop lives for the 3 sessions after the inside day
 MAX_STOP = fd._HTF_MAX_LOSS_PCT    # 0.08: no stop wider than 8% under the fill
-S5_SESSIONS = 5
-S5_MIN_STOP = 0.03
-S5B_STOP = 0.05
+S5_SESSIONS = 5                    # `s5`: the 5 sessions ending on the signal day
+S5_MIN_STOP = 0.03                 # a 5-session low narrower than 3% under the fill ...
+S5B_STOP = 0.05                    # ... becomes fill x 0.95 (and `s5b` is that flat 5%)
+STOP_EPS = 1e-9                    # the stop study's float tolerance: exactly 3% and exactly 8% keep the low
+PIN_RANGE, PIN_DAYS = 0.01, 5      # buyout-pinned: >= 5 flag sessions with (high - low) / close under 1%
 DEPTH_SPLIT = 0.15 + 1e-9          # 15.0% deep is shallow (the prereg's float tolerance)
 E2_HORIZON = cb.EXIT_HORIZON       # 120 sessions after the entry day (= the recorder's FWD_SESSIONS, test-pinned)
 SHARES = 1000.0                    # the management replay's share count (R does not depend on it)
@@ -128,13 +155,13 @@ class Variant:
 
 REGISTRY: tuple = (
     Variant("a_live", "ours: flag high, our stop, +3R/-1R", "flag_high_live", "ours", "e1",
-            note="the live shadow as it settles today (#356 phase 3): flag-high break on volume, our stop, +3R / -1R in 12 sessions"),
+            note="the live shadow's rule (#356 phase 3) as an order: bought when the 5-minute scan's volume test first passes, at or under the limit; our stop, +3R / -1R in 12 sessions"),
     Variant("b_live_mgmt", "ours: flag high, our stop, managed", "flag_high_live", "ours", "e2",
             note="the same buy and stop under the #396 management (sell 40% day 3-5, breakeven, 10/20 EMA close)"),
     Variant("c_fh_novol", "flag high, no volume test", "flag_high", "ours", "e2",
-            note="the plain buy stop at the flag high: (b) without the volume test"),
+            note="the plain buy stop resting at the flag high from the open: no volume test, so it fills at the first cross"),
     Variant("d_fh_s5", "flag high, 5-session low stop", "flag_high_live", "s5", "e2",
-            note="(b) with the stop under the lowest low of the last 5 sessions (3-8% wide)"),
+            note="(b) with the stop study's 5-session low (the 5 sessions ending on the parent day; under 3% wide -> 5%, over 8% -> 8%)"),
     Variant("e_fh_s5b", "flag high, flat 5% stop", "flag_high_live", "s5b", "e2", note="(b) with a flat 5% stop"),
     Variant("f_fh_sf", "flag high, flag-low stop", "flag_high_live", "sf", "e2",
             note="(b) with the stop at the flag low (8% at most)"),
@@ -143,7 +170,7 @@ REGISTRY: tuple = (
     Variant("h_inside_e1", "inside day, its low, +3R/-1R", "inside_day", "s0", "e1",
             note="(g) as the +3R / -1R bet"),
     Variant("i_inside_s5", "inside day, 5-session low stop", "inside_day", "s5", "e2",
-            note="(g) with the stop under the lowest low of the last 5 sessions (3-8% wide)"),
+            note="(g) with the stop study's 5-session low (the 5 sessions ending on the inside day; under 3% wide -> 5%, over 8% -> 8%)"),
     Variant("j_inside_s5b", "inside day, flat 5% stop", "inside_day", "s5b", "e2",
             note="(g) with a flat 5% stop - his guide's 'about 5%'"),
     Variant("k_inside_sf", "inside day, flag-low stop", "inside_day", "sf", "e2",
@@ -151,7 +178,7 @@ REGISTRY: tuple = (
     Variant("l_double", "double inside day, its low", "double_inside", "s0", "e2",
             note="(g) only when the day before the inside day was an inside day too"),
     Variant("m_hybrid", "depth hybrid (15%)", "hybrid", "s0", "e2",
-            note="flags 15% deep or less buy the flag high (our stop), deeper ones the inside day (its low) - the prereg's Arm H"),
+            note="flags 15% deep or less take the live flag-high buy (our stop), deeper ones the inside day (its low); the earlier fill"),
     Variant("n_hybrid_s5", "depth hybrid, 5-session low stop", "hybrid", "s5", "e2",
             note="(m) with the 5-session-low stop on both legs"),
 )
@@ -177,6 +204,7 @@ class Flag:
         self.pivot = _as_date(row["pivot_high_date"])
         self.first = _as_date(row["first_scan_date"])
         self.feed = row.get("minutes_feed")
+        self.truncated = bool(row.get("truncated"))
         daily = _loads(row.get("daily")) or {}
         self.dates = [_as_date(d) for d in daily.get("d", [])]
         self.o, self.h, self.l, self.c, self.v = ([float(x) for x in daily.get(k, [])] for k in "ohlcv")
@@ -218,15 +246,16 @@ def _first(mask) -> Optional[int]:
 # 2. Entries - each returns (entry | None, why not)
 # ═══════════════════════════════════════════════════════════════════════════════════════════════
 def scan_confirms(f: Flag, i: int, mb: "cb.MinuteBars", level: float) -> tuple:
-    """(passed, which test). The live 5-minute break scan's volume test on session i: at a tick, the last price
-    above the flag high and the day's volume so far on pace for the 20-session median (and, in the first 30
-    minutes, at least 15% of it). Minute volume is only the whole market's on the `sip` feed; otherwise the
-    prereg's daily proxy."""
+    """(passed, which test, the FIRST passing tick in minutes since 09:30 | None). The live 5-minute break scan's
+    volume test on session i: at a tick, the last price above the flag high and the day's volume so far on pace
+    for the 20-session median (and, in the first 30 minutes, at least 15% of it). A tick reads the bars completed
+    before it, so an order placed on it can trade from that minute on. Minute volume is only the whole market's on
+    the `sip` feed; otherwise the prereg's daily proxy, which names no tick."""
     adv = adv20(f, i)
     if not adv or adv <= 0:
-        return False, "no_adv"
+        return False, "no_adv", None
     if f.feed != "sip":
-        return f.v[i] >= adv, "daily_proxy"
+        return f.v[i] >= adv, "daily_proxy", None
     cum = np.cumsum(mb.v)
     for t in SCAN_TICKS:
         k = int(np.searchsorted(mb.minute, t)) - 1          # the last bar completed before the tick
@@ -239,8 +268,22 @@ def scan_confirms(f: Flag, i: int, mb: "cb.MinuteBars", level: float) -> tuple:
             continue
         if t < fd._INTRADAY_BREAK_OPENING_WINDOW_MIN and vol < adv * fd._INTRADAY_BREAK_OPENING_MIN_VOL_FRAC:
             continue
-        return True, "minute_pace"
-    return False, "minute_pace"
+        return True, "minute_pace", int(t)
+    return False, "minute_pace", None
+
+
+def order_at_tick_fill(mb: "cb.MinuteBars", tick: int, limit: float) -> Optional[tuple]:
+    """(bar index, price) of the live buy placed at `tick`. The scan fires with the last price already above the
+    flag high, so the stop-limit is triggered as it arrives and works as a limit buy: the first bar at or after the
+    tick that opens at or under the limit fills at its open, one that only trades down to the limit fills at the
+    limit, and a stock that stays above the limit all day is no fill. None = never filled."""
+    for k in np.flatnonzero(mb.minute >= tick).tolist():
+        o, lo = float(mb.o[k]), float(mb.l[k])
+        if o <= limit:
+            return k, o
+        if lo <= limit:
+            return k, float(limit)
+    return None
 
 
 def stop_limit_fill(mb: "cb.MinuteBars", level: float, entry: float, limit: float) -> Optional[tuple]:
@@ -276,8 +319,9 @@ def flag_high_entry(f: Flag, *, live: bool) -> tuple:
         if f.dates[i] not in f.minutes or f.minutes[f.dates[i]] is None:
             return None, "no_minutes", notes
         mb = f.minutes[f.dates[i]]
+        tick = None
         if live:
-            ok, how = scan_confirms(f, i, mb, level)
+            ok, how, tick = scan_confirms(f, i, mb, level)
             notes[f"volume_test:{how}"] += 1
             if not ok:
                 notes["break_without_volume"] += 1
@@ -286,11 +330,14 @@ def flag_high_entry(f: Flag, *, live: bool) -> tuple:
                                                      sma_10=n.get("sma_10"), sma_20=n.get("sma_20"))
         if _first(mb.h > level) is None:
             return None, "minute_daily_mismatch", notes
-        hit = stop_limit_fill(mb, level, spec["entry_price"], spec["limit_price"])
+        # the live order exists from the scan's passing tick; with no tick (no volume test, or the daily proxy) it
+        # is the buy stop resting at the flag high from the open
+        hit = (order_at_tick_fill(mb, tick, spec["limit_price"]) if tick is not None
+               else stop_limit_fill(mb, level, spec["entry_price"], spec["limit_price"]))
         if hit is None:
             return None, "unfilled_past_limit", notes
         k, px = hit
-        return ({"leg": "flag_high", "i": i, "fill": float(px), "fill_minute": int(mb.minute[k]), "night": n,
+        return ({"leg": "flag_high", "i": i, "sig_i": i - 1, "fill": float(px), "fill_minute": int(mb.minute[k]), "night": n,
                  "signal_date": f.dates[i - 1], "level": level, "spec": spec, "reject": reject,
                  "depth": depth_of(n), "inside_low": None, "double_inside": None}, None, notes)
     return None, "no_break", notes
@@ -342,15 +389,14 @@ def inside_entry(f: Flag, *, double_only: bool = False, deep_only: bool = False)
                 t, c = _first(mb.h > pending["high"]), _first(mb.l < pending["low"])
                 if t is not None and (c is None or t <= c):     # the same minute: the fill stands (the prereg's tie)
                     px = max(float(mb.o[t]), pending["high"])
-                    return ({"leg": "inside_day", "i": j, "fill": px, "fill_minute": int(mb.minute[t]),
+                    return ({"leg": "inside_day", "i": j, "sig_i": pending["i"], "fill": px, "fill_minute": int(mb.minute[t]),
                              "night": pending["night"], "signal_date": f.dates[pending["i"]],
                              "level": pending["high"], "spec": None, "reject": None, "depth": pending["depth"],
                              "inside_low": pending["low"], "double_inside": pending["double_inside"]}, None, notes)
-                if c is not None:
-                    notes["cancelled_below_inside_low"] += 1
-                    pending = None
-                else:
-                    notes["minute_daily_mismatch"] += 1
+                if c is None:                                   # the day's bar says filled or cancelled; no minute shows
+                    return None, "minute_daily_mismatch", notes   # either: the order is not carried to a later session
+                notes["cancelled_below_inside_low"] += 1
+                pending = None
         sig = inside_day_signal(f, j)
         if sig is None:
             continue
@@ -381,29 +427,45 @@ def _entry(f: Flag, kind: str) -> tuple:
 def stop_for(f: Flag, ent: dict, rule: str) -> tuple:
     fill = ent["fill"]
     if rule == "s0" and ent["leg"] == "flag_high":
-        rule = "ours"                                           # the hybrid's flag-high leg (Arm H)
+        rule = "ours"                                           # the hybrid's flag-high leg
     if rule == "ours":
         if ent["reject"] is not None:
             return None, f"reject:{ent['reject']}"
         stop = float(ent["spec"]["stop_loss_price"])
     elif rule == "s0":
         stop = max(float(ent["inside_low"]), fill * (1 - MAX_STOP))
-    elif rule == "s5":
-        lows = f.l[max(0, ent["i"] - S5_SESSIONS): ent["i"]]
-        if not lows:
-            return None, "no_bars_for_stop"
-        stop = min(max(min(lows), fill * (1 - MAX_STOP)), fill * (1 - S5_MIN_STOP))
+    elif rule == "s5":                                          # the stop study's S5, branch for branch
+        sig = ent["sig_i"]
+        low5 = min(f.l[max(0, sig - S5_SESSIONS + 1): sig + 1])
+        width = (fill - low5) / fill
+        if width < S5_MIN_STOP - STOP_EPS:
+            stop = fill * (1 - S5B_STOP)
+        elif width > MAX_STOP + STOP_EPS:
+            stop = fill * (1 - MAX_STOP)
+        else:
+            stop = low5
     elif rule == "s5b":
         stop = fill * (1 - S5B_STOP)
-    else:                                                       # sf
+    else:                                                       # sf: the flag's low through the signal day
         bl = ent["night"].get("base_low")
         if bl is None:
             return None, "no_flag_low"
-        stop = max(float(bl), fill * (1 - MAX_STOP))
+        flag_low = min(float(bl), f.l[ent["sig_i"]])
+        stop = fill * (1 - MAX_STOP) if (fill - flag_low) / fill > MAX_STOP + STOP_EPS else flag_low
     stop = round(stop, 4)
     if not stop < fill:
         return None, "stop_at_or_above_fill"
     return stop, None
+
+
+def pinned(f: Flag, sig_i: int) -> bool:
+    """The stop study's buyout-pinned rule: 5 or more sessions among pole top + 1 .. the signal day (nothing later)
+    whose (high - low) / close is under 1%. Any five, not necessarily consecutive."""
+    p = f.idx.get(f.pivot)
+    if p is None:
+        return False
+    return sum(1 for x in range(p + 1, sig_i + 1)
+               if f.c[x] > 0 and (f.h[x] - f.l[x]) / f.c[x] < PIN_RANGE) >= PIN_DAYS
 
 
 # ═══════════════════════════════════════════════════════════════════════════════════════════════
@@ -498,6 +560,7 @@ def score_flag(f: Flag, v: Variant, counts: Counter) -> Optional[dict]:
     return {"ticker": f.ticker, "pivot_high_date": f.pivot, "leg": ent["leg"], "signal_date": ent["signal_date"],
             "entry_date": f.dates[ent["i"]], "fill": ent["fill"], "fill_minute": ent["fill_minute"], "stop": stop,
             "width_pct": width, "depth": ent["depth"], "double_inside": ent["double_inside"],
+            "pinned": pinned(f, ent["sig_i"]),
             "status": res["status"], "mature": bool(res["mature"]), "same_day_stop": bool(res["same_day_stop"]),
             "r": float(res["r"]), "pct": float(res["r"]) * width}
 
@@ -509,6 +572,7 @@ class Book:
     def __init__(self, variants: tuple = REGISTRY):
         self.variants = tuple(variants)
         self.flags = 0
+        self.truncated = 0             # rows first seen part-way through the flag: counted, never scored
         self.status: Counter = Counter()
         self.nights: list = []
         self._trades = {v.key: [] for v in self.variants}
@@ -520,6 +584,9 @@ class Book:
             if row.get("status") == "void_split":
                 continue
             f = Flag(row)
+            if f.truncated:
+                self.truncated += 1
+                continue
             self.flags += 1
             self.nights.append(f.first)
             if not f.dates:
@@ -537,17 +604,22 @@ class Book:
         marks = [t for t in trades if not t["mature"]]
         rs = [t["r"] for t in settled]
         n = len(rs)
+        clean = [t for t in settled if not t["pinned"]]
+        nc = len(clean)
         return {"key": v.key, "label": v.label, "note": v.note, "entry": v.entry, "stop": v.stop, "exit": v.exit,
                 "trades": n, "open": len(marks), "r_per_trade": (sum(rs) / n) if n else None,
                 "pct_per_trade": (sum(t["pct"] for t in settled) / n) if n else None, "total_r": sum(rs),
                 "win_rate": (sum(1 for x in rs if x > 0) / n) if n else None,
                 "big_winners": sum(1 for x in rs if x >= BIG_R), "best_r": max(rs) if rs else None,
                 "same_day_stops": sum(1 for t in settled if t["same_day_stop"]),
+                "pinned": n - nc, "trades_ex_pinned": nc,
+                "r_per_trade_ex_pinned": (sum(t["r"] for t in clean) / nc) if nc else None,
+                "pct_per_trade_ex_pinned": (sum(t["pct"] for t in clean) / nc) if nc else None,
                 "open_mark_r": sum(t["r"] for t in marks), "counts": dict(counts), "trade_rows": list(trades)}
 
     def result(self) -> dict:
         ns = sorted(self.nights)
-        return {"n_flags": self.flags, "first_night": ns[0] if ns else None, "last_night": ns[-1] if ns else None,
+        return {"n_flags": self.flags, "truncated": self.truncated, "first_night": ns[0] if ns else None, "last_night": ns[-1] if ns else None,
                 "status": dict(self.status), "horizon": E2_HORIZON, "big_r": BIG_R,
                 "variants": [self._summary(v) for v in self.variants]}
 
