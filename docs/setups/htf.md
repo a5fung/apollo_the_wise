@@ -329,7 +329,12 @@ first — 36–38% of the inside-day entries. Minute bars say which came first.
   session already stored is never rewritten. A session whose minutes the feed never served inside those 3 nights is
   stored as `null` — a counted gap. A split that had already moved the stored bars when the row is first written
   voids it (`void_split`); a split after that stops the path where it stands (`fwd_cut`). No flag-scan row for
-  tonight = the run is skipped and the next night recovers it.
+  tonight = the run is skipped and the next night recovers it. A run pinned to a PAST night (the missed-job
+  recovery) leaves every row that already holds later nights exactly as it is; one flag that cannot be advanced
+  is counted and written as a `htf_variant_recorder_error` audit row while the others record, and the job only
+  fails (one page) when every flag failed. On the first night after a deploy, or after more than 3 missed
+  nights, a flag already open is created from the 3-night window, so its `first_scan_date` is the first night
+  SEEN, not the first night it was open.
 - **The scorer** — `agents/market_intelligence/htf_variant_scorer.py` (pure scoring; its one read-only DB loop,
   `score_recorded_flags`, is shared by the weekly review and the script) and
   `python scripts/htf_variant_scores.py [--since D] [--only keys] [--trades] [--json]` (read-only). A variant is one
@@ -360,7 +365,8 @@ first — 36–38% of the inside-day entries. Minute bars say which came first.
 - **Where it shows** — the weekly review's fold (one compact line per variant: closed trades, R per trade, % per
   trade, total R) and its "also checked" line; never an action line. Nothing else surfaces it.
 - **Storage** (estimate, not measured in prod): our detector produced about 2,560 open flag-nights in 5.2 years
-  (the prereg's count) — 2 to 3 a night recently; with the 3 sessions an order outlives the flag that is about 4
+  (1,207 + 1,355, the count for our detector in `docs/analysis/htf_soreide_definition_prereg_2026-11-29.md`) — 2
+  to 3 a night recently; with the 3 sessions an order outlives the flag that is about 4
   to 5 minute sessions a night at ~19 KB of JSON each (~6 KB compressed): roughly 85 KB a night, 20 MB a year,
   ~100–130 rows a year. One flag holds 0.5 MB at the very most (28 sessions).
 - **Reading it** — these are OUR detector's flags and a placeholder set of entries, stops and exits: a variant's
@@ -501,7 +507,7 @@ all 2,397 names, 5 of the 10 extras in the 60-session scope window on the live b
 - **2026-11-29 — HTF buy-point variants: a NO-MONEY recorder (`htf_variant_recorder`, 18:06 ET) and an offline scorer (`htf_variant_scorer`, 14 buy point / stop / exit combinations). NOT a detection-criterion change: no stage, threshold, gate, entry or exit rule of this setup moved; `compute_flag_metrics`, `prepare_htf_breakout_order`, `_htf_settle_from_bars`, `_htf_management_replay` and the two HTF shadow tables are untouched; no order path, no strategy row (THE LINE holds).**
   **Trigger**: his ask 2026-11-29 — *"Similar to breakouts, we can test variations"* — after the day's two offline nulls on Soreide's inside-day buy (`docs/analysis/htf_inside_day_entry_prereg_2026-11-29.md`), which could not order the fill and the stop inside the entry day.
   **What**: section "Buy-point variants (no money)" above. New table `mi_htf_variant_path` (one row per flag), new job `htf_variant_recorder`, new pure module `htf_variant_scorer.py`, `scripts/htf_variant_scores.py`, a fold block in the weekly review.
-  **Evidence**: `tests/test_htf_variant_recorder.py` (25), `tests/test_htf_variant_scorer.py` (51: every entry and stop on a hand-computed fixture, the intraday ordering, the inside-day signal pinned against the frozen probe), `tests/test_htf_variant_pg.py` (3, the SQL run against a real Postgres and compared with the in-memory store). No backtest gate applies: nothing here is a threshold of the setup.
+  **Evidence**: `tests/test_htf_variant_recorder.py` (28), `tests/test_htf_variant_scorer.py` (51: every entry and stop on a hand-computed fixture, the intraday ordering, the inside-day signal pinned against the frozen probe), `tests/test_htf_variant_pg.py` (3, the SQL run against a real Postgres and compared with the in-memory store). No backtest gate applies: nothing here is a threshold of the setup.
   **Reversion-flag**: NEW. **Removing it**: delete the scheduler job (the table and the modules are read by nothing live).
   **Status**: built on a worktree branch, not deployed. Deploy scope `market-agent && execution` (`db.py` and `scheduler.py` are on the execution image's module list).
 - **2026-10-18 — #704: the HTF breakout-shadow settler reads the splits ingest's recorded verdict (`db.stored_price_scale`) instead of "any `mi_splits` row after the break day is unbookable". SHADOW TELEMETRY ONLY: no detection criterion, stage, threshold, entry or exit rule moved; `prepare_htf_breakout_order` is untouched; no money path.**

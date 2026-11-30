@@ -199,12 +199,24 @@ def daily_window(rows: list, first_scan: date, last_wanted: Optional[date], cal_
 # ═══════════════════════════════════════════════════════════════════════════════════════════════
 # 2. Step a - tonight's new flags
 # ═══════════════════════════════════════════════════════════════════════════════════════════════
-def _group(frows: list) -> dict:
-    """{(ticker, pole-top date): {night: flag row}}."""
+def _group(frows: list, cal_index: dict) -> dict:
+    """{(ticker, pole-top date): {night: flag row}}. A row whose night is not a session of the calendar (a scan
+    that ran on a holiday) is dropped: it has no place among the sessions an order is counted in."""
     out: dict = defaultdict(dict)
     for r in frows:
-        out[(r["ticker"], r["pivot_high_date"])][r["scan_date"]] = r
+        if r["scan_date"] in cal_index:
+            out[(r["ticker"], r["pivot_high_date"])][r["scan_date"]] = r
     return out
+
+
+def ahead_of(path: dict, today: date) -> bool:
+    """True when the row already holds something dated AFTER `today` - the job is being re-run for a past night
+    (the #672 recovery pin). Such a row is left exactly as it is: tonight's calendar does not reach its nights."""
+    last_bar = path.get("last_bar_date")
+    if (last_bar is not None and last_bar > today) or path["first_scan_date"] > today:
+        return True
+    days = list(_nights_of(path)) + [date.fromisoformat(d) for d in (path.get("minute_days") or [])]
+    return any(d > today for d in days)
 
 
 async def create_paths(today: date, look: list, groups: dict, live_keys: set, out: dict) -> list:
@@ -279,6 +291,56 @@ async def _collect_minutes(needs: dict, look: list, out: dict) -> list:
     return [{"ticker": k[0], "pivot_high_date": k[1], "minutes": v, "minutes_feed": feed} for k, v in merged.items()]
 
 
+async def _advance_one(p: dict, today: date, cal: list, cal_index: dict, look: list, ticker_splits: list,
+                       ticker_bars: list, groups: dict, out: dict) -> Optional[tuple]:
+    """One flag's night: (its state update, the look-back sessions whose minutes it needs), or None when nothing is
+    written tonight (an unapplied split; a split that stops the path)."""
+    t, pivot = p["ticker"], p["pivot_high_date"]
+    later = [s for s in ticker_splits if s["execution_date"] > p["first_scan_date"]]
+    if later:
+        scale = scale_from_split_rows(later)
+        if scale is None:
+            out["split_deferred"] += 1                          # not applied yet: nothing written tonight
+            return None
+        if not scale_unmoved(scale):
+            s = (moved_splits(later) or later)[0]
+            await hvp_cut(t, pivot, f"split_{s['split_from']}:{s['split_to']}_on_{s['execution_date']}")
+            out["cut_split"] += 1
+            return None
+    stored = _nights_of(p)
+    fresh = {d: night_fields(r) for d, r in groups.get((t, pivot), {}).items()
+             if d >= p["first_scan_date"] and d not in stored}
+    nights = {**fresh, **stored}
+    st = state_of(nights, today, cal, cal_index)
+    # the minutes this flag needs from the look-back window and does not hold (a stored null is held)
+    held = {date.fromisoformat(d) for d in (p.get("minute_days") or [])}
+    want = [s for s in minute_sessions(open_nights(nights), cal, cal_index) if s in look and s not in held]
+    room = MAX_MINUTE_SESSIONS - len(held)
+    if len(want) > room:
+        out["minute_cap"] += len(want) - max(room, 0)
+        want = want[:max(room, 0)]
+    # the daily bars, whole
+    p_i = cal_index[pivot] if pivot in cal_index else cal_index[p["first_scan_date"]]
+    end_i = None if st["minute_end_date"] is None else cal_index[st["minute_end_date"]] + FWD_STORE
+    last_wanted = None if end_i is None or end_i >= len(cal) else cal[end_i]
+    rows = [r for r in ticker_bars if r[0] >= cal[max(0, p_i - PRE_SESSIONS)]]
+    kept, cut = daily_window(rows, p["first_scan_date"], last_wanted, cal_index)
+    upd = {"ticker": t, "pivot_high_date": pivot, "nights": {d.isoformat(): v for d, v in fresh.items()},
+           **st, "daily": None, "daily_n": int(p.get("daily_n") or 0), "fwd_n": int(p.get("fwd_n") or 0),
+           "fwd_cut": p.get("fwd_cut"), "complete": False, "last_bar_date": p.get("last_bar_date")}
+    if len(kept) < upd["daily_n"]:
+        out["daily_would_shrink"] += 1                          # never replace a longer stored path with a shorter read
+    elif kept:
+        fwd_n = 0 if st["minute_end_date"] is None else sum(1 for r in kept if r[0] > st["minute_end_date"])
+        upd.update(daily=daily_json(kept), daily_n=len(kept), fwd_n=fwd_n,
+                   fwd_cut="missing_session" if cut else None, last_bar_date=kept[-1][0])
+    upd["complete"] = st["status"] == STATUS_ENDED and upd["fwd_n"] >= FWD_STORE
+    out["status"][st["status"]] += 1
+    if st["status"] == STATUS_ENDED and p.get("status") != STATUS_ENDED:
+        out["ended"] += 1
+    return upd, want
+
+
 async def advance_paths(today: date, cal: list, cal_index: dict, look: list, paths: list, groups: dict,
                         out: dict) -> None:
     by_ticker: dict = defaultdict(list)
@@ -290,59 +352,27 @@ async def advance_paths(today: date, cal: list, cal_index: dict, look: list, pat
         chunk_paths = [p for t in chunk for p in by_ticker[t]]
         first = min(p["first_scan_date"] for p in chunk_paths)
         splits = await cb_get_splits_after(chunk, first, today)
-        pre_start = cal[max(0, min(cal_index.get(p["pivot_high_date"], cal_index[p["first_scan_date"]])
-                                   for p in chunk_paths) - PRE_SESSIONS)]
+        pre_start = cal[max(0, min(cal_index[p["pivot_high_date"]] if p["pivot_high_date"] in cal_index
+                                   else cal_index[p["first_scan_date"]] for p in chunk_paths) - PRE_SESSIONS)]
         bars: dict = defaultdict(list)
         for r in await cb_get_ticker_bars(chunk, pre_start, today):
             bars[r[0]].append(r[1:])
         updates, needs = [], defaultdict(list)
         for p in chunk_paths:
-            t, pivot = p["ticker"], p["pivot_high_date"]
-            later = [s for s in splits.get(t, []) if s["execution_date"] > p["first_scan_date"]]
-            if later:
-                scale = scale_from_split_rows(later)
-                if scale is None:
-                    out["split_deferred"] += 1                  # not applied yet: nothing written tonight
-                    continue
-                if not scale_unmoved(scale):
-                    s = (moved_splits(later) or later)[0]
-                    await hvp_cut(t, pivot, f"split_{s['split_from']}:{s['split_to']}_on_{s['execution_date']}")
-                    out["cut_split"] += 1
-                    continue
-            stored = _nights_of(p)
-            fresh = {d: night_fields(r) for d, r in groups.get((t, pivot), {}).items()
-                     if d >= p["first_scan_date"] and d not in stored}
-            nights = {**fresh, **stored}
-            st = state_of(nights, today, cal, cal_index)
-            # the minutes this flag needs from the look-back window and does not hold (a stored null is held)
-            held = {date.fromisoformat(d) for d in (p.get("minute_days") or [])}
-            want = [s for s in minute_sessions(open_nights(nights), cal, cal_index) if s in look and s not in held]
-            room = MAX_MINUTE_SESSIONS - len(held)
-            if len(want) > room:
-                out["minute_cap"] += len(want) - max(room, 0)
-                want = want[:max(room, 0)]
-            for s in want:
-                needs[s].append(p)
-            # the daily bars, whole
-            p_i = cal_index.get(pivot, cal_index[p["first_scan_date"]])
-            end_i = None if st["minute_end_date"] is None else cal_index[st["minute_end_date"]] + FWD_STORE
-            last_wanted = None if end_i is None or end_i >= len(cal) else cal[end_i]
-            rows = [r for r in bars.get(t, []) if r[0] >= cal[max(0, p_i - PRE_SESSIONS)]]
-            kept, cut = daily_window(rows, p["first_scan_date"], last_wanted, cal_index)
-            upd = {"ticker": t, "pivot_high_date": pivot, "nights": {d.isoformat(): v for d, v in fresh.items()},
-                   **st, "daily": None, "daily_n": int(p.get("daily_n") or 0), "fwd_n": int(p.get("fwd_n") or 0),
-                   "fwd_cut": p.get("fwd_cut"), "complete": False, "last_bar_date": p.get("last_bar_date")}
-            if len(kept) < upd["daily_n"]:
-                out["daily_would_shrink"] += 1                  # never replace a longer stored path with a shorter read
-            elif kept:
-                fwd_n = 0 if st["minute_end_date"] is None else sum(1 for r in kept if r[0] > st["minute_end_date"])
-                upd.update(daily=daily_json(kept), daily_n=len(kept), fwd_n=fwd_n,
-                           fwd_cut="missing_session" if cut else None, last_bar_date=kept[-1][0])
-            upd["complete"] = st["status"] == STATUS_ENDED and upd["fwd_n"] >= FWD_STORE
+            try:
+                got = await _advance_one(p, today, cal, cal_index, look, splits.get(p["ticker"], []),
+                                         bars.get(p["ticker"], []), groups, out)
+            except Exception as ex:  # loud-ok: counted, logged, audited as an error row by the job; the other flags still record
+                out["path_errors"].append(f"{p['ticker']} {p['pivot_high_date']}: {type(ex).__name__}: {ex}")
+                logger.error(f"htf_variant_recorder: flag {p['ticker']} {p['pivot_high_date']} failed: "
+                             f"{type(ex).__name__}: {ex}", exc_info=True)
+                continue
+            if got is None:
+                continue
+            upd, want = got
             updates.append(upd)
-            out["status"][st["status"]] += 1
-            if st["status"] == STATUS_ENDED and p.get("status") != STATUS_ENDED:
-                out["ended"] += 1
+            for sess in want:
+                needs[sess].append(p)
         out["path_rows"] += await hvp_update_paths(updates)
         out["completed"] += sum(1 for u in updates if u["complete"])
         out["minute_rows"] += await hvp_merge_minutes(await _collect_minutes(needs, look, out))
@@ -355,7 +385,8 @@ def _new_out(today: date) -> dict:
     return {"date": today.isoformat(), "skipped": None, "timed_out": False, "step_errors": [],
             "live_paths": 0, "new_flags": 0, "path_rows": 0, "status": Counter(), "void_split": 0, "ended": 0, "completed": 0,
             "split_deferred": 0, "cut_split": 0, "minute_sessions": 0, "minute_rows": 0, "minutes_deferred": 0,
-            "minute_gaps": 0, "minute_cap": 0, "minutes_feed_down": False, "daily_would_shrink": 0, "wall_s": 0.0}
+            "minute_gaps": 0, "minute_cap": 0, "minutes_feed_down": False, "daily_would_shrink": 0,
+            "ahead_of_today": 0, "path_errors": [], "wall_s": 0.0}
 
 
 async def _run_steps(today: date, out: dict) -> Optional[BaseException]:
@@ -373,13 +404,20 @@ async def _run_steps(today: date, out: dict) -> Optional[BaseException]:
     look = cal[-LOOKBACK_SESSIONS:]
     try:
         stale_before = cal[max(0, len(cal) - (FWD_STORE + STALE_MARGIN_SESSIONS))]
-        paths = [p for p in await hvp_get_live_paths(stale_before)
-                 if p["first_scan_date"] in cal_index]           # older than the calendar read: left alone
+        live = await hvp_get_live_paths(stale_before)
+        out["ahead_of_today"] = sum(1 for p in live if ahead_of(p, today))
+        paths = [p for p in live if not ahead_of(p, today)
+                 and p["first_scan_date"] in cal_index]           # older than the calendar read: left alone
         frows = await hvp_get_flag_rows(look[0], today, sorted({p["ticker"] for p in paths}))
-        groups = _group(frows)
+        groups = _group(frows, cal_index)
         paths += await create_paths(today, look, groups, {(p["ticker"], p["pivot_high_date"]) for p in paths}, out)
         out["live_paths"] = len(paths)
         await advance_paths(today, cal, cal_index, look, paths, groups, out)
+        if out["path_errors"]:
+            await log_audit_event(AUDIT_ERROR_EVENT, f"{today}: {len(out['path_errors'])} of {len(paths)} flag path(s) "
+                                  f"failed and were left as they were", json.dumps(out["path_errors"][:20]))
+            if len(out["path_errors"]) >= len(paths):            # nothing recorded at all: that is a crash, not a bad row
+                raise RuntimeError(f"every flag path failed: {out['path_errors'][0]}")
     except Exception as e:
         out["step_errors"].append(f"{type(e).__name__}: {e}")
         logger.error(f"htf_variant_recorder: the night failed: {e}", exc_info=True)
@@ -412,7 +450,10 @@ async def run_htf_variant_recorder(today: Optional[date] = None) -> dict:
         summary = (f"{today}: {out['live_paths']} flag path(s) being written ({out['new_flags']} new, {out['ended']} "
                    f"ended, {out['completed']} completed); {out['minute_sessions']} minute session(s) stored, "
                    f"{out['minutes_deferred']} waiting on minutes, {out['minute_gaps']} stored as a gap; "
-                   f"{out['wall_s']}s" + (f"; ERROR: {out['step_errors']}" if out["step_errors"] else ""))
+                   f"{out['wall_s']}s"
+                   + (f"; {out['ahead_of_today']} row(s) newer than this date left alone" if out["ahead_of_today"] else "")
+                   + (f"; {len(out['path_errors'])} FLAG PATH ERROR(S)" if out["path_errors"] else "")
+                   + (f"; ERROR: {out['step_errors']}" if out["step_errors"] else ""))
     try:
         await log_audit_event(AUDIT_RUN_EVENT, summary, json.dumps(pub))
     except Exception as ex:  # loud-ok: log_audit_event self-catches; the rows are already durable

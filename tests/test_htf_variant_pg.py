@@ -137,6 +137,8 @@ def test_the_same_nights_on_postgres_and_on_the_fake_agree(env):
     nights = list(range(63, END + 4))
     outs = [loop.run_until_complete(rec.run_htf_variant_recorder(CAL[i])) for i in nights]
     assert outs[0]["new_flags"] == 1 and all(o["skipped"] is None and not o["step_errors"] for o in outs)
+    again = loop.run_until_complete(rec.run_htf_variant_recorder(CAL[64]))      # a past night re-run: the row is left alone
+    assert again["ahead_of_today"] == 1 and again["live_paths"] == 0 and not again["step_errors"]
     real = loop.run_until_complete(_row(pool))
     fake = _fake_run(nights).paths[KEY]
     for k in COMPARED:

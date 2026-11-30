@@ -366,6 +366,61 @@ class TestTheNight:
                                                        else dt.date(2026, 5, 30)))          # a Saturday
         assert out["skipped"] == "no_spy_bar_for_today"
 
+    def test_a_past_night_run_again_leaves_newer_rows_alone(self, world):
+        """The #672 recovery can re-run the job pinned to a PAST date. A row that already holds later nights is not
+        re-judged against a calendar that ends before them (that read used to raise on the unknown night)."""
+        for i in range(63, 67):
+            run(i)
+        before = json.dumps(sorted(world.paths.items(), key=str), default=str, sort_keys=True)
+        calls = list(world.minute_calls)
+        for i in (65, 64, 63):
+            out = run(i)
+            assert out["ahead_of_today"] == 1 and out["live_paths"] == 0 and out["new_flags"] == 0
+            assert out["path_errors"] == [] and out["step_errors"] == []
+        assert json.dumps(sorted(world.paths.items(), key=str), default=str, sort_keys=True) == before
+        assert world.minute_calls == calls
+        run(67)                                                    # and the next real night carries on
+        assert days(world.paths[KEY]) == iso(64, 65, 66, 67)
+
+    def test_a_scan_row_dated_off_the_calendar_is_ignored(self, world):
+        sat = CAL[64] + dt.timedelta(days=1) if CAL[64].weekday() == 4 else next(
+            d + dt.timedelta(days=1) for d in CAL[63:70] if d.weekday() == 4)
+        assert sat not in CAL
+        world.flags[(sat, "AAA")] = dict(world.flags[(CAL[64], "AAA")], scan_date=sat, stage="COILED")
+        for i in range(63, 72):
+            assert run(i)["path_errors"] == []
+        p = world.paths[KEY]
+        assert sat.isoformat() not in p["nights"] and p["last_open_date"] == CAL[65] and p["status"] == "ended"
+
+    def test_one_bad_flag_does_not_cost_the_others_their_night(self, world, monkeypatch):
+        world.bars["BBB"] = dict(world.bars["AAA"])
+        for i in OPEN:
+            world.flag(i, "TIGHTENING", ticker="BBB")
+        run(63)
+        real = rec.state_of
+        calls = {"n": 0}
+
+        def flaky(nights, today, cal, cal_index):
+            calls["n"] += 1
+            if calls["n"] % 2 == 1:                                # the first flag of each night (AAA, by ticker order)
+                raise KeyError("a night the calendar does not hold")
+            return real(nights, today, cal, cal_index)
+        monkeypatch.setattr(rec, "state_of", flaky)
+        out = run(64)                                              # no raise: BBB still records
+        assert len(out["path_errors"]) == 1 and out["path_errors"][0].startswith("AAA ")
+        assert days(world.paths[("BBB", CAL[P])]) == iso(64) and world.paths[KEY]["minutes"] is None
+        assert [a[0] for a in world.audit][-2:] == [rec.AUDIT_ERROR_EVENT, rec.AUDIT_RUN_EVENT]
+        assert "1 FLAG PATH ERROR(S)" in world.audit[-1][1]
+        monkeypatch.setattr(rec, "state_of", real)
+        run(65)                                                    # the flag that failed catches up from the look-back
+        assert days(world.paths[KEY]) == iso(64, 65)
+
+        def always(*a, **k):
+            raise KeyError("x")
+        monkeypatch.setattr(rec, "state_of", always)
+        with pytest.raises(RuntimeError, match="every flag path failed"):
+            run(66)                                                # nothing recorded at all IS a crash: it pages
+
     def test_a_crash_is_audited_then_raised(self, world, monkeypatch):
         run(63)
 
