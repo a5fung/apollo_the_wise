@@ -217,6 +217,14 @@ REGISTRY: tuple = (
             "(a) - first to break at any rank - with 20 positions" + _BY_FUNDS, max_slots=20, max_exposure=1.0),
     _top20("h_top20_nolimit", "top 20, no position count",
            "(b) with no position count" + _BY_FUNDS, max_slots=None, max_exposure=1.0),
+    # Same counts with smaller positions (cap = 1 / count): at a 20% cap five positions already fill the account,
+    # so the rows above differ from 5 only on wide-stop days; these spread the same funds over the count.
+    _top20("h_top20_10pos_cap10", "top 20, 10 positions of 10%",
+           "(b) with 10 positions, each capped at 10%" + _BY_FUNDS, max_slots=10, position_cap=0.10, max_exposure=1.0),
+    _top20("h_top20_15pos_cap7", "top 20, 15 positions of 6.7%",
+           "(b) with 15 positions, each capped at 6.7%" + _BY_FUNDS, max_slots=15, position_cap=1 / 15, max_exposure=1.0),
+    _top20("h_top20_20pos_cap5", "top 20, 20 positions of 5%",
+           "(b) with 20 positions, each capped at 5%" + _BY_FUNDS, max_slots=20, position_cap=0.05, max_exposure=1.0),
 )
 
 

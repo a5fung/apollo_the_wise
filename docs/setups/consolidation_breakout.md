@@ -489,6 +489,7 @@ it later. Nothing here places an order, and no live decision reads it. The paper
 | `h_top20_10pos` / `h_top20_15pos` / `h_top20_20pos` | top 20 with 10 / 15 / 20 positions open at once, **limited by funds at 100% of the account** | (b): slot count + funds |
 | `h_live_20pos` | the paper book's names (any rank) with 20 positions, limited by funds the same way | (a): slot count + funds |
 | `h_top20_nolimit` | top 20 with no position count, limited by funds only (his 11-29 note: Qullamaggie *"doesn't really have position # limits, although of course limit by funds"*) | (b): slot count + funds |
+| `h_top20_10pos_cap10` / `h_top20_15pos_cap7` / `h_top20_20pos_cap5` | top 20 with 10 / 15 / 20 positions, each capped at 1/count of the account (10% / 6.7% / 5%), limited by funds at 100% — at the 20% cap five narrow-stop positions already fill the account, so these spread the same money over the count | (b): slot count + position cap + funds |
 
 - **Limited by funds** (`max_exposure`, 2026-11-29; set on the five `h_` rows only, `None` = no limit on every other
   row, whose results are unchanged): a position is min(risk ÷ stop width, position cap) of the account, and a break

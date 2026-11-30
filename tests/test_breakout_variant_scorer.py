@@ -411,11 +411,19 @@ class TestPositionCountAndFunds:
 
     def test_the_position_count_rows_are_limited_by_funds_and_nothing_else_is(self):
         capped = {v.key for v in sc.REGISTRY if v.max_exposure is not None}
-        assert capped == {"h_top20_10pos", "h_top20_15pos", "h_top20_20pos", "h_live_20pos", "h_top20_nolimit"}
+        assert capped == {"h_top20_10pos", "h_top20_15pos", "h_top20_20pos", "h_live_20pos", "h_top20_nolimit",
+                          "h_top20_10pos_cap10", "h_top20_15pos_cap7", "h_top20_20pos_cap5"}
         assert all(v.max_exposure == 1.0 and "limited by funds at 100% of equity" in v.note
                    for v in sc.REGISTRY if v.key in capped)
         with pytest.raises(ValueError):
             V(max_exposure=0.0)
+
+    def test_smaller_positions_spread_the_same_funds_over_the_count(self):
+        # Narrow stops: at the 20% cap the 10-position row fills at 5; the 10%-cap row seats all 10.
+        reg = {v.key: v for v in sc.REGISTRY}
+        n = {k: len(one(self.day(12), reg[k])["trade_rows"])
+             for k in ("h_top20_10pos", "h_top20_10pos_cap10", "h_top20_20pos_cap5")}
+        assert n["h_top20_10pos_cap10"] == 10 and n["h_top20_20pos_cap5"] == 12 and n["h_top20_10pos"] < 10
 
     def test_the_full_table_shows_the_funds_misses_and_the_compact_one_is_unchanged(self):
         res = sc.score(self.day(6), (V(rank_cap=None, max_slots=None, max_exposure=1.0),))
