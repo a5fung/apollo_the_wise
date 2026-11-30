@@ -1,4 +1,4 @@
-# HTF inside-day buy with Leif Soreide's own stop: four stops on the same fill, against our flag-high buy (prereg, FROZEN before any result)
+# HTF inside-day buy with Leif Soreide's own stop: four stops on the same fill, against our flag-high buy (prereg FROZEN before any result; RESULT: NULL)
 
 **Scoreboard row:** none on the 236-call frame — layer: exit (the initial stop only; entry and the rest of the exit held fixed). High tight flag is a separate setup from the breakout rows on `docs/analysis/breakout_scoreboard.md`; its fixed frame is the candidate population and the frozen Arm-S fill of `docs/analysis/htf_inside_day_entry_prereg_2026-11-29.md`. The scoreboard file is not edited.
 
@@ -116,6 +116,44 @@ Three fit-era trades of the 5-session-low arm (no arm won, so the frozen default
 
 - Under the inside-low stop the same SEI trade was a −1R stop-out on 2025-01-02 (earlier study's hand-check); here it survives that day and ends about flat. Two of the three are non-stop-outs, so the partial-sale and trail-exit path is hand-checked this time.
 
+### Confirm era 2025-01-01 .. 2026-11-27 — read once, after the fit verdict was committed (`9069d02f`)
+
+- **Final verdict against the frozen bar: NULL.** No stop won the fit era, so there is nothing to hold. The inside-day buy with his stop is not shown to beat our flag-high buy, and neither is shown to make money.
+- **The confirm era on its own reads better, and it is one trade.** With the 5-session-low stop and the flag-low stop the average trade made +0.15R / +1.4% of the buy price against ours at −0.07R / +0.4%, winners were 41% of trades, and no buy hit its stop on the entry day (0 of 44; the inside-low stop had 14 of 44). But one trade carries it: AAOI, bought 2026-02-19, +9.8R, about +78% on the position. Without that one trade the 5-session-low arm averages −0.07R and about −0.4% per trade (n = 43); without the top five it reads −0.30R. No other trade in either arm reached +3R (two more reached +2R on the 5-session low, one on the flag low).
+- **Both eras together (arithmetic on the two tables, not judged):** 5-session low n = 101, about −0.05R and +0.1% per trade; flag low n = 101, about −0.03R and +0.1%; flat 5% n = 101, about −0.09R and −0.5%; ours n = 114, about −0.08R and 0.0%. All four sit at roughly break-even, inside each other's noise.
+- **What is solid in both eras:** his stop removes most same-day stop-outs (39% to 12–14% in the fit era, 32% to 0% in the confirm era) and lifts the share of winners (18% to 30%, 23% to 41%). That is a real change in how the trade behaves. It has not yet turned into money that survives removing one trade.
+- The earlier inside-low and our-entry numbers reproduce exactly on all flags: n = 47, −0.09R and n = 68, −0.06R.
+
+Judged set (buyout-pinned flags excluded), confirm era:
+
+| arm | exit | n | mean R | mean % | median R | win (R>0) | same-day stop | >=3R | >=5R | mean R without top 5 | best | median stop width |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| B (ours) | E2 (primary) | n = 65 | −0.07 | +0.4% | −1.00 | 20% | 31% | 5% (3) | 3% (2) | −0.60 | +13.1 | 6.1% |
+| S0 (inside low) | E2 (primary) | n = 44 | −0.03 | +0.4% | −1.00 | 23% | 32% | 5% (2) | 2% (1) | −0.70 | +16.5 | 3.7% |
+| S5 (5-session low) | E2 (primary) | n = 44 | +0.15 | +1.4% | −0.15 | 41% | 0% | 2% (1) | 2% (1) | −0.30 | +9.8 | 8.0% |
+| S5b (flat 5%) | E2 (primary) | n = 44 | +0.08 | +0.4% | −0.95 | 30% | 11% | 2% (1) | 2% (1) | −0.54 | +15.7 | 5.0% |
+| SF (flag low) | E2 (primary) | n = 44 | +0.15 | +1.4% | −0.11 | 41% | 0% | 2% (1) | 2% (1) | −0.27 | +9.8 | 8.0% |
+| B (ours) | E1 (+3R/−1R) | n = 65 | −0.14 | −0.4% | −1.00 | 26% | 31% | 14% (9) | 0% (0) | −0.40 | +3.0 | 6.1% |
+| S0 (inside low) | E1 (+3R/−1R) | n = 44 | −0.09 | −0.1% | −1.00 | 23% | 32% | 23% (10) | 0% (0) | −0.49 | +3.0 | 3.7% |
+| S5 (5-session low) | E1 (+3R/−1R) | n = 44 | +0.29 | +2.4% | −1.00 | 43% | 0% | 18% (8) | 0% (0) | −0.05 | +3.0 | 8.0% |
+| S5b (flat 5%) | E1 (+3R/−1R) | n = 44 | −0.03 | −0.1% | −1.00 | 32% | 11% | 16% (7) | 0% (0) | −0.42 | +3.0 | 5.0% |
+| SF (flag low) | E1 (+3R/−1R) | n = 44 | +0.36 | +2.9% | −0.34 | 48% | 0% | 18% (8) | 0% (0) | +0.02 | +3.0 | 8.0% |
+
+- **Bar inputs (judged set, E2):** 5-session low +0.155R, +1.42% against ours +0.42% (gap +1.00 points); flat 5% +0.083R, +0.41% (gap 0.00); flag low +0.149R, +1.39% (gap +0.97). Bootstrap 95% ranges on the % gaps run about −4.3 to +6.6 points. Two arms would have met the HOLDS conditions had they won the fit era; they did not.
+- **The +3R / −1R bet (E1, not the primary exit) is the one place a stop arm reads clearly positive in the confirm era** — flag low +0.36R (n = 44, 8 trades reached +3R, still +0.02R without its top five), 5-session low +0.29R. In the fit era the same two read −0.17R and −0.24R. Not judged; one era of two.
+- **How the stops were set (judged set, n = 44):** 5-session low — 19 on the real low, 22 on the 8% cap, 3 on the 5% floor. Flag low — 31 on the cap, 13 on the real flag low. In this era both are mostly a flat 8% stop, which is why they read alike.
+- **The minute-bar question is gone for the two wide stops in this era** (0 entry-day stops of 44) and small for the flat 5% (5 of 44). It still decides our own entry's reading: 20 of 65 entry-day stops, and as shipped without the entry-day rule ours reads +1.26R (the AMSC / ODD trades the earlier study flagged) against +0.15R / +0.19R / +0.15R for the three stops.
+- **Pinned flags:** 3 inside-day fills and 3 of our breaks in the confirm era; all flags kept, the rows read S5 n = 47, +0.14R, +1.3%; ours n = 68, −0.06R, +0.4%. No verdict moves.
+- One confirm-era inside-day fill had fewer than 12 forward sessions and is not counted.
+- Regime: the operator expects momentum not to work in the late-2026 bear phase; these confirm-era numbers span 2025 through November 2026 and are not split by regime here.
+
 ### Crashes and changes after the freeze
 
-- None. The probe ran once for the fit era as frozen.
+- None. The probe ran once per era as frozen; no rule or constant changed after `be1078bc`.
+- Files: per-trade `<scratchpad>/htf_inside/out_stop/trades_fit.csv` and `trades_confirm.csv`; run logs `read_fit.txt`, `read_confirm.txt`, `structure.txt`; the hand-check script and its output `handcheck.py`, `handcheck_fit.txt`.
+
+### What is left untested
+
+- **Minute bars on the entry day** for the flat-5% arm and for our own entry (the arms where the entry-day rule still moves the number).
+- **His exits with his entry and stop** (sell into strength, 21-day EMA): entry and stop are now his, the exit is still ours. That is the one layer not yet his.
+- **Whether the confirm-era lift is real or AAOI:** more trades are the only answer; the detector's candidates give about 20 inside-day buys a year (111 in 5.2 years).
