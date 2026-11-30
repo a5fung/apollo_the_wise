@@ -111,3 +111,35 @@ Three L candidates drawn with seed 1129 from the 7 fit-era flags traded by Arm B
 ### Crashes and changes after the freeze
 
 - No crash. No frozen rule changed. Two structure-only reads were added after the fit run and before the confirm read: the order-flow counts above (flags, first breaks, refusals, signals) and the independent hand-check script.
+
+### Confirm era 2025-01-01 .. 2026-11-27 — read once, after the fit verdict was committed (`dc99eb54`)
+
+- **Nothing to hold: the fit era was a null, and the confirm era agrees.** L again yields a handful of trades (6 flag-high buys, 1 inside-day buy, 2 hybrid buys) and every one lost: −0.89R / −1.00R / −0.68R on the sourced management, best trade −0.4R.
+- **Final verdict against the frozen bar: NULL — too few to read.** Soreide's definition, as frozen here, is too rare on daily bars to test an entry on: 78 flags in 4.3 years across the whole liquid universe, 9 flag-high buys and 5 inside-day buys in total. Across both eras one of those 14 trades made money (+0.2R). It is not evidence his setup has no edge; it is evidence that this reading of his rules, with our entries and stops, gives nothing to trade.
+
+| population / arm | exit | n | mean R | median R | win (R>0) | >=3R | >=5R | sum R | mean R without top 5 | best |
+|---|---|---|---|---|---|---|---|---|---|---|
+| A (ours) / B flag-high | E2 (primary) | n = 68 | −0.06 | −1.00 | 21% | 4% | 3% | −4.0 | −0.56 | +13.1 |
+| A (ours) / S inside day | E2 (primary) | n = 47 | −0.09 | −1.00 | 21% | 4% | 2% | −4.4 | −0.72 | +16.5 |
+| A (ours) / H hybrid | E2 (primary) | n = 64 | −0.09 | −1.00 | 20% | 5% | 3% | −6.0 | −0.68 | +16.5 |
+| L (his) / B flag-high | E2 (primary) | n = 6 | −0.89 | −1.00 | 0% | 0% | 0% | −5.4 | −1.00 (one trade left) | −0.4 |
+| L (his) / S inside day | E2 (primary) | n = 1 | −1.00 | −1.00 | 0% | 0% | 0% | −1.0 | n/a | −1.0 |
+| L (his) / H hybrid | E2 (primary) | n = 2 | −0.68 | −0.68 | 0% | 0% | 0% | −1.4 | n/a | −0.4 |
+| A (ours) / B flag-high | E1 (+3R/−1R) | n = 68 | −0.11 | −1.00 | 28% | 13% | 0% | −7.8 | −0.36 | +3.0 |
+| A (ours) / S inside day | E1 (+3R/−1R) | n = 47 | −0.15 | −1.00 | 21% | 21% | 0% | −7.0 | −0.52 | +3.0 |
+| A (ours) / H hybrid | E1 (+3R/−1R) | n = 64 | −0.24 | −1.00 | 22% | 16% | 0% | −15.5 | −0.52 | +3.0 |
+| L (his) / B flag-high | E1 (+3R/−1R) | n = 6 | −1.00 | −1.00 | 0% | 0% | 0% | −6.0 | −1.00 | −1.0 |
+| L (his) / S inside day | E1 (+3R/−1R) | n = 1 | −1.00 | −1.00 | 0% | 0% | 0% | −1.0 | n/a | −1.0 |
+| L (his) / H hybrid | E1 (+3R/−1R) | n = 2 | −1.00 | −1.00 | 0% | 0% | 0% | −2.0 | n/a | −1.0 |
+
+- **Overlap, confirm era:** 9 of L's 155 candidate-days are also ours (A has 1,355); 31 of L's 40 stocks appear in A; 2 of the 6 L flag-high buys are the same trade as an A buy and all 6 are in stocks A also traded.
+- Not judged, confirm era, E2: the looser pole from the low (LL) n = 12 / 6 / 8, mean −0.74R / −1.00R / −0.61R, best +1.5R; the ASTS allowance and the no-pullback version add no winner (`read_confirm.txt`).
+- Not judged: the entry-day stop rule decides most of these. 4 of the 7 confirm-era L entries (and 3 of the 7 fit-era ones) traded through the stop on the entry day and are booked −1R; on the replay as shipped the one inside-day buy reads +3.0R and the flag-high buys −0.26R (n = 6). Minute bars would say which came first.
+- Nasdaq split (not judged): 6 of the 7 confirm-era L trades were entered with QQQ above both averages; all lost.
+- Per-trade files: `<scratchpad>/htf_inside/out_soreide/trades_fit.csv` and `trades_confirm.csv`; logs `scan_log.txt`, `read_fit.txt`, `read_confirm.txt`; the hand-check `verify/check3.py` and `verify/check3_out.txt`. The previous study's `out/` folder was read, not written.
+
+### What is left untested (for whoever picks HTF up next)
+
+- **Which rule makes it rare.** Flag length 15–25 sessions is the big cut (our candidates' flags are mostly days old), then the 25% depth read on the flag's low; a flag that is 3–5 weeks old AND has not yet crossed its own high is rarer still (16 first breaks from 78 flags). His three examples (CELH 2020, ASTS 2024-07, CDNA 2026-08/09) were not run through these rules as a recall check — that is the cheapest next step and would say whether the reading is too strict.
+- **His entry as he draws it:** an inside day anywhere in a 3–5 week flag, bought with his ~5% stop under a recent low, not only on days the full definition holds and not with the inside day's own low as the stop.
+- **Minute bars for the entry day** — the same gap the previous study named; here it decides half the trades.
