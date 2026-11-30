@@ -1,5 +1,7 @@
 # Scoreboard M1 — learn Qullamaggie's eye from his chart examples (prereg, before any build or read)
 
+⛔ STOPPED 2026-11-29 at Gate 1: the pick model plus the learned chart score puts 100 of his 212 fit buys in the top 5 out of fold vs 97 for the live pick model (+1.4 points, 95% -2.6 to +5.4; needs +10); the chart score alone 64. It leans on tight, not-stretched charts (the right traits), but they add nothing the pick model lacks. Blind Opus verify: CONFIRMED, no leak. Nothing frozen; 2021-24 not read. `scripts/probes/_scoreboard_m1_1129/m1_fit.txt`.
+
 **Scoreboard row:** M1, layer: selection (a learned chart score that orders our list; nothing changes in live) — on `docs/analysis/breakout_scoreboard.md`.
 
 - **Why:** S2, S3, N1, W3 and F1 all stopped: hand-written daily-bar rules cannot reproduce how he reads "tight", "late", "rested". The goal stays: our list picks the charts Qullamaggie would buy (his 757 buys are the target; memory `breakout-target-is-qullamaggies-buys`).

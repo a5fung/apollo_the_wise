@@ -1,0 +1,6 @@
+bars: 12,005,007 rows / 12,532 tickers / 1635 sessions 2016-01-04..2022-06-30 (4s); 5,007 tickers have a missing session inside their span (211,391 holes)
+store A: loaded in 9s; {'raw_factor': 'pre_v2 daily_raw_close.csv.gz per bar (exact)', 'etv_tickers_typed': 92, 'etv_tickers_with_a_name': 90}
+base 212 buys on 130 nights; B0 top 5 97
+rows (narrow, on the 130 base nights) 35,019; short history (<60 bars) 0; min bars 60
+bar close vs the capture's close: max |rel diff| 0.00e+00
+latest bar read: 2020-12-29; eligible (narrow+fired) rows 13,994

@@ -1,0 +1,62 @@
+# Scoreboard M1 — BUILD + GATE 1 (2017-2020 only; no night with a breakout day after 2020-12-31 is built or read; no outcome)
+- base: his fit-year buys on our list and narrow on their night: 212 on 130 nights (S2's base); narrow list rows on those nights 35,019; eligible names per buy (narrow + fires next day): median 107
+- **B0 (the live pick model): top 5 97 of 212 (45.8%)**, top 10 133, median rank 6
+- folds: 5 night-blocked in time order, S2's rule; buys per fold [42, 42, 42, 43, 43]; B0 top 5 per fold [21, 20, 15, 21, 20]
+- inputs: 60 bars x (close, high, low vs the level in ADR units; volume vs its 50-day mean) = 240 numbers; POOL = 56 summaries of them. The chart's own ADR20 vs the pick model's adr20 input: correlation 0.983 (n 35,019)
+- check: (b) at lambda 0 (the pick score alone through this script's path): top 5 97 (B0 97); buys whose rank differs from B0's: 0
+
+## Out of fold (each fold's model and its settings were chosen on the other four folds only)
+  fold | train buys | test buys | B0 top 5 | (a) chosen  | (a) inner hits | (a) top 5 | (b) chosen              | (b) inner hits | (b) top 5
+  -----+------------+-----------+----------+-------------+----------------+-----------+-------------------------+----------------+----------
+  0    | 170        | 42        | 21       | POOL L2 100 | 45/170         | 21        | RAW L2 300 lambda 0.5   | 86/170         | 25       
+  1    | 170        | 42        | 20       | POOL L2 100 | 55/170         | 7         | POOL L2 1000 lambda 1   | 95/170         | 18       
+  2    | 170        | 42        | 15       | POOL L2 100 | 53/170         | 13        | RAW L2 1000 lambda 0.1  | 88/170         | 17       
+  3    | 169        | 43        | 21       | POOL L2 30  | 54/169         | 14        | POOL L2 300 lambda 0.35 | 88/169         | 21       
+  4    | 169        | 43        | 20       | POOL L2 3   | 60/169         | 9         | RAW L2 30 lambda 0.5    | 89/169         | 19       
+  order                                         | top 5 | share | top 10 | median rank | vs B0 (points) | 95% (night-clustered) | buys gained | buys lost
+  ----------------------------------------------+-------+-------+--------+-------------+----------------+-----------------------+-------------+----------
+  B0 the live pick model                        | 97    | 45.8% | 133    | 6           | -              | -                     | -           | -        
+  (a) the chart score alone                     | 64    | 30.2% | 92     | 14          | -15.6          | -23.0 .. -8.2         | 21          | 54       
+  (b) the pick model + lambda x the chart score | 100   | 47.2% | 139    | 6           | +1.4           | -2.6 .. +5.4          | 12          | 9        
+
+## GATE 1 (fixed in the prereg: out-of-fold gain over B0 >= +10 points = at least 119 of 212 in the top 5)
+- better of (a)/(b): (b) the pick model + lambda x the chart score: top 5 100 of 212 (47.2%) vs B0 97 (45.8%): +1.4 points; night-clustered paired 95%: -2.6 .. +5.4 (130 nights, 10000 draws, seed 1129)
+- **GATE 1: FAIL — STOP. 2021-24 is not read; nothing is frozen.**
+
+## What the chart score leans on (out-of-fold (a) score; mean within-night rank correlation over the nights; eligible names + his buys)
+  against                               | mean correlation | median | nights
+  --------------------------------------+------------------+--------+-------
+  distance to the level (in ADR)        | +0.31            | +0.32  | 130   
+  narrow ratio (small = tight)          | -0.29            | -0.29  | 130   
+  10-day spread (in ADR; small = tight) | -0.47            | -0.48  | 130   
+  6-month run-up                        | +0.22            | +0.22  | 130   
+  above the 21-day EMA (in ADR)         | -0.47            | -0.47  | 130   
+  1-month strength                      | -0.11            | -0.12  | 130   
+  3-month strength                      | +0.20            | +0.22  | 130   
+  ADR20                                 | +0.29            | +0.29  | 130   
+  DOLLAR VOLUME (20-day)                | +0.01            | +0.01  | 130   
+  the pick model's score                | +0.22            | +0.21  | 130   
+- dollar volume: +0.01. The score has no dollar-volume, price or date input; a value near zero means it is not a liquidity proxy.
+
+## Beside, deciding nothing: every fixed setting run out of fold on S2's 5 folds (top 5 of 212; B0 97)
+  inputs | L2   | (a) chart alone | (b) lambda 0 | (b) lambda 0.1 | (b) lambda 0.2 | (b) lambda 0.35 | (b) lambda 0.5 | (b) lambda 0.75 | (b) lambda 1 | (b) lambda 1.5 | (b) lambda 2 | (b) lambda 3 | (b) lambda 5
+  -------+------+-----------------+--------------+----------------+----------------+-----------------+----------------+-----------------+--------------+----------------+--------------+--------------+-------------
+  POOL   | 3    | 64              | 97           | 102            | 105            | 103             | 101            | 104             | 103          | 101            | 99           | 94           | 86          
+  POOL   | 10   | 65              | 97           | 102            | 106            | 102             | 102            | 102             | 103          | 102            | 103          | 99           | 87          
+  POOL   | 30   | 68              | 97           | 102            | 106            | 104             | 104            | 102             | 105          | 103            | 101          | 96           | 93          
+  POOL   | 100  | 66              | 97           | 101            | 105            | 106             | 106            | 105             | 104          | 104            | 101          | 95           | 92          
+  POOL   | 300  | 64              | 97           | 100            | 105            | 107             | 107            | 106             | 107          | 104            | 100          | 93           | 86          
+  POOL   | 1000 | 57              | 97           | 101            | 105            | 109             | 108            | 106             | 106          | 104            | 94           | 92           | 87          
+  RAW    | 3    | 42              | 97           | 99             | 100            | 103             | 104            | 100             | 95           | 90             | 79           | 76           | 71          
+  RAW    | 10   | 47              | 97           | 100            | 102            | 105             | 105            | 102             | 100          | 91             | 83           | 79           | 70          
+  RAW    | 30   | 47              | 97           | 100            | 104            | 105             | 103            | 103             | 103          | 89             | 83           | 84           | 71          
+  RAW    | 100  | 52              | 97           | 101            | 102            | 103             | 105            | 104             | 102          | 90             | 82           | 81           | 75          
+  RAW    | 300  | 50              | 97           | 102            | 105            | 108             | 107            | 104             | 102          | 86             | 86           | 78           | 79          
+  RAW    | 1000 | 44              | 97           | 103            | 103            | 109             | 108            | 103             | 96           | 96             | 86           | 78           | 69          
+  BOTH   | 3    | 53              | 97           | 101            | 101            | 104             | 104            | 105             | 101          | 95             | 94           | 81           | 77          
+  BOTH   | 10   | 56              | 97           | 101            | 102            | 105             | 106            | 105             | 100          | 96             | 93           | 84           | 82          
+  BOTH   | 30   | 65              | 97           | 102            | 104            | 105             | 107            | 106             | 105          | 100            | 95           | 92           | 81          
+  BOTH   | 100  | 63              | 97           | 101            | 104            | 105             | 103            | 106             | 102          | 101            | 99           | 93           | 87          
+  BOTH   | 300  | 63              | 97           | 101            | 104            | 108             | 106            | 104             | 102          | 100            | 96           | 89           | 82          
+  BOTH   | 1000 | 60              | 97           | 101            | 106            | 109             | 107            | 104             | 102          | 98             | 92           | 82           | 76          
+- highest cell anywhere in this table: 109 (picked after the fact, so optimistic; the gate needs 119 from the nested run)
