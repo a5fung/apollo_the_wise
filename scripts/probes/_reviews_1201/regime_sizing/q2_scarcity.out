@@ -1,0 +1,5 @@
+regime        alerts filled matured  >=3x ADR       >=8x  names
+Bull             12      5      12    4 ( 33%)      1  ['ARGX 4.9x', 'AMLX 5.7x', 'MRNA 9.1x', 'TEM 5.0x']
+Choppy           34      7      34    6 ( 18%)      1  ['PBR 3.2x', 'VST 3.7x', 'PENG 3.8x', 'GMAB 8.8x', 'GKOS 4.8x', 'PCOR 5.3x']
+Correcting       25      6      25    4 ( 16%)      1  ['VICR 6.0x', 'KOD 12.4x', 'RRC 4.5x', 'REGN 5.9x']
+Crisis           41      5      30    6 ( 20%)      0  ['MANE 3.4x', 'AMAT 3.9x', 'COHR 3.8x', 'LRCX 3.2x', 'ONTO 4.4x', 'ZS 3.9x']

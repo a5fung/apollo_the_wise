@@ -1,0 +1,7 @@
+SET
+count
+44
+(1 row)
+ERROR:  syntax error at or near "discriminates_on"
+LINE 1: discriminates_on: [mi_live_trades.account_mode, mi_live_trad...
+        ^

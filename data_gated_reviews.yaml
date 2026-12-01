@@ -11622,6 +11622,18 @@ reviews:
 
   - review_id: regime_sizing_vs_tail_recheck
     title: "Regime sizing vs where the tail actually is — RECURRING as regime cells fill (#571/#508)"
+    resolution_2026_12_01: >-
+      RAN 2026-12-01 (main loop, prod read-only, scripts/probes/_reviews_1201/regime_sizing/: q1_trades.out, q2_scarcity.out;
+      write-up docs/analysis/regime_sizing_tail_2026-12-01.md). Same picture as 10-31 on a slightly larger cohort, still
+      DIRECTIONAL. (1) Tail among trades TAKEN, 2R-stop era n 22 (was 17): Bull 4 (2 reached 1.5R, best 5.13R), Choppy 7
+      (2, best 2.57R), Correcting 8 (2, best 8.06R), Crisis 3 (1, VICR 11.52R; avg kept +2.34R). (2) Scarcity at the ALERT
+      stage (5-day best high in ADR multiples, regime on the alert date): 3x+ on Bull 4 of 12 (33%), Choppy 6 of 34 (18%),
+      Correcting 4 of 25 (16%), Crisis 6 of 30 matured (20%); 8x+ once each in Bull, Choppy, Correcting. Alert-to-fill:
+      Bull 5 of 12, Choppy 7 of 34, Correcting 6 of 25, Crisis 5 of 41. READING: big runs are about half as frequent
+      outside Bull at the alert stage, and fewer non-Bull alerts get filled; the ones taken outside Bull ran as far or
+      further. The Bull cell has not grown since October (no Bull days: bear phase, his 11-21 note), so the comparison
+      cannot firm up until Bull alerts return. No multiplier proposed (THE LINE). Next: when the Bull alert cell reaches
+      ~20 (it is 12), or 2027-01-29, whichever is later in practice.
     resolution_2026_10_31: >-
       RAN 2026-10-31 (main loop, prod read-only, scripts/probes/_review_1031/regime_sizing/q1_trades.out,
       q2_alert_scarcity.out). DIRECTIONAL ONLY — every cell is small. (1) THE TAIL among trades TAKEN, split at the 08-16 stop
@@ -11709,7 +11721,7 @@ reviews:
       instrument_trusted: "mi_sell_discipline_records.peak_r (recorder-written from stored bars,
         the same source the 08-17 read used) joined to mi_live_trades.regime on trade_id.
         Verified 2026-09-19: 30 of 30 live magna53 records join, 30 carry a regime stamp."
-    earliest_review_date: 2026-12-01   # RECURRING: read 2026-10-31 (resolution_2026_10_31); next when the non-Bull cells have grown (~1 non-Bull winner a month) - it re-fired every session because this date never moved
+    earliest_review_date: 2027-01-29   # re-dated 12-01 (read; Bull cell stuck at 12 alerts in the bear phase) — RECURRING: read 2026-10-31 (resolution_2026_10_31); next when the non-Bull cells have grown (~1 non-Bull winner a month) - it re-fired every session because this date never moved
     status: pending
     action_when_ready: |
       Re-run the per-regime tail comparison on the larger cohort, SEGMENTED BY EXIT
@@ -13267,6 +13279,7 @@ reviews:
     discriminates_on: [api_usage.caller, api_usage.stop_reason]
     zero_verdict: "2026-10-05 WAITING — a cost watch: zero is the healthy reading (every night 09-14..10-02 under $0.51, no truncations); it fires on the first night over $1.00 or the first truncated call."
   - review_id: alert_rank_shadow_out_of_sample
+    resolution_2026_12_01: "NOT RE-READ 2026-12-01: 45 sessions, the same 45 as the 11-29 running read — no new out-of-sample alert_date since 11-24 (no EP alert); the 11-29 read stands."
     resolution_2026_11_29: "RUNNING READ 2026-11-29 (scripts/probes/_reviews_1129/alert_rank_shadow_out_of_sample/score.out, recipe unchanged): 45 sessions, 112 rows, 101 matured at 5 days, 62 at 20 days. 5-day cells unchanged: top quartile 0 of 11 reached 8x ADR vs 3 of 90 for the rest; 8 of 11 top broke the day-0 low. Verdict unchanged: the rule does not hold out of sample (records only, never acting)."
     resolution_2026_11_22: >-
       RUNNING READ 2026-11-22 (scripts/probes/_reviews_1122/alert_rank_shadow_out_of_sample/score.out, the 11-19 recipe unchanged): 43 sessions (was 42), 101 rows, 94 matured at 5 days, 55 at 20 days. Cells IDENTICAL to 11-19: 5-day top quartile 0 of 11 reached 8x ADR vs 3 of 83 for the rest, 8 of 11 broke the day-0 low (LOSS both directions); 20-day top 1 of 7 (VICR) vs rest 2 of 48 (MIXED). Conclusion UNCHANGED: the ranking does not pick the tail.
@@ -16476,11 +16489,12 @@ reviews:
       WOULD-FAIL-IF: a followed breakout closes back below its base high and failed_at stays NULL.
     predicate_sql: |
       SELECT count(*) FROM mi_flag_candidates
-       WHERE stage = 'TRIGGERED' AND scan_date >= DATE '2026-10-17'
+       WHERE stage = 'TRIGGERED' AND scan_date > DATE '2026-11-29'
     threshold: 1
     zero_verdict: "2026-10-17 WAITING — a tripwire born 10-17: 60 TRIGGERED rows ever, 3 since the 09-13 deploy (IOVA, the last 09-16); it fires on the first breakout after the close."
     discriminates_on: [mi_flag_candidates.stage, mi_flag_candidates.scan_date]
-    earliest_review_date: 2026-10-17
+    earliest_review_date: 2026-12-01
+    resolution_2026_12_01: "RE-ANCHORED 2026-12-01: the 11-29 fire (KOD) was read and the failed_at fix deployed 11-29 (day log 'Sun 11-29 DONE': #654 re-anchor deployed); the predicate now counts only TRIGGERED rows after 11-29, so it fires on the first breakout the fixed code sees. Action then: if that flag fails, failed_at must stamp on the failing night."
     status: pending
     kind: tripwire
     added_on: 2026-10-17
@@ -16883,6 +16897,7 @@ reviews:
       SELECT CASE WHEN to_regclass('mi_lowcap_lane_replays') IS NULL THEN 0 ELSE (
         SELECT COUNT(*) FROM mi_lowcap_lane_replays WHERE outcome = 'settled' AND meets_3r ) END
     threshold: 1
+    zero_verdict: "2026-12-01 WAITING — a tripwire born 11-29 on #624's close: 19 settled walks, 0 at +3R, ~2 settle a week; it fires on the first settled +3R walk, by design."
     discriminates_on: ['mi_lowcap_lane_replays.meets_3r', 'mi_lowcap_lane_replays.outcome']
     can_fire:
       predicate_runs: "2026-11-29: the same columns read on prod (lowcap_tail.out) — returns 0 today (19 settled, 0 meets_3r)."
