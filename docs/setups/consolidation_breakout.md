@@ -596,8 +596,8 @@ multiplier** to ≤ 1% of the account at the article's sizing (position = min(20
   buys the reading is narrow on **203** — it would NOT have bought 66 of his buys, **4 of them big winners (BLDP
   2020-06-29, CODX 2020-07-16, JMIA 2020-11-18, APHA 2021-01-06; 22 of 26 kept)**; of the buys ON the list, 43 read
   not narrow. The scorecard bar (#717's DoD: never below 445 / 362 / 26 of 26 big winners) is measured on the LIST,
-  which did not move, so it still holds for the original list only — whether the DoD is restated for the paper arm
-  is HIS call. (b) As a LIST GATE the same reading scored NULL the same day (0 of 51 settings keep his buys and drop
+  which did not move, so it still holds for the original list only — and HE RULED 2026-11-30 ("original"): the bar
+  stays on the ORIGINAL list only; the narrow paper arm is a comparison arm judged on its own results, not held to 26 of 26. (b) As a LIST GATE the same reading scored NULL the same day (0 of 51 settings keep his buys and drop
   VOR); this is his ruling to buy the narrow names in paper while the original keeps being compared, not a finding
   that the reading separates his buys. (c) The would-buy row is an UPPER BOUND on what the original list would have
   bought: the 5 slots, the chase cap, the width at the expected fill and the fill itself are not judged, and in one
@@ -689,6 +689,9 @@ multiplier** to ≤ 1% of the account at the article's sizing (position = min(20
 - **The pick among a day's breakouts (2026-11-13 research; WIRED 2026-11-14 as the list's order on his sign-off — change log 2026-11-14 "the PICK MODEL orders the list"):** which of the ~68 names that fire a day Qullamaggie bought is being measured in `docs/analysis/cb_pick_model_2026-11-13.md` (pre-registered before the fit, `730db6c7`). ESTABLISHED on the test years 2021-01..2022-03 (138 of his buys fire): the live order score's daily top 5 takes 18 of them, a model fitted on 2017-2020 takes 41, and ranking by dollar volume alone takes 43 (on his stream-dated buys only, post-hoc: model 30, dollar volume 23, order score 12 of 78) — liquidity is by far the largest weight (his dated buys and his panel sightings both sit at the 96th percentile of the day's list), then 6-month strength, daily range, a long advance since the major low, and tightness; base depth / length / run-up and industry-group strength carry none. Slot mechanics move the count far less than the ranking (resting on the model's top 5: 33; break-only: 28-41 by break order). PART 2, the TEMPLATE (the average path of his 62 best-confirmed 2017-2020 setups, 90 sessions in daily ranges from the buy level): ranking by likeness to it takes 6 of his 138 test-year buys (the random floor) and 16 when multiplied into the model — it does not find his picks; it DOES lean with the operator's eye (his 4 ok charts median 88th percentile of the day, his 7 no charts 56th; 22 of 28 pairs ordered right) — a candidate shape filter, not a ranking. No ranking or filter change ships without his sign-off.
 
 ## Change log
+
+### 2026-11-30 — the 26-of-26 big-winner bar stays on the ORIGINAL list only (OPERATOR RULING 2026-11-30: "original"; a scoring rule — NO list gate, buy rule, exit, size or safeguard changed)
+- Asked at #717's close whether the scorecard bar (never below 445 / 362 / 26 of 26 big winners) also binds the narrow list the paper account buys from (22 of 26 today: misses BLDP, CODX, JMIA, APHA). His answer: the original list only. The narrow arm is compared against the original list's tracked would-buys and judged on its results.
 
 ### 2026-11-30 — breakout v1 PAPER: the session-3 step (stall cut / session-3 third / retry) runs before the close on a half day too (BUG FIX in job timing — no rule, level or share count changed; built on a branch, not deployed)
 - TENB 1579: on the half day Fri 2026-11-27 the 15:45 ET step ran after the 13:00 close; the stall cut's sale waited for Monday's open. The step now runs at 12:45 ET on a half day. Detail and the list of other half-day-exposed jobs: `exit_discipline.md` change log 2026-11-30. The false "No stop on TENB" page that followed: `safeguards.md` change log 2026-11-30.

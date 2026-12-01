@@ -3335,3 +3335,9 @@ Unblinded (key `scripts/probes/_717_weekly_sheet_1130/key_do_not_show.txt`, hash
 | 12 | BOBS | C | maybe | |
 
 Read: 4 of 6 A+ ok (two of them "with a couple more tight days") vs 0 of 6 B/C ok (one maybe). One sheet of 12 charts is one read, not a measurement. Recorded as his words only: no rule change (any list or grade criterion change goes through CHANGE_PROCESS).
+
+## 2026-11-30 — the 26-of-26 big-winner bar binds the original list only (chat, #717 close)
+Asked: should "keep all 26 of Qullamaggie's big winners" also bind the narrow list the paper account buys from (it keeps 22: misses BLDP, CODX, JMIA, APHA), or only the original list (keeps 26, tracked, no orders)?
+> "original"
+
+Recorded: the bar stays on the original list; the narrow list is a comparison arm judged on its results. SSoT `docs/setups/consolidation_breakout.md` change log 2026-11-30.
