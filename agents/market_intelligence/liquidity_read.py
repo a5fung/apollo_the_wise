@@ -662,15 +662,16 @@ async def collect_inputs(now_et: datetime | None = None) -> Inputs:
         return df
 
     fred: dict[str, pd.Series] = {}
+    fred_ids = FRED_IDS + (COPPER_FRED_ID,)
     async with httpx.AsyncClient(timeout=20.0, follow_redirects=True) as client:
         adj, raw, *res = await asyncio.gather(
             bars(ADJ_TICKERS, "all", "alpaca_adj"), bars(RAW_TICKERS, "raw", "alpaca_raw"),
-            *(_fetch_fred(client, sid, FRED_START, now_et.date()) for sid in FRED_IDS + (COPPER_FRED_ID,)),
+            *(_fetch_fred(client, sid, FRED_START, now_et.date()) for sid in fred_ids),
             return_exceptions=True)
     for bar_res in (adj, raw):          # bars() isolates its own fetch errors; anything else is a real failure
         if isinstance(bar_res, BaseException):
             raise bar_res
-    for sid, r in zip(FRED_IDS + (COPPER_FRED_ID,), res):
+    for sid, r in zip(fred_ids, res):
         if isinstance(r, BaseException):
             errors[f"fred_{sid}"] = f"{type(r).__name__}: {r}"[:200]
         else:

@@ -223,6 +223,23 @@ def _json_safe(obj):
     return obj
 
 
+def daily_json(rows: list) -> dict:
+    """[(date, o, h, l, c, v), ...] oldest first -> {d, o, h, l, c, v} arrays (plain JSON). Shared by the breakout and
+    HTF variant recorders (one JSON shape for both path tables)."""
+    return _json_safe({"d": [r[0] for r in rows], "o": [float(r[1]) for r in rows], "h": [float(r[2]) for r in rows],
+                       "l": [float(r[3]) for r in rows], "c": [float(r[4]) for r in rows],
+                       "v": [float(r[5]) for r in rows]})
+
+
+def minutes_json(mb: "cb.MinuteBars") -> dict:
+    return _json_safe({"m": [int(x) for x in mb.minute], "o": mb.o.tolist(), "h": mb.h.tolist(), "l": mb.l.tolist(),
+                       "c": mb.c.tolist(), "v": mb.v.tolist()})
+
+
+def _usable(bar) -> bool:
+    return bar is not None and all(x is not None for x in bar[1:6])
+
+
 def _py(v):
     """A numpy scalar as a python one (asyncpg rejects np.int64 for an INT column)."""
     return v.item() if isinstance(v, np.generic) else v
