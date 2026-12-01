@@ -6,6 +6,12 @@ gets it on `git pull`. It exists because the machine-local context does NOT tran
 
 ---
 
+## 2026-11-30 (Mon) CLOSE — 🔴 RESUME HERE. Supersedes older closes below.
+
+- Board 16 → 15 (#717 closed). Server `119b5103`; main `c4f007a2`+ (simplify merge, not live until the next deploy).
+- Tue 12-01: #731 / #728 / #730 event-gated verifies; liquidity tiles after 18:30 ET. Wed 12-02 #738. Sat 12-05 weekly A+ vs B/C sheet (review `breakout_weekly_grade_sheet_717`).
+- His ruling 11-30 "original": the 26-of-26 big-winner bar binds the original breakout list only (SSoT consolidation_breakout.md).
+
 ## 2026-11-08 (Sun) CLOSE — 🔴 RESUME HERE. Supersedes the 11-07 close below.
 
 **2026-11-08 (Sun): CLOSE run on his word ("Run close").** (Mirrors the machine-local pickup memory.)
