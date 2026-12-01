@@ -2133,7 +2133,6 @@ async def _stop_refresh(*, include_same_day: bool, label: str) -> int:
     examined = len(trades)
     refreshed = 0
     refreshed_tickers: list[str] = []
-    unprotected: list[str] = []
     unprotected_pairs: list = []  # (ticker, the TRADE ROW's account_mode) per trade, never the env's
     already_covered: list[str] = []
     covered_by_resting_exit: list[str] = []  # #687 ruling (2): no new stop, broker-covered
@@ -2204,7 +2203,6 @@ async def _stop_refresh(*, include_same_day: bool, label: str) -> int:
                 else:
                     # the fallback cancelled the old stop and could not place the new one
                     outcome = "not_raised_no_stop"
-                    unprotected.append(ticker)
                     unprotected_pairs.append((ticker, trade["account_mode"]))
                 deferred_raise_retried.append({
                     "ticker": ticker, "trade_id": trade["id"], "from": float(stop_price),
@@ -2239,9 +2237,9 @@ async def _stop_refresh(*, include_same_day: bool, label: str) -> int:
         else:
             # A position we could not re-protect must never be a log line only —
             # that is the exact shape of the gap this job exists to close.
-            unprotected.append(ticker)
             unprotected_pairs.append((ticker, trade["account_mode"]))
 
+    unprotected = [t for t, _ in unprotected_pairs]
     if refreshed:
         # #475 (2026-07-15): routine housekeeping — expected every morning for
         # every Day 2+ position (DAY stops expire overnight). Log only; failures

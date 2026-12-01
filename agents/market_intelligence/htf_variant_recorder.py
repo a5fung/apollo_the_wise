@@ -71,7 +71,8 @@ from datetime import date
 from typing import Optional
 
 from agents.market_intelligence import consolidation_breakout as cb
-from agents.market_intelligence.consolidation_breakout_shadow import _json_safe, _public, fetch_minutes, moved_splits
+from agents.market_intelligence.consolidation_breakout_shadow import (_json_safe, _public, _usable, daily_json, fetch_minutes,
+                                                                       minutes_json, moved_splits)
 from agents.market_intelligence.db import (
     HVP_NIGHT_COLS,
     HVP_OPEN_STAGES,
@@ -167,22 +168,6 @@ def state_of(nights: dict, today: date, cal: list, cal_index: dict) -> dict:
         return {"last_open_date": last_open, "status": STATUS_OPEN, "end_reason": None, "minute_end_date": None}
     return {"last_open_date": last_open, "status": STATUS_ENDED, "end_reason": end_reason(nights, last_open),
             "minute_end_date": cal[i + ORDER_SESSIONS]}
-
-
-def daily_json(rows: list) -> dict:
-    """[(date, o, h, l, c, v), ...] oldest first -> {d, o, h, l, c, v} arrays (plain JSON)."""
-    return _json_safe({"d": [r[0] for r in rows], "o": [float(r[1]) for r in rows], "h": [float(r[2]) for r in rows],
-                       "l": [float(r[3]) for r in rows], "c": [float(r[4]) for r in rows],
-                       "v": [float(r[5]) for r in rows]})
-
-
-def minutes_json(mb: "cb.MinuteBars") -> dict:
-    return _json_safe({"m": [int(x) for x in mb.minute], "o": mb.o.tolist(), "h": mb.h.tolist(), "l": mb.l.tolist(),
-                       "c": mb.c.tolist(), "v": mb.v.tolist()})
-
-
-def _usable(bar) -> bool:
-    return bar is not None and all(x is not None for x in bar[1:6])
 
 
 def daily_window(rows: list, first_scan: date, last_wanted: Optional[date], cal_index: dict) -> tuple:
