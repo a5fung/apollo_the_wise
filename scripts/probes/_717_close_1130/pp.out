@@ -1,0 +1,13 @@
+SET
+column_name
+breakout_day0_pp
+exit_rule
+exits
+partial_taken
+(4 rows)
+event_type|count|min|max
+breakout_pp_day0_facts|18|2026-11-10|2026-11-30
+breakout_pp_stall_cut|1|2026-11-27|2026-11-27
+breakout_pp_stop_held_at_placement|5|2026-11-18|2026-11-30
+breakout_pp_stop_to_fill_after_third|5|2026-11-18|2026-11-30
+(4 rows)

@@ -1,0 +1,86 @@
+[
+{
+"scan_date": "2026-11-23",
+"ticker": "OKTA",
+"grade": "A+",
+"level": "213.1",
+"pick_score": "-2.794434113411062"
+},
+{
+"scan_date": "2026-11-23",
+"ticker": "ALMR",
+"grade": "C",
+"level": "31.48",
+"pick_score": "-6.808922608885136"
+},
+{
+"scan_date": "2026-11-23",
+"ticker": "GKOS",
+"grade": "A+",
+"level": "253.06",
+"pick_score": "-2.865800628459266"
+},
+{
+"scan_date": "2026-11-27",
+"ticker": "VAC",
+"grade": "C",
+"level": "109.2",
+"pick_score": "-6.297706876112004"
+},
+{
+"scan_date": "2026-11-23",
+"ticker": "QLYS",
+"grade": "A+",
+"level": "202",
+"pick_score": "-3.3990553602647497"
+},
+{
+"scan_date": "2026-11-23",
+"ticker": "SEZL",
+"grade": "A+",
+"level": "161",
+"pick_score": "-3.48045528846597"
+},
+{
+"scan_date": "2026-11-23",
+"ticker": "KOD",
+"grade": "A+",
+"level": "106.06",
+"pick_score": "-3.4196660813597477"
+},
+{
+"scan_date": "2026-11-23",
+"ticker": "LMB",
+"grade": "C",
+"level": "58.82",
+"pick_score": "-9.294812710535638"
+},
+{
+"scan_date": "2026-11-23",
+"ticker": "U",
+"grade": "A+",
+"level": "51.15",
+"pick_score": "-3.2994426272832453"
+},
+{
+"scan_date": "2026-11-23",
+"ticker": "CALY",
+"grade": "C",
+"level": "17.375",
+"pick_score": "-7.586816779136178"
+},
+{
+"scan_date": "2026-11-24",
+"ticker": "GRDN",
+"grade": "C",
+"level": "51.69",
+"pick_score": "-7.359112088447319"
+},
+{
+"scan_date": "2026-11-24",
+"ticker": "BOBS",
+"grade": "C",
+"level": "21.19",
+"pick_score": "-6.662200032351933"
+}
+]

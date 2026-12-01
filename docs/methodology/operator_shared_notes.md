@@ -3300,3 +3300,38 @@ No change made — any criteria change goes through CHANGE_PROCESS; HTF stays be
 > "Similar to breakouts, we can test variations"
 
 Recorded: HTF gets the same no-money variant setup as breakouts — record every HTF flag's path nightly (daily + minute bars while the flag is open, then forward bars), and score many buy-point / stop / exit variants on the same live days: our flag-high buy, Leif Soreide's dead-volume inside-day buy inside the flag (and double inside day), his depth hybrid, with his stop (~5% below a recent low, max 8%) beside the tight inside-day-low stop. Inside-day buys stay under consideration despite the 11-29 daily-bar null, which used the tight stop.
+
+## 2026-11-30 — first weekly breakout A+ vs B/C sheet graded (chat, #717)
+Blind sheet: 12 list names from 11-23..11-27, 6 graded A+ and 6 graded B/C by the list, shuffled, titled #1..#12 only (rule in `scripts/probes/_717_weekly_sheet_1130/README.md`, key hash `73aa46c0b20698a4` committed before he graded).
+His grades, verbatim:
+> "1 ok
+> 2 no, choppy
+> 3 ok, but better with another couple tight days
+> 4 no
+> 5 ok with couple more tight days
+> 6 no
+> 7 ok
+> 8 no
+> 9 no
+> 10 no, where's higher lows
+> 11 no, random and gappy
+> 12 maybe,"
+
+Unblinded (key `scripts/probes/_717_weekly_sheet_1130/key_do_not_show.txt`, hash matches):
+
+| # | Ticker | List grade | His grade | His words |
+|---|---|---|---|---|
+| 1 | OKTA | A+ | ok | |
+| 2 | ALMR | C | no | choppy |
+| 3 | GKOS | A+ | ok | better with another couple tight days |
+| 4 | VAC | C | no | |
+| 5 | QLYS | A+ | ok | with couple more tight days |
+| 6 | SEZL | A+ | no | |
+| 7 | KOD | A+ | ok | |
+| 8 | LMB | C | no | |
+| 9 | U | A+ | no | |
+| 10 | CALY | C | no | where's higher lows |
+| 11 | GRDN | C | no | random and gappy |
+| 12 | BOBS | C | maybe | |
+
+Read: 4 of 6 A+ ok (two of them "with a couple more tight days") vs 0 of 6 B/C ok (one maybe). One sheet of 12 charts is one read, not a measurement. Recorded as his words only: no rule change (any list or grade criterion change goes through CHANGE_PROCESS).

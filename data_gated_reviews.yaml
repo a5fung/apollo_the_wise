@@ -178,6 +178,8 @@ reviews:
       AGENDA (his "go with rec" 2026-11-29): the entry-fill stop remediation (trade_stream ~916) and the
       DB-failure fallback stop (~1025) still place at `orb_low`, the level the stop-ACK watchdog left on
       11-21 for the trade's last stop — decide the level here (safeguards.md 2026-11-29).
+      SETUP VERSIONS (carried from #717's 11-25 build, closed 11-30): split the breakout v1 paper trades by
+      `mi_live_trades.setup_version` (read-time map `setup_versions.setup_version_for_row`), never pooled across versions.
     predicate_sql: >-
       SELECT COUNT(*) FROM mi_live_trades
       WHERE status = 'closed' AND closed_at >= TIMESTAMPTZ '2026-11-21 00:00:00-05'
@@ -198,6 +200,38 @@ reviews:
       instrument_trusted: "Run 2026-11-21 captured all 17 files whole (MANIFEST.txt md5s), replay fidelity 20 of 22 fills; the recorder heartbeat missed 1 of 55 sessions (09-18)."
     added_on: 2026-11-21
     cadence: monthly  # re-arm after each review
+  - review_id: breakout_weekly_grade_sheet_717
+    status: pending
+    kind: cadence
+    title: "Weekly breakout A+ vs B/C blind chart sheet for his eye (#717 grade piece, his 11-14 ask)"
+    question: |
+      His 11-14 ask: a WEEKLY A+ vs B/C chart sheet from the breakout list, graded by him on a chart sheet in chat
+      (never Telegram). First sheet graded 2026-11-30 (#717 closed): 4 of 6 A+ ok vs 0 of 6 B/C ok
+      (docs/methodology/operator_shared_notes.md 2026-11-30). Each week: draw the sheet by the frozen rule in
+      `scripts/probes/_717_weekly_sheet_1130/README.md` (seed = the sheet date as MMDD, key hashed and committed
+      before he grades), show it, transcribe his grades verbatim to the notes + vault, unblind, add the week to a
+      running A+ vs B/C ok-rate table. One sheet is one read: it feeds #720's monthly review, never a rule change
+      on its own (CHANGE_PROCESS).
+    predicate_sql: >-
+      SELECT COUNT(DISTINCT scan_date) FROM mi_breakout_v1_list
+      WHERE scan_date > DATE '2026-11-27' AND grade IS NOT NULL
+    threshold: 4
+    earliest_review_date: 2026-12-05
+    discriminates_on: [mi_breakout_v1_list.scan_date, mi_breakout_v1_list.grade]
+    action_when_ready: |
+      Draw the next sheet from the list nights since the last sheet's week (README rule, new folder
+      scripts/probes/_717_weekly_sheet_<MMDD>/), send it in chat, record his grades, re-anchor the predicate's date
+      to the last list night used and earliest_review_date to the next Saturday.
+    can_fire:
+      predicate_runs: "2026-11-30: the list's grade column read on prod (`scripts/probes/_717_close_1130/grades.out`): 10 list nights 11-16..11-30, 0 null grades; the predicate counts 1 night (11-30) today."
+      nonzero_possible: "The 17:55 ET list writes a graded row set every market night (373 rows on 11-30), so four more nights fire it by Fri 12-04."
+      lane_live: "breakout v1 list job is live on prod (mi_breakout_v1_list written nightly since 11-02)."
+      threshold_vs_observed: "Bar 4 graded nights against 5 a normal week; the gate is the weekend date."
+      era_scoped: "Each sheet carries the setup version of its list nights (gates.setup_version); a version change mid-week is named on the sheet."
+      population_actionable: "The sheet draws from exactly the rows the predicate counts (grade A+ vs B/C)."
+      instrument_trusted: "Grade written on every row of every list night since 11-16 (0 nulls in 2,913 rows)."
+    added_on: 2026-11-30
+    cadence: weekly  # re-arm after each sheet
 
   - review_id: chart_reading_review_cycle
     resolution_2026_10_05: >-

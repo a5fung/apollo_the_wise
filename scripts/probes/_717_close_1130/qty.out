@@ -1,0 +1,5 @@
+SET
+id|ticker|entry_shares|remaining_shares
+785|CBRL|251|168
+788|CAKE|154|0
+(2 rows)
