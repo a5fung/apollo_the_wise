@@ -2505,3 +2505,27 @@ def test_the_ism_rms_equals_a_recompute_from_the_stored_calendar():
                  and cf.parse_number(e.get("actual")) is not None and cf.parse_number(e.get("forecast")) is not None]
             assert len(d) == 40, name
             assert (sum(x * x for x in d) / len(d)) ** 0.5 == pytest.approx(rms, rel=1e-5), name
+
+
+def test_daily_alert_on_an_ism_day_carries_both_items_each_with_its_own_read():
+    """The path that changes in production: a set-up market closing against the crowd on an ISM day alerts, with the
+    headline and prices paid as two items. They disagree here on purpose (headline beats, prices cool)."""
+    ts = "2026-11-11T15:00:00.000Z"                                     # 10:00 ET on the fixture's Wednesday
+    io = _daily_io()
+    io.cal = [{"event_date": WED, "event_type": t, "release_et": _t(10, 0), "source": cf.US_SOURCE} for t in ("ISM", "ISM_PRICES")]
+    io.fx = [_fx("ISM Manufacturing PMI", "50.5", "49", ts), _fx("ISM Manufacturing Prices", "56", "59", ts),
+             _fx("ISM Manufacturing New Orders", "51", "50", ts)]
+    res = _run(cf.run_daily(WED, io, AFTER_CLOSE))
+    row = io.alerts[(WED, "gold", "short", "news")]
+    assert res["alerts"] == 1 and res["sent"] is True and row["events"] == "ISM;ISM_PRICES"
+    each = {"ISM": _crowd_class("ISM", "gold", "short", 1.0), "ISM_PRICES": _crowd_class("ISM_PRICES", "gold", "short", -1.0)}
+    assert each == {"ISM": "AGAINST", "ISM_PRICES": "WITH"}             # derived: stronger growth bearish gold, cooler prices bullish
+    items = {i["event"]: i for i in row["detail"]["news"]}
+    assert {e: i["class"] for e, i in items.items()} == each
+    assert items["ISM"]["z"] == pytest.approx(1.5 / ISM_RMS["ISM Manufacturing PMI"])
+    assert items["ISM_PRICES"]["z"] == pytest.approx(-3 / ISM_RMS["ISM Manufacturing Prices"])
+    assert [s["name"] for s in items["ISM_PRICES"]["series"]] == ["ISM Manufacturing Prices"]
+    assert row["news_class"] == cf.overall_class(list(each.values())) == "WITH"     # the one alert-level label: WITH outranks AGAINST
+    assert "US ISM PMI" in io.sent[0] and "US ISM prices paid" in io.sent[0]
+    assert "consensus" not in res.get("label_errors", {})
+    assert {(r["event_type"], r["event_date"]) for r in io.cal} >= {("ISM", WED), ("ISM_PRICES", WED)}   # re-read from the US page

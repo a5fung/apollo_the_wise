@@ -272,7 +272,10 @@ serves a market 1-20 bars instead of its ~65 is skipped for that market without 
   his 11-30 issue named for prices paid, Copper and Platinum show the figure with no bullish / bearish read. (3) The
   research scored ISM days only as extra events, never as a news-failure trigger. (4) The sub-indices (New Orders,
   Employment, Business Activity) are not read. (5) A card built before the source lists a figure for the day shows
-  both the manufacturing and the services series name until one carries a figure.
+  both the manufacturing and the services series name until one carries a figure. (6) An ISM-day alert carries two
+  news items that can disagree (headline stronger, prices cooler); each item states its own read, but the ONE
+  alert-level label takes "with the crowd" over "against" when both are present (the existing rule for any day
+  with two events) — on an ISM day that now happens by construction, so read the items, not the single label.
 - A missed day re-run by the job-recovery sweep holds its Telegram (the sweep's summary names it); it does not run
   the weekly catch-up and leaves the alert rows unmarked.
 - A federal-holiday week moves the CFTC release; the daily job picks it up the day it lands.
