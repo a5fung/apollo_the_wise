@@ -169,10 +169,14 @@ MAX_WEEK_AGE_DAYS = 17        # the research carries an issue at most 12 days pa
 LATE_FIRST_SIGHT_DAYS = 7
 FRIDAY_CHECK_MAX_AGE_DAYS = 10
 
-# Scheduled-event types -> the markets they are news for (news_calendar.py REL). ISM was never an N1 trigger. PCE was
-# not one in the research either (it scored PCE days only as extra events); it is watched since 2026-11-22 because
-# Shapiro's issue of that date named it (operator: "we should continually expand our news failure sources").
-_US_TYPES = ("CPI", "PPI", "NFP", "RETAIL", "GDP", "FOMC", "PCE")
+# Scheduled-event types -> the markets they are news for (news_calendar.py REL). PCE was not an N1 trigger in the
+# research (it scored PCE days only as extra events); it is watched since 2026-11-22 because Shapiro's issue of that
+# date named it (operator: "we should continually expand our news failure sources"). ISM likewise (extra events only
+# in the research): watched since 2026-12-01 because his 11-30 issue named ISM prices paid for nine set-up markets.
+# Two types per ISM release day so growth and inflation are never averaged into one number: ISM = the headline PMI
+# (growth), ISM_PRICES = the prices-paid index (inflation). Manufacturing (1st business day) and Services (3rd) both
+# map to these two types; each day reads its own series.
+_US_TYPES = ("CPI", "PPI", "NFP", "RETAIL", "GDP", "FOMC", "PCE", "ISM", "ISM_PRICES")
 _MACRO_MARKETS = tuple(m for m in MARKETS if sector_of(m) in ("equities", "fixed_income", "currencies", "metals", "crypto"))
 EVENT_MARKETS: dict[str, tuple[str, ...]] = {
     **{t: _MACRO_MARKETS for t in _US_TYPES},
@@ -206,6 +210,11 @@ FX_US_TRIGGERS = {
     # the monthly PCE release (one row per release in the served answers of 2026-11-17; the quarterly "PCE Prices QoQ"
     # rows that ride on GDP days are a different name and are not read)
     "PCE Price Index MoM": "PCE",
+    # ISM (2026-12-01): names and the 10:00 ET stamp read from the stored answer of 2026-11-17 (4 manufacturing + 4
+    # services releases) and 40 releases each in the research cache. The sub-indices (New Orders, Employment,
+    # Business Activity) are not read.
+    "ISM Manufacturing PMI": "ISM", "ISM Services PMI": "ISM",
+    "ISM Manufacturing Prices": "ISM_PRICES", "ISM Services Prices": "ISM_PRICES",
 }
 # country slug -> {exact event name: type}: that country's rate decision plus any other watched release. ECB / BoE /
 # BoJ names were seen on the calendar 2026-11-15; the BoC / SNB names follow the same pattern but no such row was listed
@@ -234,6 +243,7 @@ RELEASE_CONVENTION: dict[str, tuple[int, int, str]] = {
     "EARN": (16, 0, "America/New_York"),
     "PCE": (8, 30, "America/New_York"), "AU_CPI": (11, 30, "Australia/Sydney"),
     "USDA_EXPORTS": (8, 30, "America/New_York"),
+    "ISM": (10, 0, "America/New_York"), "ISM_PRICES": (10, 0, "America/New_York"),
     # OPEC has NO entry on purpose: a meeting has no standing release minute (its row carries no release time).
 }
 
@@ -252,6 +262,12 @@ SURPRISE_COMPONENTS: dict[str, list[tuple[str, int, float]]] = {
     "FOMC": [("Fed Interest Rate Decision", 1, 0.049029)],
     "PCE": [("PCE Price Index MoM", 1, 0.0531085), ("Core PCE Price Index MoM", 1, 0.0599145),
             ("PCE Price Index YoY", 1, 0.0767948), ("Core PCE Price Index YoY", 1, 0.0800641)],
+    # ISM (2026-12-01), n = 40 releases per series, 2023-08-01 .. 2026-11-04. The two PMI numbers were already frozen
+    # in the research file (types ISM_MFG / ISM_SERV); the two prices-paid numbers were computed on 2026-12-01 from the
+    # same cached answers with the same formula (~/cmr_lab/data/ism_prices_surprises_components.csv). A release day
+    # carries ONE series of each type (manufacturing or services), so each z is that one series' own.
+    "ISM": [("ISM Manufacturing PMI", 1, 1.19363), ("ISM Services PMI", 1, 1.63684)],
+    "ISM_PRICES": [("ISM Manufacturing Prices", 1, 3.98861), ("ISM Services Prices", 1, 3.12654)],
     "EIA_CRUDE": [("EIA Crude Oil Stocks Change", 1, 4634920.0)],
     "EIA_GASOLINE": [("EIA Gasoline Stocks Change", 1, 2687560.0)],
     "EIA_DISTILLATE": [("EIA Distillate Stocks Change", 1, 2365150.0)],
@@ -261,7 +277,9 @@ SURPRISE_COMPONENTS: dict[str, list[tuple[str, int, float]]] = {
 EARNINGS_RMS = {"AAPL": 5.0821, "AMZN": 69.4314, "AVGO": 2.9774, "GOOGL": 67.0832, "INTC": 1367.1919,
                 "META": 32.3879, "MSFT": 7.5999, "MU": 77.4192, "NVDA": 11.6332, "TSLA": 17.9719}
 _EIA_OF = {"crude_oil": "EIA_CRUDE", "unleaded_gas": "EIA_GASOLINE", "heating_oil": "EIA_DISTILLATE"}
-_INFLATION, _GROWTH = {"CPI", "PPI", "PCE"}, {"NFP", "RETAIL", "GDP"}   # surprise_rules.py INFL / GROW (ISM not read)
+# surprise_rules.py INFL / GROW (its GROW holds the ISM headline as ISM_MFG / ISM_SERV; prices paid is not in the
+# research: read as inflation on the operator's 2026-12-01 design)
+_INFLATION, _GROWTH = {"CPI", "PPI", "PCE", "ISM_PRICES"}, {"NFP", "RETAIL", "GDP", "ISM"}
 CLASS_ORDER = ("WITH", "AGAINST", "INLINE", "AMBIG", "UNKNOWN")
 # The news class is stored in crowd terms (WITH / AGAINST). Operator-facing text states it in ASSET terms instead
 # (`news_read`): bullish / bearish for the market. CLASS_WORDS holds only the classes that need no direction.
@@ -853,6 +871,8 @@ _SERIES_LABEL = {
     "GDP Growth Rate QoQ Final": "GDP q/q annualized",
     "Fed Interest Rate Decision": "the Fed rate", "PCE Price Index MoM": "PCE m/m", "Core PCE Price Index MoM": "core PCE m/m",
     "PCE Price Index YoY": "PCE y/y", "Core PCE Price Index YoY": "core PCE y/y",
+    "ISM Manufacturing PMI": "ISM manufacturing PMI", "ISM Services PMI": "ISM services PMI",
+    "ISM Manufacturing Prices": "ISM manufacturing prices paid", "ISM Services Prices": "ISM services prices paid",
     "EIA Crude Oil Stocks Change": "crude stocks change", "EIA Gasoline Stocks Change": "gasoline stocks change",
     "EIA Distillate Stocks Change": "distillate stocks change", "EIA Natural Gas Stocks Change": "gas stocks change",
     "EPS": "EPS", "Employment Change": "employment change", "Wage Price Index QoQ": "wages q/q",
@@ -865,6 +885,7 @@ _NEWS_WORDS = {
     "NFP": ("jobs stronger than forecast", "jobs weaker than forecast"),
     "RETAIL": ("retail sales stronger than forecast", "retail sales weaker than forecast"),
     "GDP": ("growth stronger than forecast", "growth weaker than forecast"),
+    "ISM": ("business activity stronger than forecast", "business activity weaker than forecast"),
     "FOMC": ("a rate above forecast (a hawkish surprise)", "a rate below forecast (a dovish surprise)"),
     "EIA_PETRO": ("a bigger stock build, or a smaller draw, than forecast",
                   "a smaller build, or a bigger draw, than forecast"),
@@ -891,6 +912,7 @@ def news_fact(event_type: str, z: Optional[float]) -> str:
 RELEASE_NAMES: dict[str, tuple[str, str]] = {        # event type -> (whose, which release)
     "CPI": ("US", "CPI inflation"), "PPI": ("US", "PPI producer prices"), "PCE": ("US", "PCE inflation"),
     "NFP": ("US", "jobs report"), "RETAIL": ("US", "retail sales"), "GDP": ("US", "GDP"),
+    "ISM": ("US", "ISM PMI"), "ISM_PRICES": ("US", "ISM prices paid"),
     "FOMC": ("US", "Fed rate decision"), "FED_MINUTES": ("US", "Fed meeting minutes"),
     "EIA_PETRO": ("US", "EIA weekly oil stocks"), "EIA_NATGAS": ("US", "EIA weekly gas storage"),
     "WASDE": ("US", "USDA WASDE crop report"), "USDA_EXPORTS": ("US", "USDA weekly export sales"),
@@ -938,7 +960,8 @@ def release_label(event_type: str, series: Optional[list] = None) -> str:
 
 # A surprise in the event's own words, per series: the sign is already applied (unemployment above forecast = weaker).
 _SERIES_ADJ = {**{t: ("hotter", "cooler") for t in _INFLATION}, "GDP": ("stronger", "weaker"),
-               "NFP": ("stronger", "weaker"), "RETAIL": ("stronger", "weaker"), "FOMC": ("higher", "lower"),
+               "NFP": ("stronger", "weaker"), "RETAIL": ("stronger", "weaker"), "ISM": ("stronger", "weaker"),
+               "FOMC": ("higher", "lower"),
                "EIA_PETRO": ("more in storage", "less in storage"), "EIA_NATGAS": ("more in storage", "less in storage"),
                "EARN": ("a beat", "a miss")}
 
@@ -1004,6 +1027,8 @@ WHY_CAUSE = {
     "CPI": ("hotter US inflation", "cooler US inflation"),
     "PPI": ("hotter US producer-price inflation", "cooler US producer-price inflation"),
     "PCE": ("hotter US inflation", "cooler US inflation"), "GDP": ("stronger US growth", "weaker US growth"),
+    "ISM": ("stronger US business activity", "weaker US business activity"),
+    "ISM_PRICES": ("hotter US business input prices", "cooler US business input prices"),
     "RETAIL": ("stronger US consumer spending", "weaker US consumer spending"),
     "NFP": ("a stronger US jobs market", "a weaker US jobs market"),
     "FOMC": ("a higher Fed rate than expected", "a lower Fed rate than expected"),
@@ -1173,6 +1198,20 @@ def watch_series_names(event_type: str, market: str) -> list[str]:
     return list(_FX_NAMES_OF_TYPE.get(event_type, []))          # kind B: central banks and Australian data
 
 
+# Types whose components are released on DIFFERENT days (ISM: manufacturing on the 1st business day, services on the
+# 3rd). A card for one of them lists only the series that day's release carries; every other type is untouched.
+_OWN_DAY_SERIES_TYPES = frozenset({"ISM", "ISM_PRICES"})
+
+
+def own_day_series(event_type: str, series: list[dict]) -> list[dict]:
+    """For an ISM card: drop the sibling release's series (the ones holding no figure at all) once any series holds
+    one. Before the source lists a figure for the day, every name stays (nothing says yet which release it is)."""
+    if event_type not in _OWN_DAY_SERIES_TYPES:
+        return series
+    held = [s for s in series if any(s.get(k) for k in ("forecast", "previous", "actual", "forecast_after"))]
+    return held or series
+
+
 def watch_read(event_type: str, market: str) -> str:
     """mapped = the research maps a surprise to a direction for this market (a crowd read); ambiguous = a forecast is
     shown but there is no crowd read; none = no forecast and no read."""
@@ -1291,7 +1330,7 @@ def upcoming_watch_row(ev: dict, market: str, direction: str, level: str, report
     rel = ev.get("release_et")
     released = rel is not None and now >= rel
     names = watch_series_names(et, market)
-    row["series"] = merge_series(names, (old or {}).get("series"), fresh, released)
+    row["series"] = own_day_series(et, merge_series(names, (old or {}).get("series"), fresh, released))
     seen = (old or {}).get("forecast_seen_at")
     if not released and any(((fresh or {}).get(n) or {}).get("forecast") for n in names):
         seen = now
@@ -1328,7 +1367,7 @@ def judged_watch_row(ev: dict, market: str, direction: str, level: str, report_d
     `fm` is `first_minute()`, `feat` the day's `features_at()` (None = no bar), `alerted` = a news alert was stored."""
     et = ev["event_type"]
     row = _watch_row(ev, market, direction, level, report_date, watch_read(et, market))
-    row["series"] = merge_series(watch_series_names(et, market), (old or {}).get("series"), fresh, True)
+    row["series"] = own_day_series(et, merge_series(watch_series_names(et, market), (old or {}).get("series"), fresh, True))
     row["forecast_seen_at"] = (old or {}).get("forecast_seen_at")
     row["crowd_outcome"] = crowd_outcome_words(et, market, direction, row["series"])
     # scored on the figure lined up BEFORE the release; only when none was ever stored does the release-day read (`nc`) stand

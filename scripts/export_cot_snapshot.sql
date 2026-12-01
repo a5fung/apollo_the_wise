@@ -112,6 +112,8 @@ newsdef(event_type, country, release, family, cause_up, cause_down) AS (
         ('FED_MINUTES', 'US', 'Fed meeting minutes', NULL, NULL, NULL),
         ('FOMC', 'US', 'Fed rate decision', 'fed', 'a higher Fed rate than expected', 'a lower Fed rate than expected'),
         ('GDP', 'US', 'GDP', 'growth', 'stronger US growth', 'weaker US growth'),
+        ('ISM', 'US', 'ISM PMI', 'growth', 'stronger US business activity', 'weaker US business activity'),
+        ('ISM_PRICES', 'US', 'ISM prices paid', 'inflation', 'hotter US business input prices', 'cooler US business input prices'),
         ('NFP', 'US', 'jobs report', 'growth', 'a stronger US jobs market', 'a weaker US jobs market'),
         ('OPEC', 'OPEC+', 'meeting', NULL, NULL, NULL),
         ('PCE', 'US', 'PCE inflation', 'inflation', 'hotter US inflation', 'cooler US inflation'),

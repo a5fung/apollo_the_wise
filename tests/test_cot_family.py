@@ -108,7 +108,8 @@ def test_market_table_is_whole():
     for m, peers in cf.PEERS.items():
         assert m in cf.MARKETS and all(p in cf.MARKETS for p, _ in peers)
     assert all(m in cf.MARKETS for ms in cf.EVENT_MARKETS.values() for m in ms)
-    assert not ({"ISM_MFG", "ISM_SERV"} & set(cf.EVENT_MARKETS))   # never N1 triggers in the research (PCE: watched since 11-22)
+    # the research's own ISM type names are not ours: ISM is watched since 12-01 as ISM (headline) + ISM_PRICES
+    assert not ({"ISM_MFG", "ISM_SERV"} & set(cf.EVENT_MARKETS)) and {"ISM", "ISM_PRICES"} <= set(cf.EVENT_MARKETS)
 
 
 # ── the set-up rule ──────────────────────────────────────────────────────────────────────────
@@ -318,7 +319,7 @@ def test_session_date():
 def test_calendar_rows_take_exact_names_only():
     ev = [_fx("Inflation Rate MoM", None, "0.2%"), _fx("Atlanta Fed GDPNow", None, "3%"), _fx("Retail Sales YoY", None, "1%"),
           _fx("EIA Crude Oil Stocks Change", None, "", "2026-11-12T15:30:00.000Z"),
-          _fx("PCE Prices QoQ Adv", None, "0.2%"), _fx("ISM Manufacturing PMI", None, "50")]
+          _fx("PCE Prices QoQ Adv", None, "0.2%"), _fx("ISM Manufacturing New Orders", None, "50")]
     rows = {(r["event_date"], r["event_type"]) for r in cf.calendar_rows_from_fx(ev)}
     assert rows == {(WED, "CPI"), (date(2026, 11, 12), "EIA_PETRO")}
     boj = [_fx("BoJ Interest Rate Decision", None, "", "2026-12-18T03:00:00.000Z"), _fx("Inflation Rate MoM", None, "")]
@@ -2362,3 +2363,145 @@ def test_the_export_mirrors_the_why_table():
                   for et, (who, what) in cf.RELEASE_NAMES.items()}
     assert {r[0]: r[1] for r in rows("whygrp(market, grp) AS (")} == cf.WHY_GROUP
     assert {(r[0], r[1]): tuple(r[2:]) for r in rows("whydef(family, grp, sign, effect_up, effect_down) AS (")} == cf.WHY
+
+
+# ── 2026-12-01: ISM (headline PMI = growth, prices paid = inflation), named in his 11-30 issue ──
+ISM_DAY = date(2026, 12, 1)                       # ISM Manufacturing, 1st business day, 10:00 ET = 15:00Z
+ISM_TS = "2026-12-01T15:00:00.000Z"
+ISM_NAMES = {"ISM": ("ISM Manufacturing PMI", "ISM Services PMI"),
+             "ISM_PRICES": ("ISM Manufacturing Prices", "ISM Services Prices")}
+# root mean square of (actual - forecast), 40 releases per series, 2023-08-01 .. 2026-11-04 (~/cmr_lab FXEmpire cache)
+ISM_RMS = {"ISM Manufacturing PMI": 1.19363, "ISM Services PMI": 1.63684,
+           "ISM Manufacturing Prices": 3.98861, "ISM Services Prices": 3.12654}
+
+
+def _crowd_class(et, market, direction, z):
+    """The class a surprise of sign z must get, DERIVED from news_sign and the direction (never hand-picked)."""
+    mp = cf.news_sign(et, market)
+    if mp == 0:
+        return "AMBIG"
+    return "WITH" if z * mp * cf.crowd_sign(direction) > 0 else "AGAINST"
+
+
+def test_the_ism_types_map_to_the_macro_markets_at_ten_et():
+    for t in ("ISM", "ISM_PRICES"):
+        assert t in cf._US_TYPES and cf.markets_for_event(t) == cf.markets_for_event("CPI")
+        assert cf.RELEASE_CONVENTION[t] == (10, 0, "America/New_York")
+    # the nine markets his 11-30 issue named ISM prices paid for are all carried
+    named = ("gold", "silver", "platinum", "notes_10y", "australian_dollar", "copper", "russell", "japanese_yen", "swiss_franc")
+    assert all(m in cf.markets_for_event("ISM_PRICES") and m in cf.markets_for_event("ISM") for m in named)
+    assert cf._GROWTH >= {"ISM"} and cf._INFLATION >= {"ISM_PRICES"} and not (cf._GROWTH & cf._INFLATION)
+    assert {n: t for n, t in cf.FX_US_TRIGGERS.items() if n.startswith("ISM")} == \
+        {n: t for t, ns in ISM_NAMES.items() for n in ns}
+    assert {t: [(n, sg) for n, sg, _r in cf.SURPRISE_COMPONENTS[t]] for t in ISM_NAMES} == \
+        {t: [(n, 1) for n in ns] for t, ns in ISM_NAMES.items()}
+    for comps in (cf.SURPRISE_COMPONENTS[t] for t in ISM_NAMES):
+        for n, _sg, rms in comps:
+            assert rms == ISM_RMS[n], n
+
+
+def test_an_ism_manufacturing_release_builds_both_types_for_the_macro_markets():
+    ev = [_fx("ISM Manufacturing PMI", None, "49", ISM_TS), _fx("ISM Manufacturing Prices", None, "59", ISM_TS),
+          _fx("ISM Manufacturing New Orders", None, "50", ISM_TS), _fx("ISM Manufacturing Employment", None, "46", ISM_TS)]
+    rows = {(r["event_date"], r["event_type"]): r for r in cf.calendar_rows_from_fx(ev)}
+    assert set(rows) == {(ISM_DAY, "ISM"), (ISM_DAY, "ISM_PRICES")}            # the sub-indices are not read
+    for r in rows.values():
+        assert (r["release_et"].astimezone(_ET).hour, r["release_et"].astimezone(_ET).minute) == (10, 0)
+    assert cf.calendar_rows_from_fx(ev, "australia") == []                      # read on the US page only
+    exp = cf.expectations_from_fx(ev)
+    now = datetime(2026, 11, 30, 17, 15, tzinfo=_ET)
+    for et, own in (("ISM", "ISM Manufacturing PMI"), ("ISM_PRICES", "ISM Manufacturing Prices")):
+        for m in cf.markets_for_event(et):
+            row = cf.upcoming_watch_row(rows[(ISM_DAY, et)], m, "long", "main", REPORT, None,
+                                        cf.lookup_expectation(exp, ISM_DAY, et), now)
+            assert (row["event_type"], row["event_date"], row["release_et"]) == (et, ISM_DAY, _t(10, 0, ISM_DAY))
+            assert [s["name"] for s in row["series"]] == [own], (et, m)       # the day's own series, not the Services one
+            assert row["series"][0]["forecast"] in ("49", "59") and row["read"] == cf.watch_read(et, m)
+    # the row keeps its own series through the release and a later re-judge with no fresh read
+    r1 = cf.upcoming_watch_row(rows[(ISM_DAY, "ISM")], "gold", "long", "main", REPORT, None,
+                               cf.lookup_expectation(exp, ISM_DAY, "ISM"), now)
+    r2 = cf.upcoming_watch_row(rows[(ISM_DAY, "ISM")], "gold", "long", "main", REPORT, r1, None, now)
+    assert [s["name"] for s in r2["series"]] == ["ISM Manufacturing PMI"] and r2["series"][0]["forecast"] == "49"
+
+
+def test_the_fx_parser_reads_ism_from_the_real_answer():
+    us = {(r["event_date"], r["event_type"]): r for r in cf.calendar_rows_from_fx(_probe("united-states"))}
+    for t in ("ISM", "ISM_PRICES"):                       # manufacturing then services, every month of the stored answer
+        assert sorted(d for d, tt in us if tt == t) == [
+            date(2026, 8, 3), date(2026, 8, 5), date(2026, 9, 1), date(2026, 9, 3), date(2026, 10, 1), date(2026, 10, 5),
+            date(2026, 11, 2), date(2026, 11, 4)]
+        assert all((r["release_et"].astimezone(_ET).hour, r["release_et"].astimezone(_ET).minute) == (10, 0)
+                   for (d, tt), r in us.items() if tt == t)
+    sur = cf.surprises_from_fx(_probe("united-states"))
+    # each day reads its own series: Mon 11-02 manufacturing (55.5 vs 54.6; prices 75.2 vs 77), Wed 11-04 services
+    assert sur[(date(2026, 11, 2), "ISM")]["z"] == pytest.approx((55.5 - 54.6) / ISM_RMS["ISM Manufacturing PMI"])
+    assert sur[(date(2026, 11, 2), "ISM_PRICES")]["z"] == pytest.approx((75.2 - 77) / ISM_RMS["ISM Manufacturing Prices"])
+    assert sur[(date(2026, 11, 4), "ISM")]["z"] == pytest.approx((54.5 - 54.8) / ISM_RMS["ISM Services PMI"])
+    assert sur[(date(2026, 11, 4), "ISM_PRICES")]["z"] == pytest.approx((73.0 - 75) / ISM_RMS["ISM Services Prices"])
+    assert [s["name"] for s in sur[(date(2026, 11, 2), "ISM")]["series"]] == ["ISM Manufacturing PMI"]
+
+
+def test_ism_prices_reads_as_inflation_and_the_headline_as_growth():
+    for m in cf.MARKETS:
+        assert cf.news_sign("ISM_PRICES", m) == cf.news_sign("CPI", m), m
+        assert cf.news_sign("ISM", m) == cf.news_sign("NFP", m), m
+    hot = cf.surprises_from_fx([_fx("ISM Manufacturing Prices", "62.5", "59", ISM_TS),
+                                _fx("ISM Manufacturing PMI", "50.5", "49", ISM_TS)])
+    zp, zh = hot[(ISM_DAY, "ISM_PRICES")]["z"], hot[(ISM_DAY, "ISM")]["z"]
+    assert zp == pytest.approx(3.5 / ISM_RMS["ISM Manufacturing Prices"]) and zh == pytest.approx(1.5 / ISM_RMS["ISM Manufacturing PMI"])
+    # growth and inflation are never mixed in one z: each type holds its own series only
+    assert [s["name"] for s in hot[(ISM_DAY, "ISM_PRICES")]["series"]] == ["ISM Manufacturing Prices"]
+    n = 0
+    for et, z in (("ISM_PRICES", zp), ("ISM", zh)):
+        for m in cf.markets_for_event(et):
+            for direction in ("long", "short"):
+                assert cf.news_class(et, m, direction, ISM_DAY, hot)["cls"] == _crowd_class(et, m, direction, z), (et, m, direction)
+                n += 1
+    assert n > 80
+    # the cases the task names, each equal to its derived class: prices paid hotter than forecast is against a gold
+    # long crowd (direction "short" = fade a long crowd); the headline has no clear read for stock indices
+    assert cf.crowd_sign("short") == 1 and cf.news_sign("ISM_PRICES", "gold") == -1
+    assert cf.news_class("ISM_PRICES", "gold", "short", ISM_DAY, hot)["cls"] == _crowd_class("ISM_PRICES", "gold", "short", zp) == "AGAINST"
+    for m in ("sp500", "nasdaq", "dow", "russell"):
+        assert cf.news_sign("ISM", m) == 0 and cf.news_class("ISM", m, "short", ISM_DAY, hot)["cls"] == "AMBIG"
+    flat = cf.surprises_from_fx([_fx("ISM Services Prices", "70", "70", ISM_TS)])
+    assert cf.news_class("ISM_PRICES", "gold", "short", ISM_DAY, flat)["cls"] == "INLINE"
+    assert cf.news_class("ISM", "gold", "short", ISM_DAY, flat)["cls"] == "UNKNOWN"      # prices never stand in for the headline
+    assert (ISM_DAY, "CPI") not in hot and (ISM_DAY, "NFP") not in hot
+
+
+def test_ism_words_name_the_release_and_the_reason():
+    assert cf.release_label("ISM", [{"period": "November"}]) == "US ISM PMI (November)"
+    assert cf.release_label("ISM_PRICES") == "US ISM prices paid"
+    assert cf.news_fact("ISM_PRICES", 0.4) == "inflation hotter than forecast"
+    assert cf.news_fact("ISM", -0.4) == "business activity weaker than forecast"
+    s = cf.series_entry("ISM Manufacturing Prices", "62.5", "59", "58", "Nov", 1, "ISM_PRICES")
+    assert (s["label"], s["period"], s["vs"]) == ("ISM manufacturing prices paid", "November", "hotter")
+    assert cf.series_entry("ISM Services PMI", "52", "53", None, "Nov", 1, "ISM")["vs"] == "weaker"
+    assert cf.why_words("ISM_PRICES", "gold", 1.0).endswith("→ bearish Gold") and cf.why_words("ISM", "sp500", 1.0) == ""
+    assert cf.why_words("ISM", "copper", 1.0).endswith("→ bullish Copper")
+    out = cf.crowd_outcome_words("ISM_PRICES", "gold", "short", [{"name": "ISM Manufacturing Prices", "forecast": "59"}])
+    assert out.startswith("US ISM prices paid: inflation cooler than forecast (ISM manufacturing prices paid below 59)")
+
+
+def test_the_ism_rms_equals_a_recompute_from_the_stored_calendar():
+    """The frozen typical surprise per series = sqrt(mean((actual - forecast)^2)) over the lab's cached FXEmpire answers
+    (40 releases each, 2023-08-01 .. 2026-11-04), the way ~/cmr_lab/scripts/event_surprises.py computes the others.
+    The lab is machine-local: skipped where it is absent (the constants stay pinned by the test above)."""
+    import json
+    raw = Path.home() / "cmr_lab" / "data" / "calendar_raw" / "fxempire"
+    if not raw.is_dir():
+        pytest.skip("~/cmr_lab calendar cache is not on this machine")
+    lo, hi = date(2023, 8, 1), date(2026, 11, 13)             # event_surprises.py LO / HI
+    ev = {}
+    for fn in sorted(raw.glob("*.json")):
+        for day in json.loads(fn.read_text()).get("calendar", []):
+            for e in day["events"]:
+                ev[e["id"]] = e
+    for comps in (cf.SURPRISE_COMPONENTS[t] for t in ISM_NAMES):
+        for name, _sg, rms in comps:
+            d = [cf.parse_number(e.get("actual")) - cf.parse_number(e.get("forecast")) for e in ev.values()
+                 if str(e["name"]).strip() == name and lo <= cf._fx_ts(e).date() <= hi
+                 and cf.parse_number(e.get("actual")) is not None and cf.parse_number(e.get("forecast")) is not None]
+            assert len(d) == 40, name
+            assert (sum(x * x for x in d) / len(d)) ** 0.5 == pytest.approx(rms, rel=1e-5), name

@@ -111,6 +111,10 @@ index values and whether the set up is main or close-list, and two LABELS on new
   Added 2026-11-22: **PCE** carries a consensus read (the four PCE price series, mapped like CPI); **Australian CPI**
   (Inflation Rate MoM on the Australian page), **OPEC+ meetings** and **USDA weekly export sales** have none: unknown.
   An OPEC+ meeting has no release minute, so its first-minute label reads "no release time".
+  Added 2026-12-01: **ISM** (manufacturing and services, 10:00 ET) is watched as TWO event types on each release day so
+  growth and inflation are never averaged into one number: `ISM` = the headline PMI, read as growth data (like jobs /
+  retail sales / GDP), and `ISM_PRICES` = the prices-paid index, read as inflation (like CPI / PCE). Both carry a
+  consensus read; a card lists only the series that day's release carries.
 
 **Friday confirmation:** a market that is a main set up this week and was not last week, with a failure day (N1 or
 C1) between the Wednesday after the report date and the release day, whose stop has not since been closed through.
@@ -180,6 +184,8 @@ and two sources are NOT read from the network: **OPEC+ meetings** are a dated ta
 (`OPEC_MEETINGS`, each date as announced in an opec.org press release) and **USDA weekly export sales** is a rule
 (Thursday 8:30 ET; Friday in a federal-holiday week). Neither schedule could be read by a script on 2026-11-22
 (opec.org and www.fas.usda.gov answered 403; two guessed apps.fas.usda.gov paths answered 404).
+Since 2026-12-01 the FXEmpire US page also gives ISM (`ISM Manufacturing PMI` / `ISM Services PMI` and
+`ISM Manufacturing Prices` / `ISM Services Prices`; re-read every day with the rest of the US page).
 Their rows are written by the Monday refresh (or when the last full refresh is over a week old).
 
 **STANDING STEP — every weekly CMR scoring (operator 2026-11-22: *"yes, we should continually expand our news
@@ -258,11 +264,68 @@ serves a market 1-20 bars instead of its ~65 is skipped for that market without 
   was not checked against a FAS page. OUR OWN GUESS, from no source: when that Friday is itself a federal holiday
   the rule takes the next working day (first case: New Year's Day, Fri 2027-01-01 → Mon 2027-01-04 — check that
   week against FAS before trusting it). A change FAS announces on its own (a shutdown week) cannot be seen.
+- **ISM (2026-12-01).** (1) The prices-paid typical surprise (manufacturing 3.98861, services 3.12654) was computed
+  for this change, and the research never mapped prices paid to a direction at all; reading it as inflation is the
+  design of 2026-12-01, not a research finding. The headline's numbers and its growth mapping are the research's own.
+  (2) Under the inflation mapping prices paid has **no clear read for Copper and Platinum** (and Palladium), and the
+  headline has none for stock indices (incl. the Russell), Platinum, Palladium and crypto — so of the nine markets
+  his 11-30 issue named for prices paid, Copper and Platinum show the figure with no bullish / bearish read. (3) The
+  research scored ISM days only as extra events, never as a news-failure trigger. (4) The sub-indices (New Orders,
+  Employment, Business Activity) are not read. (5) A card built before the source lists a figure for the day shows
+  both the manufacturing and the services series name until one carries a figure.
 - A missed day re-run by the job-recovery sweep holds its Telegram (the sweep's summary names it); it does not run
   the weekly catch-up and leaves the alert rows unmarked.
 - A federal-holiday week moves the CFTC release; the daily job picks it up the day it lands.
 
 ## Change log
+
+### 2026-12-01 — ISM watched: headline PMI (growth) and prices paid (inflation), manufacturing and services (operator "let's add ism now")
+
+**Trigger**: his 11-30 issue named ISM prices paid as the news-failure check for nine set-up markets (Gold, Silver,
+Platinum, 10-Year Notes, Australian Dollar, Copper, Russell, Japanese Yen, Swiss Franc); the calendar had no ISM
+type (the 12-01 news-gap check: the biggest gap). His word 12-01: "let's add ism now", under the 11-22 standing word
+("we should continually expand our news failure sources").
+
+**What**: two event types on every ISM release day, both for the US macro markets (the same list as CPI), 10:00 ET:
+- `ISM` = `ISM Manufacturing PMI` / `ISM Services PMI`, read as GROWTH (signed like jobs / retail sales / GDP).
+- `ISM_PRICES` = `ISM Manufacturing Prices` / `ISM Services Prices`, read as INFLATION (signed like CPI / PCE).
+- Two types, not one, so a strong headline and cool prices are never averaged into one number. Manufacturing (1st
+  business day) and Services (3rd) map to the same two types; each day's number comes from its own series only, and a
+  card lists only that day's series (`own_day_series`, scoped to these two types; every other card is unchanged).
+- Words: "US ISM PMI" / "US ISM prices paid", the four series labels, the reason chain (`WHY_CAUSE`) and the same
+  rows in `scripts/export_cot_snapshot.sql`.
+
+**Evidence**: no detection threshold changes; a calendar addition.
+- Names and time: the stored FXEmpire answer of 2026-11-17 (`scripts/probes/_cot_events_1117/united-states.json`)
+  holds 4 manufacturing + 4 services releases (2026-08-03 → 2026-11-04), all 10:00 ET; the research cache holds 40
+  releases of each of the four series (2023-08-01 → 2026-11-04), all 10:00 ET, every one with a forecast. No new fetch.
+- Typical surprise (root mean square of actual − forecast, 40 releases each): headline manufacturing 1.19363 and
+  services 1.63684 — already frozen in `~/cmr_lab/data/event_surprises_components.csv` (types `ISM_MFG` /
+  `ISM_SERV`), recomputed equal. Prices paid manufacturing 3.98861 and services 3.12654 — **computed on 2026-12-01**
+  from the same cached answers with the same formula (`~/cmr_lab/data/ism_prices_surprises_components.csv`).
+  ⚠ That is a departure from STANDING STEP item 3 ("never fit a new number for the label inside this step"), made on
+  the design given with his 12-01 word; it is one fixed number per series, not tuned against any outcome.
+- Mapping: the research's `surprise_rules.py` GROW set holds the ISM headline; prices paid is in neither of its sets.
+- A test recomputes all four numbers from the cache where the lab is present, and pins them everywhere else.
+
+**Anticipated effect** (alerts only; no orders, no sizing). The alert rule itself is untouched, but like PCE this is
+not display-only in effect:
+- **About two more news days a month for every US macro market** (stock indices, bonds, currencies, metals, crypto):
+  a set-up market that closes against the crowd on an ISM day now alerts as a news failure, and the Friday
+  confirmation sees the same days. Both types sit on the same day, so it is two days a month, not four.
+- Each such alert and watch card carries two ISM news items (headline and prices paid), each with its own read.
+- Existing event types are unchanged. Two existing tests changed on purpose: `test_market_table_is_whole` now expects
+  `ISM` / `ISM_PRICES` (the research's `ISM_MFG` / `ISM_SERV` names stay absent), and
+  `test_calendar_rows_take_exact_names_only` used `ISM Manufacturing PMI` as a "not read" example — now
+  `ISM Manufacturing New Orders`.
+
+**Known limits**: see the ISM entry under Known limits (prices paid has no clear read for Copper and Platinum; the
+prices-paid number and mapping are new, not the research's).
+
+**Reversion-flag**: NEW (additive; the existing events are untouched).
+
+**Status**: built on branch `cot-ism-1201`, not deployed; deploy scope market-agent. ISM comes with the daily read of
+the US page (no full refresh needed). Services for November is Thu 2026-12-03 10:00 ET.
 
 ### 2026-11-27 — news lines say whose release, the figures and why (operator: "what GDP, US GDP or Australia GDP, why is it bearish ... compare to what")
 
