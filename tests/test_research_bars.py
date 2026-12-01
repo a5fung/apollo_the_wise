@@ -58,7 +58,10 @@ def _sdk_request_recorder(monkeypatch):
 
 
 @pytest.fixture
-def client():
+def client(monkeypatch):
+    # The route refuses research 09:20-10:05 ET on weekdays (`research_blocked_now`, its own test below). Pin it
+    # off here so these route tests do not fail when the suite happens to run in that window (12-01 pre-push, ~10:00 ET).
+    monkeypatch.setattr(er, "research_blocked_now", lambda now=None: False)
     app = FastAPI()
     er.register_execution_routes(app)
     app.dependency_overrides[verify_internal_secret] = lambda: "ok"
