@@ -720,6 +720,20 @@ Source rows: `scripts/probes/_gkos_1029/q5_missed_ledger.out` (the four earlier 
 
 ## Change log (newest first)
 
+### 2026-12-01 — the open-window price check releases a thin name whose first minutes ALREADY moved over 1%, even with fewer than 4 bars (BUG FIX on the M&A filter's release half — the 1.0% ceiling, the 5-minute window and every block rule unchanged; OPERATOR label "ONT is legit gap on earnings"; BUILT, NOT DEPLOYED — deploy waits on his word)
+
+**Trigger**: the 12-01 monthly M&A accuracy review listed ONT 2026-11-05 (+32.9% from the open) as a suppressed name that ran. He labelled it a real EP: *"ONT is legit gap on earnings and have continued to do well."* Its news was the Q3 report (8-K items 2.02/7.01/9.01 — no deal item); the deal question answered target/proposed with NO buyer named, and the 09:40 open-window read saw 3 of the 5 minute bars (`mna_pin_unreadable`, `bars:3`), so the news block stood all day. 16.13 → 19.42 that day, 24.26 on 12-01.
+
+**Evidence / classification**: the release rule (his 2026-10-03 ruling) frees a nominated name whose open window moves > 1.0%. The 4-bar floor exists so a missing 09:34 bar cannot make a mover look PINNED; a range only widens as bars are added, so a partial range already over 1.0% cannot be pinned — the full window would read the same or wider. Enforcing the signed rule, so no N≥10 backtest (CHANGE_PROCESS: bug fix vs criteria change). Population since the rule went live (10-03): 2 unreadable windows — SGRY 10-26 (`bars:0`, unchanged: no bars still blocks) and ONT. ⚠ ONT's own 3 bars are not stored, so whether they spanned > 1.0% is NOT verified; a 12.6% open gap on a day ranging 18.00–19.61 makes it likely, not proven.
+
+**What changed**: `ma_filter.open_window_pin_from_bars` — with 1–3 bars in the window it computes the range; over the 1.0% ceiling → readable and free (`pin_free`, the 09:35 release); at or under it → unchanged `bars:<n>`, the block stands. 0 bars unchanged. The price-only arm (≤ 0.5% blocks a ≥ 20% gap) can only see "not pinned" from this change. A misread no-buyer "proposed target" is left to this price backstop rather than a news rule: "no buyer named → no block" would also have released SGRY 11-02/03/04 (a real proposed take-private, pinned at 0.4–0.6%).
+
+**Anticipated effect**: a thin, real mover blocked on a misread headline is released at the first tick after 09:35 instead of held all day. A pinned target is unaffected (its partial range stays ≤ 1.0%).
+
+**Reversion-flag**: NEW. Tests: `tests/test_mna_pin_check_692.py::test_too_few_bars_still_releases_a_name_already_moving_over_the_ceiling`; ONT added to `docs/methodology/operator_labelled_eps.md` and the must-not-miss fixture.
+
+**Status**: built, not deployed (market-agent then execution — `ma_filter.py` is exec-loaded). EXPECT / WOULD-FAIL-IF on the PLAN line.
+
 ### 2026-11-27 — #736: a snapshot row with no Polygon prev close is filled from the previous trading day instead of being dropped (BUG FIX — no EP rule, threshold, score or admission criterion changed; operator "go, we need this fixed"; BUILT on branch `ep-prevclose-736`, NOT DEPLOYED)
 
 **Trigger**: the morning after Thanksgiving (2026-11-27) the `ep_candidate_parse_error` audit rows showed the candidate build dropping up to 3,482 of 13,253 snapshot rows because Polygon's `prevDay.c` was 0/missing — ordinary names (TTC, BG, UFPI), not thin ones — so none of them could be an EP candidate that morning.
@@ -1503,7 +1517,7 @@ blocked PD and DSGN on a "signed" read with no buyer named and released HZO and 
     flag scan runs 17:25. The low-cap lane (ticks after the open) reads the open window.
 - *Reading states (`pin_verdict`) — SUPERSEDED the same evening by HIS TIMING RULING (above):*
   there is no hold. A nominated name with no reader or an unreadable window (pre-market, the
-  window still open, a failed fetch, < 4 bars, no own-day bar) is BLOCKED on the news
+  window still open, a failed fetch, < 4 bars whose range is still ≤ 1.0%, no own-day bar) is BLOCKED on the news
   (`why = news_blocked_price_unread`, a plain `mna_filter_fired` row); a readable window
   releases (`pin_free`) or confirms (`pinned`). The skip reason is the unchanged
   `M&A/buyout catalyst — no momentum trade`.
