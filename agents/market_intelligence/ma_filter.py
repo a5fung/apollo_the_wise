@@ -363,7 +363,7 @@ def open_window_pin_from_bars(bars: Iterable[dict], day: date, *, as_of: str = "
             inside.append((et, b))
     n = len(inside)
     thr = OPEN_WINDOW_PIN_MAX_PCT
-    if n < OPEN_WINDOW_MIN_BARS:
+    if n == 0:
         return PinReading("open5m", None, thr, n, False, f"bars:{n}", as_of)
     inside.sort(key=lambda p: p[0])
     try:
@@ -374,7 +374,14 @@ def open_window_pin_from_bars(bars: Iterable[dict], day: date, *, as_of: str = "
         return PinReading("open5m", None, thr, n, False, "bad_bar", as_of)
     if o <= 0 or hi < lo:
         return PinReading("open5m", None, thr, n, False, "bad_bar", as_of)
-    return PinReading("open5m", round((hi - lo) / o * 100.0, 4), thr, n, True, "", as_of)
+    rng = round((hi - lo) / o * 100.0, 4)
+    if n < OPEN_WINDOW_MIN_BARS and rng <= thr:
+        # Too few bars to call it PINNED. But a range can only widen as bars are added, so a
+        # partial range already over the ceiling proves FREE — a thin gapper that traded in 3 of
+        # the 5 minutes is a mover, not a pinned target (ONT 2026-11-05: an earnings gap the
+        # deal question misread as a proposed target, held all day on `bars:3`, then ran +33%).
+        return PinReading("open5m", None, thr, n, False, f"bars:{n}", as_of)
+    return PinReading("open5m", rng, thr, n, True, "", as_of)
 
 
 def day_window_pin(rows: Iterable[dict], scan_date: date) -> PinReading:

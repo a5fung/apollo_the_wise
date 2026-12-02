@@ -152,7 +152,8 @@ def test_open_window_keeps_only_the_five_minutes_and_needs_four_bars():
     day = date(2026, 5, 29)
     bars = _bars(day, _PD) + _bars(day, [(20.0, 30.0, 10.0)], start_minute=35)   # 09:35 is outside
     assert mf.open_window_pin_from_bars(bars, day).range_pct == pytest.approx(5.3591, abs=1e-3)
-    short = mf.open_window_pin_from_bars(_bars(day, _PD[:3]), day)
+    flat3 = [(10.0, 10.02, 9.99)] * 3                       # 0.3% over 3 bars: too few to call pinned
+    short = mf.open_window_pin_from_bars(_bars(day, flat3), day)
     assert not short.readable and short.why == "bars:3" and short.bars_n == 3
     four = mf.open_window_pin_from_bars(_bars(day, _PD[:4]), day)
     assert four.readable and four.bars_n == 4 and four.range_pct == pytest.approx(4.8232, abs=1e-3)
@@ -787,3 +788,17 @@ def test_the_pin_reader_still_calls_the_collector_the_never_raises_way():
         _run(mf.read_open_window_pin("PD", day, datetime(2026, 5, 30, 9, 36, tzinfo=_ET)))
         assert fetch.await_count == 1 and fetch.await_args.kwargs.get("raise_on_error", False) is False
         assert fetch.await_args.args[0] == ["PD"]
+
+
+def test_too_few_bars_still_releases_a_name_already_moving_over_the_ceiling():
+    """ONT 2026-11-05 (his label: a real earnings EP; the deal question misread it as a proposed
+    target): only 3 of the 5 opening minutes traded, so the window was 'unreadable' and the news
+    block stood all day. A range only widens as bars are added, so a partial range already over
+    the ceiling proves FREE; a partial range under it still cannot prove PINNED."""
+    day = date(2026, 11, 5)
+    moving = mf.open_window_pin_from_bars(_bars(day, _PD[:3]), day)    # 3 bars spanning ~4.8%
+    assert moving.readable and moving.bars_n == 3 and moving.pinned is False
+    assert moving.range_pct > mf.OPEN_WINDOW_PIN_MAX_PCT
+    one = mf.open_window_pin_from_bars(_bars(day, [(10.0, 10.5, 9.9)]), day)
+    assert one.readable and one.pinned is False
+    assert not mf.open_window_pin_from_bars(_bars(day, [(10.0, 10.05, 9.99)]), day).readable
