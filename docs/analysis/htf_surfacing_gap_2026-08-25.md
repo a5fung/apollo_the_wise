@@ -155,3 +155,19 @@ read from prod 2026-09-25.
   line per ticker that moved up into TIGHTENING or COILED (ticker · stage · run-up · pivot · base tightness),
   deduped per (ticker, stage, scan date), one `flag_stage_transition` audit row each. Owner:
   `docs/setups/htf.md` § "Surfacing".
+
+---
+
+## CDNA again, 2026-12-02 — HTF, now a continuation "Rocket Base" (Leif Soreide tweet, 12-02 07:07 ET)
+
+- **His read:** HTF pole 08-31 low 46.69 → 10-30 high 90.87 (+95%, 44 bars), flag 10-30 → 11-20 (−24%, 16 bars),
+  then a tight base under ~78 breaking out 12-02 (+8% at 09:55, RS 99). "Model book HTF stuff."
+- **Our stage board (`scripts/probes/_htf_cdna_1202/q*.out`):** `unqualified` every day 10-20 → 11-19, reason
+  `runup_87%_below_90%` (pivot 10-30 at 90.87, run-up anchored 09-10, not 08-31); flag depth 20.7% on 11-19 (passes).
+  **No row after 11-19:** CDNA left the scanned universe (`rs_top200`, RS rank 145 on 11-19) through the whole base.
+- **Two failures, both seen before:**
+  1. **Pole window** — his pole is 44 bars; our 40-session window ending at the pivot starts ~09-02 and misses the
+     08-31 low, so +95% reads +87%. Same class as HNGE (~50-bar pole). **Second labelled pole longer than 40 bars.**
+  2. **Universe** — a pullback base drops RS out of the top 200, so the name is not scanned while the base forms.
+- One example; no threshold changed. The continuation base itself is a FAMILY condition (CLAUDE.md), not a setup.
+  HTF stays behind EP.

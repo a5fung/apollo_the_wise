@@ -3347,3 +3347,7 @@ Asked (from the 12-01 monthly backward-check sweep): was ONT 2026-11-05 — bloc
 > "ONT is legit gap on earnings and have continued to do well. OK on flag"
 
 Recorded: ONT 2026-11-05 added to `docs/methodology/operator_labelled_eps.md` (and the must-not-miss fixture); the open-window release fix is in the `magna53_ep.md` change log 2026-12-01. #94 retired from `quarterly_review.py`'s roster (script kept, runnable by hand).
+
+### 2026-12-02 — HTF tweet: CDNA (Leif Soreide), HTF → continuation "Rocket Base"
+- Pole 08-31 46.69 → 10-30 90.87 (+95%, 44 bars); flag to 11-20 (−24%); tight base, breakout 12-02. "Stocks that already showed what they can do often give the best second chance."
+- Our board: unqualified (run-up read 87% < 90% — 40-bar window missed the 08-31 low), then out of the scanned universe after 11-19. Record: `docs/analysis/htf_surfacing_gap_2026-08-25.md`.
