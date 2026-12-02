@@ -385,15 +385,19 @@ def test_daily_message_is_paper_tagged_plain_and_silent_when_empty():
     text = cf.format_daily_message(WED, REPORT, [_alert(), _alert(market="soybean_oil", kinds=["correlation"], events=[])])
     assert constants.is_paper_message(text) and "research alerts, no orders" in text.splitlines()[0]
     _no_pipe_table(text)
-    assert "GOLD SHORT  news + correlation (CPI, earnings NVDA)" in text and "SOYBEAN OIL SHORT  correlation" in text
-    assert "entry: today's close 2,650.30 (or the next open)" in text and "stop: a close above 2,671.00" in text
+    assert "GOLD SHORT — NEWS FAILURE: bullish news (US CPI inflation), first move up, closed DOWN" in text
+    assert "alert: news + correlation (CPI, earnings NVDA)" in text and "SOYBEAN OIL SHORT — Correlation failure" in text
+    # verdict first (operator 12-02 "hard to pick up what the news failure is"): the summary names the failures before the block
+    head, block = text.split("```", 1)
+    assert "✅ NEWS FAILURE: Gold short" in head and "✅ CORRELATION FAILURE: Soybean Oil short" in head
+    assert block.index("GOLD SHORT") < block.index("SOYBEAN OIL SHORT")
+    assert "buy: today's close 2,650.30 (or the next open)" in text and "stop: a close above 2,671.00" in text
     # gold SHORT set up: the crowd is long, so a first minute stored +0.31 (the crowd's way) is the asset UP 0.31
     assert "first minute after the release: up 0.31 of a day's range (big; big starts at 0.25)" in text
     assert "first minute after the release: down 0.54 of a day's range (big; big starts at 0.25)" in cf.format_daily_message(
         WED, REPORT, [_alert(first_minute={"status": "ok", "move": -0.54, "big": False})])
-    assert "Gold closed down 0.60 of a day's range (a day's range = its 20-day average)" in text
+    assert "close: down 0.60 of a day's range" in text and "A day's range = its 20-day average." in text
     assert "news vs consensus: bullish Gold" in text and "= bullish Gold" in text
-    assert "a news failure: bullish news for Gold (US CPI inflation), yet Gold closed DOWN." in text
     assert "Crowded long: large specs 97 of 100, small specs 96 of 100, commercials 3 of 100. The set up is short (it fades the crowd)." in text
     assert "close-list set up" in cf.format_daily_message(WED, REPORT, [_alert(level="close")])
     # the crowd is named ONCE per alert, in the set-up line only: no other operator-facing line mentions it
@@ -603,7 +607,7 @@ def test_daily_alert_end_to_end_with_both_labels():
     assert row["first_minute"] == pytest.approx(0.5) and row["first_minute_big"] is True
     assert row["news_class"] == "AGAINST"                      # hot inflation is bearish gold; the crowd is long
     assert (row["comm"], row["lspec"], row["sspec"]) == (3, 97, 96) and row["sent"] is True
-    assert "GOLD SHORT  news (CPI)" in io.sent[0] and "news vs consensus: bearish Gold" in io.sent[0]
+    assert "GOLD SHORT — " in io.sent[0] and "alert: news (CPI)" in io.sent[0] and "news vs consensus: bearish Gold" in io.sent[0]
     assert [a[0] for a in io.audits] == ["cot_daily"] and "alerts 1" in io.audits[0][1]
     assert "DX-Y.NYB" not in io.bar_calls and set(io.bar_calls) == {"GC=F", "SI=F", "PL=F", "PA=F"}   # the market + its peers only
 
@@ -987,7 +991,7 @@ def test_the_real_sender_puts_the_alert_in_the_paper_chat_with_its_block_intact(
     assert r.chats() == [PAPER, PAPER]
     for p in r.posts:
         assert p["parse_mode"] == "HTML" and "<pre>" in p["text"] and "```" not in p["text"]
-    assert "GOLD SHORT  news + correlation (CPI, earnings NVDA)" in r.posts[0]["text"]
+    assert "alert: news + correlation (CPI, earnings NVDA)" in r.posts[0]["text"]
     assert "S&amp;P 500" in r.posts[1]["text"]                  # an ampersand in a market name is escaped, not dropped
 
 
@@ -2063,8 +2067,8 @@ def test_first_minute_and_peers_convert_to_asset_terms_for_a_long_and_a_short_se
                          comm=100, lspec=0, sspec=0)
     t = cf.format_daily_message(WED, REPORT, [silver_long])
     assert "first minute after the release: down 0.20 of a day's range (small; big starts at 0.25)" in t
-    assert "Silver closed up 0.50 of a day's range" in t and "news vs consensus: bearish Silver" in t
-    assert "a news failure: bearish news for Silver (US GDP, US PCE inflation), yet Silver closed UP." in t
+    assert "close: up 0.50 of a day's range" in t and "news vs consensus: bearish Silver" in t
+    assert "SILVER LONG — NEWS FAILURE: bearish news (US GDP, US PCE inflation), first move down, closed UP" in t
     assert ("Crowded short: large specs 0 of 100 (max short), small specs 0 of 100 (max short), commercials 100 of 100 "
             "(max long). The set up is long (it fades the crowd).") in t
     assert "crowd's way" not in t and "against the crowd" not in t.lower()
@@ -2325,7 +2329,7 @@ def test_an_item_stored_before_the_plain_words_still_renders():
     assert cf.news_line(old, "silver") == "US GDP → no clear read"           # no direction: never a guessed read
     msg = cf.format_daily_message(WED, REPORT, [_alert(market="silver", direction="long", z=0.5, kinds=["news"], events=["GDP"],
                                                        news_text=[], news_detail=[old])])
-    assert "a news failure: bearish news for Silver (US GDP), yet Silver closed UP." in msg
+    assert "FAILURE: bearish news (US GDP)," in msg
 
 
 def test_a_heavy_news_day_still_goes_out_in_whole_blocks(monkeypatch):

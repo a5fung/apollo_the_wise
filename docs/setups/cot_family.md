@@ -282,6 +282,18 @@ serves a market 1-20 bars instead of its ~65 is skipped for that market without 
 
 ## Change log
 
+### 2026-12-02 — daily alert reads verdict first (operator: "really hard to pick up what the news failure is")
+
+**What**: display only. The daily message now opens with a summary — `✅ NEWS FAILURE: <markets>`, `✅ CORRELATION
+FAILURE: <markets>`, `➖ No failure: <markets>` — and each market block leads with its verdict and the release that made
+it ("NEWS FAILURE: bearish news (US ISM PMI), first move down, closed UP"), failures sorted first. The verdict is the
+existing `watch_verdict` / `verdict_words` read (`alert_verdict`); no alert rule, threshold or market changed. Below
+the headline: close, first minute, buy, stop, the per-release lines, the crowd, then the alert kinds. The "a day's
+range" note and the stop rule moved to one footer line.
+
+**Anticipated effect**: same alerts on the same days; a news-day close that only followed the news (Copper 12-01)
+now says "No failure" instead of reading like one.
+
 ### 2026-12-02 — Australian GDP watched for the Australian Dollar (11-22 standing word: "we should continually expand our news failure sources")
 
 **Trigger**: Shapiro in his Discord 2026-12-02, after Australia's Q3 GDP disappointed and AUD reversed up: "up close

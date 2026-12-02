@@ -1462,29 +1462,49 @@ def setup_words(direction: str, level: str, a: dict) -> str:
             f"The set up is {direction} (it fades the crowd).")
 
 
+def alert_verdict(a: dict) -> tuple[str, str]:
+    """(rank, headline) for one daily alert, verdict FIRST (operator 2026-12-02: "really hard to pick up what the news
+    failure is"). rank: 0 = a news failure (the news favoured the crowd, the close went against it), 1 = a correlation
+    failure, 2 = a news-day close with no failure read. Reuses watch_verdict / verdict_words: no new rule."""
+    d, mk = a["direction"], name_of(a["market"]).title()
+    if "news" in a["kinds"]:
+        v, _strict = watch_verdict(a.get("z"), d, a.get("news_class") or "UNKNOWN", a.get("first_minute"))
+        if v in ("failure_full", "failure"):
+            failing = [release_label(x["event"]) for x in (a.get("news_detail") or []) if x.get("class") == "WITH"]
+            head = verdict_words(v, d, a["market"])
+            if failing:      # name the release that made it: "bearish news (US ISM PMI), ..."
+                head = head.replace(" news,", f" news ({', '.join(failing)}),", 1)
+            return "0", head
+    if "correlation" in a["kinds"] and a.get("peer_z") is not None and a.get("z") is not None:
+        pm = asset_move(a["peer_z"], d)
+        return "1", f"Correlation failure: closed {_updown(a['z']).upper()} while its peers closed {_updown(pm).upper()}"
+    if "news" in a["kinds"]:
+        return "2", verdict_words(v, d, a["market"])
+    return "2", f"{mk}: " + " + ".join(a["kinds"])
+
+
+_SUMMARY = {"0": "NEWS FAILURE", "1": "CORRELATION FAILURE", "2": "No failure"}
+
+
 def format_daily_message(day: date, report_date: date, alerts: list[dict]) -> Optional[str]:
-    """The ONE daily message; None when there is no alert (silence)."""
+    """The ONE daily message; None when there is no alert (silence). Verdict first: a summary of which markets FAILED
+    the news, then one block per market led by its verdict and the release that made it."""
     if not alerts:
         return None
     from agents.market_intelligence.constants import mode_prefix
+    judged = sorted(((alert_verdict(a), a) for a in alerts), key=lambda t: (t[0][0], t[1]["market"]))
+    summary = []
+    for rank in ("0", "1", "2"):
+        names = [f"{name_of(a['market']).title()} {a['direction']}" for (r, _h), a in judged if r == rank]
+        if names:
+            summary.append(f"{'✅' if rank != '2' else '➖'} {_SUMMARY[rank]}: {', '.join(names)}")
     lines = []
-    for a in sorted(alerts, key=lambda a: a["market"]):
-        what = " + ".join(a["kinds"]) + (f" ({_event_words(a['events'])})" if a["events"] else "")
-        lines += [f"{name_of(a['market'])} {a['direction'].upper()}  {what}",
-                  f"  {setup_words(a['direction'], a['level'], a)}",
-                  f"  entry: today's close {_px(a['close'])} (or the next open)",
-                  f"  stop: {a['stop_rule']}"]
-        if a.get("bar_suspect"):
-            lines.append("  price bar looks broken (close or open outside the day's range): check the stop on a chart")
+    for (rank, head), a in judged:
         mk, d = name_of(a["market"]).title(), a["direction"]
+        what = " + ".join(a["kinds"]) + (f" ({_event_words(a['events'])})" if a["events"] else "")
+        lines += [f"{name_of(a['market'])} {d.upper()} — {head}"]
         if a.get("z") is not None:
-            lines.append(f"  {mk} closed {_updown(a['z'])} {abs(a['z']):.2f} of a day's range"
-                         " (a day's range = its 20-day average)")
-        if a.get("peer_z") is not None and "correlation" in a["kinds"]:
-            names = ", ".join(name_of(p).lower() for p, _ in PEERS.get(a["market"], []))
-            pm = asset_move(a["peer_z"], d)
-            lines.append(f"  {mk} closed {_updown(a['z']).upper() if a.get('z') is not None else 'against its peers'} "
-                         f"while its peers ({names}) closed {_updown(pm).upper()} (median {abs(pm):.2f} of a day's range)")
+            lines.append(f"  close: {_updown(a['z'])} {abs(a['z']):.2f} of a day's range")
         if "news" in a["kinds"]:
             fm = a.get("first_minute") or {}
             if fm.get("status") == "ok":
@@ -1493,19 +1513,26 @@ def format_daily_message(day: date, report_date: date, alerts: list[dict]) -> Op
                              f"({'big' if abs(am) >= FIRST_MINUTE_BIG else 'small'}; big starts at {FIRST_MINUTE_BIG:.2f})")
             else:
                 lines.append(f"  first minute: unknown ({fm.get('status', 'not read')})")
+        if a.get("peer_z") is not None and "correlation" in a["kinds"]:
+            names = ", ".join(name_of(p).lower() for p, _ in PEERS.get(a["market"], []))
+            pm = asset_move(a["peer_z"], d)
+            lines.append(f"  {mk} closed {_updown(a['z']).upper() if a.get('z') is not None else 'against its peers'} "
+                         f"while its peers ({names}) closed {_updown(pm).upper()} (median {abs(pm):.2f} of a day's range)")
+        lines += [f"  buy: today's close {_px(a['close'])} (or the next open)",
+                  f"  stop: {a['stop_rule']}"]
+        if a.get("bar_suspect"):
+            lines.append("  price bar looks broken (close or open outside the day's range): check the stop on a chart")
+        if "news" in a["kinds"]:
             lines.append(f"  news vs consensus: {news_read_words(a.get('news_class', 'UNKNOWN'), d, a['market'])}")
             for t in a.get("news_text") or []:      # one plain line per release: whose, which, the figures, why
                 lines.append(f"    {t}")
-            failing = [release_label(x["event"]) for x in (a.get("news_detail") or []) if x.get("class") == "WITH"]
-            if failing and a.get("z") is not None:
-                lines.append(f"  a news failure: {news_read('WITH', d)} news for {mk} ({', '.join(failing)}), "
-                             f"yet {mk} closed {_updown(a['z']).upper()}.")
-        lines.append("")
+        lines += [f"  {setup_words(d, a['level'], a)}", f"  alert: {what}", ""]
     return (f"{mode_prefix('paper')}{HEADER}\n"
-            f"{day.isoformat()}: {len(alerts)} failure day{'s' if len(alerts) != 1 else ''} in a set-up market "
-            f"(COT report of {report_date.isoformat()}). The stop is a daily CLOSE beyond the level, "
-            "never trailed. Yahoo closes are last trades, not settlements.\n"
-            "```\n" + "\n".join(lines).rstrip() + "\n```")
+            f"{day.isoformat()} · COT report of {report_date.isoformat()} · "
+            f"{len(alerts)} alert{'s' if len(alerts) != 1 else ''}\n" + "\n".join(summary) + "\n"
+            "```\n" + "\n".join(lines).rstrip() + "\n```\n"
+            "A day's range = its 20-day average. The stop is a daily CLOSE beyond the level, never trailed. "
+            "Yahoo closes are last trades, not settlements.")
 
 
 # ═══════════════════════════════════════════════════════════════════════════════════════════════
