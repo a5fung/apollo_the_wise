@@ -115,6 +115,10 @@ index values and whether the set up is main or close-list, and two LABELS on new
   growth and inflation are never averaged into one number: `ISM` = the headline PMI, read as growth data (like jobs /
   retail sales / GDP), and `ISM_PRICES` = the prices-paid index, read as inflation (like CPI / PCE). Both carry a
   consensus read; a card lists only the series that day's release carries.
+  Added 2026-12-02: **Australian GDP** (`AU_GDP`, GDP Growth Rate QoQ on the Australian page) carries a consensus read
+  for the Australian Dollar only: stronger Australian growth is BULLISH the Australian Dollar (the opposite of US
+  growth, which is bearish it). A figure counts only for the types of its own country's page, and it is read on the
+  session day its release belongs to (an Australian 11:30 Sydney release = the next weekday's session).
 
 **Friday confirmation:** a market that is a main set up this week and was not last week, with a failure day (N1 or
 C1) between the Wednesday after the report date and the release day, whose stop has not since been closed through.
@@ -186,6 +190,9 @@ and two sources are NOT read from the network: **OPEC+ meetings** are a dated ta
 (opec.org and www.fas.usda.gov answered 403; two guessed apps.fas.usda.gov paths answered 404).
 Since 2026-12-01 the FXEmpire US page also gives ISM (`ISM Manufacturing PMI` / `ISM Services PMI` and
 `ISM Manufacturing Prices` / `ISM Services Prices`; re-read every day with the rest of the US page).
+Since 2026-12-02 this week's Australian page is re-read every day too (one request; the alert label and the news watch
+reuse it), stored under the same source label the Monday refresh uses. A failed Australian read is one problem line,
+paged after the alerts; it never blocks the US read.
 Their rows are written by the Monday refresh (or when the last full refresh is over a week old).
 
 **STANDING STEP — every weekly CMR scoring (operator 2026-11-22: *"yes, we should continually expand our news
@@ -293,6 +300,36 @@ range" note and the stop rule moved to one footer line.
 
 **Anticipated effect**: same alerts on the same days; a news-day close that only followed the news (Copper 12-01)
 now says "No failure" instead of reading like one.
+
+### 2026-12-02 — the missed Australian Dollar alert: Australian page read every day, Australian GDP read bullish / bearish
+
+**Trigger**: Shapiro entered the Australian Dollar long at the 12-02 close on the Australian GDP news failure (Q3 GDP
+0.3% vs 0.5% forecast, released 19:30 ET Tue 12-01 = Wednesday's session; it fell, then closed UP). We sent no alert.
+Four causes, each verified: (1) the Australian page was read only in the Monday refresh, and the `AU_GDP` type went
+live 12-02 12:25 ET, so the stored calendar held no row for the day; (2) Australian figures were never scored against
+forecast; (3) a scored figure was keyed to its ET release date (12-01), while the label looks up the session day
+(12-02); (4) the Australian and US pages both name their monthly CPI "Inflation Rate MoM", so merging the pages
+would have put an Australian number into US CPI. A single-case trigger, flagged as such.
+
+**What**: (a) this week's page of every country that lists a data release (today: Australia) is read every day and
+stored under the same source label as the Monday refresh; a failed read is one problem line and never blocks the US
+read or the alerts; nothing is asked again after a refusal; an answer listing no event at all keeps the stored rows and
+is recorded, not paged. (b) A figure counts only for the types of its own country.
+(c) Surprises are keyed by session day (a release at or after 17:00 ET = the next weekday); US releases keep their own
+date (checked on the stored US answer: every scored day unchanged). (d) `AU_GDP` gets a consensus read: typical
+surprise 0.159326 = sqrt(mean((actual − forecast)²)) over the 13 releases 2023-09-06 .. 2026-09-02
+(`scripts/probes/_aud_gdp_1202/au_gdp_history.json`; a test recomputes it), and a sign: stronger Australian growth is
+bullish the Australian Dollar, no read for any other market. The words and their mirror in
+`scripts/export_cot_snapshot.sql` follow. This replaces the sentence in the entry below that `AU_GDP` carries no
+actual-vs-consensus read; Australian CPI, jobs and wages still carry none. No threshold, set-up rule or other market's
+mapping changed.
+
+**Evidence**: the day replayed as a test (close-list long: large specs 0, small 17, commercials 100; the real source
+row) now alerts "News failure: bearish news (Australia GDP), closed UP"; the same test fails on the old code. The sign
+is economic reasoning plus this one case, not a research finding.
+
+**Anticipated effect**: Australian release days are read daily (one more FXEmpire request a weekday); Australian GDP
+days (about four a year) are labelled bullish / bearish instead of "no clear read". No orders, no sizing.
 
 ### 2026-12-02 — Australian GDP watched for the Australian Dollar (11-22 standing word: "we should continually expand our news failure sources")
 

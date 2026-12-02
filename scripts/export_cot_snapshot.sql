@@ -99,7 +99,7 @@ peerdef(market, peer_list) AS (
 newsdef(event_type, country, release, family, cause_up, cause_down) AS (
     VALUES
         ('AU_CPI', 'Australia', 'CPI inflation', NULL, NULL, NULL),
-        ('AU_GDP', 'Australia', 'GDP', NULL, NULL, NULL),
+        ('AU_GDP', 'Australia', 'GDP', 'au_growth', 'stronger Australian growth', 'weaker Australian growth'),
         ('AU_JOBS', 'Australia', 'jobs report', NULL, NULL, NULL),
         ('AU_WAGES', 'Australia', 'wage price index', NULL, NULL, NULL),
         ('BOC', 'Canada', 'Bank of Canada rate decision', NULL, NULL, NULL),
@@ -156,6 +156,7 @@ whygrp(market, grp) AS (
 ),
 whydef(family, grp, sign, effect_up, effect_down) AS (
     VALUES
+        ('au_growth', 'usd_fx', 1, 'lifts Australian interest rates and the {mk}', 'lowers Australian interest rates and the {mk}'),
         ('earnings', 'equities', 1, 'lifts large US stocks broadly', 'weighs on large US stocks broadly'),
         ('fed', 'bonds', -1, 'lifts US interest rates, and bond prices fall as yields rise', 'lowers US interest rates, and bond prices rise as yields fall'),
         ('fed', 'crypto', -1, 'lifts US interest rates and the dollar, which weighs on risky assets', 'lowers US interest rates and the dollar, which supports risky assets'),

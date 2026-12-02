@@ -233,6 +233,26 @@ FX_COUNTRY_EVENTS: dict[str, dict[str, str]] = {
     "switzerland": {"SNB Interest Rate Decision": "SNB"},
 }
 FX_CENTRAL_BANKS = FX_COUNTRY_EVENTS   # the countries read besides the US (loops iterate the keys)
+# The pages read EVERY day, not only in the weekly refresh (2026-12-02): a country that lists a DATA release, not only
+# its central bank's rate decision (today: australia). The source lists a release late and can move one, and a type
+# added mid-week has no stored row until its page is read: AU_GDP went live 12-02 12:25 ET, the Monday refresh had
+# already run, and that day's Australian Dollar news failure was not alerted.
+_RATE_DECISIONS = frozenset({"ECB", "BOE", "BOJ", "BOC", "RBA", "SNB"})
+FX_DAILY_COUNTRIES: tuple[str, ...] = tuple(c for c, names in FX_COUNTRY_EVENTS.items()
+                                            if set(names.values()) - _RATE_DECISIONS)
+_TYPE_COUNTRY = {t: c for c, names in FX_COUNTRY_EVENTS.items() for t in names.values()}
+
+
+def fx_source(country: str) -> str:
+    """The source label a country's calendar rows carry (the weekly and the daily read must agree on it)."""
+    return f"fxempire.com economic calendar ({country})"
+
+
+def surprise_country(event_type: str) -> str:
+    """The FXEmpire page a type's figures are read from: its own country's, else the US page."""
+    return _TYPE_COUNTRY.get(event_type, "united-states")
+
+
 # Standing release times (news_calendar_times.csv conventions) — used when a source gives a date without a time.
 RELEASE_CONVENTION: dict[str, tuple[int, int, str]] = {
     "CPI": (8, 30, "America/New_York"), "PPI": (8, 30, "America/New_York"), "NFP": (8, 30, "America/New_York"),
@@ -252,7 +272,8 @@ RELEASE_CONVENTION: dict[str, tuple[int, int, str]] = {
 
 # Actual-vs-consensus components (event_surprises.py COMP): type -> [(FXEmpire series, sign, rms)]. rms = the root
 # mean square of (actual - forecast) for that series over 2023-08..2026-11, computed in ~/cmr_lab
-# (data/event_surprises_components.csv) and FROZEN here; z = sign * (actual - forecast) / rms.
+# (data/event_surprises_components.csv) and FROZEN here; z = sign * (actual - forecast) / rms. A type is read on its OWN
+# country's page only (`surprise_country`): the Australian "Inflation Rate MoM" never enters the US CPI number.
 SURPRISE_COMPONENTS: dict[str, list[tuple[str, int, float]]] = {
     "CPI": [("Inflation Rate MoM", 1, 0.1), ("Core Inflation Rate MoM", 1, 0.0931891),
             ("Inflation Rate YoY", 1, 0.122474), ("Core Inflation Rate YoY", 1, 0.114708)],
@@ -275,6 +296,11 @@ SURPRISE_COMPONENTS: dict[str, list[tuple[str, int, float]]] = {
     "EIA_GASOLINE": [("EIA Gasoline Stocks Change", 1, 2687560.0)],
     "EIA_DISTILLATE": [("EIA Distillate Stocks Change", 1, 2365150.0)],
     "EIA_NATGAS": [("EIA Natural Gas Stocks Change", 1, 9.47194)],
+    # Australian GDP (2026-12-02), the australia page. rms = sqrt(mean((actual - forecast)^2)) over the 13 releases
+    # 2023-09-06 .. 2026-09-02 = sqrt(0.33 / 13) = 0.159326 (the same formula as the lab's event_surprises.py; the
+    # history is scripts/probes/_aud_gdp_1202/au_gdp_history.json and a test recomputes it). The quarter-on-quarter
+    # rate, NOT annualized. AU_CPI / AU_JOBS / AU_WAGES still carry no consensus read.
+    "AU_GDP": [("GDP Growth Rate QoQ", 1, 0.159326)],
 }
 # EPS surprise % rms per ticker, same window, same source (yfinance earnings dates); z = surprise% / rms.
 EARNINGS_RMS = {"AAPL": 5.0821, "AMZN": 69.4314, "AVGO": 2.9774, "GOOGL": 67.0832, "INTC": 1367.1919,
@@ -589,20 +615,24 @@ def _fx_ts(e: dict) -> Optional[datetime]:
         return None
 
 
-def surprises_from_fx(events: list[dict]) -> dict[tuple, dict]:
-    """{(ET date, surprise type): {z, text}} from FXEmpire rows that carry an ACTUAL. z = mean over the type's
-    components of sign * (actual - forecast) / rms; FOMC: +-9 on any surprise, 0 when the decision was the forecast."""
+def surprises_from_fx(events: list[dict], country: str = "united-states") -> dict[tuple, dict]:
+    """{(session day, surprise type): {z, text}} from FXEmpire rows that carry an ACTUAL. z = mean over the type's
+    components of sign * (actual - forecast) / rms; FOMC: +-9 on any surprise, 0 when the decision was the forecast.
+    The day is the daily SESSION the release belongs to (`session_date`, as the calendar rows and `news_class` use): an
+    Australian release at 19:30 ET belongs to the next weekday; a US one (08:30 .. 14:00 ET) to its own date. A row
+    counts only for the types of ITS country: its own `country` field, else `country` (rows built without one)."""
     by_name: dict[tuple, dict] = {}
     for e in events:
         ts = _fx_ts(e)
         if ts is not None:
-            by_name[(ts.date(), str(e.get("name", "")).strip())] = e
+            by_name[(session_date(ts), str(e.get("country") or country).strip(), str(e.get("name", "")).strip())] = e
     out: dict[tuple, dict] = {}
     for typ, comps in SURPRISE_COMPONENTS.items():
+        own = surprise_country(typ)
         for d in {k[0] for k in by_name}:
             zs, parts, ser = [], [], []
             for series, sign, rms in comps:
-                e = by_name.get((d, series))
+                e = by_name.get((d, own, series))
                 if e is None:
                     continue
                 gas = series == "EIA Natural Gas Stocks Change"
@@ -637,6 +667,8 @@ def news_sign(event_type: str, market: str) -> Optional[int]:
         return -1 if market in _EIA_OF else None
     if event_type == "EIA_NATGAS":
         return -1 if market == "natural_gas" else None
+    if event_type == "AU_GDP":      # growth, but AUSTRALIA's: stronger growth lifts Australian rates and its currency
+        return 1 if market == "australian_dollar" else None
     if event_type in _INFLATION or event_type == "FOMC" or event_type in _GROWTH:
         g = event_type in _GROWTH
         if sec == "equities":
@@ -863,7 +895,8 @@ def _fx_names_of_type() -> dict[str, list[str]]:
 
 _FX_NAMES_OF_TYPE = _fx_names_of_type()
 _US_NAME_TYPE = {s: ("EIA_PETRO" if t in ("EIA_CRUDE", "EIA_GASOLINE", "EIA_DISTILLATE") else t)
-                 for t, comps in SURPRISE_COMPONENTS.items() for s, _sg, _rms in comps}
+                 for t, comps in SURPRISE_COMPONENTS.items() if surprise_country(t) == "united-states"
+                 for s, _sg, _rms in comps}
 _SERIES_LABEL = {
     "Non Farm Payrolls": "payrolls", "Unemployment Rate": "unemployment", "Inflation Rate MoM": "CPI m/m",
     "Core Inflation Rate MoM": "core CPI m/m", "Inflation Rate YoY": "CPI y/y", "Core Inflation Rate YoY": "core CPI y/y",
@@ -872,6 +905,7 @@ _SERIES_LABEL = {
     # the US GDP series are the quarterly rate ANNUALIZED (4.3% = a 4.3% yearly pace, not 4.3% in one quarter)
     "GDP Growth Rate QoQ Adv": "GDP q/q annualized", "GDP Growth Rate QoQ 2nd Est": "GDP q/q annualized",
     "GDP Growth Rate QoQ Final": "GDP q/q annualized",
+    "GDP Growth Rate QoQ": "GDP q/q",                # Australia's: the plain quarterly rate, not annualized
     "Fed Interest Rate Decision": "the Fed rate", "PCE Price Index MoM": "PCE m/m", "Core PCE Price Index MoM": "core PCE m/m",
     "PCE Price Index YoY": "PCE y/y", "Core PCE Price Index YoY": "core PCE y/y",
     "ISM Manufacturing PMI": "ISM manufacturing PMI", "ISM Services PMI": "ISM services PMI",
@@ -888,6 +922,7 @@ _NEWS_WORDS = {
     "NFP": ("jobs stronger than forecast", "jobs weaker than forecast"),
     "RETAIL": ("retail sales stronger than forecast", "retail sales weaker than forecast"),
     "GDP": ("growth stronger than forecast", "growth weaker than forecast"),
+    "AU_GDP": ("growth stronger than forecast", "growth weaker than forecast"),
     "ISM": ("business activity stronger than forecast", "business activity weaker than forecast"),
     "FOMC": ("a rate above forecast (a hawkish surprise)", "a rate below forecast (a dovish surprise)"),
     "EIA_PETRO": ("a bigger stock build, or a smaller draw, than forecast",
@@ -964,6 +999,7 @@ def release_label(event_type: str, series: Optional[list] = None) -> str:
 
 # A surprise in the event's own words, per series: the sign is already applied (unemployment above forecast = weaker).
 _SERIES_ADJ = {**{t: ("hotter", "cooler") for t in _INFLATION}, "GDP": ("stronger", "weaker"),
+               "AU_GDP": ("stronger", "weaker"),
                "NFP": ("stronger", "weaker"), "RETAIL": ("stronger", "weaker"), "ISM": ("stronger", "weaker"),
                "FOMC": ("higher", "lower"),
                "EIA_PETRO": ("more in storage", "less in storage"), "EIA_NATGAS": ("more in storage", "less in storage"),
@@ -1026,11 +1062,12 @@ def series_figures(series, with_why: bool = False) -> str:
 # market's name, '{tk}' = the company ticker. A pair with no entry (news_sign 0 = no clear read, None = no mapping)
 # prints the fact and no reason: never an invented one.
 WHY_FAMILY = {**{t: "inflation" for t in sorted(_INFLATION)}, **{t: "growth" for t in sorted(_GROWTH)}, "FOMC": "fed",
-              "EIA_PETRO": "oil_stocks", "EIA_NATGAS": "gas_stocks", "EARN": "earnings"}
+              "EIA_PETRO": "oil_stocks", "EIA_NATGAS": "gas_stocks", "EARN": "earnings", "AU_GDP": "au_growth"}
 WHY_CAUSE = {
     "CPI": ("hotter US inflation", "cooler US inflation"),
     "PPI": ("hotter US producer-price inflation", "cooler US producer-price inflation"),
     "PCE": ("hotter US inflation", "cooler US inflation"), "GDP": ("stronger US growth", "weaker US growth"),
+    "AU_GDP": ("stronger Australian growth", "weaker Australian growth"),
     "ISM": ("stronger US business activity", "weaker US business activity"),
     "ISM_PRICES": ("hotter US business input prices", "cooler US business input prices"),
     "RETAIL": ("stronger US consumer spending", "weaker US consumer spending"),
@@ -1065,6 +1102,10 @@ WHY: dict[tuple[str, str], tuple[int, str, str]] = {
     # (small_caps = the Russell: the mega-cap earnings it does not hold have no mapping there)
     **{(fam, "crypto"): _RATES_CRYPTO for fam in ("inflation", "fed")},      # growth: no clear read for crypto
     ("growth", "copper"): (1, "means more demand for industrial metals", "means less demand for industrial metals"),
+    # Australia's own growth (AU_GDP): the OPPOSITE sign to US growth for a currency quoted against the dollar. Only the
+    # Australian Dollar has a mapping (news_sign), so only it ever prints this chain.
+    ("au_growth", "usd_fx"): (1, "lifts Australian interest rates and the {mk}",
+                              "lowers Australian interest rates and the {mk}"),
     ("oil_stocks", "oil"): (-1, "means more {mk} supply on hand", "means less {mk} supply on hand"),
     ("gas_stocks", "natgas"): (-1, "means more gas supply on hand", "means less gas supply on hand"),
     # no index-membership claim: not every one of the ten companies is in the Dow
@@ -1142,7 +1183,7 @@ def fill_news_item_from_fx(item: dict, market: str, direction: str, day: date, f
     Raises ValueError unless the rows reproduce the stored class and z: a figure that did not make the alert is never
     attached to it."""
     ev = item.get("event") or ""
-    nc = news_class(ev, market, direction, day, surprises_from_fx(fx_rows))
+    nc = news_class(ev, market, direction, day, surprises_from_fx(fx_rows, surprise_country(ev)))
     z = item.get("z")
     if nc.get("z") is None or z is None or abs(nc["z"] - float(z)) > 1e-9 or nc["cls"] != item.get("class"):
         raise ValueError(f"{market} {ev} {day}: rows give class {nc.get('cls')} z {nc.get('z')}, "
@@ -1359,7 +1400,8 @@ def frozen_news_class(event_type: str, market: str, direction: str, day: date, s
         sur = {(day, event_type): {"z": (a - f) / abs(f) * 100 / EARNINGS_RMS[tk], "text": f"{tk} EPS {pairs[0][2]} vs {pairs[0][1]}"}}
     else:
         ts = datetime(day.year, day.month, day.day, 12, 0, tzinfo=_ET).isoformat()
-        sur = surprises_from_fx([{"date": ts, "name": n, "forecast": f, "actual": a} for n, f, a in pairs])
+        sur = surprises_from_fx([{"date": ts, "name": n, "forecast": f, "actual": a} for n, f, a in pairs],
+                                surprise_country(event_type))
     nc = news_class(event_type, market, direction, day, sur)
     return None if nc["cls"] == "UNKNOWN" else nc
 
@@ -2003,6 +2045,46 @@ async def refresh_this_week(io: Io, today: date) -> list[dict]:
     return events
 
 
+async def refresh_abroad_this_week(io: Io, today: date, cache: Optional[dict] = None,
+                                   raw_out: Optional[dict] = None) -> tuple[dict, dict, bool]:
+    """EVERY day: this week's page of each country in FX_DAILY_COUNTRIES (today: australia), read fresh and stored under
+    that country's own source label — the label the weekly refresh uses, so the two agree. The answer is kept in `cache`
+    under the page key the alert label and the news watch read: one request per country per run, and its actuals are the
+    day's consensus numbers. The read starts on the Sunday (a Monday-session release is stamped Sunday evening ET).
+    `raw_out`: what a full refresh read a moment ago in this run; a country it holds is not asked a second time.
+    -> ({country: rows stored}, {country: why it could not be read}, whether FXEmpire may still be asked). A failed read
+    touches nothing stored. An answer with no event at all also touches nothing and is RECORDED, not paged (the stored
+    australia answer of 2026-11-17 holds 2 to 30 events in every week, but no holiday week was seen: a quiet week must
+    not page every day; a reshaped body already raises in the reader). A week that lists events but no WATCHED release
+    is normal and only clears that week's later rows."""
+    monday = today - timedelta(days=today.weekday())
+    sunday = monday + timedelta(days=6)
+    stored: dict = {}
+    errors: dict[str, str] = {}
+    for country in FX_DAILY_COUNTRIES:
+        try:
+            if country in (raw_out or {}):
+                events = raw_out[country]
+                if cache is not None:
+                    cache[_page_key(country, today)] = events
+            else:
+                await asyncio.to_thread(io.pause, 1.5)
+                events = await _cached(cache, _page_key(country, today), io.fxempire, country,
+                                       monday - timedelta(days=1), sunday)
+            if not events:
+                stored[country] = "no event listed this week: the stored rows are kept"
+                continue
+            rows = [r for r in calendar_rows_from_fx(events, country) if monday <= r["event_date"] <= sunday]
+            await io.replace_calendar(today, rows, [fx_source(country)], sunday)
+            stored[country] = len(rows)
+        except Exception as e:  # loud-ok: returned to the caller, which pages it after the alerts and records it
+            logger.warning(f"cot: this week's {country} calendar could not be read: {type(e).__name__}: {e}")
+            errors[country] = f"{type(e).__name__}: {e}"[:200]
+            if isinstance(e, CalendarRefused):
+                return stored, errors, False
+    return stored, errors, True
+
+
 async def read_past_calendar(io: Io, d0: date, d1: date, fx_ok: bool = True) -> tuple[list[dict], list[str]]:
     """The news days d0..d1 read from the SOURCES instead of the table, for a Friday check whose window starts before
     the table does (a new install). US weeks before this one (this week's is read fresh every day), the central-bank
@@ -2363,6 +2445,19 @@ async def _daily_body(io: Io, today: date, res: dict, problems: list[str], held:
     except Exception as e:  # loud-ok: recorded in the audit row; the run raises after it
         res["calendar"] = {"error": f"{type(e).__name__}: {e}"[:200]}
         problems.append(f"calendar refresh failed (news alerts may be blind): {type(e).__name__}: {e}")
+    # 1b. every day too: this week's page of each country that lists a data release (Australia). AFTER the US reads and
+    #     in its own guard: a failure here is one plain problem line and never touches the US read or the alerts. Not
+    #     asked at all once FXEmpire has refused a request in this run.
+    if fx_ok and not any(str(v).startswith("REFUSED") for v in ((res.get("calendar") or {}).get("errors") or {}).values()):
+        try:
+            got, bad, fx_ok = await refresh_abroad_this_week(io, today, cache, raw_out)
+            res["calendar_abroad"] = {"rows": got, "errors": bad}
+            for country, why in sorted(bad.items()):
+                problems.append(f"this week's {country.replace('-', ' ').title()} calendar could not be read "
+                                f"(its news alerts may be blind): {why}")
+        except Exception as e:  # loud-ok: recorded in the audit row; the run raises after it
+            res["calendar_abroad"] = {"error": f"{type(e).__name__}: {e}"[:200]}
+            problems.append(f"the daily read of the other countries' calendars failed: {type(e).__name__}: {e}")
 
     # 2. a holiday-delayed CFTC release (Mon-Thu; Friday belongs to cot_weekly). AFTER the calendar read: its Friday
     #    check reads this week's events, and is told whether today's read failed.
@@ -2565,14 +2660,16 @@ async def _label(io: Io, today: date, alerts: list[dict], res: dict, week_events
                                                                      _num_text(e["estimate"]), event_type=t)]}
         except Exception as e:  # loud-ok: the label reads 'unknown' and the reason is in the audit row
             label_errors[t] = _err_text(e)
-    # A non-US release (Australian CPI, a central bank): no surprise is scored, but its figures are printed. Its country
-    # page is read once per run (the news watch reuses the read, so no extra request).
+    # A non-US release (Australian GDP, a central bank): its figures are printed, and scored where the type has a
+    # consensus read (AU_GDP; the row's own country, never the US types). Its country page is read once per run (the
+    # daily Australian read and the news watch share it, so no extra request).
     page_exp: dict = {}
     if fx_ok:
         for country in _pages_for(types):
             try:
-                page_exp.update(expectations_from_fx(await _cached(cache, _page_key(country, today), io.fxempire,
-                                                                    country, today - timedelta(days=1), today), country))
+                page = await _cached(cache, _page_key(country, today), io.fxempire, country, today - timedelta(days=1), today)
+                page_exp.update(expectations_from_fx(page, country))
+                surprises.update(surprises_from_fx(page, country))
             except Exception as e:  # loud-ok: the line prints without figures; the reason is in the audit row
                 label_errors[f"fxempire {country}"] = _err_text(e)
                 if isinstance(e, CalendarRefused):
@@ -2670,8 +2767,10 @@ async def _watch_judge(io: Io, today: date, now: datetime, nw: dict, ctx: dict, 
         for country in _pages_for(types):           # a non-US event today: that page, for its actual (one read per run)
             if fx_ok:
                 try:
-                    exp.update(expectations_from_fx(await _cached(
-                        cache, _page_key(country, today), io.fxempire, country, today - timedelta(days=1), today), country))
+                    page = await _cached(cache, _page_key(country, today), io.fxempire, country,
+                                         today - timedelta(days=1), today)
+                    exp.update(expectations_from_fx(page, country))
+                    surprises.update(surprises_from_fx(page, country))
                 except Exception as e:  # loud-ok: recorded; the card keeps the forecast it holds
                     nw["errors"][f"fxempire {country}"] = _err_text(e)
                     fx_ok = fx_ok and not isinstance(e, CalendarRefused)

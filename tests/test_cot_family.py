@@ -472,7 +472,11 @@ class FakeIo(cf.Io):
         if self.fx_exc:
             raise self.fx_exc
         if country != "united-states":
-            return list(self.fx_bank.get(country, []))
+            # every real page lists SOMETHING in a week (an answer with no event at all is a failed read): a country
+            # with no fixture answers one unwatched row
+            return list(self.fx_bank.get(country, [{"name": "Westpac Leading Index MoM", "country": country,
+                                                    "actual": "0%", "forecast": "-0.2%",
+                                                    "date": f"{d1.isoformat()}T00:30:00.000Z"}]))
         if d0 in self.fx_weeks:
             return list(self.fx_weeks[d0])
         thu = d0 - timedelta(days=d0.weekday()) + timedelta(days=3)
@@ -807,8 +811,10 @@ def test_the_calendar_is_read_fresh_every_day_and_in_full_weekly():
     io.fx = [_fx("Inflation Rate MoM", "0.4%", "0.2%")]         # CPI is today; the PPI the source no longer lists is gone
     res = _run(cf.run_daily(WED, io, AFTER_CLOSE))
     # this week's read, then the news watch's one extra read of NEXT week (its figures; a trigger row replaces that week's rows)
-    assert res["alerts"] == 1 and "calendar" not in res and io.fx_calls == [("united-states", date(2026, 11, 9)),
-                                                                           ("united-states", date(2026, 11, 16))]
+    # ... and, since 2026-12-02, this week's Australian page (from the Sunday: a Monday-session release is stamped then)
+    assert res["alerts"] == 1 and "calendar" not in res and io.fx_calls == [
+        ("united-states", date(2026, 11, 9)), ("australia", date(2026, 11, 8)), ("united-states", date(2026, 11, 16))]
+    assert res["calendar_abroad"] == {"rows": {"australia": 0}, "errors": {}}
     assert {(r["event_date"], r["event_type"]) for r in io.cal} == {
         (WED, "CPI"), (date(2026, 11, 12), "EIA_NATGAS"), (date(2026, 11, 10), "WASDE"), (date(2026, 11, 19), "EIA_NATGAS")}
     io = _daily_io()
@@ -1754,7 +1760,8 @@ def test_upcoming_rows_follow_the_newest_week_and_todays_rows_follow_the_week_kn
 def test_the_next_weeks_page_is_read_once_and_a_bad_read_is_recorded_not_paged():
     io = _nfp_io()
     res = _run(cf.run_daily(WED, io, AFTER_CLOSE))
-    assert io.fx_calls == [("united-states", date(2026, 11, 9)), ("united-states", date(2026, 11, 16))]
+    assert io.fx_calls == [("united-states", date(2026, 11, 9)), ("australia", date(2026, 11, 8)),
+                           ("united-states", date(2026, 11, 16))]
     assert res["problems"] == []
     # an empty answer for next week: recorded, the stored calendar rows kept, no page
     io = _nfp_io()
@@ -1925,8 +1932,12 @@ def test_a_refusal_on_a_country_page_stops_the_next_weeks_request_too():
                 raise cf.CalendarRefused("429")
             return super().fxempire(country, d0, d1)
     io.__class__ = Refuse
-    res = _run(cf.run_daily(WED, io, AFTER_CLOSE))
-    assert "fxempire australia" in res["news_watch"]["errors"] and res["problems"] == []
+    # since 2026-12-02 the Australian page is read every day: its refusal is a problem line (paged after the audit row)
+    with pytest.raises(cf.CotError, match="this week's Australia calendar could not be read"):
+        _run(cf.run_daily(WED, io, AFTER_CLOSE))
+    res = io.audits[0][2]
+    assert res["calendar_abroad"]["errors"]["australia"].startswith("CalendarRefused") and len(res["problems"]) == 1
+    assert res["alerts"] >= 1 and len(io.sent) == 1                  # the alerts went out first
     assert io.fx_calls == [("united-states", date(2026, 11, 9))]     # the refused call is not recorded, and no next-week request follows it
 
 
@@ -2296,12 +2307,14 @@ def test_a_non_us_release_prints_its_own_page_figures_read_once_per_run():
     io = _au_io()
     res = _run(cf.run_daily(WED, io, AFTER_CLOSE))
     assert res["alerts"] == 1 and res["sent"] is True and res["problems"] == []
-    item = io.alerts[(WED, "australian_dollar", "long", "news")]["detail"]["news"][0]
+    item = next(i for i in io.alerts[(WED, "australian_dollar", "long", "news")]["detail"]["news"] if i["event"] == "AU_CPI")
     assert item["release"] == "Australia CPI inflation (October)" and item["country"] == "Australia"
     assert (item["series"][0]["actual"], item["series"][0]["forecast"], item["series"][0]["vs"]) == ("0.5%", "0.4%", "above forecast")
     assert item["class"] == "UNKNOWN" and item["why"] == ""                     # no read is mapped: the fact, no reason
     assert "Australia CPI inflation (October): CPI m/m 0.5% vs 0.4% forecast (previous 0.8%): above forecast" in io.sent[0]
-    assert [c for c in io.fx_calls if c[0] == "australia"] == [("australia", date(2026, 11, 10))]   # the watch reused it
+    # ONE request: the daily read of the Australian week (from the Sunday); the label and the watch reuse it
+    assert [c for c in io.fx_calls if c[0] == "australia"] == [("australia", date(2026, 11, 8))]
+    assert (WED, "AU_CPI", cf.fx_source("australia")) in {(r["event_date"], r["event_type"], r["source"]) for r in io.cal}
     assert io.watch[(WED, "AU_CPI", "australian_dollar")]["series"][0]["actual"] == "0.5%"
 
 
@@ -2314,10 +2327,13 @@ def test_a_refused_country_page_never_blocks_the_alert():
             return super().fxempire(country, d0, d1)
     io = _au_io()
     io.__class__ = Refuse
-    res = _run(cf.run_daily(WED, io, AFTER_CLOSE))
-    assert res["alerts"] == 1 and res["sent"] is True and res["problems"] == []
-    assert "fxempire australia" in res["label_errors"]
-    item = io.alerts[(WED, "australian_dollar", "long", "news")]["detail"]["news"][0]
+    # the alert goes out; the refused page is ONE plain problem line, paged after the audit row (2026-12-02)
+    with pytest.raises(cf.CotError, match="this week's Australia calendar could not be read"):
+        _run(cf.run_daily(WED, io, AFTER_CLOSE))
+    res = io.audits[0][2]
+    assert res["alerts"] == 1 and res["sent"] is True and len(io.sent) == 1 and len(res["problems"]) == 1
+    assert res["calendar_abroad"]["errors"]["australia"].startswith("CalendarRefused")
+    item = next(i for i in io.alerts[(WED, "australian_dollar", "long", "news")]["detail"]["news"] if i["event"] == "AU_CPI")
     assert item["series"] == [] and item["text"] == ("Australia CPI inflation → no bullish / bearish read is mapped for this "
                                                      "release on Australian Dollar")
     assert len([c for c in io.fx_calls if c[0] == "australia"]) == 1            # a refusal is not asked again
@@ -2544,3 +2560,197 @@ def test_daily_alert_on_an_ism_day_carries_both_items_each_with_its_own_read():
     assert "US ISM PMI" in io.sent[0] and "US ISM prices paid" in io.sent[0]
     assert "consensus" not in res.get("label_errors", {})
     assert {(r["event_type"], r["event_date"]) for r in io.cal} >= {("ISM", WED), ("ISM_PRICES", WED)}   # re-read from the US page
+
+
+# ── 2026-12-02: the missed Australian Dollar alert. Shapiro entered AUD long at the close on an Australian GDP news
+# failure (Q3 GDP 0.3% vs 0.5% forecast, released 19:30 ET Tue 12-01 = Wednesday's session; AUD fell, then closed UP).
+# We sent nothing: the Australian page was read on Mondays only, Australian figures were never scored, a scored one
+# would have been keyed to the ET release DATE (12-01) instead of its session (12-02), and the Australian CPI row
+# shares its name with the US one. ──
+AU_DAY = date(2026, 12, 2)
+AU_REPORT = date(2026, 11, 24)
+AU_GDP_ROW = {"country": "australia", "name": "GDP Growth Rate QoQ", "date": "2026-12-02T00:30:00.000Z",
+              "forecast": "0.5%", "actual": "0.3%", "previous": "0.5%", "reference": "Q3"}
+# (release date, forecast, actual): the 13 releases 2023-09-06 .. 2026-09-02, copied from
+# scripts/probes/_aud_gdp_1202/au_gdp_history.json (machine-local; compared below where the file is present)
+AU_GDP_HISTORY = [("2023-09-06", 0.3, 0.4), ("2023-12-06", 0.4, 0.2), ("2024-03-06", 0.3, 0.2), ("2024-06-05", 0.2, 0.1),
+                  ("2024-09-04", 0.3, 0.2), ("2024-12-04", 0.4, 0.3), ("2025-03-05", 0.5, 0.6), ("2025-06-04", 0.4, 0.2),
+                  ("2025-09-03", 0.5, 0.6), ("2025-12-03", 0.7, 0.4), ("2026-03-04", 0.6, 0.8), ("2026-06-03", 0.5, 0.3),
+                  ("2026-09-02", 0.3, 0.4)]
+
+
+def _aud_gdp_io(close=101.0):
+    """Wednesday 12-02 as it was: AUD on the close list LONG (large specs 0, small 17, commercials 100), closing UP.
+    The stored calendar holds NO Australian GDP row (the type went live after Monday's refresh): only the source does."""
+    io = FakeIo()
+    io.weeks[AU_REPORT] = {"known_from": date(2026, 11, 27), "sent": "x",
+                           "rows": {"australian_dollar": _ix(100, 0, 17, None, "long"), "corn": _ix(50, 50, 50)}}
+    io.bars = {"6A=F": bars_to(AU_DAY, close)}
+    io.cftc_rows = [("088691", AU_REPORT, 1, 2, 3, 4)]
+    io.fx_bank["australia"] = [dict(AU_GDP_ROW)]
+    return io
+
+
+def test_replay_2026_12_02_the_australian_gdp_news_failure_alerts():
+    io = _aud_gdp_io()
+    res = _run(cf.run_daily(AU_DAY, io, datetime(2026, 12, 2, 17, 15, tzinfo=_ET)))
+    assert res["problems"] == [] and res["alerts"] == 1 and res["sent"] is True and len(io.sent) == 1
+    # cause 1: the Australian week is read every day, and its row lands under the label the Monday refresh uses
+    assert ("australia", date(2026, 11, 29)) in io.fx_calls and res["calendar_abroad"] == {"rows": {"australia": 1}, "errors": {}}
+    stored = [r for r in io.cal if r["event_type"] == "AU_GDP"]
+    assert [(r["event_date"], r["source"]) for r in stored] == [(AU_DAY, "fxempire.com economic calendar (australia)")]
+    assert stored[0]["release_et"] == datetime(2026, 12, 1, 19, 30, tzinfo=_ET)
+    row = io.alerts[(AU_DAY, "australian_dollar", "long", "news")]
+    assert row["events"] == "AU_GDP" and set(k[3] for k in io.alerts) == {"news"}
+    # causes 2 + 3: weaker Australian growth is bearish AUD = the news the (short) crowd wanted, read on its session day
+    assert row["news_class"] == "WITH"
+    item = row["detail"]["news"][0]
+    assert item["z"] == pytest.approx(-0.2 / 0.159326) and item["read"] == "bearish" and item["release"] == "Australia GDP (Q3)"
+    assert item["text"] == ("Australia GDP (Q3): GDP q/q 0.3% vs 0.5% forecast (previous 0.5%) → weaker Australian growth "
+                            "lowers Australian interest rates and the Australian Dollar → bearish Australian Dollar")
+    msg = io.sent[0]
+    head = next(ln for ln in msg.splitlines() if ln.startswith("AUSTRALIAN DOLLAR LONG — "))
+    assert head == "AUSTRALIAN DOLLAR LONG — News failure: bearish news (Australia GDP), closed UP"
+    assert "✅ NEWS FAILURE: Australian Dollar long" in msg and "news vs consensus: bearish Australian Dollar" in msg
+    assert len([c for c in io.fx_calls if c[0] == "australia"]) == 1            # one request: label and watch reuse it
+    w = io.watch[(AU_DAY, "AU_GDP", "australian_dollar")]
+    assert (w["verdict"], w["news_class"], w["alerted"], w["read"]) == ("failure", "WITH", True, "mapped")
+    # with the first minute going the crowd's way (down) it is the full three-step failure
+    io = _aud_gdp_io()
+    rel = datetime(2026, 12, 1, 19, 30, tzinfo=_ET)
+    io.minutes["6A=F"] = [(rel - timedelta(minutes=1), 100.0), (rel, 99.0)]
+    _run(cf.run_daily(AU_DAY, io, datetime(2026, 12, 2, 17, 15, tzinfo=_ET)))
+    assert "AUSTRALIAN DOLLAR LONG — NEWS FAILURE: bearish news (Australia GDP), first move down, closed UP" in io.sent[0]
+    # the same day closing DOWN (with the crowd): no alert
+    io = _aud_gdp_io(close=99.0)
+    res = _run(cf.run_daily(AU_DAY, io, datetime(2026, 12, 2, 17, 15, tzinfo=_ET)))
+    assert res["alerts"] == 0 and io.sent == [] and io.watch[(AU_DAY, "AU_GDP", "australian_dollar")]["verdict"] == "followed_news"
+
+
+def test_the_stored_australian_answer_still_parses_and_scores():
+    au = _probe("australia")
+    rows = [r for r in cf.calendar_rows_from_fx(au, "australia") if r["event_type"] == "AU_GDP"]
+    assert [r["event_date"] for r in rows] == [date(2026, 9, 2)]
+    sur = cf.surprises_from_fx(au)                              # the real rows carry their own country
+    assert {k for k in sur if k[1] == "AU_GDP"} == {(date(2026, 9, 2), "AU_GDP")}
+    assert sur[(date(2026, 9, 2), "AU_GDP")]["z"] == pytest.approx(0.1 / 0.159326)      # 0.4% vs 0.3% forecast
+    assert {k[1] for k in sur} == {"AU_GDP"}                    # no US type is ever scored off the Australian page
+    assert not any(k[1].startswith("AU_") for k in cf.surprises_from_fx(_probe("united-states")))
+
+
+def test_the_au_gdp_rms_equals_a_recompute_from_its_history():
+    """sqrt(mean((actual - forecast)^2)) over the 13 releases 2023-09-06 .. 2026-09-02 = sqrt(0.33 / 13)."""
+    import json
+    assert len(AU_GDP_HISTORY) == 13
+    rms = (sum((a - f) ** 2 for _d, f, a in AU_GDP_HISTORY) / 13) ** 0.5
+    assert cf.SURPRISE_COMPONENTS["AU_GDP"] == [("GDP Growth Rate QoQ", 1, 0.159326)] and rms == pytest.approx(0.159326, rel=1e-5)
+    f = REPO / "scripts" / "probes" / "_aud_gdp_1202" / "au_gdp_history.json"
+    if f.exists():                                             # [date, forecast, actual, previous] per release
+        got = [(d, cf.parse_number(fc), cf.parse_number(ac)) for d, fc, ac, _p in json.loads(f.read_text())
+               if "2023-09-06" <= d <= "2026-09-02"]
+        assert got == AU_GDP_HISTORY
+
+
+def test_australian_growth_is_bullish_aud_and_maps_nowhere_else():
+    assert cf.news_sign("AU_GDP", "australian_dollar") == 1 and cf.news_sign("GDP", "australian_dollar") == -1
+    assert all(cf.news_sign("AU_GDP", m) is None for m in cf.MARKETS if m != "australian_dollar")
+    for t in ("AU_CPI", "AU_JOBS", "AU_WAGES", "RBA", "RBA_MINUTES"):      # still no consensus read
+        assert t not in cf.SURPRISE_COMPONENTS and cf.news_sign(t, "australian_dollar") is None
+    assert cf.why_words("AU_GDP", "australian_dollar", 1.0) == (
+        "stronger Australian growth lifts Australian interest rates and the Australian Dollar → bullish Australian Dollar")
+    assert cf.why_words("AU_GDP", "euro", 1.0) == "" and cf.watch_read("AU_GDP", "australian_dollar") == "mapped"
+    assert cf.FX_DAILY_COUNTRIES == ("australia",)             # the one page with a data release, read every day
+    # the card's "news to watch for" sentence and the lined-up-forecast score both work for the new type
+    ser = [{"name": "GDP Growth Rate QoQ", "forecast": "0.5%", "actual": "0.3%"}]
+    assert "weaker Australian growth" in cf.crowd_outcome_words("AU_GDP", "australian_dollar", "long", ser)
+    nc = cf.frozen_news_class("AU_GDP", "australian_dollar", "long", AU_DAY, ser)
+    assert nc["cls"] == "WITH" and nc["z"] == pytest.approx(-0.2 / 0.159326)
+    assert cf.frozen_news_class("CPI", "gold", "short", WED, [{"name": "Inflation Rate MoM", "forecast": "0.2%",
+                                                                "actual": "0.4%"}])["z"] == pytest.approx(2.0)
+
+
+def test_an_australian_cpi_row_on_a_us_cpi_day_never_changes_the_us_cpi_number():
+    """Both pages name their monthly CPI "Inflation Rate MoM". Same session day, both orders: the US z is its own."""
+    us = [dict(_fx("Inflation Rate MoM", "0.4%", "0.2%"), country="united-states"),
+          dict(_fx("Core Inflation Rate MoM", "0.3%", "0.3%"), country="united-states")]
+    au = {"country": "australia", "name": "Inflation Rate MoM", "actual": "-0.5%", "forecast": "0.9%",
+          "date": "2026-11-11T00:30:00.000Z"}                   # 19:30 ET Tuesday = Wednesday's session, as the US row
+    alone = cf.surprises_from_fx(us)
+    assert alone[(WED, "CPI")]["z"] == pytest.approx(1.0)       # (2.0 + 0.0) / 2
+    for mixed in (us + [au], [au] + us):
+        got = cf.surprises_from_fx(mixed)
+        assert got == alone and "-0.5%" not in got[(WED, "CPI")]["text"]
+    # a row with no country of its own (a fixture, a rebuilt row) takes the page it was read from
+    bare = {k: v for k, v in au.items() if k != "country"}
+    assert cf.surprises_from_fx([bare], "australia") == {}      # AU_CPI has no consensus read...
+    assert cf.surprises_from_fx(us + [bare]) != alone           # ...and unlabelled rows merged as US WOULD collide: never merge them
+    assert cf.surprises_from_fx([dict(AU_GDP_ROW, country="united-states")]) == {}      # a US row of that name is not AU_GDP
+    assert "GDP Growth Rate QoQ" not in cf._US_NAME_TYPE
+    assert cf.expectations_from_fx([dict(AU_GDP_ROW)]) == {}    # read as the US page: nothing
+
+
+def test_a_surprise_is_keyed_by_its_session_and_us_releases_keep_their_own_date():
+    def day_of(name, ts, country="united-states"):
+        return {k[0] for k in cf.surprises_from_fx([dict(_fx(name, "1", "1", ts), country=country)])}
+    # 08:30, 10:00, 10:30 and 14:00 ET on Wednesday 11-11 (EST = UTC-5): unchanged
+    assert day_of("Inflation Rate MoM", "2026-11-11T13:30:00.000Z") == {WED}
+    assert day_of("ISM Services PMI", "2026-11-11T15:00:00.000Z") == {WED}
+    assert day_of("EIA Crude Oil Stocks Change", "2026-11-11T15:30:00.000Z") == {WED}
+    assert day_of("Fed Interest Rate Decision", "2026-11-11T19:00:00.000Z") == {WED}
+    # and in summer time (EDT = UTC-4): 08:30 ET on Thursday 2026-07-30
+    assert day_of("GDP Growth Rate QoQ Adv", "2026-07-30T12:30:00.000Z") == {date(2026, 7, 30)}
+    # the whole stored US answer: every scored day is the release's own ET date
+    us = _probe("united-states")
+    names = {s for comps in cf.SURPRISE_COMPONENTS.values() for s, _sg, _r in comps}
+    own = {cf._fx_ts(e).date() for e in us if str(e["name"]).strip() in names and e.get("actual") not in (None, "")}
+    assert {k[0] for k in cf.surprises_from_fx(us)} == own and len(own) > 40
+    # Australia, 11:30 Sydney = 19:30 ET the evening before: the NEXT weekday's session (where news_class looks it up)
+    assert day_of("GDP Growth Rate QoQ", "2026-12-02T00:30:00.000Z", "australia") == {AU_DAY}
+    assert cf._fx_ts(AU_GDP_ROW).date() == date(2026, 12, 1)
+    sur = cf.surprises_from_fx([AU_GDP_ROW])
+    assert cf.news_class("AU_GDP", "australian_dollar", "long", AU_DAY, sur)["cls"] == "WITH"
+    assert cf.news_class("AU_GDP", "australian_dollar", "short", AU_DAY, sur)["cls"] == "AGAINST"
+    assert cf.news_class("AU_GDP", "australian_dollar", "long", date(2026, 12, 1), sur)["cls"] == "UNKNOWN"
+    # a Monday release in Sydney is stamped Sunday evening ET: Monday's session
+    assert day_of("GDP Growth Rate QoQ", "2026-11-30T00:30:00.000Z", "australia") == {date(2026, 11, 30)}
+
+
+def test_a_failed_australian_read_is_one_problem_line_and_never_blocks_the_us_alert():
+    class Down(FakeIo):
+        def fxempire(self, country, d0, d1):
+            if country == "australia":
+                self.fx_calls.append((country, d0))
+                raise RuntimeError("timeout")
+            return super().fxempire(country, d0, d1)
+    io = _daily_io()
+    io.__class__ = Down
+    io.fx = [_fx("Inflation Rate MoM", "0.4%", "0.2%")]
+    io.cal.append({"event_date": date(2026, 11, 13), "event_type": "AU_JOBS", "release_et": None, "source": cf.fx_source("australia")})
+    with pytest.raises(cf.CotError, match="this week's Australia calendar could not be read"):
+        _run(cf.run_daily(WED, io, AFTER_CLOSE))
+    res = io.audits[0][2]
+    assert res["alerts"] == 1 and res["sent"] is True and len(res["problems"]) == 1 and "calendar_today" not in res
+    assert "news vs consensus: bearish Gold" in io.sent[0]                      # the US read and its label are whole
+    assert (date(2026, 11, 13), "AU_JOBS") in {(r["event_date"], r["event_type"]) for r in io.cal}   # stored rows kept
+    assert ("united-states", date(2026, 11, 16)) in io.fx_calls                 # not a refusal: the next US week is still read
+    # an answer with no event at all: the stored rows are kept and it is recorded, never paged (a quiet holiday week)
+    io = _daily_io()
+    io.fx_bank["australia"] = []
+    io.cal.append({"event_date": date(2026, 11, 13), "event_type": "AU_JOBS", "release_et": None, "source": cf.fx_source("australia")})
+    res = _run(cf.run_daily(WED, io, AFTER_CLOSE))
+    assert res["problems"] == [] and "stored rows are kept" in res["calendar_abroad"]["rows"]["australia"]
+    assert (date(2026, 11, 13), "AU_JOBS") in {(r["event_date"], r["event_type"]) for r in io.cal} and len(io.sent) == 1
+    # a week that lists events but no watched release clears that week's LATER Australian rows (a moved release)
+    io = _daily_io()
+    io.cal.append({"event_date": date(2026, 11, 13), "event_type": "AU_JOBS", "release_et": None, "source": cf.fx_source("australia")})
+    res = _run(cf.run_daily(WED, io, AFTER_CLOSE))
+    assert res["problems"] == [] and (date(2026, 11, 13), "AU_JOBS") not in {(r["event_date"], r["event_type"]) for r in io.cal}
+
+
+def test_on_a_full_refresh_day_the_australian_page_is_asked_once():
+    io = _aud_gdp_io()
+    io.cal_age = 8
+    io.fx = []
+    res = _run(cf.run_daily(AU_DAY, io, datetime(2026, 12, 2, 17, 15, tzinfo=_ET)))
+    assert res["alerts"] == 1 and [c for c in io.fx_calls if c[0] == "australia"] == [("australia", date(2026, 11, 30))]
+    assert "AUSTRALIAN DOLLAR LONG — News failure: bearish news (Australia GDP), closed UP" in io.sent[0]
