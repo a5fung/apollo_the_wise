@@ -120,6 +120,9 @@ def test_route_feed_and_timeframe_are_passed_through(client, monkeypatch):
 def test_route_requires_the_internal_secret(monkeypatch):
     from shared.secrets import get_secrets
     monkeypatch.setenv("INTERNAL_API_SECRET", "right-secret")
+    # Pin the 09:20-10:05 ET refusal off like the `client` fixture does: without it this test failed
+    # only when the suite ran inside that window (pre-push 2026-12-02 ~09:35 ET, 429 != 200).
+    monkeypatch.setattr(er, "research_blocked_now", lambda now=None: False)
     get_secrets.cache_clear()
     app = FastAPI()
     er.register_execution_routes(app)
