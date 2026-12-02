@@ -6,7 +6,13 @@ gets it on `git pull`. It exists because the machine-local context does NOT tran
 
 ---
 
-## 2026-11-30 (Mon) CLOSE — 🔴 RESUME HERE. Supersedes older closes below.
+## 2026-12-01 (Tue) CLOSE — 🔴 RESUME HERE. Supersedes older closes below.
+
+- Board 15 → 16 (#789, his 'deploy' carryover). Server `a0605433`; main has #789 merged (not live).
+- Wed 12-02 12:00–13:00 ET: `bash scripts/deploy.sh market-agent && bash scripts/deploy.sh execution` (delta vs server = #789 fix + #94 retirement + ONT label only), then flip #789 to deployed. Same day: #731 / #728 / #730 event-gated verifies, #734, #738.
+- Thu 12-03 after 10:00 ET: #735 ISM verify. Sat 12-05 weekly A+ vs B/C sheet. Ranking review re-read when 12-01 alerts mature (12-08).
+
+## 2026-11-30 (Mon) CLOSE — (superseded by 12-01 above)
 
 - Board 16 → 15 (#717 closed). Server `119b5103`; main `c4f007a2`+ (simplify merge, not live until the next deploy).
 - Tue 12-01: #731 / #728 / #730 event-gated verifies; liquidity tiles after 18:30 ET. Wed 12-02 #738. Sat 12-05 weekly A+ vs B/C sheet (review `breakout_weekly_grade_sheet_717`).

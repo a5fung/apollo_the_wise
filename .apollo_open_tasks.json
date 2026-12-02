@@ -33,7 +33,7 @@
   },
   {
     "id": 730,
-    "status": "pending"
+    "status": "deployed"
   },
   {
     "id": 731,
@@ -41,14 +41,26 @@
   },
   {
     "id": 734,
-    "status": "in_progress"
+    "status": "deployed"
+  },
+  {
+    "id": 735,
+    "status": "deployed"
+  },
+  {
+    "id": 736,
+    "status": "deployed"
+  },
+  {
+    "id": 738,
+    "status": "deployed"
   },
   {
     "id": 739,
     "status": "deployed"
   },
   {
-    "id": 738,
-    "status": "deployed"
+    "id": 789,
+    "status": "in_progress"
   }
 ]
