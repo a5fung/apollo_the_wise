@@ -2208,7 +2208,9 @@ async def refresh_calendar(io: Io, today: date, fx_ok: bool = True, raw_out: Opt
     def bank(country):
         def f():
             io.pause(1.5)
-            ev = io.fxempire(country, monday, monday + timedelta(days=41))
+            # from the Sunday: a Monday-session release is stamped Sunday evening ET, and refresh_abroad_this_week
+            # reuses this answer for the day's figures instead of asking again
+            ev = io.fxempire(country, monday - timedelta(days=1), monday + timedelta(days=41))
             if raw_out is not None:
                 raw_out[country] = ev
             return calendar_rows_from_fx(ev, country), True

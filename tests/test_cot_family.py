@@ -2752,5 +2752,5 @@ def test_on_a_full_refresh_day_the_australian_page_is_asked_once():
     io.cal_age = 8
     io.fx = []
     res = _run(cf.run_daily(AU_DAY, io, datetime(2026, 12, 2, 17, 15, tzinfo=_ET)))
-    assert res["alerts"] == 1 and [c for c in io.fx_calls if c[0] == "australia"] == [("australia", date(2026, 11, 30))]
+    assert res["alerts"] == 1 and [c for c in io.fx_calls if c[0] == "australia"] == [("australia", date(2026, 11, 29))]   # from the Sunday, as the daily read
     assert "AUSTRALIAN DOLLAR LONG — News failure: bearish news (Australia GDP), closed UP" in io.sent[0]
