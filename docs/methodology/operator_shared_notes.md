@@ -3351,3 +3351,8 @@ Recorded: ONT 2026-11-05 added to `docs/methodology/operator_labelled_eps.md` (a
 ### 2026-12-02 — HTF tweet: CDNA (Leif Soreide), HTF → continuation "Rocket Base"
 - Pole 08-31 46.69 → 10-30 90.87 (+95%, 44 bars); flag to 11-20 (−24%); tight base, breakout 12-02. "Stocks that already showed what they can do often give the best second chance."
 - Our board: unqualified (run-up read 87% < 90% — 40-bar window missed the 08-31 low), then out of the scanned universe after 11-19. Record: `docs/analysis/htf_surfacing_gap_2026-08-25.md`.
+
+### 2026-12-02 — BB "was a clean breakout" (Nick Schmidt weekly chart, breakout ~10.18 on 12-02)
+- His read: a clean breakout out of a ~3-month base (weekly chart).
+- Our breakout v1: on the 12-01 list (#98 of 377, grade C, level $10.06); broke at 09:37 but ORIGINAL-LIST ONLY — the narrow filter dropped it (swings ratio 0.96 > 0.60 over 40 daily sessions), so no paper order. Earlier (11-17..11-25) every try skipped as stop too wide (level − day low > ADR20).
+- One labelled example: the daily 40-session narrowness reads choppy what the weekly shows as a clean base. Not tuned on one name (the scoreboard anchor is Qullamaggie's buys). Probe: `scripts/probes/_bb_1202/`.

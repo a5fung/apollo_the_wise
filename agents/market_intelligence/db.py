@@ -8683,7 +8683,7 @@ async def get_ticker_setup_timeline(ticker: str, days: int = 180) -> dict[str, A
     # (WICK retired 2026-10-17 — the setup is gone; its frozen mi_wick_candidates
     # history is no longer read here.)
     PRIO = {
-        "TRADE-LIVE": 0, "TRADE-PAPER": 1, "FLAG": 2, "EP-MAGNA": 3,
+        "TRADE-LIVE": 0, "TRADE-PAPER": 1, "BREAKOUT": 2, "FLAG": 2, "EP-MAGNA": 3,
         "9M-INTRADAY": 4, "9M-SUGAR": 5, "PARABOLIC": 7,
         "THEME": 8, "WATCHLIST": 9, "RS": 10,
     }
@@ -8749,7 +8749,7 @@ async def get_ticker_setup_timeline(ticker: str, days: int = 180) -> dict[str, A
         """, t, days),
         "live": _q("""
             SELECT alert_date, status, entry_price, stop_price, total_pnl,
-                   skip_reason, closed_at
+                   skip_reason, closed_at, account_mode, strategy
             FROM mi_live_trades
             WHERE ticker = $1
               AND alert_date >= CURRENT_DATE - ($2::int || ' days')::interval
@@ -8761,6 +8761,24 @@ async def get_ticker_setup_timeline(ticker: str, days: int = 180) -> dict[str, A
             WHERE ticker = $1
               AND alert_date >= CURRENT_DATE - ($2::int || ' days')::interval
             ORDER BY alert_date DESC LIMIT 50
+        """, t, days),
+        # Breakout v1 (2026-12-02, operator: "/setup bb" could not say whether BB was on the breakout list):
+        # the nightly list rows, plus the intraday breakout_v1_* audit rows that name the ticker
+        # (mi_audit_log has no ticker column; those summaries start "TICKER: ").
+        "breakout_list": _q("""
+            SELECT scan_date, list_rank, grade, level, close
+            FROM mi_breakout_v1_list
+            WHERE ticker = $1
+              AND scan_date >= CURRENT_DATE - ($2::int || ' days')::interval
+            ORDER BY scan_date DESC LIMIT 50
+        """, t, days),
+        "breakout_events": _q("""
+            SELECT (created_at AT TIME ZONE 'America/New_York')::date AS d, event_type, summary
+            FROM mi_audit_log
+            WHERE event_type LIKE 'breakout\\_v1\\_%'
+              AND summary LIKE $1 || ': %'
+              AND created_at >= NOW() - ($2::int || ' days')::interval
+            ORDER BY created_at DESC LIMIT 20
         """, t, days),
         "watchlist": _q("""
             SELECT week_ending, composite_priority, sources, reason_chip
@@ -8893,7 +8911,21 @@ async def get_ticker_setup_timeline(ticker: str, days: int = 180) -> dict[str, A
             if "(" in label:
                 label = label[:label.find("(")].rstrip()
             bits.append(label)
-        _push(r["alert_date"], "TRADE-LIVE", " · ".join(bits))
+        # mi_live_trades holds BOTH books (account_mode) and every strategy: label each row by its own
+        # book instead of calling a paper breakout skip a live trade.
+        if r.get("strategy"):
+            bits.insert(0, str(r["strategy"]))
+        _push(r["alert_date"], "TRADE-PAPER" if r.get("account_mode") == "paper" else "TRADE-LIVE",
+              " · ".join(bits))
+
+    for r in _rows("breakout_list"):
+        g = f", grade {r['grade']}" if r["grade"] else ""
+        _push(r["scan_date"], "BREAKOUT",
+              f"on the breakout list #{r['list_rank']}{g} · level ${float(r['level']):.2f}")
+
+    for r in _rows("breakout_events"):
+        msg = str(r["summary"]).split(": ", 1)[-1]
+        _push(r["d"], "BREAKOUT", f"{str(r['event_type']).replace('breakout_v1_', '').replace('_', ' ')}: {msg}")
 
     for r in _rows("paper"):
         pnl = r["total_pnl"]

@@ -480,8 +480,11 @@ class TelegramChannel:
                 md_to_html("Usage: `/setup TICKER [days]`"), parse_mode=ParseMode.HTML)
             return
 
+        # 2026-12-02: typed in the paper chat, the timeline comes back here instead of being posted to the
+        # main chat (operator: "it replied in main chat").
+        ctx = {"reply_in_place": True} if book_for_update(update) == BOOK_PAPER else None
         ack = await self._post_market_task_or_reply(
-            update, f"/setup {args}", update.effective_user.id, "(no response)"
+            update, f"/setup {args}", update.effective_user.id, "(no response)", context=ctx
         )
         if ack is None:
             return
@@ -1020,6 +1023,7 @@ class TelegramChannel:
 
     async def _post_market_task_or_reply(
         self, update: Update, task: str, user_id: int, default_text: str,
+        context: Optional[dict] = None,
     ) -> Optional[str]:
         """Second-layer funnel over `_post_market_task` (simplify GROUP 3,
         2026-07-03) — 6 call sites (/ep, /themes [both branches], /trades,
@@ -1033,7 +1037,7 @@ class TelegramChannel:
         None-check the /hud site had silently dropped (it showed "No
         response." instead of "Market agent not available.")."""
         try:
-            result = await self._post_market_task(task, user_id)
+            result = await self._post_market_task(task, user_id, context=context)
         except Exception as e:
             logger.error(f"{task} failed: {e}")
             await update.message.reply_text(f"Error: {e}")

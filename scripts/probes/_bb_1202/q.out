@@ -1,0 +1,27 @@
+SET
+scan_date|list_rank|grade|level|close|ranked_by
+2026-11-12|44||9.38|9.12|
+2026-11-13|49||9.38|8.90|
+2026-11-16|19|A|9.38|8.77|pick_model
+2026-11-18|27|B|9.22|8.56|pick_model
+2026-11-19|34|B|8.90|8.32|pick_model
+2026-11-23|58|C|8.87|8.37|pick_model
+2026-11-24|77|C|8.59|8.41|pick_model
+2026-11-25|77|C|8.59|8.50|pick_model
+2026-11-27|69|B|9.09|9.05|pick_model
+2026-11-30|100|C|9.56|9.55|pick_model
+2026-12-01|98|C|10.06|10.04|pick_model
+(11 rows)
+scan_date|names
+2026-11-27|383
+2026-11-30|373
+2026-12-01|377
+(3 rows)
+ERROR:  column "strategy" does not exist
+LINE 1: SELECT id, strategy, status, entry_price, created_at FROM mi...
+                   ^
+scan_date|stage|reason
+2026-11-23|unqualified|runup_28%_below_90%
+2026-11-30|unqualified|runup_28%_below_90%
+2026-12-01|unqualified|runup_28%_below_90%
+(3 rows)

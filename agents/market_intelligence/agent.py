@@ -4149,6 +4149,7 @@ class MarketIntelligenceAgent(BaseAgent):
             "PARABOLIC":   "📈 PARA",
             "THEME":       "🎨 THEME",
             "WATCHLIST":   "📋 WATCH",
+            "BREAKOUT":    "🚀 BREAKOUT",
         }
 
         # Render in plain text — dynamic content (skip-reason details, theme
@@ -4281,6 +4282,8 @@ class MarketIntelligenceAgent(BaseAgent):
             tv_prefix = _TV_EXCHANGE_MAP.get(ex_map.get(ticker, ""), "NASDAQ")
             tv_url = f"https://www.tradingview.com/chart/?symbol={tv_prefix}:{ticker}"
             keyboard = [[{"text": f"📈 {ticker} chart", "url": tv_url}]]
+            if _reply_in_place(request):      # typed in the paper chat: answer there (as /why does)
+                return self._ok(request, result=body_text + f"\n📈 {ticker} chart: {tv_url}")
 
             # _send_with_keyboard is a single Bot API POST (no auto-split);
             # send_telegram_message auto-splits at 4000 chars but can't attach

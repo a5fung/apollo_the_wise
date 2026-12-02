@@ -114,3 +114,65 @@ def test_why_skip_set_picks_ticker_not_setup_keyword():
                                 "ENTRY", "EXIT", "TRADE", "EP", "ORB", "WE", "DID", "SETUP"}
     ticker = next((t for t in cands if t not in skip), None)
     assert ticker == "CRCL"
+
+
+# 2026-12-02 (operator "/setup bb" in the paper chat): it answered in the MAIN chat, named no breakout-list day, and
+# mi_live_trades' paper breakout skips read as live trades.
+@pytest.mark.asyncio
+async def test_setup_timeline_shows_breakout_list_days_and_labels_each_trade_by_its_book(monkeypatch):
+    from datetime import date
+    from unittest.mock import AsyncMock
+    from agents.market_intelligence import db
+    from tests.conftest import make_mock_pool
+    pool, conn = make_mock_pool()
+    rows = {
+        "FROM mi_breakout_v1_list": [{"scan_date": date(2026, 12, 1), "list_rank": 98, "grade": "C", "level": 10.06,
+                                      "close": 10.04}],
+        "FROM mi_audit_log": [{"d": date(2026, 12, 2), "event_type": "breakout_v1_original_would_buy",
+                               "summary": "BB: ORIGINAL LIST ONLY — broke its level $10.18 in the 09:37 minute"}],
+        "FROM mi_live_trades": [{"alert_date": date(2026, 11, 25), "status": "skipped", "entry_price": None,
+                                 "stop_price": None, "total_pnl": 0, "skip_reason": "setup:stop_too_wide: x",
+                                 "closed_at": None, "account_mode": "paper", "strategy": "breakout_v1"}],
+    }
+
+    async def _fetch(sql, *a, **kw):
+        return next((v for k, v in rows.items() if k in sql), [])
+    conn.fetch = AsyncMock(side_effect=_fetch)
+    conn.fetchrow = AsyncMock(return_value=None)
+    monkeypatch.setattr(db, "get_pool", AsyncMock(return_value=pool))
+    tl = await db.get_ticker_setup_timeline("BB", 30)
+    ev = {(e["date"], e["source"]): e["summary"] for e in tl["events"]}
+    assert ev[(date(2026, 12, 1), "BREAKOUT")] == "on the breakout list #98, grade C · level $10.06"
+    assert ev[(date(2026, 12, 2), "BREAKOUT")].startswith("original would buy: ORIGINAL LIST ONLY — broke its level")
+    assert ev[(date(2026, 11, 25), "TRADE-PAPER")].startswith("breakout_v1 · status=skipped")
+    assert (date(2026, 11, 25), "TRADE-LIVE") not in ev
+
+
+def test_setup_typed_in_the_paper_chat_answers_in_place(agent, monkeypatch):
+    async def _tl(ticker, days=180):
+        return {"events": [{"date": __import__("datetime").date(2026, 12, 1), "source": "BREAKOUT",
+                            "summary": "on the breakout list #98", "priority": 2}],
+                "rs_context": None, "raw_count": 1, "cap": 60}
+    monkeypatch.setattr("agents.market_intelligence.db.get_ticker_setup_timeline", _tl)
+    sent = []
+
+    async def _never(*a, **k):
+        sent.append(a)
+        return True
+    from unittest.mock import AsyncMock, MagicMock
+    import agents.market_intelligence.agent as ag
+    import agents.market_intelligence.db as dbm
+    monkeypatch.setattr(ag, "_send_plain_with_keyboard", _never)
+    monkeypatch.setattr(dbm, "get_ep_scan_log_for_ticker", AsyncMock(return_value=[]))
+    monkeypatch.setattr(dbm, "get_security_exchange_map", AsyncMock(return_value={}))
+    pool = MagicMock()
+    conn = MagicMock(); conn.fetchrow = AsyncMock(return_value=None)
+    pool.acquire.return_value.__aenter__ = AsyncMock(return_value=conn)
+    pool.acquire.return_value.__aexit__ = AsyncMock(return_value=False)
+    monkeypatch.setattr(dbm, "get_pool", AsyncMock(return_value=pool))
+    monkeypatch.setattr("agents.market_intelligence.db.get_latest_ep_alert_judge", AsyncMock(return_value=None))
+    req = AgentRequest(task="/setup BB", user_id=1, conversation_id="t", context={"reply_in_place": True})
+    res = asyncio.run(agent._handle_setup_query(req))
+    text = res.result if hasattr(res, "result") else res["result"]
+    assert "🚀 BREAKOUT · on the breakout list #98" in text and "chart: https://www.tradingview.com" in text
+    assert sent == []                                    # nothing posted to the main chat

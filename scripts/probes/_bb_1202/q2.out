@@ -1,0 +1,5 @@
+SET
+id|ticker|alert_date|ep_score|catalyst_quality|gap_pct|regime|status|entries|exits|remaining_shares|stop_price|last_entry_price|total_pnl|hold_days|skip_reason|created_at|closed_at|orb_high|orb_low|atr_14|day1_low|partial_taken|breakeven_active|running_closes|ep_score_scale
+(0 rows)
+et|event_type|summary
+(0 rows)
