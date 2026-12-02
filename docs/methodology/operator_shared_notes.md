@@ -3341,3 +3341,9 @@ Asked: should "keep all 26 of Qullamaggie's big winners" also bind the narrow li
 > "original"
 
 Recorded: the bar stays on the original list; the narrow list is a comparison arm judged on its results. SSoT `docs/setups/consolidation_breakout.md` change log 2026-11-30.
+
+## 2026-12-01 — monthly sweep: ONT was a real EP; the flag-break check is dropped (chat)
+Asked (from the 12-01 monthly backward-check sweep): was ONT 2026-11-05 — blocked by the M&A filter as a "proposed target" with no buyer named, then +33% — a real EP? And may the #94 intraday flag-break check leave the monthly sweep (its parent flag detector was ruled a structural no-go, #92)?
+> "ONT is legit gap on earnings and have continued to do well. OK on flag"
+
+Recorded: ONT 2026-11-05 added to `docs/methodology/operator_labelled_eps.md` (and the must-not-miss fixture); the open-window release fix is in the `magna53_ep.md` change log 2026-12-01. #94 retired from `quarterly_review.py`'s roster (script kept, runnable by hand).

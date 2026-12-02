@@ -50,6 +50,7 @@ OPERATOR_LABELLED_EPS: tuple[OperatorLabelledEP, ...] = (
     OperatorLabelledEP("MRNA", "2026-08-19"),
     OperatorLabelledEP("CHPT", "2026-09-03"),
     OperatorLabelledEP("PENG", "2026-10-07"),
+    OperatorLabelledEP("ONT", "2026-11-05"),
 )
 
 

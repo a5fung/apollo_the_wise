@@ -676,6 +676,21 @@ MUST_NOT_MISS: list[EPFixtureMember] = [
         # The open-vs-prior-close gap needs 2026-10-07's daily open, not stored until that night's pull.
         unverified_gates=_UNVERIFIED_STANDARD + ("gap_pct",),
     ),
+    EPFixtureMember(
+        ticker=_op("ONT").ticker, alert_date=_op("ONT").alert_date,
+        label_source="operator",
+        label_note=(
+            "Operator, 2026-12-01, on the monthly M&A-filter review: \"ONT is legit gap on earnings "
+            "and have continued to do well.\" Onterris (formerly Montrose Environmental), Q3 report "
+            "11-04 (8-K items 2.02/7.01/9.01, no deal item). Our system: the deal question answered "
+            "target/proposed with no buyer named, and the 09:40 open-window check read only 3 bars "
+            "(bars:3), so the news block stood all day; 16.13 -> 19.42 that day, 24.26 on 12-01."
+        ),
+        labelled_on="2026-12-01",
+        gap_pct=12.62, gap_basis="open vs prior close (mi_daily_closes 2026-11-04/05: 16.13 -> 18.165)",
+        prev_close=16.13,  # mi_daily_closes 2026-11-04 close
+        unverified_gates=_UNVERIFIED_STANDARD,
+    ),
 ]
 
 

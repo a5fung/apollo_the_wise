@@ -263,17 +263,6 @@ SCENARIOS = [
      lambda mp: _mna(mp, [150.0, 3.0], 1), "you"),
     ("scripts.mna_filter_accuracy_review", "empty month",
      lambda mp: _mna(mp, [], 0), "you"),
-    # #94 flag break — every arm of its N>=10 gate.
-    ("scripts._b94_intraday_flag_break_evidence", "nothing settled",
-     lambda mp: _b94(mp, []), "waiting"),
-    ("scripts._b94_intraday_flag_break_evidence", "under 10 settled",
-     lambda mp: _b94(mp, [6.0] * 4), "waiting"),
-    ("scripts._b94_intraday_flag_break_evidence", "cleared its bar",
-     lambda mp: _b94(mp, [8.0] * 12), "you"),
-    ("scripts._b94_intraday_flag_break_evidence", "weak",
-     lambda mp: _b94(mp, [-4.0] * 12), "you"),
-    ("scripts._b94_intraday_flag_break_evidence", "marginal",
-     lambda mp: _b94(mp, [9.0] * 4 + [-2.0] * 8), "waiting"),
     # News source quality — no drift / drift.
     ("agents.market_intelligence.news_source_quality", "no drift",
      lambda mp: _news(mp, []), "done"),
@@ -375,7 +364,15 @@ def test_54_is_off_the_roster_and_its_script_still_runs_by_hand():
     assert "scripts._b54_9m_day2_stop_atr_distribution" not in _roster_modules()
     mod = importlib.import_module("scripts._b54_9m_day2_stop_atr_distribution")
     assert callable(mod.main)
-    assert len(_roster_modules()) == 11
+    assert len(_roster_modules()) == 10
+
+
+def test_94_is_off_the_roster_and_its_script_still_runs_by_hand():
+    """#94 judged breaks off the flag detector, itself ruled a structural no-go (#92). Retired
+    2026-12-01 on the operator's "OK on flag": out of the roster, script kept and importable."""
+    assert "scripts._b94_intraday_flag_break_evidence" not in _roster_modules()
+    mod = importlib.import_module("scripts._b94_intraday_flag_break_evidence")
+    assert callable(mod.main)
 
 
 # ═══════════════════════════════════════════════════════════════════════════════════════════

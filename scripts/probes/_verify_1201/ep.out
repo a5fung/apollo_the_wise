@@ -1,0 +1,25 @@
+SET
+table_name
+mi_ep_alerts
+mi_paper_trades
+mi_live_trades
+mi_ep_missed_outcomes
+mi_cap_plus_one_shadow
+mi_theme_axis_shadow
+mi_catalyst_tier_shadow
+mi_delayed_entry_watch
+mi_delayed_entry_trigger
+mi_ep_slot_rank_shadow
+mi_live_fill_counterfactuals
+mi_ep_theme_belonging_shadow
+mi_lowcap_paper_lane_alerts
+(13 rows)
+alert_date|ep_score_scale|count|min|max
+2026-11-23|2|9|65|71.2
+2026-11-24|2|2|90|90
+2026-12-01|3|2|50|50
+(3 rows)
+ticker|ep_score|ep_score_scale|score_tier
+MSTR|50|3|none
+CBRS|50|3|HIGH
+(2 rows)

@@ -95,13 +95,12 @@ QUARTERLY_BACKWARD_CHECK_SCRIPTS = [
     # feedback_methodology_insights_need_periodic_revalidation. 35d monthly window.
     ("M&A filter accuracy review (#284/#285)",
      "scripts.mna_filter_accuracy_review", []),
-    # Intraday flag-break detector evidence (#94, added 2026-05-23).
-    # Shadow-phase monthly re-evaluation. Tracks signal sustainment for
-    # decision-gate at N>=10 settled breaks. Graduation to Phase 2
-    # (operator-confirm entry) requires N>=10 + avg ret_10d >+3% +
-    # WR>=35%. Per feedback_methodology_insights_need_periodic_revalidation.
-    ("Intraday flag-break evidence (#94)",
-     "scripts._b94_intraday_flag_break_evidence", []),
+    # Intraday flag-break evidence (#94) — RETIRED from this sweep 2026-12-01 on the operator's
+    # "OK on flag". It judged a break off the flag detector's stage board, and that detector was
+    # already ruled a structural no-go (#92, above); breakouts are breakout v1's job now (#717).
+    # It asked him monthly to "revise or drop" a detector nobody would revise. The SCRIPT is
+    # kept and stays runnable by hand:
+    #     python -m scripts._b94_intraday_flag_break_evidence
     # Decliner-band bounce signal deep-dive (#78, added 2026-05-23).
     # Sub-band analysis (-5/-10/-20 splits) + catalyst-quality breakdown.
     # 2026-05-23 first run: -10 to -20% sub-band is sweet spot (83% WR

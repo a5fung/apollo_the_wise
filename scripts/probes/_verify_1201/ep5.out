@@ -1,0 +1,27 @@
+SET
+id|ticker|ep_score|theme_gated_score|judge_grade|score_tier|grade_engine_authority
+12570|MSTR|50||routine|none|judge
+12571|CBRS|50||strong|HIGH|judge
+(2 rows)
+column_name
+ep_score
+score_breakdown
+rank_by_prescore
+score_tier
+score_side
+(5 rows)
+id|ticker|ep_score|ep_score_scale|score_tier|alert_date
+12559|ARM|65|2|MODERATE|2026-11-23
+12560|KYMR|71.2|2|HIGH|2026-11-23
+12561|MU|65|2|MODERATE|2026-11-23
+12562|SKHY|65|2|none|2026-11-23
+12563|TXN|65|2|MODERATE|2026-11-23
+12564|DELL|65|2|none|2026-11-23
+12565|WDC|65|2|MODERATE|2026-11-23
+12566|PLTR|65|2|none|2026-11-23
+12567|AMD|65|2|HIGH|2026-11-23
+12568|COGT|90|2|HIGH|2026-11-24
+12569|SNY|90|2|HIGH|2026-11-24
+12570|MSTR|50|3|none|2026-12-01
+12571|CBRS|50|3|HIGH|2026-12-01
+(13 rows)

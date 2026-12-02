@@ -1,0 +1,30 @@
+SET
+column_name
+theme_gated_score
+ep_score
+ep_score_scale
+judge_grade_reason
+grade_engine_authority
+score_tier
+judge_grade
+(7 rows)
+t|event_type|left
+09:28|unified_allocation_decided|slots=4 winners=['CBRS', 'MSTR'] n=2 (0 lower-ranked)
+09:31|orb_triggered|[bar_stream] 1 alerts: ['CBRS']
+09:31|exposure_family_checked|CBRS (live/ORB): no theme membership — nothing to compare
+09:31|orb_bar_stream_used|ORB CBRS attempt 1 — O=115.48 H=118.00 L=112.21 waited=0.0s
+09:31|orb_bar_fetched|ORB CBRS O=115.48 H=118.00 L=112.21 range=5.79
+09:31|orb_order_placed|ORB CBRS entry=$118.00 stop=$106.42 shares=2 risk=$24 trade_id=2057
+09:31|orb_triggered|[cron_9_31] 1 alerts: ['CBRS']
+09:32|order_status_reconciled|CBRS order=3eef46b8: new -> held (live)
+09:32|order_status_reconciled|CBRS order=60780a8f: pending_new -> new (live)
+09:33|trade_lifecycle_telegram_attempted|fill CBRS @$117.99 x2
+09:34|order_status_reconciled|CBRS order=3eef46b8: held -> new (live)
+09:34|order_status_reconciled|CBRS order=60780a8f: new -> filled (live)
+09:35|stop_refresh_ran|Morning: examined 6, placed 0, already-covered 6, skipped 0 (none), same-day excluded 1 (CBRS)
+09:50|ep_rt_floor_flip_up|MSTR rt 9.4% ≥9 > delayed 7.7% @ 09:50 ET
+(14 rows)
+ERROR:  column "alert_time" does not exist
+LINE 1: ...id, ticker, ep_score, ep_score_scale, score_tier, alert_time...
+                                                             ^
+HINT:  Perhaps you meant to reference the column "mi_ep_alerts.alert_date".
