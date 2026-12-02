@@ -1,0 +1,17 @@
+SET
+== sizing row 11-30
+timezone|summary
+2026-11-30 09:38:10.1848|SN 2026-11-30 account_mode=paper: 20% notional cap truncated 162->70 shares (entry=$237.69 equity=$83221 max_position=$16644) — risk $416.11 intended -> $179.20 actual (43% of intended)
+(1 row)
+== flag stages by scan_date
+scan_date|stage|count
+2026-11-27|INVALIDATED|2
+2026-11-27|unqualified|499
+2026-11-27|WATCH|2
+2026-11-30|INVALIDATED|1
+2026-11-30|unqualified|518
+2026-11-30|WATCH|1
+2026-12-01|INVALIDATED|1
+2026-12-01|unqualified|557
+2026-12-01|WATCH|1
+(9 rows)

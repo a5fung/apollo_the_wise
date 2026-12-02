@@ -1,0 +1,5 @@
+SET
+src|s|count|max
+scan|-|15650|58.8
+alert|3|3|58.8
+(2 rows)

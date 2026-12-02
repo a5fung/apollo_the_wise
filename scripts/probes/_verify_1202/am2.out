@@ -1,0 +1,38 @@
+SET
+== audit cols
+column_name
+id
+created_at
+event_type
+summary
+detail
+(5 rows)
+== 734 orb_duplicate since deploy
+timezone|left
+(0 rows)
+== 734 sizing rows since deploy
+timezone|event_type|left
+2026-11-30 09:38:10.1848|sizing_notional_cap_truncated|
+(1 row)
+== 738 flag scan states 11-30..12-01
+column_name
+ticker
+stage
+ticker
+scan_date
+ticker
+ticker
+ticker
+ticker
+ticker
+(9 rows)
+table_name
+mi_fundamental_flags
+mi_flag_breaks
+mi_flag_candidates
+mi_flag_support_tests
+mi_flag_ma_pullbacks
+mi_flag_undercut_rally
+mi_flag_low_vol_rests
+mi_health_open_flags
+(8 rows)

@@ -1,0 +1,3 @@
+SET
+Output format is unaligned.
+{"scan_time_et":"2026-12-02T12:00:01.550655+00:00","ep_score":58.8,"score_tier":"HIGH","score_breakdown":{"gap": 10, "float": 0, "catalyst": 15, "liquidity": 12, "theme_bonus": 10, "vol_conviction": 0},"score_side":"separation","ep_bar":50,"catalyst_quality":"strong","gap_pct":15.44,"adv":389381.181128,"prev_close":986.78,"projected_vol_multiple":null,"rel_volume":0.03,"float_shares":1560837117,"vol_percentile":0}
