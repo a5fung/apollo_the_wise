@@ -190,6 +190,8 @@ EVENT_MARKETS: dict[str, tuple[str, ...]] = {
     "RBA_MINUTES": ("australian_dollar",), "AU_JOBS": ("australian_dollar",), "AU_WAGES": ("australian_dollar",),
     # Named in his 2026-11-22 issue (PCE is in _US_TYPES above). None of these three has an actual-vs-consensus label.
     "AU_CPI": ("australian_dollar",),
+    # Shapiro 2026-12-02 (Discord): "up close today on AUD is a news failure" after a weak Q3 GDP print
+    "AU_GDP": ("australian_dollar",),
     "OPEC": ("crude_oil", "heating_oil", "unleaded_gas"),
     "USDA_EXPORTS": ("soybean_oil", "soybeans", "soybean_meal", "corn", "wheat"),
 }
@@ -227,7 +229,7 @@ FX_COUNTRY_EVENTS: dict[str, dict[str, str]] = {
     "japan": {"BoJ Interest Rate Decision": "BOJ"}, "canada": {"BoC Interest Rate Decision": "BOC"},
     "australia": {"RBA Interest Rate Decision": "RBA", "RBA Meeting Minutes": "RBA_MINUTES",
                   "Employment Change": "AU_JOBS", "Wage Price Index QoQ": "AU_WAGES",
-                  "Inflation Rate MoM": "AU_CPI"},
+                  "Inflation Rate MoM": "AU_CPI", "GDP Growth Rate QoQ": "AU_GDP"},
     "switzerland": {"SNB Interest Rate Decision": "SNB"},
 }
 FX_CENTRAL_BANKS = FX_COUNTRY_EVENTS   # the countries read besides the US (loops iterate the keys)
@@ -242,6 +244,7 @@ RELEASE_CONVENTION: dict[str, tuple[int, int, str]] = {
     "AU_JOBS": (11, 30, "Australia/Sydney"), "AU_WAGES": (11, 30, "Australia/Sydney"), "SNB": (9, 30, "Europe/Zurich"),
     "EARN": (16, 0, "America/New_York"),
     "PCE": (8, 30, "America/New_York"), "AU_CPI": (11, 30, "Australia/Sydney"),
+    "AU_GDP": (11, 30, "Australia/Sydney"),
     "USDA_EXPORTS": (8, 30, "America/New_York"),
     "ISM": (10, 0, "America/New_York"), "ISM_PRICES": (10, 0, "America/New_York"),
     # OPEC has NO entry on purpose: a meeting has no standing release minute (its row carries no release time).
@@ -922,6 +925,7 @@ RELEASE_NAMES: dict[str, tuple[str, str]] = {        # event type -> (whose, whi
     "RBA": ("Australia", "RBA rate decision"), "SNB": ("Switzerland", "SNB rate decision"),
     "RBA_MINUTES": ("Australia", "RBA meeting minutes"), "AU_JOBS": ("Australia", "jobs report"),
     "AU_WAGES": ("Australia", "wage price index"), "AU_CPI": ("Australia", "CPI inflation"),
+    "AU_GDP": ("Australia", "GDP"),
     "EARN": ("US", "{tk} earnings"),
 }
 _FULL_MONTH = {"Jan": "January", "Feb": "February", "Mar": "March", "Apr": "April", "May": "May", "Jun": "June",

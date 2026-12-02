@@ -1263,6 +1263,17 @@ def test_fx_parser_emits_the_new_types_from_the_real_answers():
     assert cf.calendar_rows_from_fx([_fx("FOMC Minutes", None, "")], "australia") == []
 
 
+def test_australian_gdp_is_watched_for_aud_only():
+    # Shapiro 2026-12-02: a weak Australian Q3 GDP print and AUD closing up = news failure; we read no AU GDP row.
+    assert cf.markets_for_event("AU_GDP") == ("australian_dollar",)
+    assert cf.RELEASE_CONVENTION["AU_GDP"] == (11, 30, "Australia/Sydney")
+    au = {(r["event_date"], r["event_type"]) for r in cf.calendar_rows_from_fx(_probe("australia"), "australia")}
+    gdp = sorted(d for d, t in au if t == "AU_GDP")
+    assert gdp == [date(2026, 9, 2)]                           # QoQ only: the YoY / component rows are not read
+    us = {(r["event_date"], r["event_type"]) for r in cf.calendar_rows_from_fx(_probe("united-states"))}
+    assert not any(t == "AU_GDP" for _d, t in us)
+
+
 def test_existing_types_unchanged_by_the_country_generalisation():
     assert cf.FX_COUNTRY_EVENTS["euro-area"] == {"ECB Interest Rate Decision": "ECB"}
     assert cf.FX_COUNTRY_EVENTS["switzerland"] == {"SNB Interest Rate Decision": "SNB"}

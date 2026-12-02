@@ -99,6 +99,7 @@ peerdef(market, peer_list) AS (
 newsdef(event_type, country, release, family, cause_up, cause_down) AS (
     VALUES
         ('AU_CPI', 'Australia', 'CPI inflation', NULL, NULL, NULL),
+        ('AU_GDP', 'Australia', 'GDP', NULL, NULL, NULL),
         ('AU_JOBS', 'Australia', 'jobs report', NULL, NULL, NULL),
         ('AU_WAGES', 'Australia', 'wage price index', NULL, NULL, NULL),
         ('BOC', 'Canada', 'Bank of Canada rate decision', NULL, NULL, NULL),

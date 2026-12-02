@@ -282,6 +282,20 @@ serves a market 1-20 bars instead of its ~65 is skipped for that market without 
 
 ## Change log
 
+### 2026-12-02 — Australian GDP watched for the Australian Dollar (11-22 standing word: "we should continually expand our news failure sources")
+
+**Trigger**: Shapiro in his Discord 2026-12-02, after Australia's Q3 GDP disappointed and AUD reversed up: "up close
+today on AUD is a news failure". AUD is a close-long set-up this week; the calendar read Australian jobs, wages, CPI and
+the RBA, but no Australian GDP, so this news day was invisible to us. Screenshot kept in `~/cmr_lab` (private).
+
+**What**: type `AU_GDP` = `GDP Growth Rate QoQ` on the australia page only (impact 3; the YoY, chain-price and
+component rows are not read), Australian Dollar only, 11:30 Sydney by convention, label "Australia GDP"; the same row
+in `scripts/export_cot_snapshot.sql`. Evidence: the stored 2026-11-17 answer has one release (2026-09-02); the US page
+never yields AU_GDP. Like AU_CPI it carries no actual-vs-consensus read, so its news label reads "unknown".
+
+**Anticipated effect**: about four more Australian Dollar news days a year (quarterly). No orders, no sizing. A
+single-case trigger (one Discord call), flagged as such; the type only adds a watched day, it changes no criterion.
+
 ### 2026-12-01 — ISM watched: headline PMI (growth) and prices paid (inflation), manufacturing and services (operator "let's add ism now")
 
 **Trigger**: his 11-30 issue named ISM prices paid as the news-failure check for nine set-up markets (Gold, Silver,
