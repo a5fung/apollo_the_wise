@@ -720,7 +720,7 @@ Source rows: `scripts/probes/_gkos_1029/q5_missed_ledger.out` (the four earlier 
 
 ## Change log (newest first)
 
-### 2026-12-01 — the open-window price check releases a thin name whose first minutes ALREADY moved over 1%, even with fewer than 4 bars (BUG FIX on the M&A filter's release half — the 1.0% ceiling, the 5-minute window and every block rule unchanged; OPERATOR label "ONT is legit gap on earnings"; BUILT, NOT DEPLOYED — deploy waits on his word)
+### 2026-12-01 — the open-window price check releases a thin name whose first minutes ALREADY moved over 1%, even with fewer than 4 bars (BUG FIX on the M&A filter's release half — the 1.0% ceiling, the 5-minute window and every block rule unchanged; OPERATOR label "ONT is legit gap on earnings"; MERGED 2026-12-01 as #789 on his "deploy"; deploys Wed 12-02 12:00 ET window)
 
 **Trigger**: the 12-01 monthly M&A accuracy review listed ONT 2026-11-05 (+32.9% from the open) as a suppressed name that ran. He labelled it a real EP: *"ONT is legit gap on earnings and have continued to do well."* Its news was the Q3 report (8-K items 2.02/7.01/9.01 — no deal item); the deal question answered target/proposed with NO buyer named, and the 09:40 open-window read saw 3 of the 5 minute bars (`mna_pin_unreadable`, `bars:3`), so the news block stood all day. 16.13 → 19.42 that day, 24.26 on 12-01.
 
@@ -732,7 +732,9 @@ Source rows: `scripts/probes/_gkos_1029/q5_missed_ledger.out` (the four earlier 
 
 **Reversion-flag**: NEW. Tests: `tests/test_mna_pin_check_692.py::test_too_few_bars_still_releases_a_name_already_moving_over_the_ceiling`; ONT added to `docs/methodology/operator_labelled_eps.md` and the must-not-miss fixture.
 
-**Status**: built, not deployed (market-agent then execution — `ma_filter.py` is exec-loaded). EXPECT / WOULD-FAIL-IF on the PLAN line.
+**Known limit**: a single stray wide print in a 1–3-bar window now reads FREE and releases a genuinely pinned deal stock. This is the same exposure the 4+-bar path already had (one bad print in five bars also widens the range); a released name still has to pass the EP scan and grade. ONT's own three 11-05 bars are not stored and could not be re-pulled ($0 path: no local data keys; container exec not permitted), so whether ONT itself would have been released is unproven — #789's WOULD-FAIL-IF covers it live.
+
+**Status**: merged 2026-12-01 as #789 on his "deploy" (tonight's window had closed); deploys Wed 12-02 12:00 ET (market-agent then execution — `ma_filter.py` is exec-loaded). EXPECT / WOULD-FAIL-IF on the PLAN line.
 
 ### 2026-11-27 — #736: a snapshot row with no Polygon prev close is filled from the previous trading day instead of being dropped (BUG FIX — no EP rule, threshold, score or admission criterion changed; operator "go, we need this fixed"; BUILT on branch `ep-prevclose-736`, NOT DEPLOYED)
 

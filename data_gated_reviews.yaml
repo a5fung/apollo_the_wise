@@ -13279,6 +13279,7 @@ reviews:
     discriminates_on: [api_usage.caller, api_usage.stop_reason]
     zero_verdict: "2026-10-05 WAITING — a cost watch: zero is the healthy reading (every night 09-14..10-02 under $0.51, no truncations); it fires on the first night over $1.00 or the first truncated call."
   - review_id: alert_rank_shadow_out_of_sample
+    resolution_2026_12_01_evening: "NOT RE-READ 2026-12-01 evening: 46 sessions — the new one is today's first new-scale alerts (MSTR, CBRS); neither matures at 5 days until 12-08, so no cell can move; the 11-29 read stands. Re-read when they mature."
     resolution_2026_12_01: "NOT RE-READ 2026-12-01: 45 sessions, the same 45 as the 11-29 running read — no new out-of-sample alert_date since 11-24 (no EP alert); the 11-29 read stands."
     resolution_2026_11_29: "RUNNING READ 2026-11-29 (scripts/probes/_reviews_1129/alert_rank_shadow_out_of_sample/score.out, recipe unchanged): 45 sessions, 112 rows, 101 matured at 5 days, 62 at 20 days. 5-day cells unchanged: top quartile 0 of 11 reached 8x ADR vs 3 of 90 for the rest; 8 of 11 top broke the day-0 low. Verdict unchanged: the rule does not hold out of sample (records only, never acting)."
     resolution_2026_11_22: >-

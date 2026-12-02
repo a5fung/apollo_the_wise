@@ -350,7 +350,8 @@ def _headline_acts(a: Optional[DealAnswer]) -> bool:
 def open_window_pin_from_bars(bars: Iterable[dict], day: date, *, as_of: str = "") -> PinReading:
     """Pure: the open-window reading from minute bars (dicts with an aware `ts` datetime and
     open/high/low). Keeps the bars whose ET minute falls in [09:30, 09:30 + OPEN_WINDOW_MINUTES)
-    on `day`; fewer than OPEN_WINDOW_MIN_BARS of them → not readable (`bars:<n>`)."""
+    on `day`; 0 bars, or fewer than OPEN_WINDOW_MIN_BARS whose range is still ≤ the ceiling → not
+    readable (`bars:<n>`); a partial range already over the ceiling reads FREE."""
     start = datetime.combine(day, time(9, 30), tzinfo=_ET)
     end = start + timedelta(minutes=OPEN_WINDOW_MINUTES)
     inside = []
