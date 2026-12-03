@@ -3361,3 +3361,7 @@ Recorded: ONT 2026-11-05 added to `docs/methodology/operator_labelled_eps.md` (a
 
 ## 2026-12-02 — catalyst flag stays on after the ONT alert (his ruling)
 - The catalyst-tier monitor flagged ONT (it announces each missed name once). Both of ONT's grades were routine, so turning the flag off would not have changed the result. His words: "keep it on". No change made.
+
+## 2026-12-02 — BB /setup reply in the paper chat (for #790)
+- BB has been on the breakout list since 11-12 (grade A on 11-16). Entries were refused 11-17, 11-19, 11-20, 11-24 and 11-25 because the stop was too wide (level minus the day's low was more than the 20-day average range).
+- From 11-27 to 12-02 only the original list would have bought it. #790 scores both the dropped list days and the wide-stop refusals against Qullamaggie's buys.
