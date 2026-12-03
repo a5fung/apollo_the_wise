@@ -226,7 +226,7 @@ def test_condensed_setup_keeps_every_fact_class_in_20_lines():
     assert "Autonomous Vehicle & ADAS: Nascent→Mainstream→Fading (09-24→10-08)" in text
     assert "Network Security: Nascent→Mainstream (06-29→07-29)" in text
     assert "🍬 SUGAR 09-24, 09-28" in text and "📋 WATCH 09-25" in text
-    assert "🏁 FLAG watched 3× (06-10→07-17), last INVALIDATED" in text
+    assert "🏁 FLAG base on watch 3 days (06-10→07-17), last INVALIDATED" in text
     assert "📅" not in text                                   # no per-day blocks
 
 
@@ -394,3 +394,69 @@ def test_condensed_themes_current_stage_is_last_and_unknown_source_kept():
     assert "X: Nascent→Accelerating" in _condense_themes(rows)[0]
     out = _condense_setup_timeline([{"date": date(2026, 7, 1), "source": "FOO", "summary": "hello"}])
     assert any("FOO" in l and "hello" in l for l in out)
+
+
+def test_condensed_groups_unfilled_trades_and_drops_duplicate_abstains():
+    """12-02 BB: five paper breakout skips (stop too wide) render as ONE trade line, and the five
+    breakout 'entry abstain' audit rows for the same days are not repeated. A filled trade stays its own line."""
+    from datetime import date
+    from agents.market_intelligence.agent import _condense_setup_timeline
+    days = [date(2026, 11, d) for d in (17, 19, 20, 24, 25)]
+    ev = [{"date": d, "source": "TRADE-PAPER",
+           "summary": "breakout_v1 · status=skipped · Stop too wide for risk budget"} for d in days]
+    ev += [{"date": d, "source": "BREAKOUT",
+            "summary": "entry abstain: setup:stop_too_wide: level $9 - day low $8 = 7% > ADR20 6%"} for d in days]
+    ev += [{"date": date(2026, 11, 30), "source": "TRADE-PAPER",
+            "summary": "breakout_v1 · status=closed · entry $10.00 · stop $9.50 · P&L $+120"},
+           {"date": date(2026, 12, 1), "source": "TRADE-PAPER",
+            "summary": "breakout_v1 · status=closed · entry $10.50 · stop $10.00 · P&L $-80"}]
+    text = "\n".join(_condense_setup_timeline(ev))
+    assert "📝 PAPER breakout_v1 · skipped · Stop too wide for risk budget 5× (11-17→11-25)" in text
+    assert "entry refused" not in text
+    assert text.count("status=closed") == 2
+
+
+def _live_trades_schema_columns() -> set[str]:
+    """mi_live_trades' columns as db.py's schema creates them (CREATE TABLE + every ADD COLUMN)."""
+    import re
+    from pathlib import Path
+    txt = (Path(__file__).resolve().parents[1] / "agents/market_intelligence/db.py").read_text()
+    body = re.search(r"CREATE TABLE IF NOT EXISTS mi_live_trades \((.*?)\n\s*\);", txt, re.S).group(1)
+    cols = {m.group(1) for m in re.finditer(r"^\s*([a-z_]+)\s+[A-Z]", body, re.M)}
+    cols |= set(re.findall(r"ALTER TABLE mi_live_trades\s+ADD COLUMN IF NOT EXISTS ([a-z_]+)", txt))
+    return cols
+
+
+@pytest.mark.asyncio
+async def test_setup_live_query_only_selects_columns_the_table_has(monkeypatch):
+    # source-pin-ok: reads db.py only to build the fake DB's column set (the schema has no other source in tests); the assertions exercise the query through that fake.
+    """12-02 prod: the live-trades query selected `strategy`, which mi_live_trades does not have
+    (the column is signal_type) — the query failed and every trade silently dropped out of /setup.
+    The fake DB here rejects an unknown column the way Postgres does."""
+    import re
+    from datetime import date
+    from unittest.mock import AsyncMock
+    from agents.market_intelligence import db
+    from tests.conftest import make_mock_pool
+    cols = _live_trades_schema_columns()
+    assert {"signal_type", "account_mode", "skip_reason"} <= cols and "strategy" not in cols
+    pool, conn = make_mock_pool()
+    row = {"alert_date": date(2026, 11, 25), "status": "skipped", "entry_price": None, "stop_price": None,
+           "total_pnl": 0, "skip_reason": "setup:stop_too_wide: x", "closed_at": None,
+           "account_mode": "paper", "strategy": "breakout_v1"}
+
+    async def _fetch(sql, *a, **kw):
+        if "FROM mi_live_trades" not in sql:
+            return []
+        sel = re.search(r"SELECT(.*?)FROM mi_live_trades", sql, re.S).group(1)
+        for item in sel.split(","):
+            col = item.strip().split()[0]
+            if col not in cols:
+                raise RuntimeError(f'column "{col}" does not exist')
+        return [row]
+    conn.fetch = AsyncMock(side_effect=_fetch)
+    conn.fetchrow = AsyncMock(return_value=None)
+    monkeypatch.setattr(db, "get_pool", AsyncMock(return_value=pool))
+    tl = await db.get_ticker_setup_timeline("BB", 30)
+    ev = {(e["date"], e["source"]): e["summary"] for e in tl["events"]}
+    assert ev[(date(2026, 11, 25), "TRADE-PAPER")].startswith("breakout_v1 · status=skipped")

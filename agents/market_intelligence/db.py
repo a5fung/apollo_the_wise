@@ -8749,7 +8749,7 @@ async def get_ticker_setup_timeline(ticker: str, days: int = 180) -> dict[str, A
         """, t, days),
         "live": _q("""
             SELECT alert_date, status, entry_price, stop_price, total_pnl,
-                   skip_reason, closed_at, account_mode, strategy
+                   skip_reason, closed_at, account_mode, signal_type AS strategy
             FROM mi_live_trades
             WHERE ticker = $1
               AND alert_date >= CURRENT_DATE - ($2::int || ' days')::interval

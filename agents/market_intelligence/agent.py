@@ -397,6 +397,7 @@ def _setup_dates_list(dates: list, keep: int = 6) -> str:
     return ", ".join(shown) + more
 
 
+_UNFILLED_TRADE_RE = re.compile(r"status=(skipped|cancelled|rejected)")
 _BREAKOUT_LIST_RE = re.compile(r"on the breakout list #(\d+)(?:, grade ([A-Z][+-]?))?(?: · level \$([\d.]+))?")
 _REASON_CODE_RE = re.compile(r"\b([a-z]+:[a-z_]+)\b")
 _THEME_RE = re.compile(r'^"(.*)" \((.*?)\)(?: — span (\S+)→(\S+))?$')
@@ -499,13 +500,35 @@ def _condense_setup_timeline(events: list[dict]) -> list[str]:
         return max((_setup_date(r["date"]) or date.min) for r in rows)
 
     lines: list[str] = []
+    skip_dates: set = set()
     for src in ("TRADE-LIVE", "TRADE-PAPER"):
+        # A trade that never filled (skipped / cancelled / rejected) is not a position: same-reason rows
+        # group into one line. Filled trades stay one line each.
+        groups: dict[str, list] = {}
+        rows_out: list[tuple] = []
         for e in sorted(by_src.get(src, []), key=lambda r: str(r["date"]), reverse=True):
-            lines.append(f"{_SETUP_TAG[src]} {_setup_span([e['date']])} · {_cap_summary(e['summary'], 160)}")
+            s = e.get("summary") or ""
+            m = _UNFILLED_TRADE_RE.search(s)
+            if m:
+                strat = s.split(" · ", 1)[0] if not s.startswith("status=") else ""
+                key = " · ".join(x for x in (strat, m.group(1), s[m.end():].lstrip(" ·")) if x)
+                groups.setdefault(key, []).append(e["date"])
+                skip_dates.add(_setup_date(e["date"]))
+                continue
+            rows_out.append((_setup_date(e["date"]) or date.min,
+                             f"{_SETUP_TAG[src]} {_setup_span([e['date']])} · {_cap_summary(s, 160)}"))
+        for key, ds in groups.items():
+            n = len(ds)
+            rows_out.append((max((_setup_date(x) or date.min) for x in ds),
+                             f"{_SETUP_TAG[src]} {_cap_summary(key, 140)} {n}× ({_setup_span(ds)})" if n > 1
+                             else f"{_SETUP_TAG[src]} {_setup_span(ds)} · {_cap_summary(key, 160)}"))
+        lines.extend(t for _d, t in sorted(rows_out, key=lambda x: x[0], reverse=True))
     if lines:
         lines.insert(0, "")
     sections: list[tuple[date, list[str]]] = []
-    brk = by_src.get("BREAKOUT", [])
+    # An entry abstain and the skipped trade row it wrote are the same fact: show it once (the trade row).
+    brk = [e for e in by_src.get("BREAKOUT", [])
+           if not ((e.get("summary") or "").startswith("entry abstain") and _setup_date(e["date"]) in skip_dates)]
     if brk:
         sections.append((newest(brk), [_SETUP_TAG["BREAKOUT"]] + _condense_breakout(brk)))
     th = by_src.get("THEME", [])
@@ -516,7 +539,7 @@ def _condense_setup_timeline(events: list[dict]) -> list[str]:
         fl_sorted = sorted(fl, key=lambda r: str(r["date"]))
         w = lambda r: r.get("state") or (r.get("summary") or "").split(" ")[0]
         trig = [r["date"] for r in fl_sorted if w(r).startswith("TRIGGERED")]
-        txt = (f"{_SETUP_TAG['FLAG']} watched {len(fl)}× ({_setup_span([r['date'] for r in fl])}), "
+        txt = (f"{_SETUP_TAG['FLAG']} base on watch {len(fl)} day{'s' if len(fl) != 1 else ''} ({_setup_span([r['date'] for r in fl])}), "
                f"last {w(fl_sorted[-1])}" + (f" · triggered {_setup_dates_list(trig, 3)}" if trig else ""))
         sections.append((newest(fl), [txt]))
     compact: list[tuple[date, str]] = []
