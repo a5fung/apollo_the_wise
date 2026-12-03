@@ -1,0 +1,42 @@
+calls ok 1224, failed 0, spent $14.19
+
+FIDELITY — replayed V0 (majority) vs what the system stored
+  vs raw grade (mi_ep_grade_corpus, before any downgrade): {'same': 134, 'differs': 7}
+  vs last stored grade (after hedge / scorecard downgrades): {'differs': 37, 'same': 167}
+
+NOISE — rows whose repeats disagreed: V0 {'unanimous': 201, 'split': 3}  V1 {'unanimous': 198, 'split': 6}
+
+V0 -> V1 BY GROUP (majority grade)
+  commodity_rebound      game_changer -> game_changer: 1  routine -> routine: 9
+  event_commodity_other  routine -> routine: 2
+  event_macro            routine -> routine: 5
+  event_merger_target    routine -> routine: 1
+  event_peer             routine -> routine: 11
+  event_policy           routine -> routine: 12  routine -> strong: 8
+  event_tech             routine -> routine: 5
+  merger_target          mna -> mna: 10  routine -> routine: 7  routine -> strong: 1  strong -> strong: 6
+  routine_other          game_changer -> game_changer: 1  routine -> routine: 28  routine -> strong: 1  strong -> strong: 12
+  sector_momentum        routine -> routine: 42
+  silent_1203            routine -> routine: 5  routine -> strong: 1  strong -> strong: 1
+  strong_gc              game_changer -> game_changer: 9  game_changer -> routine: 1  routine -> routine: 5  routine -> strong: 1  strong -> routine: 1  strong -> strong: 13
+  verify_excluded        routine -> routine: 5
+
+MOVED (14)
+  2026-08-25 MAIR   merger_target          lean      V0 routine/routine/routine                V1 strong/strong/strong                   | Madison Air filed an 8-K on 2026-08-25 disclosing a $2.25B private placement of 90.1M shares at $24.97, including $620M from chairman Larry Gies and a
+  2026-08-27 CHRN   strong_gc              lean      V0 strong/strong/strong                   V1 routine/routine/routine                | The only fresh item is the Benzinga headline (2026-08-27) that ChronoScale announced 'plans' with Microsoft for a 50-MW AI compute deployment. It give
+  2026-09-17 MGNI   event_policy           enriched  V0 routine/routine/routine                V1 strong/strong/strong                   | The gap follows a named external event: a federal judge's Google ad-tech antitrust remedies ruling. It rejected the DOJ's breakup request but imposed 
+  2026-09-18 SECZ   event_policy           enriched  V0 routine/routine/routine                V1 strong/strong/strong                   | The catalyst is a named regulatory action: on Sept 17 the SEC granted a temporary, conditional five-year 'Innovation Exemption' that lets approved tok
+  2026-09-21 SECZ   event_policy           enriched  V0 routine/routine/routine                V1 strong/strong/strong                   | The catalyst is the SEC's September 17 order creating a five-year conditional 'Innovation Exemption' for Tokenized Securities Venues. It removes a reg
+  2026-11-04 FSLR   event_policy           lean      V0 routine/routine/routine                V1 routine/strong/strong                  | The gap-up of about 8-9% came from a sector-wide sentiment rally after Democrats reportedly won control of Congress, which lifted solar peers too. An 
+  2026-12-03 CRWD   event_policy           enriched  V0 routine/routine/routine                V1 strong/strong/strong                   | The catalyst is a named, industry-wide event published today: the NSA and major technology companies jointly urged organizations to accelerate migrati
+  2026-12-03 FTNT   event_policy           lean      V0 routine/routine/routine                V1 strong/strong/strong                   | The gap-up is a sector re-pricing on a named external event: a U.S. government warning, backed by major tech firms, urging faster migration to post-qu
+  2026-12-03 IONQ   event_policy           enriched  V0 routine/routine/routine                V1 strong/strong/strong                   | The catalyst is the NSA's December 2 advisory urging national-security system owners and vendors to speed up migration to post-quantum cryptography. Q
+  2026-12-03 NET    event_policy           enriched  V0 routine/routine/routine                V1 strong/strong/strong                   | NET is up about 9-10% pre-market after the NSA urged faster adoption of post-quantum cryptography and a joint statement from major tech firms backed i
+  2026-12-03 OKTA   silent_1203            enriched  V0 routine/routine/routine                V1 strong/strong/strong                   | Okta reported Q3 FY27 results on Dec 1 with revenue of $834M (+12% y/y), subscription revenue +13%, cRPO +15% (described as accelerating), RPO above $
+  2026-09-14 SRRK   strong_gc              enriched  V0 game_changer/game_changer/game_changer V1 routine/routine/routine                | The web summary attributes the gap to FDA approval of ISEMBYLD (apitegromab) on Friday Sept 11, with analyst target raises (Truist $76, Raymond James 
+  2026-10-08 NGNE   strong_gc              enriched  V0 strong/routine/routine                 V1 strong/strong/strong                   | The likely driver is JPMorgan initiating coverage with an Overweight rating and a $60 price target, about 132% upside, on NGN-401 for Rett syndrome. T
+  2026-12-03 SAIC   routine_other          lean      V0 routine/routine/routine                V1 strong/strong/strong                   | SAIC reported Q3 FY2027 results on Dec 3, 2026: revenue of $1.93B (+3.5%, 3.0% organic), operating income up 20%, adjusted EPS of $3.07, and a raise t
+
+DEMOTED BY V1 (2)
+  2026-08-27 CHRN   strong_gc              lean      V0 strong/strong/strong                   V1 routine/routine/routine                | The only fresh item is the Benzinga headline (2026-08-27) that ChronoScale announced 'plans' with Microsoft for a 50-MW AI compute deployment. It give
+  2026-09-14 SRRK   strong_gc              enriched  V0 game_changer/game_changer/game_changer V1 routine/routine/routine                | The web summary attributes the gap to FDA approval of ISEMBYLD (apitegromab) on Friday Sept 11, with analyst target raises (Truist $76, Raymond James 
