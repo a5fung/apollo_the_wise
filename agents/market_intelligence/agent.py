@@ -1141,6 +1141,44 @@ def _why_grade_note(alert, grade) -> str | None:
     return _scored_grade_line((alert or {}).get("catalyst_quality"))
 
 
+_RUBRIC_AXIS_PLAIN = (("a1", "revenue", 5), ("a5", "guidance", 5), ("a4", "beat", 5),
+                      ("a2", "EPS", 5), ("a3", "margins", 5), ("a6", "milestone", 4))
+
+
+def _why_rubric_downgrade_lines(events) -> list[str]:
+    """When the earnings scorecard marked the grade down to routine, say THAT — it is the rule
+    that zeroed the catalyst, not the grader or the tier correction (NTSK 12-03: the grader wrote
+    'strong', the scorecard scored 20 of 39 against a 22 floor). Display only; [] when absent."""
+    import json
+    for ev in events or []:
+        if ev["event_type"] != "catalyst_earnings_revenue_weak_downgrade":
+            continue
+        try:
+            d = ev["detail"]
+            d = json.loads(d) if isinstance(d, str) else (d or {})
+        except Exception as e:   # display-only: an unreadable detail keeps the headline line
+            logger.warning(f"/why rubric-downgrade detail unreadable: {e}")
+            d = {}
+        rub = d.get("rubric") or {}
+        comp = rub.get("composite_scaled")
+        m = re.search(r"below_(\d+(?:\.\d+)?)", d.get("reason") or "")
+        head = (f"   marked down {d.get('from_quality', '?')} → routine by the earnings scorecard"
+                + (f": {float(comp):.0f} of 39, needs {float(m.group(1)):.0f}" if comp is not None and m else ""))
+        out = [head]
+        axes = rub.get("axes_scored") or {}
+        parts = [f"{name} {axes[k]}/{mx}" for k, name, mx in _RUBRIC_AXIS_PLAIN
+                 if axes.get(k) is not None]
+        extra = []
+        if d.get("q_revenue_yoy_pct") is not None:
+            extra.append(f"revenue {float(d['q_revenue_yoy_pct']):+.0f}% vs a year ago")
+        if parts:
+            out.append("   " + " · ".join(parts) + " (revenue and guidance count double)")
+        if extra:
+            out.append("   " + " · ".join(extra))
+        return out
+    return []
+
+
 def _scored_grade_line(raw) -> str | None:
     """The catalyst grade as SCORED — after the rules ran (revenue gate, earnings boost), not the
     grader's own answer. None when there is no grade."""
@@ -1244,10 +1282,17 @@ def build_why_short_lines(ticker: str, target_date, *, alert, trade, scan, grade
         # A scanned-not-alerted name has no alert and often no grade record: the scan row still
         # carries the grade the score used, which is the answer to "why was the catalyst 0".
         note = _scored_grade_line(score_row.get("catalyst_quality"))
-    if note:
+    rubric_lines = _why_rubric_downgrade_lines(events)
+    if note or rubric_lines:
         lines.append("")
         lines.append("🧠 GRADE NOTE")
-        lines.append(note)
+        lines.extend(rubric_lines)
+        if note and rubric_lines:
+            # the grader's own words, labelled as such — they can disagree with the scorecard
+            note = ('   the news grader wrote: "' + note.split(' — "', 1)[1]
+                    if ' — "' in note else None)
+        if note:
+            lines.append(note)
 
     if alert or trade:
         lines.append("")

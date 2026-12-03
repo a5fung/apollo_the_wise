@@ -303,3 +303,25 @@ def test_a_row_scored_before_the_float_drop_shows_its_float_points_against_their
     raw = sum(row["score_breakdown"].values())
     assert "/5" in out.split("raw")[0]                       # the float part is listed with its old maximum
     assert f"raw {raw:g} of 70" in out                       # 65 possible + the 5 it was scored under
+
+
+def test_grade_note_names_the_earnings_scorecard_when_it_marked_the_grade_down():
+    """NTSK 12-03: the grader wrote 'strong', the earnings scorecard scored 20 of 39 (floor 22)
+    and marked it routine; /why said 'set by the tier correction' with the grader's 'strong'
+    reasoning — the reader could not see which rule zeroed the catalyst."""
+    import json
+    detail = {"from_quality": "strong", "to_quality": "routine",
+              "reason": "rubric_composite_20.0_below_22_label_routine", "q_revenue_yoy_pct": 27.0,
+              "rubric": {"composite_scaled": 20.0, "label": "routine",
+                         "axes_scored": {"a1": 2, "a2": 4, "a3": 2, "a4": 3, "a5": 3, "a6": 1}}}
+    ev = {"event_type": "catalyst_earnings_revenue_weak_downgrade", "created_at": None,
+          "summary": "X: strong → routine", "detail": json.dumps(detail)}
+    grade = {"live_quality_last": "routine", "shadow_tier_last": "routine", "live_side": "lattice",
+             "regrade_count": 0, "claude_analysis": "A broad beat, so strong. More text."}
+    out = build_why_short_lines("X", fx.DAY, alert=None, trade=None, scan=None, grade=grade,
+                                events=[ev], score_row=None, diag_lines=[])
+    body = "\n".join(out)
+    assert "marked down strong → routine by the earnings scorecard: 20 of 39, needs 22" in body
+    assert "revenue 2/5 · guidance 3/5 · beat 3/5 · EPS 4/5 · margins 2/5 · milestone 1/4" in body
+    assert 'the news grader wrote: "A broad beat, so strong."' in body
+    assert "set by the tier correction" not in body
