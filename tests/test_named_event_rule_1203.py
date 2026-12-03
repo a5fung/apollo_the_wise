@@ -108,6 +108,8 @@ def test_guard_acts_for_a_caller_that_passes_no_sink():
     ("target", "speculation", "unknown"),
     ("target", "completed", "cash"),
     ("buyer", "signed", "cash"),         # this company is the acquirer
+    ("shell", "signed", "stock"),        # deal_pins_price is True for a shell — the guard is target-only
+    ("target", "signed", "none"),        # signed target, no consideration answered: not pinning
 ])
 def test_every_other_deal_answer_keeps_the_graders_grade(role, status, consideration):
     out, _, _, audits = _grade(_answer("strong", role, status, consideration))
