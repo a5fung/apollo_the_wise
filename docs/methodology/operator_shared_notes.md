@@ -3365,3 +3365,8 @@ Recorded: ONT 2026-11-05 added to `docs/methodology/operator_labelled_eps.md` (a
 ## 2026-12-02 — BB /setup reply in the paper chat (for #790)
 - BB has been on the breakout list since 11-12 (grade A on 11-16). Entries were refused 11-17, 11-19, 11-20, 11-24 and 11-25 because the stop was too wide (level minus the day's low was more than the 20-day average range).
 - From 11-27 to 12-02 only the original list would have bought it. #790 scores both the dropped list days and the wide-stop refusals against Qullamaggie's buys.
+
+## 2026-12-03 — NTSK 12-03 was not an EP; he wants the backtest, and the cybersecurity sector news counts (chat)
+- What happened: NTSK reported fiscal Q3 on 12-02 (revenue +27% year over year, a beat, full-year guidance raised about 1%). It gapped about 15% and was up 30% by 09:55 ET. The earnings scorecard (`catalyst_rubric`) scored it 20 of 39 against a floor of 22, so the grade went from strong to routine and the catalyst scored 0 of 25. Final score 37.5 against a bar of 50, so no alert. Revenue scored only 2 of 5 because growth slowed slightly (+27% decelerating gets the same score as +10% decelerating).
+- His words: "backtest, also there's bigger news for cybersecurity stocks that is part of this move, material news"
+- Recorded: (1) a backtest of a softer revenue score for fast growers whose growth is easing, against `operator_labelled_eps.md` and outcomes (CHANGE_PROCESS; no live change without his sign-off). (2) His view that same-day sector news for cybersecurity was material to NTSK's move; sector or sympathy news is currently demoted (lattice rule 4). How the system should weigh it is in the same study. Probe: `scripts/probes/_ntsk_1203/`.
