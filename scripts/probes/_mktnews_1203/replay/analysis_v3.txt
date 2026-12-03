@@ -1,0 +1,44 @@
+calls ok 1224, failed 0, spent $14.26
+
+FIDELITY — replayed V0 (majority) vs what the system stored
+  vs raw grade (mi_ep_grade_corpus, before any downgrade): {'same': 134, 'differs': 7}
+  vs last stored grade (after hedge / scorecard downgrades): {'differs': 37, 'same': 167}
+
+NOISE — rows whose repeats disagreed: V0 {'unanimous': 201, 'split': 3}  V1 {'unanimous': 197, 'split': 7}
+
+V0 -> V1 BY GROUP (majority grade)
+  commodity_rebound      game_changer -> game_changer: 1  routine -> routine: 9
+  event_commodity_other  routine -> routine: 2
+  event_macro            routine -> routine: 4  routine -> strong: 1
+  event_merger_target    routine -> routine: 1
+  event_peer             routine -> routine: 10  routine -> strong: 1
+  event_policy           routine -> routine: 12  routine -> strong: 8
+  event_tech             routine -> routine: 4  routine -> strong: 1
+  merger_target          mna -> mna: 9  mna -> strong: 1  routine -> routine: 8  strong -> strong: 6
+  routine_other          game_changer -> game_changer: 1  routine -> routine: 29  strong -> game_changer: 1  strong -> strong: 11
+  sector_momentum        routine -> routine: 42
+  silent_1203            routine -> routine: 5  routine -> strong: 1  strong -> strong: 1
+  strong_gc              game_changer -> game_changer: 10  routine -> routine: 4  routine -> strong: 2  strong -> game_changer: 1  strong -> strong: 13
+  verify_excluded        routine -> routine: 5
+
+MOVED (17)
+  2026-09-02 TRAX   event_peer             lean      V0 routine/routine/routine                V1 strong/strong/routine                  | The gap appears driven by competitor read-through: Forte Biosciences reported positive Phase 1b FB102 data targeting CD122 in vitiligo. HC Wainwright 
+  2026-09-17 MGNI   event_policy           enriched  V0 routine/routine/routine                V1 strong/strong/strong                   | The gap appears driven by the Google ad-tech antitrust remedies ruling. The judge declined a breakup but imposed lighter remedies, and the market is r
+  2026-09-18 SECZ   event_policy           enriched  V0 routine/routine/routine                V1 strong/strong/strong                   | On Sept 17 the SEC issued a temporary, conditional 'Innovation Exemption' (five years) letting approved tokenized-securities venues trade tokenized U.
+  2026-10-05 PBR    event_macro            enriched  V0 routine/routine/routine                V1 strong/strong/strong                   | The gap is mainly driven by Brazil's first-round election surprise (Flávio Bolsonaro ahead of Lula), which triggered a broad repricing of Brazilian as
+  2026-10-23 SBAC   event_tech             enriched  V0 routine/routine/routine                V1 strong/strong/strong                   | Today's catalyst is a named, industry-wide event: reports that SpaceX is in talks with tower companies (including Crown Castle) for access to at least
+  2026-10-27 MFIC   merger_target          enriched  V0 mna/mna/mna                            V1 mna/strong/strong                      | Ares Capital signed a definitive merger agreement to acquire MFIC in a stock-and-cash deal worth about $10.88 per share (~$1.21 cash plus ~$9.67 in AR
+  2026-11-04 FSLR   event_policy           lean      V0 routine/routine/routine                V1 strong/strong/strong                   | The gap-up (about 8-9%) came from the Democratic sweep of Congress in the midterms. The result repriced solar stocks together, with First Solar and it
+  2026-11-13 MOD    strong_gc              enriched  V0 routine/routine/routine                V1 routine/strong/strong                  | The gap is driven by a Bloomberg report that Samsung Electronics is in talks to acquire Modine (about $5.6B possible value), with no agreement reached
+  2026-11-19 PANW   strong_gc              enriched  V0 strong/strong/strong                   V1 game_changer/game_changer/game_changer | PANW reported fiscal Q1 2027 revenue up 39% YoY to $3.44B (acceleration for a $388B company), NGS ARR up 66% to $9.73B, RPO up 35% to $21.0B, and mate
+  2026-12-02 USAR   event_policy           lean      V0 routine/routine/routine                V1 strong/strong/strong                   | The catalyst is a named government policy action: Thailand's planned export restrictions on chemicals used in Myanmar's rare-earth mines, which re-pri
+  2026-12-03 CRWD   event_policy           enriched  V0 routine/routine/routine                V1 strong/strong/strong                   | CRWD is up about 6.6% premarket as cybersecurity stocks rally together on a named event: an NSA and major-tech joint call for organizations to acceler
+  2026-12-03 FTNT   event_policy           lean      V0 routine/routine/routine                V1 strong/strong/strong                   | FTNT gapped up with the cybersecurity sector (Palo Alto, CrowdStrike, Cloudflare) after a U.S. government warning urging faster migration to post-quan
+  2026-12-03 IONQ   event_policy           enriched  V0 routine/routine/routine                V1 strong/strong/strong                   | The catalyst is the NSA's December 2 advisory urging national-security system owners and vendors to accelerate migration to post-quantum cryptography.
+  2026-12-03 NET    event_policy           enriched  V0 routine/routine/routine                V1 strong/strong/strong                   | NET is up about 9-10% pre-market on the NSA's push for faster post-quantum cryptography adoption, backed by a joint statement from major tech companie
+  2026-12-03 OKTA   silent_1203            enriched  V0 routine/routine/routine                V1 strong/strong/strong                   | Okta reported Q3 FY27 results on Dec 1 with specific numbers: revenue of $834M (+12%), subscription revenue +13%, cRPO +15% (described as accelerating
+  2026-10-08 NGNE   strong_gc              enriched  V0 strong/routine/routine                 V1 strong/strong/strong                   | The most likely driver is JPMorgan initiating coverage on NGNE with an Overweight rating and a $60 price target, about 132% above the prior close, foc
+  2026-11-06 MTSI   routine_other          enriched  V0 strong/strong/strong                   V1 strong/game_changer/game_changer       | MACOM reported fiscal Q4 2026 results on Nov 5: revenue of $424.8M, up 62.7% YoY and 24.1% QoQ, adjusted EPS of $2.09 vs $0.94 a year ago, and adjuste
+
+DEMOTED BY V1 (0)
+
