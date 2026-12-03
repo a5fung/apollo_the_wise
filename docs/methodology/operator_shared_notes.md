@@ -3358,3 +3358,6 @@ Recorded: ONT 2026-11-05 added to `docs/methodology/operator_labelled_eps.md` (a
 - One labelled example: the daily 40-session narrowness reads choppy what the weekly shows as a clean base. Not tuned on one name (the scoreboard anchor is Qullamaggie's buys). Probe: `scripts/probes/_bb_1202/`.
 - His correction (same day): "On daily it looks choppy day to day but if you look at a longer range you see local tops and bottoms forming as clean flat base which is what the weekly shows, it's not erratic." → base quality = repeated local tops and bottoms in a flat band over the longer range, not day-to-day bar noise. Our narrow rule (`swings_shrink`: mean of the last 2 swing legs ÷ the biggest leg ≤ 0.6 over 40 sessions) demands SHRINKING swings, so a flat rectangle with even swings reads ~1.0 and fails — BB 0.96.
 - Follow-up: "We might want to investigate looking at different timeframes to spot patterns" — the base reads clean on the weekly where the daily looks choppy. Folded into #790 (weekly-bar reading scored alongside the daily).
+
+## 2026-12-02 — catalyst flag stays on after the ONT alert (his ruling)
+- The catalyst-tier monitor flagged ONT (it announces each missed name once). Both of ONT's grades were routine, so turning the flag off would not have changed the result. His words: "keep it on". No change made.
