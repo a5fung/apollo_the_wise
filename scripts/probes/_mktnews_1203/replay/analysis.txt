@@ -1,0 +1,47 @@
+calls ok 1224, failed 0, spent $14.12
+
+FIDELITY — replayed V0 (majority) vs what the system stored
+  vs raw grade (mi_ep_grade_corpus, before any downgrade): {'same': 134, 'differs': 7}
+  vs last stored grade (after hedge / scorecard downgrades): {'differs': 37, 'same': 167}
+
+NOISE — rows whose repeats disagreed: V0 {'unanimous': 201, 'split': 3}  V1 {'split': 8, 'unanimous': 196}
+
+V0 -> V1 BY GROUP (majority grade)
+  commodity_rebound      game_changer -> game_changer: 1  routine -> routine: 9
+  event_commodity_other  routine -> routine: 2
+  event_macro            routine -> routine: 3  routine -> strong: 2
+  event_merger_target    routine -> routine: 1
+  event_peer             routine -> routine: 8  routine -> strong: 3
+  event_policy           routine -> routine: 16  routine -> strong: 4
+  event_tech             routine -> routine: 4  routine -> strong: 1
+  merger_target          mna -> mna: 9  mna -> routine: 1  routine -> routine: 7  routine -> strong: 1  strong -> game_changer: 1  strong -> strong: 5
+  routine_other          game_changer -> game_changer: 1  routine -> routine: 28  routine -> strong: 1  strong -> strong: 12
+  sector_momentum        routine -> routine: 42
+  silent_1203            routine -> routine: 5  routine -> strong: 1  strong -> strong: 1
+  strong_gc              game_changer -> game_changer: 8  game_changer -> routine: 1  game_changer -> strong: 1  routine -> routine: 5  routine -> strong: 1  strong -> game_changer: 1  strong -> strong: 13
+  verify_excluded        routine -> routine: 5
+
+MOVED (19)
+  2026-08-25 MAIR   merger_target          lean      V0 routine/routine/routine                V1 strong/routine/strong                  | Madison Air filed an 8-K on 2026-08-25 disclosing a $2.25B private placement of 90.1M Class A shares at $24.97, including $620M from chairman Larry Gi
+  2026-09-02 TRAX   event_peer             lean      V0 routine/routine/routine                V1 strong/strong/strong                   | The gap-up is driven by a named peer result: Forte Biosciences reported positive Phase 1b FB102 data in vitiligo, which targets the same CD122 pathway
+  2026-09-03 GPRK   merger_target          lean      V0 strong/strong/strong                   V1 game_changer/game_changer/strong       | GeoPark agreed to acquire Grupo Gilinski's 95% stake in the producing Bare Block in Venezuela's Orinoco Belt, paying with about 42.1M new shares at $1
+  2026-09-17 MGNI   event_policy           enriched  V0 routine/routine/routine                V1 strong/strong/strong                   | The catalyst is a named external event: a federal judge's Google ad-tech antitrust remedies ruling, which rejected a breakup but imposed behavioral re
+  2026-09-18 SECZ   event_policy           enriched  V0 routine/routine/routine                V1 strong/strong/strong                   | The catalyst is a named, fresh regulatory event: the SEC's Sept 17 temporary five-year 'Innovation Exemption' allowing approved tokenized-securities v
+  2026-09-21 SECZ   event_policy           enriched  V0 routine/routine/routine                V1 strong/strong/strong                   | The catalyst is a named regulator action: the SEC's September 17 order creating a five-year conditional "Innovation Exemption" for Tokenized Securitie
+  2026-10-05 ITUB   event_macro            enriched  V0 routine/routine/routine                V1 strong/strong/routine                  | The gap is driven by a named external event: Flávio Bolsonaro finished ahead of Lula in Brazil's first-round presidential vote (about 47% vs 45%), set
+  2026-10-05 PBR    event_macro            enriched  V0 routine/routine/routine                V1 strong/strong/strong                   | The main driver is a named external event: Flávio Bolsonaro finished ahead of Lula in Brazil's first-round election (about 47% to 45%), a surprise tha
+  2026-10-12 AI     event_tech             lean      V0 routine/strong/routine                 V1 strong/strong/strong                   | The fresh, named catalyst is Northland's upgrade of C3.ai to Outperform with a price target of $16 (Benzinga, Monday). A single-broker upgrade is a mo
+  2026-11-04 FSLR   event_policy           lean      V0 routine/routine/routine                V1 strong/strong/strong                   | The gap-up follows a named external event: Democrats winning control of Congress in the Nov 2026 midterms, which is fresh (dated Nov 4) and raises exp
+  2026-11-11 DELL   event_peer             lean      V0 routine/routine/routine                V1 strong/strong/strong                   | Dell is rising after CoreWeave, a key AI-infrastructure customer, reported Q3 results that beat estimates and raised its FY revenue outlook (Benzinga,
+  2026-11-19 PANW   strong_gc              enriched  V0 strong/strong/strong                   V1 game_changer/game_changer/game_changer | PANW reported fiscal Q1 2027 results with revenue up 39% YoY to $3.44B (an acceleration), Next-Gen Security ARR up 66% to $9.73B, RPO up 35% to $21.0B
+  2026-11-27 AFYA   merger_target          enriched  V0 mna/mna/mna                            V1 routine/routine/routine                | The news is the Nov 25 shareholder approval (about 99% of votes cast) of the Sept 23, 2026 merger agreement under which Afya merges into YDUQS and cea
+  2026-11-27 VERA   event_peer             enriched  V0 routine/routine/routine                V1 strong/strong/strong                   | The catalyst is a named external event: the FDA extended its review of Vertex's rival IgAN drug povetacicept by up to three months, moving the deadlin
+  2026-12-03 OKTA   silent_1203            enriched  V0 routine/routine/routine                V1 strong/strong/strong                   | Okta reported Q3 FY27 results on Dec 1: revenue of $834M (+12% y/y), subscription revenue +13%, cRPO +15% (described as accelerating), RPO +17% to $5.
+  2026-09-14 SRRK   strong_gc              enriched  V0 game_changer/game_changer/game_changer V1 routine/routine/routine                | The web summary says the FDA approved ISEMBYLD (apitegromab) on Friday, Sept 11, but that is dated before today (Monday, Sept 14) and was already pric
+  2026-10-08 NGNE   strong_gc              enriched  V0 strong/routine/routine                 V1 strong/strong/strong                   | The most likely driver is a JPMorgan initiation at Overweight with a $60 price target (about 132% upside), centered on NGN-401 in Rett syndrome and th
+  2026-11-03 AEIS   strong_gc              enriched  V0 game_changer/strong/game_changer       V1 game_changer/strong/strong             | AEIS reported Q3 2026 results on Nov 2: revenue of $696M, up 50% YoY and 21% QoQ, above the high end of guidance. Non-GAAP EPS of $3.65 also beat the 
+  2026-12-03 SAIC   routine_other          lean      V0 routine/routine/routine                V1 strong/strong/strong                   | SAIC reported Q3 FY27 results with revenue of $1.93B (+3.5%, 3.0% organic), operating income up 20%, adjusted EPS of $3.07, and a raise to FY27 guidan
+
+DEMOTED BY V1 (2)
+  2026-09-14 SRRK   strong_gc              enriched  V0 game_changer/game_changer/game_changer V1 routine/routine/routine                | The web summary says the FDA approved ISEMBYLD (apitegromab) on Friday, Sept 11, but that is dated before today (Monday, Sept 14) and was already pric
+  2026-11-03 AEIS   strong_gc              enriched  V0 game_changer/strong/game_changer       V1 game_changer/strong/strong             | AEIS reported Q3 2026 results on Nov 2: revenue of $696M, up 50% YoY and 21% QoQ, above the high end of guidance. Non-GAAP EPS of $3.65 also beat the 

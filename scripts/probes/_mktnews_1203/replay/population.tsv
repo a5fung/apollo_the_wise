@@ -1,0 +1,205 @@
+row_id	group	tier	scan_date	ticker	event_id	stored_grade	stored_acting	note
+1	merger_target	core	2026-08-25	MAIR		mna	mna	graded mna (price fixed by a deal)
+2	sector_momentum	core	2026-08-25	NBBK		routine	strong	routine, rationale carries the rule-4 sector/sympathy/no-event wording
+3	strong_gc	core	2026-08-27	CHRN		strong	game_changer	stored grade strong / game_changer, seeded sample
+4	event_peer	core	2026-09-02	TRAX	S01	strong	strong	stored grader=strong
+5	merger_target	core	2026-09-03	GPRK		mna	mna	graded mna (price fixed by a deal)
+6	strong_gc	core	2026-09-03	SNOW		strong	strong	stored grade strong / game_changer, seeded sample
+7	strong_gc	core	2026-09-08	PHVS		game_changer	game_changer	stored grade strong / game_changer, seeded sample
+8	merger_target	core	2026-09-09	CSR		mna	mna	graded mna (price fixed by a deal)
+9	strong_gc	core	2026-09-09	INBX		strong	strong	stored grade strong / game_changer, seeded sample
+10	sector_momentum	core	2026-09-11	ATEC		routine	strong	routine, rationale carries the rule-4 sector/sympathy/no-event wording
+11	event_policy	core	2026-09-17	FCEL	S02	routine	strong	stored grader=routine
+12	event_policy	core	2026-09-17	MGNI	S03	strong	strong	stored grader=strong
+13	sector_momentum	core	2026-09-18	DSP		routine	strong	routine, rationale carries the rule-4 sector/sympathy/no-event wording
+14	event_policy	core	2026-09-18	MSTR	S04	routine	routine	stored grader=routine
+15	event_policy	core	2026-09-18	SECZ	S05	strong	strong	stored grader=strong
+16	event_policy	core	2026-09-21	CRML	E01	strong	strong	stored grader=strong
+17	event_policy	core	2026-09-21	MSTR	E02	routine	strong	stored grader=routine
+18	event_policy	core	2026-09-21	SECZ	E02	strong	strong	stored grader=strong
+19	event_policy	core	2026-09-21	USAR	E01	routine	strong	stored grader=routine
+20	sector_momentum	core	2026-09-22	MAZE		routine	strong	routine, rationale carries the rule-4 sector/sympathy/no-event wording
+21	routine_other	core	2026-09-29	ITG		routine	routine	routine, seeded sample
+22	routine_other	core	2026-09-29	NVTS		routine	routine	routine, seeded sample
+23	verify_excluded	core	2026-10-01	INFY	S26	routine	routine	verify.md: not an event row
+24	merger_target	core	2026-10-02	SYNA		mna	mna	graded mna (price fixed by a deal)
+25	merger_target	core	2026-10-05	AFYA		routine	routine	signed stock merger target
+26	event_peer	core	2026-10-05	CMC	S07	routine	routine	stored grader=routine
+27	event_macro	core	2026-10-05	ITUB	E03	routine	strong	stored grader=routine
+28	event_macro	core	2026-10-05	NU	E03	routine	strong	stored grader=routine
+29	event_macro	core	2026-10-05	PBR	E03	routine	strong	stored grader=routine
+30	verify_excluded	core	2026-10-05	RXO	S06	routine	strong	verify.md: not an event row
+31	event_macro	core	2026-10-05	VIV	E03	routine	strong	stored grader=routine
+32	event_tech	core	2026-10-09	AAOI	S08	routine	strong	stored grader=routine
+33	event_tech	core	2026-10-12	AI	S09	routine	routine	stored grader=routine
+34	routine_other	core	2026-10-20	KVYO		routine	routine	routine, seeded sample
+35	event_tech	core	2026-10-23	AMT	E04	routine	routine	stored grader=routine
+36	event_tech	core	2026-10-23	SBAC	E04	routine	strong	stored grader=routine
+37	merger_target	core	2026-10-26	RRC		strong	strong	signed stock merger target
+38	strong_gc	core	2026-10-26	XNCR		strong	strong	stored grade strong / game_changer, seeded sample
+39	merger_target	core	2026-10-27	MFIC		routine	routine	signed stock merger target
+40	routine_other	core	2026-10-29	LXU		routine	routine	routine, seeded sample
+41	event_policy	core	2026-11-04	DQ	S11	routine	routine	stored grader=routine
+42	event_policy	core	2026-11-04	ENPH	E05	routine	strong	stored grader=routine
+43	event_commodity_other	core	2026-11-04	EXPE	S10	routine	strong	stored grader=routine
+44	commodity_rebound	core	2026-11-04	FNV	E06	routine	strong	stored grader=routine
+45	event_policy	core	2026-11-04	FSLR	E05	routine	routine	stored grader=routine
+46	commodity_rebound	core	2026-11-04	SBSW	E06	routine	strong	stored grader=routine
+47	sector_momentum	core	2026-11-06	CIEN		routine	strong	routine, rationale carries the rule-4 sector/sympathy/no-event wording
+48	sector_momentum	core	2026-11-06	FORM		routine	strong	routine, rationale carries the rule-4 sector/sympathy/no-event wording
+49	strong_gc	core	2026-11-06	RIOT		game_changer	strong	stored grade strong / game_changer, seeded sample
+50	commodity_rebound	core	2026-11-09	SCZM	S12	routine	routine	stored grader=routine
+51	verify_excluded	core	2026-11-09	TTD	S13	routine	routine	verify.md: not an event row
+52	routine_other	core	2026-11-09	VIR		routine	routine	routine, seeded sample
+53	strong_gc	core	2026-11-10	ELMT		strong	strong	stored grade strong / game_changer, seeded sample
+54	strong_gc	core	2026-11-11	CRWV		strong	strong	event SOURCE (own earnings)
+55	event_peer	core	2026-11-11	DELL	E08	routine	routine	stored grader=routine
+56	merger_target	core	2026-11-11	LITE		routine	routine	signed stock merger target
+57	event_peer	core	2026-11-11	SNDK	E08	routine	strong	stored grader=routine
+58	strong_gc	core	2026-11-13	MOD		strong	strong	stored grade strong / game_changer, seeded sample
+59	routine_other	core	2026-11-19	CEVA		routine	routine	routine, seeded sample
+60	event_peer	core	2026-11-19	NTSK	E09	routine	strong	stored grader=routine
+61	strong_gc	core	2026-11-19	PANW		game_changer	strong	event SOURCE (own earnings)
+62	event_peer	core	2026-11-19	RBRK	E09	routine	strong	stored grader=routine
+63	sector_momentum	core	2026-11-19	ZS		routine	strong	routine, rationale carries the rule-4 sector/sympathy/no-event wording
+64	event_peer	core	2026-11-23	ARM	S14	routine	strong	stored grader=routine
+65	merger_target	core	2026-11-23	EROK		strong	strong	signed stock merger target
+66	sector_momentum	core	2026-11-23	FLY		routine	strong	routine, rationale carries the rule-4 sector/sympathy/no-event wording
+67	event_merger_target	core	2026-11-23	LITE	S15	routine	routine	stored grader=routine
+68	event_peer	core	2026-11-23	MU	E10	routine	strong	stored grader=routine
+69	sector_momentum	core	2026-11-23	PLTR		routine	strong	routine, rationale carries the rule-4 sector/sympathy/no-event wording
+70	sector_momentum	core	2026-11-23	SKHY		routine	strong	routine, rationale carries the rule-4 sector/sympathy/no-event wording
+71	verify_excluded	core	2026-11-23	TSM	S16	routine	routine	verify.md: not an event row
+72	event_policy	core	2026-11-23	UMC	S17	routine	routine	stored grader=routine
+73	event_peer	core	2026-11-23	WDC	E10	routine	strong	stored grader=routine
+74	merger_target	core	2026-11-27	AFYA		routine	routine	signed stock merger target
+75	commodity_rebound	core	2026-11-27	AUGO	E07	routine	strong	stored grader=routine
+76	commodity_rebound	core	2026-11-27	AYA	E07	routine	strong	stored grader=routine
+77	event_macro	core	2026-11-27	GGAL	S20	routine	routine	stored grader=routine
+78	commodity_rebound	core	2026-11-27	HYMC	E07	routine	routine	stored grader=routine
+79	commodity_rebound	core	2026-11-27	SSMR	E07	routine	strong	stored grader=routine
+80	event_peer	core	2026-11-27	VERA	S19	routine	routine	stored grader=routine
+81	event_peer	core	2026-12-01	CIFR	S22	routine	routine	stored grader=routine
+82	event_tech	core	2026-12-01	FCEL	S21	routine	strong	stored grader=routine
+83	commodity_rebound	core	2026-12-01	GLXY	E11	routine	strong	stored grader=routine
+84	commodity_rebound	core	2026-12-01	HUT	E11	game_changer	strong	stored grader=game_changer
+85	commodity_rebound	core	2026-12-01	MSTR	E11	routine	strong	stored grader=routine
+86	sector_momentum	core	2026-12-01	XE		routine	strong	routine, rationale carries the rule-4 sector/sympathy/no-event wording
+87	event_commodity_other	core	2026-12-02	AESI	S23	routine	strong	stored grader=routine
+88	event_policy	core	2026-12-02	EROC	S25	routine	routine	stored grader=routine
+89	sector_momentum	core	2026-12-02	IPX		routine	strong	routine, rationale carries the rule-4 sector/sympathy/no-event wording
+90	event_policy	core	2026-12-02	USAR	S24	routine	routine	stored grader=routine
+91	event_policy	core	2026-12-03	CRWD	E12	routine	routine	stored grader=routine
+92	event_policy	core	2026-12-03	FFIV	E12	routine	strong	stored grader=routine
+93	event_policy	core	2026-12-03	FTNT	E12	routine	strong	stored grader=routine
+94	event_policy	core	2026-12-03	IONQ	E12	routine	strong	stored grader=routine
+95	event_policy	core	2026-12-03	NET	E12	routine	strong	stored grader=routine
+96	silent_1203	core	2026-12-03	NTSK		routine	routine	12-03 gapper, event not in its text
+97	silent_1203	core	2026-12-03	OKTA		routine	routine	12-03 gapper, event not in its text
+98	silent_1203	core	2026-12-03	QBTS		routine	routine	12-03 gapper, event not in its text
+99	silent_1203	core	2026-12-03	QLYS		routine	routine	12-03 gapper, event not in its text
+100	verify_excluded	core	2026-12-03	QNT	E12	routine	strong	verify.md: not an event row
+101	event_policy	core	2026-12-03	RGTI	E12	routine	strong	stored grader=routine
+102	silent_1203	core	2026-12-03	RMBS		routine	strong	12-03 gapper, event not in its text
+103	silent_1203	core	2026-12-03	RSI		routine	strong	12-03 gapper, event not in its text
+104	silent_1203	core	2026-12-03	SAIL		routine	strong	12-03 gapper, event not in its text
+105	sector_momentum	ext	2026-08-26	IMC		routine	routine	routine, rationale carries the rule-4 sector/sympathy/no-event wording
+106	routine_other	ext	2026-08-26	PLAB		routine	routine	routine, seeded sample
+107	strong_gc	ext	2026-08-27	MBUU		strong	strong	stored grade strong / game_changer, seeded sample
+108	routine_other	ext	2026-08-28	BEKE		routine	routine	routine, seeded sample
+109	routine_other	ext	2026-08-28	UMC		routine	routine	routine, seeded sample
+110	strong_gc	ext	2026-09-03	CLYM		strong	strong	stored grade strong / game_changer, seeded sample
+111	routine_other	ext	2026-09-04	IOT		routine	routine	routine, seeded sample
+112	strong_gc	ext	2026-09-04	PL		strong	strong	stored grade strong / game_changer, seeded sample
+113	merger_target	ext	2026-09-09	CHYM		mna	mna	graded mna (price fixed by a deal)
+114	merger_target	ext	2026-09-11	ACVA		mna	mna	graded mna (price fixed by a deal)
+115	routine_other	ext	2026-09-11	DELL		routine	routine	routine, seeded sample
+116	routine_other	ext	2026-09-14	EVCM		routine	routine	routine, seeded sample
+117	strong_gc	ext	2026-09-14	SRRK		game_changer	game_changer	stored grade strong / game_changer, seeded sample
+118	merger_target	ext	2026-09-15	SWKS		mna	mna	graded mna (price fixed by a deal)
+119	merger_target	ext	2026-09-15	WAY		mna	mna	graded mna (price fixed by a deal)
+120	sector_momentum	ext	2026-09-16	CIFR		routine	strong	routine, rationale carries the rule-4 sector/sympathy/no-event wording
+121	strong_gc	ext	2026-09-17	INIO		strong	strong	stored grade strong / game_changer, seeded sample
+122	sector_momentum	ext	2026-09-17	WULF		routine	strong	routine, rationale carries the rule-4 sector/sympathy/no-event wording
+123	merger_target	ext	2026-09-18	FWDI		mna	mna	graded mna (price fixed by a deal)
+124	merger_target	ext	2026-09-18	JBS		mna	mna	graded mna (price fixed by a deal)
+125	routine_other	ext	2026-09-21	FWDI		routine	routine	routine, seeded sample
+126	sector_momentum	ext	2026-09-22	SCTX		routine	strong	routine, rationale carries the rule-4 sector/sympathy/no-event wording
+127	strong_gc	ext	2026-09-23	CBRL		strong	strong	stored grade strong / game_changer, seeded sample
+128	strong_gc	ext	2026-09-25	AKAM		game_changer	game_changer	stored grade strong / game_changer, seeded sample
+129	sector_momentum	ext	2026-10-02	ABTC		routine	routine	routine, rationale carries the rule-4 sector/sympathy/no-event wording
+130	routine_other	ext	2026-10-02	IMOS		routine	routine	routine, seeded sample
+131	sector_momentum	ext	2026-10-02	MXL		routine	strong	routine, rationale carries the rule-4 sector/sympathy/no-event wording
+132	strong_gc	ext	2026-10-05	CRML		strong	strong	stored grade strong / game_changer, seeded sample
+133	merger_target	ext	2026-10-05	PTC		mna	mna	graded mna (price fixed by a deal)
+134	strong_gc	ext	2026-10-08	NGNE		strong	strong	stored grade strong / game_changer, seeded sample
+135	merger_target	ext	2026-10-08	PCRX		mna	mna	graded mna (price fixed by a deal)
+136	routine_other	ext	2026-10-15	ERIC		routine	routine	routine, seeded sample
+137	sector_momentum	ext	2026-10-19	AXTI		routine	strong	routine, rationale carries the rule-4 sector/sympathy/no-event wording
+138	merger_target	ext	2026-10-19	SLN		mna	mna	graded mna (price fixed by a deal)
+139	sector_momentum	ext	2026-10-19	XE		routine	strong	routine, rationale carries the rule-4 sector/sympathy/no-event wording
+140	merger_target	ext	2026-10-20	BRZE		mna	mna	graded mna (price fixed by a deal)
+141	routine_other	ext	2026-10-21	CRDO		routine	routine	routine, seeded sample
+142	strong_gc	ext	2026-10-21	SMCI		game_changer	strong	stored grade strong / game_changer, seeded sample
+143	routine_other	ext	2026-10-28	GEHC		routine	routine	routine, seeded sample
+144	routine_other	ext	2026-10-28	ROG		routine	routine	routine, seeded sample
+145	strong_gc	ext	2026-10-28	TEX		strong	strong	stored grade strong / game_changer, seeded sample
+146	routine_other	ext	2026-10-28	WEN		routine	routine	routine, seeded sample
+147	routine_other	ext	2026-10-28	WING		routine	routine	routine, seeded sample
+148	routine_other	ext	2026-10-29	BOOT		routine	routine	routine, seeded sample
+149	strong_gc	ext	2026-10-29	CLMB		strong	strong	stored grade strong / game_changer, seeded sample
+150	routine_other	ext	2026-10-30	AN		routine	routine	routine, seeded sample
+151	routine_other	ext	2026-10-30	GDYN		routine	routine	routine, seeded sample
+152	routine_other	ext	2026-11-02	WING		routine	routine	routine, seeded sample
+153	strong_gc	ext	2026-11-03	AEIS		game_changer	strong	stored grade strong / game_changer, seeded sample
+154	merger_target	ext	2026-11-03	CCXI		mna	mna	graded mna (price fixed by a deal)
+155	strong_gc	ext	2026-11-03	FN		strong	strong	stored grade strong / game_changer, seeded sample
+156	strong_gc	ext	2026-11-03	HLIT		game_changer	strong	stored grade strong / game_changer, seeded sample
+157	strong_gc	ext	2026-11-03	LSCC		game_changer	strong	stored grade strong / game_changer, seeded sample
+158	routine_other	ext	2026-11-04	FND		routine	routine	routine, seeded sample
+159	routine_other	ext	2026-11-04	LMB		routine	routine	routine, seeded sample
+160	strong_gc	ext	2026-11-04	NVTS		strong	strong	stored grade strong / game_changer, seeded sample
+161	routine_other	ext	2026-11-04	XYZ		routine	routine	routine, seeded sample
+162	sector_momentum	ext	2026-11-05	KC		routine	strong	routine, rationale carries the rule-4 sector/sympathy/no-event wording
+163	strong_gc	ext	2026-11-05	MGNI		game_changer	game_changer	stored grade strong / game_changer, seeded sample
+164	routine_other	ext	2026-11-05	WRBY		routine	routine	routine, seeded sample
+165	sector_momentum	ext	2026-11-06	ALAB		routine	strong	routine, rationale carries the rule-4 sector/sympathy/no-event wording
+166	sector_momentum	ext	2026-11-06	AMAT		routine	strong	routine, rationale carries the rule-4 sector/sympathy/no-event wording
+167	sector_momentum	ext	2026-11-06	BE		routine	strong	routine, rationale carries the rule-4 sector/sympathy/no-event wording
+168	routine_other	ext	2026-11-06	CRWV		routine	routine	routine, seeded sample
+169	routine_other	ext	2026-11-06	KLAC		routine	routine	routine, seeded sample
+170	sector_momentum	ext	2026-11-06	LRCX		routine	strong	routine, rationale carries the rule-4 sector/sympathy/no-event wording
+171	merger_target	ext	2026-11-06	MRVL		routine	routine	acquirer on the LITE deal
+172	routine_other	ext	2026-11-06	MTSI		routine	routine	routine, seeded sample
+173	sector_momentum	ext	2026-11-06	NBIS		routine	strong	routine, rationale carries the rule-4 sector/sympathy/no-event wording
+174	sector_momentum	ext	2026-11-06	ONTO		routine	strong	routine, rationale carries the rule-4 sector/sympathy/no-event wording
+175	sector_momentum	ext	2026-11-06	SIMO		routine	strong	routine, rationale carries the rule-4 sector/sympathy/no-event wording
+176	strong_gc	ext	2026-11-06	TMDX		strong	strong	stored grade strong / game_changer, seeded sample
+177	routine_other	ext	2026-11-09	VSAT		routine	routine	routine, seeded sample
+178	sector_momentum	ext	2026-11-11	APLD		routine	strong	routine, rationale carries the rule-4 sector/sympathy/no-event wording
+179	routine_other	ext	2026-11-11	CECO		routine	routine	routine, seeded sample
+180	routine_other	ext	2026-11-11	COHU		routine	routine	routine, seeded sample
+181	sector_momentum	ext	2026-11-11	CRDO		routine	strong	routine, rationale carries the rule-4 sector/sympathy/no-event wording
+182	sector_momentum	ext	2026-11-11	ICHR		routine	strong	routine, rationale carries the rule-4 sector/sympathy/no-event wording
+183	merger_target	ext	2026-11-11	MRVL		routine	strong	acquirer on the LITE deal
+184	routine_other	ext	2026-11-11	MXL		routine	routine	routine, seeded sample
+185	routine_other	ext	2026-11-13	CBRS		routine	routine	routine, seeded sample
+186	strong_gc	ext	2026-11-17	SCZM		strong	strong	stored grade strong / game_changer, seeded sample
+187	sector_momentum	ext	2026-11-23	ASST		routine	strong	routine, rationale carries the rule-4 sector/sympathy/no-event wording
+188	sector_momentum	ext	2026-11-23	BMNR		routine	strong	routine, rationale carries the rule-4 sector/sympathy/no-event wording
+189	sector_momentum	ext	2026-11-23	DELL		routine	strong	routine, rationale carries the rule-4 sector/sympathy/no-event wording
+190	sector_momentum	ext	2026-11-23	OUST		routine	strong	routine, rationale carries the rule-4 sector/sympathy/no-event wording
+191	routine_other	ext	2026-11-23	SCZM		routine	routine	routine, seeded sample
+192	merger_target	ext	2026-11-24	INSM		mna	mna	graded mna (price fixed by a deal)
+193	routine_other	ext	2026-11-24	LYEL		routine	routine	routine, seeded sample
+194	routine_other	ext	2026-11-25	BZ		routine	routine	routine, seeded sample
+195	routine_other	ext	2026-11-27	IQMX		routine	routine	routine, seeded sample
+196	sector_momentum	ext	2026-11-27	PICS		routine	strong	routine, rationale carries the rule-4 sector/sympathy/no-event wording
+197	routine_other	ext	2026-11-27	VALE		routine	routine	routine, seeded sample
+198	sector_momentum	ext	2026-11-27	VICR		routine	strong	routine, rationale carries the rule-4 sector/sympathy/no-event wording
+199	sector_momentum	ext	2026-11-27	VIV		routine	strong	routine, rationale carries the rule-4 sector/sympathy/no-event wording
+200	sector_momentum	ext	2026-12-01	APLD		routine	strong	routine, rationale carries the rule-4 sector/sympathy/no-event wording
+201	sector_momentum	ext	2026-12-01	ASST		routine	strong	routine, rationale carries the rule-4 sector/sympathy/no-event wording
+202	sector_momentum	ext	2026-12-01	INFQ		routine	strong	routine, rationale carries the rule-4 sector/sympathy/no-event wording
+203	sector_momentum	ext	2026-12-01	NABL		routine	strong	routine, rationale carries the rule-4 sector/sympathy/no-event wording
+204	routine_other	ext	2026-12-03	SAIC		routine	routine	routine, seeded sample

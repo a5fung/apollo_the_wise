@@ -1,0 +1,32 @@
+# his: Marios's theme/sub-theme tool + PQC (research, 2026-12-03)
+
+## 1. Which tool is it? NOT IDENTIFIED
+- Searched Deepvue, Finviz, TraderSlab, StockMarketWatch, StockAlarm, CMC OPTO, TradingView: none documents a theme -> sub-theme scatter vs SPX with "Sort: Top performers" / "Show all".
+- Screenshots (docs/methodology/operator_shared_charts/2026-12-03_marios_theme_scatter/) show NO vendor branding; it looks like a custom/new product (dark UI, THEMES | SUB-THEMES tabs, search box, sort, bubble scatter, SPX diamond). Likely his own or a small vendor's; ask him/ read his X replies.
+- Public sources on him: TraderLion; scans in TC2000, weekly "clean the weeds", names grouped by sector/industry/theme (retailtradersrepository substack). No public mention of the tool. His post: "Automating your research leaves more time for your intuition".
+
+## 2. What the screenshots show (read directly)
+- Taxonomy is TWO-LEVEL, broad: e.g. Cybersecurity = 8 sub-themes; Healthcare Tech = 23 sub-themes; ~60+ themes plotted. Sub-theme scatter has several hundred bubbles (~300+).
+- Sub-themes are FINE-GRAINED and NOT cyber-only: Post-Quantum Cryptography (12 stocks, +33.8%), Quantum Components & Materials (12, +32.0%), Quantum Processing Hardware (11, +26.2%), Photonic Materials & Substrates (4, +25.8%), Quantum Software & Algorithms (13, +25.1%), Alzheimer's Disease Therapeutics (22, +24.9%), OT & Industrial Cybersecurity (20, +24.8%), Quantum-as-a-Service (9, +23.7%), Electronic-Grade Industrial Gases (3, +21.9%), Hardware Security & Secure... (17, +21.8%), Edge Security & Zero Trust (13, +20.0%). Sub-theme size 3-23 stocks.
+- Right-hand list = per-sub-theme return over a window (green +%), sorted "Top performers". Window not shown (the "+33.8%" is likely an equal- or cap-weighted average of members; unknown).
+- Scatter: Y axis = return (-10%..+30%); X axis in sub-theme view = 0-160% with SPX at ~34% (looks like a LONGER-window return vs shorter-window return on Y, SPX marked on both dotted axes). Themes view x-axis is labelled with dates (Apr 2 .. Dec) = likely "since when"/start-date of the window. Bubble size = stock count or cap (not labelled). Green/red = above/below SPX.
+- Post says screenshots are the view from 3 days BEFORE the news: PQC sub-theme was already #1 sub-theme and Cybersecurity #1 theme.
+- Method (curated vs LLM-tagged vs ETF vs clustering): NOT public. Granularity (3-stock sub-themes like "Electronic-Grade Industrial Gases", Alzheimer's therapeutics) strongly suggests LLM/NLP tagging of company descriptions then clustered/named, not hand curation. INFERENCE, not sourced.
+- Comparable public taxonomies: S&P Thematics via Theia Insights (AI/NLP over filings, ~200 themes) https://www.spglobal.com/spdji/en/education/article/faq-sp-thematics-dashboard ; StockMarketWatch 44 themes / ~216 sub-themes, Quantum Computing has 3 sub-themes (software, cloud/QCaaS, hardware), NO PQC https://stockmarketwatch.com/themes ; Deepvue themes are team-curated https://deepvue.com/?p=10645 ; Finviz Themes + sub-themes (AI: databases/devops/compute/model; has "quantum computing") https://finviz.com/blog/new-stock-market-maps-for-market-cap-52-week-highs-lows-themes-and-insider-trading ; Schwab themes by proprietary algorithm.
+
+## 3. Catalyst timeline (sources)
+- Nov 30: Anthropic lattice-cryptography papers drew attention (BigGo).
+- Dec 2 (Wed): NSA advisory urging urgent upgrade of crypto systems (AI-related risk to crypto systems); eight tech companies (Anthropic, Apple, Amazon, Microsoft ...) joint statement backing NIST PQC adoption; statement disclosed no new research. LAES +35.59% to $3.01 in regular session Dec 2, +16.6% after hours to $3.51 (BigGo). https://finance.biggo.com/news/b6e8a2df-10b5-472e-9795-c20bb312b2c9
+- Dec 3 premarket: NET +10-11%, PANW +8.5%, CRWD +7%, ZS +6.4% (CRWD agreeing to acquire ZS), IBM +4.9%, IONQ/RGTI +7.7%, QBTS +8.2%. https://www.cnbc.com/2026/12/03/tech-microsoft-anthropic-quantum-crypto-nsa-warning.html ; https://finance.yahoo.com/markets/crypto/articles/crypto-stocks-slide-quantum-cybersecurity-130119769.html ; Bitcoin -13% on quantum worries https://www.cnbc.com/2026/12/03/bitcoin-btc-crypto-quantum-security-risks.html
+- WHEN PQC names started outperforming: not found in public sources. Public Nov items for LAES are press releases only (Nov 6 TechAgency, Nov 12 BMO roundtable w/ Arqit, Nov 19 Cannes). Marios's own chart says PQC led for "the past few days" (i.e. ~11-27..12-01). Background: June 22 2026 executive orders on quantum/crypto (migration targets 2030/2031) (Trefis); BTQ +183% YTD at one point (Nasdaq). Needs price data to date it; our local data lacks the names.
+
+## 4. PQC candidate members (US-listed; no source gives a member list)
+Prices/ADV NOT found in public search; pull from Alpaca/Polygon.
+- Pure-play / near pure-play: SEALSQ LAES (Nasdaq; $3.01 close 12-02; PQC chips, PKI), Arqit ARQQ (Nasdaq; quantum-safe encryption), BTQ Technologies BTQ (Nasdaq/CSE; PQC, "Bitcoin Quantum"), WISeKey WKEY (Nasdaq; SEALSQ parent, Quantum RootKey), Quantum eMotion QNC (NYSE American + TSXV; quantum RNG), 01 Communique ONE (TSXV/OTC - not verified).
+- Adjacent large caps with PQC product: Cloudflare NET (default PQ encryption, ~73% traffic), Zscaler ZS, Palo Alto PANW, CrowdStrike CRWD, IBM (NIST co-author), Lattice LSCC (secure control + PQC), Microsoft, Thales (non-US HSMs). Quantum compute (separate sub-themes in his tool): IONQ, RGTI, QBTS, QUBT.
+- 12-stock PQC sub-theme at +33.8% implies small/micro caps dominate (large caps would not average +34%): consistent with LAES/ARQQ/BTQ/QNC/WKEY + a few others.
+
+## 5. Implications for us (from local findings in the task text)
+- We lack the names: LAES, ARQQ, BTQ, WKEY absent from mi_stock_scores (outside RS universe) so no theme can form around them; the theme engine can only see what the RS universe admits. Root cause = universe, not theme logic.
+- We have broad lanes ("Network Security & Zero-Trust Edge", "Quantum Computing Hardware Pure-Plays") whereas his taxonomy is fine-grained (3-23 name sub-themes) and pre-defined, so a new sub-theme can show at the top before the news; ours are born from RS clusters (quantum hardware born 12-02, after the move).
+- Suggested next steps (not done): (a) admit PQC/micro-cap names to the RS universe with a liquidity floor (check ADV); (b) add a seeded PQC ecosystem entry in theme_ecosystems.yaml (consolidate under cyber/quantum, not a new lane per north star); (c) ask Marios/identify tool for member list.
