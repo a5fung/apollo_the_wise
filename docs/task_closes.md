@@ -2737,3 +2737,11 @@ EVIDENCE:
 - VERIFY-LIVE met 12-02 16:45 ET: `stop_updated` for KYMR #1467 (live) $140.98 → $143.73, mechanism price-only replace, new stop id 9e103705; 0 `stop_update_retry_triggered` that day (`scripts/probes/_verify_1202/evening.out`).
 - EVER part verified 11-23 (watchdog stop at the last stop $28.68, in-session exit), recorded on the line.
 - WOULD-FAIL-IF checked: no `stop_update_retry_triggered` on a price-only move, no gated after-hours `stop_breach_market_sale` today.
+
+## #791 — the 12-02 evening deploy: COT alert leads with its verdict, Australia read daily, /setup answers in its own chat (2026-12-03)
+BAR: "the 12-03 `cot_daily` audit row records the Australian calendar read ok, and one /setup reply is seen in the paper chat"
+EVIDENCE:
+- /setup half: met 12-02 ~21:45 PT. He typed /setup bb in the paper chat and it answered there (his paste, recorded on the line).
+- Australia half: the 12-03 17:15:22 ET `cot_daily` row reads `ok`, `calendar_abroad: {"rows": {"australia": 1}, "errors": {}}`, 9 alerts, sent True, no errors (`scripts/probes/_791_1203/q.out`). Before this deploy, Australia was read on Mondays only, and 12-03 is a Thursday.
+- WOULD-FAIL-IF checked: the audit row has an Australian read with no error; the /setup reply went to the paper chat, not the main chat.
+ACCEPTED-PARTIAL: the ✅/➖ opening line of the Telegram alert is not stored in the audit row and was not seen here; it is not part of the DoD.
