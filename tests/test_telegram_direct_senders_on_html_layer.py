@@ -145,7 +145,7 @@ async def test_setup_usage_reply_is_html_code():
     ch = _channel()
     update, ctx, msg = _update(args=[])
     await ch._handle_setup(update, ctx)
-    assert _only_html_send(msg.reply_text) == "Usage: <code>/setup TICKER [days]</code>"
+    assert _only_html_send(msg.reply_text) == "Usage: <code>/setup TICKER [days | YYYY-MM-DD | full]</code>"
 
 
 @pytest.mark.asyncio

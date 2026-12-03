@@ -477,7 +477,7 @@ class TelegramChannel:
         args = " ".join(context.args) if context.args else ""
         if not args.strip():
             await update.message.reply_text(
-                md_to_html("Usage: `/setup TICKER [days]`"), parse_mode=ParseMode.HTML)
+                md_to_html("Usage: `/setup TICKER [days | YYYY-MM-DD | full]`"), parse_mode=ParseMode.HTML)
             return
 
         # 2026-12-02: typed in the paper chat, the timeline comes back here instead of being posted to the

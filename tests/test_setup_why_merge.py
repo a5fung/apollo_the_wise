@@ -186,9 +186,7 @@ def _bb_events():
     for i in range(15):
         d = d0 + timedelta(days=i)
         if d.month == 11 and d.day == 16:
-            rk, g = 19, "A"
-        elif d == date(2026, 12, 2):
-            rk, g = 91, "C"
+            rk, g = 19, "A+"
         else:
             rk, g = 60 + i, "B"
         lv = 9.38 if i == 0 else (10.75 if i == 14 else 10.0)
@@ -221,8 +219,8 @@ def test_condensed_setup_keeps_every_fact_class_in_20_lines():
     text = "\n".join(out)
     print(text)
     assert len([l for l in out if l.strip()]) <= 20
-    assert "on the list 11-12→11-26 (15 days)" in text and "best #19 A (11-16)" in text and "level $9.38→$10.75" in text
-    assert "now #" in text
+    assert "on the list 11-12→11-26 (15 days)" in text and "best #19 A+ (11-16)" in text and "level $9.38→$10.75" in text
+    assert "now #74 B" in text
     assert "original list only would buy: 11-27, 11-30, 12-01, 12-02" in text
     assert "entry refused 5× — stop too wide for risk budget (11-17→11-25)" in text
     assert "Autonomous Vehicle & ADAS: Nascent→Mainstream→Fading (09-24→10-08)" in text
@@ -282,10 +280,117 @@ def _run_setup(agent, monkeypatch, task):
     return res.result if hasattr(res, "result") else res["result"]
 
 
+_FULL_BB_LINES = [
+    '🔍 BB — last 180d',
+    'RS #101 · 35 events',
+    '',
+    '📅 2026-12-02',
+    '  🚀 BREAKOUT · original would buy: ORIGINAL LIST ONLY — broke its level',
+    '',
+    '📅 2026-12-01',
+    '  🚀 BREAKOUT · original would buy: ORIGINAL LIST ONLY — broke its level',
+    '',
+    '📅 2026-11-30',
+    '  🚀 BREAKOUT · original would buy: ORIGINAL LIST ONLY — broke its level',
+    '',
+    '📅 2026-11-27',
+    '  🚀 BREAKOUT · original would buy: ORIGINAL LIST ONLY — broke its level',
+    '',
+    '📅 2026-11-26',
+    '  🚀 BREAKOUT · on the breakout list #74, grade B · level $10.75',
+    '',
+    '📅 2026-11-25',
+    '  🚀 BREAKOUT · on the breakout list #73, grade B · level $10.00',
+    '  🚀 BREAKOUT · entry abstain: setup:stop_too_wide: ORB $1.2 vs ATR',
+    '',
+    '📅 2026-11-24',
+    '  🚀 BREAKOUT · on the breakout list #72, grade B · level $10.00',
+    '  🚀 BREAKOUT · entry abstain: setup:stop_too_wide: ORB $1.2 vs ATR',
+    '',
+    '📅 2026-11-23',
+    '  🚀 BREAKOUT · on the breakout list #71, grade B · level $10.00',
+    '',
+    '📅 2026-11-22',
+    '  🚀 BREAKOUT · on the breakout list #70, grade B · level $10.00',
+    '',
+    '📅 2026-11-21',
+    '  🚀 BREAKOUT · on the breakout list #69, grade B · level $10.00',
+    '',
+    '📅 2026-11-20',
+    '  🚀 BREAKOUT · on the breakout list #68, grade B · level $10.00',
+    '',
+    '📅 2026-11-19',
+    '  🚀 BREAKOUT · on the breakout list #67, grade B · level $10.00',
+    '  🚀 BREAKOUT · entry abstain: setup:stop_too_wide: ORB $1.2 vs ATR',
+    '',
+    '📅 2026-11-18',
+    '  🚀 BREAKOUT · on the breakout list #66, grade B · level $10.00',
+    '  🚀 BREAKOUT · entry abstain: setup:stop_too_wide: ORB $1.2 vs ATR',
+    '',
+    '📅 2026-11-17',
+    '  🚀 BREAKOUT · on the breakout list #65, grade B · level $10.00',
+    '  🚀 BREAKOUT · entry abstain: setup:stop_too_wide: ORB $1.2 vs ATR',
+    '',
+    '📅 2026-11-16',
+    '  🚀 BREAKOUT · on the breakout list #19, grade A+ · level $10.00',
+    '',
+    '📅 2026-11-15',
+    '  🚀 BREAKOUT · on the breakout list #63, grade B · level $10.00',
+    '',
+    '📅 2026-11-14',
+    '  🚀 BREAKOUT · on the breakout list #62, grade B · level $10.00',
+    '',
+    '📅 2026-11-13',
+    '  🚀 BREAKOUT · on the breakout list #61, grade B · level $10.00',
+    '',
+    '📅 2026-11-12',
+    '  🚀 BREAKOUT · on the breakout list #60, grade B · level $9.38',
+    '',
+    '📅 2026-10-08',
+    '  🎨 THEME · "Autonomous Vehicle & ADAS" (Fading)',
+    '',
+    '📅 2026-10-01',
+    '  🎨 THEME · "Autonomous Vehicle & ADAS" (Mainstream) — span 2026-09-28→2026-10-01',
+    '',
+    '📅 2026-09-28',
+    '  🍬 SUGAR · day2=pending',
+    '',
+    '📅 2026-09-25',
+    '  🎨 THEME · "Autonomous Vehicle & ADAS" (Nascent) — span 2026-09-24→2026-09-25',
+    '  📋 WATCH · sources: THEME',
+    '',
+    '📅 2026-09-24',
+    '  🍬 SUGAR · day2=pending',
+    '',
+    '📅 2026-07-29',
+    '  🎨 THEME · "Network Security" (Mainstream)',
+    '',
+    '📅 2026-07-17',
+    '  🏁 FLAG · INVALIDATED — base 9d r0.5 v0.4',
+    '',
+    '📅 2026-07-01',
+    '  🎨 THEME · "Network Security" (Nascent) — span 2026-06-29→2026-07-01',
+    '',
+    '📅 2026-06-20',
+    '  🏁 FLAG · base watched 2026-06-10→2026-06-20 (2 states: TIGHTENING/WATCH)',
+    '📈 BB chart: https://www.tradingview.com/chart/?symbol=NASDAQ:BB',
+]
+
+
 def test_setup_default_is_condensed_and_full_is_the_old_per_day_view(agent, monkeypatch):
     short = _run_setup(agent, monkeypatch, "/setup BB")
     assert "📅" not in short and "🔍 BB" in short and "on the list" in short
     for t in ("/setup BB full", "/setup full bb"):
         full = _run_setup(agent, monkeypatch, t)
-        assert full.startswith("🔍 BB") and "📅 2026-12-02" in full
+        assert full.splitlines() == _FULL_BB_LINES      # the old per-day renderer, line for line
         assert len(full.splitlines()) > 2 * len(short.splitlines())
+
+
+def test_condensed_themes_current_stage_is_last_and_unknown_source_kept():
+    from agents.market_intelligence.agent import _condense_themes, _condense_setup_timeline
+    from datetime import date
+    rows = [{"date": date(2026, 7, 10), "source": "THEME", "summary": '"X" (Accelerating) — span 2026-06-29→2026-07-10'},
+            {"date": date(2026, 7, 1), "source": "THEME", "summary": '"X" (Nascent)'}]
+    assert "X: Nascent→Accelerating" in _condense_themes(rows)[0]
+    out = _condense_setup_timeline([{"date": date(2026, 7, 1), "source": "FOO", "summary": "hello"}])
+    assert any("FOO" in l and "hello" in l for l in out)

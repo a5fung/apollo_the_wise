@@ -397,7 +397,7 @@ def _setup_dates_list(dates: list, keep: int = 6) -> str:
     return ", ".join(shown) + more
 
 
-_BREAKOUT_LIST_RE = re.compile(r"on the breakout list #(\d+)(?:, grade (\w+))?(?: · level \$([\d.]+))?")
+_BREAKOUT_LIST_RE = re.compile(r"on the breakout list #(\d+)(?:, grade ([A-Z][+-]?))?(?: · level \$([\d.]+))?")
 _REASON_CODE_RE = re.compile(r"\b([a-z]+:[a-z_]+)\b")
 _THEME_RE = re.compile(r'^"(.*)" \((.*?)\)(?: — span (\S+)→(\S+))?$')
 
@@ -476,7 +476,7 @@ def _condense_themes(rows: list[dict]) -> list[str]:
         by_name.setdefault(m.group(1), []).append((first or last, last, m.group(2)))
     items = []
     for name, spans in by_name.items():
-        spans.sort(key=lambda x: x[0])
+        spans.sort(key=lambda x: x[1])   # by LAST date: the final arrow is the current stage
         seq: list[str] = []
         for _f, _l, st in spans:
             if st and (not seq or seq[-1] != st):
@@ -533,6 +533,14 @@ def _condense_setup_timeline(events: list[dict]) -> list[str]:
                                             f" · {_cap_summary(latest['summary'])}"]))
         else:
             compact.append((newest(rows), f"{_SETUP_TAG[src]} {_setup_dates_list([r['date'] for r in rows])}"))
+    known = {"TRADE-LIVE", "TRADE-PAPER", "BREAKOUT", "THEME", "FLAG",
+             "EP-MAGNA", "9M-INTRADAY", "9M-SUGAR", "PARABOLIC", "WATCHLIST"}
+    for src, rows in by_src.items():          # a source db.py adds later must not vanish from the default view
+        if src in known or not rows:
+            continue
+        latest = max(rows, key=lambda r: str(r["date"]))
+        sections.append((newest(rows), [f"{_SETUP_TAG.get(src, src)} {_setup_dates_list([r['date'] for r in rows])}"
+                                        f" · latest: {_cap_summary(latest.get('summary'))}"]))
     if compact:
         sections.append((max(d for d, _ in compact), [" · ".join(t for _d, t in sorted(compact, reverse=True))]))
     for _d, block in sorted(sections, key=lambda x: x[0], reverse=True):
