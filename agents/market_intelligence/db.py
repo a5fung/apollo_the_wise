@@ -16437,8 +16437,12 @@ async def get_judge_named_theme_rows(conn) -> list[dict]:
 async def get_theme_name_history(conn) -> list[dict]:
     """(name, theme_date) for every mi_themes row ever written — the engine's own timeline,
     against which a judge-named group's first mention is compared. Full history on purpose:
-    the question is whether the engine EVER had the theme and when, not whether it is active."""
-    rows = await conn.fetch("SELECT name, theme_date FROM mi_themes ORDER BY theme_date, name")
+    the question is whether the engine EVER had the theme and when, not whether it is active.
+    Also returns `tickers` (that day's member list) so a judge-named group can be matched by
+    MEMBERSHIP, not only by name (#651, 2026-12-03). Additive: the extra key is ignored by
+    every reader that only wants name/theme_date."""
+    rows = await conn.fetch(
+        "SELECT name, theme_date, tickers FROM mi_themes ORDER BY theme_date, name")
     return [dict(r) for r in rows]
 
 

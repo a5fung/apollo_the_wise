@@ -46,6 +46,21 @@ is invented; the engine's own `_PROMOTE_MIN_MEMBERS` bar applies at the tap. ~on
     with counts and, per recurring group, which theme suppressed it. A month with no page
     reads the SAME whether the trigger works or died; that row is what tells them apart.
 
+MATCH RULES (two, membership preferred — 2026-12-03). A judge-named group "matches a theme of
+ours" when EITHER holds; if both, MEMBERS wins and is recorded (`match["rule"]` = "members" /
+"name"; the report and the liveness audit row print it):
+  - MEMBERS: on some date within [first_named_date - 7d, last_named_date], ONE theme's member
+    list (`mi_themes.tickers` that day) contains >= 2 of the group's tickers AND >= half of
+    them (ticker match case-insensitive). The theme's FIRST-EVER date (rename lineage via
+    `theme_first_seen`) stays the lead-time anchor.
+  - NAME: the Jaccard / containment token rule in `match_theme`.
+  Why (defect 2026-12-03): "cybersecurity sector rally" on NET + NTSK paged as matching nothing
+  while our "Network Security & Zero-Trust Edge" held BOTH on both dates — the judge words a
+  group differently from our theme names, so a name-only match false-pages. Near-misses printed
+  beside a verdict prefer themes sharing >= 1 ticker (shared tickers shown) over name overlap.
+  A matched group is never paged and never re-seeded (`find_new_candidates` / the refresh path
+  both read only `never_matched`).
+
 THE LINE (never crossed here): a ZERO-AUTHORITY post-process over text the judge already wrote.
   - Does NOT touch the judge's prompt or call path, so it cannot move a grade.
   - Writes ONLY `mi_judge_named_themes`, a SHADOW CANDIDATE row (never `mi_themes`) and audit
@@ -73,7 +88,7 @@ import json
 import logging
 import os
 import re
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -455,13 +470,69 @@ def theme_first_seen(theme_history: list[dict], rename_edges=()) -> dict[str, da
     return out
 
 
-def match_theme(group: dict, first_seen: dict[str, date]) -> tuple["dict | None", list[dict]]:
-    """Deterministic name match — the ONE rule, stated so the operator can check it:
-    tokens of the judge's key (or any recorded variant) vs tokens of the theme name;
-    a MATCH is Jaccard >= 0.5 OR full containment of a >=2-token side. A single shared
-    token ('ai') is never a match. Returns (best match or None, up to 5 near-misses that
-    share >= 1 token) — the near-misses are printed beside every verdict precisely so a
-    wrong 'never matched' is visible to the eye rather than buried."""
+MEMBER_WINDOW_LEAD_DAYS = 7
+
+
+def _member_index(theme_history: list[dict]) -> dict[str, list[tuple[date, frozenset]]]:
+    """name -> [(theme_date, upper-cased member set)] for rows that carry a member list."""
+    idx: dict[str, list[tuple[date, frozenset]]] = {}
+    for r in theme_history:
+        n, d, tk = r.get("name"), r.get("theme_date"), r.get("tickers")
+        if not n or d is None or not tk:
+            continue
+        idx.setdefault(n, []).append((d, frozenset(str(t).upper() for t in tk)))
+    return idx
+
+
+def match_theme_by_members(group: dict, first_seen: dict[str, date],
+                           members: dict[str, list[tuple[date, frozenset]]]):
+    """MEMBERSHIP rule (see the module docstring): on some date in
+    [first_named - 7d, last_named], one theme holds >= 2 of the group's tickers and >= half of
+    them. Returns (best entry or None, up to 5 near-misses sharing >= 1 ticker in that window).
+    Best = most shared tickers, then earliest first-ever date, then name (deterministic)."""
+    gt = {str(t).upper() for t in group.get("tickers", [])}
+    lo = group["first_named_date"] - timedelta(days=MEMBER_WINDOW_LEAD_DAYS)
+    hi = group["last_named_date"]
+    best, near = None, []
+    for name, days in members.items():
+        top: "tuple[int, date, frozenset] | None" = None
+        for d, mem in days:
+            if not (lo <= d <= hi):
+                continue
+            shared = gt & mem
+            if shared and (top is None or len(shared) > top[0]):
+                top = (len(shared), d, frozenset(shared))
+        if top is None:
+            continue
+        n_shared, d_on, shared = top
+        entry = {"theme_name": name, "theme_first_date": first_seen.get(name, d_on),
+                 "jaccard": 0.0, "contained": False, "rule": "members",
+                 "shared_tickers": sorted(shared), "matched_on": d_on}
+        if n_shared >= 2 and n_shared * 2 >= len(gt):
+            key = lambda e: (-len(e["shared_tickers"]), e["theme_first_date"], e["theme_name"])
+            if best is None or key(entry) < key(best):
+                best = entry
+        else:
+            near.append(entry)
+    near.sort(key=lambda e: (-len(e["shared_tickers"]), e["theme_name"]))
+    return best, near[:5]
+
+
+def match_theme(group: dict, first_seen: dict[str, date],
+                members: "dict | None" = None) -> tuple["dict | None", list[dict]]:
+    """Two deterministic rules, MEMBERS preferred (module docstring). With `members` given,
+    `match_theme_by_members` runs first; a hit is returned as-is (rule="members").
+    Otherwise (or on no member hit) the NAME rule: tokens of the judge's key (or any recorded
+    variant) vs tokens of the theme name; a MATCH is Jaccard >= 0.5 OR full containment of a
+    >=2-token side (rule="name"). A single shared token ('ai') is never a match. Returns
+    (best match or None, up to 5 near-misses) — near-misses prefer themes sharing >= 1 ticker
+    (shared tickers shown), falling back to name-token overlap — printed beside every verdict
+    so a wrong 'never matched' is visible to the eye rather than buried."""
+    mem_best, mem_near = (None, [])
+    if members:
+        mem_best, mem_near = match_theme_by_members(group, first_seen, members)
+        if mem_best is not None:
+            return mem_best, mem_near
     cands = {group["key"]} | {normalize_key(v) for v in group.get("variants", [])}
     cand_toks = [_tokens(c) for c in cands if c]
     best, near = None, []
@@ -481,14 +552,15 @@ def match_theme(group: dict, first_seen: dict[str, date]) -> tuple["dict | None"
         if score == 0.0:
             continue
         entry = {"theme_name": name, "theme_first_date": d, "jaccard": round(score, 3),
-                 "contained": contained}
+                 "contained": contained, "rule": "name"}
         if score >= 0.5 or contained:
             if best is None or (score, contained) > (best["jaccard"], best["contained"]):
                 best = entry
         else:
             near.append(entry)
     near.sort(key=lambda m: (-m["jaccard"], m["theme_name"]))
-    return best, near[:5]
+    # Ticker-sharing themes are the honest near-misses; name overlap only fills the rest.
+    return best, (mem_near + near)[:5]
 
 
 def lead_time_report(rows: list[dict], theme_history: list[dict], rename_edges=()) -> dict:
@@ -502,8 +574,9 @@ def lead_time_report(rows: list[dict], theme_history: list[dict], rename_edges=(
     keys = {normalize_key(r["canonical_key"]) for r in real}
     groups = recurring_groups(rows)
     first_seen = theme_first_seen(theme_history, rename_edges)
+    members = _member_index(theme_history)
     for g in groups:
-        best, near = match_theme(g, first_seen)
+        best, near = match_theme(g, first_seen, members)
         g["match"], g["near_misses"] = best, near
         if best is None:
             g["lead_days"], g["verdict"] = None, "never_matched"
@@ -563,11 +636,16 @@ def format_report(rep: dict) -> str:
         lines.append(f"   variants: {' | '.join(g['variants'])}")
         if g["match"]:
             m = g["match"]
-            lines.append(f"   matched theme: '{m['theme_name']}' first seen {m['theme_first_date']} "
-                         f"(jaccard {m['jaccard']}, contained={m['contained']}) -> lead {g['lead_days']} days")
+            how = (f"members {','.join(m['shared_tickers'])} on {m['matched_on']}"
+                   if m.get("rule") == "members"
+                   else f"name: jaccard {m['jaccard']}, contained={m['contained']}")
+            lines.append(f"   matched theme [{m.get('rule', 'name')}]: '{m['theme_name']}' first seen "
+                         f"{m['theme_first_date']} ({how}) -> lead {g['lead_days']} days")
         if g["near_misses"]:
             lines.append("   near-misses (for the eye): " + "; ".join(
-                f"'{m['theme_name']}' {m['theme_first_date']} j={m['jaccard']}" for m in g["near_misses"]))
+                f"'{m['theme_name']}' {m['theme_first_date']} "
+                + (f"shares {','.join(m['shared_tickers'])}" if m.get("shared_tickers")
+                   else f"j={m['jaccard']}") for m in g["near_misses"]))
         for d, t, ev in g["evidence"][:3]:
             lines.append(f"   {d} {t}: \"{ev}\"")
     return "\n".join(lines)
@@ -638,8 +716,10 @@ def format_candidate_alert(group: dict, name: str, promote_min: int) -> str:
         lines.append(f"• {esc(str(d))} {esc(t)}: “{esc(ev)}”")
     near = group.get("near_misses") or []
     if near:
-        closest = ", ".join(f"{esc(m['theme_name'])} ({esc(str(m['theme_first_date']))})"
-                            for m in near[:3])
+        closest = ", ".join(
+            f"{esc(m['theme_name'])} ({esc(str(m['theme_first_date']))})"
+            + (f" shares {esc(' '.join(m['shared_tickers']))}" if m.get("shared_tickers") else "")
+            for m in near[:3])
         lines.append("")
         lines.append(f"Closest names we ever had (none matched): {closest}")
     lines.append("")
@@ -741,7 +821,8 @@ async def surface_new_candidates(*, today: "date | None" = None, dry_run: bool =
     # match is visible in the audit log rather than silently swallowing a real candidate.
     per_group = "; ".join(
         f"{g['key']}[{g['n_tickers']}t] -> "
-        + (f"matched '{g['match']['theme_name']}' ({g['match']['theme_first_date']}, lead {g['lead_days']}d)"
+        + (f"matched [{g['match'].get('rule', 'name')}] '{g['match']['theme_name']}' "
+            f"({g['match']['theme_first_date']}, lead {g['lead_days']}d)"
            if g["match"] else
            ("paged tonight" if any(f["key"] == g["key"] for f in out["fired"])
             else ("already surfaced" if g["key"] in surfaced else "unmatched, page did not send")))

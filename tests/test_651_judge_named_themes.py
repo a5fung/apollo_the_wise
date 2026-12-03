@@ -737,3 +737,84 @@ def test_the_nightly_job_surfaces_after_extracting_and_is_no_longer_documented_a
 def test_the_runner_has_a_zero_dollar_surface_preview():
     src = (_REPO / "scripts" / "judge_named_themes_651.py").read_text()
     assert "--surface" in src and "--dry-run" in src and "surface_new_candidates" in src
+
+
+# ════════════════════════════════════════════════════════════════════════════════════
+# 8. MEMBERSHIP match (2026-12-03) — NET/NTSK "cybersecurity sector rally" false page
+
+def _mhist(*items):
+    """(name, date, [tickers]) -> history rows WITH members."""
+    return [{"name": n, "theme_date": d, "tickers": t} for n, d, t in items]
+
+
+_CYBER = "Network Security & Zero-Trust Edge"
+
+
+def _cyber_rows():
+    return [
+        {"ticker": "NTSK", "alert_date": _D(2026, 11, 19), "canonical_key": "cybersecurity-sector-rally",
+         "group_name": "cybersecurity sector rally", "evidence": "x", "judge_says_untracked": True},
+        {"ticker": "NET", "alert_date": _D(2026, 12, 3), "canonical_key": "cybersecurity-sector-rally",
+         "group_name": "cybersecurity sector rally", "evidence": "y", "judge_says_untracked": True},
+    ]
+
+
+def test_membership_matches_when_names_share_nothing():
+    hist = _mhist((_CYBER, _D(2026, 9, 1), ["CRWD", "PANW"]),
+                  (_CYBER, _D(2026, 11, 20), ["NET", "NTSK", "CRWD", "PANW", "ZS"]),
+                  ("Korean Financial Sector Recovery", _D(2026, 7, 22), ["KB", "SHG"]))
+    g = jnt.lead_time_report(_cyber_rows(), hist)["groups"][0]
+    assert g["verdict"] == "already_existed"
+    assert g["match"]["rule"] == "members" and g["match"]["theme_name"] == _CYBER
+    assert g["match"]["shared_tickers"] == ["NET", "NTSK"]
+    assert g["match"]["theme_first_date"] == _D(2026, 9, 1)   # first-ever date stays the anchor
+    assert "[members]" in jnt.format_report(jnt.lead_time_report(_cyber_rows(), hist))
+
+
+def test_membership_is_case_insensitive_and_beats_name():
+    rows = [_row("AAA", 1, "ai-data-center-power"), _row("BBB", 4, "ai-data-center-power")]
+    hist = _mhist(("AI Data Center Power", _D(2026, 8, 1), ["zzz"]),
+                  ("Grid Buildout", _D(2026, 8, 2), ["aaa", "bbb", "ccc"]))
+    g = jnt.lead_time_report(rows, hist)["groups"][0]
+    assert g["match"]["rule"] == "members" and g["match"]["theme_name"] == "Grid Buildout"
+
+
+def test_name_only_match_still_works_without_members():
+    rows = [_row("AAA", 1, "ai-data-center-power"), _row("BBB", 4, "AI data center power")]
+    hist = _history(("AI Data Center Power", _D(2026, 8, 15)))
+    g = jnt.lead_time_report(rows, hist)["groups"][0]
+    assert g["match"]["rule"] == "name"
+
+
+def test_tickers_in_different_themes_stay_unmatched_and_near_misses_show_shared():
+    hist = _mhist(("Theme One", _D(2026, 11, 20), ["NET", "AAPL"]),
+                  ("Theme Two", _D(2026, 11, 20), ["NTSK", "MSFT"]),
+                  ("Korean Financial Sector Recovery", _D(2026, 7, 22), ["KB"]))
+    g = jnt.lead_time_report(_cyber_rows(), hist)["groups"][0]
+    assert g["verdict"] == "never_matched"
+    assert {m["theme_name"] for m in g["near_misses"][:2]} == {"Theme One", "Theme Two"}
+    assert all(m["shared_tickers"] for m in g["near_misses"][:2])
+
+
+def test_membership_outside_window_does_not_match():
+    hist = _mhist((_CYBER, _D(2026, 10, 1), ["NET", "NTSK"]))   # >7d before first naming
+    assert jnt.lead_time_report(_cyber_rows(), hist)["groups"][0]["verdict"] == "never_matched"
+
+
+def test_membership_needs_half_of_the_group():
+    rows = [_row(t, d, "big-group") for t, d in
+            (("AA", 1), ("BB", 2), ("CC", 3), ("DD", 4), ("EE", 5))]
+    hist = _mhist(("Other", _D(2026, 8, 3), ["AA", "BB"]))      # 2 of 5 < half
+    assert jnt.lead_time_report(rows, hist)["groups"][0]["verdict"] == "never_matched"
+
+
+def test_member_matched_group_is_never_paged_or_reseeded_even_if_surfaced_before(monkeypatch):
+    hist = _mhist((_CYBER, _D(2026, 9, 1), ["NET", "NTSK", "CRWD"]),
+                  (_CYBER, _D(2026, 11, 20), ["NET", "NTSK", "CRWD"]))
+    for surfaced in (frozenset(), frozenset({"cybersecurity-sector-rally"})):
+        events = _surface_fixture(monkeypatch, _cyber_rows(), hist, surfaced=surfaced)
+        out = asyncio.run(jnt.surface_new_candidates(today=_D(2026, 12, 3)))
+        assert out["n_fired"] == 0 and out["n_refreshed"] == 0 and out["n_matched"] == 1
+        assert not [e for e in events if e[0] in ("send", "seed")]
+        audit = [e for e in events if e[0] == "audit"][-1]
+        assert "[members]" in audit[3]
