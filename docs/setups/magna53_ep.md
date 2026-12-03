@@ -136,10 +136,22 @@ after all this work").
 
 LLM classifier returns one of: `game_changer`, `strong`, `routine`, `mna`, or None.
 (#692, deployed 2026-10-03: the same call also answers the M&A question —
-`deal_role` / `deal_status` / `deal_consideration` / `deal_counterparty`. Since his 2026-10-03
-ruling 2, `mna` is graded ONLY for a SIGNED reverse-merger SHELL; a buyout TARGET, signed or
-proposed, is graded on its own merit and the M&A filter alone decides it on price. The EP grade
-judge's rule 6 carries the same rule.)
+`deal_role` / `deal_status` / `deal_consideration` / `deal_counterparty`. `mna` is the grade for a
+SIGNED deal that fixes the price: a signed TARGET paid in cash, cash+stock or on unstated terms,
+or a signed reverse-merger SHELL (#692b, 2026-10-03 night — the same-day shell-only ruling was
+reverted). A signed all-stock target, a buyer, and a proposed or rumoured deal are graded on merit.
+The EP grade judge's rule 6 grades a company being acquired `mna` as well.
+Since 2026-12-03 the code enforces the target half: `ep_detector._restore_mna_for_pinned_target`
+returns `mna` for a signed price-fixed target whatever grade the model wrote, and writes an
+`mna_grade_restored_signed_target` row.)
+
+**Market-moving named event (grader prompt v5, 2026-12-03, operator "ship").** The one exception
+to prompt rule 4 (sector momentum = `routine`): when a specific NAMED external event — a
+government or regulator policy action or advisory, or a major industry-wide announcement — is what
+the market is re-pricing a whole industry on, it grades `strong` for a company whose CORE business
+is in that industry (`game_changer` only on its own merit). A loosely adjacent company, sector
+momentum with no named event, a commodity rebound and sympathy with a peer's earnings stay
+`routine`. The exact wording is in `_classify_catalyst_claude`; see the 2026-12-03 change-log entry.
 
 **⚖ Catalyst-tier LATTICE — LIVE since 2026-08-22 (operator-signed; see change log).** The raw
 LLM grade is no longer the acting tier: after every raw-grade mutation (earnings boost, #72
@@ -719,6 +731,33 @@ Source rows: `scripts/probes/_gkos_1029/q5_missed_ledger.out` (the four earlier 
 10. **The +8R profit-take sells 1 share of a 2-share position, but a 1-share reach is still a silent no-op and the new branch has no historical event** (2026-10-10, his "go with rec" — change log 2026-10-10 below). VICR, the trigger, held ONE share and is not covered; 0 of 4 two-share live fills ever reached +8R; `too_small_to_split` is never written to `mi_audit_log`; `/partialnow` still refuses 2-share positions. Filed here per CHANGE_PROCESS r7 — the entry carries the numbers and the verify list.
 
 ## Change log (newest first)
+
+### 2026-12-03 — the news grader counts a market-moving NAMED EVENT as a real catalyst (prompt v4 → v5), and a signed price-fixed merger TARGET keeps `mna` in code (OPERATOR-SIGNED "ship"; a GRADING change; MERGED, NOT DEPLOYED — the deploy waits on the paid judge-eval rerun, see Status)
+
+**Trigger**: 2026-12-03. The NSA's 12-02 advisory on post-quantum encryption (backed by Microsoft, Google, Amazon, Apple, OpenAI, Anthropic) moved cybersecurity and quantum names together. The grader marked every gapper `routine` under rule 4 ("sector move, no company event"). His words: *"IMO this is huge catalyst that is industry moving not just for cyber, but also for quantum, and crashed crypto. It's market moving news for sure"* (`docs/methodology/operator_shared_notes.md` 2026-12-03).
+
+**What changed**:
+1. Prompt: a MARKET-MOVING NAMED EVENT block right after rule 4 of `ep_detector._classify_catalyst_claude` — the V3 wording, byte-for-byte the text replayed (`scripts/probes/_mktnews_1203/replay/replay_v3.py` `V1_BLOCK`). `CATALYST_GRADE_PROMPT_VERSION` = `v5-2026-12-03-market-moving-named-event`. Nothing else in the prompt, the tool schema, the model or the token ceiling moved.
+2. Guard (signed with the rule): `ep_detector._restore_mna_for_pinned_target` — the grader's own deal fields say role `target`, status `signed`, consideration `cash` / `mixed` / `unknown` (`ma_filter.deal_pins_price`) → the returned grade is `mna` whatever the model wrote. One `mna_grade_restored_signed_target` audit row each time it acts. It enforces prompt rule 3 as already signed (2026-10-03 #692b); it does not touch an all-stock target (his CSR ruling), a buyer, a proposed or rumoured deal, a shell, an unanswered deal question, or `quality_if_no_deal` (the 09:35 price release works as before).
+
+**Evidence**: replay of the REAL grader call on 204 stored rows (54 verified event rows + 150 controls), 3 runs per row, old prompt vs new (`scripts/probes/_mktnews_1203/replay/analysis_v3.txt`, `out_v3.jsonl`; old-prompt runs in `out.jsonl`; rejected wordings V1 / V2 in `analysis.txt` / `analysis_v2.txt`). Total paid $14.26 across the three wordings.
+- Lifted `routine` → `strong`: CRWD, FTNT, IONQ, NET on 12-03 (3 of 3 runs each), plus MGNI 09-17, SECZ 09-18, PBR 10-05, SBAC 10-23, FSLR 11-04, USAR 12-02 (3 of 3) and TRAX 09-02 (2 of 3).
+- NOT lifted: 0 of 42 sector-momentum rows, 0 of 10 commodity-rebound rows. 0 demotions in 204 rows.
+- Side effects, as replayed: MFIC 10-27 (a signed cash+stock merger target) `mna` → `strong` in 2 of 3 runs — the guard above exists for this row; with the guard all 3 runs return `mna`. MOD 11-13 (takeover talk, no agreement) `routine` → `strong` 2 of 3. PANW 11-19 and MTSI 11-06 `strong` → `game_changer`. OKTA 12-03 and NGNE 10-08 `routine` → `strong`.
+- Guard blast radius, $0, from the same files: on the OLD prompt the guard would have acted on 0 of 612 calls (every signed cash / mixed / unknown target was already `mna`); on the new prompt, 2 calls (MFIC).
+- Byte-for-byte: the shipped prompt, rebuilt through the real builder for all 204 rows, hashes to the replay's recorded `prompt_sha` on 204 of 204.
+- SINGLE-CASE FLAG (`single-case-tune`): his label is ONE day (12-03). The other event rows were found by a verified search of past dates, not labelled by him one by one.
+- Sign-off: he read the V1 / V2 / V3 replay results and said *"ship"* for V3 with the guard (`docs/methodology/operator_shared_notes.md` 2026-12-03, commit `3da2b9f4`).
+
+**Files**: `agents/market_intelligence/ep_detector.py` (prompt block, version, guard), `agents/market_intelligence/audit_events.py` (new event name), `tests/test_named_event_rule_1203.py` (new), `tests/test_mna_target_question_692.py` + `tests/test_mna_merit_grade_692b.py` (version), `tests/_module_state.py`, `scripts/probes/_692/merit_grade_check.py` + `replay_target_question.py` (their prompt copies kept equal to the live one).
+
+**Not replayed (open)**: the replay covered the raw news grader only. The tier lattice (`strong` → `game_changer` on unscheduled + forward + sector-confirm) and the EP grade judge were NOT run on the lifted rows; a named-event lift comes with sector confirmation almost by construction, so some lifted names may reach `game_changer` live. Watch the first live lifted names.
+
+**Anticipated effect**: on a day with a named policy / industry event, core names of that industry grade `strong` instead of `routine` (the `strong` catalyst points instead of 0) and can alert if the rest of the score clears the bar. In the replay, 11 of the 54 event rows (late August to early December) were lifted; ordinary sector-momentum days unchanged. A signed cash or cash+stock target never shows a grade other than `mna`.
+
+**Reversion-flag**: REFINEMENT of the 2026-06-04 rule 4 (an exception to it, not a reversal — plain sector momentum stays `routine`). The guard is NEW. Revert: delete the MARKET-MOVING NAMED EVENT block from the prompt and set the version back to `v4-2026-10-03-deal-fields-merit-if-no-deal` (the pass record then matches again); the guard can stay — it is inert on the v4 prompt (0 of 612 replayed calls).
+
+**Status**: merged 2026-12-03 on his "ship", NOT deployed. Deploy gate [5m/7] (ADR 0030) fails until `scripts/evals/run_judge_robustness_eval.py` is re-run on prod (paid, 36 judge calls, about $1.50–$3.49) and the pass record regenerated with `scripts/evals/write_judge_pass_record.py`. Then market-agent, then execution (`ep_detector.py` is exec-loaded). Tests: `tests/test_named_event_rule_1203.py`.
 
 ### 2026-12-03 — the earnings scorecard reads a blank Yahoo Finance quarter as missing, not as "low growth" (BUG FIX — no axis band, weight, floor or label changed; found by the NTSK backtest, `scripts/probes/_ntsk_1203/bt/`; MERGED, not deployed)
 - What: `catalyst_rubric_runtime._augment_with_yfinance_historical` read a blank (NaN) quarter as a number. NaN is truthy, so growth and acceleration came out NaN and `score_axis_1_revenue` fell to its last branch: revenue 1 of 5 at +25% to +257% (FLEX 10-28, CVCO 10-30, SITM / MKSI / MTSI 11-06, CECO 11-11).

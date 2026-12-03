@@ -60,7 +60,13 @@ def test_judge_rule_6_is_the_0827_text_and_the_rubric_hash_is_the_passing_record
     # The 2026-10-03 eval PASSED on this grader prompt (36/36) and the record was regenerated from its
     # RESULTS_JSON: the record now names the live prompt version, so the gate passes. (Before that run
     # this asserted the opposite — "a rerun is required" — which the run then satisfied.)
-    assert ep_detector.CATALYST_GRADE_PROMPT_VERSION == _RECORD["catalyst_grade_prompt_version"]
+    # 2026-12-03: the grader prompt moved to v5 (the market-moving named-event rule, operator
+    # "ship"). The pass record still names v4 until the ADR 0030 eval is re-run on prod and the
+    # record regenerated (scripts/evals/write_judge_pass_record.py) — deploy gate [5m/7] holds the
+    # market-agent deploy until then, by design. Both states are legal here; any OTHER recorded
+    # version means the record and the prompt drifted apart.
+    assert _RECORD["catalyst_grade_prompt_version"] in {
+        ep_detector.CATALYST_GRADE_PROMPT_VERSION, "v4-2026-10-03-deal-fields-merit-if-no-deal"}
 
 
 # ── 2. S19's shape through the GRADER ────────────────────────────────────────────────────────

@@ -781,7 +781,7 @@ def test_rule_3_grades_a_price_fixing_buyout_mna_and_asks_the_merit_grade_too():
     assert "quality_if_no_deal: the grade this catalyst earns on its own merit under rules 1, 2, 4 and 5 AS IF the deal were not real" in rule
     q = ep_detector._CATALYST_TOOL["input_schema"]["properties"]["quality"]["description"]
     assert "mna: ONLY when deal_status is signed AND either deal_role is shell, or deal_role is target" in q
-    assert ep_detector.CATALYST_GRADE_PROMPT_VERSION == "v4-2026-10-03-deal-fields-merit-if-no-deal"
+    assert ep_detector.CATALYST_GRADE_PROMPT_VERSION == "v5-2026-12-03-market-moving-named-event"
 
 
 def test_post_grade_filters_decides_on_the_graders_answer():

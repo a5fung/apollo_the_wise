@@ -42,6 +42,7 @@ _NOT_PER_RUN_STATE = {
     "_yoy_bg_started": "guards double-starting those tasks; clearing re-starts them",
     "_WATCHDOG_BG_TASKS": "same strong-ref idiom for the watchdog tasks",
     "_PENDING_PROVIDER_NOTES": "same, for the #680 fire-and-forget audit writes",
+    "_PENDING_MNA_GUARD_NOTES": "same, for the 2026-12-03 restored-mna-grade audit writes",
     "_claude": "the lazily-built LLM client, not per-run state; tests stub it themselves",
     "_yoy_bg_semaphore": "an asyncio.Semaphore bound to a loop — replacing it mid-process is a bug",
 }

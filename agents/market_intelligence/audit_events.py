@@ -68,6 +68,7 @@ MNA_FILTER_FIRED = "mna_filter_fired"
 MNA_FILTER_RELEASED = "mna_filter_released"            # old rule would block (or the grader answered a non-pinning deal), new rule passed — carries the answer
 MNA_HEADLINE_UNANSWERED = "mna_headline_unanswered"    # headline question got no answer (error / budget / EP ORB window / article cap) — passed (ruling 4) unless the toggle is ON
 MNA_GRADE_WITHOUT_PIN = "mna_grade_without_pin"        # grader said 'mna' but its own ANSWERED deal fields do not pin (blank fields block instead — ruling 5)
+MNA_GRADE_RESTORED_SIGNED_TARGET = "mna_grade_restored_signed_target"  # 2026-12-03 (with grader prompt v5): the grader wrote a non-mna grade for a signed TARGET whose own deal fields fix the price (cash / mixed / unknown) — ep_detector._restore_mna_for_pinned_target set it back to 'mna' (detail: from grade, deal fields, prompt version)
 MNA_RELEASE_MERIT_GRADE = "mna_release_merit_grade"    # #692b 2026-10-03: the 09:35 read released a news-blocked name and the EP scan re-scored it with the grader's quality_if_no_deal instead of 'mna' (detail: from/to grade, the reading)
 MNA_RELEASE_WITHOUT_MERIT_GRADE = "mna_release_without_merit_grade"  # #692b: released on price but the grader gave no usable quality_if_no_deal — the name keeps 'mna' (fail safe: 0 catalyst points, cannot reach HIGH)
 MNA_DEAL_ANSWERS_CONFLICT = "mna_deal_answers_conflict"  # grader said no pin, a headline pinned — detail.blocked: True (grader found no deal) / False (ruling 7: grader's deal answer governs)

@@ -80,7 +80,7 @@ from agents.market_intelligence.broker.skip_reasons import (
     FILTER_UNIVERSE_PREV_DAY_ILLIQUID,
 )
 from agents.market_intelligence.ma_filter import (
-    DEAL_FIELD_PROPERTIES, DealAnswer, deal_answer_from_fields, is_likely_ma,
+    DEAL_FIELD_PROPERTIES, DealAnswer, deal_answer_from_fields, deal_pins_price, is_likely_ma,
 )
 from agents.market_intelligence.earnings_calendar import is_earnings_day, is_revenue_stage
 from shared.llm_models import GROUNDED_GRADE_MODEL
@@ -117,7 +117,12 @@ _tinycap_seen: set = set()
 # v4 = #692 (2026-10-02 deal fields + RULE 3 asks the M&A question; 2026-10-03 #692b
 # `quality_if_no_deal`, the merit grade used when the opening price releases a news-blocked
 # name — operator: "the label doesn't kill it only if the M&A is false").
-CATALYST_GRADE_PROMPT_VERSION = "v4-2026-10-03-deal-fields-merit-if-no-deal"
+# v5 = 2026-12-03 (operator "ship"): the MARKET-MOVING NAMED EVENT exception to rule 4 — a named
+# policy / industry-wide event the market re-prices a whole industry on grades "strong" for a
+# company whose core business is in that industry. Wording = replay V3 byte-for-byte
+# (scripts/probes/_mktnews_1203/replay/out_v3.jsonl header `v1_block`). Shipped with the code
+# guard `_restore_mna_for_pinned_target` (a signed, price-fixed TARGET keeps 'mna').
+CATALYST_GRADE_PROMPT_VERSION = "v5-2026-12-03-market-moving-named-event"
 
 # Hard filters
 # MIN_GAP_PCT: 2026-05-17 R2 ship — lifted 8.0 → 10.0 on a 0/8 WIN-RATE read of the 8-10% bucket
@@ -1482,6 +1487,60 @@ async def _build_enriched_corpus(
     return quality, analysis, ext_filings, dilution, prior_agr, recent_earn
 
 
+#: Live handles for the guard's fire-and-forget audit write (same reason as
+#: `_PENDING_PROVIDER_NOTES` below: asyncio keeps only a weak reference to a task).
+_PENDING_MNA_GUARD_NOTES: "set[asyncio.Task]" = set()
+
+
+def _restore_mna_for_pinned_target(ticker: str, quality: str,
+                                   deal: "DealAnswer | None") -> str:
+    """The grade the system acts on, given the grader's `quality` and its own parsed deal fields.
+
+    OPERATOR-SIGNED 2026-12-03 with the v5 MARKET-MOVING NAMED EVENT rule. Prompt RULE 3 already
+    says a signed TARGET paid in cash / cash+stock / on unstated terms is "mna"; the v5 replay
+    showed the model breaking that on one row once the named-event text was in the prompt (MFIC
+    2026-10-27, a signed cash+stock merger target: mna in 3 of 3 runs before, strong in 2 of 3
+    after). So the rule is enforced in code: role 'target' + `ma_filter.deal_pins_price` → 'mna'.
+
+    Does NOT touch: a signed ALL-STOCK target (his CSR ruling — the price floats, graded on
+    merit), a buyer, a proposed / rumoured deal, a shell (rule 3 already grades it; never seen
+    broken), an unanswered deal question (`deal` None), or `quality_if_no_deal` — the 09:35
+    release still re-scores a freed name with the merit grade exactly as before.
+
+    Writes one `mna_grade_restored_signed_target` row when it acts. The write is fire-and-forget:
+    this runs inside the grader's fail-open `try` and inside the sequential grading loop, so a
+    slow or failing audit write must cost the grade nothing."""
+    if quality == "mna" or deal is None or deal.role != "target" or not deal_pins_price(deal):
+        return quality
+
+    async def _record() -> None:
+        try:
+            await log_audit_event(
+                "mna_grade_restored_signed_target",
+                f"{ticker}: grader wrote {quality!r} for a signed target whose deal fixes the "
+                f"price ({deal.consideration}) — grade set to 'mna'",
+                json.dumps({"ticker": ticker, "from": quality, "to": "mna",
+                            "role": deal.role, "status": deal.status,
+                            "consideration": deal.consideration,
+                            "counterparty": deal.counterparty,
+                            "grade_prompt_version": CATALYST_GRADE_PROMPT_VERSION}, default=str))
+        except Exception:  # loud-ok: recording only — the restored grade must not depend on its own audit row
+            logger.exception("%s: could not record the restored mna grade", ticker)
+
+    logger.warning("%s: grader wrote %r for a signed price-fixed target — grade set to 'mna'",
+                   ticker, quality)
+    _coro = _record()
+    try:
+        _task = asyncio.create_task(_coro)
+    except RuntimeError:  # no running loop (a sync offline caller) — the warning above is the trace
+        _coro.close()
+        logger.warning("%s: no event loop — restored mna grade not written to the audit log", ticker)
+    else:
+        _PENDING_MNA_GUARD_NOTES.add(_task)
+        _task.add_done_callback(_PENDING_MNA_GUARD_NOTES.discard)
+    return "mna"
+
+
 async def _classify_catalyst_claude(ticker: str, news: list[dict], profile: dict, grounded_text=None,
                                     max_chars: int = 6000, *,
                                     deal_sink: Optional[dict] = None) -> tuple[str, str]:
@@ -1496,6 +1555,9 @@ async def _classify_catalyst_claude(ticker: str, news: list[dict], profile: dict
     sentinel) or an out-of-vocabulary answer leaves it ABSENT = unanswered, which the M&A filter
     treats differently from an answered role="none". The 2-tuple return is kept so the offline
     scripts and tests that call this keep working unchanged.
+
+    2026-12-03: the returned quality passes through `_restore_mna_for_pinned_target` — a signed,
+    price-fixed TARGET is returned as "mna" whatever the model wrote (with or without a sink).
 
     Uses tool_choice to guarantee schema-valid output — no string parsing,
     no silent fallback to "routine" on format deviations.
@@ -1563,6 +1625,18 @@ IMPORTANT RULES:
    price. When no deal is involved, repeat quality.
 4. Broad SECTOR-MOMENTUM, SHORT-SQUEEZE, or non-company-specific technical moves with no concrete
    company event = "routine" (a gap-up alone is not a catalyst).
+   MARKET-MOVING NAMED EVENT — the one exception to rule 4. When a specific, NAMED external event —
+   a government or regulator policy action or advisory, or a major industry-wide announcement — is
+   what today's news shows the market re-pricing a
+   whole industry on it (several of that industry's companies moving together on that event), it IS a
+   real catalyst for companies whose CORE business is directly in that industry: grade it "strong"
+   ("game_changer" only if it meets that standard on its own). Do not require the event to name this
+   company or to quantify its revenue effect — the industry-wide re-pricing on a named event is the
+   evidence. A company only loosely adjacent to that industry stays "routine". Generic sector momentum
+   with no named event, a commodity price rebound, and sympathy with a peer's earnings stay "routine".
+   This exception changes nothing else: deals, mergers, FDA decisions, earnings and the company's own
+   news are graded exactly as the other rules say. It can only ADD a catalyst: it never makes any
+   other news count as less fresh, less verified or less material than the rules above already do.
 5. MATERIALITY — weigh the catalyst's magnitude RELATIVE to the company (market cap above). A contract,
    deal, or order is game_changer/strong ONLY if its value is SIGNIFICANT vs the company's size (a
    meaningful fraction of market cap / revenue); a small or routine-sized deal for the company's scale
@@ -1645,8 +1719,12 @@ catalyst, say so explicitly."""
             raise ValueError(
                 f"catalyst grade returned no quality for {ticker} "
                 f"(keys: {sorted(result)}, stop_reason={_stop})")
+        _deal = deal_answer_from_fields(result)
+        # 2026-12-03 guard (operator-signed with the v5 named-event rule): a signed, price-fixed
+        # TARGET keeps 'mna' whatever grade the model wrote. Done HERE, before the return, so
+        # every reader (score, lattice, judge, records, the 09:35 release) sees one grade.
+        quality = _restore_mna_for_pinned_target(ticker, quality, _deal)
         if deal_sink is not None:
-            _deal = deal_answer_from_fields(result)
             if _deal is not None:
                 deal_sink["deal_answer"] = _deal
             else:

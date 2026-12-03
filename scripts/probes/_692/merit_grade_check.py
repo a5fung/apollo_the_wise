@@ -181,6 +181,18 @@ IMPORTANT RULES:
 {RULE_3}
 4. Broad SECTOR-MOMENTUM, SHORT-SQUEEZE, or non-company-specific technical moves with no concrete
    company event = "routine" (a gap-up alone is not a catalyst).
+   MARKET-MOVING NAMED EVENT — the one exception to rule 4. When a specific, NAMED external event —
+   a government or regulator policy action or advisory, or a major industry-wide announcement — is
+   what today's news shows the market re-pricing a
+   whole industry on it (several of that industry's companies moving together on that event), it IS a
+   real catalyst for companies whose CORE business is directly in that industry: grade it "strong"
+   ("game_changer" only if it meets that standard on its own). Do not require the event to name this
+   company or to quantify its revenue effect — the industry-wide re-pricing on a named event is the
+   evidence. A company only loosely adjacent to that industry stays "routine". Generic sector momentum
+   with no named event, a commodity price rebound, and sympathy with a peer's earnings stay "routine".
+   This exception changes nothing else: deals, mergers, FDA decisions, earnings and the company's own
+   news are graded exactly as the other rules say. It can only ADD a catalyst: it never makes any
+   other news count as less fresh, less verified or less material than the rules above already do.
 5. MATERIALITY — weigh the catalyst's magnitude RELATIVE to the company (market cap above). A contract,
    deal, or order is game_changer/strong ONLY if its value is SIGNIFICANT vs the company's size (a
    meaningful fraction of market cap / revenue); a small or routine-sized deal for the company's scale
