@@ -2729,3 +2729,11 @@ EVIDENCE:
 - Audit reason row added (`orb_duplicate`, "insert-time: a sibling entry path wrote this ticker-day's row first"), test in `tests/test_461_cap_toctou_race.py`; deployed 11-25 and present in the running execution container 12-02 (grep of the live module: 2 hits).
 - Pre-registered DONE-WHEN alternative "2026-12-02 re-read shows the code live and 0 races": 0 `orb_duplicate` rows and one sizing row since deploy (SN paper 11-30, a single path, not a race) — `scripts/probes/_verify_1202/am2.out`, `am3.out`.
 ACCEPTED-PARTIAL: the audit row has not fired yet because no race has happened since deploy; behaviour is unchanged by design, so a future race costs nothing but shows up in /why.
+
+## #728 — live stop moves go through one price-only replace instead of cancel-then-place (2026-12-02)
+BAR: "every price-only live stop move goes through the replace path; a test per caller proves no cancel_order/place_stop_order on a price-only move; full suite green; deployed."
+EVIDENCE:
+- Built + tested per caller (`cec9de11`, `d6796470`, `fac3518d`), full suite green, deployed 11-21 market-agent && execution on his "ok and deploy".
+- VERIFY-LIVE met 12-02 16:45 ET: `stop_updated` for KYMR #1467 (live) $140.98 → $143.73, mechanism price-only replace, new stop id 9e103705; 0 `stop_update_retry_triggered` that day (`scripts/probes/_verify_1202/evening.out`).
+- EVER part verified 11-23 (watchdog stop at the last stop $28.68, in-session exit), recorded on the line.
+- WOULD-FAIL-IF checked: no `stop_update_retry_triggered` on a price-only move, no gated after-hours `stop_breach_market_sale` today.

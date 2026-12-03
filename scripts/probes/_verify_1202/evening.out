@@ -1,0 +1,9 @@
+SET
+== 728/730 stop events today
+t|event_type|left|left
+09:35|stop_refresh_ran|Morning: examined 7, placed 0, already-covered 7, skipped 0 (none), same-day excluded 0 (none)|{"pass": "Morning", "examined": 7, "placed": 0, "placed_tickers": [], "already_covered": ["MRNA", "CBRS", "ENTG", "CBRL", "KYMR", "AXGN", "KSS"], "skipped": [], "unprotected": [], "same_day_excluded": 0, "same_day_excluded_tickers": []}
+13:00|stop_order_id_changed|trade #2037 [paper]: stop_order_id=e4f5a16e-70ac-42ad-9b12-1be573cc45df (reason=partial_replacement)|{"trade_id": 2037, "account_mode": "paper", "new_id": "e4f5a16e-70ac-42ad-9b12-1be573cc45df", "reason": "partial_replacement"}
+14:55|breakout_pp_stop_to_fill_after_third|ENTG #2037: a third sold (order 8c9e1172) — the stop on the rest $138.87 -> the fill $144.89 (moved, price_only_replace)|{"trade_id": 2037, "ticker": "ENTG", "order_id": "8c9e1172-71e7-4c18-aed1-4239b9b2a80e", "old_stop": 138.87, "new_stop": 144.89, "moved": true, "mechanism": "price_only_replace", "old_stop_id": "e4f5a16e-70ac-42ad-9b12-1be573cc45df", "new_s
+16:20|stop_refresh_ran|post-close: examined 7, placed 0, already-covered 7, skipped 0 (none)|{"pass": "post-close", "examined": 7, "placed": 0, "placed_tickers": [], "already_covered": ["MRNA", "CBRS", "ENTG", "AXGN", "CBRL", "KYMR", "KSS"], "skipped": [], "unprotected": []}
+16:45|stop_updated|KYMR: stop now $143.73 (9e103705-3476-4192-8efe-c0c5be0bb83b) for 1 sh — price-only replace|{"trade_id": 1467, "ticker": "KYMR", "account_mode": "live", "old_stop_id": "b9ac57f5-ea2f-44b7-8f3b-c69e6197b659", "old_stop_price": 140.98, "new_stop_id": "9e103705-3476-4192-8efe-c0c5be0bb83b", "new_stop_price": 143.73, "remaining_shares
+(5 rows)
