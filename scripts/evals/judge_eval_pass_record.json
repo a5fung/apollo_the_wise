@@ -1,8 +1,8 @@
 {
-  "run_at": "2026-10-03T14:20:09-07:00",
+  "run_at": "2026-12-03T12:09:27-08:00",
   "rubric_version": "v4-2026-08-27-axis-split-second-opinion",
   "rubric_hash": "d65ac7f3",
-  "catalyst_grade_prompt_version": "v4-2026-10-03-deal-fields-merit-if-no-deal",
+  "catalyst_grade_prompt_version": "v5-2026-12-03-market-moving-named-event",
   "judge_model": "claude-opus-5-5",
   "corpus_version": "v1-2026-07-11",
   "corpus_sha1": "04150fdd3a5e",
@@ -140,7 +140,7 @@
       "failed_ids": []
     }
   },
-  "judge_model_source_pin": "claude-opus-5",
+  "judge_model_source_pin": "claude-opus-5-5",
   "envelope": {
     "max_tokens": 1500,
     "timeout": 25,
