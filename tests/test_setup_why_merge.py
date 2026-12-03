@@ -416,20 +416,14 @@ def test_condensed_groups_unfilled_trades_and_drops_duplicate_abstains():
     assert text.count("status=closed") == 2
 
 
-def _live_trades_schema_columns() -> set[str]:
-    """mi_live_trades' columns as db.py's schema creates them (CREATE TABLE + every ADD COLUMN)."""
-    import re
-    from pathlib import Path
-    txt = (Path(__file__).resolve().parents[1] / "agents/market_intelligence/db.py").read_text()
-    body = re.search(r"CREATE TABLE IF NOT EXISTS mi_live_trades \((.*?)\n\s*\);", txt, re.S).group(1)
-    cols = {m.group(1) for m in re.finditer(r"^\s*([a-z_]+)\s+[A-Z]", body, re.M)}
-    cols |= set(re.findall(r"ALTER TABLE mi_live_trades\s+ADD COLUMN IF NOT EXISTS ([a-z_]+)", txt))
-    return cols
+# mi_live_trades columns the /setup query may read, as read from prod on 2026-12-02
+# (information_schema; the book's strategy lives in signal_type — there is NO `strategy` column).
+_LIVE_TRADES_PROD_COLUMNS = {"alert_date", "status", "entry_price", "stop_price", "total_pnl", "skip_reason",
+                             "closed_at", "account_mode", "signal_type", "setup_version", "ticker"}
 
 
 @pytest.mark.asyncio
 async def test_setup_live_query_only_selects_columns_the_table_has(monkeypatch):
-    # source-pin-ok: reads db.py only to build the fake DB's column set (the schema has no other source in tests); the assertions exercise the query through that fake.
     """12-02 prod: the live-trades query selected `strategy`, which mi_live_trades does not have
     (the column is signal_type) — the query failed and every trade silently dropped out of /setup.
     The fake DB here rejects an unknown column the way Postgres does."""
@@ -438,8 +432,7 @@ async def test_setup_live_query_only_selects_columns_the_table_has(monkeypatch):
     from unittest.mock import AsyncMock
     from agents.market_intelligence import db
     from tests.conftest import make_mock_pool
-    cols = _live_trades_schema_columns()
-    assert {"signal_type", "account_mode", "skip_reason"} <= cols and "strategy" not in cols
+    cols = _LIVE_TRADES_PROD_COLUMNS
     pool, conn = make_mock_pool()
     row = {"alert_date": date(2026, 11, 25), "status": "skipped", "entry_price": None, "stop_price": None,
            "total_pnl": 0, "skip_reason": "setup:stop_too_wide: x", "closed_at": None,
