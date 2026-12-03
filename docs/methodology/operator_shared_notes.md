@@ -3382,3 +3382,8 @@ Recorded: ONT 2026-11-05 added to `docs/methodology/operator_labelled_eps.md` (a
 - Why it matters: it is the theme north star (subtle relative strength before the news; [[theme-north-star-early-rs-before-mainstream]]). The sub-theme was leading for days before the 12-02 NSA advisory.
 - Follow-up (his words): "they also caught post-quantum cryptography which is very impressive given the news catalyst today, we don't have that sub-theme, we should look into how they arrived at that theme and how we can improve ours"
 - First read: we had "Network Security & Zero-Trust Edge" (Accelerating 11-24) and a 4-name "Quantum Computing Hardware Pure-Plays" theme born 12-02, but no post-quantum theme. LAES, ARQQ, BTQ and WKEY are not in our ranked stock universe (`mi_stock_scores`) at all, although LAES is the #1 one-week RS leader on the dashboard, with no theme. Study: `scripts/probes/_pqc_1203/`.
+- Replays (12-03; $28.85 in total, Sonnet news grader, 204 stocks × 3 runs, `scripts/probes/_mktnews_1203/replay/`):
+  - narrow rule: lifted 0 of the 6 12-03 names;
+  - broader rule: lifted 4, but demoted SRRK's FDA approval;
+  - fix wording: lifted CRWD, FTNT, IONQ and NET; 0 of 52 sector-momentum or commodity moves; 0 demotions. One merger target (MFIC) drifted from mna.
+- His words: "ship". The rule goes into the live grader with a guard: the target of a signed deal keeps "mna". Built, then deploy on his OK.
