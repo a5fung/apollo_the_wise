@@ -174,5 +174,118 @@ def test_setup_typed_in_the_paper_chat_answers_in_place(agent, monkeypatch):
     req = AgentRequest(task="/setup BB", user_id=1, conversation_id="t", context={"reply_in_place": True})
     res = asyncio.run(agent._handle_setup_query(req))
     text = res.result if hasattr(res, "result") else res["result"]
-    assert "🚀 BREAKOUT · on the breakout list #98" in text and "chart: https://www.tradingview.com" in text
+    assert "🚀 BREAKOUT\n  on the list 12-01 (1 day) · #98" in text and "chart: https://www.tradingview.com" in text
     assert sent == []                                    # nothing posted to the main chat
+
+
+# ── 2026-12-02 /setup condensed view (operator: "the info is good, but any way to condense it") ──
+def _bb_events():
+    from datetime import date, timedelta
+    ev = []
+    d0 = date(2026, 11, 12)
+    for i in range(15):
+        d = d0 + timedelta(days=i)
+        if d.month == 11 and d.day == 16:
+            rk, g = 19, "A"
+        elif d == date(2026, 12, 2):
+            rk, g = 91, "C"
+        else:
+            rk, g = 60 + i, "B"
+        lv = 9.38 if i == 0 else (10.75 if i == 14 else 10.0)
+        ev.append({"date": d, "source": "BREAKOUT",
+                   "summary": f"on the breakout list #{rk}, grade {g} · level ${lv:.2f}"})
+    for d in (date(2026, 11, 27), date(2026, 11, 30), date(2026, 12, 1), date(2026, 12, 2)):
+        ev.append({"date": d, "source": "BREAKOUT", "summary": "original would buy: ORIGINAL LIST ONLY — broke its level"})
+    for d in (date(2026, 11, 17), date(2026, 11, 18), date(2026, 11, 19), date(2026, 11, 24), date(2026, 11, 25)):
+        ev.append({"date": d, "source": "BREAKOUT", "summary": "entry abstain: setup:stop_too_wide: ORB $1.2 vs ATR"})
+    ev += [
+        {"date": date(2026, 10, 8), "source": "THEME", "summary": '"Autonomous Vehicle & ADAS" (Fading)'},
+        {"date": date(2026, 10, 1), "source": "THEME", "summary": '"Autonomous Vehicle & ADAS" (Mainstream) — span 2026-09-28→2026-10-01'},
+        {"date": date(2026, 9, 25), "source": "THEME", "summary": '"Autonomous Vehicle & ADAS" (Nascent) — span 2026-09-24→2026-09-25'},
+        {"date": date(2026, 7, 29), "source": "THEME", "summary": '"Network Security" (Mainstream)'},
+        {"date": date(2026, 7, 1), "source": "THEME", "summary": '"Network Security" (Nascent) — span 2026-06-29→2026-07-01'},
+        {"date": date(2026, 9, 28), "source": "9M-SUGAR", "summary": "day2=pending"},
+        {"date": date(2026, 9, 24), "source": "9M-SUGAR", "summary": "day2=pending"},
+        {"date": date(2026, 9, 25), "source": "WATCHLIST", "summary": "sources: THEME"},
+        {"date": date(2026, 7, 17), "source": "FLAG", "summary": "INVALIDATED — base 9d r0.5 v0.4"},
+        {"date": date(2026, 6, 20), "source": "FLAG", "summary": "TIGHTENING — base 5d r0.5 v0.4"},
+        {"date": date(2026, 6, 10), "source": "FLAG", "summary": "WATCH — base 2d r0.5 v0.4"},
+    ]
+    ev.sort(key=lambda e: e["date"], reverse=True)
+    return ev
+
+
+def test_condensed_setup_keeps_every_fact_class_in_20_lines():
+    from agents.market_intelligence.agent import _condense_setup_timeline
+    out = _condense_setup_timeline(_bb_events())
+    text = "\n".join(out)
+    print(text)
+    assert len([l for l in out if l.strip()]) <= 20
+    assert "on the list 11-12→11-26 (15 days)" in text and "best #19 A (11-16)" in text and "level $9.38→$10.75" in text
+    assert "now #" in text
+    assert "original list only would buy: 11-27, 11-30, 12-01, 12-02" in text
+    assert "entry refused 5× — stop too wide for risk budget (11-17→11-25)" in text
+    assert "Autonomous Vehicle & ADAS: Nascent→Mainstream→Fading (09-24→10-08)" in text
+    assert "Network Security: Nascent→Mainstream (06-29→07-29)" in text
+    assert "🍬 SUGAR 09-24, 09-28" in text and "📋 WATCH 09-25" in text
+    assert "🏁 FLAG watched 3× (06-10→07-17), last INVALIDATED" in text
+    assert "📅" not in text                                   # no per-day blocks
+
+
+def test_condensed_setup_never_merges_trades_and_year_only_when_crossed():
+    from datetime import date
+    from agents.market_intelligence.agent import _condense_setup_timeline
+    ev = [{"date": date(2026, 11, 25), "source": "TRADE-PAPER", "summary": "breakout_v1 · status=skipped · stop too wide"},
+          {"date": date(2026, 11, 20), "source": "TRADE-PAPER", "summary": "breakout_v1 · status=closed · P&L $+50"},
+          {"date": date(2026, 12, 20), "source": "TRADE-LIVE", "summary": "status=filled"},
+          {"date": date(2025, 12, 30), "source": "9M-SUGAR", "summary": "x"},
+          {"date": date(2026, 1, 5), "source": "9M-SUGAR", "summary": "x"}]
+    out = _condense_setup_timeline(ev)
+    paper = [l for l in out if l.startswith("📝 PAPER")]
+    assert len(paper) == 2 and "skipped" in paper[0] and "closed" in paper[1]
+    assert any(l.startswith("💰 LIVE") for l in out)
+    assert out.index(paper[0]) < max(i for i, l in enumerate(out) if "SUGAR" in l)   # trades first
+    assert "2025-12-30, 2026-01-05" in "\n".join(out)
+
+
+def test_condensed_ep_scan_groups_drops_and_keeps_scored_rows():
+    from datetime import date
+    from agents.market_intelligence.agent import _condense_ep_scan
+    rows = [{"scan_date": date(2026, 11, 23), "filter_reason": "filter:universe_below_gap_floor 6.2% < 9.0%"},
+            {"scan_date": date(2026, 11, 20), "filter_reason": "filter:universe_below_gap_floor 3.0% < 9.0%"},
+            {"scan_date": date(2026, 6, 25), "filter_reason": "score 40 < bar 50 (catalyst=x)"},
+            {"scan_date": date(2026, 5, 26), "filter_reason": "outside top-20"},
+            {"scan_date": date(2026, 11, 2), "filter_reason": None, "ep_score": 70, "score_tier": "HIGH"}]
+    out = _condense_ep_scan(rows, lambda r: f"scored {int(r['ep_score'])} {r['score_tier']}")
+    assert out[0].startswith("🎯 EP scan: dropped 4×") and "gap under floor ×2 (latest 11-23, 6.2% < 9.0%)" in out[0]
+    assert "score under bar ×1" in out[0] and "outside top-20 ×1" in out[0]
+    assert out[1].strip() == "11-02 · scored 70 HIGH"
+
+
+def _run_setup(agent, monkeypatch, task):
+    from unittest.mock import AsyncMock, MagicMock
+    import agents.market_intelligence.db as dbm
+    evs = _bb_events()
+
+    async def _tl(ticker, days=180):
+        return {"events": evs, "rs_context": {"rs_rank": 101}, "raw_count": len(evs), "cap": 60}
+    monkeypatch.setattr(dbm, "get_ticker_setup_timeline", _tl)
+    monkeypatch.setattr(dbm, "get_ep_scan_log_for_ticker", AsyncMock(return_value=[]))
+    monkeypatch.setattr(dbm, "get_security_exchange_map", AsyncMock(return_value={}))
+    monkeypatch.setattr(dbm, "get_latest_ep_alert_judge", AsyncMock(return_value=None))
+    pool = MagicMock(); conn = MagicMock(); conn.fetchrow = AsyncMock(return_value=None)
+    pool.acquire.return_value.__aenter__ = AsyncMock(return_value=conn)
+    pool.acquire.return_value.__aexit__ = AsyncMock(return_value=False)
+    monkeypatch.setattr(dbm, "get_pool", AsyncMock(return_value=pool))
+    req = AgentRequest(task=task, user_id=1, conversation_id="t", context={"reply_in_place": True})
+    res = asyncio.run(agent._handle_setup_query(req))
+    return res.result if hasattr(res, "result") else res["result"]
+
+
+def test_setup_default_is_condensed_and_full_is_the_old_per_day_view(agent, monkeypatch):
+    short = _run_setup(agent, monkeypatch, "/setup BB")
+    assert "📅" not in short and "🔍 BB" in short and "on the list" in short
+    for t in ("/setup BB full", "/setup full bb"):
+        full = _run_setup(agent, monkeypatch, t)
+        assert full.startswith("🔍 BB") and "📅 2026-12-02" in full
+        assert len(full.splitlines()) > 2 * len(short.splitlines())

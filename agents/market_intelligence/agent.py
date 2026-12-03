@@ -360,6 +360,227 @@ def _collapse_flag_runs(events: list[dict]) -> list[dict]:
     return out
 
 
+_SETUP_TAG = {
+    "TRADE-LIVE": "💰 LIVE", "TRADE-PAPER": "📝 PAPER", "FLAG": "🏁 FLAG", "EP-MAGNA": "🎯 EP",
+    "9M-INTRADAY": "⚡ 9M", "9M-SUGAR": "🍬 SUGAR", "PARABOLIC": "📈 PARA", "THEME": "🎨 THEME",
+    "WATCHLIST": "📋 WATCH", "BREAKOUT": "🚀 BREAKOUT",
+}
+
+
+def _setup_date(d) -> "date | None":
+    if isinstance(d, datetime):
+        return d.date()
+    if isinstance(d, date):
+        return d
+    try:
+        return date.fromisoformat(str(d)[:10])
+    except ValueError:
+        return None
+
+
+def _setup_span(dates: list) -> str:
+    """'MM-DD' / 'MM-DD→MM-DD'; the year is added only when THIS line's dates cross a year boundary."""
+    ds = sorted(d for d in (_setup_date(x) for x in dates) if d)
+    if not ds:
+        return "?"
+    cross = ds[0].year != ds[-1].year
+    f = (lambda d: d.isoformat()) if cross else (lambda d: d.strftime("%m-%d"))
+    return f(ds[0]) if ds[0] == ds[-1] else f"{f(ds[0])}→{f(ds[-1])}"
+
+
+def _setup_dates_list(dates: list, keep: int = 6) -> str:
+    ds = sorted({d for d in (_setup_date(x) for x in dates) if d})
+    cross = bool(ds) and ds[0].year != ds[-1].year
+    f = (lambda d: d.isoformat()) if cross else (lambda d: d.strftime("%m-%d"))
+    shown = [f(d) for d in ds[-keep:]]
+    more = f" (+{len(ds) - keep} earlier)" if len(ds) > keep else ""
+    return ", ".join(shown) + more
+
+
+_BREAKOUT_LIST_RE = re.compile(r"on the breakout list #(\d+)(?:, grade (\w+))?(?: · level \$([\d.]+))?")
+_REASON_CODE_RE = re.compile(r"\b([a-z]+:[a-z_]+)\b")
+_THEME_RE = re.compile(r'^"(.*)" \((.*?)\)(?: — span (\S+)→(\S+))?$')
+
+
+def _plain_reason(msg: str) -> str:
+    """'setup:stop_too_wide: ...' → 'stop too wide for risk budget' (plain words; unknown code kept as-is)."""
+    m = _REASON_CODE_RE.search(msg or "")
+    if not m:
+        return "no reason given"
+    code = m.group(1)
+    try:
+        from agents.market_intelligence.broker.skip_reasons import _HUMAN_LABELS
+        label = _HUMAN_LABELS.get(code)
+    except Exception as _e:
+        logger.warning(f"/setup reason label lookup failed for {code}: {_e}")
+        label = None
+    if label:
+        return label[0].lower() + label[1:]
+    return code.split(":", 1)[1].replace("_", " ")
+
+
+def _condense_breakout(rows: list[dict]) -> list[str]:
+    out: list[str] = []
+    lst, orig, abstain, other = [], [], [], {}
+    for e in rows:
+        s = e.get("summary") or ""
+        m = _BREAKOUT_LIST_RE.match(s)
+        if m:
+            lst.append((_setup_date(e["date"]), int(m.group(1)), m.group(2) or "", m.group(3)))
+        elif s.startswith("original would buy"):
+            orig.append(e["date"])
+        elif s.startswith("entry abstain"):
+            abstain.append(e)
+        else:
+            other.setdefault(s.split(":", 1)[0], []).append(e)
+    lst = [x for x in lst if x[0]]
+    if lst:
+        lst.sort(key=lambda x: x[0])
+        last = lst[-1]
+        best = min(lst, key=lambda x: (x[1], -x[0].toordinal()))
+        g = lambda x: f"#{x[1]}" + (f" {x[2]}" if x[2] else "")
+        n = len(lst)
+        parts = [f"on the list {_setup_span([x[0] for x in lst])} ({n} day{'s' if n != 1 else ''})"]
+        if n > 1:
+            parts.append(f"now {g(last)}")
+            parts.append(f"best {g(best)} ({_setup_span([best[0]])})")
+        else:
+            parts.append(g(last))
+        lv = [x[3] for x in lst if x[3]]
+        if lv:
+            parts.append(f"level ${lv[0]}" + (f"→${lv[-1]}" if len(lv) > 1 and lv[0] != lv[-1] else ""))
+        out.append("  " + " · ".join(parts))
+    if orig:
+        out.append("  original list only would buy: " + _setup_dates_list(orig))
+    by_reason: dict[str, list] = {}
+    for e in abstain:
+        by_reason.setdefault(_plain_reason(e.get("summary") or ""), []).append(e["date"])
+    for reason, ds in by_reason.items():
+        out.append(f"  entry refused {len(ds)}× — {reason} ({_setup_span(ds)})")
+    for kind, evs in other.items():
+        latest = max(evs, key=lambda e: str(e["date"]))
+        out.append(f"  {kind} {len(evs)}× ({_setup_span([e['date'] for e in evs])}) · "
+                   f"latest: {_cap_summary(latest.get('summary'), 90)}")
+    return out
+
+
+def _condense_themes(rows: list[dict]) -> list[str]:
+    by_name: dict[str, list[tuple]] = {}
+    for e in rows:
+        m = _THEME_RE.match(e.get("summary") or "")
+        last = _setup_date(e["date"])
+        if not m:
+            by_name.setdefault(_cap_summary(e.get("summary"), 60), []).append((last, last, ""))
+            continue
+        first = _setup_date(m.group(3)) if m.group(3) else last
+        by_name.setdefault(m.group(1), []).append((first or last, last, m.group(2)))
+    items = []
+    for name, spans in by_name.items():
+        spans.sort(key=lambda x: x[0])
+        seq: list[str] = []
+        for _f, _l, st in spans:
+            if st and (not seq or seq[-1] != st):
+                seq.append(st)
+        lo, hi = min(s[0] for s in spans), max(s[1] for s in spans)
+        items.append((hi, f"  {name}: {'→'.join(seq)} ({_setup_span([lo, hi])})" if seq
+                      else f"  {name} ({_setup_span([lo, hi])})"))
+    return [t for _d, t in sorted(items, key=lambda x: x[0], reverse=True)]
+
+
+def _condense_setup_timeline(events: list[dict]) -> list[str]:
+    """The /setup timeline, grouped by source instead of one block per date (operator 12-02: "the info
+    is good, but any way to condense it"). Pure — no DB. `events` = raw get_ticker_setup_timeline rows.
+    Trades are NEVER merged (money rows stay one line each); sections are ordered newest-activity-first."""
+    by_src: dict[str, list[dict]] = {}
+    for e in events:
+        by_src.setdefault(e["source"], []).append(e)
+
+    def newest(rows):
+        return max((_setup_date(r["date"]) or date.min) for r in rows)
+
+    lines: list[str] = []
+    for src in ("TRADE-LIVE", "TRADE-PAPER"):
+        for e in sorted(by_src.get(src, []), key=lambda r: str(r["date"]), reverse=True):
+            lines.append(f"{_SETUP_TAG[src]} {_setup_span([e['date']])} · {_cap_summary(e['summary'], 160)}")
+    if lines:
+        lines.insert(0, "")
+    sections: list[tuple[date, list[str]]] = []
+    brk = by_src.get("BREAKOUT", [])
+    if brk:
+        sections.append((newest(brk), [_SETUP_TAG["BREAKOUT"]] + _condense_breakout(brk)))
+    th = by_src.get("THEME", [])
+    if th:
+        sections.append((newest(th), [_SETUP_TAG["THEME"]] + _condense_themes(th)))
+    fl = by_src.get("FLAG", [])
+    if fl:
+        fl_sorted = sorted(fl, key=lambda r: str(r["date"]))
+        w = lambda r: r.get("state") or (r.get("summary") or "").split(" ")[0]
+        trig = [r["date"] for r in fl_sorted if w(r).startswith("TRIGGERED")]
+        txt = (f"{_SETUP_TAG['FLAG']} watched {len(fl)}× ({_setup_span([r['date'] for r in fl])}), "
+               f"last {w(fl_sorted[-1])}" + (f" · triggered {_setup_dates_list(trig, 3)}" if trig else ""))
+        sections.append((newest(fl), [txt]))
+    compact: list[tuple[date, str]] = []
+    for src in ("EP-MAGNA", "9M-INTRADAY", "9M-SUGAR", "PARABOLIC", "WATCHLIST"):
+        rows = by_src.get(src, [])
+        if not rows:
+            continue
+        latest = max(rows, key=lambda r: str(r["date"]))
+        if src == "EP-MAGNA":     # real alerts: the latest summary stays visible
+            sections.append((newest(rows), [f"{_SETUP_TAG[src]} {_setup_dates_list([r['date'] for r in rows])}"
+                                            f" · latest: {_cap_summary(latest['summary'])}"]))
+        elif len(rows) == 1:
+            sections.append((newest(rows), [f"{_SETUP_TAG[src]} {_setup_span([latest['date']])}"
+                                            f" · {_cap_summary(latest['summary'])}"]))
+        else:
+            compact.append((newest(rows), f"{_SETUP_TAG[src]} {_setup_dates_list([r['date'] for r in rows])}"))
+    if compact:
+        sections.append((max(d for d, _ in compact), [" · ".join(t for _d, t in sorted(compact, reverse=True))]))
+    for _d, block in sorted(sections, key=lambda x: x[0], reverse=True):
+        lines.append("")
+        lines.extend(block)
+    return lines
+
+
+_EP_DROP_CLASSES = [
+    (re.compile(r"universe_below_gap_floor|gap.*(floor|<)", re.I), "gap under floor"),
+    (re.compile(r"^score -?\d"), "score under bar"),
+    (re.compile(r"outside top-\d+"), "outside top-20"),
+    (re.compile(r"cooldown", re.I), "EP cooldown"),
+    (re.compile(r"already scored", re.I), "already scored today"),
+    (re.compile(r"already up \d+%", re.I), "already extended"),
+    (re.compile(r"volume|rvol", re.I), "volume too low"),
+    (re.compile(r"universe_", re.I), "outside universe floors"),
+]
+_EP_EX_RE = re.compile(r"(\d+(?:\.\d+)?%\s*<\s*\d+(?:\.\d+)?%|score -?\d+(?:\.\d+)? < (?:bar )?\d+(?:\.\d+)?)")
+
+
+def _condense_ep_scan(scan_rows: list[dict], scored_text) -> list[str]:
+    """EP-scan outcomes as ONE drops line (count by reason class, latest example) + scored rows listed."""
+    drops: dict[str, list] = {}
+    scored: list[str] = []
+    for r in scan_rows:
+        sd = _setup_date(r["scan_date"])
+        fr = r.get("filter_reason")
+        if fr:
+            cls = next((lab for rx, lab in _EP_DROP_CLASSES if rx.search(fr)), "other")
+            drops.setdefault(cls, []).append((sd, fr))
+            continue
+        scored.append(f"  {_setup_span([sd])} · {scored_text(r)}")
+    out: list[str] = []
+    if drops:
+        n = sum(len(v) for v in drops.values())
+        parts = []
+        for cls, v in sorted(drops.items(), key=lambda kv: (-len(kv[1]), kv[0])):
+            v.sort(key=lambda x: x[0] or date.min)
+            ex = _EP_EX_RE.search(v[-1][1])
+            tail = f" (latest {_setup_span([v[-1][0]])}{', ' + ex.group(1) if ex else ''})" if len(v) > 1 or ex \
+                else f" ({_setup_span([v[-1][0]])})"
+            parts.append(f"{cls} ×{len(v)}{tail}")
+        out.append(f"🎯 EP scan: dropped {n}× — " + " · ".join(parts))
+    out.extend(scored)
+    return out
+
+
 # Corpus source stamps, as `build_grounded_text` writes them into the grade corpus
 # (primary-first: SEC filing → Benzinga wires → web synthesis). Reading them back gives
 # the operator "what news we read" in one line without dumping the corpus at him.
@@ -4110,9 +4331,10 @@ class MarketIntelligenceAgent(BaseAgent):
             raw_args = raw
 
         tokens = raw_args.split()
-        skip = _PREPOSITION_SKIP | {"SETUP", "SHOW", "FOR", "THE"}
+        skip = _PREPOSITION_SKIP | {"SETUP", "SHOW", "FOR", "THE", "FULL"}
         ticker: str | None = None
         days = 180
+        full = any(t.upper() == "FULL" for t in tokens)   # '/setup BB full' = the old per-day view
         for tok in tokens:
             up = tok.upper()
             if tok.isdigit():
@@ -4123,10 +4345,11 @@ class MarketIntelligenceAgent(BaseAgent):
                 if ticker is None:
                     ticker = up
         if not ticker:
-            return self._ok(request, result="Usage: `/setup TICKER [days | YYYY-MM-DD]` — a date shows that day's entry diagnosis")
+            return self._ok(request, result="Usage: `/setup TICKER [days | YYYY-MM-DD | full]` — a date shows that day's entry diagnosis; full lists every day")
 
         result = await get_ticker_setup_timeline(ticker, days=days)
-        events = _collapse_flag_runs(result["events"])
+        raw_events = result["events"]
+        events = _collapse_flag_runs(raw_events)
         rs_ctx = result["rs_context"]
         raw_count = result["raw_count"]
         cap = result["cap"]
@@ -4187,18 +4410,21 @@ class MarketIntelligenceAgent(BaseAgent):
             # membership (operator 6/28 missed RS #19 because the blurb looked like plain text).
             lines.append(f"🏢 {blurb}")
 
-        # Group events by date so the reader sees daily clusters at a glance.
-        # Events are already date-DESC sorted.
-        current_date = None
-        for ev in events:
-            d = ev["date"]
-            ds = d.isoformat() if hasattr(d, "isoformat") else str(d)
-            if ds != current_date:
-                lines.append("")
-                lines.append(f"📅 {ds}")
-                current_date = ds
-            tag = SRC_TAG.get(ev["source"], ev["source"])
-            lines.append(f"  {tag} · {_cap_summary(ev['summary'])}")
+        if full:
+            # Group events by date so the reader sees daily clusters at a glance.
+            # Events are already date-DESC sorted.
+            current_date = None
+            for ev in events:
+                d = ev["date"]
+                ds = d.isoformat() if hasattr(d, "isoformat") else str(d)
+                if ds != current_date:
+                    lines.append("")
+                    lines.append(f"📅 {ds}")
+                    current_date = ds
+                tag = SRC_TAG.get(ev["source"], ev["source"])
+                lines.append(f"  {tag} · {_cap_summary(ev['summary'])}")
+        else:
+            lines.extend(_condense_setup_timeline(raw_events))
 
         if raw_count > cap:
             lines.append("")
@@ -4215,7 +4441,14 @@ class MarketIntelligenceAgent(BaseAgent):
         except Exception as _e:
             scan_rows = []
             logger.warning(f"/setup scan-log fetch failed for {ticker}: {_e}")
-        if scan_rows:
+        if scan_rows and not full:
+            lines.append("")
+            def _scored_text(r):
+                sc = shown_score(r)   # a stored row, on today's scale
+                return (f"scored {int(sc)}{grade_mark(r)} {r.get('score_tier') or ''}".rstrip()
+                        if sc is not None else "evaluated")
+            lines.extend(_condense_ep_scan(scan_rows, _scored_text))
+        elif scan_rows:
             lines.append("")
             lines.append("📋 EP scan (recent days evaluated):")
             for r in scan_rows:
