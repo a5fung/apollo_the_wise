@@ -40,6 +40,15 @@ REV_LINE_NAMES = ("Total Revenue", "Revenue", "Operating Revenue",
                   "TotalRevenue", "OperatingRevenue")
 
 
+
+def _finite(v) -> float | None:
+    """A yfinance cell as a float, or None when blank (None / NaN / not a number)."""
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        return None
+    return None if f != f else f
+
 def find_revenue_row(qf):
     """First matching revenue row in a yfinance quarterly-financials frame, or
     None. Shared with the offline B6 replay so the MATCHING logic (not just the
@@ -136,8 +145,11 @@ def _augment_with_yfinance_historical(ticker: str, deltas: dict[str, Any]) -> di
         def _yoy(i: int) -> float | None:
             if i + 4 >= len(cols):
                 return None
-            new = rev_row.iloc[i]
-            old = rev_row.iloc[i + 4]
+            # A blank yfinance quarter arrives as NaN, and NaN is truthy: it used to flow through
+            # as NaN growth -> NaN acceleration -> revenue axis 1 ("low growth") even at +257%
+            # (SITM 11-06). Blank = missing, so the signed 'acceleration unknown' path scores it.
+            new = _finite(rev_row.iloc[i])
+            old = _finite(rev_row.iloc[i + 4])
             if new and old and old > 0:
                 return (new - old) / old
             return None
@@ -162,8 +174,8 @@ def _augment_with_yfinance_historical(ticker: str, deltas: dict[str, Any]) -> di
             def _eps_yoy(i: int) -> float | None:
                 if i + 4 >= len(cols):
                     return None
-                new_e = eps_row.iloc[i]
-                old_e = eps_row.iloc[i + 4]
+                new_e = _finite(eps_row.iloc[i])
+                old_e = _finite(eps_row.iloc[i + 4])
                 if new_e is not None and old_e is not None and abs(float(old_e)) > 0.001:
                     return (float(new_e) - float(old_e)) / abs(float(old_e))
                 return None
@@ -180,7 +192,7 @@ def _augment_with_yfinance_historical(ticker: str, deltas: dict[str, Any]) -> di
             # yfinance lacks q0). Use row 3 as eps_qm4 for the just-
             # announced q0 quarter.
             if 3 < len(cols):
-                qm4_val = eps_row.iloc[3]
+                qm4_val = _finite(eps_row.iloc[3])
                 if qm4_val is not None:
                     deltas["eps_qm4"] = float(qm4_val)
 

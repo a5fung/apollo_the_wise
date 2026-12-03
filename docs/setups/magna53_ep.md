@@ -720,6 +720,12 @@ Source rows: `scripts/probes/_gkos_1029/q5_missed_ledger.out` (the four earlier 
 
 ## Change log (newest first)
 
+### 2026-12-03 — the earnings scorecard reads a blank Yahoo Finance quarter as missing, not as "low growth" (BUG FIX — no axis band, weight, floor or label changed; found by the NTSK backtest, `scripts/probes/_ntsk_1203/bt/`; MERGED, not deployed)
+- What: `catalyst_rubric_runtime._augment_with_yfinance_historical` read a blank (NaN) quarter as a number. NaN is truthy, so growth and acceleration came out NaN and `score_axis_1_revenue` fell to its last branch: revenue 1 of 5 at +25% to +257% (FLEX 10-28, CVCO 10-30, SITM / MKSI / MTSI 11-06, CECO 11-11).
+- Fix: `_finite()` turns a blank cell into None, so the signed "acceleration unknown" path scores it (+257% → 4 of 5). The same applies to the EPS cells.
+- Evidence: the offline replay shows no alert would have changed on the six (FLEX 46.2 and SITM 43.8 would still be under 50). Single-cause bug class, not a single-case tune. Test: `tests/test_rubric_blank_quarter_nan.py` (fails on the old code).
+- Not changed: the NTSK question. Revenue +27% and slowing still scores 2 of 5. The softer-revenue variants backtested on 2026-12-03 gained no operator-named EP and no +50% name, so no change was proposed.
+
 ### 2026-12-01 — the open-window price check releases a thin name whose first minutes ALREADY moved over 1%, even with fewer than 4 bars (BUG FIX on the M&A filter's release half — the 1.0% ceiling, the 5-minute window and every block rule unchanged; OPERATOR label "ONT is legit gap on earnings"; MERGED 2026-12-01 as #789 on his "deploy"; deploys Wed 12-02 12:00 ET window)
 
 **Trigger**: the 12-01 monthly M&A accuracy review listed ONT 2026-11-05 (+32.9% from the open) as a suppressed name that ran. He labelled it a real EP: *"ONT is legit gap on earnings and have continued to do well."* Its news was the Q3 report (8-K items 2.02/7.01/9.01 — no deal item); the deal question answered target/proposed with NO buyer named, and the 09:40 open-window read saw 3 of the 5 minute bars (`mna_pin_unreadable`, `bars:3`), so the news block stood all day. 16.13 → 19.42 that day, 24.26 on 12-01.
