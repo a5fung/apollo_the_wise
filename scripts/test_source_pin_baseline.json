@@ -157,9 +157,10 @@
     "tests/test_truncation_diagnosis_819.py": 2,
     "tests/test_truncation_self_reporting_543.py": 6,
     "tests/test_v1_closeout_status.py": 1,
+    "tests/test_weekly_seed_pool.py": 1,
     "tests/test_yoy_prior_year_fallback.py": 2,
     "tests/test_yoy_writeback_and_window.py": 11
   },
-  "total": 447,
+  "total": 448,
   "unescaped": 355
 }
