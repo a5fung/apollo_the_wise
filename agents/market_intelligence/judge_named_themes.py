@@ -71,7 +71,8 @@ only: one key covered two events (NTSK 11-19 earnings sympathy, NET 12-03 the NS
   same-day gappers whose grader news names the same event (`same_event_names`); E = S ∪ W;
   G = N ∪ W (two keys that PAGE on the same D split the day's W by `assign_same_news`: a name
   stays only on the page of the group it belongs to; an unowned one is X, kept only where that
-  key's own matcher found it: counted in E, shown, never seeded/added);
+  key's own matcher found it: counted in E, shown, never seeded; on a "Rally inside our theme"
+  page it gets an Add button like any addable name — operator ruling 2026-12-03 R1);
   T = the theme `match_theme` returns; P(X) = of theme X's members with both closes,
   the share in E or up >= MOVE_BAR_PCT on D (`theme_participation`); echo = the NAME rule also
   matches T (the judge repeated our own theme name).
@@ -89,14 +90,15 @@ only: one key covered two events (NTSK 11-19 earnings sympathy, NET 12-03 the NS
        sector's day — `is_sector_day_label`, "cybersecurity sector rally" claims the theme moved;
        review fix 2026-12-03, single-case trigger) -> "same_move"
        "Rally inside our theme: <T>": every member with the day's %, then the same-news names
-       not in it and where each sits. NO promote. "Add <tk>" per addable name (+ "Add all"),
-       and "Rename our theme to <group>" only when `rename_offer` passes.
+       not in it and where each sits. NO promote. "Add <tk>" per addable name (+ "Add all";
+       unowned X names included, ruling 12-03 R1), and "Rename our theme to <group>" only when
+       `rename_offer` passes.
     2. T not matched, but a live theme holds >= 2 of G with P >= SAME_MOVE_SHARE -> "same_move"
        for that theme (the theme-in-motion rule: 12-03 stays this page even had only NET been
        named).
     3. T matched and live, P < SAME_MOVE_SHARE, not echo, not a sector's day -> "sub_driver": "New driver inside
-       <T>: <group>" with "Promote as sub-theme of <T>" (writes the parent link). No add, no
-       rename.
+       <T>: <group>" with "Promote as sub-theme of <T>" (writes the parent link). No add;
+       "Rename our theme to <group>" when `rename_offer` passes (ruling 12-03 R3).
     4. T matched but not live -> "retired": promote under the GROUP's name.
     5. otherwise the promote page: "spans" (>= 2 live themes each hold >= 2 of G), else the
        unchanged "no theme of ours matches" page — which now also fires for a key the judge
@@ -745,12 +747,13 @@ LEADERS_MIN_ADV_DOLLAR = 10_000_000.0
 MAX_THEME_MEMBERS = 20
 
 # ── The four calls that are HIS (each one constant; the handback lists what flipping does) ──
-# Ruling 3 said "every matched group gets a rename option". True = hide it for event labels
-# ("... rally"), one-word leftovers and narrow drivers. False = offer it on every same_move and
-# sub_driver page, hidden only where it cannot work (same name / too long / already live).
+# RULED 2026-12-03 ("go with rec", R3): the rename shows on every rally AND new-driver page;
+# True = still hidden for event labels ("... rally", "... selloff", a sector's day) and
+# one-word leftovers. False = offered there too, hidden only where it cannot work (same name /
+# too long / already live).
 RENAME_HIDE_EVENT_LABELS = True
-# True = a key the judge named on ONE stock pages when the day's news gives 3+ names.
-# False = one-name keys stay silent, as before 2026-12-03.
+# RULED 2026-12-03 ("go with rec", R2): kept True = a key the judge named on ONE stock pages
+# when the day's news gives 3+ names. False = one-name keys stay silent, as before 2026-12-03.
 PAGE_ONE_NAME_KEYS = True
 # True = his sub-theme promote writes the parent link, so the overlap merge does not fold the
 # new theme back into its parent. False = a plain promote; the page warns it may be folded.
@@ -886,10 +889,10 @@ def is_sector_day_label(name: "str | None") -> bool:
 def rename_offer(group_name: "str | None", theme_name: str, bucket: str, live_names) -> tuple[bool, str]:
     """Should the page carry "Rename our theme to <group name>"? -> (offer, why not).
     Never offered where it cannot work: the name normalises to the theme's own, is over
-    MAX_RENAME_LEN chars, or is already a live theme. With RENAME_HIDE_EVENT_LABELS (his
-    call, default on) also hidden for an event label, for fewer than 2 durable words (one
-    word is a sector label, which the engine's own naming prompt forbids) and on a
-    narrow-driver page (the name is by definition narrower than the theme)."""
+    MAX_RENAME_LEN chars, or is already a live theme. With RENAME_HIDE_EVENT_LABELS (on) also
+    hidden for an event label and for fewer than 2 durable words (one word is a sector label,
+    which the engine's own naming prompt forbids). Offered on narrow-driver pages too —
+    operator ruling 2026-12-03 R3 (it was hidden there as "narrower than the theme")."""
     name = str(group_name or "").strip()
     if not name:
         return False, "no name"
@@ -900,8 +903,6 @@ def rename_offer(group_name: "str | None", theme_name: str, bucket: str, live_na
     if name.lower() in {str(n).strip().lower() for n in live_names}:
         return False, "already a live theme"
     if RENAME_HIDE_EVENT_LABELS:
-        if bucket == BUCKET_SUB_DRIVER:
-            return False, "narrower than the theme"
         if is_event_label(name):
             return False, "event-style name"
         if len(durable_words(name)) < 2:
@@ -929,8 +930,9 @@ def group_day_sets(group: dict, same_news: "list[str] | None" = None,
     tickers for D THAT BELONG TO THIS GROUP (`assign_same_news`); a name the judge itself named
     on D is S, never W. `X` = names this key's OWN matcher found that no group paging the same
     day owns: still evidence the event was theme-sized (in E, exactly as before the split) but
-    never in G, so never in a seed or an Add button. `off` = names removed because another
-    group paging the same day owns them (audit only)."""
+    never in G, so never in a promote seed; a rally page offers them as Add (ruling 12-03 R1,
+    `surface_new_candidates`). `off` = names removed because another group paging the same day
+    owns them (audit only)."""
     n = {str(t).upper() for t in group.get("tickers", [])}
     day = group["last_named_date"]
     s = {t for d, t in group.get("mentions", []) if d == day}
@@ -950,10 +952,10 @@ def assign_same_news(entries: list[dict]) -> dict[str, dict]:
     tickers; T = members of the matched theme, live or retired, empty when unmatched; W = that
     key's own matcher list). Callers pass only keys that PAGE that night. Each pooled name goes
     to (1) the keys whose N include it; else (2) the keys whose T holds it; else (3) nobody ->
-    X, display only, and only for the keys whose OWN W held it (it stays where it was found;
-    it is never pushed onto another key's page or into its gate). A name owned by another key
-    is dropped from this key's W ("off"); an owner gets it in W even when its own matcher
-    missed it. One entry: W returned unchanged.
+    X, only for the keys whose OWN W held it (it stays where it was found; it is never pushed
+    onto another key's page or into its gate; never in a seed; Add only on a rally page). A
+    name owned by another key is dropped from this key's W ("off"); an owner gets it in W even
+    when its own matcher missed it. One entry: W returned unchanged.
     -> {key: {"W": [...], "X": [...], "off": [...]}}"""
     if len(entries) < 2:
         return {e["key"]: {"W": list(e.get("W") or []), "X": [], "off": []} for e in entries}
@@ -1016,7 +1018,7 @@ def classify_group(
     gate = in_window and sized
     live_sets = {n: {str(t).upper() for t in (m or [])} for n, m in live_themes.items()}
     # `held` reads G plus the unowned same-news names (X): a name nobody owns stays evidence
-    # for "theme in motion" / "spans" exactly as before the split; only seeds and Add read G.
+    # for "theme in motion" / "spans" exactly as before the split; seeds read G only.
     cls = sets["G"] | set(sets["X"])
     held = sorted(((n, sorted(cls & m)) for n, m in live_sets.items() if cls & m),
                   key=lambda kv: (-len(kv[1]), kv[0]))
@@ -1277,7 +1279,8 @@ def format_theme_rally_alert(group: dict, decision: dict, *, group_name: str, pc
 
 def format_sub_driver_alert(group: dict, decision: dict, *, name: str, pct: dict[str, float],
                             members: list[str], n_seed: int, promote_min: int,
-                            event_style: bool = False) -> str:
+                            event_style: bool = False, rename_to: "str | None" = None,
+                            rename_why: str = "") -> str:
     """The "sub_driver" page: a narrower story inside a broad theme of ours (post-quantum
     inside cybersecurity). Event names only — no dump of the whole theme."""
     from shared.telegram_format import b, esc
@@ -1305,6 +1308,10 @@ def format_sub_driver_alert(group: dict, decision: dict, *, name: str, pct: dict
         f"Tap below to create it as a sub-theme of {esc(theme)} ({n_seed} members"
         + ("" if SUBTHEME_PARENT_LINK else "; it may be folded back into the parent after 3 nights")
         + "). Nothing is created until you tap.")
+    if rename_to:
+        lines.append(f"Or rename {esc(theme)} to {esc(rename_to)} — applied at the next theme run.")
+    elif rename_why:
+        lines.append(f"No rename offered ({esc(rename_why)}).")
     return "\n".join(lines)
 
 
@@ -1398,7 +1405,7 @@ def build_page_keyboard(bucket: str, *, page_id: "int | None", token: "str | Non
         rows = [[{
             "text": f"✅ Promote as sub-theme of {_button_label(theme_name or '', 32)}",
             "callback_data": f"{PROMOTE_CALLBACK_PREFIX}sub.{page_id}.{token}"}]]
-        if rename_to:   # only with RENAME_HIDE_EVENT_LABELS off (ruling 3 as written)
+        if rename_to:   # a durable group name (ruling 12-03 R3); event labels never get here
             rows.append([{"text": f"✏️ Rename our theme to {_button_label(rename_to, 36)}",
                           "callback_data": f"{PROMOTE_CALLBACK_PREFIX}ren.{page_id}.{token}"}])
         return {"inline_keyboard": rows}
@@ -1588,18 +1595,18 @@ async def surface_new_candidates(*, today: "date | None" = None, dry_run: bool =
             dec = decs[g["key"]]
             if dec["bucket"] == BUCKET_SAME_MOVE:
                 members = ctx["live"].get(dec["theme"], [])
+                # Unowned same-news names (X) are Add candidates here, after the group's own
+                # names (operator ruling 2026-12-03 R1: FFIV/FTNT on 12-03 were display-only).
+                # They stay out of G, so out of every seed and every non-rally page's buttons.
+                x_names = list(dec["sets"]["X"])
                 dec["add"], dec["where"] = addable_names(
-                    dec["theme"], members, sorted(dec["sets"]["N"] - set(members)) + dec["sets"]["W"],
+                    dec["theme"], members,
+                    sorted(dec["sets"]["N"] - set(members)) + dec["sets"]["W"] + x_names,
                     live_themes=ctx["live"], exclusions=ctx["exclusions"], cooldowns=ctx["cooldowns"],
                     visibility=ctx["visibility"])
-                if dec["sets"]["X"]:
-                    # Display only: where each unowned same-news name sits; never an Add candidate.
-                    _, x_where = addable_names(
-                        dec["theme"], members, dec["sets"]["X"], live_themes=ctx["live"],
-                        exclusions=ctx["exclusions"], cooldowns=ctx["cooldowns"],
-                        visibility=ctx["visibility"])
-                    for t, why in x_where.items():
-                        dec["where"][t] = ("same news, no theme of ours" if why == "no theme" else why)
+                for t in x_names:
+                    if dec["where"].get(t) == "no theme":
+                        dec["where"][t] = "same news, no theme of ours"
                 blocked = _same_move_blocked(dec["theme"], dec["sets"]["D"], dec["add"], pages + [
                     {"bucket": BUCKET_SAME_MOVE, "theme_name": d["theme"], "trigger_date": d["sets"]["D"],
                      "add_tickers": d.get("add", [])} for _, d in chosen if d["bucket"] == BUCKET_SAME_MOVE])
@@ -1761,7 +1768,8 @@ async def surface_new_candidates(*, today: "date | None" = None, dry_run: bool =
         elif bucket == BUCKET_SUB_DRIVER:
             text = format_sub_driver_alert(
                 g, dec, name=name, pct=pct, members=members, n_seed=len(seed_tickers),
-                promote_min=_PROMOTE_MIN_MEMBERS, event_style=event_style)
+                promote_min=_PROMOTE_MIN_MEMBERS, event_style=event_style,
+                rename_to=rename_to, rename_why=rename_why)
         else:
             page_ctx = None
             if dec["gated"] or widened:

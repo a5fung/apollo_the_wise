@@ -358,8 +358,8 @@ the judge's own.
 | # | Scenario | Detected by | Page | Buttons |
 |---|---|---|---|---|
 | 1 | No match | no live holder (above); none below; `|N| >= 2` (the original trigger, ungated) | "Judge-named group — no theme of ours matches" + the widened list with the day's % | Promote (`tpromo:<12hex>`); seed = `N ∪ W` |
-| 2 | Same move inside one theme | `T` matched and live, and (`P(T) >= 0.50` or echo or the group's name is one sector's day, `is_sector_day_label` — review fix 2026-12-03, single-case trigger) — or, unmatched, a live theme holds >= 2 of `G` with `P >= 0.50` ("theme in motion") | "Rally inside our theme: `<T>`" + "k of n members moved"; every member with the day's %; then the same-news names not in it and where each sits | NO promote. "Add `<tk>`" per addable name + "Add all"; "Rename our theme to `<group>`" only if `rename_offer` passes |
-| 3 | Narrow driver inside a broad theme | `T` matched and live, `P(T) < 0.50`, not echo, and the group's name is NOT one sector's day (an event label with a one-word durable core: "cybersecurity sector rally" claims the theme moved, and a sub-theme named after one day's move is never offered; "AI server upgrades" keeps two durable words and can still be a narrow driver) | "New driver inside `<T>`: `<group>`"; event names only | "Promote as sub-theme of `<T>`" |
+| 2 | Same move inside one theme | `T` matched and live, and (`P(T) >= 0.50` or echo or the group's name is one sector's day, `is_sector_day_label` — review fix 2026-12-03, single-case trigger) — or, unmatched, a live theme holds >= 2 of `G` with `P >= 0.50` ("theme in motion") | "Rally inside our theme: `<T>`" + "k of n members moved"; every member with the day's %; then the same-news names not in it and where each sits | NO promote. "Add `<tk>`" per addable name + "Add all" (on a two-group day incl. the unowned same-news names `X` this page found — ruling 2026-12-03 R1); "Rename our theme to `<group>`" only if `rename_offer` passes |
+| 3 | Narrow driver inside a broad theme | `T` matched and live, `P(T) < 0.50`, not echo, and the group's name is NOT one sector's day (an event label with a one-word durable core: "cybersecurity sector rally" claims the theme moved, and a sub-theme named after one day's move is never offered; "AI server upgrades" keeps two durable words and can still be a narrow driver) | "New driver inside `<T>`: `<group>`"; event names only | "Promote as sub-theme of `<T>`"; "Rename our theme to `<group>`" only if `rename_offer` passes (ruling 2026-12-03 R3) |
 | 4 | Spans 2+ themes | no match and no single live holder; >= 2 live themes each hold >= 2 of `G`; none moved as a whole | "Move across our themes: A + B" | Promote |
 | 5 | Partial overlap | no match and no live holder; a live theme holds >= 1 of `G` | page 1 + "k of its n names sit in `<A>`" | Promote only |
 | 6 | Names the engine cannot see | no `mi_stock_scores` row on the latest complete run, or close < $10 / ADV$ < $10M | a tag on any page: "not scored" / "below the leaders floor" | never in an Add button |
@@ -367,7 +367,7 @@ the judge's own.
 | 8 | Recurs and grows | a new naming date on a paged key | promote-type pages never re-page (forever by key; the seed is re-written for 7 days under the name the page's button carries) | — |
 | 9 | Event-label name | `is_event_label` | any | rename hidden; a promote page's seed prefers the most frequent non-event phrasing, else the page says "event-style name"; a matched group whose name is one sector's day (`is_sector_day_label`) is row 2, never row 3 |
 | 10 | One-day spike | a promote page never named again | page says "One day so far." | the button stops resolving after the 7-day seed window |
-| 11 | One name from the judge, 3+ in the news | `|N| = 1`, `|E| >= 3` (`PAGE_ONE_NAME_KEYS`) | classified as above on `G` | as its row |
+| 11 | One name from the judge, 3+ in the news | `|N| = 1`, `|E| >= 3` (`PAGE_ONE_NAME_KEYS`, kept on — ruling 2026-12-03 R2) | classified as above on `G` | as its row |
 | 12 | Matched, nothing theme-sized | gate fails | none; the audit row says why | — |
 | 13 | Prices not in | < 70% of the theme has a close for `D` | none, no page row; retried next night ("deferred: prices") | — |
 
@@ -394,8 +394,12 @@ the judge's own.
   `N` include it; else (2) to the group(s) whose matched theme `T` (live members, or the retired
   theme's recorded members) holds it; else (3) to nobody — then it is `X`, kept ONLY on the
   pages whose own matcher found it, as "same news, not in this theme", never in `G` (so never
-  in a promote seed or an Add button); there it still counts in `E` (the theme-sized gate) and
-  in `held` (theme in motion / spans) exactly as before the split. A name assigned to group A
+  in a promote seed, and never a button on a non-rally page); there it still counts in `E` (the
+  theme-sized gate) and in `held` (theme in motion / spans) exactly as before the split. **On a
+  "Rally inside our theme" page that found it, `X` IS an Add candidate** (after the group's own
+  names, same `addable_names` checks and 20-member room; listed as "same news, no theme of
+  ours") — operator ruling 2026-12-03 R1 ("go with rec"; FFIV/FTNT on 12-03 were display-only).
+  The press needs no change: it adds only what the page row's `add_tickers` holds. A name assigned to group A
   is REMOVED from group B's `W` (not on B's page, seed or buttons); it is added to A's `W` even
   if A's own matcher missed it. A name in `N` of one group and in `T` of another goes to the
   `N` group only. Unmatched groups have no `T`. A key that goes silent BECAUSE of the split
@@ -405,22 +409,31 @@ the judge's own.
   counts toward "2+"): a group paging that day later never carries them. A key that only
   refreshes its seed (already surfaced, silent tonight) never takes a name off a page, but its
   refreshed seed keeps only the names assigned to it against the groups paging that day.
-  Consequence (rule as written): on a day two groups page, a name neither owns loses its Add
-  button on the page that found it, even when the two events are unrelated.
+  ⚠ Consequence (ruling as written, OPEN): when BOTH paging groups' matchers found an unowned
+  name and both get a rally page, BOTH offer its Add, each into its own theme — on 12-03 with
+  the live quantum theme, FFIV and FTNT get Add on the cyber AND the quantum rally page
+  (pinned in the live-quantum test). Nothing is added without his tap; the press does not check
+  other themes, so tapping both puts the name in both themes. Which page keeps the Add when two
+  found it is his fork (no rule named yet).
   Expected 12-03: the quantum seed holds no CRWD/FFIV/FTNT/NET; IONQ/QNT/RGTI sit on the quantum
   page when quantum's `T` holds them or it named them, otherwise they stay as `X` where found.
 - **Add list (`addable_names`).** A name gets an Add button when it is in no live theme, has
   no `mi_theme_exclusions` row for `T` (lineage-expanded loader), no active un-bypassed
   cooldown for `(ticker, T)`, is scored and above the leaders floor, and `T` stays <= 20
   members. Everything else is listed with its reason.
-- **Rename offer (`rename_offer`).** Never where it cannot work (normalises to `T`'s own
-  name, over 80 chars, already a live theme). With `RENAME_HIDE_EVENT_LABELS` (default on —
-  his call, ruling 3 said "every matched group") also hidden for a name carrying an event
+- **Rename offer (`rename_offer`), on rally AND new-driver pages (operator ruling 2026-12-03
+  R3, "go with rec"; it used to be hidden on new-driver pages as "narrower than the theme").**
+  Never where it cannot work (normalises to `T`'s own name, over 80 chars, already a live
+  theme). With `RENAME_HIDE_EVENT_LABELS` (on — ruled kept 2026-12-03) also hidden for a name carrying an event
   word (`rally, selloff, sell-off, rebound, bounce, move, surge, spike, squeeze, rotation,
   sympathy, relief, strength, weakness, pullback, breakout, earnings, beat, upgrade,
   read-through`; "recovery" is NOT one — durable names of ours use it), for fewer than 2 words
-  after dropping event words and `sector / industry / stocks / names`, and on a narrow-driver
-  page. Why: a theme name is permanent and is the test every member is checked against on
+  after dropping event words and `sector / industry / stocks / names` (a sector's day,
+  `is_sector_day_label`, is both). The page says "No rename offered (<why>)" when hidden. A
+  new-driver page can carry both Promote-as-sub-theme and Rename for the same name: tapping
+  both is safe — whichever lands second is refused by the existing checks (the run refuses a
+  rename onto a live name and the 18:20 job reports it; a promote onto a live name is left
+  intact). Why the event hide: a theme name is permanent and is the test every member is checked against on
   Mon/Wed/Fri — "does CHKP fit 'rally'?" has no answer.
 - **Dedupe.** `mi_judge_named_pages` is UNIQUE `(group_key, trigger_date)`, written BEFORE
   the send with `sent_at` NULL and marked after (a failed send retries on the same row).
@@ -1300,12 +1313,13 @@ state, so a shadow candidate whose ticker set equals an operator-renamed theme's
 (inside 14 days) can still be promoted under the old name; the nightly save then dedupes the
 identical sets. Rare; not fixed here (those callers' query order is pinned by tests).
 
-**Four calls that are his (shipped as recommended; one constant each).**
+**Four calls that are his (shipped as recommended; one constant each). The first two RULED
+2026-12-03 ("go with rec").**
 
 | Call | Shipped | Flip it and |
 |---|---|---|
-| `RENAME_HIDE_EVENT_LABELS` | True — rename hidden for event labels, one-word leftovers, narrow drivers | every rally and narrow-driver page offers the rename (ruling 3 as written), hidden only where it cannot work |
-| `PAGE_ONE_NAME_KEYS` | True — a key named on one stock pages when the day's news gives 3+ names (est. 3–4 more pages a month) | one-name keys stay silent; a 12-03-type catch then depends on the key having been used before |
+| `RENAME_HIDE_EVENT_LABELS` | True, RULED 2026-12-03 (R3) — rename shown on rally and new-driver pages, hidden for event labels and one-word leftovers | the event-label and one-word hide go too, hidden only where it cannot work |
+| `PAGE_ONE_NAME_KEYS` | True, RULED kept 2026-12-03 (R2) — a key named on one stock pages when the day's news gives 3+ names (est. 3–4 more pages a month) | one-name keys stay silent; a 12-03-type catch then depends on the key having been used before |
 | `SUBTHEME_PARENT_LINK` | True — his sub-theme promote writes `parent_theme` | plain promote; the page warns it may be folded into the parent after 3 nights |
 | `theme_engine.OPERATOR_NAME_PROTECT_DAYS` | None — a name he chose is never auto-renamed | 14 = protected for the rename-loop window, then normal |
 

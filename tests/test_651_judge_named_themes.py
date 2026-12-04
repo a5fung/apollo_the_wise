@@ -989,7 +989,11 @@ def test_rename_is_offered_only_for_a_durable_name_that_can_work():
         False, "event-style name")
     assert jnt.rename_offer("cybersecurity", _CYBER, jnt.BUCKET_SAME_MOVE, live) == (False, "one-word name")
     assert jnt.rename_offer("Cybersecurity & Zero-Trust Platforms", _CYBER, jnt.BUCKET_SAME_MOVE, live) == (True, "")
-    assert jnt.rename_offer("post-quantum cryptography", _CYBER, jnt.BUCKET_SUB_DRIVER, live)[0] is False
+    # operator ruling 2026-12-03 R3: a durable name is offered on a new-driver page too; an
+    # event label is not, on either page
+    assert jnt.rename_offer("post-quantum cryptography", _CYBER, jnt.BUCKET_SUB_DRIVER, live) == (True, "")
+    assert jnt.rename_offer("AI server upgrades", _CYBER, jnt.BUCKET_SUB_DRIVER, live) == (
+        False, "event-style name")
     # never offered where it cannot work, whatever the toggle says
     assert jnt.rename_offer("network security zero-trust edge", _CYBER, jnt.BUCKET_SAME_MOVE, live)[0] is False
     assert jnt.rename_offer("lng export", _CYBER, jnt.BUCKET_SAME_MOVE, live) == (False, "already a live theme")
@@ -997,8 +1001,8 @@ def test_rename_is_offered_only_for_a_durable_name_that_can_work():
 
 
 def test_with_the_toggle_off_every_matched_page_offers_the_rename(monkeypatch):
-    """HIS CALL (ruling 3 as written): flipping RENAME_HIDE_EVENT_LABELS offers the rename on
-    event labels and narrow drivers too — still never where it cannot work."""
+    """The toggle (ruled kept ON 2026-12-03, R3): flipped off, the rename is offered on event
+    labels too — still never where it cannot work."""
     monkeypatch.setattr(jnt, "RENAME_HIDE_EVENT_LABELS", False)
     assert jnt.rename_offer("cybersecurity sector rally", _CYBER, jnt.BUCKET_SAME_MOVE, [_CYBER])[0] is True
     assert jnt.rename_offer("post-quantum cryptography", _CYBER, jnt.BUCKET_SUB_DRIVER, [_CYBER])[0] is True
@@ -1213,13 +1217,34 @@ def test_1203_with_three_of_sixteen_moving_pages_a_sub_driver_with_the_sub_theme
     assert "New driver inside Network Security &amp; Zero-Trust Edge" in send[1]
     assert "3 of 16 members of the theme moved" in send[1]
     btns = _buttons(send)
-    assert len(btns) == 1 and btns[0]["callback_data"].startswith("tpromo:sub.101.")
-    assert "sub-theme" in btns[0]["text"]
+    assert btns[0]["callback_data"].startswith("tpromo:sub.101.") and "sub-theme" in btns[0]["text"]
+    # operator ruling 2026-12-03 R3: a durable name offers the rename on the new-driver page too
+    assert len(btns) == 2 and btns[1]["callback_data"].startswith("tpromo:ren.101.")
+    assert "Rename our theme to post-quantum cryptography" in btns[1]["text"]
+    assert "applied at the next theme run" in send[1]
+    page = next(e for e in events if e[0] == "page")[1]
+    assert page["rename_to"] == "post-quantum cryptography" and page["add_tickers"] == []
     seed = next(e for e in events if e[0] == "seed")
     assert seed[3] == sorted({"NET", "NTSK", "CRWD", "FFIV", "FTNT", "IONQ", "QNT", "RGTI"})
     assert "narrower driver inside" in seed[4]
     # a sub-driver page is a promote page: forever-by-key, like the original one
     assert [e for e in events if e[0] == "audit" and e[1] == dbmod.JUDGE_NAMED_CANDIDATE_EVENT]
+
+
+def test_ruling_r3_a_new_driver_page_hides_the_rename_for_an_event_label(monkeypatch):
+    """R3 (2026-12-03): the rename shows on new-driver pages, but never for an event-style
+    name — 'AI server upgrades' (an event word, two durable words: still a narrow driver)."""
+    rows = [dict(r, canonical_key="ai-server-upgrades", group_name="AI server upgrades")
+            for r in _cyber_rows()]
+    events = _surface_fixture(monkeypatch, rows, _hist_1203(), live=_LIVE_1203,
+                              news=_real_news(monkeypatch), pct={_D1203: _PCT_NARROW})
+    out = asyncio.run(jnt.surface_new_candidates(today=_D1203))
+    assert out["fired"][0]["bucket"] == jnt.BUCKET_SUB_DRIVER
+    send = _sends(events)[0]
+    btns = _buttons(send)
+    assert len(btns) == 1 and btns[0]["callback_data"].startswith("tpromo:sub.101.")
+    assert "No rename offered (event-style name)." in send[1]
+    assert next(e for e in events if e[0] == "page")[1]["rename_to"] is None
 
 
 def test_a_one_name_key_with_four_news_names_and_no_theme_pages_with_the_widened_seed(monkeypatch):
@@ -1767,19 +1792,45 @@ def test_1203_two_groups_one_event_each_name_stays_on_its_own_groups_page(monkey
         assert tk in cyber_text
     for tk in ("IONQ", "QNT", "RGTI"):
         assert tk not in cyber_text
-    # unowned same news (FFIV, FTNT: no named group, no matched theme holds them) is shown, never added
+    # unowned same news (FFIV, FTNT: no named group, no matched theme holds them): operator
+    # ruling 2026-12-03 R1 — an Add button on the rally page that found them, never a seed
     assert "FFIV" in cyber_text and "same news, no theme of ours" in cyber_text
     page = next(e for e in events if e[0] == "page" and e[1]["bucket"] == jnt.BUCKET_SAME_MOVE)[1]
-    assert page["add_tickers"] == [] and not {"IONQ", "QNT", "RGTI", "FFIV", "FTNT"} & set(page["event_tickers"])
-    assert not _buttons(sends["same"])
-    # quantum page: its own names only in the table-of-record; cyber stocks only as display, not in the seed
+    assert page["add_tickers"] == ["FFIV", "FTNT"]
+    assert not {"IONQ", "QNT", "RGTI", "FFIV", "FTNT"} & set(page["event_tickers"])
+    btns = _buttons(sends["same"])
+    assert [b["text"] for b in btns][:2] == ["➕ Add FFIV", "➕ Add FTNT"] and len(btns) == 3   # + "Add all"
+    assert [b["callback_data"] for b in btns[:2]] == [f"tpromo:add.101.{page['token']}.0",
+                                                      f"tpromo:add.101.{page['token']}.1"]
+    assert all(len(b["callback_data"].encode()) <= 64 and b["callback_data"].startswith("tpromo:add.")
+               for b in btns)
+    assert "Tap to add FFIV, FTNT" in cyber_text
+    # quantum page: its own names only in the table-of-record; cyber stocks only as display, not in
+    # the seed, and no Add button (a non-rally page never offers one)
     qpage = next(e for e in events if e[0] == "page" and e[1]["bucket"] == jnt.BUCKET_RETIRED)[1]
-    assert qpage["event_tickers"] == ["IONQ", "QNT", "RGTI"]
+    assert qpage["event_tickers"] == ["IONQ", "QNT", "RGTI"] and qpage["add_tickers"] == []
+    assert not [b for b in _buttons(sends["quantum"]) if b["callback_data"].startswith("tpromo:add.")]
     for tk in ("CRWD", "NET"):
         assert tk not in q_text
     assert "FFIV" in q_text and "same news, not in this group" in q_text
     audit = [e for e in events if e[0] == "audit"][-1][3]
     assert "same-day split: off=" in audit and "unowned=FFIV,FTNT" in audit
+
+
+def test_ruling_r1_the_press_adds_an_unowned_name_offered_by_the_rally_page(monkeypatch):
+    """R1 end to end: the page row the two-group surface writes is what the press reads — its
+    Add button for the unowned FTNT lands FTNT in the rally page's theme."""
+    events, _ = _two_group_run(monkeypatch)
+    page = next(e for e in events if e[0] == "page" and e[1]["bucket"] == jnt.BUCKET_SAME_MOVE)[1]
+    send = next(e for e in _sends(events) if "Rally inside" in e[1])
+    ftnt = next(b for b in _buttons(send) if b["text"] == "➕ Add FTNT")
+    payload = ftnt["callback_data"].split(":", 1)[1]
+    conn = _PressConn(_press_page(add_tickers=page["add_tickers"], token=page["token"],
+                                  event_tickers=page["event_tickers"]), _theme_row())
+    _, assigns = _press_env(monkeypatch, conn)
+    msg = _run(jnp.handle_press(payload, user_id=_USER))
+    assert msg.startswith("Added FTNT to Network Security & Zero-Trust Edge")
+    assert [a[:2] for a in assigns] == [("FTNT", _CYBER)] and conn.page["added_tickers"] == ["FTNT"]
 
 
 def test_assign_same_news_rules_and_single_group_is_unchanged():
@@ -1948,7 +1999,15 @@ def test_1203_quantum_with_a_live_theme_holding_its_names_is_a_rally_page_not_a_
     cyber = next(s for s in _sends(events) if "Network Security" in s[1])
     for tk in ("IONQ", "QNT", "RGTI"):
         assert tk not in cyber[1]
-    assert "9 of 16 members moved" in cyber[1] and not _buttons(cyber)
+    assert "9 of 16 members moved" in cyber[1]
+    # ruling 2026-12-03 R1: the unowned same-news names get Add on the rally page that found them
+    assert [b["text"] for b in _buttons(cyber)][:2] == ["➕ Add FFIV", "➕ Add FTNT"]
+    pages = {e[1]["theme_name"]: e[1] for e in events if e[0] == "page"}
+    assert pages[_CYBER]["add_tickers"] == ["FFIV", "FTNT"]
+    # both rally pages' own matchers found them, so both offer Add (the ruling as written; which
+    # page should keep it when two found it is open — docs/architecture/theme_engine.md)
+    assert pages[_QUANTUM]["add_tickers"] == ["FFIV", "FTNT"]
+    assert not {"FFIV", "FTNT"} & set(pages[_CYBER]["event_tickers"] + pages[_QUANTUM]["event_tickers"])
     before, _ = _two_group_run(monkeypatch)                      # no live quantum theme
     assert cyber[1] == next(s[1] for s in _sends(before) if "Network Security" in s[1])
 

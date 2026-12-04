@@ -26,6 +26,8 @@ state checked, the action applied and the page marked, all on one connection:
   - add: `db.assign_ticker_to_theme(..., conn=<this connection>)` on the theme's LATEST row (so a
     next-morning tap works — there is no row dated today until the evening run), which also lifts
     the pair's validation cooldown and writes `theme_manual_assignment`, exactly as `/theme assign`.
+    The names a page may add are exactly its row's `add_tickers` (on a day two groups page, that
+    includes the unowned same-news names its rally page offered — operator ruling 2026-12-03 R1).
     A second tap answers "already added". Refused while the nightly pull is running (the theme
     run would overwrite the add), when the theme is no longer live, or past the 20-member cap.
   - rename: files a row in `mi_theme_rename_requests`. Nothing is renamed at tap time on purpose:
