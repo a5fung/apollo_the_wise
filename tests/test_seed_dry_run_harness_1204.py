@@ -355,3 +355,116 @@ def test_live_path_offline_full_run_captures_and_reports(tmp_path, monkeypatch):
     assert sdr.main(["--nights", "2026-12-01:2026-12-02", "--capture", str(cap),
                      "--report", str(tmp_path / "r.md")]) == 0
     assert fake.requests == []
+
+
+# ═══ 7. review round 2: the seed-load cap, the production batch split, no LLM samples ════════════
+
+from zoneinfo import ZoneInfo  # noqa: E402
+
+_ETZ = ZoneInfo("America/New_York")
+
+
+def _ts(h, m=0, day=2):
+    return sdr.dt.datetime(2026, 12, day, h, m, tzinfo=_ETZ)
+
+
+class _FakeConn:
+    def __init__(self, rows):
+        self.rows = rows
+
+    async def fetch(self, sql, *args):
+        return self.rows
+
+
+def test_a_removal_after_the_seed_load_cap_is_not_counted():
+    """Production's revalidated_out is the rescore pass only (before the seed load); a validation
+    removal later on night D (post-assignment validation) must not exclude a seed or arm a ban."""
+    cap = _ts(17, 10)
+    rows = [{"ticker": "EARLY", "removed_at": _ts(17, 5)},
+            {"ticker": "LATE", "removed_at": _ts(17, 40)}]
+    assert asyncio.run(sdr.revalidated_out_on(_FakeConn(rows), sdr.dt.date(2026, 12, 2), cap)) == {"EARLY"}
+    assert sdr.revalidated_from_rows(rows, None) == {"EARLY", "LATE"}      # uncapped = old behaviour
+    # The ban's third distinct theme lands after the cap: no ban on D. Before the cap: banned.
+    ban_rows = [{"ticker": "BAN", "theme_name": "A", "removed_at": _ts(17, 0, day=20 - 19)},
+                {"ticker": "BAN", "theme_name": "B", "removed_at": _ts(12, 0)},
+                {"ticker": "BAN", "theme_name": "C", "removed_at": _ts(17, 40)}]
+    assert asyncio.run(sdr.banned_as_of(_FakeConn(ban_rows), sdr.dt.date(2026, 12, 2), 3, 30, cap)) == set()
+    assert sdr.bans_from_rows(ban_rows, sdr.dt.date(2026, 12, 2), _ts(18, 0), 3, 30) == {"BAN"}
+    # get_globally_banned_tickers' lower bound is NOW()-30d: a row 31 days before the cap is out.
+    old = [dict(r) for r in ban_rows]
+    old[0]["removed_at"] = cap - sdr.dt.timedelta(days=31)
+    assert sdr.bans_from_rows(old, sdr.dt.date(2026, 12, 2), _ts(18, 0), 3, 30) == set()
+
+
+def test_seed_cutoff_prefers_the_ban_row_then_the_first_discovery_call():
+    ban, call = [_ts(17, 8)], [_ts(17, 20), _ts(17, 12)]
+    c = sdr.pick_seed_cutoff(ban, call)
+    assert c["at"] == _ts(17, 8) and c["source"] == "global_ticker_ban_active" and not c["note"]
+    c = sdr.pick_seed_cutoff([], call)
+    assert c["at"] == _ts(17, 12) and c["source"] == "theme_discovery_llm_call"
+    # A manual daytime run's row is passed over for the nightly one.
+    c = sdr.pick_seed_cutoff([_ts(11, 0), _ts(17, 9)], [])
+    assert c["at"] == _ts(17, 9)
+    c = sdr.pick_seed_cutoff([_ts(11, 0)], [])
+    assert c["at"] == _ts(11, 0) and "first row used" in c["note"]
+    none = sdr.pick_seed_cutoff([], [])
+    assert none["at"] is None and "WHOLE night" in none["note"]
+
+
+def _leader(tk, sector, rs=90.0):
+    return {"ticker": tk, "sector": sector, "rs_composite": rs}
+
+
+def test_production_batches_split_a_cross_sector_group_and_the_report_says_so():
+    # 30 uncovered leaders across sectors + 3 seeds: production makes 2 calls of <= 22.
+    unc = ([_leader(f"E{i:02d}", "Energy") for i in range(12)]
+           + [_leader(f"T{i:02d}", "Technology") for i in range(18)])
+    board = [{"name": "Network Security", "stage": "Accelerating", "tickers": ["NET", "ZS"]}]
+    src = {"leaders": [_leader("NET", "Technology", 85.0), *unc], "uncovered": unc, "velocity": [], "turner": []}
+    seeds = [{"ticker": "LAES", "sector": "Utilities"}, {"ticker": "QNT", "sector": "Technology"},
+             {"ticker": "XNDU", "sector": "Technology"}]
+    pools = sdr.production_pools(src, board, placed={"T17"}, seeds=seeds)
+    assert [e["ticker"] for e in pools["elite"]] == ["NET"] and pools["elite"][0]["_current_theme"] == "Network Security"
+    assert "T17" not in {r["ticker"] for r in pools["uncovered"]}                 # assignment drop
+    prod = sdr.production_batches(pools)
+    assert prod["cap"] == te._DISCOVERY_LLM_BATCH_STOCKS and prod["n_calls"] == 2 and prod["n_candidates"] == 33
+    assert prod["call_of"]["LAES"] != prod["call_of"]["QNT"]                      # sector-sorted boundary
+    assert sdr.theme_call_split(["LAES", "QNT", "XNDU", "ZZZ"], prod).startswith("SPLIT across calls 1/2")
+    assert "not a candidate: ZZZ" in sdr.theme_call_split(["LAES", "QNT", "XNDU", "ZZZ"], prod)
+    assert prod["call_of"]["XNDU"] == prod["call_of"]["LAES"] == 2
+    assert sdr.theme_call_split(["XNDU", "LAES"], prod) == "yes (call 2 of 2)"
+    assert sdr.theme_call_split(["QNT"], None) == ""
+
+    rec = _night_rec()
+    rec["prod_batches"] = prod
+    rec["seed_cutoff"] = {"at_et": None, "source": None, "note": "no ban row — WHOLE night", "n_rows": 0}
+    rec["raw_themes"] = [{"name": "Post-Quantum Cryptography", "tickers": ["LAES", "QNT", "XNDU"]},
+                         {"name": "Quantum pair", "tickers": ["XNDU", "LAES", "QBTS"]}]
+    md = sdr.render_report([rec])
+    assert "themes whose members would be split across production calls: 1 of 2" in md
+    assert "they would NOT all share one production call" in md
+    assert "⚠ no ban row — WHOLE night" in md
+    # A capture from before the split still renders.
+    old = _night_rec()
+    old["raw_themes"] = rec["raw_themes"]
+    md_old = sdr.render_report([old])
+    assert "n/a (capture predates the split)" in md_old and "split across production calls: 0 of 0" in md_old
+
+
+def test_paid_calls_run_with_llm_sample_capture_disabled(tmp_path, monkeypatch):
+    from shared import llm_samples
+    canned = [[{"name": "Post-Quantum Cryptography", "tickers": ["LAES", "QNT", "XNDU"], "thesis": "pqc"}]]
+    fake = _wire_live_offline(monkeypatch, canned)
+    seen = []
+    orig_create = fake.create
+
+    async def _create(**kw):
+        seen.append(llm_samples.capture_is_disabled())
+        return await orig_create(**kw)
+    fake.create = _create
+    rc = sdr.main(["--nights", "2026-12-01:2026-12-02", "--capture", str(tmp_path / "c.jsonl"),
+                   "--report", str(tmp_path / "r.md")])
+    assert rc == 0
+    # The $0 dry pass uses its own FakeClient; this client is the paid one: recorded with capture OFF.
+    assert seen == [True]
+    assert llm_samples.capture_is_disabled() is False

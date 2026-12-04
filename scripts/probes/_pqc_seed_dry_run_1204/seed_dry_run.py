@@ -37,17 +37,29 @@ touch, and restored at exit):
 PRODUCTION BEHAVIOUR APPROXIMATED (also printed in the report header):
   A1 Each night ONE discovery call holding the seeds plus the weekly leaders production already shows
      in another discovery pool (uncovered / velocity / turner — so they are NOT seeds), in that pool.
-     The rest of production's pools are not shown, and production batches <= 22 names a call
-     (sector-sorted), so a seed could also be grouped with a non-weekly discovery candidate there.
-  A2 No correlation clusters, and comove_ctx=None: the birth strip uses the sector-label test, not
+     That one-call grouping is a CEILING: production splits its candidates into calls of <= 22 names
+     (sector-sorted, `_partition_discovery_pools`), so members can land in different calls and never
+     be grouped. At $0 the night's full production pools (uncovered after the assignment drop,
+     velocity[:20], turners[:20], elite, seeds) are partitioned with the production function and the
+     report says, per proposed theme and for LAES/QNT/XNDU, whether they would share one call — an
+     ESTIMATE (no clusters, no a/a2 fold: one missing name shifts every later boundary).
+  A2 No correlation clusters (in the paid call AND in the $0 partition, where a cluster would be one
+     unsplittable atom), and comove_ctx=None: the birth strip uses the sector-label test, not
      the tape (prod with the co-movement toggle ON can keep a singleton-sector member the label strips).
      The RAW model proposal (before any strip) is captured and is what noise/naming/mixed are judged on.
   A3 Board as of night D = newest mi_themes row per name with theme_date in [D-7, D), dropped if that row
      is Retired (= get_active_themes on D before the run). Rescore-time retirements on D are not undone.
-  A4 revalidated_out on D = mi_validation_cooldowns rows removed on D (ET), rehome rows excluded;
-     `removed_at` is overwritten on an upsert, so a name re-removed later shows its later date.
-  A5 Global bans as of D = same SQL as get_globally_banned_tickers with the 30-day window ending at the
-     end of D (ET); `bypassed` is today's value.
+  A4 revalidated_out on D = mi_validation_cooldowns rows removed on D (ET), rehome rows excluded, and
+     removed NO LATER than the night's seed-load point: production's set is the rescore pass only,
+     built before the pools and the seed load. The cap = that night's `global_ticker_ban_active`
+     audit row (written after the rescore, just before the seeds; only written when a ban exists),
+     else that night's first `theme_discovery_llm_call` row (after the seeds — looser); a row at or
+     after 16:00 ET is preferred (the nightly run is 17:00; an earlier one is a manual run). No row at
+     all = uncapped, said in that night's report. `removed_at` is overwritten on an upsert, so a name
+     re-removed later shows its later date.
+  A5 Global bans as of D = get_globally_banned_tickers' rule with NOW() = the A4 cap (window
+     [cap - 30 days, cap]); without a cap, the 30-day window ending at the end of D (ET);
+     `bypassed` is today's value.
   A6 already_pooled on D = the date-keyed readers production uses (get_rs_leaders / get_rs_velocity /
      get_rs_turners on D) through the real `_build_theme_pools`; on a read error, the night's
      `theme_discovery_shown_declined` pools (post-assignment, velocity capped at 20).
@@ -57,7 +69,8 @@ PRODUCTION BEHAVIOUR APPROXIMATED (also printed in the report header):
      the production `_ensure_descriptions` (yfinance + Haiku), not persisted. Exclusions are today's
      (get_all_theme_exclusions, user-directed only). The model is today's THEME_MODEL.
   A9 The weekly lists are computed from TODAY's mi_daily_closes (a close corrected since reads differently).
-  A10 Not modelled: the a/a2 accelerator/recovery fold, the #491 seeded assignment pool, the elite pool.
+  A10 Not modelled: the a/a2 accelerator/recovery fold, the #491 seeded assignment pool. The elite pool
+     is built (leaders[:40], covered, RS >= 80) for the $0 batch split only — not shown in the paid call.
   A11 A kept theme is a PROPOSAL, not a birth: the birth gate, birth validation, merges, per-stock cap,
      Arm B and the #655 fold are not run. A3 also: the board's stage/score are pre-rescore.
 
@@ -100,16 +113,16 @@ GENERIC_NAME_WORDS = ("momentum", "movers", "mover", "rally", "speculative", "mi
                       "rebound", "beaten", "low-priced", "penny")
 PROD_BATCH_CAP = 22                 # theme_engine._DISCOVERY_LLM_BATCH_STOCKS (read live where importable)
 APPROXIMATIONS = [
-    "A1 one call per night holding the seeds + the weekly leaders production already shows in another discovery pool (in that pool); the rest of production's pools are not shown, and production batches <=22 names a call",
-    "A2 no correlation clusters; comove_ctx=None (sector-label birth strip, not the tape); noise/naming/mixed judged on the RAW proposal",
+    "A1 one call per night holding the seeds + the weekly leaders production already shows in another discovery pool (in that pool) — a CEILING on grouping: production splits candidates into calls of <=22 names (sector-sorted), so members can land in different calls; the per-theme 'one production call?' column is a $0 estimate from the production partition",
+    "A2 no correlation clusters (paid call and the $0 partition); comove_ctx=None (sector-label birth strip, not the tape); noise/naming/mixed judged on the RAW proposal",
     "A3 board as of D = newest mi_themes row per name in [D-7, D), Retired dropped; its stage/score are the pre-rescore values",
-    "A4 revalidated_out = validation cooldowns removed on D (ET), rehome excluded; removed_at is overwritten on upsert",
-    "A5 global bans = 30-day window ending end of D; `bypassed` as of today",
+    "A4 revalidated_out = validation cooldowns removed on D (ET), rehome excluded, capped at the seed-load point (that night's global_ticker_ban_active row, else its first theme_discovery_llm_call row; per-night cap shown); removed_at is overwritten on upsert",
+    "A5 global bans = get_globally_banned_tickers' rule with NOW() = the A4 cap ([cap-30d, cap]); no cap = 30-day window ending end of D; `bypassed` as of today",
     "A6 already_pooled = get_rs_leaders/velocity/turners on D via _build_theme_pools (fallback: that night's shown/declined row)",
     "A7 assignment drop = names that appear on D in a theme that existed before D",
     "A8 descriptions, cached sectors, exclusions and the model are today's; undescribed names described in memory only",
     "A9 the weekly lists are computed from TODAY's mi_daily_closes (a close corrected since reads differently)",
-    "A10 not modelled: the a/a2 accelerator/recovery fold, the #491 seeded assignment pool, the elite sub-theme pool",
+    "A10 not modelled: the a/a2 accelerator/recovery fold, the #491 seeded assignment pool; the elite pool is built for the $0 batch split only",
     "A11 a kept theme is a PROPOSAL, not a birth: the birth gate, birth validation, merges, per-stock cap, Arm B and the #655 fold are not run",
 ]
 
@@ -303,6 +316,27 @@ def render_report(records: list[dict]) -> str:
                  f"{len(co_rows)} · names in the call {n.get('n_shown')}"
                  + (f" (⚠ over production's {PROD_BATCH_CAP}-name batch)" if (n.get("n_shown") or 0) > PROD_BATCH_CAP else "")
                  + f" · already_pooled source: {n.get('pooled_source')}")
+        cut = n.get("seed_cutoff")
+        if cut is not None:
+            if cut.get("at_et"):
+                L.append(f"- Validation removals (revalidated-out + bans) counted up to {cut['at_et']} "
+                         f"({cut.get('source')} row, the seed-load point)"
+                         + (f" — ⚠ {cut['note']}" if cut.get("note") else ""))
+            else:
+                L.append(f"- ⚠ {cut.get('note')}")
+        prod = n.get("prod_batches")
+        if isinstance(prod, dict) and "call_of" in prod:
+            L.append(f"- Production would split this night's {prod.get('n_candidates')} discovery candidates into "
+                     f"{prod.get('n_calls')} call(s) of <= {prod.get('cap')} names"
+                     + (f" ({len(prod.get('unknown_sector') or [])} with no sector, sorted together)"
+                        if prod.get("unknown_sector") else ""))
+            co_call = [prod["call_of"].get(t) for t in CALIBRATION_MUST_ADMIT]
+            L.append("- " + ", ".join(f"{t}: {'call ' + str(c) if c else 'in no production pool'}"
+                                      for t, c in zip(CALIBRATION_MUST_ADMIT, co_call))
+                     + " — " + ("all three share one production call" if None not in co_call and len(set(co_call)) == 1
+                                else "they would NOT all share one production call"))
+        elif isinstance(prod, dict) and prod.get("error"):
+            L.append(f"- ⚠ {prod['error']}")
         if n.get("assigned_drop"):
             L.append("- Not seeds — placed in an existing theme by that night's assignment pass: "
                      + ", ".join(n["assigned_drop"]))
@@ -340,8 +374,9 @@ def render_report(records: list[dict]) -> str:
         L.append(f"**Proposed (raw model output): {len(raw)}**")
         if raw:
             L.append("")
-            L.append("| theme | members | sectors | NOISE (3+ sectors) | NAMING flag | MIXED | 3-name guard | operator: noise? name fits? |")
-            L.append("|---|---|---|---|---|---|---|---|")
+            L.append("| theme | members | sectors | NOISE (3+ sectors) | NAMING flag | MIXED | 3-name guard | "
+                     "one production call? (estimate, A1) | operator: noise? name fits? |")
+            L.append("|---|---|---|---|---|---|---|---|---|")
         for t in raw:
             c = classify_theme(t, seed_set, covered, sector_of, desc_of, pooled_set)
             agg["proposed"] += 1
@@ -354,11 +389,16 @@ def render_report(records: list[dict]) -> str:
                 agg["seed_mixed_not_shown"] += int(c["mixed_not_shown"])
                 agg["seed_mixed_industry"] += int(c["mixed_industry"])
                 agg["seed_mixed_any"] += int(c["mixed"])
+            split = theme_call_split(c["members"], prod if isinstance(prod, dict) else None)
+            if split:
+                agg["split_judged"] += 1
+                agg["split"] += int(split.startswith("SPLIT"))
             marked = ", ".join(m + ("*" if m in seed_set else "+" if m in pooled_set else "^" if m in covered else "")
                                for m in c["members"])
             L.append(f"| {_cell(c['name'])} | {marked} | {_cell(', '.join(c['sectors']))} | "
                      f"{'NOISE' if c['noise'] else ''} | {_cell(c['naming_flag'])} | "
-                     f"{_cell('; '.join(c['mixed_reasons']))} | {'pass' if c['passes_3_name_guard'] else 'DROPPED (<3)'} |  |")
+                     f"{_cell('; '.join(c['mixed_reasons']))} | {'pass' if c['passes_3_name_guard'] else 'DROPPED (<3)'} | "
+                     f"{_cell(split or 'n/a (capture predates the split)')} |  |")
             for m in c["members"]:
                 if m in PQC_WATCH:
                     pqc_themes[m].append(f"{d}: {c['name']}")
@@ -396,6 +436,8 @@ def render_report(records: list[dict]) -> str:
     L.append(f"- Mixed, any arm: {_rate(agg['seed_mixed_any'], st)}")
     L.append(f"- Noise (3+ sectors) among seed-holding themes: {_rate(agg['seed_noise'], st)}")
     L.append(f"- Names flagged generic by the naming heuristic: {agg['naming_flag']} of {agg['proposed']}")
+    L.append(f"- themes whose members would be split across production calls: {agg['split']} of {agg['split_judged']} "
+             "(proposed themes on nights with a production batch split; the one-call grouping above is a ceiling)")
     L.append("- PQC-style names:")
     any_pqc = False
     for tk in PQC_WATCH:
@@ -690,23 +732,83 @@ async def assigned_on(conn, d: dt.date, board: list[dict]) -> set[str]:
     return out
 
 
-async def revalidated_out_on(conn, d: dt.date) -> set[str]:
+_ET_NAME = "America/New_York"
+NIGHTLY_RUN_EARLIEST_ET_HOUR = 16     # the nightly theme run is 17:00 ET; an earlier row is a manual run
+
+
+def _et(ts: dt.datetime) -> dt.datetime:
+    from zoneinfo import ZoneInfo
+    return ts.astimezone(ZoneInfo(_ET_NAME))
+
+
+def pick_seed_cutoff(ban_times: list[dt.datetime], call_times: list[dt.datetime]) -> dict:
+    """The point on night D where production loads the seeds (A4): the `global_ticker_ban_active`
+    row (after the rescore, just before the seed load), else the first `theme_discovery_llm_call`
+    row (after the seed load — looser). Within a source the first row at or after 16:00 ET wins
+    (the nightly run); with none that late, the day's first row, noted. Pure."""
+    for source, times in (("global_ticker_ban_active", ban_times),
+                          ("theme_discovery_llm_call", call_times)):
+        times = sorted(t for t in times if t is not None)
+        if not times:
+            continue
+        late = [t for t in times if _et(t).hour >= NIGHTLY_RUN_EARLIEST_ET_HOUR]
+        at = (late or times)[0]
+        note = "" if late else f"no row at/after {NIGHTLY_RUN_EARLIEST_ET_HOUR}:00 ET — the day's first row used"
+        return {"at": at, "source": source, "note": note, "n_rows": len(times)}
+    return {"at": None, "source": None, "note": "no global_ticker_ban_active and no theme_discovery_llm_call row "
+            "that night — validation removals counted through the WHOLE night (may over-count)", "n_rows": 0}
+
+
+async def seed_cutoff_on(conn, d: dt.date) -> dict:
     rows = await conn.fetch("""
-        SELECT DISTINCT ticker FROM mi_validation_cooldowns
+        SELECT event_type, created_at FROM mi_audit_log
+         WHERE event_type IN ('global_ticker_ban_active', 'theme_discovery_llm_call')
+           AND (created_at AT TIME ZONE 'America/New_York')::date = $1""", d)
+    return pick_seed_cutoff([r["created_at"] for r in rows if r["event_type"] == "global_ticker_ban_active"],
+                            [r["created_at"] for r in rows if r["event_type"] == "theme_discovery_llm_call"])
+
+
+def revalidated_from_rows(rows: list[dict], cutoff: dt.datetime | None) -> set[str]:
+    """Night-D removals (rows already limited to D, ET, rehome excluded) made no later than the
+    seed-load cutoff. Pure."""
+    return {r["ticker"] for r in rows if cutoff is None or r["removed_at"] <= cutoff}
+
+
+def bans_from_rows(rows: list[dict], d: dt.date, cutoff: dt.datetime | None,
+                   threshold: int, lookback: int) -> set[str]:
+    """get_globally_banned_tickers' rule (NOT bypassed + rehome excluded already in SQL) with NOW() =
+    the cutoff: removed_at in [cutoff - lookback days, cutoff]. No cutoff: the ET-date window
+    (D - lookback, D]. Pure."""
+    themes: dict[str, set[str]] = collections.defaultdict(set)
+    for r in rows:
+        ts = r["removed_at"]
+        if cutoff is not None:
+            ok = cutoff - dt.timedelta(days=lookback) <= ts <= cutoff
+        else:
+            day = _et(ts).date()
+            ok = d - dt.timedelta(days=lookback) < day <= d
+        if ok:
+            themes[r["ticker"]].add(r["theme_name"])
+    return {tk for tk, th in themes.items() if len(th) >= threshold}
+
+
+async def revalidated_out_on(conn, d: dt.date, cutoff: dt.datetime | None) -> set[str]:
+    rows = await conn.fetch("""
+        SELECT ticker, removed_at FROM mi_validation_cooldowns
          WHERE (removed_at AT TIME ZONE 'America/New_York')::date = $1
            AND (removal_reason IS NULL OR removal_reason NOT LIKE 'rehome:%')""", d)
-    return {r["ticker"] for r in rows}
+    return revalidated_from_rows([dict(r) for r in rows], cutoff)
 
 
-async def banned_as_of(conn, d: dt.date, threshold: int, lookback: int) -> set[str]:
+async def banned_as_of(conn, d: dt.date, threshold: int, lookback: int,
+                       cutoff: dt.datetime | None) -> set[str]:
     rows = await conn.fetch("""
-        SELECT ticker FROM mi_validation_cooldowns
+        SELECT ticker, theme_name, removed_at FROM mi_validation_cooldowns
          WHERE NOT bypassed
            AND (removed_at AT TIME ZONE 'America/New_York')::date <= $1
-           AND (removed_at AT TIME ZONE 'America/New_York')::date > $1::date - $2::int
-           AND (removal_reason IS NULL OR removal_reason NOT LIKE 'rehome:%')
-         GROUP BY ticker HAVING COUNT(DISTINCT theme_name) >= $3""", d, lookback, threshold)
-    return {r["ticker"] for r in rows}
+           AND (removed_at AT TIME ZONE 'America/New_York')::date >= $1::date - ($2::int + 1)
+           AND (removal_reason IS NULL OR removal_reason NOT LIKE 'rehome:%')""", d, lookback)
+    return bans_from_rows([dict(r) for r in rows], d, cutoff, threshold, lookback)
 
 
 async def shown_pools_on(conn, d: dt.date) -> set[str] | None:
@@ -752,6 +854,87 @@ async def _fill_sector(st: dict, yfinance: bool) -> None:
             st["sector"] = st.get("sector") or "Unknown"
 
 
+def production_pools(src: dict, board: list[dict], placed: set[str], seeds: list[dict]) -> dict[str, list[dict]]:
+    """The pools production hands `_discover_new_themes` on night D (run_theme_engine Step 2-3):
+    uncovered after the assignment drop, velocity / turners after the covered filter (the wrapper
+    slices them to 20), elite = leaders[:40] already covered with RS >= 80, and the seeds under the
+    `weekly_seeds` key. Copies, so the sector fill never touches the paid call's rows. Pure."""
+    covered = {tk for t in board for tk in t["tickers"]}
+    in_theme = {tk: t["name"] for t in board if t.get("stage") != "Fading" for tk in t["tickers"]}
+    elite = []
+    for s in src["leaders"][:40]:
+        if s["ticker"] in covered and (s.get("rs_composite", 0) or 0) >= 80:
+            e = _plain(s)
+            e["_current_theme"] = in_theme.get(s["ticker"], "")
+            elite.append(e)
+    return {
+        "uncovered": [_plain(s) for s in src["uncovered"] if s["ticker"] not in placed],
+        "velocity": [_plain(s) for s in list(src["velocity"])[:20]],
+        "turner": [_plain(s) for s in list(src["turner"])[:20]],
+        "elite": elite,
+        "weekly_seeds": [{"ticker": s["ticker"], "sector": s.get("sector")} for s in seeds],
+    }
+
+
+def production_batches(pools: dict[str, list[dict]], cap: int | None = None) -> dict:
+    """Run the production partition (`_partition_discovery_pools`, no clusters — A2) and keep a
+    compact map: ticker -> 1-based call index. Undescribed / banned names are NOT dropped first —
+    production partitions before `_discover_new_themes_single` drops them."""
+    from agents.market_intelligence import theme_engine as te
+    cap = int(cap or getattr(te, "_DISCOVERY_LLM_BATCH_STOCKS", PROD_BATCH_CAP))
+    total = sum(len(v) for v in pools.values())
+    batches = te._partition_discovery_pools(pools, [], cap)
+    call_of: dict[str, int] = {}
+    for i, b in enumerate(batches, 1):
+        for k, rows in b.items():
+            if k == "clusters":
+                continue
+            for r in rows:
+                call_of.setdefault(str(r["ticker"]).upper(), i)
+    unknown = sorted({str(r["ticker"]).upper() for v in pools.values() for r in v
+                      if not r.get("sector") or r.get("sector") == "Unknown"})
+    return {"cap": cap, "n_candidates": total, "n_calls": len(batches), "call_of": call_of,
+            "unknown_sector": unknown}
+
+
+def theme_call_split(members: list[str], prod: dict | None) -> str:
+    """Would a proposed theme's members share one production call? Members in no production pool
+    (already-themed names are in every call's board context; others were not candidates) are
+    named, not counted as a split. Returns '' when the capture predates the split."""
+    if not prod or "call_of" not in prod:
+        return ""
+    call_of = prod["call_of"]
+    calls = sorted({call_of[m] for m in members if m in call_of})
+    outside = [m for m in members if m not in call_of]
+    tail = f"; not a candidate: {', '.join(outside)}" if outside else ""
+    if prod.get("n_calls", 1) <= 1:
+        return "yes (one call that night)" + tail
+    if len(calls) <= 1:
+        return (f"yes (call {calls[0]} of {prod['n_calls']})" if calls else "no candidate member") + tail
+    where = ", ".join(f"{m}->{call_of[m]}" for m in members if m in call_of)
+    return f"SPLIT across calls {'/'.join(map(str, calls))} ({where})" + tail
+
+
+async def _fill_blank_sectors(rows: list[dict], yfinance: bool) -> None:
+    """Production's `_enrich_sector` on every candidate pool: a BLANK sector is filled (cache, then
+    yfinance); a set one, 'Unknown' included, is left as is."""
+    from agents.market_intelligence import db
+    from agents.market_intelligence import theme_engine as te
+    blank = sorted({r["ticker"] for r in rows if not r.get("sector")})
+    if not blank:
+        return
+    cached = await db.get_sectors_batch(blank)
+    fetched: dict[str, str] = {}
+    for tk in blank:
+        if cached.get(tk):
+            fetched[tk] = cached[tk]
+        elif yfinance:
+            fetched[tk] = await te._get_sector(tk)
+    for r in rows:
+        if not r.get("sector") and fetched.get(r["ticker"]):
+            r["sector"] = fetched[r["ticker"]]
+
+
 async def reconstruct_night(d: dt.date, *, yfinance: bool) -> dict:
     """Everything production would hand the seed pool + discovery on night D — reads only."""
     from agents.market_intelligence import db
@@ -770,9 +953,12 @@ async def reconstruct_night(d: dt.date, *, yfinance: bool) -> dict:
     async with pool.acquire() as conn:
         board = await board_before(conn, d)
         assigned = await assigned_on(conn, d, board)
-        reval = await revalidated_out_on(conn, d)
-        banned = await banned_as_of(conn, d, te._GLOBAL_BAN_THRESHOLD, te._GLOBAL_BAN_LOOKBACK_DAYS)
+        cut = await seed_cutoff_on(conn, d)
+        reval = await revalidated_out_on(conn, d, cut["at"])
+        banned = await banned_as_of(conn, d, te._GLOBAL_BAN_THRESHOLD, te._GLOBAL_BAN_LOOKBACK_DAYS, cut["at"])
         shown_fallback = await shown_pools_on(conn, d)
+    rec["seed_cutoff"] = {"at_et": (_et(cut["at"]).isoformat() if cut["at"] else None),
+                          "source": cut["source"], "note": cut["note"], "n_rows": cut["n_rows"]}
     covered = {tk for t in board for tk in t["tickers"]}
     weekly_rank = {str(r["ticker"]).upper(): r.get("rank") for r in tonight}
     # The discovery pools production builds on D. A weekly leader already in one of them is NOT a
@@ -780,6 +966,7 @@ async def reconstruct_night(d: dt.date, *, yfinance: bool) -> dict:
     # that pool, or a seed group it belongs to would read as a pair the 3-name guard kills.
     pool_rows: dict[str, list[dict]] = {"uncovered": [], "velocity": [], "turner": []}
     assign_pool: set[str] | None = None
+    prod_src: dict | None = None
     try:
         leaders, velocity_all, turners_all = await asyncio.gather(
             db.get_rs_leaders(ds, limit=te.ASSIGN_POOL_CEILING),
@@ -793,6 +980,7 @@ async def reconstruct_night(d: dt.date, *, yfinance: bool) -> dict:
         for key, rows in (("uncovered", uncovered), ("velocity", velocity[:20]), ("turner", turners[:20])):
             pool_rows[key] = [_plain(r) for r in rows if str(r["ticker"]).upper() in weekly_rank]
         rec["pooled_source"] = "date-keyed readers"
+        prod_src = {"leaders": leaders, "uncovered": uncovered, "velocity": velocity, "turner": turners}
     except Exception as e:  # noqa: BLE001
         pooled = set(shown_fallback or set())
         rec["pooled_source"] = (f"shown/declined row (readers raised {type(e).__name__}; co-pooled leaders NOT shown)"
@@ -819,6 +1007,13 @@ async def reconstruct_night(d: dt.date, *, yfinance: bool) -> dict:
             co_pooled.append(r)
     for st in [*stocks, *co_pooled]:
         await _fill_sector(st, yfinance)
+    # $0: the production batch split of the night's FULL discovery pools (finding 2 / A1).
+    if prod_src is not None:
+        prod_pools = production_pools(prod_src, board, placed, stocks)
+        await _fill_blank_sectors([r for k in prod_pools for r in prod_pools[k]], yfinance)
+        rec["prod_batches"] = production_batches(prod_pools)
+    else:
+        rec["prod_batches"] = {"error": "pool readers failed — no production batch split this night"}
     members = sorted(covered)
     rec["member_sectors"] = await db.get_sectors_batch(members) if members else {}
     rec["covered"] = members
@@ -867,6 +1062,18 @@ async def discover_night(rec: dict, exclusions: dict[str, set[str]]) -> tuple[li
 # ════════════════════════════════════════════════════════════════════════════════════════════
 # Main
 # ════════════════════════════════════════════════════════════════════════════════════════════
+
+def _no_llm_samples():
+    """shared.llm_samples.capture_disabled(): the paid calls never become production LLM samples.
+    An image without the module has no recorder to disable — said on stderr, run continues."""
+    import contextlib
+    try:
+        from shared.llm_samples import capture_disabled
+    except ImportError as e:
+        print(f"[seed dry run] shared.llm_samples unavailable ({e}) — no sample recorder to disable", file=sys.stderr)
+        return contextlib.nullcontext()
+    return capture_disabled()
+
 
 def _writer_for(path: str):
     d = os.path.dirname(path)
@@ -987,51 +1194,52 @@ async def run_live(args: argparse.Namespace) -> int:
         rc = RecordingClient(real, write, args.max_usd,
                              {THEME_MODEL: "discovery", THEME_ADVISOR_MODEL: "advisor", DESCRIPTION_MODEL: "descriptions"})
         te._get_anthropic_client = lambda: rc
-        try:
-            if undescribed and not args.no_yfinance:
-                rc.night = "descriptions"
-                await te._ensure_descriptions(undescribed)        # persistence patched out (in memory only)
-                for t in undescribed:
-                    write({"type": "description", "ticker": t, "desc": TICKER_DESC.get(t) or None,
-                           "source": "generated in memory (not persisted)"})
-            for r in recs:
-                if r.get("skipped") or r["night"] in done:
-                    if r.get("skipped"):
+        with _no_llm_samples():
+            try:
+                if undescribed and not args.no_yfinance:
+                    rc.night = "descriptions"
+                    await te._ensure_descriptions(undescribed)        # persistence patched out (in memory only)
+                    for t in undescribed:
+                        write({"type": "description", "ticker": t, "desc": TICKER_DESC.get(t) or None,
+                               "source": "generated in memory (not persisted)"})
+                for r in recs:
+                    if r.get("skipped") or r["night"] in done:
+                        if r.get("skipped"):
+                            write(r)
+                        continue
+                    if rc.budget_hit:
+                        r["error"] = "not run: spend cap reached on an earlier night"
                         write(r)
-                    continue
-                if rc.budget_hit:
-                    r["error"] = "not run: spend cap reached on an earlier night"
+                        continue
+                    rc.night = r["night"]
+                    rc.night_calls = []
+                    rc.night_meta = []
+                    try:
+                        kept, thin = await discover_night(r, exclusions)
+                    except Exception as e:  # noqa: BLE001
+                        kept, thin = [], []
+                        r["error"] = f"discovery raised {type(e).__name__}: {e}"
+                    raw, declined = last_report(rc.night_calls)
+                    for s in r.get("seeds") or []:
+                        s["desc"] = TICKER_DESC.get(s["ticker"]) or ""
+                    for rows in (r.get("co_pooled") or {}).values():
+                        for row in rows:
+                            row["desc"] = TICKER_DESC.get(row["ticker"]) or ""
+                    r["calls"] = list(rc.night_meta)
+                    r["raw_themes"] = raw
+                    r["raw_declined"] = declined
+                    r["returned_themes"] = kept
+                    r["thin_dropped"] = thin
+                    r["n_llm_calls"] = len(rc.night_calls)
+                    if rc.budget_hit and not r.get("error"):
+                        r["error"] = "spend cap reached during this night — its result may be partial"
+                    if r.get("n_seeds_shown") and not rc.night_calls and not r.get("error"):
+                        r["error"] = "no LLM response captured (discovery failed — see the stderr log)"
                     write(r)
-                    continue
-                rc.night = r["night"]
-                rc.night_calls = []
-                rc.night_meta = []
-                try:
-                    kept, thin = await discover_night(r, exclusions)
-                except Exception as e:  # noqa: BLE001
-                    kept, thin = [], []
-                    r["error"] = f"discovery raised {type(e).__name__}: {e}"
-                raw, declined = last_report(rc.night_calls)
-                for s in r.get("seeds") or []:
-                    s["desc"] = TICKER_DESC.get(s["ticker"]) or ""
-                for rows in (r.get("co_pooled") or {}).values():
-                    for row in rows:
-                        row["desc"] = TICKER_DESC.get(row["ticker"]) or ""
-                r["calls"] = list(rc.night_meta)
-                r["raw_themes"] = raw
-                r["raw_declined"] = declined
-                r["returned_themes"] = kept
-                r["thin_dropped"] = thin
-                r["n_llm_calls"] = len(rc.night_calls)
-                if rc.budget_hit and not r.get("error"):
-                    r["error"] = "spend cap reached during this night — its result may be partial"
-                if r.get("n_seeds_shown") and not rc.night_calls and not r.get("error"):
-                    r["error"] = "no LLM response captured (discovery failed — see the stderr log)"
-                write(r)
-                print(f"[seed dry run] {r['night']}: {len(raw)} proposed, {len(kept)} kept, "
-                      f"spent ${rc.spent:.2f}", file=sys.stderr)
-        finally:
-            te._get_anthropic_client = orig_get_client
+                    print(f"[seed dry run] {r['night']}: {len(raw)} proposed, {len(kept)} kept, "
+                          f"spent ${rc.spent:.2f}", file=sys.stderr)
+            finally:
+                te._get_anthropic_client = orig_get_client
         print(f"[seed dry run] writers intercepted (would-have-written, NOT written): "
               f"{dict(collections.Counter(e[0] for e in sink.events))}", file=sys.stderr)
         emit_report(load_capture(args.capture), args.report)
