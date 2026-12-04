@@ -343,14 +343,14 @@ or `|N|` reaches 3 for the first time on `D`. First hit wins (`classify_group`, 
 | # | Scenario | Detected by | Page | Buttons |
 |---|---|---|---|---|
 | 1 | No match | none below; `|N| >= 2` (the original trigger, ungated) | "Judge-named group — no theme of ours matches" + the widened list with the day's % | Promote (`tpromo:<12hex>`); seed = `N ∪ W` |
-| 2 | Same move inside one theme | `T` matched and live, and (`P(T) >= 0.50` or echo or the group's name is an event label — review fix 2026-12-03) — or, unmatched, a live theme holds >= 2 of `G` with `P >= 0.50` ("theme in motion") | "Rally inside our theme: `<T>`" + "k of n members moved"; every member with the day's %; then the same-news names not in it and where each sits | NO promote. "Add `<tk>`" per addable name + "Add all"; "Rename our theme to `<group>`" only if `rename_offer` passes |
-| 3 | Narrow driver inside a broad theme | `T` matched and live, `P(T) < 0.50`, not echo, and the group's name is NOT an event label (a "sector rally" claims the theme moved; a sub-theme named after one day's move is never offered) | "New driver inside `<T>`: `<group>`"; event names only | "Promote as sub-theme of `<T>`" |
+| 2 | Same move inside one theme | `T` matched and live, and (`P(T) >= 0.50` or echo or the group's name is one sector's day, `is_sector_day_label` — review fix 2026-12-03, single-case trigger) — or, unmatched, a live theme holds >= 2 of `G` with `P >= 0.50` ("theme in motion") | "Rally inside our theme: `<T>`" + "k of n members moved"; every member with the day's %; then the same-news names not in it and where each sits | NO promote. "Add `<tk>`" per addable name + "Add all"; "Rename our theme to `<group>`" only if `rename_offer` passes |
+| 3 | Narrow driver inside a broad theme | `T` matched and live, `P(T) < 0.50`, not echo, and the group's name is NOT one sector's day (an event label with a one-word durable core: "cybersecurity sector rally" claims the theme moved, and a sub-theme named after one day's move is never offered; "AI server upgrades" keeps two durable words and can still be a narrow driver) | "New driver inside `<T>`: `<group>`"; event names only | "Promote as sub-theme of `<T>`" |
 | 4 | Spans 2+ themes | no match; >= 2 live themes each hold >= 2 of `G`; none moved as a whole | "Move across our themes: A + B" | Promote |
 | 5 | Partial overlap | no match; a live theme holds >= 1 of `G` | page 1 + "k of its n names sit in `<A>`" | Promote only |
 | 6 | Names the engine cannot see | no `mi_stock_scores` row on the latest complete run, or close < $10 / ADV$ < $10M | a tag on any page: "not scored" / "below the leaders floor" | never in an Add button |
 | 7 | Theme retired / dormant | `T` matched, not in `get_active_themes(7)` (nor a live name in its rename lineage) | "New move in a group we retired: `<T>` (last live `<date>`)" | Promote under the GROUP's name |
 | 8 | Recurs and grows | a new naming date on a paged key | promote-type pages never re-page (forever by key; the seed is re-written for 7 days under the name the page's button carries) | — |
-| 9 | Event-label name | `is_event_label` | any | rename hidden; a promote page's seed prefers the most frequent non-event phrasing, else the page says "event-style name" |
+| 9 | Event-label name | `is_event_label` | any | rename hidden; a promote page's seed prefers the most frequent non-event phrasing, else the page says "event-style name"; a matched group whose name is one sector's day (`is_sector_day_label`) is row 2, never row 3 |
 | 10 | One-day spike | a promote page never named again | page says "One day so far." | the button stops resolving after the 7-day seed window |
 | 11 | One name from the judge, 3+ in the news | `|N| = 1`, `|E| >= 3` (`PAGE_ONE_NAME_KEYS`) | classified as above on `G` | as its row |
 | 12 | Matched, nothing theme-sized | gate fails | none; the audit row says why | — |
@@ -1154,11 +1154,17 @@ identical sets. Rare; not fixed here (those callers' query order is pinned by te
 **Review fix (2026-12-03, same day): the 12-03 page no longer depends on the real closes.** As built, the
 triggering group ("cybersecurity sector rally", an event label) paged a SUB-THEME PROMOTE whenever
 under half the theme closed up 3%+ — the exact outcome he ruled out. A matched group whose name
-(the most frequent non-event phrasing, else the event label) is an event label is now always row 2:
-the rally page, with the honest "k of n members moved" count. A narrow driver needs a durable name.
-**Still NOT VERIFIED (prod read was not available): the real 12-03 participation count the page will print.** Local evidence only: 6 of the theme's 16 members were on the 12-03 gap
-board and PANW is described as "sharply higher"; the bar needs 8 of 16. Run BEFORE deploy and
-bring the number back rather than tune if it reads below:
+(the most frequent non-event phrasing, else the event label) is one sector's day — an event label
+with a one-word durable core, `is_sector_day_label` — is now always row 2: the rally page, with the
+honest "k of n members moved" count. Single-case trigger (12-03), flagged as such. Conditional: if
+prod recorded a NON-event phrasing for this key (e.g. "cybersecurity stocks"), the seed name is that
+and the page falls back to the price bar — the dry-run below settles it.
+**Still NOT VERIFIED (prod read was not available): the prod phrasing of the key and the real 12-03
+participation count the page will print.** Local evidence only: 6 of the theme's 16 members were on
+the 12-03 gap board. The check, after the deploy and before the 18:20 ET run:
+`docker exec apollo-market python -m scripts.judge_named_themes_651 --surface --dry-run` must list the
+`cybersecurity-sector-rally` key as `[same_move of 'Network Security & Zero-Trust Edge']`. The member
+moves, for the count the page will print:
 ```sql
 SELECT ticker, round((100*(c1/NULLIF(c0,0)-1))::numeric,2) pct FROM (
   SELECT ticker, max(close) FILTER (WHERE trade_date='2026-12-03') c1,
@@ -1196,6 +1202,9 @@ registered in `scripts/preflight_db_updates.py`.
   `| <bucket>` tail per recurring group (`silent: …` on a quiet night). Positive on night one.
 - The first night after deploy sends NO page for any naming older than 3 days (30+ matched
   historical groups stay silent).
+- A deploy on or before Sun 12-06 sends the 12-03 page on its first weekday run: "Rally inside our
+  theme: Network Security & Zero-Trust Edge", no promote button (the key's earlier promote page does
+  not dedupe a rally page) — the first positive observable.
 - The next time a judge-named key lands on a theme of ours with 3+ event names: one page,
   one `mi_judge_named_pages` row with `sent_at` set, `bucket` = `same_move` or `sub_driver`,
   and the page's member list shows a % for at least 70% of the theme.

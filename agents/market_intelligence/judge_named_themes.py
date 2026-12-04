@@ -75,15 +75,16 @@ only: one key covered two events (NTSK 11-19 earnings sympathy, NET 12-03 the NS
   GATE for every new page kind: D within PAGE_WINDOW_DAYS (so the first run after a deploy
   pages nothing from history), no sent page for (key, D), and theme-sized — |E| >= 3, or |N|
   reaches 3 for the first time on D. First hit wins (`classify_group`):
-    1. T matched and live, and (P(T) >= SAME_MOVE_SHARE or echo or the group's name is an
-       event label — "sector rally" claims the theme moved; review fix 2026-12-03) -> "same_move"
+    1. T matched and live, and (P(T) >= SAME_MOVE_SHARE or echo or the group's name is one
+       sector's day — `is_sector_day_label`, "cybersecurity sector rally" claims the theme moved;
+       review fix 2026-12-03, single-case trigger) -> "same_move"
        "Rally inside our theme: <T>": every member with the day's %, then the same-news names
        not in it and where each sits. NO promote. "Add <tk>" per addable name (+ "Add all"),
        and "Rename our theme to <group>" only when `rename_offer` passes.
     2. T not matched, but a live theme holds >= 2 of G with P >= SAME_MOVE_SHARE -> "same_move"
        for that theme (the theme-in-motion rule: 12-03 stays this page even had only NET been
        named).
-    3. T matched and live, P < SAME_MOVE_SHARE, not echo, durable name -> "sub_driver": "New driver inside
+    3. T matched and live, P < SAME_MOVE_SHARE, not echo, not a sector's day -> "sub_driver": "New driver inside
        <T>: <group>" with "Promote as sub-theme of <T>" (writes the parent link). No add, no
        rename.
     4. T matched but not live -> "retired": promote under the GROUP's name.
@@ -862,6 +863,16 @@ def durable_words(name: "str | None") -> list[str]:
     return [w for w in _name_words(name) if not _is_event_word(w) and w not in _RENAME_FILLER]
 
 
+def is_sector_day_label(name: "str | None") -> bool:
+    """An event label whose durable core is ONE word — a sector's (or one company's) day:
+    "cybersecurity sector rally", "chip stocks selloff", "Nvidia earnings". The engine's own
+    naming rule refuses both halves as a theme ("relief rally" is a catalyst type; a one-word
+    catchall is too generic), so such a group is never offered as a new sub-theme: it is our
+    theme's day (`classify_group`). Narrower on purpose than `is_event_label`: "AI server
+    upgrades" keeps two durable words and stays a possible narrow driver."""
+    return is_event_label(name) and len(durable_words(name)) < 2
+
+
 def rename_offer(group_name: "str | None", theme_name: str, bucket: str, live_names) -> tuple[bool, str]:
     """Should the page carry "Rename our theme to <group name>"? -> (offer, why not).
     Never offered where it cannot work: the name normalises to the theme's own, is over
@@ -959,11 +970,11 @@ def classify_group(
                        reason=f"deferred: prices — {part['n_priced']} of {part['n_members']} "
                               f"members of '{match_live_name}' have a close for {sets['D']}")
             return out
-        # A judge name that is a DAY'S MOVE ("cybersecurity sector rally") claims the theme
+        # A judge name that is ONE SECTOR'S DAY ("cybersecurity sector rally") claims the theme
         # moved — it is never a narrower driver with its own reason, and a sub-theme promote
         # would create a theme named after one day (review 2026-12-03: the triggering NET/NTSK
         # case paged a sub-theme promote whenever under half the theme closed up 3%+).
-        day_label = is_event_label(seed_name_for(group, prefer_durable=True))
+        day_label = is_sector_day_label(seed_name_for(group, prefer_durable=True))
         if part["share"] >= SAME_MOVE_SHARE or echo or day_label:
             low = part["share"] < SAME_MOVE_SHARE
             out.update(bucket=BUCKET_SAME_MOVE,

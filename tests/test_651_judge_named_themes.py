@@ -1035,6 +1035,19 @@ def test_an_event_label_group_is_never_a_sub_driver_however_few_members_moved():
     assert dec["participation"]["n_moved"] == 3 and "a day's move" in dec["reason"]
 
 
+def test_a_narrow_driver_whose_name_carries_an_event_word_keeps_its_sub_theme_page():
+    """The other direction (ruling 2): an event word alone does not make a group 'the sector's
+    day' — two durable words ('AI server upgrades') is a narrower story and keeps its promote."""
+    assert jnt.is_sector_day_label("cybersecurity sector rally") is True
+    assert jnt.is_sector_day_label("Nvidia earnings") is True
+    assert jnt.is_sector_day_label("AI server upgrades") is False
+    assert jnt.is_sector_day_label("post-quantum cryptography") is False
+    rows = [dict(r, canonical_key="ai-server-upgrades", group_name="AI server upgrades") for r in _cyber_rows()]
+    w = ["RGTI", "CRWD", "FFIV", "FTNT", "IONQ", "QNT"]
+    dec = _classify(_g(rows), same_news=w, match=_CYBER, live=_LIVE_1203, pct=_PCT_NARROW)
+    assert dec["bucket"] == jnt.BUCKET_SUB_DRIVER and dec["participation"]["n_moved"] == 3
+
+
 def test_post_quantum_inside_cyber_is_a_sub_driver_of_cyber():
     rows = _named("post-quantum-cryptography", ("NET", _D1203), ("CRWD", _D1203), ("LAES", _D1203),
                   name="post-quantum cryptography")
