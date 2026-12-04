@@ -83,7 +83,8 @@ only: one key covered two events (NTSK 11-19 earnings sympathy, NET 12-03 the NS
        IS T, and 1/3 (and silent/deferred) apply to it. A retired match never wins over a live
        theme holding the names (the quantum key matched the retired 'Quantum Computing
        Pure-Plays' while the live 'Quantum Computing Hardware Pure-Plays' held IONQ/QNT/RGTI:
-       a duplicate Promote). Two themes tying at the bar fall through to "spans".
+       a duplicate Promote). Two themes tying at the bar fall through (to "spans", or with a
+       retired T to "retired" — a known limit, docs/architecture/theme_engine.md).
     1. T matched and live, and (P(T) >= SAME_MOVE_SHARE or echo or the group's name is one
        sector's day — `is_sector_day_label`, "cybersecurity sector rally" claims the theme moved;
        review fix 2026-12-03, single-case trigger) -> "same_move"

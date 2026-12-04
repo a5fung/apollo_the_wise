@@ -1978,3 +1978,36 @@ def test_live_holder_rule_bar_and_tie():
     dec = _classify(g, match="LNG Export", live_match=None, live=live, pct={"AA": 5, "BB": 5, "L3": 0})
     assert dec["bucket"] == jnt.BUCKET_SAME_MOVE and dec["theme"] == "LNG Live"
     assert "historical match 'LNG Export' is retired" in dec["reason"]
+
+
+def test_an_unmatched_quiet_key_whose_names_sit_in_one_live_theme_never_pages_no_theme_matches(monkeypatch):
+    """Row 1 under the live-holder rule: the original trigger (2 names, never matched, nothing
+    theme-sized) no longer pages Promote when one live theme holds both names."""
+    later = _D1203 + _dt.timedelta(days=10)
+    rows = _named("ai-capex-rally", ("AA", _D1203), ("BB", _D1203), ("AA", later))
+    events = _surface_fixture(monkeypatch, rows, [], live={"Theme A": ["AA", "BB", "A3", "A4"]})
+    assert asyncio.run(jnt.surface_new_candidates(today=later))["n_fired"] == 0 and not _sends(events)
+    assert "silent: matched 'Theme A'; nothing theme-sized" in [e for e in events if e[0] == "audit"][-1][3]
+    assert "(live theme holds AA, BB)" in [
+        e for e in events if e[0] == "audit"][-1][3]
+
+
+def test_a_group_that_paged_only_on_the_other_events_names_is_pinned_silent_by_the_split(monkeypatch):
+    """The split loop's drop-and-pin path, with no live theme holding quantum's names: the cyber
+    key's judge named FFIV/FTNT/QNT/CRWD earlier, so after the split quantum keeps IONQ/RGTI only,
+    is not theme-sized, goes silent, and the cyber page is the single-group page again."""
+    early = _D(2026, 12, 1)
+    cyber = _cyber_rows() + _named("cybersecurity-sector-rally", ("FFIV", early), ("FTNT", early),
+                                   ("QNT", early), ("CRWD", early), name="cybersecurity sector rally")
+    events = _surface_fixture(monkeypatch, cyber + _quantum_rows(), _hist_two_groups(),
+                              live={_CYBER: _CYBER16}, news=_real_news(monkeypatch),
+                              pct={_D1203: _PCT_RALLY})
+    out = asyncio.run(jnt.surface_new_candidates(today=_D1203))
+    assert [(f["key"], f["bucket"]) for f in out["fired"]] == [
+        ("cybersecurity-sector-rally", jnt.BUCKET_SAME_MOVE)]
+    assert "seed" not in [e[0] for e in events] and len(_sends(events)) == 1
+    for tk in ("IONQ", "RGTI"):
+        assert tk in _sends(events)[0][1]
+    audit = [e for e in events if e[0] == "audit"][-1][3]
+    assert "quantum-computing-sector[2t]" in audit and "same-day split: off=" in audit
+    assert "silent: matched 'Quantum Computing Pure-Plays'; nothing theme-sized" in audit

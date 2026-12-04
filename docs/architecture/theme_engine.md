@@ -349,7 +349,11 @@ the day's names — a theme that holds `>= 2` of `E` and `>= half` of `E` (or th
 or of `N`: the membership rule against today's live themes — without it a group alone on its
 day, whose `E` carries another event's names, missed its live theme) IS the group's theme, and rows 2/3/12/13 apply to it exactly as to a live `T` (echo = the NAME
 rule against that theme). Exactly ONE live theme may clear the bar; two that tie fall through
-to row 4. A retired match never wins over a live theme holding the names.
+to row 4 (or, with a retired `T`, to row 7). A retired match never wins over ONE live theme
+holding the names. Known limits: that tie with a retired `T` still pages row 7's Promote (a
+parent and its linked sub-theme both holding the names would do it); the holder is ranked on
+its overlap with `E ∪ G`, so a theme holding another event's names can outrank the one holding
+the judge's own.
 
 | # | Scenario | Detected by | Page | Buttons |
 |---|---|---|---|---|
