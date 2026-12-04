@@ -1646,6 +1646,18 @@ def test_rename_tap_files_a_request_and_renames_nothing(monkeypatch):
     assert "offered no rename" in _run(jnp.handle_press(f"ren.101.{_TOKEN}", user_id=_USER))
 
 
+def test_ruling_r3_the_rename_tap_on_a_new_driver_page_files_the_request(monkeypatch):
+    """R3 (2026-12-03) end to end: the Rename button a new-driver page now carries is accepted
+    by the press (no rally-page-only gate) and files the request; nothing is promoted or added."""
+    conn = _PressConn(_press_page(bucket=jnt.BUCKET_SUB_DRIVER, seed_name="post-quantum cryptography",
+                                  rename_to="post-quantum cryptography", add_tickers=[]), _theme_row())
+    audits, assigns = _press_env(monkeypatch, conn)
+    msg = _run(jnp.handle_press(f"ren.101.{_TOKEN}", user_id=_USER))
+    assert msg.startswith("Queued") and "post-quantum cryptography" in msg
+    assert ("request", (_CYBER, "post-quantum cryptography", jnp.RENAME_REQUEST_SOURCE, 101, _USER)) in conn.writes
+    assert assigns == [] and conn.page["sub_done_at"] is None and conn.page["rename_done_at"] == "now"
+
+
 def test_sub_theme_tap_promotes_through_the_one_promote_path_with_the_parent_link(monkeypatch):
     from agents.market_intelligence import theme_engine as te
     page = _press_page(bucket=jnt.BUCKET_SUB_DRIVER, seed_name="post-quantum cryptography", add_tickers=[])
