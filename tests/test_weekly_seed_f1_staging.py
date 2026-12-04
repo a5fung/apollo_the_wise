@@ -107,13 +107,16 @@ async def test_an_unscored_strong_member_is_no_keyerror_and_the_mean_reads_real_
 
 
 @pytest.mark.asyncio
-async def test_no_scored_strong_member_scores_momentum_zero_with_rs_avg_null(monkeypatch):
+async def test_no_scored_strong_member_scores_momentum_zero_like_night_one(monkeypatch):
+    """rs_avg 0.0 — what `_score_new_theme` writes on night 1 for the same all-unscored theme. NULL
+    is the weak-Fading branch's mark (`_count_consecutive_fading` / #655 rule B read it), so a held
+    Nascent row must not carry it."""
     _wire(monkeypatch)
     res, _ = await te._rescore_existing_theme(
         _theme(["LAES", "XNDU", "INFQ"]), {}, TUESDAY, protected=set(),
         weekly_strong={"LAES", "XNDU", "INFQ"})
     assert res["stage"] == "Nascent"
-    assert res["rs_avg"] is None
+    assert res["rs_avg"] == 0.0
     assert res["score"] == 30.0                       # momentum 0 + news 30
 
 
@@ -261,12 +264,33 @@ async def test_save_writes_the_marker_and_on_conflict_never_clears_it(monkeypatc
 async def test_save_carries_the_marker_from_the_prior_row_by_name_and_through_a_rename(monkeypatch):
     """A dict rebuilt without the flag (any pass) keeps it from the name's prior row; a #214 rename
     keeps it through `renamed_from` — the same lookup that carries days_active."""
+    y = TUESDAY - timedelta(days=1)
     conn = _SaveConn(prior_counters=[
-        {"name": NAME, "days_active": 1, "consecutive_accelerating": 0, "stage": "Nascent", "seed_born": True},
-        {"name": "Old Q", "days_active": 2, "consecutive_accelerating": 0, "stage": "Nascent", "seed_born": True},
+        {"name": NAME, "days_active": 1, "consecutive_accelerating": 0, "stage": "Nascent",
+         "seed_born": True, "theme_date": y},
+        {"name": "Old Q", "days_active": 2, "consecutive_accelerating": 0, "stage": "Nascent",
+         "seed_born": True, "theme_date": y},
     ])
     _save_env(monkeypatch, conn)
     await te._save_themes([_row_for_save(NAME),
                            _row_for_save("New Q", tickers=["X1", "X2", "X3"], renamed_from="Old Q")])
     assert _theme_row(conn, NAME)[11] is True
     assert _theme_row(conn, "New Q")[11] is True
+
+
+@pytest.mark.asyncio
+async def test_a_later_theme_reusing_the_name_of_a_retired_or_stale_seed_born_theme_is_not_marked(monkeypatch):
+    """The marker is for themes BORN with seeds only. A name whose last row is a Retired tombstone,
+    or a seed-born row older than the board window, passes nothing on. MUTATION: drop either guard
+    in `_save_themes` -> red."""
+    conn = _SaveConn(prior_counters=[
+        {"name": "Reborn After Retire", "days_active": 3, "consecutive_accelerating": 0, "stage": "Retired",
+         "seed_born": True, "theme_date": TUESDAY - timedelta(days=2)},
+        {"name": "Reused Months Later", "days_active": 3, "consecutive_accelerating": 0, "stage": "Fading",
+         "seed_born": True, "theme_date": TUESDAY - timedelta(days=te.SEED_BORN_CARRY_DAYS + 1)},
+    ])
+    _save_env(monkeypatch, conn)
+    await te._save_themes([_row_for_save("Reborn After Retire"),
+                           _row_for_save("Reused Months Later", tickers=["Y1", "Y2", "Y3"])])
+    assert _theme_row(conn, "Reborn After Retire")[11] is False
+    assert _theme_row(conn, "Reused Months Later")[11] is False

@@ -268,6 +268,9 @@ picks the acting table — see the 2026-08-22 SEPARATION change-log entry). Comp
   pre-verdict reasoning field; a rejection records its `no_fit` reason — change log 2026-09-29). **Correlation alone never pays.** One Sonnet call
   per shortlisted name per day, ≤3 per tick / ≤40 per day, 15 s timeout, premarket only
   (post-open ticks use the day's cached verdicts); every non-verdict = list membership decides.
+  **Since 2026-12-03 (F2(b), change log) every theme the scan reads — the listed set and the
+  baskets alike — is read WITHOUT its members whose last close is under `MIN_PREV_CLOSE` ($5):
+  a sub-$5 theme member has zero EP effect** (`ep_detector._load_ep_theme_board`).
   The operator-signed **co-movement bar 0.35** for the assignment gate's sector-test replacement
   (#655) is a separate constant (`BELONGING_CORR_BAR`) the EP path does not read as a verdict.
   Toggle `ep_theme_belonging` (default ON) is REVERSION ONLY — OFF = the ticker-list read alone,

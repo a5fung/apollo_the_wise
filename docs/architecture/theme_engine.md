@@ -1132,21 +1132,26 @@ quantum); the rule adds no number — "tonight's weekly top 50" is the seed pool
    in `db.initialize_schema`, the repo's boot path). Set TRUE on a NEWBORN (a name not on the board before discovery)
    that holds any of tonight's admitted seeds, at the third 3-name guard (after merges, the cap and Arm B, before the
    #655 fold). Never set on a live theme that absorbs a seed. Carried: the rescore's two return dicts copy it, and
-   `_save_themes` ORs it with the name's prior row (the same `prior_map` that follows #214 / operator renames), and
-   `ON CONFLICT` keeps TRUE (`mi_themes.seed_born OR EXCLUDED.seed_born`) so a same-night re-run cannot clear it.
+   `_save_themes` ORs it with the name's prior row (the same `prior_map` that follows #214 / operator renames) when
+   that row is not a Retired tombstone and is at most `SEED_BORN_CARRY_DAYS` (7, the `get_active_themes` window) old —
+   a later theme reusing the name starts unmarked; `ON CONFLICT` keeps TRUE (`mi_themes.seed_born OR
+   EXCLUDED.seed_born`) so a same-night re-run cannot clear it.
 2. **Weekly-strong** — a member of a seed-born theme that is in tonight's weekly top 50 (`db.get_rs_weekly_leaders(as_of,
    sessions_back=0)`, ANY theme status) counts toward the night-2+ coverage test (`THEME_COVERAGE_MIN` = 3), whether
    or not it has a score. Read ONCE per run before the rescore; the same list is reused for tonight's seed pool (no
    extra query). A failed read is audited (`theme_weekly_seeds_error`) and seed-born themes are staged as before for
    that night.
-3. **Not RS-pruned while weekly-strong** — such a member is also exempt from that night's RS prune (hard < 25, soft
+3. **Not RS-pruned while weekly-strong** (BUILDER DEFAULT, not in the ruling's text — his call to keep or drop) — such a member is also exempt from that night's RS prune (hard < 25, soft
    < 35 x 3, no-current-data). Without this the rule cannot hold its own case: QNT at 24 and not rising is
    hard-pruned before the coverage test, a 3-name theme drops to 2 and Fades anyway. Audited as a changelog
    `ticker_prune_held_weekly` row. Description re-validation (Mon/Wed/Fri) still applies.
 4. **The score** — momentum = trimmed mean of the REAL scores of the strong members that have one (an unscored member is
-   left out, not RS 0, the `_score_new_theme` rule); none scored → momentum 0 and `rs_avg` NULL. The elite-pair test
-   (2 at 80+) reads real scores only, unchanged.
-5. **A theme held only by weekly strength cannot pay** — when the theme would fail the unchanged test (3+ scored members
+   left out, not RS 0, the `_score_new_theme` rule); none scored → momentum 0 and `rs_avg` 0.0 — the value
+   `_score_new_theme` writes on night 1 for the same theme (NULL stays the weak-Fading branch's mark, which
+   `_count_consecutive_fading` and #655 rule B read). The elite-pair test (2 at 80+) reads real scores only, unchanged.
+5. **A theme held only by weekly strength cannot pay** (BUILDER DEFAULT, not in the ruling's text — the replay's sketch
+   let such a theme reach a paying stage on weekly strength; this build chose the side with no new money reach, his
+   call to lift) — when the theme would fail the unchanged test (3+ scored members
    at 50+, or 2 at 80+) and passes only through rule 2, its stage is pinned at **Nascent**: neither Fading by score nor
    Accelerating / Mainstream (the only paying stages, `THEME_BONUS_STAGES`). So the SSoT property below still holds:
    a theme pays only through 3+ SCORED members at 50+ (or 2 at 80+). The breadth-decay override (two nights under 40%
@@ -1167,7 +1172,8 @@ verify above decides).
 
 Tests: `tests/test_weekly_seed_f1_staging.py` (seed-born survives night 2 with the realistic mix — one scored-low
 non-rising member plus two unscored; non-seed theme unaffected; OFF byte-identical; the unscored-strong KeyError;
-no-scored-strong score; the Nascent pin; marker carry through rescore, rename and re-run).
+no-scored-strong score; the Nascent pin; marker carry through rescore, rename and re-run; no carry from a Retired
+or stale row).
 
 ### 2026-12-03 — weekly-leader discovery SEEDS: unthemed one-week leaders (under $5 allowed) are extra discovery candidates behind a 2-session / 3-name guard (operator ruling 2026-12-03 "ok"; toggle `theme_weekly_seeds` SHIPS OFF — his flip)
 

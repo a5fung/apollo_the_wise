@@ -286,6 +286,10 @@ def _is_garbage(text: str) -> bool:
 
 # Min RS composite for a stock to "count" as strong within a theme
 THEME_RS_MIN = 50.0
+# Weekly seeds F1(b) (2026-12-03): `_save_themes` carries the seed-born marker from a name's prior
+# row only when that row is at most this many days old — the same window `get_active_themes`
+# (stale_after_days=7) uses for "still on the board", so a name reused later starts unmarked.
+SEED_BORN_CARRY_DAYS = 7
 # #476 (2026-07-17): the ASSIGNMENT candidate pool uses an RS-LEVEL floor, not a
 # fixed top-N count. A fixed top-40 count floats the effective quality bar with
 # how crowded the RS top is — on a bunched day (50 names ≥ RS 98) the 40th slot
@@ -2263,7 +2267,7 @@ async def _save_themes(themes: list[dict], operator_renames: "OperatorRenames | 
                                if operator_renames.old_name_of(t["name"], today)}
         prior_rows = await conn.fetch("""
             SELECT DISTINCT ON (name)
-                name, days_active, consecutive_accelerating, stage, seed_born
+                name, days_active, consecutive_accelerating, stage, seed_born, theme_date
             FROM mi_themes
             WHERE name = ANY($1) AND theme_date < $2
             ORDER BY name, theme_date DESC
@@ -2330,7 +2334,15 @@ async def _save_themes(themes: list[dict], operator_renames: "OperatorRenames | 
             # the dict's own flag (set at birth, copied by the rescore) OR the prior row's (the same
             # `prior` that already follows #214 / operator renames). ON CONFLICT keeps a TRUE so a
             # same-night re-run cannot clear it. FALSE everywhere while the toggle has never been ON.
-            seed_born = bool(t.get("seed_born")) or bool((prior or {}).get("seed_born"))
+            # The prior row passes the marker on only when it is the SAME lineage still alive: not a
+            # Retired tombstone, and dated within SEED_BORN_CARRY_DAYS (the window get_active_themes
+            # treats as "still on the board") — a later, unrelated theme reusing the name is not
+            # seed-born.
+            _p = prior or {}
+            _p_date = _p.get("theme_date")
+            seed_born = bool(t.get("seed_born")) or bool(
+                _p.get("seed_born") and _p.get("stage") != "Retired" and _p_date is not None
+                and (today - _p_date).days <= SEED_BORN_CARRY_DAYS)
 
             await conn.execute("""
                 INSERT INTO mi_themes
@@ -4493,7 +4505,9 @@ async def _rescore_existing_theme(
 
     # Momentum score (50%): trimmed mean RS composite of strong constituents.
     # F1(b): REAL scores only — an unscored weekly-strong member (absent from stocks_by_ticker, or
-    # None) is left out, never RS 0 and never a KeyError; none scored -> momentum 0, rs_avg NULL.
+    # None) is left out, never RS 0 and never a KeyError; none scored -> momentum 0 and rs_avg 0.0,
+    # the value `_score_new_theme` writes on night 1 for the same theme. NULL stays reserved for the
+    # weak-Fading branch above (`_count_consecutive_fading` and #655 rule B key on it).
     if weekly_members:
         rs_scores = [stocks_by_ticker[t]["rs_composite"] for t in strong_stocks
                      if t in stocks_by_ticker and stocks_by_ticker[t].get("rs_composite") is not None]
@@ -4657,7 +4671,7 @@ async def _rescore_existing_theme(
         "name": name,
         "stage": stage,
         "score": total_score,
-        "rs_avg": (None if (weekly_members and not rs_scores) else round(momentum, 1)),
+        "rs_avg": round(momentum, 1),
         "description": description,
         "tickers": final_tickers,
         "pct_above_20sma": pct_breadth,
