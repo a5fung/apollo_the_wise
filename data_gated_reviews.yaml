@@ -14594,7 +14594,7 @@ reviews:
         compute_settlement on stored daily bars - verified 160 settled 2026-09-19. Known bias the
         action already names: early variant-settled rows are STOP-HEAVY by construction (wider
         stops settle later), so an immature read under-states the band."
-    earliest_review_date: 2026-12-01
+    earliest_review_date: 2027-01-15
     resolution_2026_10_14: >-
       EXTENDED, no verdict. Verified 10-14 from the raw table, plus a walk of QCOM and CRWD from daily bars
       that reproduces the stored settlements. Population: 22 ep_low_reclaim first attempts fired 2026-09-02
@@ -14623,8 +14623,10 @@ reviews:
       12-01 may read about 27-28; the predicate, not a new date, holds the review until it reaches 30. Next
       read 2026-12-01, the first morning every September and October fire has had its 20 sessions; one read,
       no interim. Nothing flipped; the stop is the operator's call (THE LINE).
-    status: done
-    resolution_2026_12_03: >-
+    status: pending
+    interim_read_2026_12_03: >-
+      REOPENED by the operator 12-03 ("go with rec"): re-read 2027-01-15 — the band's best trade (+7.58R) is
+      the tail he trades for, November has only 3 mature fires, and Oct-Nov is the bear phase. Interim read:
       NEGATIVE — the band does not clear zero out of sample; the incumbent stays, nothing flips
       (action_when_ready: "Negative ... say so and stop"). Population = the predicate's 31 mature
       ep_low_reclaim first attempts fired 2026-09-02..11 (scripts/probes/_616_review_1203/q.sql,
