@@ -675,6 +675,9 @@ async def initialize_schema() -> None:
                 -- #226 shadow->live graduation: 'live' = natively discovered by the engine;
                 -- 'shadow_promoted' = graduated from mi_theme_candidates_shadow by promote_shadow_themes.
                 source TEXT NOT NULL DEFAULT 'live',
+                -- Weekly seeds F1(b) (2026-12-03): TRUE = born holding a weekly-leader seed; its members on
+                -- tonight's weekly top 50 count as strong in the night-2+ rescore (toggle theme_weekly_seeds).
+                seed_born BOOLEAN NOT NULL DEFAULT FALSE,
                 created_at TIMESTAMPTZ DEFAULT NOW()
             );
 
@@ -5656,6 +5659,9 @@ async def initialize_schema() -> None:
             -- 'shadow_promoted' = graduated from mi_theme_candidates_shadow by promote_shadow_themes.
             ALTER TABLE mi_themes
                 ADD COLUMN IF NOT EXISTS source TEXT NOT NULL DEFAULT 'live';
+            -- Weekly seeds F1(b) (2026-12-03): see the CREATE TABLE comment. Constant default: metadata-only add.
+            ALTER TABLE mi_themes
+                ADD COLUMN IF NOT EXISTS seed_born BOOLEAN NOT NULL DEFAULT FALSE;
             ALTER TABLE mi_ticker_overrides
                 ADD COLUMN IF NOT EXISTS sector TEXT;
             ALTER TABLE mi_ticker_overrides

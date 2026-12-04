@@ -1120,6 +1120,55 @@ demoting a theme and stripping its tickers' EP bonus is the opposite of a no-op.
 
 ## Change log
 
+### 2026-12-03 — weekly seeds F1(b): a SEED-BORN theme's members on tonight's weekly top 50 count as strong from night 2 (operator ruling 2026-12-03 "Aligned, go"; same toggle `theme_weekly_seeds`, OFF = byte-identical)
+
+**Trigger.** The replay (`scripts/probes/_pqc_1203/replay_p1.md` §3) showed a seed-born theme reads Nascent one night and
+Fading from night 2, because the night-2 test counts only members scoring 50+ on the long-window score, and a weekly
+mover coming off lows scores low (QNT 2-24) or is never scored (under $5). Two observations (12-03 quantum, 06-30
+quantum); the rule adds no number — "tonight's weekly top 50" is the seed pool's own list.
+
+**The rule (stated before the code; all in `_rescore_existing_theme`, applied ONLY when the toggle is ON and the theme is seed-born):**
+1. **Seed-born marker** — `mi_themes.seed_born BOOLEAN NOT NULL DEFAULT FALSE` (migration: `ADD COLUMN IF NOT EXISTS`
+   in `db.initialize_schema`, the repo's boot path). Set TRUE on a NEWBORN (a name not on the board before discovery)
+   that holds any of tonight's admitted seeds, at the third 3-name guard (after merges, the cap and Arm B, before the
+   #655 fold). Never set on a live theme that absorbs a seed. Carried: the rescore's two return dicts copy it, and
+   `_save_themes` ORs it with the name's prior row (the same `prior_map` that follows #214 / operator renames), and
+   `ON CONFLICT` keeps TRUE (`mi_themes.seed_born OR EXCLUDED.seed_born`) so a same-night re-run cannot clear it.
+2. **Weekly-strong** — a member of a seed-born theme that is in tonight's weekly top 50 (`db.get_rs_weekly_leaders(as_of,
+   sessions_back=0)`, ANY theme status) counts toward the night-2+ coverage test (`THEME_COVERAGE_MIN` = 3), whether
+   or not it has a score. Read ONCE per run before the rescore; the same list is reused for tonight's seed pool (no
+   extra query). A failed read is audited (`theme_weekly_seeds_error`) and seed-born themes are staged as before for
+   that night.
+3. **Not RS-pruned while weekly-strong** — such a member is also exempt from that night's RS prune (hard < 25, soft
+   < 35 x 3, no-current-data). Without this the rule cannot hold its own case: QNT at 24 and not rising is
+   hard-pruned before the coverage test, a 3-name theme drops to 2 and Fades anyway. Audited as a changelog
+   `ticker_prune_held_weekly` row. Description re-validation (Mon/Wed/Fri) still applies.
+4. **The score** — momentum = trimmed mean of the REAL scores of the strong members that have one (an unscored member is
+   left out, not RS 0, the `_score_new_theme` rule); none scored → momentum 0 and `rs_avg` NULL. The elite-pair test
+   (2 at 80+) reads real scores only, unchanged.
+5. **A theme held only by weekly strength cannot pay** — when the theme would fail the unchanged test (3+ scored members
+   at 50+, or 2 at 80+) and passes only through rule 2, its stage is pinned at **Nascent**: neither Fading by score nor
+   Accelerating / Mainstream (the only paying stages, `THEME_BONUS_STAGES`). So the SSoT property below still holds:
+   a theme pays only through 3+ SCORED members at 50+ (or 2 at 80+). The breadth-decay override (two nights under 40%
+   above the 20-day average) still forces Fading. Once the unchanged test passes, the normal stage machine runs.
+   (Chosen because a weekly-held theme's score is news-driven — news alone moves 0 ↔ 30 and could otherwise confirm
+   Accelerating on night 3 with no scored member at all.)
+6. **Scope** — a theme without the marker, or any theme with the toggle OFF, gets exactly the pre-F1 call
+   (`weekly_strong=None`). Night-2 routes into a live home that already existed are untouched (the #655 fold of a
+   2-3-member theme, Pass-1 / Arm B merges, re-homing).
+
+**Verify live (after his flip of `theme_weekly_seeds`).** Baseline: every `mi_themes.seed_born` FALSE. EXPECT: the first
+seed-born birth writes `seed_born = TRUE`; on its night 2, with 3+ members still on the weekly top 50, its row is Nascent
+(not Fading) and never Accelerating / Mainstream while fewer than 3 members score 50+; non-seed themes' stage mix is
+unchanged. WOULD-FAIL-IF: a `seed_born` row reads Fading on night 2 while 3+ of its members are on that night's weekly top
+50 and its breadth is >= 40%, or a `seed_born` row is at a paying stage with fewer than 3 members scoring 50+ (and not 2
+at 80+). DONE-WHEN: two seed-born themes have been read through night 3, or 2 weeks ON with none born (then the seed
+verify above decides).
+
+Tests: `tests/test_weekly_seed_f1_staging.py` (seed-born survives night 2 with the realistic mix — one scored-low
+non-rising member plus two unscored; non-seed theme unaffected; OFF byte-identical; the unscored-strong KeyError;
+no-scored-strong score; the Nascent pin; marker carry through rescore, rename and re-run).
+
 ### 2026-12-03 — weekly-leader discovery SEEDS: unthemed one-week leaders (under $5 allowed) are extra discovery candidates behind a 2-session / 3-name guard (operator ruling 2026-12-03 "ok"; toggle `theme_weekly_seeds` SHIPS OFF — his flip)
 
 **Trigger (single case, named as one).** Post-quantum cryptography was flagged on 12-02: our own dashboard
@@ -1167,7 +1216,7 @@ engine's $5 / $20M universe.
 
 **What the replay found (read before flipping; `replay_p1.md`).**
 - No seed-fed quantum theme forms before 12-02: the first session with three guarded quantum names is 12-02 (LAES, QNT, XNDU), the night the real theme was born. Coverage only, on this case.
-- **Birth is not survival (night 2).** After night 1 a theme stays out of Fading only if 3+ members score 50+ (or 2 score 80+) on the long-window score (`_rescore_existing_theme`); unscored sub-$5 names never count and weekly leaders coming off lows score low at any price. A seed-born theme therefore reads Nascent one night, Fading from night 2, and retires about a week later (the real 12-02 quantum theme was Fading on 12-03; the June quantum theme was born 06-30 and retired 07-09). **NOT fixed here** — a staging rule is a separate operator fork (F1 below).
+- **Birth is not survival (night 2).** After night 1 a theme stays out of Fading only if 3+ members score 50+ (or 2 score 80+) on the long-window score (`_rescore_existing_theme`); unscored sub-$5 names never count and weekly leaders coming off lows score low at any price. A seed-born theme therefore reads Nascent one night, Fading from night 2, and retires about a week later (the real 12-02 quantum theme was Fading on 12-03; the June quantum theme was born 06-30 and retired 07-09). **Fixed by F1(b) the same day** (entry above: weekly-strong members count for a seed-born theme; a theme held only by them is pinned at Nascent).
 - Noise is not measurable for free: a same-sector stand-in forms 16 groups of 3+ over 10 sessions, ~13 of them grab-bags. The real rate needs the paid dry run.
 
 **THE LINE — every reader of theme membership, traced (table in `replay_p1.md` §4).**
@@ -1175,8 +1224,8 @@ engine's $5 / $20M universe.
 - **Readers that CAN change something for a tradeable name act only through a theme at Accelerating or Mainstream** (`THEME_BONUS_STAGES`): the +10 listed bonus for its over-$5 members (e.g. QNT); the graded-shortlist order; the co-movement baskets (`ep_theme_belonging.prepare_basket_context` — `fetch_closes` has no price floor, so sub-$5 members' RETURNS enter a paying basket); the grade judge's `in_active_theme` flag and the small-cap paper lane (same set); ON NIGHT 1, a seed can land in an ALREADY-LIVE (possibly paying) theme by four routes NOT closed (only the birth gate's join-carry is; read from each pass's contract, not traced end to end — none is excluded): (i) discovery re-emits a live theme's NAME with seeds in it (the gate passes a live name straight through), (ii) the Pass-1 overlap merge (`_merge_overlapping_themes`) absorbs the newborn into a live theme, (iii) Arm B (`_run_thesis_merge_pass`) absorbs it, (iv) the #655 fold (`_fold_small_failing_themes`, default ON, takes every 2-3-member theme) folds a 3-member newborn that fails G3 into a live home (a seed PAIR is dropped by the third guard BEFORE the fold); plus a later re-homing move; a member crossing $5 (LAES closed $3.53 on 12-03) becomes EP-eligible. Everything else (display, telemetry, shadow, engine-internal) has no tradeable effect.
 - **As built, sub-$5 seeds alone can never make a theme pay**: paying needs 3+ SCORED members at 50+ (or 2 at 80+). The EP readers were NOT changed.
 
-**Open forks left to the operator (not pre-decided, nothing built for them):**
-- **F1 — night-2 staging** (a NEW rule outside this ruling): (a) as built, a seed-born theme Fades on night 2; (b) a member in tonight's weekly top 50 counts as strong. (b) is a SKETCH with open points (needs a persisted seed-born marker or it applies to every theme on the board; a KeyError at the strong-member read for an unscored name; the score of a theme with no scored strong members is undefined) and would widen the money reach above. Replay rec: (b) if he wants the feed, else hold.
+**Forks left to the operator (status 2026-12-03 — F1 ruled (b) "Aligned, go" and built; F3 open):**
+- **F1 — night-2 staging**: RULED (b) 2026-12-03 "Aligned, go" and BUILT — see the F1(b) entry above (marker column, prune hold, the no-scored-strong score, the Nascent pay pin).
 - **F2 — sub-$5 members in the EP readers**: (a) leave them like any member; (b) skip members with last close < $5 in the EP listed set and baskets via one helper (zero EP effect from sub-$5 names). Needs a prod check first: any of the 29 unscored live members under $5 would change EP inputs on day one. Replay rec: (b).
 - **F3 — switch-on**: after a ~$2-3 one-run prod dry run of discovery with seeds over 11-18..12-02 (noise, naming, the mixed-group rate).
 

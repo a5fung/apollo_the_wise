@@ -2263,7 +2263,7 @@ async def _save_themes(themes: list[dict], operator_renames: "OperatorRenames | 
                                if operator_renames.old_name_of(t["name"], today)}
         prior_rows = await conn.fetch("""
             SELECT DISTINCT ON (name)
-                name, days_active, consecutive_accelerating, stage
+                name, days_active, consecutive_accelerating, stage, seed_born
             FROM mi_themes
             WHERE name = ANY($1) AND theme_date < $2
             ORDER BY name, theme_date DESC
@@ -2326,12 +2326,18 @@ async def _save_themes(themes: list[dict], operator_renames: "OperatorRenames | 
                 prior_consec = prior.get("consecutive_accelerating") or 0
                 days_active = prior_days if t["stage"] == "Fading" else prior_days + 1
                 consec_acc = (prior_consec + 1) if t["stage"] == "Accelerating" else 0
+            # Weekly seeds F1(b) (2026-12-03): the seed-born marker is STICKY along the name's lineage —
+            # the dict's own flag (set at birth, copied by the rescore) OR the prior row's (the same
+            # `prior` that already follows #214 / operator renames). ON CONFLICT keeps a TRUE so a
+            # same-night re-run cannot clear it. FALSE everywhere while the toggle has never been ON.
+            seed_born = bool(t.get("seed_born")) or bool((prior or {}).get("seed_born"))
 
             await conn.execute("""
                 INSERT INTO mi_themes
                     (theme_date, name, stage, score, rs_avg, description, tickers,
-                     parent_theme, days_active, consecutive_accelerating, pct_above_20sma)
-                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+                     parent_theme, days_active, consecutive_accelerating, pct_above_20sma,
+                     seed_born)
+                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
                 ON CONFLICT (theme_date, name) DO UPDATE SET
                     stage = EXCLUDED.stage,
                     score = EXCLUDED.score,
@@ -2341,10 +2347,12 @@ async def _save_themes(themes: list[dict], operator_renames: "OperatorRenames | 
                     parent_theme = EXCLUDED.parent_theme,
                     days_active = EXCLUDED.days_active,
                     consecutive_accelerating = EXCLUDED.consecutive_accelerating,
-                    pct_above_20sma = EXCLUDED.pct_above_20sma
+                    pct_above_20sma = EXCLUDED.pct_above_20sma,
+                    seed_born = mi_themes.seed_born OR EXCLUDED.seed_born
             """, t["theme_date"], t["name"], t["stage"],
                 t["score"], t.get("rs_avg"), t["description"], t["tickers"],
-                t.get("parent_theme"), days_active, consec_acc, t.get("pct_above_20sma"))
+                t.get("parent_theme"), days_active, consec_acc, t.get("pct_above_20sma"),
+                seed_born)
 
             # #601 (2026-09-02): the in-memory `renamed_from` dies with this run. Persist the
             # old -> new edge NOW, on the connection that just landed the new name's row —
@@ -4210,9 +4218,15 @@ async def _rescore_existing_theme(
     operator_exempt: "OperatorExempt | None" = None,
     operator_rename_to: "dict | None" = None,
     operator_named: bool = False,
+    weekly_strong: "set[str] | None" = None,
 ) -> tuple[dict | None, list[dict]]:
     """
     Re-score an existing theme using today's RS data.
+    weekly_strong (weekly seeds F1(b), 2026-12-03): tonight's weekly top-50 tickers, passed ONLY for a
+    SEED-BORN theme while `theme_weekly_seeds` is ON (None otherwise = the pre-F1 call, byte-identical).
+    A member in it counts as strong for the coverage test and is not RS-pruned tonight; a theme that
+    passes coverage ONLY through it is pinned at Nascent (it can never pay on weekly strength alone).
+    SSoT: docs/architecture/theme_engine.md 2026-12-03 (weekly seeds F1(b)).
     operator_rename_to (#651 pages, 2026-12-03): his pending rename request for this theme
     ({id, new_name, ...}); applied right AFTER the Mon/Wed/Fri validation block (so it works on
     any weekday and at any member count), through `renamed_from`. operator_named: the theme
@@ -4258,7 +4272,22 @@ async def _rescore_existing_theme(
     missing_rs_tickers: list[str] = []   # in theme but absent from today's RS data
     prune_rule: dict[str, str] = {}      # ticker -> arm that queued it (audit row only; never read by the prune)
 
+    # F1(b): members of a seed-born theme on tonight's weekly top 50 count as strong tonight, so they
+    # are exempt from the RS prune below (a weekly leader off lows scores < 25 at any price — QNT 2-24).
+    _weekly_set = {str(w).upper() for w in weekly_strong} if weekly_strong else set()
+    weekly_members = [t for t in tickers if str(t).upper() in _weekly_set]
+    for tk in weekly_members:
+        _rs_w = (stocks_by_ticker.get(tk) or {}).get("rs_composite")
+        if _rs_w is not None and _rs_w < PRUNE_RS_SOFT:   # a scored member the prune would have read
+            changelog.append({
+                "type": "ticker_prune_held_weekly", "theme": name, "ticker": tk,
+                "rs": _rs_w,
+                "reason": "on tonight's weekly top 50 (seed-born theme) — not RS-pruned tonight",
+            })
+
     for tk in tickers:
+        if tk in weekly_members:
+            continue   # F1(b) hold — see above
         stock = stocks_by_ticker.get(tk)
         if not stock:
             missing_rs_tickers.append(tk)  # collect for history check instead of blindly keeping
@@ -4414,6 +4443,13 @@ async def _rescore_existing_theme(
     # Check how many constituent stocks still show strong RS today
     strong_stocks = [t for t in tickers if t in stocks_by_ticker
                      and stocks_by_ticker[t].get("rs_composite", 0) >= THEME_RS_MIN]
+    # F1(b): the unchanged test reads `rs_strong` (real scores only — elite pair, the pay pin below);
+    # the coverage count reads `strong_stocks`, which adds tonight's weekly-strong members (scored or
+    # not). Without `weekly_strong` the two lists are the same list: the pre-F1 path exactly.
+    rs_strong = strong_stocks
+    if weekly_members:
+        _rs_set = set(rs_strong)
+        strong_stocks = rs_strong + [t for t in tickers if t in weekly_members and t not in _rs_set]
 
     # Sanitize existing description — don't carry forward Haiku garbage or Perplexity failures
     existing_desc = theme.get("description", "")
@@ -4421,8 +4457,11 @@ async def _rescore_existing_theme(
         existing_desc = ""
 
     # A theme is Fading if it lacks strong stocks — but 2 elite stocks (RS 80+) is enough
-    avg_strong_rs = (sum(stocks_by_ticker[t]["rs_composite"] for t in strong_stocks) / len(strong_stocks)) if strong_stocks else 0
-    is_elite_pair = len(strong_stocks) >= 2 and avg_strong_rs >= 80
+    avg_strong_rs = (sum(stocks_by_ticker[t]["rs_composite"] for t in rs_strong) / len(rs_strong)) if rs_strong else 0
+    is_elite_pair = len(rs_strong) >= 2 and avg_strong_rs >= 80
+    # F1(b): passes coverage ONLY through weekly-strong members -> alive but pinned at Nascent below.
+    held_by_weekly = (len(rs_strong) < THEME_COVERAGE_MIN and not is_elite_pair
+                      and len(strong_stocks) >= THEME_COVERAGE_MIN)
 
     if len(strong_stocks) < THEME_COVERAGE_MIN and not is_elite_pair:
         fading_days = await _count_consecutive_fading(name, tickers=tickers)
@@ -4449,10 +4488,17 @@ async def _rescore_existing_theme(
             # "never split a sub-theme further" guard below) see it too.
             "parent_theme": theme.get("parent_theme"),
             "renamed_from": renamed_from,   # #214 — see _apply_mass_flag_rename
+            **({"seed_born": True} if theme.get("seed_born") else {}),   # F1(b) marker carry
         }, changelog
 
-    # Momentum score (50%): trimmed mean RS composite of strong constituents
-    rs_scores = [stocks_by_ticker[t].get("rs_composite", 0) for t in strong_stocks]
+    # Momentum score (50%): trimmed mean RS composite of strong constituents.
+    # F1(b): REAL scores only — an unscored weekly-strong member (absent from stocks_by_ticker, or
+    # None) is left out, never RS 0 and never a KeyError; none scored -> momentum 0, rs_avg NULL.
+    if weekly_members:
+        rs_scores = [stocks_by_ticker[t]["rs_composite"] for t in strong_stocks
+                     if t in stocks_by_ticker and stocks_by_ticker[t].get("rs_composite") is not None]
+    else:
+        rs_scores = [stocks_by_ticker[t].get("rs_composite", 0) for t in strong_stocks]
     momentum = trimmed_mean(rs_scores)
     momentum_score = min(momentum / 100 * 50, 50)
 
@@ -4539,6 +4585,13 @@ async def _rescore_existing_theme(
             )
             stage = prev_stage
 
+    # F1(b) pay pin: a theme alive ONLY through weekly-strong members is pinned at Nascent — never
+    # Fading by score (the point of the rule) and never a paying stage (Accelerating / Mainstream):
+    # a theme pays only through 3+ SCORED members at 50+ (or 2 at 80+). Breadth decay below still acts.
+    if held_by_weekly and stage != "Nascent":
+        logger.info(f"Theme '{name}': {stage} → Nascent (held by weekly-strong members only, F1(b))")
+        stage = "Nascent"
+
     # Breadth decay override — two days below threshold forces Fading regardless
     # of RS signal. Catches themes where members have rolled over even though
     # smoothed score still looks healthy.
@@ -4604,13 +4657,14 @@ async def _rescore_existing_theme(
         "name": name,
         "stage": stage,
         "score": total_score,
-        "rs_avg": round(momentum, 1),
+        "rs_avg": (None if (weekly_members and not rs_scores) else round(momentum, 1)),
         "description": description,
         "tickers": final_tickers,
         "pct_above_20sma": pct_breadth,
         # #471: see the Fading-branch return above — same carry-forward.
         "parent_theme": theme.get("parent_theme"),
         "renamed_from": renamed_from,   # #214 — see _apply_mass_flag_rename
+        **({"seed_born": True} if theme.get("seed_born") else {}),   # F1(b) marker carry
     }, changelog
 
 
@@ -8484,6 +8538,7 @@ async def _load_weekly_seeds(
     globally_banned: set[str],
     already_pooled: set[str],
     stocks_by_ticker: dict[str, dict],
+    tonight_prefetched: list[dict] | None = None,
 ) -> list[dict]:
     """Build tonight's weekly-leader seed pool (toggle `theme_weekly_seeds` ON only). Two reads of
     the SAME list (tonight, and the session before), the pure admission rule, then the enrichment a
@@ -8491,10 +8546,14 @@ async def _load_weekly_seeds(
     name is silently dropped by discovery). Seeds go to DISCOVERY ONLY: never the assignment pool,
     never `elite_covered`. FAIL-OPEN: any error costs the night its seeds (audited), never the run."""
     try:
-        tonight, previous = await asyncio.gather(
-            get_rs_weekly_leaders(today_str),
-            get_rs_weekly_leaders(today_str, sessions_back=1),
-        )
+        if tonight_prefetched is not None:   # read once before the rescore (F1(b)) — same list
+            tonight = list(tonight_prefetched)
+            previous = await get_rs_weekly_leaders(today_str, sessions_back=1)
+        else:
+            tonight, previous = await asyncio.gather(
+                get_rs_weekly_leaders(today_str),
+                get_rs_weekly_leaders(today_str, sessions_back=1),
+            )
         admitted = _weekly_seed_admissions(
             tonight, previous, covered, revalidated_out, globally_banned, already_pooled)
         tickers = [r["ticker"] for r in admitted]
@@ -11498,10 +11557,36 @@ async def run_theme_engine(
             kw["operator_named"] = True
         return kw
 
+    # Weekly seeds (toggle `theme_weekly_seeds`, ships OFF, fail-closed) — read ONCE, here, because
+    # F1(b) (2026-12-03) needs tonight's weekly top 50 in the rescore below: a SEED-BORN theme's
+    # members on it count as strong. The same list is reused by the seed pool (Step 1.9). OFF = no
+    # query and every rescore gets the pre-F1 call. A failed read is audited; seed-born themes are
+    # then staged as before for the night (and the seed pool retries its own read).
+    weekly_seeds_on = await get_theme_weekly_seeds_enabled()
+    weekly_tonight: list[dict] | None = None
+    weekly_strong: set[str] | None = None
+    if weekly_seeds_on:
+        try:
+            weekly_tonight = list(await get_rs_weekly_leaders(today_str))
+            weekly_strong = {str(r.get("ticker") or "").upper() for r in weekly_tonight} - {""}
+        except Exception as e:  # loud-ok: fail-open — seed-born themes staged pre-F1 tonight, audited
+            logger.warning(f"Theme engine: weekly top-50 read for F1 staging failed: {type(e).__name__}: {e}")
+            await log_audit_event(
+                THEME_WEEKLY_SEEDS_FAILED,
+                summary=f"weekly top-50 read for seed-born staging raised ({type(e).__name__}) — staged pre-F1 tonight",
+                detail=f"{type(e).__name__}: {e}",
+            )
+            weekly_tonight, weekly_strong = None, None
+
+    def _weekly_kw(theme: dict) -> dict:
+        if weekly_strong is not None and theme.get("seed_born"):
+            return {"weekly_strong": weekly_strong}
+        return {}
+
     rescore_results = await asyncio.gather(*[
         _rescore_existing_theme(theme, stocks_by_ticker, today, theme_exclusions=theme_exclusions,
                                 protected=protected_set, operator_exempt=operator_exempt,
-                                **_operator_rename_kw(theme["name"]))
+                                **_operator_rename_kw(theme["name"]), **_weekly_kw(theme))
         for theme in existing
     ])
 
@@ -11728,11 +11813,11 @@ async def run_theme_engine(
     # audit key: the run is byte-identical. Placed BEFORE the co-movement context load so the
     # tape prices the seeds. SSoT: docs/architecture/theme_engine.md 2026-12-03 (weekly seeds).
     weekly_seeds: list[dict] | None = None
-    if await get_theme_weekly_seeds_enabled():
+    if weekly_seeds_on:   # read once before the rescore (F1(b))
         weekly_seeds = await _load_weekly_seeds(
             today_str, covered_tickers, revalidated_out, globally_banned,
             {s["ticker"] for s in [*uncovered, *velocity_leaders, *turners]},
-            stocks_by_ticker)
+            stocks_by_ticker, tonight_prefetched=weekly_tonight)
         logger.info(f"Theme engine: {len(weekly_seeds)} weekly-leader seeds for discovery")
 
     # --- Step 2a: Carryforward deterministic-remove pass (2026-05-15) ---
@@ -12282,6 +12367,13 @@ async def run_theme_engine(
         if len(_nb_kept) != len(_nb):
             _nb_drop = {id(t) for t in _nb} - {id(t) for t in _nb_kept}
             all_themes = [t for t in all_themes if id(t) not in _nb_drop]
+        # F1(b) (2026-12-03): mark the surviving NEWBORNS that hold a seed as seed-born — persisted
+        # (`mi_themes.seed_born`) so from night 2 their weekly-top-50 members count as strong. Only a
+        # newborn: a live theme that absorbed a seed is never marked (it keeps its own staging).
+        _seed_tk = {s["ticker"].upper() for s in weekly_seeds}
+        for t in _nb_kept:
+            if any(str(m).upper() in _seed_tk for m in (t.get("tickers") or [])):
+                t["seed_born"] = True
 
     # --- Step 4d (#655, 2026-10-10, operator "ok"): FAIL-ONLY FOLD of 2-3-member themes ---
     # Here because membership is final (merges, cap, splits, Arm B done) and nothing is saved yet:
