@@ -8383,7 +8383,8 @@ def _weekly_seed_admissions(
     - covered by any theme (every stage incl. Fading — same set the discovery pools use);
     - removed by membership validation THIS run (same-run re-assignment guard);
     - globally banned (untrusted description);
-    - already in a discovery pool (uncovered / velocity / turners) or the assignment pool.
+    - already in a discovery pool (uncovered / velocity / turners). A name in the ASSIGNMENT pool
+      only stays a seed until the assignment pass places it (run_theme_engine drops it then).
 
     Returns tonight's rows (rank, close, ret_1w, ...) sorted by rank then ticker, so prompts and
     audit rows are deterministic. Rows lacking a ticker are ignored."""
@@ -8524,6 +8525,10 @@ async def _load_weekly_seeds(
                               "close": st.get("close"), "ret_1w": st.get("ret_1w"),
                               "rs": st.get("rs_composite")} for st in stocks],
                 "n_tonight": len(tonight), "n_previous": len(previous),
+                # Which sessions the two lists really are (a late close load would make "tonight"
+                # silently yesterday's list — the verify reads these against the run date).
+                "as_of_tonight": (tonight[0].get("as_of") if tonight else None),
+                "as_of_previous": (previous[0].get("as_of") if previous else None),
             }, default=str),
         )
         return stocks
@@ -12284,6 +12289,19 @@ async def run_theme_engine(
             summary=f"Small-theme fold pass raised — nothing folded tonight ({type(e).__name__})",
             detail=f"{type(e).__name__}: {e}",
         )
+
+    if weekly_seeds:
+        # The 3-name guard a THIRD and last time, on tonight's NEWBORNS only, once membership is final
+        # (Pass-1 protect-strip, the per-stock cap, Arm B and the fold all ran above and the cap can
+        # strip a non-seed member from a 3-name seed theme, leaving a seed pair PRUNE_MIN_TICKERS (2)
+        # keeps). A theme already on the board before discovery (`existing_names`) is never dropped
+        # here. A newborn has no persisted row, so dropping it needs no Retired row.
+        _nb = [t for t in all_themes if t["name"] not in existing_names]
+        _nb_kept = await _apply_weekly_seed_guard(
+            _nb, {s["ticker"] for s in weekly_seeds}, "after merges and caps")
+        if len(_nb_kept) != len(_nb):
+            _nb_drop = {id(t) for t in _nb} - {id(t) for t in _nb_kept}
+            all_themes = [t for t in all_themes if id(t) not in _nb_drop]
 
     # Synthesize Retired rows for previously-active themes that were dropped
     # during merge passes (Pass1 protect_strip → cap_drop, or Pass1.5

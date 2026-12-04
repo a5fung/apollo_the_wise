@@ -350,6 +350,8 @@ async def test_engine_on_seeds_reach_discovery_only_and_a_three_name_seed_theme_
     assert "Quantum Pure-Plays" in [t["name"] for t in saved]       # 3 members: kept
     rows = [c for c in audits.await_args_list if c.args and c.args[0] == "theme_weekly_seeds_admitted"]
     assert len(rows) == 1 and "3 admitted (2 under $5, 3 unscored)" in rows[0].kwargs["summary"]
+    # The row names the sessions the two lists are (a late close load must be visible).
+    assert '"as_of_tonight": "2026-07-27"' in rows[0].kwargs["detail"]
 
 
 @pytest.mark.asyncio
@@ -398,6 +400,52 @@ async def test_engine_on_a_member_cut_by_birth_validation_re_triggers_the_three_
     assert "Quantum Pure-Plays" not in [t["name"] for t in saved]
     thin = [c for c in audits.await_args_list if c.args and c.args[0] == "theme_weekly_seeds_dropped_thin"]
     assert thin and "after birth strips" in thin[-1].kwargs["summary"]
+
+
+@pytest.mark.asyncio
+async def test_engine_on_the_real_per_stock_cap_cutting_a_seed_theme_to_two_re_triggers_the_guard(monkeypatch):
+    """Review fix 2026-12-03: the per-stock cap (MAX_THEMES_PER_STOCK = 2) runs AFTER the second guard
+    and strips EX1 from the two lowest-scored themes holding it; the seed theme {LAES, XNDU, EX1}
+    falls to the seed PAIR {LAES, XNDU}, which PRUNE_MIN_TICKERS (2) keeps. The REAL cap runs here
+    (the harness stubs it as identity). The seed-free pair the same cap leaves ("Beta") is kept —
+    today's rule. MUTATION: delete the third `_apply_weekly_seed_guard` call and this reddens."""
+    real_cap = te._enforce_max_themes_per_stock
+    names = [_row("LAES", 1, 3.01), _row("XNDU", 5, 2.56)]
+    saved, _d, _a, audits = _drive_engine(
+        monkeypatch, mode="off",
+        discovered=[{"name": "Alpha", "tickers": ["EX1", "L00", "L01"], "thesis": "t"},
+                    {"name": "Beta", "tickers": ["EX1", "L02", "L03"], "thesis": "t"},
+                    {"name": "Quantum Trio", "tickers": ["LAES", "XNDU", "EX1"], "thesis": "t"}])
+    monkeypatch.setattr(te, "_enforce_max_themes_per_stock", real_cap)
+    _wire_seeds(monkeypatch, on=True, tonight=names, previous=names)
+    await te.run_theme_engine(trade_date=_MON)
+    born = {t["name"]: t["tickers"] for t in saved}
+    assert "Quantum Trio" not in born
+    assert born.get("Beta") == ["L02", "L03"]            # the cap really ran; a seed-free pair stays
+    thin = [c for c in audits.await_args_list if c.args and c.args[0] == "theme_weekly_seeds_dropped_thin"]
+    assert thin and "after merges and caps" in thin[-1].kwargs["summary"]
+
+
+@pytest.mark.asyncio
+async def test_the_last_guard_never_drops_a_theme_that_was_on_the_board_before_discovery(monkeypatch):
+    """The third guard is for tonight's NEWBORNS only: a live theme that a merge left holding a seed
+    under 3 members is not dropped by it (dropping a live theme would retire it). MUTATION: run the
+    guard over the whole board and this reddens."""
+    names = [_row("LAES", 1, 3.01), _row("XNDU", 5, 2.56)]
+    saved, _d, _a, _au = _drive_engine(
+        monkeypatch, mode="off",
+        discovered=[{"name": "Quantum Trio", "tickers": ["LAES", "XNDU", "L00"], "thesis": "t"}])
+    _wire_seeds(monkeypatch, on=True, tonight=names, previous=names)
+
+    async def _absorb(themes, *a, **k):     # a merge folds the newborn into the live theme, which
+        out = [t for t in themes if t["name"] != "Quantum Trio"]   # is then left at 2 members
+        for t in out:
+            if t["name"] == "Existing Live Theme":
+                t["tickers"] = ["EX1", "LAES"]
+        return out
+    monkeypatch.setattr(te, "_merge_overlapping_themes", AsyncMock(side_effect=_absorb))
+    await te.run_theme_engine(trade_date=_MON)
+    assert {t["name"]: t["tickers"] for t in saved}.get("Existing Live Theme") == ["EX1", "LAES"]
 
 
 def _wide_board(monkeypatch, *, assigned):
