@@ -598,3 +598,92 @@ def test_the_floor_skips_the_name_before_any_ep_candidate_list_is_built():
     assert isinstance(guard.body[-1], ast.Continue), "the floor no longer skips the name"
     assert set(appended) == {"candidates", "_rt_universe"}
     assert guard.lineno < min(appended.values()), "a candidate list is built BEFORE the price floor"
+
+
+# ── #793 F3 fix (2026-12-04): seeds spread across calls also meet in one extra call ─────────────
+
+def _f3_pools(seeds=("LAES", "QNT", "XNDU"), seed_secs=("Basic Materials", "Industrials", "Utilities")):
+    secs = ["Basic Materials", "Energy", "Healthcare", "Technology", "Utilities"]
+    unc = [{"ticker": f"U{i:02d}", "sector": secs[i % len(secs)]} for i in range(40)]
+    sd = [{"ticker": t, "sector": seed_secs[i % len(seed_secs)], "weekly_seed": True}
+          for i, t in enumerate(seeds)]
+    return {"uncovered": unc, "velocity": [], "turner": [], "elite": [], "weekly_seeds": sd}
+
+
+def test_spread_seeds_get_one_extra_call_together_and_keep_their_sector_place():
+    """The 12-04 dry-run PQC case: LAES / QNT / XNDU carry three sector labels, so the sector sort
+    spreads them. Each keeps its place (seed + same-sector peers stay whole) AND all three meet."""
+    pools = _f3_pools()
+    batches = te._partition_discovery_pools(pools, [], te._DISCOVERY_LLM_BATCH_STOCKS)
+    assert sum(1 for b in batches if b["weekly_seeds"]) > 1
+    extra = te._seed_together_batches(batches, pools["weekly_seeds"], te._DISCOVERY_LLM_BATCH_STOCKS)
+    assert len(extra) == 1
+    assert [s["ticker"] for s in extra[0]["weekly_seeds"]] == ["LAES", "QNT", "XNDU"]
+    assert set(extra[0]) == set(batches[0]) and not any(extra[0][k] for k in extra[0] if k != "weekly_seeds")
+
+
+def test_no_extra_call_when_seeds_already_share_one_call():
+    pools = _f3_pools(seed_secs=("Technology",))
+    batches = te._partition_discovery_pools(pools, [], te._DISCOVERY_LLM_BATCH_STOCKS)
+    assert sum(1 for b in batches if b["weekly_seeds"]) == 1
+    assert te._seed_together_batches(batches, pools["weekly_seeds"], te._DISCOVERY_LLM_BATCH_STOCKS) == []
+
+
+def test_extra_seed_calls_never_exceed_the_cap():
+    cap = te._DISCOVERY_LLM_BATCH_STOCKS
+    seeds = tuple(f"S{i:02d}" for i in range(cap + 5))
+    pools = _f3_pools(seeds=seeds, seed_secs=("Technology", "Utilities"))
+    batches = te._partition_discovery_pools(pools, [], cap)
+    extra = te._seed_together_batches(batches, pools["weekly_seeds"], cap)
+    assert [len(b["weekly_seeds"]) for b in extra] == [14, 13]  # 27 seeds -> even halves
+
+
+def test_discovery_runs_the_extra_seed_call_and_off_runs_none(monkeypatch):
+    seen = []
+
+    async def _single(unc, existing, sbt, vel, tur, eli, **kw):
+        seen.append([s["ticker"] for s in (kw.get("weekly_seeds") or [])])
+        return []
+    monkeypatch.setattr(te, "_discover_new_themes_single", _single)
+    monkeypatch.setattr(te, "_log_discovery_shown_and_declined", AsyncMock())
+    audit = AsyncMock()
+    monkeypatch.setattr(te, "log_audit_event", audit)
+    pools = _f3_pools()
+    sbt = {s["ticker"]: s for k in pools for s in pools[k]}
+    asyncio.run(te._discover_new_themes(pools["uncovered"], [], sbt, weekly_seeds=pools["weekly_seeds"]))
+    assert ["LAES", "QNT", "XNDU"] in seen
+    rows = [c for c in audit.await_args_list if c.args and c.args[0] == "theme_weekly_seeds_extra_call"]
+    assert len(rows) == 1 and "3 seeds together" in rows[0].kwargs["summary"]
+    n_on = len(seen)
+    audit.reset_mock()
+    seen.clear()
+    asyncio.run(te._discover_new_themes(pools["uncovered"], [], sbt))
+    assert len(seen) == n_on - 1 and all(x == [] for x in seen)
+    assert not audit.await_args_list
+
+
+def test_the_extra_call_prompt_really_shows_all_seeds_together(monkeypatch):
+    """Through the real single-call renderer (fake client): the extra call is a real discovery call
+    whose prompt lists LAES, QNT and XNDU in the weekly-leaders block — not an early return."""
+    pools = _f3_pools()
+    _desc(monkeypatch, *[s["ticker"] for k in pools for s in pools[k]])
+    client, calls = _client([])
+    monkeypatch.setattr(te, "_get_anthropic_client", lambda: client)
+    monkeypatch.setattr(te, "_log_discovery_shown_and_declined", AsyncMock())
+    monkeypatch.setattr(te, "log_audit_event", AsyncMock())
+    sbt = {s["ticker"]: s for k in pools for s in pools[k]}
+    asyncio.run(te._discover_new_themes(pools["uncovered"], [], sbt, weekly_seeds=pools["weekly_seeds"]))
+    texts = [_prompt_text(c["messages"][0]["content"]) for c in calls]
+    together = [t for t in texts if all(f"- {tk} (" in t for tk in ("LAES", "QNT", "XNDU"))]
+    assert together and "WEEKLY LEADERS NOT IN ANY ACTIVE THEME" in together[0]
+
+
+def test_an_extra_call_theme_repeating_a_regular_group_is_dropped():
+    regular = [{"name": "Protein Degraders", "tickers": ["KYMR", "LYCA", "KRSA"]}]
+    extra = [{"name": "Degrader Biotech", "tickers": ["LYCA", "KRSA", "CBLL"]},
+             {"name": "Quantum Security", "tickers": ["LAES", "QNT", "XNDU"]},
+             {"name": "Protein Degraders", "tickers": ["LYCA", "KRSA", "NEW1"]},
+             {"name": "Degrader Platform Wave", "tickers": ["LYCA", "KRSA", "N1", "N2"]}]
+    kept, dropped = te._drop_redundant_seed_call_themes(extra, regular)
+    assert [t["name"] for t in dropped] == ["Degrader Biotech"]
+    assert [t["name"] for t in kept] == ["Quantum Security", "Protein Degraders", "Degrader Platform Wave"]

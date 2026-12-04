@@ -1148,6 +1148,17 @@ demoting a theme and stripping its tickers' EP bonus is the opposite of a no-op.
 
 ## Change log
 
+### 2026-12-04 — weekly seeds F3: seeds spread across discovery calls also meet in ONE extra call (operator "Go with rec" 12-04; toggle `theme_weekly_seeds`, OFF = unchanged)
+
+- **Problem** (prod dry run `scripts/probes/_pqc_seed_dry_run_1204/report_1204.md`, $0.38): production's sector-sorted
+  ≤22-name partition split 4 of 10 proposed seed groups across calls — all four were seed-only groups whose sector labels
+  differ (PQC quantum LAES/QNT/XNDU; AI power; battery storage ×2). A group split across calls can be proposed by neither half.
+- **Fix** — `_seed_together_batches` (pure): the partition is untouched (seeds keep their sector place, so seed + same-sector
+  peer groups — KYMR+LYCA+KRSA biotech, AVEX+RCAT+AADX drones — stay whole); when seeds land in >1 call, one EXTRA call
+  holds all seeds (even halves when >22). A group proposed in two calls is folded by the member-overlap merge.
+- **Rejected:** one seed atom in the partition — replay split 6 of 10 (pulled seeds off their peers).
+- **Replay on the stored production split:** 0 of 10 split; 11 extra calls over 10 nights (~$0.04/night).
+
 ### 2026-12-03 — weekly seeds F1(b): a SEED-BORN theme's members on tonight's weekly top 50 count as strong from night 2 (operator ruling 2026-12-03 "Aligned, go"; same toggle `theme_weekly_seeds`, OFF = byte-identical)
 
 **Trigger.** The replay (`scripts/probes/_pqc_1203/replay_p1.md` §3) showed a seed-born theme reads Nascent one night and

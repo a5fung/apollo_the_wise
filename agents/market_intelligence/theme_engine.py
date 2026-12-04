@@ -101,6 +101,7 @@ from agents.market_intelligence.audit_events import (
     THEME_PASS1_5_OPERATOR_EXEMPT, THEME_PASS1_5_OPERATOR_EXEMPT_ERROR,
     THEME_SECTOR_FILTER_FLOOR_KEPT, THEME_SECTOR_FILTER_OPERATOR_EXEMPT, THEME_DISSOLVE_OPERATOR_EXEMPT,
     THEME_WEEKLY_SEEDS_ADMITTED, THEME_WEEKLY_SEEDS_DROPPED_THIN, THEME_WEEKLY_SEEDS_FAILED,
+    THEME_WEEKLY_SEEDS_EXTRA_CALL,
 )
 from shared.llm_response import content_block_types, first_text, is_truncated, stop_reason
 from shared.output_ceilings import max_tokens_for
@@ -7212,6 +7213,54 @@ async def _run_join_carry(
     return totals
 
 
+def _seed_together_batches(batches: list[dict], seeds: list[dict], cap: int) -> list[dict]:
+    """#793 F3 (2026-12-04): EXTRA discovery call(s) holding all of tonight's weekly seeds together,
+    when the sector-sorted partition spread them across calls. Pure.
+
+    Why an extra call and not one seed atom: the 12-04 dry run (10 nights, 10 seed themes) found
+    two shapes. All-seed groups across sector labels (PQC quantum LAES/QNT/XNDU; AI power; battery
+    storage x2) were split by the sector sort — 4 of 10. Seed + same-sector candidate groups
+    (KYMR+LYCA+KRSA biotech; AVEX+RCAT+AADX drones) were kept whole BY the sector sort; forcing
+    every seed into one atom pulls them off their peers and split 6 of 10. Seeds therefore keep
+    their sector place AND meet each other here: 0 of 10 split. A group proposed in both calls is
+    folded by the member-overlap merge downstream. Seeds render twice (output-bound: each extra
+    call holds <= cap names)."""
+    if not seeds:
+        return []
+    if sum(1 for b in batches if b.get("weekly_seeds")) <= 1:
+        return []
+    keys = [k for k in (batches[0] if batches else {}) if k != "clusters"]
+    n_calls = -(-len(seeds) // cap)
+    size = -(-len(seeds) // n_calls)          # even halves, never a 22 + 1 split
+    out = []
+    for i in range(0, len(seeds), size):
+        b = {k: [] for k in keys}
+        b["weekly_seeds"] = list(seeds[i:i + size])
+        b["clusters"] = []
+        out.append(b)
+    return out
+
+
+def _drop_redundant_seed_call_themes(themes: list[dict], regular: list[dict]) -> tuple[list[dict], list[dict]]:
+    """An extra seeds-together call exists for groups the regular calls could NOT form. A theme from
+    it sharing >= 2 members, AND more than half of its own members, with a theme a regular call
+    already proposed is the same group seen twice (a larger group a regular call only fragmented is
+    kept) (the overlap merge needs 3 shared names, so a 3-name pair sharing 2 would survive as a
+    near-duplicate newborn) — drop it; the regular call's version, with its sector peers, stands.
+    A same-NAME theme is left to the driver's union. Pure. Returns (kept, dropped)."""
+    reg = [(str(t.get("name") or "").strip().lower(), set(t.get("tickers") or [])) for t in regular]
+    kept: list[dict] = []
+    dropped: list[dict] = []
+    for t in themes:
+        name = str(t.get("name") or "").strip().lower()
+        mem = set(t.get("tickers") or [])
+        if any(n != name and len(mem & m) >= 2 and len(mem & m) * 2 > len(mem) for n, m in reg):
+            dropped.append(t)
+        else:
+            kept.append(t)
+    return kept, dropped
+
+
 def _partition_discovery_pools(
     pools: dict[str, list[dict]],
     correlation_clusters: list[dict],
@@ -7628,12 +7677,16 @@ async def _discover_new_themes(
         _pools_in["weekly_seeds"] = weekly_seeds
     batches = _partition_discovery_pools(
         _pools_in, correlation_clusters or [], _DISCOVERY_LLM_BATCH_STOCKS)
+    n_regular = len(batches)
+    if _seeds_on:
+        batches = batches + _seed_together_batches(batches, weekly_seeds, _DISCOVERY_LLM_BATCH_STOCKS)
     logger.info(
         f"Theme discovery: {total} candidates → {len(batches)} batches of "
         f"≤{_DISCOVERY_LLM_BATCH_STOCKS} rendered stocks (output-bounding batching)")
 
     merged: dict[str, dict] = {}
-    for b in batches:
+    extra_redundant: list[dict] = []
+    for bi, b in enumerate(batches):
         themes = await _discover_new_themes_single(
             b["uncovered"], existing_themes, stocks_by_ticker,
             b["velocity"], b["turner"], b["elite"],
@@ -7642,6 +7695,9 @@ async def _discover_new_themes(
             globally_banned=globally_banned, recall_mode=recall_mode,
             advisor_state=advisor_state, comove_ctx=comove_ctx,
             weekly_seeds=b.get("weekly_seeds", []) if _seeds_on else None)
+        if bi >= n_regular:
+            themes, redundant = _drop_redundant_seed_call_themes(themes, list(merged.values()))
+            extra_redundant.extend(redundant)
         for t in themes:
             key = (t.get("name") or "").strip().lower()
             if key in merged:
@@ -7654,6 +7710,19 @@ async def _discover_new_themes(
             else:
                 merged[key] = dict(t)
     _out = list(merged.values())
+    if len(batches) > n_regular:
+        _extra = batches[n_regular:]
+        await log_audit_event(
+            THEME_WEEKLY_SEEDS_EXTRA_CALL,
+            summary=(f"weekly seeds: spread over {sum(1 for b in batches[:n_regular] if b.get('weekly_seeds'))} "
+                     f"of {n_regular} discovery calls -> {len(_extra)} extra call(s) with all "
+                     f"{sum(len(b['weekly_seeds']) for b in _extra)} seeds together; "
+                     f"{len(extra_redundant)} redundant theme(s) dropped"),
+            detail=json.dumps({"n_regular": n_regular,
+                               "extra_seeds": [[s["ticker"] for s in b["weekly_seeds"]] for b in _extra],
+                               "redundant": [{"name": t.get("name"), "tickers": t.get("tickers")}
+                                             for t in extra_redundant]}, default=str),
+        )
     # ⚠ scratchpads MUST be passed here too. The single-batch path above passed them
     # and this one did not, so the #486 instrument recorded an empty list on every
     # production run — `_DISCOVERY_LLM_BATCH_STOCKS` is 22 and the nightly pool is

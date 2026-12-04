@@ -405,6 +405,9 @@ THEME_PARENT_PASS_ERROR = "theme_parent_pass_error"             # adjudication r
 THEME_WEEKLY_SEEDS_ADMITTED = "theme_weekly_seeds_admitted"
 THEME_WEEKLY_SEEDS_DROPPED_THIN = "theme_weekly_seeds_dropped_thin"
 THEME_WEEKLY_SEEDS_FAILED = "theme_weekly_seeds_error"
+# EXTRA_CALL (#793 F3, 2026-12-04): one row per run whose seeds spread over >1 discovery call and got
+# the extra seeds-together call — the discriminating live signal for F3.
+THEME_WEEKLY_SEEDS_EXTRA_CALL = "theme_weekly_seeds_extra_call"
 
 # ── #655 rule B: a weak-Fading theme under 3 members retires the night it is weak (2026-10-04,
 # operator "aligned"; behind `theme_small_fading_retire`, DEFAULT ON). One row PER retirement so
