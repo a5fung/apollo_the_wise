@@ -1,0 +1,22 @@
+SET
+PAGES
+id|group_key|trigger_date|bucket|theme_name|group_name|seed_name|event_tickers|add_tickers|rename_to|token|created_at|sent_at|added_tickers|add_done_at|add_done_by|rename_done_at|rename_done_by|sub_done_at|sub_done_by
+1|cybersecurity-sector|2026-12-03|same_move|Network Security & Zero-Trust Edge|cybersecurity sector rally||{CRWD,FTNT,NET,NTSK}|{}||b0da6e4583f99d08|2026-12-04 23:20:03.947036+00|2026-12-04 23:20:04.402619+00|{}||||||
+2|quantum-computing-sector|2026-12-03|same_move|Quantum Computing Hardware Pure-Plays|quantum-sector rebound||{IONQ,RGTI}|{}||25a397dd98204302|2026-12-04 23:20:04.40643+00|2026-12-04 23:20:04.866671+00|{}||||||
+(2 rows)
+SEEDBORN
+column_name
+seed_born
+(1 row)
+F2ERR
+count
+0
+(1 row)
+COT
+NEWSERR
+ERROR:  column "created_at" does not exist
+LINE 1: SELECT * FROM mi_cot_news_watch WHERE created_at >= '2026-12...
+                                              ^
+HINT:  Perhaps you meant to reference the column "mi_cot_news_watch.updated_at".
+event_type|created_at|left
+(0 rows)

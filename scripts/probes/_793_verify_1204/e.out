@@ -1,0 +1,7 @@
+SET
+event_type|created_at|left
+cot_daily|2026-12-04 22:15:18.499418+00|{"day": "2026-12-04", "alerts": 7, "sent": true, "held": false, "calendar_abroad": {"rows": {"australia": 1}, "errors": {}}, "newest_report": "2026-11-24", "stale": false, "report_date": "2026-11-24", "set_up_markets": 17, "no_price_data": [], "no_bar_today": [], "errors": {}, "closes": {"australian_dollar": {"close": 0.6583499908447266, "prev_close": 0.6624500155448914, "z": -0.752989676727948}, "coffee": {"close": 267.45001220703125, "prev_close": 275.3500061035156, "z": -1.1716707398240278}, "copper": {"close": 5.676499843597412, "prev_close": 5.618000030517578, "z": 0.4287273124385716}, "c
+(1 row)
+count
+0
+(1 row)

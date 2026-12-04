@@ -2745,3 +2745,12 @@ EVIDENCE:
 - Australia half: the 12-03 17:15:22 ET `cot_daily` row reads `ok`, `calendar_abroad: {"rows": {"australia": 1}, "errors": {}}`, 9 alerts, sent True, no errors (`scripts/probes/_791_1203/q.out`). Before this deploy, Australia was read on Mondays only, and 12-03 is a Thursday.
 - WOULD-FAIL-IF checked: the audit row has an Australian read with no error; the /setup reply went to the paper chat, not the main chat.
 ACCEPTED-PARTIAL: the ✅/➖ opening line of the Telegram alert is not stored in the audit row and was not seen here; it is not part of the DoD.
+
+## #735 — COT news watch: the jobs report (NFP) 12-04 judged on the card (2026-12-04)
+BAR: "NFP 12-04 judged on the card with the pre-release forecast, verdict matching a hand re-derivation for 2 markets"
+EVIDENCE:
+- `mi_cot_news_watch` holds judged NFP 12-04 rows for every set-up market; `forecast_seen_at` 2026-12-03 22:15 UTC (before the 08:30 ET release); payrolls -6K vs 90K, unemployment 4.0% vs 4.1% (`scripts/probes/_793_verify_1204/c.out`).
+- Hand re-derivation (`cot_family.watch_verdict`; `direction` = set-up side, the crowd is opposite): Swiss Franc short set-up (crowd long), close DOWN 0.13, news no clear read -> `against_unread`, alerted; Australian Dollar long set-up (crowd short), close DOWN 0.75 -> `no_failure`. Both match the stored rows.
+- Rendered card (portfolio-app2 `cot_view.watch_lines` on the live `apollo_cot_snapshot.json`, as of 17:40 ET): same figures and verdicts, e.g. Swiss Franc "Closed DOWN on a news day; the news had no clear read. A failure by the live rule only · alert sent".
+- WOULD-FAIL-IF checked: forecast seen before 08:30 ET; card figures = verdict figures; the 17:15 ET `cot_daily` row has `errors: {}`.
+NOTE: a 96K payrolls miss scored "in line" because the better unemployment figure offsets it in the combined score (surprise -0.16); filed nowhere new, raised to him in chat.
