@@ -78,6 +78,12 @@ only: one key covered two events (NTSK 11-19 earnings sympathy, NET 12-03 the NS
   GATE for every new page kind: D within PAGE_WINDOW_DAYS (so the first run after a deploy
   pages nothing from history), no sent page for (key, D), and theme-sized — |E| >= 3, or |N|
   reaches 3 for the first time on D. First hit wins (`classify_group`):
+    0. LIVE HOLDER (fix 2026-12-03): when T is unmatched or not live, ONE live theme (any
+       non-Retired stage, Fading included) holding >= 2 and >= half of E — or of G, or of N —
+       IS T, and 1/3 (and silent/deferred) apply to it. A retired match never wins over a live
+       theme holding the names (the quantum key matched the retired 'Quantum Computing
+       Pure-Plays' while the live 'Quantum Computing Hardware Pure-Plays' held IONQ/QNT/RGTI:
+       a duplicate Promote). Two themes tying at the bar fall through to "spans".
     1. T matched and live, and (P(T) >= SAME_MOVE_SHARE or echo or the group's name is one
        sector's day — `is_sector_day_label`, "cybersecurity sector rally" claims the theme moved;
        review fix 2026-12-03, single-case trigger) -> "same_move"
@@ -976,6 +982,21 @@ def is_theme_sized(sets: dict) -> bool:
         len(sets["N"]) >= THEME_SIZED_MIN and len(sets["before"]) < THEME_SIZED_MIN)
 
 
+def live_holder(sets: dict, live_sets: dict[str, set]) -> "tuple[str, list[str]] | None":
+    """The ONE live theme that holds the group's names: >= 2 and >= half of the day's event
+    names E, or the same of G, or of N (the judge's own names — the membership rule run against
+    today's live themes; without it a group alone on its day, whose E carries another event's
+    names, missed its live theme). None when no theme clears the bar or two tie (row 4)."""
+    def _holds(m: set, names: set) -> bool:
+        k = len(m & names)
+        return k >= 2 and 2 * k >= len(names)
+    held = sorted(((n, m & (sets["E"] | sets["G"])) for n, m in live_sets.items()
+                   if any(_holds(m, sets[k]) for k in ("E", "G", "N"))), key=lambda kv: -len(kv[1]))
+    if not held or (len(held) > 1 and len(held[1][1]) == len(held[0][1])):
+        return None
+    return held[0][0], sorted(held[0][1])
+
+
 def classify_group(
     group: dict, *, today: date, same_news: "list[str] | None", match_name: "str | None",
     match_live_name: "str | None", echo: bool, live_themes: dict[str, list[str]],
@@ -1004,37 +1025,48 @@ def classify_group(
                else f"nothing theme-sized on {sets['D']} ({len(sets['E'])} event name(s), "
                     f"{len(sets['N'])} named in all)")
 
+    # A live theme holding the day's names beats a retired or missing match (2026-12-03: the
+    # quantum key matched the retired 'Quantum Computing Pure-Plays' while the live Fading
+    # 'Quantum Computing Hardware Pure-Plays' held IONQ/QNT/RGTI — a duplicate Promote).
+    note = ""
+    holder = live_holder(sets, live_sets) if match_live_name is None else None
+    if holder is not None:
+        name, shared = holder
+        note = (f" (live theme holds {', '.join(shared)}"
+                + (f"; historical match '{match_name}' is retired)" if match_name else ")"))
+        match_name = match_live_name = name
+        echo = match_theme(group, {name: sets["D"]})[0] is not None
+
     if match_name is not None:
         if not gate:
             out["theme"] = match_live_name or match_name
             out["reason"] = f"matched '{out['theme']}'; {why_not}"
-            return out
-        if match_live_name is None:
+        elif match_live_name is None:
             out.update(bucket=BUCKET_RETIRED, theme=match_name,
                        reason=f"matched '{match_name}', which is no longer live")
-            return out
-        part = theme_participation(live_sets[match_live_name], sets["E"], pct)
-        out.update(theme=match_live_name, participation=part)
-        if part["priced_share"] < MIN_PRICED_SHARE:
-            out.update(bucket=BUCKET_DEFERRED,
-                       reason=f"deferred: prices — {part['n_priced']} of {part['n_members']} "
-                              f"members of '{match_live_name}' have a close for {sets['D']}")
-            return out
-        # A judge name that is ONE SECTOR'S DAY ("cybersecurity sector rally") claims the theme
-        # moved — it is never a narrower driver with its own reason, and a sub-theme promote
-        # would create a theme named after one day (review 2026-12-03: the triggering NET/NTSK
-        # case paged a sub-theme promote whenever under half the theme closed up 3%+).
-        day_label = is_sector_day_label(seed_name_for(group, prefer_durable=True))
-        if part["share"] >= SAME_MOVE_SHARE or echo or day_label:
-            low = part["share"] < SAME_MOVE_SHARE
-            out.update(bucket=BUCKET_SAME_MOVE,
-                       reason=f"{part['n_moved']} of {part['n_priced']} members moved"
-                              + (" (the judge used our theme's own name)" if echo and low else
-                                 " (the judge's name is a day's move, not a narrower group)"
-                                 if day_label and low else ""))
         else:
-            out.update(bucket=BUCKET_SUB_DRIVER,
-                       reason=f"only {part['n_moved']} of {part['n_priced']} members moved")
+            part = theme_participation(live_sets[match_live_name], sets["E"], pct)
+            out.update(theme=match_live_name, participation=part)
+            # A judge name that is ONE SECTOR'S DAY ("cybersecurity sector rally") claims the
+            # theme moved — it is never a narrower driver with its own reason, and a sub-theme
+            # promote would create a theme named after one day (review 2026-12-03: the triggering
+            # NET/NTSK case paged a sub-theme promote whenever under half the theme closed up 3%+).
+            day_label = is_sector_day_label(seed_name_for(group, prefer_durable=True))
+            low = part["share"] < SAME_MOVE_SHARE
+            if part["priced_share"] < MIN_PRICED_SHARE:
+                out.update(bucket=BUCKET_DEFERRED,
+                           reason=f"deferred: prices — {part['n_priced']} of {part['n_members']} "
+                                  f"members of '{match_live_name}' have a close for {sets['D']}")
+            elif not low or echo or day_label:
+                out.update(bucket=BUCKET_SAME_MOVE,
+                           reason=f"{part['n_moved']} of {part['n_priced']} members moved"
+                                  + (" (the judge used our theme's own name)" if echo and low else
+                                     " (the judge's name is a day's move, not a narrower group)"
+                                     if day_label and low else ""))
+            else:
+                out.update(bucket=BUCKET_SUB_DRIVER,
+                           reason=f"only {part['n_moved']} of {part['n_priced']} members moved")
+        out["reason"] += note
         return out
 
     # Unmatched. Theme in motion first: a live theme holding >= 2 of G that moved as a whole.

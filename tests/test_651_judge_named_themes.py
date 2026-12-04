@@ -1338,7 +1338,10 @@ def test_a_key_paged_as_a_rally_never_later_pages_no_theme_matches(monkeypatch):
     recurring on 2+ tickers, never matched, never surfaced — would fire "no theme of ours
     matches" for the same key, contradicting the page he already got. It must not."""
     later = _D1203 + _dt.timedelta(days=10)
-    rows = _named("ai-capex-rally", ("AA", _D1203), ("BB", _D1203), ("AA", later))
+    # CC/DD/EE sit in no theme: Theme A holds 2 of 5 names, under half, so it is not the
+    # group's live holder and the quiet day reaches the original trigger (and this guard).
+    rows = _named("ai-capex-rally", ("AA", _D1203), ("BB", _D1203), ("CC", _D1203), ("DD", _D1203),
+                  ("EE", _D1203), ("AA", later))
     live = {"Theme A": ["AA", "BB", "A3", "A4"]}
     events = _surface_fixture(monkeypatch, rows, [], live=live,
                               pages=[_page("ai-capex-rally", _D1203, theme="Theme A")])
@@ -1865,7 +1868,12 @@ def test_a_group_that_paged_only_on_the_other_events_names_goes_silent_and_hands
     for tk in ("IONQ", "RGTI"):
         assert tk in text
     audit = [e for e in events if e[0] == "audit"][-1][3]
-    assert "quantum-computing-sector" in audit and "same-day split: off=" in audit
+    # Since the live-holder fix (2026-12-03) the live cyber theme, holding 5 of quantum's 7 event
+    # names, is quantum's theme: the rally page for cyber already went out, so quantum is silent
+    # before any split — the same outcome, reached earlier.
+    assert "quantum-computing-sector" in audit
+    assert "historical match 'Quantum Computing Pure-Plays' is retired" in audit
+    assert "already paged for 2026-12-03" in audit
 
 
 def _two_group_next_night(monkeypatch, **kw):
@@ -1899,3 +1907,74 @@ def test_a_refresh_only_seed_drops_the_paging_groups_names_and_takes_nothing_off
     page_alone = next(e for e in alone if e[0] == "page")[1]
     assert page["bucket"] == jnt.BUCKET_SAME_MOVE and {"IONQ", "RGTI"} <= set(page["add_tickers"])
     assert page["add_tickers"] == page_alone["add_tickers"] and _sends(events)[0][1] == _sends(alone)[0][1]
+
+
+# ── a live theme holding the day's names beats a retired historical match (12-03 prod) ──
+
+_LIVE_Q_1203 = ["INFQ", "RGTI", "IONQ", "QBTS", "QNT"]      # the live Fading theme on prod 12-03
+_PCT_Q = {**_PCT_RALLY, "INFQ": 6.1, "QBTS": 7.4}            # FIXTURE prices for the two unnamed members
+
+
+def _quantum_live_run(monkeypatch, rows, live):
+    events = _surface_fixture(monkeypatch, rows, _hist_two_groups(), live=live,
+                              news=_real_news(monkeypatch), pct={_D1203: _PCT_Q})
+    return events, asyncio.run(jnt.surface_new_candidates(today=_D1203))
+
+
+def _no_promote(events):
+    assert "seed" not in [e[0] for e in events]
+    for send in _sends(events):
+        assert "Promote" not in send[1]
+        assert all(b["callback_data"].startswith("tpromo:add.") for b in _buttons(send))
+    assert not [e for e in events if e[0] == "page" and e[1]["bucket"] in jnt.PROMOTE_BUCKETS]
+
+
+def test_1203_quantum_with_a_live_theme_holding_its_names_is_a_rally_page_not_a_retired_promote(monkeypatch):
+    """Prod 12-03: the quantum key matched the RETIRED 'Quantum Computing Pure-Plays' (its names
+    recur since October) while the live Fading 'Quantum Computing Hardware Pure-Plays' held
+    IONQ/QNT/RGTI. The retired page offered Promote — a duplicate of a theme we hold."""
+    live = {_CYBER: _CYBER16, _QUANTUM: _LIVE_Q_1203}
+    events, out = _quantum_live_run(monkeypatch, _cyber_rows() + _quantum_rows(), live)
+    fired = {f["key"]: f for f in out["fired"]}
+    assert fired["quantum-computing-sector"]["bucket"] == jnt.BUCKET_SAME_MOVE
+    assert fired["quantum-computing-sector"]["theme"] == _QUANTUM
+    _no_promote(events)
+    q_text = next(s[1] for s in _sends(events) if _QUANTUM in s[1])
+    assert f"Rally inside our theme: {_QUANTUM}" in q_text and "5 of 5 members moved" in q_text
+    assert "retired" not in q_text
+    audit = [e for e in events if e[0] == "audit"][-1][3]
+    assert "historical match 'Quantum Computing Pure-Plays' is retired" in audit
+    # the cyber page is the one the same night paged before the fix (split unchanged)
+    cyber = next(s for s in _sends(events) if "Network Security" in s[1])
+    for tk in ("IONQ", "QNT", "RGTI"):
+        assert tk not in cyber[1]
+    assert "9 of 16 members moved" in cyber[1] and not _buttons(cyber)
+    before, _ = _two_group_run(monkeypatch)                      # no live quantum theme
+    assert cyber[1] == next(s[1] for s in _sends(before) if "Network Security" in s[1])
+
+
+def test_1203_quantum_alone_on_its_day_still_finds_its_live_theme(monkeypatch):
+    """Alone, quantum's E carries the cyber event's names (7, of which the live theme holds 3):
+    the bar on N — the judge's own names, both held — is what finds the live theme."""
+    events, out = _quantum_live_run(monkeypatch, _quantum_rows(), {_CYBER: _CYBER16, _QUANTUM: _LIVE_Q_1203})
+    assert [(f["key"], f["bucket"], f["theme"]) for f in out["fired"]] == [
+        ("quantum-computing-sector", jnt.BUCKET_SAME_MOVE, _QUANTUM)]
+    _no_promote(events)
+
+
+def test_live_holder_rule_bar_and_tie():
+    sets = {"E": {"A", "B", "C", "D"}, "G": {"A", "B", "C", "D"}, "N": {"A", "B"}}
+    assert jnt.live_holder(sets, {"T": {"A", "B", "X"}}) == ("T", ["A", "B"])       # 2 of 4 = half
+    assert jnt.live_holder(sets, {"T": {"A", "X"}}) is None                          # one name
+    assert jnt.live_holder({**sets, "N": {"A", "B", "C", "D", "E"}}, {"T": {"A", "B", "X"}}) == ("T", ["A", "B"])
+    assert jnt.live_holder({**sets, "N": {"A", "E", "F"}}, {"T": {"A", "B", "X"}}) == ("T", ["A", "B"])
+    five = {"E": set("ABCDE"), "G": set("ABCDE"), "N": {"A", "E"}}
+    assert jnt.live_holder(five, {"T": {"A", "B"}}) is None                          # 2 of 5, N 1 of 2
+    # two themes at the bar tie -> no holder (the spans page)
+    assert jnt.live_holder(sets, {"T": {"A", "B"}, "U": {"C", "D"}}) is None
+    # a retired match never wins over the holder
+    g = _g(_named("lng-export", ("AA", _D1203), ("BB", _D1203), ("CC", _D1203)))
+    live = {"LNG Live": ["AA", "BB", "L3"]}
+    dec = _classify(g, match="LNG Export", live_match=None, live=live, pct={"AA": 5, "BB": 5, "L3": 0})
+    assert dec["bucket"] == jnt.BUCKET_SAME_MOVE and dec["theme"] == "LNG Live"
+    assert "historical match 'LNG Export' is retired" in dec["reason"]

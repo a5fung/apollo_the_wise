@@ -340,15 +340,26 @@ read), `PAGE_WINDOW_DAYS` 3 (inclusive), `THEME_SIZED_MIN` 3 (= `_PROMOTE_MIN_ME
 a deploy pages nothing from history), no sent page for `(key, D)`, and theme-sized: `|E| >= 3`,
 or `|N|` reaches 3 for the first time on `D`. First hit wins (`classify_group`, pure):
 
+**Live holder beats a retired or missing match (fix 2026-12-03, single-case trigger: the
+quantum key matched the retired 'Quantum Computing Pure-Plays' while the live Fading 'Quantum
+Computing Hardware Pure-Plays' held IONQ/QNT/RGTI — row 7 would have paged a duplicate
+Promote).** Before rows 1, 4/5 and 7, and before the gate: when `T` is unmatched or not live,
+check every live theme (`get_active_themes(7)`, any non-Retired stage incl. Fading) against
+the day's names — a theme that holds `>= 2` of `E` and `>= half` of `E` (or the same of `G`,
+or of `N`: the membership rule against today's live themes — without it a group alone on its
+day, whose `E` carries another event's names, missed its live theme) IS the group's theme, and rows 2/3/12/13 apply to it exactly as to a live `T` (echo = the NAME
+rule against that theme). Exactly ONE live theme may clear the bar; two that tie fall through
+to row 4. A retired match never wins over a live theme holding the names.
+
 | # | Scenario | Detected by | Page | Buttons |
 |---|---|---|---|---|
-| 1 | No match | none below; `|N| >= 2` (the original trigger, ungated) | "Judge-named group — no theme of ours matches" + the widened list with the day's % | Promote (`tpromo:<12hex>`); seed = `N ∪ W` |
+| 1 | No match | no live holder (above); none below; `|N| >= 2` (the original trigger, ungated) | "Judge-named group — no theme of ours matches" + the widened list with the day's % | Promote (`tpromo:<12hex>`); seed = `N ∪ W` |
 | 2 | Same move inside one theme | `T` matched and live, and (`P(T) >= 0.50` or echo or the group's name is one sector's day, `is_sector_day_label` — review fix 2026-12-03, single-case trigger) — or, unmatched, a live theme holds >= 2 of `G` with `P >= 0.50` ("theme in motion") | "Rally inside our theme: `<T>`" + "k of n members moved"; every member with the day's %; then the same-news names not in it and where each sits | NO promote. "Add `<tk>`" per addable name + "Add all"; "Rename our theme to `<group>`" only if `rename_offer` passes |
 | 3 | Narrow driver inside a broad theme | `T` matched and live, `P(T) < 0.50`, not echo, and the group's name is NOT one sector's day (an event label with a one-word durable core: "cybersecurity sector rally" claims the theme moved, and a sub-theme named after one day's move is never offered; "AI server upgrades" keeps two durable words and can still be a narrow driver) | "New driver inside `<T>`: `<group>`"; event names only | "Promote as sub-theme of `<T>`" |
-| 4 | Spans 2+ themes | no match; >= 2 live themes each hold >= 2 of `G`; none moved as a whole | "Move across our themes: A + B" | Promote |
-| 5 | Partial overlap | no match; a live theme holds >= 1 of `G` | page 1 + "k of its n names sit in `<A>`" | Promote only |
+| 4 | Spans 2+ themes | no match and no single live holder; >= 2 live themes each hold >= 2 of `G`; none moved as a whole | "Move across our themes: A + B" | Promote |
+| 5 | Partial overlap | no match and no live holder; a live theme holds >= 1 of `G` | page 1 + "k of its n names sit in `<A>`" | Promote only |
 | 6 | Names the engine cannot see | no `mi_stock_scores` row on the latest complete run, or close < $10 / ADV$ < $10M | a tag on any page: "not scored" / "below the leaders floor" | never in an Add button |
-| 7 | Theme retired / dormant | `T` matched, not in `get_active_themes(7)` (nor a live name in its rename lineage) | "New move in a group we retired: `<T>` (last live `<date>`)" | Promote under the GROUP's name |
+| 7 | Theme retired / dormant | `T` matched, not in `get_active_themes(7)` (nor a live name in its rename lineage), and no live theme holds the day's names (live holder, above) | "New move in a group we retired: `<T>` (last live `<date>`)" | Promote under the GROUP's name |
 | 8 | Recurs and grows | a new naming date on a paged key | promote-type pages never re-page (forever by key; the seed is re-written for 7 days under the name the page's button carries) | — |
 | 9 | Event-label name | `is_event_label` | any | rename hidden; a promote page's seed prefers the most frequent non-event phrasing, else the page says "event-style name"; a matched group whose name is one sector's day (`is_sector_day_label`) is row 2, never row 3 |
 | 10 | One-day spike | a promote page never named again | page says "One day so far." | the button stops resolving after the 7-day seed window |
