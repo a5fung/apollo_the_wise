@@ -1,0 +1,25 @@
+SET
+ERROR:  column "details" does not exist
+LINE 1: SELECT details::jsonb->>'grade_prompt_version' AS ver, count...
+               ^
+HINT:  Perhaps you meant to reference the column "mi_audit_log.detail".
+ticker|live_quality_first|live_quality_last|shadow_tier_last|sector
+ATRC|routine|routine|routine|Healthcare
+BV|routine|routine|routine|
+DFH|routine|routine|routine|
+DOCU|routine|routine|routine|Technology
+KRT|routine|routine|routine|Consumer Cyclical
+PD|routine|routine|routine|Technology
+S|strong|strong|strong|Technology
+SWBI|routine|routine|routine|Industrials
+TTAN|routine|routine|routine|Technology
+TTD|routine|routine|routine|Communication Services
+TYRA|routine|routine|routine|Healthcare
+VOR|routine|routine|routine|Healthcare
+VSXY|routine|routine|routine|Consumer Cyclical
+WLTH|routine|routine|routine|Technology
+(14 rows)
+ERROR:  column "details" does not exist
+LINE 1: SELECT created_at, details FROM mi_audit_log WHERE event_typ...
+                           ^
+HINT:  Perhaps you meant to reference the column "mi_audit_log.detail".
