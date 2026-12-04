@@ -427,6 +427,54 @@ async def test_engine_on_the_real_per_stock_cap_cutting_a_seed_theme_to_two_re_t
 
 
 @pytest.mark.asyncio
+async def test_a_seed_pair_left_by_the_cap_is_dropped_before_the_fold_can_move_it_into_a_live_home(monkeypatch):
+    """The #655 fold takes 2-3-member themes (newborns too) and moves their members into a live home.
+    A seed pair the cap left must be gone BEFORE the fold runs, or its sub-$5 seeds land in a live
+    theme. MUTATION: move the third guard below the fold and this reddens."""
+    real_cap = te._enforce_max_themes_per_stock
+    names = [_row("LAES", 1, 3.01), _row("XNDU", 5, 2.56)]
+    saved, _d, _a, _au = _drive_engine(
+        monkeypatch, mode="off",
+        discovered=[{"name": "Alpha", "tickers": ["EX1", "L00", "L01"], "thesis": "t"},
+                    {"name": "Beta", "tickers": ["EX1", "L02", "L03"], "thesis": "t"},
+                    {"name": "Quantum Trio", "tickers": ["LAES", "XNDU", "EX1"], "thesis": "t"}])
+    monkeypatch.setattr(te, "_enforce_max_themes_per_stock", real_cap)
+    _wire_seeds(monkeypatch, on=True, tonight=names, previous=names)
+    seen_by_fold: list = []
+
+    async def _fold(themes, *a, **k):        # folds any seed-holding 2-member newborn into the live theme
+        seen_by_fold.extend(t["name"] for t in themes)
+        out = []
+        for t in themes:
+            if t["name"] == "Quantum Trio" and len(t["tickers"]) == 2:
+                live = next(x for x in themes if x["name"] == "Existing Live Theme")
+                live["tickers"] = live["tickers"] + t["tickers"]
+                continue
+            out.append(t)
+        return out
+    monkeypatch.setattr(te, "_fold_small_failing_themes", AsyncMock(side_effect=_fold))
+    await te.run_theme_engine(trade_date=_MON)
+    assert "Quantum Trio" not in seen_by_fold
+    live = {t["name"]: t["tickers"] for t in saved}["Existing Live Theme"]
+    assert not {"LAES", "XNDU"} & set(live)
+
+
+@pytest.mark.asyncio
+async def test_engine_on_a_seed_with_no_sector_gets_one_from_the_lookup(monkeypatch):
+    """Real sub-$5 rows mostly carry a NULL sector (the score table holds only the scored names):
+    the `_fill_sector` branch (semaphore + `_get_sector`) must run, not raise into the fail-open and
+    cost the night every seed."""
+    names = [_row("LAES", 1, 3.01, sector=None), _row("XNDU", 5, 2.56, sector=None)]
+    _s, discover, _a, audits = _drive_engine(monkeypatch, mode="off", discovered=[])
+    _wire_seeds(monkeypatch, on=True, tonight=names, previous=names)
+    await te.run_theme_engine(trade_date=_MON)
+    seeds = discover.await_args.kwargs["weekly_seeds"]
+    assert [s["sector"] for s in seeds] == ["Technology", "Technology"]
+    assert te._get_sector.await_count == 2
+    assert not [c for c in audits.await_args_list if c.args and c.args[0] == "theme_weekly_seeds_error"]
+
+
+@pytest.mark.asyncio
 async def test_the_last_guard_never_drops_a_theme_that_was_on_the_board_before_discovery(monkeypatch):
     """The third guard is for tonight's NEWBORNS only: a live theme that a merge left holding a seed
     under 3 members is not dropped by it (dropping a live theme would retire it). MUTATION: run the
