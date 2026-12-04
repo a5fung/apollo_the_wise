@@ -746,15 +746,18 @@ def pick_seed_cutoff(ban_times: list[dt.datetime], call_times: list[dt.datetime]
     row (after the rescore, just before the seed load), else the first `theme_discovery_llm_call`
     row (after the seed load — looser). Within a source the first row at or after 16:00 ET wins
     (the nightly run); with none that late, the day's first row, noted. Pure."""
-    for source, times in (("global_ticker_ban_active", ban_times),
-                          ("theme_discovery_llm_call", call_times)):
-        times = sorted(t for t in times if t is not None)
-        if not times:
-            continue
+    srcs = [("global_ticker_ban_active", sorted(t for t in ban_times if t is not None)),
+            ("theme_discovery_llm_call", sorted(t for t in call_times if t is not None))]
+    # Nightly-run rows first, in BOTH sources: a daytime manual run's ban row must not beat the
+    # nightly run's discovery-call row (it would land before the nightly rescore).
+    for source, times in srcs:
         late = [t for t in times if _et(t).hour >= NIGHTLY_RUN_EARLIEST_ET_HOUR]
-        at = (late or times)[0]
-        note = "" if late else f"no row at/after {NIGHTLY_RUN_EARLIEST_ET_HOUR}:00 ET — the day's first row used"
-        return {"at": at, "source": source, "note": note, "n_rows": len(times)}
+        if late:
+            return {"at": late[0], "source": source, "note": "", "n_rows": len(times)}
+    for source, times in srcs:
+        if times:
+            return {"at": times[0], "source": source, "n_rows": len(times),
+                    "note": f"no row at/after {NIGHTLY_RUN_EARLIEST_ET_HOUR}:00 ET — the day's first row used"}
     return {"at": None, "source": None, "note": "no global_ticker_ban_active and no theme_discovery_llm_call row "
             "that night — validation removals counted through the WHOLE night (may over-count)", "n_rows": 0}
 

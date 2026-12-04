@@ -407,6 +407,9 @@ def test_seed_cutoff_prefers_the_ban_row_then_the_first_discovery_call():
     assert c["at"] == _ts(17, 9)
     c = sdr.pick_seed_cutoff([_ts(11, 0)], [])
     assert c["at"] == _ts(11, 0) and "first row used" in c["note"]
+    # A daytime manual run's ban row does not beat the nightly run's discovery-call row.
+    c = sdr.pick_seed_cutoff([_ts(11, 0)], [_ts(17, 15)])
+    assert c["at"] == _ts(17, 15) and c["source"] == "theme_discovery_llm_call" and not c["note"]
     none = sdr.pick_seed_cutoff([], [])
     assert none["at"] is None and "WHOLE night" in none["note"]
 
@@ -468,3 +471,96 @@ def test_paid_calls_run_with_llm_sample_capture_disabled(tmp_path, monkeypatch):
     # The $0 dry pass uses its own FakeClient; this client is the paid one: recorded with capture OFF.
     assert seen == [True]
     assert llm_samples.capture_is_disabled() is False
+
+
+class _ReconConn:
+    """Dispatches on SQL text; the cooldown fetches return ALL fixture rows (the date window is
+    SQL-side) so the cap is the only thing that can keep a late removal out."""
+
+    def __init__(self, audit, cooldowns):
+        self.audit, self.cooldowns = audit, cooldowns
+
+    async def fetch(self, sql, *args):
+        if "FROM mi_audit_log" in sql and "event_type IN" in sql:
+            return self.audit
+        if "FROM mi_audit_log" in sql:
+            return []                                    # shown/declined fallback: unused
+        if "FROM mi_validation_cooldowns" in sql:
+            return self.cooldowns
+        if "FROM mi_themes" in sql and "DISTINCT ON" in sql:
+            return [{"name": "Network Security", "stage": "Accelerating", "score": 70.0,
+                     "tickers": ["NET", "ZS"], "theme_date": sdr.dt.date(2026, 12, 1)}]
+        if "FROM mi_themes" in sql:
+            return []
+        raise AssertionError(f"unexpected SQL: {sql[:80]}")
+
+
+def _wire_recon(monkeypatch, audit, cooldowns):
+    from unittest.mock import AsyncMock
+
+    class _Acq:
+        def __init__(self, conn):
+            self.conn = conn
+
+        async def __aenter__(self):
+            return self.conn
+
+        async def __aexit__(self, *a):
+            return False
+
+    conn = _ReconConn(audit, cooldowns)
+
+    class _P:
+        def acquire(self):
+            return _Acq(conn)
+
+    async def _pool():
+        return _P()
+
+    def _w(tk, rank):
+        return {"ticker": tk, "rank": rank, "close": 3.0, "ret_1w": 40.0, "dollar_volume": 8e6,
+                "sector": "Technology", "name": tk, "as_of": "2026-12-02"}
+    tonight = [_w("LAES", 1), _w("QNT", 2), _w("EARLY", 3)]
+    previous = [dict(r, as_of="2026-12-01") for r in tonight]
+
+    async def _weekly(as_of, limit=50, include_deal_pinned=False, sessions_back=0):
+        return list(previous if sessions_back else tonight)
+    monkeypatch.setattr(dbmod, "get_pool", _pool)
+    monkeypatch.setattr(dbmod, "get_rs_weekly_leaders", _weekly)
+    leaders = [{"ticker": f"L{i:02d}", "sector": "Energy", "rs_composite": 95.0} for i in range(25)]
+    monkeypatch.setattr(dbmod, "get_rs_leaders", AsyncMock(return_value=leaders))
+    monkeypatch.setattr(dbmod, "get_rs_velocity", AsyncMock(return_value=[]))
+    monkeypatch.setattr(dbmod, "get_rs_turners", AsyncMock(return_value=[]))
+    monkeypatch.setattr(dbmod, "get_rs_for_tickers", AsyncMock(return_value={}))
+    monkeypatch.setattr(dbmod, "get_sectors_batch", AsyncMock(return_value={}))
+
+
+def test_reconstruct_night_applies_the_cap_and_builds_the_batch_split(monkeypatch):
+    """The real reconstruct_night, offline: the cap reaches the seed admission and the ban, and the
+    production partition is wired in."""
+    cap = _ts(17, 10)
+    audit = [{"event_type": "global_ticker_ban_active", "created_at": cap}]
+    cooldowns = [  # rows carry theme_name for the ban fetch; the revalidated fetch ignores it
+        {"ticker": "EARLY", "theme_name": "X", "removed_at": _ts(17, 5)},
+        {"ticker": "LAES", "theme_name": "Y", "removed_at": _ts(17, 40)},   # post-assignment validation
+        {"ticker": "QNT", "theme_name": "A", "removed_at": _ts(9, 0, day=1)},
+        {"ticker": "QNT", "theme_name": "B", "removed_at": _ts(12, 0)},
+        {"ticker": "QNT", "theme_name": "C", "removed_at": _ts(17, 30)},    # 3rd theme after the cap
+    ]
+    _wire_recon(monkeypatch, audit, cooldowns)
+    rec = asyncio.run(sdr.reconstruct_night(sdr.dt.date(2026, 12, 2), yfinance=False))
+    assert rec["revalidated_out"] == ["EARLY", "QNT"]       # QNT's 12:00 removal is before the cap
+    assert rec["banned"] == []
+    assert "LAES" in rec["admitted_tickers"] and "EARLY" not in rec["admitted_tickers"]
+    assert rec["seed_cutoff"]["source"] == "global_ticker_ban_active" and rec["seed_cutoff"]["at_et"]
+    prod = rec["prod_batches"]
+    assert prod["cap"] == 22 and prod["n_candidates"] == 26 and prod["n_calls"] == 2
+    assert "LAES" in prod["call_of"] and "EARLY" not in prod["call_of"]
+
+    # No audit row at all: uncapped, and the report says so.
+    _wire_recon(monkeypatch, [], cooldowns)
+    rec2 = asyncio.run(sdr.reconstruct_night(sdr.dt.date(2026, 12, 2), yfinance=False))
+    assert rec2["seed_cutoff"]["at_et"] is None and "WHOLE night" in rec2["seed_cutoff"]["note"]
+    assert "LAES" in rec2["revalidated_out"] and rec2["banned"] == ["QNT"]
+    rec2["raw_themes"] = []
+    assert "⚠ no global_ticker_ban_active and no theme_discovery_llm_call row" in sdr.render_report([rec2])
