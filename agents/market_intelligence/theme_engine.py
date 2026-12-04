@@ -2263,8 +2263,8 @@ async def _save_themes(themes: list[dict], operator_renames: "OperatorRenames | 
         _counter_names = {t["name"] for t in themes}
         _counter_names |= {t["renamed_from"] for t in themes if t.get("renamed_from")}
         if operator_renames is not None:
-            _counter_names |= {operator_renames.old_name_of(t["name"], today) for t in themes
-                               if operator_renames.old_name_of(t["name"], today)}
+            _counter_names |= {o for t in themes
+                               if (o := operator_renames.old_name_of(t["name"], today))}
         prior_rows = await conn.fetch("""
             SELECT DISTINCT ON (name)
                 name, days_active, consecutive_accelerating, stage, seed_born, theme_date
@@ -8587,7 +8587,8 @@ async def _load_weekly_seeds(
             await _ensure_descriptions(tickers)
             for st in stocks:
                 stocks_by_ticker.setdefault(st["ticker"], st)
-        n_under5 = sum(1 for st in stocks if (st.get("close") or 0) < 5.0)
+        from agents.market_intelligence.rs_engine import MIN_PRICE as _RS_MIN_PRICE
+        n_under5 = sum(1 for st in stocks if (st.get("close") or 0) < _RS_MIN_PRICE)
         n_unscored = sum(1 for st in stocks if st.get("rs_composite") is None)
         await log_audit_event(
             THEME_WEEKLY_SEEDS_ADMITTED,

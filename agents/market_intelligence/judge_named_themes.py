@@ -1288,7 +1288,7 @@ def format_sub_driver_alert(group: dict, decision: dict, *, name: str, pct: dict
     mem = {str(m).upper() for m in members}
     rows = [(t, _pct_cell(pct, t),
              ("in the theme" if t in mem else "not in the theme")
-             + (", " + _event_note(group, sets, t) if _event_note(group, sets, t) else ""))
+             + (", " + note if (note := _event_note(group, sets, t)) else ""))
             for t in _by_move(sets["G"] | set(sets.get("X", ())), pct)]
     lines = [
         f"🧭 {b('New driver inside ' + theme + ': ' + name)}",
