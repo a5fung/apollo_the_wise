@@ -323,6 +323,17 @@ def test_catalyst_grade_record_reader_is_display_only():
         assert set(out) <= {str(repo / "agents/market_intelligence/db.py"),
                             str(repo / "agents/market_intelligence/agent.py")}, (
             f"{fn} called outside the /why display surface: {out}")
+    # #651 scenario pages (2026-12-03): a THIRD db.py reader — the day's grader news text for the
+    # judge-named operator page ("which other gappers name the same event"). Same non-decision
+    # shape: it builds a Telegram page; a member is only ever added by the operator's tap.
+    out = subprocess.run(
+        ["grep", "-rl", "--include=*.py", "get_catalyst_news_rows",
+         str(repo / "agents"), str(repo / "core"), str(repo / "channels"),
+         str(repo / "shared"), str(repo / "broker")],
+        capture_output=True, text=True).stdout.strip().splitlines()
+    assert set(out) <= {str(repo / "agents/market_intelligence/db.py"),
+                        str(repo / "agents/market_intelligence/judge_named_themes.py")}, (
+        f"get_catalyst_news_rows called outside the judge-named operator page: {out}")
 
 
 # ── #533 Change 6 FLIP (2026-08-22, operator-signed): resolve_live_tier + live_side ───

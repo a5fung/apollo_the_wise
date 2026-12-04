@@ -6183,7 +6183,14 @@ class MarketIntelligenceAgent(BaseAgent):
         Double taps: no dedup here — a second tap re-resolves the same hash to the same name
         and re-calls `promote_candidate_by_name`, which is itself idempotent (re-upserts the
         same row; `noop` fires once the row is a native live theme). Not this function's
-        concern to alter (THE LINE: promotion behavior itself is off-limits)."""
+        concern to alter (THE LINE: promotion behavior itself is off-limits).
+
+        2026-12-03 (#651 scenario pages): the same `tpromo:` callback also carries the
+        judge-named pages' three token-bearing buttons — `add.<page>.<token>.<i|a>`,
+        `ren.<page>.<token>`, `sub.<page>.<token>`. A payload containing a DOT is one of those
+        and goes to `judge_named_press.handle_press` (lock the page row, check its token, act,
+        audit); a bare 12-hex payload is the promote above, unchanged. No channel change: the
+        orchestrator forwards whatever followed `tpromo:` verbatim."""
         import re as _re
         from agents.market_intelligence.collector import et_today
         from agents.market_intelligence.db import get_shadow_theme_candidates
@@ -6194,6 +6201,15 @@ class MarketIntelligenceAgent(BaseAgent):
                             flags=_re.IGNORECASE).strip()
         if not short_id:
             return self._ok(request, result="Missing candidate id.")
+        if "." in short_id:
+            from agents.market_intelligence.judge_named_press import handle_press
+            try:
+                text = await handle_press(short_id, user_id=request.user_id,
+                                          render_promote=_render_promote_result)
+            except Exception as e:
+                logger.exception(f"judge-named page press failed: {e}")
+                return self._error(request, f"Press failed: {e}")
+            return self._ok(request, result=text)
         try:
             cands = await get_shadow_theme_candidates(days=7, include_probe=True)
         except Exception as e:

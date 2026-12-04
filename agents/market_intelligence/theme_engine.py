@@ -75,6 +75,8 @@ from agents.market_intelligence.db import (
     get_theme_parent_pass_enabled, get_industries_for_tickers,
     get_seeded_assignment_tickers, latest_complete_score_date_sql,
     record_theme_rename, THEME_RENAME_MECHANISM_MASS_FLAG, THEME_RENAME_MECHANISM_ARM_B_MERGE,
+    THEME_RENAME_MECHANISM_OPERATOR, get_operator_rename_edges, get_pending_theme_rename_requests,
+    resolve_theme_rename_request, copy_theme_ecosystem,
     get_recent_rehome_judged_tickers, REHOME_JUDGED_EVENT,
 )
 # ADR 0025 (#274) — theme fragmentation controls, behind THEME_MERGE_ARM (default OFF).
@@ -2048,7 +2050,7 @@ async def _name_recently_mass_evicted(theme_name: str, days: int = 30, conn=None
 
 
 async def _canonicalize_theme_names(
-    conn, themes: list[dict], today
+    conn, themes: list[dict], today, operator_renames: "OperatorRenames | None" = None,
 ) -> int:
     """Rename today's themes to match a prior 14d theme when ticker set is
     identical (cross-run dup canonicalization, #59 2026-05-11).
@@ -2080,6 +2082,14 @@ async def _canonicalize_theme_names(
       more weeks). The durable guard is the same rule, and the same helper, the
       #214 name-INHERITANCE guard already applies for the same reason — a name
       that was mass-evicted must not be re-adopted.
+
+    - ⚠ Never adopt a donor name the OPERATOR renamed away (2026-12-03, #651 pages:
+      his "Rename our theme to X" tap). The old name's rows sit in the 14d window with
+      the SAME ticker set and the EARLIEST date, so without this the night after his
+      rename this function would put the old name straight back. `operator_renames`
+      (the run's one read of the `operator_rename` edges) drops such donors BEFORE the
+      earliest-wins pick, so a cosmetic re-name of the cohort still converges on HIS
+      name. None (the promote paths) = no such filter.
 
     Returns count of themes renamed. Emits one audit event with the
     full rename map for traceability.
@@ -2133,6 +2143,16 @@ async def _canonicalize_theme_names(
             # #214: renamed deliberately this run — never canonicalize it back.
             continue
         priors = by_set.get(tk)
+        if priors and operator_renames is not None:
+            _kept = [p for p in priors if not operator_renames.is_renamed_away(p[0])]
+            if len(_kept) != len(priors):
+                logger.info(
+                    f"[canonicalize] '{current_name}': donor name(s) "
+                    f"{[p[0] for p in priors if p not in _kept]} were renamed away by the "
+                    f"operator — never re-adopted")
+                if not _kept:
+                    continue
+                priors = _kept
         if not priors:
             # Look for ticker-set-evolution gap: did any prior name's latest
             # snapshot match this ticker set even though its earliest didn't?
@@ -2191,11 +2211,18 @@ async def _canonicalize_theme_names(
     return len(renames)
 
 
-async def _save_themes(themes: list[dict]) -> None:
+async def _save_themes(themes: list[dict], operator_renames: "OperatorRenames | None" = None) -> None:
     """
     Persist today's theme snapshot.  Uses upsert by (theme_date, name)
     so manually seeded themes are updated rather than wiped.
     Deletes any themes for today that aren't in the final list (e.g. merged away).
+
+    operator_renames (2026-12-03, #651 pages): the run's operator-rename state. Three uses,
+    all no-ops when None: canonicalize never re-adopts a name he renamed away; a theme he
+    renamed TONIGHT writes its lineage edge with mechanism `operator_rename`; and a theme
+    wearing a name he chose that has no row before today (the rename night, including a
+    same-night re-run that lost the in-memory `renamed_from`) carries the OLD name's day
+    counters instead of restarting at days_active=1.
     """
     if not themes:
         return
@@ -2213,7 +2240,7 @@ async def _save_themes(themes: list[dict]) -> None:
         # cosmetic rephrasings. Must run AFTER the dup probe so the diagnostic
         # event captures pre-rename state, and BEFORE prior_map fetch so the
         # rebuilt name lookups pick up the canonical history.
-        await _canonicalize_theme_names(conn, themes, today)
+        await _canonicalize_theme_names(conn, themes, today, operator_renames)
 
         # Fetch prior conviction counters for the (possibly renamed) theme names.
         # #214 (2026-08-26): a theme deliberately renamed this run has NO prior row under
@@ -2224,6 +2251,9 @@ async def _save_themes(themes: list[dict]) -> None:
         # loses the R4 in-theme bonus for every one of its members.
         _counter_names = {t["name"] for t in themes}
         _counter_names |= {t["renamed_from"] for t in themes if t.get("renamed_from")}
+        if operator_renames is not None:
+            _counter_names |= {operator_renames.old_name_of(t["name"], today) for t in themes
+                               if operator_renames.old_name_of(t["name"], today)}
         prior_rows = await conn.fetch("""
             SELECT DISTINCT ON (name)
                 name, days_active, consecutive_accelerating, stage
@@ -2278,6 +2308,9 @@ async def _save_themes(themes: list[dict]) -> None:
             prior = prior_map.get(t["name"])
             if prior is None and t.get("renamed_from"):
                 prior = prior_map.get(t["renamed_from"])   # #214 rename — carry the lineage
+            if prior is None and operator_renames is not None:
+                # his rename, re-run the same night: the edge is durable, the flag was not
+                prior = prior_map.get(operator_renames.old_name_of(t["name"], today) or "")
             if prior is None:
                 days_active = 1
                 consec_acc = 1 if t["stage"] == "Accelerating" else 0
@@ -2322,7 +2355,12 @@ async def _save_themes(themes: list[dict]) -> None:
             # board (fold, a crash before the save) must not leave an edge to a name that never
             # existed.
             _rename_edges: list[tuple[str, str, str]] = []
-            if t.get("renamed_from"):
+            if t.get("renamed_from") and operator_renames is not None and (
+                    operator_renames.tonight.get(t["name"]) == t["renamed_from"]):
+                _rename_edges.append((
+                    t["renamed_from"], THEME_RENAME_MECHANISM_OPERATOR,
+                    f"operator rename request (#651 page); {len(t.get('tickers') or [])} members kept"))
+            elif t.get("renamed_from"):
                 _rename_edges.append((
                     t["renamed_from"], THEME_RENAME_MECHANISM_MASS_FLAG,
                     f"#214 mass-flag rename; {len(t.get('tickers') or [])} members kept"))
@@ -2473,6 +2511,7 @@ async def _upsert_promoted_theme(
     rs_avg: float | None,
     prior_days_active: int | None,
     pct_above_20sma: float | None,
+    parent_theme: str | None = None,
 ) -> bool:
     """F7 (2026-07-02 review) — the ONE shared write path for graduating a shadow cohort into
     live `mi_themes`, used by BOTH `promote_shadow_themes` (nightly auto-promote, batched lookup
@@ -2496,11 +2535,32 @@ async def _upsert_promoted_theme(
     OWN completeness-checked RS query (same date as `rs_avg`, same held connection). On a
     same-day re-write a NULL never overwrites a stored value (COALESCE).
 
+    `parent_theme` (2026-12-03, #651 pages): set ONLY by his "Promote as sub-theme of <T>" tap
+    (`judge_named_press`). The row is born with the link, so the next theme run reads it into
+    `prior_sub_parents` (built from every loaded row, any source) and the overlap merge does not
+    fold the sub-theme back into its parent. None = the statement below, exactly as before — the
+    nightly path never writes a link.
+
     Returns `wrote`: True on "INSERT 0 1" (row written), False on "INSERT 0 0" (guard skipped an
     existing native live theme — the caller's `noop` case)."""
     desc = thesis or desc_fallback
     days_active = (prior_days_active or 0) + 1
     score = float(rs_avg) if rs_avg is not None else None
+    if parent_theme:
+        res = await conn.execute("""
+            INSERT INTO mi_themes
+                (theme_date, name, stage, score, rs_avg, description, tickers,
+                 days_active, consecutive_accelerating, source, pct_above_20sma, parent_theme)
+            VALUES ($1, $2, 'Nascent', $3, $3, $4, $5, $6, 0, 'shadow_promoted', $7, $8)
+            ON CONFLICT (theme_date, name) DO UPDATE SET
+                score = EXCLUDED.score, rs_avg = EXCLUDED.rs_avg,
+                description = EXCLUDED.description, tickers = EXCLUDED.tickers,
+                days_active = EXCLUDED.days_active,
+                pct_above_20sma = COALESCE(EXCLUDED.pct_above_20sma, mi_themes.pct_above_20sma),
+                parent_theme = EXCLUDED.parent_theme
+            WHERE mi_themes.source = 'shadow_promoted'
+        """, today, name, score, desc, tickers, days_active, pct_above_20sma, parent_theme)
+        return str(res).endswith(" 1")
     res = await conn.execute("""
         INSERT INTO mi_themes
             (theme_date, name, stage, score, rs_avg, description, tickers,
@@ -2870,7 +2930,7 @@ async def promote_shadow_themes(today, changelog: list[dict] | None = None) -> i
     return n
 
 
-async def promote_candidate_by_name(name_query: str, today) -> dict:
+async def promote_candidate_by_name(name_query: str, today, parent_theme: str | None = None) -> dict:
     """Operator-driven SINGLE-candidate promotion — the manual `/promotetheme` version of
     `promote_shadow_themes`. Looks up the shadow candidate whose name matches `name_query`
     (case-insensitive substring; an exact match disambiguates), validates >= _PROMOTE_MIN_MEMBERS,
@@ -2881,6 +2941,10 @@ async def promote_candidate_by_name(name_query: str, today) -> dict:
     discovery re-writes it via `_canonicalize_theme_names`'s ticker-set match while its cohort
     co-moves, and the 7d recency cap ages it out only if the cohort dissolves. No special treatment,
     no pinning. The audit row records THAT it was operator-promoted; the lifecycle is identical.
+
+    `parent_theme` (2026-12-03): the promoted row is born as a SUB-THEME of that live theme —
+    his "Promote as sub-theme" tap on a judge-named page; the typed command and the plain
+    one-tap button never pass it.
 
     status ∈ {'promoted', 'noop' (matched an existing live theme — left intact), 'not_found',
               'ambiguous', 'too_few'}."""
@@ -2954,10 +3018,12 @@ async def promote_candidate_by_name(name_query: str, today) -> dict:
             prior_theme_date=prior_desc.get("theme_date") if prior_desc else None,
             prior_stage=prior_desc.get("stage") if prior_desc else None, today=today)
         t["description"] = desc   # keep the ecosystem mapper's input (below) consistent
+        _parent_kw = ({"parent_theme": parent_theme}
+                      if parent_theme and parent_theme != t["name"] else {})
         wrote = await _upsert_promoted_theme(
             conn, t["name"], t["tickers"], desc, desc, today,
             rs_avg=rs_avg, prior_days_active=prior_days_active,
-            pct_above_20sma=breadth_above_sma20(_rs_rows))
+            pct_above_20sma=breadth_above_sma20(_rs_rows), **_parent_kw)
         # 2026-11-24: warn when the nightly RS cut will likely drop members of what he just promoted.
         # Same constants + _rs_rising as the prune; a failed read omits the warning, never the promotion.
         rs_warnings: list[dict] = []
@@ -2977,7 +3043,8 @@ async def promote_candidate_by_name(name_query: str, today) -> dict:
             summary=(_OPERATOR_PROMOTED_SUMMARY.format(name=t["name"], n=len(t["tickers"]))
                      + ("" if wrote else " — already a live theme, left intact")),
             detail=f"query='{q}' candidate='{cand['name']}' final='{t['name']}' "
-                   f"tickers={t['tickers']} cand_source={cand.get('source')}")
+                   f"tickers={t['tickers']} cand_source={cand.get('source')}"
+                   + (f" parent_theme='{parent_theme}'" if _parent_kw else ""))
     # ADR 0032: same at-promotion ecosystem mapping as the nightly auto-promote
     # (see promote_shadow_themes) — the operator path writes mi_themes outside
     # the engine's ensure hook too.
@@ -3709,12 +3776,179 @@ async def _name_is_live(theme_name: str, days: int = 7) -> bool:
         return True
 
 
+# ── A name the OPERATOR chose (#651 scenario pages, 2026-12-03) ─────────────────────────────
+# His "Rename our theme to X" tap files a request (`mi_theme_rename_requests`); the next run
+# applies it in `_rescore_existing_theme` through the SAME `renamed_from` machinery a #214
+# rename uses (day counters carried by `_save_themes`, old name tombstoned with a successor
+# pointer, lineage edge written — mechanism `operator_rename`). What is new is that the engine
+# never takes his name back:
+#   * `_canonicalize_theme_names` drops donors he renamed away (night 2 onward, and a
+#     same-night re-run), and name-inheritance resolves such a name forward;
+#   * `_apply_mass_flag_rename` leaves a theme wearing a name he chose alone (members kept,
+#     audit row) — for OPERATOR_NAME_PROTECT_DAYS days, None = for good (HIS CALL: set it to
+#     RENAME_LOOP_CAP_DAYS to protect his name for 14 days and then treat it like any other).
+OPERATOR_NAME_PROTECT_DAYS: "int | None" = None
+_OPERATOR_RENAME_SUMMARY_FMT = "'{old}' renamed to '{new}' — operator request #{req}"
+
+
+@dataclass
+class OperatorRenames:
+    """The run's operator-rename state, read ONCE by `_load_operator_renames`.
+    `edges` = (old, new, theme night it was saved under) for every persisted `operator_rename`
+    edge, oldest first (the ET theme date, never the UTC write clock);
+    `requests` = his pending requests keyed by the theme's current name; `tonight` = new -> old
+    for requests applied in THIS run (filled from the changelog before the save)."""
+    edges: list = field(default_factory=list)
+    requests: dict = field(default_factory=dict)
+    tonight: dict = field(default_factory=dict)
+
+    @property
+    def active(self) -> bool:
+        return bool(self.edges or self.requests or self.tonight)
+
+    def is_renamed_away(self, name: str) -> bool:
+        """True when the operator renamed a theme OFF this name."""
+        return any(old == name for old, _new, _at in self.edges) or name in self.tonight.values()
+
+    def old_name_of(self, name: str, on: "date | None" = None) -> "str | None":
+        """The name this operator-chosen name replaced (latest edge), or None. With `on`, only
+        an edge written on that day or the day before counts — the counter fallback in
+        `_save_themes` is for the rename NIGHT (and its re-runs), never for an unrelated theme
+        that happens to be born under the same name months later."""
+        if name in self.tonight:
+            return self.tonight[name]
+        for old, new, at in reversed(self.edges):
+            if new != name:
+                continue
+            at_date = at.date() if hasattr(at, "date") else at
+            if (isinstance(on, date) and isinstance(at_date, date)
+                    and not (0 <= (on - at_date).days <= 1)):
+                return None
+            return old
+        return None
+
+    def final_name(self, name: str) -> str:
+        """Follow old -> new edges to the name he ended on (cycle-safe)."""
+        seen = {name}
+        while True:
+            nxt = next((new for old, new, _at in reversed(self.edges) if old == name), None)
+            if nxt is None or nxt in seen:
+                return name
+            seen.add(nxt)
+            name = nxt
+
+    def protects(self, name: str, today: date) -> bool:
+        """True when `name` is a name he chose and it is still inside the protection window."""
+        for _old, new, at in reversed(self.edges):
+            if new != name:
+                continue
+            if OPERATOR_NAME_PROTECT_DAYS is None:
+                return True
+            at_date = at.date() if hasattr(at, "date") else at
+            return at_date is None or (today - at_date).days < OPERATOR_NAME_PROTECT_DAYS
+        return False
+
+
+async def _load_operator_renames() -> OperatorRenames:
+    """ONE read of the operator-rename edges + his pending requests. On an error nothing is
+    applied or protected tonight (a pending request stays pending for the next run) and a
+    `theme_operator_rename_read_error` row says so — the nightly never goes down for this."""
+    try:
+        edges = await get_operator_rename_edges()
+        pending = await get_pending_theme_rename_requests()
+        return OperatorRenames(
+            edges=[(e["old_name"], e["new_name"], e.get("theme_date") or e.get("renamed_at"))
+                   for e in edges],
+            requests={r["theme_name"]: r for r in pending})
+    except Exception as e:
+        logger.warning(f"[operator rename] read failed — no request applied tonight: {e}")
+        await log_audit_event(
+            "theme_operator_rename_read_error",
+            summary="operator rename state could not be read — requests stay pending, "
+                    "no operator-chosen name is protected tonight",
+            detail=str(e)[:500])
+        return OperatorRenames()
+
+
+async def _apply_operator_rename(name: str, tickers: list[str], request: dict,
+                                 changelog: list[dict]) -> str:
+    """Apply his filed rename to a theme being rescored. Returns the name to use: the new one,
+    or `name` unchanged with a `theme_rename_request_refused` changelog entry saying why
+    (the run then closes the request as refused and the 18:20 job tells him)."""
+    new_name = (request.get("new_name") or "").strip()
+    req_id = request.get("id")
+
+    def _refused(reason: str) -> str:
+        changelog.append({"type": "theme_rename_request_refused", "theme": name,
+                          "new_name": new_name, "request_id": req_id, "reason": reason})
+        logger.info(f"[operator rename] '{name}' -> '{new_name}' refused: {reason}")
+        return name
+
+    if not new_name or len(new_name) > 120:
+        return _refused("the requested name is empty or too long")
+    if new_name == name:
+        return _refused("the theme already has that name")
+    if await _name_is_live(new_name):
+        return _refused(f"'{new_name}' is already a live theme")
+    if await _name_recently_mass_evicted(new_name):
+        return _refused(f"'{new_name}' was recently stripped as too narrow a name (#214)")
+    changelog.append({"type": "theme_renamed_by_operator", "theme": new_name, "old_name": name,
+                      "new_name": new_name, "request_id": req_id, "n_members": len(tickers)})
+    await log_audit_event(
+        "theme_renamed_by_operator",
+        summary=_OPERATOR_RENAME_SUMMARY_FMT.format(old=name, new=new_name, req=req_id),
+        detail=(f"Members (kept): {', '.join(sorted(tickers))}; "
+                f"source={request.get('source')} page_id={request.get('page_id')}"))
+    logger.info(f"[operator rename] '{name}' -> '{new_name}' ({len(tickers)} members kept)")
+    return new_name
+
+
+async def _resolve_operator_rename_requests(
+    operator_renames: OperatorRenames, existing: list[dict], changelog: list[dict],
+    final_names: set, today: date,
+) -> None:
+    """Close every request this run saw, AFTER the save (a rename applied in the rescore can
+    still be merged or retired away later in the same run — only a name that reached the
+    final board counts as applied). Applied -> the old name's ecosystem row is copied to the
+    new name. Never raises: a failed close leaves the request pending for the next run."""
+    if not operator_renames.requests:
+        return
+    applied = {e.get("request_id"): e for e in changelog if e.get("type") == "theme_renamed_by_operator"}
+    refused = {e.get("request_id"): e.get("reason") for e in changelog
+               if e.get("type") == "theme_rename_request_refused"}
+    loaded = {t["name"] for t in existing}
+    for theme_name, req in operator_renames.requests.items():
+        rid, new_name = req["id"], req["new_name"]
+        try:
+            if rid in applied and new_name in final_names:
+                await copy_theme_ecosystem(theme_name, new_name)
+                await resolve_theme_rename_request(rid, "applied", today, f"renamed to '{new_name}'")
+                continue
+            if rid in applied:
+                why = "renamed, but the theme was merged or retired later in the same run"
+            elif rid in refused:
+                why = refused[rid] or "refused"
+            elif theme_name not in loaded:
+                why = f"'{theme_name}' is no longer a live theme"
+            else:
+                why = f"'{theme_name}' retired in the same run"
+            await resolve_theme_rename_request(rid, "refused", today, why)
+            await log_audit_event(
+                "theme_rename_request_refused",
+                summary=f"operator rename '{theme_name}' -> '{new_name}' not applied: {why}",
+                detail=f"request_id={rid}")
+        except Exception as e:
+            logger.error(f"[operator rename] could not close request #{rid} "
+                         f"('{theme_name}' -> '{new_name}'): {e}")
+
+
 async def _apply_mass_flag_rename(
     name: str,
     tickers: list[str],
     theme: dict,
     mass_flag: dict,
     changelog: list[dict],
+    operator_named: bool = False,
 ) -> str:
     """The #214 response: rename the theme to fit its cluster. Returns the name to use.
 
@@ -3759,6 +3993,20 @@ async def _apply_mass_flag_rename(
     """
     flagged = mass_flag.get("flagged") or []
     n_members = mass_flag.get("member_count") or len(tickers)
+
+    # A NAME HE CHOSE is never renamed by the engine (2026-12-03) — before the loop cap and
+    # before spending the naming call. Members are already kept; nothing is stripped.
+    if operator_named:
+        logger.info(f"[#214 rename] '{name}': operator-chosen name — not renamed, not stripped")
+        await log_audit_event(
+            "theme_rename_skipped_operator_named",
+            summary=(f"'{name}': flagged {len(flagged)}/{n_members} but the name is the "
+                     f"operator's choice — members kept, no rename"),
+            detail=f"Flagged: {', '.join(flagged)}",
+        )
+        changelog.append({"type": "theme_rename_skipped_operator_named", "theme": name,
+                          "flagged": flagged})
+        return name
 
     # LOOP CAP first — before spending the naming call.
     if await _recently_renamed_on_mass_flag(name):
@@ -3953,9 +4201,16 @@ async def _rescore_existing_theme(
     theme_exclusions: dict[str, set[str]] | None = None,
     protected: set[tuple[str, str]] | None = None,
     operator_exempt: "OperatorExempt | None" = None,
+    operator_rename_to: "dict | None" = None,
+    operator_named: bool = False,
 ) -> tuple[dict | None, list[dict]]:
     """
     Re-score an existing theme using today's RS data.
+    operator_rename_to (#651 pages, 2026-12-03): his pending rename request for this theme
+    ({id, new_name, ...}); applied right AFTER the Mon/Wed/Fri validation block (so it works on
+    any weekday and at any member count), through `renamed_from`. operator_named: the theme
+    already wears a name he chose. Either one keeps the #214 mass-flag rename off this theme.
+    Both default to today's behaviour.
     operator_exempt (#727): a theme whose exact name is in `operator_exempt.nights_left` (his
     promotion, first 3 nights) is validated with dissolve_flagged_pair=False — ADR 0025 Arm A
     cannot dissolve it inside the window. None = today's behaviour.
@@ -4110,8 +4365,9 @@ async def _rescore_existing_theme(
         # ── #214: the NAME was too narrow — rename, don't evict (2026-08-26) ──
         if _mass_flag:
             _old_name = name
+            _op_kw = {"operator_named": True} if (operator_named or operator_rename_to) else {}
             name = await _apply_mass_flag_rename(
-                name, tickers, theme, _mass_flag, changelog)
+                name, tickers, theme, _mass_flag, changelog, **_op_kw)
             if name != _old_name:
                 renamed_from = _old_name
         if _dissolve_arm and len(_pre_validation) == 2 and len(tickers) < PRUNE_MIN_TICKERS:
@@ -4140,6 +4396,13 @@ async def _rescore_existing_theme(
             )
             logger.info(f"Theme '{name}': dissolved on flagged pair (ADR 0025 Arm A)")
             return None, changelog
+
+    # ── His rename request (2026-12-03) — after validation, on any weekday ──
+    if operator_rename_to:
+        _old_name = name
+        name = await _apply_operator_rename(name, tickers, operator_rename_to, changelog)
+        if name != _old_name:
+            renamed_from = _old_name
 
     # Check how many constituent stocks still show strong RS today
     strong_stocks = [t for t in tickers if t in stocks_by_ticker
@@ -10990,9 +11253,22 @@ async def run_theme_engine(
     # exemption set is read ONCE here, BEFORE the rescore, and reused by the sector filter + merges.
     operator_exempt = await _load_operator_exempt(today)
 
+    # #651 pages (2026-12-03): his pending "rename our theme" requests + the names he already
+    # chose, read ONCE. A theme with neither gets exactly the call it got before.
+    operator_renames = await _load_operator_renames()
+
+    def _operator_rename_kw(theme_name: str) -> dict:
+        kw: dict = {}
+        if theme_name in operator_renames.requests:
+            kw["operator_rename_to"] = operator_renames.requests[theme_name]
+        if operator_renames.protects(theme_name, today):
+            kw["operator_named"] = True
+        return kw
+
     rescore_results = await asyncio.gather(*[
         _rescore_existing_theme(theme, stocks_by_ticker, today, theme_exclusions=theme_exclusions,
-                                protected=protected_set, operator_exempt=operator_exempt)
+                                protected=protected_set, operator_exempt=operator_exempt,
+                                **_operator_rename_kw(theme["name"]))
         for theme in existing
     ])
 
@@ -11014,7 +11290,13 @@ async def run_theme_engine(
     # use it for both.
     renamed_map: dict[str, str] = {
         e["old_name"]: e["new_name"] for e in changelog
-        if e.get("type") == "theme_renamed_on_mass_flag"
+        if e.get("type") in ("theme_renamed_on_mass_flag", "theme_renamed_by_operator")
+    }
+    # His renames applied tonight (new -> old): `_save_themes` writes these edges with the
+    # `operator_rename` mechanism, and the tombstone note below says whose rename it was.
+    operator_renames.tonight = {
+        e["new_name"]: e["old_name"] for e in changelog
+        if e.get("type") == "theme_renamed_by_operator"
     }
 
     # Log retirements
@@ -11364,6 +11646,15 @@ async def run_theme_engine(
         history = await _get_theme_history(nt["name"], days=30, tickers=list(nt.get("tickers") or []))
         if history:
             old_name = history[0]["name"]
+            # 2026-12-03: a name the operator renamed AWAY is never brought back — inherit
+            # the name he ended on instead (unless that theme is on tonight's board already).
+            _his_name = operator_renames.final_name(old_name)
+            if _his_name != old_name:
+                if _his_name in {t["name"] for t in updated_themes}:
+                    logger.info(f"[name inheritance] '{nt['name']}': '{old_name}' was renamed "
+                                f"by the operator to '{_his_name}', which is live — keeping the new name")
+                    continue
+                old_name = _his_name
             if old_name != nt["name"]:
                 if await _name_recently_mass_evicted(old_name):
                     logger.info(
@@ -11810,7 +12101,9 @@ async def run_theme_engine(
             else:
                 note = (
                     f"Auto-retired {today_str}: "
-                    + (f"renamed to '{successor}' — name was narrower than the cluster (#214)"
+                    + (f"renamed to '{successor}' at the operator's request"
+                       if t["name"] in operator_renames.tonight.values() else
+                       f"renamed to '{successor}' — name was narrower than the cluster (#214)"
                        if t["name"] in renamed_map else
                        f"absorbed/superseded by '{successor}'" if successor
                        else f"dropped by the sector cap — no member passed the membership test for "
@@ -11868,8 +12161,18 @@ async def run_theme_engine(
     _restore_sub_theme_links(all_themes, prior_sub_parents)
 
     if all_themes:
-        await _save_themes(all_themes)
+        if operator_renames.active:
+            await _save_themes(all_themes, operator_renames=operator_renames)
+        else:
+            await _save_themes(all_themes)
 
+    # Close his rename requests AFTER the save and BEFORE the ecosystem mapper (an applied
+    # rename copies the old name's ecosystem row, so the mapper finds it already mapped).
+    await _resolve_operator_rename_requests(
+        operator_renames, existing, changelog,
+        {t["name"] for t in all_themes if t.get("stage") != "Retired"}, today)
+
+    if all_themes:
         # ADR 0032 Phase 1 — theme→ecosystem mapping (read-model only; no
         # lifecycle effect). Assign any theme in today's snapshot that has no
         # mi_theme_ecosystems row yet: new births get mapped at birth, renamed

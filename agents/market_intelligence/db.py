@@ -2292,6 +2292,61 @@ async def initialize_schema() -> None:
                 ON mi_judge_named_themes(canonical_key);
         """)
 
+        # ── Judge-named group PAGES (#651 scenario pages, 2026-12-03) ─────────
+        # One row per page the nightly surface sends about a judge-named group, keyed
+        # (group_key, trigger_date = the naming date the page is about). The row is the
+        # page's memory: which scenario it was (bucket), the theme it pointed at, the names
+        # it offered to add, the rename it offered, and a random TOKEN the buttons carry —
+        # the three press actions (add / rename request / sub-theme promote) act only on a
+        # press that holds the token (judge_named_press.py; the `ladder_press` shape).
+        # Written BEFORE the send with sent_at NULL, marked sent after: a failed send
+        # retries the next night on the same row. THE LINE: no grade/entry/exit reads it.
+        # mi_theme_rename_requests: his "Rename our theme to X" tap FILES a request; the
+        # next theme run applies it through the engine's own rename lineage (a tap-time
+        # rename would be undone that night by the same-ticker-set canonicalizer).
+        await conn.execute("""
+            CREATE TABLE IF NOT EXISTS mi_judge_named_pages (
+                id SERIAL PRIMARY KEY,
+                group_key TEXT NOT NULL,
+                trigger_date DATE NOT NULL,
+                bucket TEXT NOT NULL,
+                theme_name TEXT,
+                group_name TEXT,
+                seed_name TEXT,
+                event_tickers TEXT[] NOT NULL DEFAULT '{}',
+                add_tickers TEXT[] NOT NULL DEFAULT '{}',
+                rename_to TEXT,
+                token TEXT NOT NULL,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                sent_at TIMESTAMPTZ,
+                added_tickers TEXT[] NOT NULL DEFAULT '{}',
+                add_done_at TIMESTAMPTZ,
+                add_done_by BIGINT,
+                rename_done_at TIMESTAMPTZ,
+                rename_done_by BIGINT,
+                sub_done_at TIMESTAMPTZ,
+                sub_done_by BIGINT,
+                UNIQUE (group_key, trigger_date)
+            );
+            CREATE INDEX IF NOT EXISTS idx_judge_named_pages_theme
+                ON mi_judge_named_pages(theme_name, trigger_date);
+            CREATE TABLE IF NOT EXISTS mi_theme_rename_requests (
+                id SERIAL PRIMARY KEY,
+                theme_name TEXT NOT NULL,
+                new_name TEXT NOT NULL,
+                source TEXT NOT NULL,
+                page_id INT,
+                requested_by BIGINT,
+                requested_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                status TEXT NOT NULL DEFAULT 'pending',
+                resolved_on DATE,
+                outcome TEXT,
+                reported_at TIMESTAMPTZ
+            );
+            CREATE UNIQUE INDEX IF NOT EXISTS idx_theme_rename_requests_pending
+                ON mi_theme_rename_requests(theme_name) WHERE status = 'pending';
+        """)
+
         # ── Theme-pair merge cooldowns (ADR 0025 Arm B, #274) ─────────────
         # A DISTINCT verdict from the Stage-B thesis adjudicator writes a 30d
         # (theme_a, theme_b) cooldown so the pair isn't re-adjudicated nightly
@@ -15692,7 +15747,7 @@ async def get_shadow_outcomes_window(window_days: int = 30,
 
 
 async def assign_ticker_to_theme(
-    ticker: str, theme_name: str, scan_date: "str | date" = None,
+    ticker: str, theme_name: str, scan_date: "str | date" = None, *, conn=None,
 ) -> dict[str, Any]:
     """Manual operator override: anchor `ticker` to today's `theme_name` row.
 
@@ -15700,6 +15755,10 @@ async def assign_ticker_to_theme(
     pipeline misses obvious matches (e.g. MU → 'AI Memory & Storage'). Adds
     DISTINCT-merged ticker to today's mi_themes row, lifts the matching
     cooldown row if any, emits `theme_manual_assignment` audit event.
+
+    `conn` (2026-12-03, #651 pages): run on the CALLER's connection, inside the caller's
+    transaction (a savepoint here), so the "Add <ticker>" press writes the membership and
+    its own page row together or not at all. None = today's behaviour (own connection).
 
     Returns {"matched": bool, "before": list, "after": list, "lifted_cooldown": bool}.
     """
@@ -15709,42 +15768,49 @@ async def assign_ticker_to_theme(
     elif isinstance(scan_date, str):
         scan_date = date.fromisoformat(scan_date)
     ticker = ticker.upper()
+    if conn is not None:
+        return await _assign_ticker_to_theme_on(conn, ticker, theme_name, scan_date)
     pool = await get_pool()
-    async with pool.acquire() as conn:
-        async with conn.transaction():
-            row = await conn.fetchrow("""
-                SELECT id, tickers FROM mi_themes
-                WHERE name = $1 AND theme_date = $2
-            """, theme_name, scan_date)
-            if not row:
-                return {"matched": False, "before": [], "after": [], "lifted_cooldown": False}
-            before = list(row["tickers"] or [])
-            if ticker in before:
-                return {"matched": True, "before": before, "after": before, "lifted_cooldown": False}
-            after = sorted(set(before) | {ticker})
-            await conn.execute("""
-                UPDATE mi_themes SET tickers = $2 WHERE id = $1
-            """, row["id"], after)
-            # Lift any active cooldown for (ticker, theme_name) — operator override
-            # supersedes the automated cooldown.
-            lifted = await conn.fetchval("""
-                UPDATE mi_validation_cooldowns
-                SET bypassed = TRUE, bypassed_at = NOW(),
-                    bypassed_reason = 'manual /theme assign override'
-                WHERE ticker = $1 AND theme_name = $2 AND bypassed = FALSE
-                RETURNING id
-            """, ticker, theme_name)
-            await log_audit_event(
-                "theme_manual_assignment",
-                conn=conn,          # #672: we already hold a connection — do not ask for a second
-                summary=f"{ticker} → '{theme_name}' (manual override)",
-                detail=json.dumps({
-                    "ticker": ticker, "theme_name": theme_name,
-                    "scan_date": scan_date.isoformat(),
-                    "before": before, "after": after,
-                    "cooldown_lifted": bool(lifted),
-                }),
-            )
+    async with pool.acquire() as own:
+        return await _assign_ticker_to_theme_on(own, ticker, theme_name, scan_date)
+
+
+async def _assign_ticker_to_theme_on(conn, ticker: str, theme_name: str, scan_date: date) -> dict[str, Any]:
+    """`assign_ticker_to_theme`'s body on a given connection (one transaction / savepoint)."""
+    async with conn.transaction():
+        row = await conn.fetchrow("""
+            SELECT id, tickers FROM mi_themes
+            WHERE name = $1 AND theme_date = $2
+        """, theme_name, scan_date)
+        if not row:
+            return {"matched": False, "before": [], "after": [], "lifted_cooldown": False}
+        before = list(row["tickers"] or [])
+        if ticker in before:
+            return {"matched": True, "before": before, "after": before, "lifted_cooldown": False}
+        after = sorted(set(before) | {ticker})
+        await conn.execute("""
+            UPDATE mi_themes SET tickers = $2 WHERE id = $1
+        """, row["id"], after)
+        # Lift any active cooldown for (ticker, theme_name) — operator override
+        # supersedes the automated cooldown.
+        lifted = await conn.fetchval("""
+            UPDATE mi_validation_cooldowns
+            SET bypassed = TRUE, bypassed_at = NOW(),
+                bypassed_reason = 'manual /theme assign override'
+            WHERE ticker = $1 AND theme_name = $2 AND bypassed = FALSE
+            RETURNING id
+        """, ticker, theme_name)
+        await log_audit_event(
+            "theme_manual_assignment",
+            conn=conn,          # #672: we already hold a connection — do not ask for a second
+            summary=f"{ticker} → '{theme_name}' (manual override)",
+            detail=json.dumps({
+                "ticker": ticker, "theme_name": theme_name,
+                "scan_date": scan_date.isoformat(),
+                "before": before, "after": after,
+                "cooldown_lifted": bool(lifted),
+            }),
+        )
     return {"matched": True, "before": before, "after": after,
             "lifted_cooldown": bool(lifted)}
 
@@ -16365,6 +16431,12 @@ THEME_RENAME_INSERT_SQL = """
 # discard was never one the operator could have ruled under.
 THEME_RENAME_MECHANISM_MASS_FLAG = "mass_flag_rename"
 THEME_RENAME_MECHANISM_ARM_B_MERGE = "arm_b_merge_rename"
+# 2026-12-03 (#651 scenario pages): the THIRD deliberate rename — the operator tapped
+# "Rename our theme to X" on a judge-named page. Unlike the two above it is HIS choice of
+# name, so the engine never takes it back: `_canonicalize_theme_names` skips a donor that is
+# the OLD side of such an edge, name-inheritance resolves an old name forward to the new one,
+# and the #214 mass-flag rename leaves a theme wearing the NEW side alone.
+THEME_RENAME_MECHANISM_OPERATOR = "operator_rename"
 
 
 # ── Judge-named themes (#651) — the recorder's three statements ──────────────
@@ -16469,6 +16541,10 @@ JUDGE_NAMED_CANDIDATE_EVENT = "judge_named_theme_candidate"
 # One audit row per nightly evaluation, with counts — the liveness signal. A month with no
 # page reads the SAME whether the trigger works or died; this row is what tells them apart.
 JUDGE_NAMED_EVALUATED_EVENT = "judge_named_theme_candidates_evaluated"
+# One audit row per "rally inside our theme" page (2026-12-03) — a page with NO promote, so it
+# is deliberately a different event from the candidate one above (that one is the forever
+# dedupe state of the promote pages).
+JUDGE_NAMED_PAGE_EVENT = "judge_named_theme_page"
 
 
 async def persist_judge_named_seed(
@@ -16498,6 +16574,220 @@ async def get_judge_named_surfaced_keys(conn) -> set[str]:
         JUDGE_NAMED_CANDIDATE_EVENT,
     )
     return {r["k"] for r in rows if r["k"]}
+
+
+# ── Judge-named group PAGES (#651 scenario pages, 2026-12-03) — readers + writers ─────────
+# The nightly surface (judge_named_themes.surface_new_candidates) reads the day's grader news
+# and closes to decide WHICH page a judge-named group gets, and keeps one row per page so the
+# buttons have something to act on. Every writer below is registered in
+# scripts/preflight_db_updates.py.
+
+# Text caps = the caps the same-event matcher was SCORED on (600 + 300 chars; the source
+# columns are capped about the same). A longer read would change what counts as "rare".
+JUDGE_NAMED_NEWS_ROWS_SQL = """
+    SELECT scan_date, ticker,
+           left(coalesce(news_summary, ''), 600) AS news_summary,
+           left(coalesce(claude_analysis, ''), 300) AS claude_analysis
+    FROM mi_catalyst_tier_shadow
+    WHERE scan_date BETWEEN $1::date - $2::int AND $1::date
+"""
+
+JUDGE_NAMED_DAY_MOVES_SQL = """
+    SELECT ticker, close, prev_close FROM (
+        SELECT ticker, trade_date, close,
+               LAG(close) OVER (PARTITION BY ticker ORDER BY trade_date) AS prev_close
+        FROM mi_daily_closes
+        WHERE ticker = ANY($1::text[]) AND trade_date BETWEEN $2::date - 10 AND $2::date
+    ) x
+    WHERE trade_date = $2::date
+"""
+
+JUDGE_NAMED_PAGE_INSERT_SQL = """
+    INSERT INTO mi_judge_named_pages
+        (group_key, trigger_date, bucket, theme_name, group_name, seed_name,
+         event_tickers, add_tickers, rename_to, token)
+    VALUES ($1, $2::date, $3, $4, $5, $6, $7::text[], $8::text[], $9, $10)
+    ON CONFLICT (group_key, trigger_date) DO UPDATE SET
+        bucket = EXCLUDED.bucket, theme_name = EXCLUDED.theme_name,
+        group_name = EXCLUDED.group_name, seed_name = EXCLUDED.seed_name,
+        event_tickers = EXCLUDED.event_tickers, add_tickers = EXCLUDED.add_tickers,
+        rename_to = EXCLUDED.rename_to, token = EXCLUDED.token
+    WHERE mi_judge_named_pages.sent_at IS NULL
+    RETURNING id
+"""
+
+JUDGE_NAMED_PAGE_MARK_SENT_SQL = """
+    UPDATE mi_judge_named_pages SET sent_at = NOW() WHERE id = $1 AND sent_at IS NULL
+"""
+
+THEME_RENAME_REQUEST_INSERT_SQL = """
+    INSERT INTO mi_theme_rename_requests (theme_name, new_name, source, page_id, requested_by)
+    VALUES ($1, $2, $3, $4, $5)
+    ON CONFLICT (theme_name) WHERE status = 'pending' DO UPDATE SET
+        new_name = EXCLUDED.new_name, source = EXCLUDED.source, page_id = EXCLUDED.page_id,
+        requested_by = EXCLUDED.requested_by, requested_at = NOW()
+    RETURNING id
+"""
+
+THEME_RENAME_REQUEST_RESOLVE_SQL = """
+    UPDATE mi_theme_rename_requests
+    SET status = $2, resolved_on = $3::date, outcome = $4
+    WHERE id = $1 AND status = 'pending'
+"""
+
+THEME_RENAME_REQUEST_REPORTED_SQL = """
+    UPDATE mi_theme_rename_requests SET reported_at = NOW() WHERE id = ANY($1::int[])
+"""
+
+# A rename keeps the theme's ecosystem bucket: copy the old name's mapping row to the new
+# name (a no-op when the new name already has one, or the old one never had one).
+THEME_ECOSYSTEM_COPY_SQL = """
+    INSERT INTO mi_theme_ecosystems (theme_name, e_code, method)
+    SELECT $2::text, e_code, method FROM mi_theme_ecosystems WHERE theme_name = $1
+    ON CONFLICT (theme_name) DO NOTHING
+"""
+
+
+async def get_catalyst_news_rows(conn, day: date, lookback_days: int = 90) -> list[dict]:
+    """Every gap-board row's grader news text (capped) from `day - lookback_days` to `day` —
+    the day's rows are matched for a shared event, the earlier ones only set which words are
+    rare. One read per night, only when a judge-named key was named inside the page window."""
+    rows = await conn.fetch(JUDGE_NAMED_NEWS_ROWS_SQL, day, int(lookback_days))
+    return [dict(r) for r in rows]
+
+
+async def get_day_pct_moves(conn, tickers: list[str], day: date) -> dict[str, float]:
+    """ticker -> close-to-close % move on `day` (vs the ticker's prior trade date). A ticker
+    with no close on `day`, or no prior close, is ABSENT (never a guessed 0)."""
+    if not tickers:
+        return {}
+    rows = await conn.fetch(JUDGE_NAMED_DAY_MOVES_SQL, sorted({str(t).upper() for t in tickers}), day)
+    out: dict[str, float] = {}
+    for r in rows:
+        c1, c0 = r["close"], r["prev_close"]
+        if c1 is None or not c0:
+            continue
+        out[r["ticker"]] = 100.0 * (float(c1) / float(c0) - 1.0)
+    return out
+
+
+async def get_score_visibility(conn, tickers: list[str]) -> dict[str, dict]:
+    """ticker -> {close, adv_dollar} from the latest COMPLETE RS run. A ticker with no row
+    there is absent: the RS engine does not score it (its price floor is $5)."""
+    if not tickers:
+        return {}
+    rows = await conn.fetch(f"""
+        SELECT ticker, close, adv_20 FROM mi_stock_scores
+        WHERE ticker = ANY($1::text[]) AND score_date = {latest_complete_score_date_sql()}
+    """, sorted({str(t).upper() for t in tickers}))
+    out: dict[str, dict] = {}
+    for r in rows:
+        close, adv = r["close"], r["adv_20"]
+        out[r["ticker"]] = {
+            "close": float(close) if close is not None else None,
+            "adv_dollar": (float(adv) * float(close)) if adv is not None and close is not None else None,
+        }
+    return out
+
+
+async def get_judge_named_pages(conn) -> list[dict]:
+    """Every SENT page row (small table: a handful a month) — the surface's dedupe state."""
+    rows = await conn.fetch("""
+        SELECT id, group_key, trigger_date, bucket, theme_name, seed_name, event_tickers,
+               add_tickers, sent_at
+        FROM mi_judge_named_pages WHERE sent_at IS NOT NULL
+        ORDER BY trigger_date, id
+    """)
+    return [dict(r) for r in rows]
+
+
+async def insert_judge_named_page(
+    conn, *, group_key: str, trigger_date: date, bucket: str, theme_name: "str | None",
+    group_name: "str | None", seed_name: "str | None", event_tickers: list[str],
+    add_tickers: list[str], rename_to: "str | None", token: str,
+) -> "int | None":
+    """Write (or refresh, while unsent) the page row BEFORE the send. Returns its id, or None
+    when a SENT row already exists for (group_key, trigger_date) — that page went out."""
+    return await conn.fetchval(
+        JUDGE_NAMED_PAGE_INSERT_SQL, group_key, trigger_date, bucket, theme_name, group_name,
+        seed_name, list(event_tickers), list(add_tickers), rename_to, token)
+
+
+async def mark_judge_named_page_sent(conn, page_id: int) -> None:
+    await conn.execute(JUDGE_NAMED_PAGE_MARK_SENT_SQL, int(page_id))
+
+
+async def get_pending_theme_rename_requests(conn=None) -> list[dict]:
+    """His filed "rename our theme" requests the next theme run still owes (oldest first)."""
+    async def _run(c):
+        rows = await c.fetch("""
+            SELECT id, theme_name, new_name, source, page_id, requested_by, requested_at
+            FROM mi_theme_rename_requests WHERE status = 'pending' ORDER BY requested_at, id
+        """)
+        return [dict(r) for r in rows]
+    if conn is not None:
+        return await _run(conn)
+    pool = await get_pool()
+    async with pool.acquire() as c:
+        return await _run(c)
+
+
+async def resolve_theme_rename_request(
+    req_id: int, status: str, resolved_on: date, outcome: str, conn=None,
+) -> None:
+    """Close one request: status 'applied' or 'refused', with the plain-words outcome."""
+    async def _run(c):
+        await c.execute(THEME_RENAME_REQUEST_RESOLVE_SQL, int(req_id), status, resolved_on,
+                        (outcome or "")[:400])
+    if conn is not None:
+        await _run(conn)
+        return
+    pool = await get_pool()
+    async with pool.acquire() as c:
+        await _run(c)
+
+
+async def get_unreported_theme_rename_refusals(conn) -> list[dict]:
+    """Refused rename requests he has not been told about yet (the 18:20 job reports them)."""
+    rows = await conn.fetch("""
+        SELECT id, theme_name, new_name, resolved_on, outcome
+        FROM mi_theme_rename_requests
+        WHERE status = 'refused' AND reported_at IS NULL ORDER BY id
+    """)
+    return [dict(r) for r in rows]
+
+
+async def mark_theme_rename_refusals_reported(conn, ids: list[int]) -> None:
+    if ids:
+        await conn.execute(THEME_RENAME_REQUEST_REPORTED_SQL, [int(i) for i in ids])
+
+
+async def get_operator_rename_edges(conn=None) -> list[dict]:
+    """Every operator-chosen rename edge, oldest first: [{old_name, new_name, theme_date,
+    renamed_at}]. The engine's "never take his name back" guards read this once per run.
+    `theme_date` is the ET theme night the rename was saved under — the date to reason with
+    (`renamed_at` is a UTC wall clock: an evening re-run lands on the next UTC day)."""
+    async def _run(c):
+        rows = await c.fetch(
+            "SELECT old_name, new_name, theme_date, renamed_at FROM mi_theme_renames "
+            "WHERE mechanism = $1 ORDER BY renamed_at, id", THEME_RENAME_MECHANISM_OPERATOR)
+        return [dict(r) for r in rows]
+    if conn is not None:
+        return await _run(conn)
+    pool = await get_pool()
+    async with pool.acquire() as c:
+        return await _run(c)
+
+
+async def copy_theme_ecosystem(old_name: str, new_name: str, conn=None) -> None:
+    async def _run(c):
+        await c.execute(THEME_ECOSYSTEM_COPY_SQL, old_name, new_name)
+    if conn is not None:
+        await _run(conn)
+        return
+    pool = await get_pool()
+    async with pool.acquire() as c:
+        await _run(c)
 
 
 async def record_theme_rename(

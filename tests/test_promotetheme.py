@@ -451,3 +451,62 @@ async def test_530_prior_within_14d_and_not_retired_preserved(monkeypatch):
     args = conn.execute.call_args[0]
     assert args[4] == _SPECIFIC_THESIS
 
+
+
+# ─── #651 scenario pages (2026-12-03) — "Promote as sub-theme of <T>" writes the parent link ───
+
+@pytest.mark.asyncio
+async def test_sub_theme_promote_writes_the_parent_link_and_the_plain_promote_writes_none(monkeypatch):
+    """His sub-theme tap passes `parent_theme`; the typed command, the plain button and the
+    nightly auto-promote never do — and without it the statement is the one that ran before."""
+    from tests.conftest import make_mock_pool
+    pool, conn = make_mock_pool()
+    conn.execute = AsyncMock(return_value="INSERT 0 1")
+    await te._upsert_promoted_theme(
+        conn, "Post-Quantum Cryptography", ["A", "B", "C"], "thesis", "fallback", _TODAY,
+        rs_avg=80.0, prior_days_active=None, pct_above_20sma=0.5,
+        parent_theme="Network Security & Zero-Trust Edge")
+    sql, *args = conn.execute.call_args[0]
+    assert "parent_theme" in sql and args[-1] == "Network Security & Zero-Trust Edge"
+    assert "WHERE mi_themes.source = 'shadow_promoted'" in sql      # the native-theme guard still holds
+
+    conn.execute.reset_mock()
+    await te._upsert_promoted_theme(
+        conn, "Plain", ["A", "B", "C"], "thesis", "fallback", _TODAY,
+        rs_avg=80.0, prior_days_active=None, pct_above_20sma=0.5)
+    sql, *args = conn.execute.call_args[0]
+    assert "parent_theme" not in sql and len(args) == 7
+
+
+@pytest.mark.asyncio
+async def test_promote_by_name_hands_the_parent_to_the_one_write_path(monkeypatch):
+    from tests.conftest import make_mock_pool
+    seen = []
+
+    async def _spy(conn, name, tickers, thesis, desc_fallback, today, **kw):
+        seen.append(kw)
+        return True
+
+    pool, conn = make_mock_pool()
+    conn.fetch = AsyncMock(return_value=[])
+    conn.fetchrow = AsyncMock(return_value=None)
+    monkeypatch.setattr(dbmod, "get_shadow_theme_candidates", AsyncMock(return_value=[
+        _cand("post-quantum cryptography", ["NET", "CRWD", "LAES"], source="judge_named")]))
+    monkeypatch.setattr(te, "get_pool", AsyncMock(return_value=pool))
+    monkeypatch.setattr(te, "_upsert_promoted_theme", _spy)
+    monkeypatch.setattr(te, "_canonicalize_theme_names", AsyncMock(return_value=0))
+    audit = AsyncMock()
+    monkeypatch.setattr(te, "log_audit_event", audit)
+    monkeypatch.setattr(te, "_map_ecosystems_nonfatal", AsyncMock())
+
+    res = await te.promote_candidate_by_name("post-quantum cryptography", _TODAY,
+                                             parent_theme="Network Security & Zero-Trust Edge")
+    assert res["status"] == "promoted"
+    assert seen[0]["parent_theme"] == "Network Security & Zero-Trust Edge"
+    assert "parent_theme='Network Security & Zero-Trust Edge'" in audit.await_args.kwargs["detail"]
+    await te.promote_candidate_by_name("post-quantum cryptography", _TODAY)
+    assert "parent_theme" not in seen[1]
+    # a theme is never its own parent
+    await te.promote_candidate_by_name("post-quantum cryptography", _TODAY,
+                                       parent_theme="post-quantum cryptography")
+    assert "parent_theme" not in seen[2]

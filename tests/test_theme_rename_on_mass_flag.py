@@ -533,3 +533,420 @@ def test_the_one_rebuilding_transform_on_the_path_preserves_the_key():
              "parent_theme": None}
     out = te._strip_sector_outliers(theme, {})
     assert out.get("renamed_from") == "Old Narrow Name"
+
+
+# ── 5. THE THIRD RENAME: the operator's own (2026-12-03, #651 judge-named pages) ─────────
+# His "Rename our theme to X" tap files a request; the next run applies it through the same
+# `renamed_from` machinery — and, unlike a #214 rename, the engine never takes his name back.
+
+import contextlib  # noqa: E402
+from datetime import date as _date, datetime as _datetime  # noqa: E402
+
+_OLD = "Network Security & Zero-Trust Edge"
+_NEW = "Cybersecurity & Zero-Trust Platforms"
+_TUE, _MON = _date(2026, 7, 21), _date(2026, 7, 20)
+_CY = {t: {"ticker": t, "rs_composite": rs, "sector": "Technology"} for t, rs in
+       (("TENB", 85.0), ("RPD", 82.0), ("QLYS", 80.0), ("ZS", 91.0))}
+_CY_WEAK = {t: {"ticker": t, "rs_composite": rs, "sector": "Technology"} for t, rs in
+            (("TENB", 10.0), ("RPD", 8.0), ("QLYS", 5.0))}
+_DESC = "TENB RPD QLYS ZS cyber exposure description"
+
+
+def _quiet_rescore(monkeypatch, *, live=False, mass_flag=None):
+    """The rescore's own I/O, silenced; returns the audit list."""
+    audits = []
+
+    async def _history(name, days=7, tickers=None):
+        return []
+
+    async def _news(name, tickers=None):
+        return 30, _DESC, False
+
+    async def _breadth(tickers, today):
+        return 0.9
+
+    async def _rs_batch(tickers, today, days=3):
+        return {}
+
+    async def _fading(name, tickers=None):
+        return 1
+
+    async def _validate(name, tickers, changelog, **kw):
+        if mass_flag is not None and kw.get("mass_flag_out") is not None:
+            kw["mass_flag_out"].update(mass_flag)
+        return list(tickers)
+
+    async def _audit(event_type, summary="", detail="", **kw):
+        audits.append((event_type, summary, detail))
+        return True
+
+    async def _is_live(name, days=7):
+        return live
+
+    async def _evicted(name, days=30, conn=None):
+        return False
+
+    for attr, fn in (("_get_theme_history", _history), ("_news_check", _news),
+                     ("get_ticker_breadth_above_sma20", _breadth), ("get_recent_rs_batch", _rs_batch),
+                     ("_count_consecutive_fading", _fading), ("_validate_theme_membership", _validate),
+                     ("log_audit_event", _audit), ("_name_is_live", _is_live),
+                     ("_name_recently_mass_evicted", _evicted)):
+        monkeypatch.setattr(te, attr, fn)
+    monkeypatch.setattr(te, "merge_arm_enabled", lambda: False)
+    return audits
+
+
+def _cyber_theme(stocks=_CY, stage="Mainstream", name=_OLD):
+    return {"name": name, "tickers": sorted(stocks), "score": 72.5, "stage": stage,
+            "description": _DESC, "parent_theme": "Parent"}
+
+
+def _norm(result):
+    out = dict(result)
+    out["tickers"] = sorted(out["tickers"])
+    return out
+
+
+@pytest.mark.asyncio
+async def test_a_theme_with_no_request_rescoring_is_unchanged_by_the_operator_rename_work(monkeypatch):
+    """REGRESSION PIN. These are the exact dicts the pre-change `_rescore_existing_theme`
+    returned for this fixture (captured before the 2026-12-03 edit): same keys in the same
+    order, same values, same changelog. A theme he never renamed must not notice the feature."""
+    _quiet_rescore(monkeypatch)
+    strong, log = await te._rescore_existing_theme(
+        _cyber_theme(name="Cyber Exposure Management"), _CY, _TUE, protected=set())
+    assert list(strong) == ["theme_date", "name", "stage", "score", "rs_avg", "description", "tickers",
+                            "pct_above_20sma", "parent_theme", "renamed_from"]
+    assert _norm(strong) == {
+        "theme_date": _TUE, "name": "Cyber Exposure Management", "stage": "Nascent", "score": 73.0,
+        "rs_avg": 86.0, "description": _DESC, "tickers": ["QLYS", "RPD", "TENB", "ZS"],
+        "pct_above_20sma": 0.9, "parent_theme": "Parent", "renamed_from": None}
+    assert log == [{"type": "stage_change", "theme": "Cyber Exposure Management", "old_stage": "Mainstream",
+                    "new_stage": "Nascent", "score": 73.0, "smooth_delta": 0.5, "age_days": 0,
+                    "ticker_count": 4}]
+    weak, log = await te._rescore_existing_theme(
+        _cyber_theme(_CY_WEAK, "Fading", name="Cyber Exposure Management"), _CY_WEAK, _TUE, protected=set())
+    assert list(weak) == ["theme_date", "name", "stage", "score", "rs_avg", "description", "tickers",
+                          "pct_above_20sma", "parent_theme", "renamed_from"]
+    assert _norm(weak) == {
+        "theme_date": _TUE, "name": "Cyber Exposure Management", "stage": "Fading", "score": 58.0,
+        "rs_avg": None, "description": _DESC, "tickers": ["RPD", "TENB"], "pct_above_20sma": 0.9,
+        "parent_theme": "Parent", "renamed_from": None}
+
+
+class _SaveConn:
+    """mi_themes as `_save_themes` sees it: prior rows for the counters and for canonicalize."""
+
+    def __init__(self, prior_counters=(), history=()):
+        self.prior_counters, self.history = list(prior_counters), list(history)
+        self.executed: list[tuple[str, tuple]] = []
+
+    async def fetch(self, sql, *args):
+        s = " ".join(sql.split())
+        if "name, days_active, consecutive_accelerating, stage" in s:
+            return [r for r in self.prior_counters if r["name"] in args[0]]
+        if "SELECT DISTINCT ON (name) name, theme_date, tickers" in s:
+            return self.history
+        return []
+
+    async def fetchrow(self, sql, *args):
+        return None
+
+    async def execute(self, sql, *args):
+        self.executed.append((" ".join(sql.split()), args))
+        return "INSERT 0 1"
+
+
+def _save_env(monkeypatch, conn):
+    @contextlib.asynccontextmanager
+    async def _acquire():
+        yield conn
+
+    class _P:
+        acquire = staticmethod(_acquire)
+
+    async def _gp():
+        return _P()
+
+    async def _noop(*a, **k):
+        return None
+
+    async def _evicted(name, days=30, conn=None):
+        return False
+
+    monkeypatch.setattr(te, "get_pool", _gp)
+    monkeypatch.setattr(te, "_emit_cross_run_dup_probe", _noop)
+    monkeypatch.setattr(te, "log_audit_event", _noop)
+    monkeypatch.setattr(te, "_name_recently_mass_evicted", _evicted)
+
+
+def _theme_row(conn, name):
+    rows = [a for sql, a in conn.executed if sql.startswith("INSERT INTO mi_themes") and a[1] == name]
+    assert rows, f"no mi_themes row written for {name!r}"
+    return rows[-1]
+
+
+def _rename_edges(conn):
+    return [a for sql, a in conn.executed if sql.startswith("INSERT INTO mi_theme_renames")]
+
+
+@pytest.mark.asyncio
+async def test_his_rename_request_is_applied_on_a_tuesday_with_counters_stage_and_lineage_carried(monkeypatch):
+    """Tuesday = no validation day, and the #214 rename only runs on validation days with 2+
+    tickers — his request must not depend on either. Fails without the change: the request
+    is ignored and the theme keeps its old name."""
+    audits = _quiet_rescore(monkeypatch)
+    plain, _ = await te._rescore_existing_theme(_cyber_theme(), _CY, _TUE, protected=set())
+    result, log = await te._rescore_existing_theme(
+        _cyber_theme(), _CY, _TUE, protected=set(),
+        operator_rename_to={"id": 5, "new_name": _NEW, "source": "judge_named_page", "page_id": 101})
+    assert result["name"] == _NEW and result["renamed_from"] == _OLD
+    assert result["stage"] == plain["stage"] and result["score"] == plain["score"]   # only the name moved
+    assert sorted(result["tickers"]) == sorted(_CY)
+    entry = next(e for e in log if e["type"] == "theme_renamed_by_operator")
+    assert (entry["old_name"], entry["new_name"], entry["request_id"]) == (_OLD, _NEW, 5)
+    assert [a for a in audits if a[0] == "theme_renamed_by_operator"]
+
+    conn = _SaveConn(prior_counters=[{"name": _OLD, "days_active": 120, "consecutive_accelerating": 0,
+                                      "stage": "Mainstream"}])
+    _save_env(monkeypatch, conn)
+    await te._save_themes([result], operator_renames=te.OperatorRenames(tonight={_NEW: _OLD}))
+    row = _theme_row(conn, _NEW)
+    assert row[8] == 121                                   # days_active = the OLD name's + 1
+    assert row[2] == plain["stage"]
+    assert [(e[0], e[1], e[2]) for e in _rename_edges(conn)] == [(_OLD, _NEW, "operator_rename")]
+
+
+@pytest.mark.asyncio
+async def test_a_same_night_rerun_keeps_his_name_and_the_old_names_counters(monkeypatch):
+    """Run 2 of the same night loads the theme under its NEW name with no in-memory
+    `renamed_from`; the durable edge is what carries the counters and blocks the way back."""
+    theme = {"theme_date": _TUE, "name": _NEW, "stage": "Mainstream", "score": 70.0, "rs_avg": 80.0,
+             "description": _DESC, "tickers": ["TENB", "RPD"], "renamed_from": None}
+    conn = _SaveConn(
+        prior_counters=[{"name": _OLD, "days_active": 120, "consecutive_accelerating": 0, "stage": "Mainstream"}],
+        history=[{"name": _OLD, "theme_date": "2026-07-17", "tickers": ["TENB", "RPD"]}])
+    _save_env(monkeypatch, conn)
+    await te._save_themes([theme], operator_renames=te.OperatorRenames(edges=[(_OLD, _NEW, None)]))
+    assert _theme_row(conn, _NEW)[8] == 121
+    assert not [a for sql, a in conn.executed if sql.startswith("INSERT INTO mi_themes") and a[1] == _OLD]
+    assert _rename_edges(conn) == []                       # the edge was written by run 1; not again
+
+
+@pytest.mark.asyncio
+async def test_the_night_after_his_rename_canonicalize_does_not_rename_it_back(monkeypatch):
+    """THE TRAP, operator edition: night 2, unchanged ticker set, the OLD name's rows are the
+    earliest in the 14d window. First assert the trap is real without the guard (today's
+    code path), then that the run's operator-rename state closes it."""
+    async def _evicted(name, days=30, conn=None):
+        return False
+
+    async def _audit(*a, **k):
+        return None
+    monkeypatch.setattr(te, "_name_recently_mass_evicted", _evicted)
+    monkeypatch.setattr(te, "log_audit_event", _audit)
+    history = [{"name": _OLD, "theme_date": "2026-07-17", "tickers": ["TENB", "RPD"]},
+               {"name": _NEW, "theme_date": "2026-07-21", "tickers": ["TENB", "RPD"]}]
+
+    class _Conn:
+        async def fetch(self, *a, **k):
+            return history
+
+    unguarded = [{"name": _NEW, "tickers": ["TENB", "RPD"]}]
+    assert await te._canonicalize_theme_names(_Conn(), unguarded, "2026-07-22") == 1
+    assert unguarded[0]["name"] == _OLD                    # what would happen without the guard
+
+    his = te.OperatorRenames(edges=[(_OLD, _NEW, None)])
+    themes = [{"name": _NEW, "tickers": ["TENB", "RPD"]}]
+    assert await te._canonicalize_theme_names(_Conn(), themes, "2026-07-22", his) == 0
+    assert themes[0]["name"] == _NEW
+    # a cosmetic re-wording of the same cohort still converges — onto HIS name, not the old one
+    reworded = [{"name": "Zero-Trust Security Vendors", "tickers": ["TENB", "RPD"]}]
+    assert await te._canonicalize_theme_names(_Conn(), reworded, "2026-07-22", his) == 1
+    assert reworded[0]["name"] == _NEW
+
+
+def test_a_name_he_renamed_away_resolves_forward_and_is_never_a_donor():
+    his = te.OperatorRenames(edges=[("A", "B", None), ("B", "C", None)])
+    assert his.final_name("A") == "C" and his.final_name("C") == "C" and his.final_name("Z") == "Z"
+    assert his.is_renamed_away("A") and his.is_renamed_away("B") and not his.is_renamed_away("C")
+    assert his.old_name_of("C") == "B" and his.old_name_of("A") is None
+    loop = te.OperatorRenames(edges=[("A", "B", None), ("B", "A", None)])
+    assert loop.final_name("A") in ("A", "B")              # a cycle terminates
+    assert te.OperatorRenames().active is False and his.active is True
+
+
+@pytest.mark.asyncio
+async def test_his_rename_runs_end_to_end_through_the_nightly_engine(monkeypatch):
+    """The REAL `run_theme_engine`, every side-effecting boundary mocked (the birth-gate
+    harness). One live theme with a pending request, and one freshly discovered cohort whose
+    tickers match a retired theme he had renamed away. What must come out of the night:
+    the request reaches the rescore of THAT theme only; the old name is tombstoned pointing at
+    the new one and is not reported as a retirement; the save gets the run's rename state; the
+    request is closed as applied only after the save; and the rediscovered cohort takes the
+    name he ended on, never the one he renamed away."""
+    from unittest.mock import AsyncMock
+    from tests.conftest import make_mock_pool
+    from tests.test_theme_birth_gate import _MON as night, _drive_engine
+
+    saved, *_ = _drive_engine(
+        monkeypatch, mode="off",
+        discovered=[{"name": "Fresh Wording", "tickers": ["L00", "L01"], "thesis": "t"}])
+    request = {"id": 9, "new_name": "His New Name", "source": "judge_named_page", "page_id": 101}
+    his = te.OperatorRenames(edges=[("Renamed Away", "His Earlier Name", None)],
+                             requests={"Existing Live Theme": request})
+    monkeypatch.setattr(te, "_load_operator_renames", AsyncMock(return_value=his))
+    rescored = []
+
+    async def _rescore(theme, *a, **k):
+        rescored.append((theme["name"], {x: k[x] for x in ("operator_rename_to", "operator_named") if x in k}))
+        req = k.get("operator_rename_to")
+        if not req:
+            return dict(theme), []
+        return (dict(theme, name=req["new_name"], renamed_from=theme["name"], theme_date=night),
+                [{"type": "theme_renamed_by_operator", "theme": req["new_name"], "old_name": theme["name"],
+                  "new_name": req["new_name"], "request_id": req["id"]}])
+
+    monkeypatch.setattr(te, "_rescore_existing_theme", _rescore)
+    monkeypatch.setattr(te, "_get_theme_history", AsyncMock(return_value=[{"name": "Renamed Away"}]))
+    monkeypatch.setattr(te, "_name_recently_mass_evicted", AsyncMock(return_value=False))
+    pool, conn = make_mock_pool()
+    conn.fetch = AsyncMock(return_value=[])                # the successor-pointer audit read
+    monkeypatch.setattr(te, "get_pool", AsyncMock(return_value=pool))
+    save_kw, order, closed, copied = {}, [], [], []
+
+    async def _save(themes, **kw):
+        order.append("save")
+        saved.extend(themes)
+        save_kw.update(kw)
+
+    async def _resolve(req_id, status, resolved_on, outcome, conn=None):
+        order.append("resolve")
+        closed.append((req_id, status))
+
+    async def _copy(old, new, conn=None):
+        copied.append((old, new))
+
+    monkeypatch.setattr(te, "_save_themes", _save)
+    monkeypatch.setattr(te, "resolve_theme_rename_request", _resolve)
+    monkeypatch.setattr(te, "copy_theme_ecosystem", _copy)
+
+    _themes, changelog = await te.run_theme_engine(trade_date=night)
+
+    assert rescored == [("Existing Live Theme", {"operator_rename_to": request})]
+    by_name = {t["name"]: t for t in saved}
+    assert by_name["His New Name"]["renamed_from"] == "Existing Live Theme"
+    tomb = by_name["Existing Live Theme"]
+    assert tomb["stage"] == "Retired" and tomb["parent_theme"] == "His New Name"
+    assert "at the operator's request" in tomb["description"]
+    assert not [e for e in changelog if e.get("type") == "theme_retired"]      # a rename, not a death
+    assert save_kw["operator_renames"].tonight == {"His New Name": "Existing Live Theme"}
+    assert order == ["save", "resolve"] and closed == [(9, "applied")]
+    assert copied == [("Existing Live Theme", "His New Name")]
+    assert "His Earlier Name" in by_name                                          # the rediscovered cohort
+    assert "Renamed Away" not in by_name and "Fresh Wording" not in by_name
+
+
+@pytest.mark.asyncio
+async def test_a_mass_flag_never_renames_a_theme_wearing_a_name_he_chose(monkeypatch):
+    audits = _stub_rename_env(monkeypatch)
+    log: list = []
+    name = await te._apply_mass_flag_rename(
+        _NEW, ["AEP", "OKE", "SO"], {"name": _NEW, "description": "d"},
+        {"flagged": ["AEP", "OKE", "SO"], "member_count": 3}, log, operator_named=True)
+    assert name == _NEW
+    assert [a[0] for a in audits] == ["theme_rename_skipped_operator_named"]   # no naming call, no rename
+    assert log[0]["type"] == "theme_rename_skipped_operator_named"
+    # ... through the rescore, on a validation day: name kept, every member kept
+    _quiet_rescore(monkeypatch, mass_flag={"flagged": ["TENB", "RPD", "QLYS"], "member_count": 4})
+    proposed = []
+
+    async def _propose(*a):
+        proposed.append(a)
+        return ("Something Else", "thesis")
+    monkeypatch.setattr(te, "_rename_theme_to_fit_cluster", _propose)
+    result, _ = await te._rescore_existing_theme(_cyber_theme(name=_NEW), _CY, _MON, protected=set(),
+                                                 operator_named=True)
+    assert result["name"] == _NEW and result["renamed_from"] is None and proposed == []
+    assert sorted(result["tickers"]) == sorted(_CY)
+
+
+def test_his_name_is_protected_for_good_or_for_the_window_he_picks(monkeypatch):
+    """HIS CALL: OPERATOR_NAME_PROTECT_DAYS None = never auto-renamed; 14 = protected for the
+    existing rename-loop window and then treated like any other name."""
+    his = te.OperatorRenames(edges=[(_OLD, _NEW, _datetime(2026, 7, 1, 17, 30))])
+    assert te.OPERATOR_NAME_PROTECT_DAYS is None
+    assert his.protects(_NEW, _date(2027, 7, 1)) and not his.protects(_OLD, _date(2026, 7, 2))
+    monkeypatch.setattr(te, "OPERATOR_NAME_PROTECT_DAYS", te.RENAME_LOOP_CAP_DAYS)
+    assert his.protects(_NEW, _date(2026, 7, 14)) and not his.protects(_NEW, _date(2026, 7, 15))
+
+
+@pytest.mark.asyncio
+async def test_a_request_is_refused_when_the_name_is_live_and_the_theme_is_left_alone(monkeypatch):
+    _quiet_rescore(monkeypatch, live=True)
+    result, log = await te._rescore_existing_theme(
+        _cyber_theme(), _CY, _TUE, protected=set(), operator_rename_to={"id": 5, "new_name": _NEW})
+    assert result["name"] == _OLD and result["renamed_from"] is None
+    refused = next(e for e in log if e["type"] == "theme_rename_request_refused")
+    assert refused["request_id"] == 5 and "already a live theme" in refused["reason"]
+
+
+@pytest.mark.asyncio
+async def test_requests_are_closed_after_the_save_against_the_final_board(monkeypatch):
+    closed, copied, audits = [], [], []
+
+    async def _resolve(req_id, status, resolved_on, outcome, conn=None):
+        closed.append((req_id, status, outcome))
+
+    async def _copy(old, new, conn=None):
+        copied.append((old, new))
+
+    async def _audit(event_type, summary="", detail="", **kw):
+        audits.append(event_type)
+    monkeypatch.setattr(te, "resolve_theme_rename_request", _resolve)
+    monkeypatch.setattr(te, "copy_theme_ecosystem", _copy)
+    monkeypatch.setattr(te, "log_audit_event", _audit)
+    his = te.OperatorRenames(requests={
+        "Applied": {"id": 1, "new_name": "Applied New"},
+        "Merged Away": {"id": 2, "new_name": "Merged New"},
+        "Refused": {"id": 3, "new_name": "Taken"},
+        "Gone": {"id": 4, "new_name": "Never"},
+        "Retired Tonight": {"id": 5, "new_name": "Nope"}})
+    changelog = [
+        {"type": "theme_renamed_by_operator", "request_id": 1, "old_name": "Applied", "new_name": "Applied New"},
+        {"type": "theme_renamed_by_operator", "request_id": 2, "old_name": "Merged Away", "new_name": "Merged New"},
+        {"type": "theme_rename_request_refused", "request_id": 3, "reason": "'Taken' is already a live theme"}]
+    existing = [{"name": n} for n in ("Applied", "Merged Away", "Refused", "Retired Tonight")]
+    await te._resolve_operator_rename_requests(his, existing, changelog, {"Applied New", "Refused"}, _TUE)
+    by_id = {c[0]: c for c in closed}
+    assert by_id[1][1] == "applied" and copied == [("Applied", "Applied New")]   # ecosystem row follows the name
+    assert by_id[2][1] == "refused" and "merged or retired later in the same run" in by_id[2][2]
+    assert by_id[3][1:] == ("refused", "'Taken' is already a live theme")
+    assert by_id[4][1] == "refused" and "no longer a live theme" in by_id[4][2]
+    assert by_id[5][1] == "refused" and "retired in the same run" in by_id[5][2]
+    assert audits.count("theme_rename_request_refused") == 4
+
+
+@pytest.mark.asyncio
+async def test_an_unreadable_rename_state_applies_nothing_and_says_so(monkeypatch):
+    async def _boom(conn=None):
+        raise RuntimeError("relation mi_theme_rename_requests does not exist")
+    seen = []
+
+    async def _audit(event_type, summary="", detail="", **kw):
+        seen.append(event_type)
+    monkeypatch.setattr(te, "get_operator_rename_edges", _boom)
+    monkeypatch.setattr(te, "log_audit_event", _audit)
+    his = await te._load_operator_renames()
+    assert his.active is False and seen == ["theme_operator_rename_read_error"]
+
+
+def test_the_counter_fallback_only_reaches_back_on_the_rename_night():
+    """`_save_themes` borrows the OLD name's day counters for a theme that has no row of its
+    own yet. That is right on the rename night and its re-runs — and wrong for an unrelated
+    theme born under the same name months later."""
+    his = te.OperatorRenames(edges=[(_OLD, _NEW, _datetime(2026, 7, 21, 17, 20))])
+    assert his.old_name_of(_NEW, _date(2026, 7, 21)) == _OLD
+    assert his.old_name_of(_NEW, _date(2026, 7, 22)) == _OLD
+    assert his.old_name_of(_NEW, _date(2026, 9, 1)) is None
+    assert his.old_name_of(_NEW) == _OLD                       # lineage itself has no time bound

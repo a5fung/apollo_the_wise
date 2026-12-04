@@ -490,16 +490,62 @@ def _sep(d):
     return _D(2026, 9, d)
 
 
-def _surface_fixture(monkeypatch, rows, hist, *, surfaced=frozenset(), send_ok=True):
-    """Wire every read/write the surface touches to recorders; returns the event list."""
+def _surface_fixture(monkeypatch, rows, hist, *, surfaced=frozenset(), send_ok=True,
+                     pages=(), live=None, news=None, pct=None, visibility=None,
+                     exclusions=None, cooldowns=(), refusals=(), edges=()):
+    """Wire every read/write the surface touches to recorders; returns the event list.
+    The scenario-page reads (2026-12-03) default to EMPTY — no live themes, no news, no
+    prices — which is the pre-change world, so the original surface tests run unchanged.
+    `live` = {theme: [members]}; `news` = {date: [rows]}; `pct` = {date: {ticker: %}};
+    `visibility` = None means every ticker is scored and above the leaders floor."""
     from agents.market_intelligence import briefing
     pool, conn = make_mock_pool()
     monkeypatch.setattr(jnt, "get_pool", AsyncMock(return_value=pool))
     monkeypatch.setattr(jnt, "get_judge_named_theme_rows", AsyncMock(return_value=rows))
     monkeypatch.setattr(jnt, "get_theme_name_history", AsyncMock(return_value=hist))
-    monkeypatch.setattr(jnt, "get_theme_rename_edges", AsyncMock(return_value=[]))
+    monkeypatch.setattr(jnt, "get_theme_rename_edges", AsyncMock(return_value=list(edges)))
     monkeypatch.setattr(jnt, "get_judge_named_surfaced_keys", AsyncMock(return_value=set(surfaced)))
     events: list = []
+    page_ids = iter(range(101, 999))
+
+    async def _pages(conn_):
+        return [dict(p) for p in pages]
+
+    async def _live():
+        return [{"name": n, "tickers": list(t)} for n, t in (live or {}).items()]
+
+    async def _news(conn_, day, lookback):
+        return [dict(r, scan_date=day) for r in (news or {}).get(day, [])]
+
+    async def _moves(conn_, tickers, day):
+        return {t: v for t, v in ((pct or {}).get(day) or {}).items() if t in set(tickers)}
+
+    async def _vis(conn_, tickers):
+        if visibility is None:
+            return {t: {"close": 50.0, "adv_dollar": 5e7} for t in tickers}
+        return {t: visibility[t] for t in tickers if t in visibility}
+
+    async def _insert_page(conn_, **kw):
+        events.append(("page", kw))
+        return next(page_ids)
+
+    async def _mark_sent(conn_, page_id):
+        events.append(("sent", page_id))
+
+    async def _reported(conn_, ids):
+        events.append(("reported", list(ids)))
+
+    monkeypatch.setattr(jnt, "get_judge_named_pages", _pages)
+    monkeypatch.setattr(jnt, "get_active_themes", _live)
+    monkeypatch.setattr(jnt, "get_catalyst_news_rows", _news)
+    monkeypatch.setattr(jnt, "get_day_pct_moves", _moves)
+    monkeypatch.setattr(jnt, "get_score_visibility", _vis)
+    monkeypatch.setattr(jnt, "get_all_theme_exclusions", AsyncMock(return_value=dict(exclusions or {})))
+    monkeypatch.setattr(jnt, "get_cooldown_set", AsyncMock(return_value=set(cooldowns)))
+    monkeypatch.setattr(jnt, "insert_judge_named_page", _insert_page)
+    monkeypatch.setattr(jnt, "mark_judge_named_page_sent", _mark_sent)
+    monkeypatch.setattr(jnt, "get_unreported_theme_rename_refusals", AsyncMock(return_value=list(refusals)))
+    monkeypatch.setattr(jnt, "mark_theme_rename_refusals_reported", _reported)
 
     async def _seed(conn_, run_date, name, tickers, thesis):
         events.append(("seed", run_date, name, list(tickers), thesis))
@@ -808,13 +854,809 @@ def test_membership_needs_half_of_the_group():
     assert jnt.lead_time_report(rows, hist)["groups"][0]["verdict"] == "never_matched"
 
 
-def test_member_matched_group_is_never_paged_or_reseeded_even_if_surfaced_before(monkeypatch):
+def test_member_matched_group_with_nothing_theme_sized_stays_silent_and_is_never_reseeded(monkeypatch):
+    """Scenario "matched, nothing theme-sized today" (2026-12-03 rewrite of the old "matched =
+    never paged" pin): one event name on the day and 2 named in all is not theme-sized, so no
+    page of any kind goes out and no seed is written — and the audit row says why."""
     hist = _mhist((_CYBER, _D(2026, 9, 1), ["NET", "NTSK", "CRWD"]),
                   (_CYBER, _D(2026, 11, 20), ["NET", "NTSK", "CRWD"]))
     for surfaced in (frozenset(), frozenset({"cybersecurity-sector-rally"})):
         events = _surface_fixture(monkeypatch, _cyber_rows(), hist, surfaced=surfaced)
         out = asyncio.run(jnt.surface_new_candidates(today=_D(2026, 12, 3)))
         assert out["n_fired"] == 0 and out["n_refreshed"] == 0 and out["n_matched"] == 1
-        assert not [e for e in events if e[0] in ("send", "seed")]
+        assert not [e for e in events if e[0] in ("send", "seed", "page")]
         audit = [e for e in events if e[0] == "audit"][-1]
         assert "[members]" in audit[3]
+        assert "silent" in audit[3] and "nothing theme-sized" in audit[3]
+
+
+# ════════════════════════════════════════════════════════════════════════════════════
+# 9. SCENARIO PAGES (2026-12-03) — which page a judge-named group gets, by how much of the
+#    theme moved that day; add / rename / sub-theme only on his tap (judge_named_press)
+
+_FIX = json.loads((_REPO / "tests" / "fixtures" / "651_same_event_1203.json").read_text())
+_D1203 = _D(2026, 12, 3)
+_QUANTUM = "Quantum Computing Hardware Pure-Plays"
+_CYBER16 = ["RBRK", "CHKP", "OKTA", "ATEN", "PANW", "RDWR", "CRWD", "TENB", "QLYS", "SAIL",
+            "S", "NET", "RPD", "NTSK", "ZS", "VRNS"]
+# FIXTURE prices, NOT the real 12-03 closes (the prod read was not available when this was
+# written): 9 of the 16 members count as moved — NET and CRWD as event names, 7 more up 3%+.
+_PCT_RALLY = {"NET": 9.8, "CRWD": 5.6, "PANW": 4.9, "ZS": 4.4, "OKTA": 4.1, "S": 3.9, "QLYS": 3.6,
+              "SAIL": 3.4, "NTSK": 3.2, "RBRK": 2.1, "TENB": 1.8, "VRNS": 1.2, "CHKP": 0.9,
+              "RPD": 0.4, "ATEN": -0.3, "RDWR": -0.8,
+              "FFIV": 4.7, "FTNT": 5.2, "QNT": 11.3, "IONQ": 8.9, "RGTI": 10.4}
+# Same day, but only the two event names + PANW moved: 3 of 16.
+_PCT_NARROW = {**{t: 0.4 for t in _CYBER16}, "NET": 9.8, "CRWD": 5.6, "PANW": 4.9,
+               "FFIV": 4.7, "FTNT": 5.2, "QNT": 11.3, "IONQ": 8.9, "RGTI": 10.4}
+_LIVE_1203 = {_CYBER: _CYBER16, _QUANTUM: ["INFQ", "RGTI", "IONQ", "QBTS"]}
+
+
+def _hist_1203():
+    return _mhist((_CYBER, _D(2026, 9, 1), _CYBER16), (_CYBER, _D(2026, 12, 2), _CYBER16),
+                  (_QUANTUM, _D(2026, 11, 28), ["INFQ", "RGTI", "IONQ", "QBTS"]))
+
+
+def _real_news(monkeypatch):
+    """The real 12-03 gap-board rows; rarity from the fixture's prior-90-day document counts."""
+    monkeypatch.setattr(jnt, "background_doc_freq",
+                        lambda rows: (_FIX["background_df"], _FIX["background_n"]))
+    return {_D1203: [dict(r) for r in _FIX["rows"]]}
+
+
+def _g(rows, key=None):
+    gs = jnt.recurring_groups(rows, min_tickers=1)
+    return gs[0] if key is None else next(g for g in gs if g["key"] == key)
+
+
+def _named(key, *pairs, name=None):
+    """(ticker, date) pairs -> recorded rows for one key."""
+    return [{"ticker": t, "alert_date": d, "canonical_key": key, "group_name": name or key,
+             "evidence": f"{t} moved with {name or key}", "judge_says_untracked": None}
+            for t, d in pairs]
+
+
+def _classify(group, *, today=_D1203, same_news=(), match=None, live_match="same", echo=False,
+              live=None, pct=None):
+    live = live if live is not None else {}
+    return jnt.classify_group(
+        group, today=today, same_news=list(same_news), match_name=match,
+        match_live_name=(match if live_match == "same" else live_match), echo=echo,
+        live_themes=live, pct=pct or {})
+
+
+def test_theme_sized_bar_is_the_engines_promote_bar_and_the_member_cap_is_its_own():
+    from agents.market_intelligence import theme_engine as te
+    assert jnt.THEME_SIZED_MIN == te._PROMOTE_MIN_MEMBERS
+    assert jnt.MAX_THEME_MEMBERS == te.MAX_THEME_STOCKS
+
+
+# ── the same-event matcher (widening the stock list) ──
+
+def test_matcher_on_the_real_1203_rows_finds_the_six_named_and_none_of_the_silent_five():
+    assert len(_FIX["rows"]) == 23
+    for seeds in (["NET"], ["NET", "NTSK"]):
+        got = jnt.same_event_names(seeds, _FIX["rows"], _FIX["background_df"], _FIX["background_n"])
+        assert sorted(e["ticker"] for e in got) == ["CRWD", "FFIV", "FTNT", "IONQ", "QNT", "RGTI"]
+        assert all(e["seed"] == "NET" and len(e["shared"]) >= 3 for e in got)
+        assert not {e["ticker"] for e in got} & {"NTSK", "SAIL", "QLYS", "OKTA", "QBTS"}
+    # NTSK's own row (earnings) carries nothing the others share
+    assert jnt.same_event_names(["NTSK"], _FIX["rows"], _FIX["background_df"], _FIX["background_n"]) == []
+
+
+def test_matcher_returns_nothing_for_a_single_name_event():
+    day = [{"ticker": "AAA", "news_summary": "Zorbitol phase three readout crushed the placebo arm",
+            "claude_analysis": "zorbitol approval path cleared"},
+           {"ticker": "BBB", "news_summary": "Quarterly revenue beat and guidance raise", "claude_analysis": ""}]
+    assert jnt.same_event_names(["AAA"], day, {}, 400) == []
+
+
+def test_matcher_rarity_bar_is_two_rows_or_one_and_a_half_percent():
+    words = "zorbitol quantaflux nebulon"
+    day = [{"ticker": "AAA", "news_summary": words, "claude_analysis": ""},
+           {"ticker": "BBB", "news_summary": words, "claude_analysis": ""}]
+    # a token in 5% of 400 background rows (20) is not rare: nothing left to share
+    common = {"zorbitol": 20, "quantaflux": 20, "nebulon": 20}
+    assert jnt.same_event_names(["AAA"], day, common, 400) == []
+    # 1.5% of 400 = 6 rows: at the bar it is still rare
+    assert [e["ticker"] for e in jnt.same_event_names(["AAA"], day, dict.fromkeys(common, 6), 400)] == ["BBB"]
+    # a background under 134 rows uses the 2-row floor (1.5% of 133 rounds down to 1)
+    assert [e["ticker"] for e in jnt.same_event_names(["AAA"], day, dict.fromkeys(common, 2), 100)] == ["BBB"]
+    assert jnt.same_event_names(["AAA"], day, dict.fromkeys(common, 3), 100) == []
+
+
+def test_matcher_needs_three_shared_rare_words_with_one_seed_and_caps_the_list():
+    seed = {"ticker": "AAA", "news_summary": "zorbitol quantaflux nebulon", "claude_analysis": ""}
+    two = {"ticker": "BBB", "news_summary": "zorbitol quantaflux only", "claude_analysis": ""}
+    assert jnt.same_event_names(["AAA"], [seed, two], {}, 400) == []
+    many = [seed] + [{"ticker": f"T{i:02d}", "news_summary": "zorbitol quantaflux nebulon",
+                      "claude_analysis": ""} for i in range(20)]
+    assert len(jnt.same_event_names(["AAA"], many, {}, 400)) == jnt.SAME_EVENT_CAP
+
+
+# ── event labels and the rename offer ──
+
+def test_event_labels_are_told_from_durable_names():
+    assert jnt.is_event_label("cybersecurity sector rally") is True
+    assert jnt.is_event_label("chip stocks sell off") is True
+    assert jnt.is_event_label("AI server upgrades") is True
+    assert jnt.is_event_label("post-quantum cryptography") is False
+    assert jnt.is_event_label("Korean Financial Sector Recovery") is False   # "recovery" is durable
+
+
+def test_rename_is_offered_only_for_a_durable_name_that_can_work():
+    live = [_CYBER, "LNG Export"]
+    assert jnt.rename_offer("cybersecurity sector rally", _CYBER, jnt.BUCKET_SAME_MOVE, live) == (
+        False, "event-style name")
+    assert jnt.rename_offer("cybersecurity", _CYBER, jnt.BUCKET_SAME_MOVE, live) == (False, "one-word name")
+    assert jnt.rename_offer("Cybersecurity & Zero-Trust Platforms", _CYBER, jnt.BUCKET_SAME_MOVE, live) == (True, "")
+    assert jnt.rename_offer("post-quantum cryptography", _CYBER, jnt.BUCKET_SUB_DRIVER, live)[0] is False
+    # never offered where it cannot work, whatever the toggle says
+    assert jnt.rename_offer("network security zero-trust edge", _CYBER, jnt.BUCKET_SAME_MOVE, live)[0] is False
+    assert jnt.rename_offer("lng export", _CYBER, jnt.BUCKET_SAME_MOVE, live) == (False, "already a live theme")
+    assert jnt.rename_offer("x" * 81 + " platforms", _CYBER, jnt.BUCKET_SAME_MOVE, live)[0] is False
+
+
+def test_with_the_toggle_off_every_matched_page_offers_the_rename(monkeypatch):
+    """HIS CALL (ruling 3 as written): flipping RENAME_HIDE_EVENT_LABELS offers the rename on
+    event labels and narrow drivers too — still never where it cannot work."""
+    monkeypatch.setattr(jnt, "RENAME_HIDE_EVENT_LABELS", False)
+    assert jnt.rename_offer("cybersecurity sector rally", _CYBER, jnt.BUCKET_SAME_MOVE, [_CYBER])[0] is True
+    assert jnt.rename_offer("post-quantum cryptography", _CYBER, jnt.BUCKET_SUB_DRIVER, [_CYBER])[0] is True
+    assert jnt.rename_offer(_CYBER, _CYBER, jnt.BUCKET_SAME_MOVE, [_CYBER])[0] is False
+
+
+# ── classification (pure) ──
+
+def test_1203_rally_is_the_same_move_and_three_of_sixteen_is_a_narrow_driver():
+    g = _g(_cyber_rows())
+    w = ["RGTI", "CRWD", "FFIV", "FTNT", "IONQ", "QNT"]
+    rally = _classify(g, same_news=w, match=_CYBER, live=_LIVE_1203, pct=_PCT_RALLY)
+    assert rally["bucket"] == jnt.BUCKET_SAME_MOVE and rally["theme"] == _CYBER
+    assert (rally["participation"]["n_moved"], rally["participation"]["n_priced"]) == (9, 16)
+    narrow = _classify(g, same_news=w, match=_CYBER, live=_LIVE_1203, pct=_PCT_NARROW)
+    assert narrow["bucket"] == jnt.BUCKET_SUB_DRIVER and narrow["theme"] == _CYBER
+    assert narrow["participation"]["n_moved"] == 3
+
+
+def test_post_quantum_inside_cyber_is_a_sub_driver_of_cyber():
+    rows = _named("post-quantum-cryptography", ("NET", _D1203), ("CRWD", _D1203), ("LAES", _D1203),
+                  name="post-quantum cryptography")
+    flat = {t: 0.2 for t in _CYBER16} | {"NET": 6.0, "CRWD": 4.0, "LAES": 30.0}
+    dec = _classify(_g(rows), match=_CYBER, live=_LIVE_1203, pct=flat)
+    assert dec["bucket"] == jnt.BUCKET_SUB_DRIVER and dec["theme"] == _CYBER
+    assert dec["sets"]["G"] == {"NET", "CRWD", "LAES"}          # the seed = every event name
+
+
+def test_an_echo_of_our_own_theme_name_is_never_a_sub_driver():
+    rows = _named("network-security-zero-trust-edge", ("NET", _D1203), ("CRWD", _D1203), ("ZS", _D1203))
+    dec = _classify(_g(rows), match=_CYBER, echo=True, live=_LIVE_1203, pct=_PCT_NARROW)
+    assert dec["bucket"] == jnt.BUCKET_SAME_MOVE
+    assert dec["participation"]["share"] < jnt.SAME_MOVE_SHARE
+
+
+def test_matched_with_one_event_name_is_silent_with_the_reason():
+    dec = _classify(_g(_cyber_rows()), match=_CYBER, live=_LIVE_1203, pct=_PCT_RALLY)
+    assert dec["bucket"] == jnt.BUCKET_SILENT
+    assert "nothing theme-sized" in dec["reason"] and _CYBER in dec["reason"]
+
+
+def test_one_name_from_the_judge_still_finds_the_theme_in_motion():
+    """Only NET named; the news gives 7 event names; cyber holds 2 of them and most of it
+    moved; no other theme holds any -> the rally page for cyber, by the theme-in-motion rule."""
+    g = _g(_named("cybersecurity-sector-rally", ("NET", _D1203)))
+    dec = _classify(g, same_news=["RGTI", "CRWD", "FFIV", "FTNT", "IONQ", "QNT"],
+                    live={_CYBER: _CYBER16}, pct=_PCT_RALLY)
+    assert dec["bucket"] == jnt.BUCKET_SAME_MOVE and dec["theme"] == _CYBER
+    assert "theme in motion" in dec["reason"]
+
+
+def test_one_name_from_the_judge_and_four_in_the_news_with_no_theme_is_a_promote_page():
+    g = _g(_named("humanoid-robot", ("AAA", _D1203)))
+    dec = _classify(g, same_news=["BBB", "CCC", "DDD"])
+    assert dec["bucket"] == jnt.BUCKET_NONE and dec["gated"] is True
+    assert dec["sets"]["G"] == {"AAA", "BBB", "CCC", "DDD"}
+    # ... and with fewer than 3 event names a one-name key says nothing
+    assert _classify(g, same_news=["BBB"])["bucket"] == jnt.BUCKET_SILENT
+
+
+def test_a_group_across_two_themes_that_did_not_move_is_a_spans_page():
+    g = _g(_named("post-quantum", ("AA", _D1203), ("BB", _D1203), ("CC", _D1203), ("DD", _D1203)))
+    live = {"Theme A": ["AA", "BB", "A3", "A4", "A5", "A6"], "Theme B": ["CC", "DD", "B3", "B4", "B5", "B6"]}
+    flat = {t: 0.1 for m in live.values() for t in m}
+    dec = _classify(g, live=live, pct=flat)
+    assert dec["bucket"] == jnt.BUCKET_SPANS
+    assert [n for n, tk in dec["held"] if len(tk) >= 2] == ["Theme A", "Theme B"]
+
+
+def test_a_match_on_a_retired_theme_is_its_own_page():
+    g = _g(_named("lng-export", ("AA", _D1203), ("BB", _D1203), ("CC", _D1203)))
+    dec = _classify(g, match="LNG Export", live_match=None)
+    assert dec["bucket"] == jnt.BUCKET_RETIRED and dec["theme"] == "LNG Export"
+
+
+def test_under_seventy_percent_priced_is_deferred_not_judged():
+    g = _g(_cyber_rows())
+    w = ["CRWD", "FFIV", "FTNT"]
+    eleven = {t: _PCT_RALLY[t] for t in _CYBER16[:11]}                 # 11 of 16 = 69%
+    assert _classify(g, same_news=w, match=_CYBER, live=_LIVE_1203, pct=eleven)["bucket"] == jnt.BUCKET_DEFERRED
+    twelve = {t: _PCT_RALLY[t] for t in _CYBER16[:12]}                 # 75%
+    assert _classify(g, same_news=w, match=_CYBER, live=_LIVE_1203, pct=twelve)["bucket"] != jnt.BUCKET_DEFERRED
+
+
+def test_the_page_window_is_three_days_inclusive():
+    """A Friday naming deferred for prices lands on Monday — day 3 must still page."""
+    fri = _D(2026, 11, 27)
+    g = _g(_named("cybersecurity-sector-rally", ("NET", fri), ("CRWD", fri), ("ZS", fri)))
+    kw = dict(match=_CYBER, live=_LIVE_1203, pct=_PCT_RALLY)
+    assert _classify(g, today=fri + _dt.timedelta(days=3), **kw)["bucket"] == jnt.BUCKET_SAME_MOVE
+    assert _classify(g, today=fri + _dt.timedelta(days=4), **kw)["bucket"] == jnt.BUCKET_SILENT
+
+
+def test_reaching_three_names_counts_only_on_the_day_it_happens():
+    d1, d2, d3 = _D(2026, 11, 20), _D(2026, 11, 25), _D1203
+    third = jnt.group_day_sets(_g(_named("k", ("AA", d1), ("BB", d2), ("CC", d3))))
+    assert jnt.is_theme_sized(third)
+    fourth = jnt.group_day_sets(_g(_named("k", ("AA", d1), ("BB", d1), ("CC", d2), ("DD", d3))))
+    assert not jnt.is_theme_sized(fourth)          # it was already 3 before D; one new name today
+
+
+# ── the add list ──
+
+def test_add_list_keeps_only_names_that_can_be_added_and_respects_the_member_cap():
+    live = {_CYBER: _CYBER16, _QUANTUM: ["IONQ", "RGTI"]}
+    vis = {t: {"close": 50.0, "adv_dollar": 5e7} for t in ("FFIV", "FTNT", "QNT", "EXCL", "COOL", "X1", "X2", "X3")}
+    vis["THIN"] = {"close": 6.0, "adv_dollar": 5e7}                    # below the leaders floor
+    add, where = jnt.addable_names(
+        _CYBER, _CYBER16, ["FFIV", "IONQ", "EXCL", "COOL", "PENNY", "THIN", "FTNT", "QNT", "X1", "X2", "X3", "NET"],
+        live_themes=live, exclusions={_CYBER: {"EXCL"}}, cooldowns={("COOL", _CYBER)}, visibility=vis)
+    assert add == ["FFIV", "FTNT", "QNT", "X1"]                        # 16 members + 4 = the cap of 20
+    assert where["IONQ"] == "in " + _QUANTUM
+    assert "excluded" in where["EXCL"] and "cooldown" in where["COOL"]
+    assert where["PENNY"] == "not scored" and where["THIN"] == "below the leaders floor"
+    assert "at 20 members" in where["X2"] and "NET" not in where       # a member is never offered
+
+
+# ── end to end through the nightly surface ──
+
+def _sends(events):
+    return [e for e in events if e[0] == "send"]
+
+
+def _buttons(send):
+    kb = send[2].get("reply_markup") or {"inline_keyboard": []}
+    return [btn for row in kb["inline_keyboard"] for btn in row]
+
+
+def test_1203_net_ntsk_pages_rally_inside_our_theme_with_add_buttons_and_no_promote(monkeypatch):
+    events = _surface_fixture(monkeypatch, _cyber_rows(), _hist_1203(), live=_LIVE_1203,
+                              news=_real_news(monkeypatch), pct={_D1203: _PCT_RALLY})
+    out = asyncio.run(jnt.surface_new_candidates(today=_D1203))
+    assert out["n_fired"] == 1 and out["fired"][0]["bucket"] == jnt.BUCKET_SAME_MOVE
+    send = _sends(events)[0]
+    text = send[1]
+    assert "Rally inside our theme: Network Security &amp; Zero-Trust Edge" in text
+    assert "9 of 16 members moved on 12-03" in text
+    for tk in _CYBER16 + ["FFIV", "FTNT", "QNT", "IONQ", "RGTI"]:
+        assert tk in text
+    assert "in " + _QUANTUM in text and "No promote button" in text
+    assert "|" not in text and "<pre>" in text                 # monospace block, never a pipe table
+    btns = _buttons(send)
+    assert [b["text"] for b in btns[:3]] == ["➕ Add FFIV", "➕ Add FTNT", "➕ Add QNT"]
+    assert btns[3]["callback_data"].endswith(".a") and "Add all 3" in btns[3]["text"]
+    assert len(btns) == 4                                       # no promote, no rename (event label)
+    assert all(b["callback_data"].startswith("tpromo:add.101.") for b in btns)
+    # the page row is written before the send and marked sent after; no seed, no theme write
+    kinds = [e[0] for e in events]
+    assert kinds.index("page") < kinds.index("send") < kinds.index("sent")
+    assert "seed" not in kinds
+    page = next(e for e in events if e[0] == "page")[1]
+    assert page["bucket"] == jnt.BUCKET_SAME_MOVE and page["theme_name"] == _CYBER
+    assert page["add_tickers"] == ["FFIV", "FTNT", "QNT"] and page["rename_to"] is None
+    assert page["trigger_date"] == _D1203 and re.fullmatch(r"[0-9a-f]{16}", page["token"])
+    # a rally page is NOT the forever-dedupe candidate event
+    audits = [e for e in events if e[0] == "audit"]
+    assert not [e for e in audits if e[1] == dbmod.JUDGE_NAMED_CANDIDATE_EVENT]
+    assert [e for e in audits if e[1] == dbmod.JUDGE_NAMED_PAGE_EVENT]
+    assert "same_move PAGED P=9/16" in audits[-1][3]
+
+
+def test_1203_with_three_of_sixteen_moving_pages_a_sub_driver_with_the_sub_theme_button(monkeypatch):
+    events = _surface_fixture(monkeypatch, _cyber_rows(), _hist_1203(), live=_LIVE_1203,
+                              news=_real_news(monkeypatch), pct={_D1203: _PCT_NARROW})
+    out = asyncio.run(jnt.surface_new_candidates(today=_D1203))
+    assert out["fired"][0]["bucket"] == jnt.BUCKET_SUB_DRIVER
+    send = _sends(events)[0]
+    assert "New driver inside Network Security &amp; Zero-Trust Edge" in send[1]
+    assert "3 of 16 members of the theme moved" in send[1]
+    btns = _buttons(send)
+    assert len(btns) == 1 and btns[0]["callback_data"].startswith("tpromo:sub.101.")
+    assert "sub-theme" in btns[0]["text"]
+    seed = next(e for e in events if e[0] == "seed")
+    assert seed[3] == sorted({"NET", "NTSK", "CRWD", "FFIV", "FTNT", "IONQ", "QNT", "RGTI"})
+    assert "narrower driver inside" in seed[4]
+    # a sub-driver page is a promote page: forever-by-key, like the original one
+    assert [e for e in events if e[0] == "audit" and e[1] == dbmod.JUDGE_NAMED_CANDIDATE_EVENT]
+
+
+def test_a_one_name_key_with_four_news_names_and_no_theme_pages_with_the_widened_seed(monkeypatch):
+    day = [{"ticker": t, "news_summary": "zorbitol quantaflux nebulon humanoid", "claude_analysis": ""}
+           for t in ("AAA", "BBB", "CCC", "DDD")]
+    events = _surface_fixture(monkeypatch, _named("humanoid-robot", ("AAA", _D1203), name="humanoid robots"),
+                              [], news={_D1203: day}, pct={_D1203: {"AAA": 12.0, "BBB": 7.0}},
+                              visibility={"AAA": {"close": 40.0, "adv_dollar": 9e7}})
+    out = asyncio.run(jnt.surface_new_candidates(today=_D1203))
+    assert out["n_recurring"] == 0 and out["n_fired"] == 1      # the report's counts do not move
+    send = _sends(events)[0]
+    assert "no theme of ours matches" in send[1] and "One day so far." in send[1]
+    assert "Tap below to create it as a live theme (4 members)" in send[1]
+    assert "not scored" in send[1]                               # BBB/CCC/DDD: the engine cannot see them
+    seed = next(e for e in events if e[0] == "seed")
+    assert seed[2] == "humanoid robots" and seed[3] == ["AAA", "BBB", "CCC", "DDD"]
+    assert _buttons(send)[0]["callback_data"] == (
+        f"{ts.PROMOTE_CALLBACK_PREFIX}{ts.theme_candidate_short_id('humanoid robots')}")
+
+
+def test_one_name_keys_stay_silent_when_his_toggle_is_off(monkeypatch):
+    monkeypatch.setattr(jnt, "PAGE_ONE_NAME_KEYS", False)
+    day = [{"ticker": t, "news_summary": "zorbitol quantaflux nebulon", "claude_analysis": ""}
+           for t in ("AAA", "BBB", "CCC", "DDD")]
+    events = _surface_fixture(monkeypatch, _named("humanoid-robot", ("AAA", _D1203)), [], news={_D1203: day})
+    assert asyncio.run(jnt.surface_new_candidates(today=_D1203))["n_fired"] == 0
+    assert not _sends(events)
+
+
+def test_a_retired_match_pages_under_the_groups_own_name(monkeypatch):
+    rows = _named("lng-export", ("AA", _D1203), ("BB", _D1203), ("CC", _D1203), name="LNG exporters")
+    hist = _mhist(("LNG Export", _D(2026, 11, 27), ["AA", "BB", "ZZ"]))     # in the match window; not live now
+    events = _surface_fixture(monkeypatch, rows, hist, live={"Other": ["QQ"]})
+    out = asyncio.run(jnt.surface_new_candidates(today=_D1203))
+    assert out["fired"][0]["bucket"] == jnt.BUCKET_RETIRED
+    send = _sends(events)[0]
+    assert "New move in a group we retired: LNG Export (last live 2026-11-27)" in send[1]
+    assert next(e for e in events if e[0] == "seed")[2] == "LNG exporters"   # never the retired name
+
+
+def test_prices_not_in_defers_without_a_page_row_and_pages_the_next_night(monkeypatch):
+    kw = dict(live=_LIVE_1203)
+    events = _surface_fixture(monkeypatch, _cyber_rows(), _hist_1203(), news=_real_news(monkeypatch),
+                              pct={_D1203: {"NET": 9.8}}, **kw)
+    out = asyncio.run(jnt.surface_new_candidates(today=_D1203))
+    assert out["n_fired"] == 0 and out["n_deferred"] == 1
+    assert not [e for e in events if e[0] in ("send", "page", "seed")]
+    assert "deferred: prices" in [e for e in events if e[0] == "audit"][-1][3]
+    events = _surface_fixture(monkeypatch, _cyber_rows(), _hist_1203(), news=_real_news(monkeypatch),
+                              pct={_D1203: _PCT_RALLY}, **kw)
+    out = asyncio.run(jnt.surface_new_candidates(today=_D1203 + _dt.timedelta(days=1)))
+    assert out["n_fired"] == 1 and out["fired"][0]["bucket"] == jnt.BUCKET_SAME_MOVE
+
+
+def test_first_run_after_deploy_pages_nothing_from_history(monkeypatch):
+    """30 old matched groups + 10 old one-name keys whose day had 3-name news: zero pages."""
+    old = _D(2026, 10, 1)
+    rows, hist, live, news = [], [], {}, {old: []}
+    for i in range(30):
+        tks = [f"M{i}A", f"M{i}B", f"M{i}C"]
+        rows += _named(f"matched-group-{i}", *[(t, old) for t in tks])
+        hist += _mhist((f"Theme {i}", old, tks + [f"M{i}D"]))
+        live[f"Theme {i}"] = tks + [f"M{i}D"]
+    for i in range(10):
+        rows += _named(f"single-key-{i}", (f"S{i}A", old))
+        news[old] += [{"ticker": t, "news_summary": f"zorb{i} quanta{i} nebu{i}", "claude_analysis": ""}
+                      for t in (f"S{i}A", f"S{i}B", f"S{i}C")]
+    events = _surface_fixture(monkeypatch, rows, hist, live=live, news=news,
+                              pct={old: {t: 9.0 for m in live.values() for t in m}})
+    out = asyncio.run(jnt.surface_new_candidates(today=_D1203))
+    assert out["n_fired"] == 0 and out["n_recurring"] == 30 and out["n_matched"] == 30
+    assert not [e for e in events if e[0] in ("send", "page", "seed")]
+
+
+def _page(key, day, bucket=None, theme=_CYBER, add=(), pid=7):
+    return {"id": pid, "group_key": key, "trigger_date": day, "bucket": bucket or jnt.BUCKET_SAME_MOVE,
+            "theme_name": theme, "seed_name": None, "event_tickers": [], "add_tickers": list(add),
+            "sent_at": "sent"}
+
+
+def test_two_keys_on_one_theme_the_same_day_make_one_page(monkeypatch):
+    rows = _cyber_rows() + _named("zero-trust-rally", ("ZS", _D1203), ("OKTA", _D1203), ("S", _D1203))
+    events = _surface_fixture(monkeypatch, rows, _hist_1203(), live=_LIVE_1203,
+                              news=_real_news(monkeypatch), pct={_D1203: _PCT_RALLY})
+    out = asyncio.run(jnt.surface_new_candidates(today=_D1203))
+    assert out["n_fired"] == 1 and len(_sends(events)) == 1
+    assert "already paged for 2026-12-03" in [e for e in events if e[0] == "audit"][-1][3]
+
+
+def test_a_theme_is_paged_again_inside_seven_days_only_for_a_never_offered_name(monkeypatch):
+    earlier = _D(2026, 11, 30)
+    for offered, fired in ((["FFIV", "FTNT", "QNT"], 0), (["FFIV"], 1)):
+        events = _surface_fixture(
+            monkeypatch, _cyber_rows(), _hist_1203(), live=_LIVE_1203, news=_real_news(monkeypatch),
+            pct={_D1203: _PCT_RALLY}, pages=[_page("other-key", earlier, add=offered)])
+        out = asyncio.run(jnt.surface_new_candidates(today=_D1203))
+        assert out["n_fired"] == fired, offered
+    # ... and past seven days the theme pages again whatever was offered
+    events = _surface_fixture(
+        monkeypatch, _cyber_rows(), _hist_1203(), live=_LIVE_1203, news=_real_news(monkeypatch),
+        pct={_D1203: _PCT_RALLY}, pages=[_page("other-key", _D(2026, 11, 26), add=["FFIV", "FTNT", "QNT"])])
+    assert asyncio.run(jnt.surface_new_candidates(today=_D1203))["n_fired"] == 1
+
+
+def test_a_key_paged_once_for_a_day_is_not_paged_again_for_that_day(monkeypatch):
+    events = _surface_fixture(
+        monkeypatch, _cyber_rows(), _hist_1203(), live=_LIVE_1203, news=_real_news(monkeypatch),
+        pct={_D1203: _PCT_RALLY}, pages=[_page("cybersecurity-sector-rally", _D1203)])
+    assert asyncio.run(jnt.surface_new_candidates(today=_D1203))["n_fired"] == 0
+    assert not _sends(events)
+
+
+def test_a_key_paged_as_a_rally_never_later_pages_no_theme_matches(monkeypatch):
+    """The theme-in-motion rule can page an UNMATCHED 2-ticker key as a rally. When the judge
+    uses the key again on a quiet day (one name, nothing theme-sized) the original trigger —
+    recurring on 2+ tickers, never matched, never surfaced — would fire "no theme of ours
+    matches" for the same key, contradicting the page he already got. It must not."""
+    later = _D1203 + _dt.timedelta(days=10)
+    rows = _named("ai-capex-rally", ("AA", _D1203), ("BB", _D1203), ("AA", later))
+    live = {"Theme A": ["AA", "BB", "A3", "A4"]}
+    events = _surface_fixture(monkeypatch, rows, [], live=live,
+                              pages=[_page("ai-capex-rally", _D1203, theme="Theme A")])
+    out = asyncio.run(jnt.surface_new_candidates(today=later))
+    assert out["n_fired"] == 0 and not _sends(events)
+    assert "already paged as a rally" in [e for e in events if e[0] == "audit"][-1][3]
+    # the same holds once the naming has aged out of the page window
+    events = _surface_fixture(monkeypatch, rows, [], live=live,
+                              pages=[_page("ai-capex-rally", _D1203, theme="Theme A")])
+    assert asyncio.run(jnt.surface_new_candidates(today=later + _dt.timedelta(days=5)))["n_fired"] == 0
+    # without that earlier page the original trigger still fires, as it always did
+    events = _surface_fixture(monkeypatch, rows, [], live=live)
+    assert asyncio.run(jnt.surface_new_candidates(today=later))["n_fired"] == 1
+
+
+def test_refresh_keeps_the_page_buttons_name_and_its_widened_tickers(monkeypatch):
+    rows = _named("humanoid-robot", ("AAA", _D1203), name="humanoid robots")
+    prior = dict(_page("humanoid-robot", _D1203, bucket=jnt.BUCKET_NONE, theme=None),
+                 seed_name="humanoid robots", event_tickers=["AAA", "BBB", "CCC", "DDD"])
+    events = _surface_fixture(monkeypatch, rows, [], surfaced={"humanoid-robot"}, pages=[prior])
+    out = asyncio.run(jnt.surface_new_candidates(today=_D1203 + _dt.timedelta(days=2)))
+    assert out["n_fired"] == 0 and out["n_refreshed"] == 1
+    seed = next(e for e in events if e[0] == "seed")
+    assert seed[2] == "humanoid robots" and seed[3] == ["AAA", "BBB", "CCC", "DDD"]
+
+
+def test_a_failed_send_leaves_the_page_unsent_and_writes_no_dedupe_state(monkeypatch):
+    events = _surface_fixture(monkeypatch, _cyber_rows(), _hist_1203(), live=_LIVE_1203, send_ok=False,
+                              news=_real_news(monkeypatch), pct={_D1203: _PCT_RALLY})
+    out = asyncio.run(jnt.surface_new_candidates(today=_D1203))
+    assert out["n_fired"] == 0 and out["n_send_failed"] == 1
+    assert [e[0] for e in events if e[0] in ("page", "sent")] == ["page"]
+    assert not [e for e in events if e[0] == "audit" and e[1] == dbmod.JUDGE_NAMED_PAGE_EVENT]
+
+
+def test_refused_renames_are_reported_once_by_the_nightly_job(monkeypatch):
+    refusals = [{"id": 4, "theme_name": _CYBER, "new_name": "Cyber Platforms", "resolved_on": _D1203,
+                 "outcome": "'Cyber Platforms' is already a live theme"}]
+    events = _surface_fixture(monkeypatch, [], [], refusals=refusals)
+    out = asyncio.run(jnt.surface_new_candidates(today=_D1203))
+    assert out["n_renames_reported"] == 1
+    assert "Theme rename not applied" in _sends(events)[0][1] and "already a live theme" in _sends(events)[0][1]
+    assert ("reported", [4]) in events
+
+
+def test_every_button_string_fits_telegrams_64_bytes_with_a_six_digit_page_id():
+    token = "f" * 16
+    long = "Resilient PNT: GPS-Alternative Timing & Navigation Infrastructure"
+    kbs = [
+        jnt.build_page_keyboard(jnt.BUCKET_SAME_MOVE, page_id=999999, token=token, seed_name=None,
+                                theme_name=long, add=[f"TK{i:03d}" for i in range(12)], rename_to=long),
+        jnt.build_page_keyboard(jnt.BUCKET_SUB_DRIVER, page_id=999999, token=token, seed_name=long,
+                                theme_name=long, rename_to=long),
+        jnt.build_page_keyboard(jnt.BUCKET_NONE, page_id=999999, token=token, seed_name=long),
+    ]
+    data = [b["callback_data"] for kb in kbs for row in kb["inline_keyboard"] for b in row]
+    assert len(data) == 12 + 2 + 2 + 1
+    assert all(len(d.encode()) <= 64 and d.startswith("tpromo:") for d in data)
+    # the plain promote stays the bare 12-hex id the existing handler resolves
+    assert re.fullmatch(r"tpromo:[0-9a-f]{12}", data[-1])
+    # a rally page with nothing to add and no rename carries no keyboard at all
+    assert jnt.build_page_keyboard(jnt.BUCKET_SAME_MOVE, page_id=1, token=token, seed_name=None,
+                                   theme_name=long) is None
+
+
+# ── the press: add / rename / sub-theme, only on a tap that holds the page's token ──
+
+from agents.market_intelligence import judge_named_press as jnp  # noqa: E402
+
+_TOKEN = "0123456789abcdef"
+_USER = 4242
+
+
+class _Tx:
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *a):
+        return False
+
+
+class _PressConn:
+    """A stand-in connection for the press: answers each of the press's own statements (matched
+    by identity) from a page dict it also mutates, so a second press sees the first one's write."""
+
+    def __init__(self, page, theme_row=None, nightly_running=False, request_status=None):
+        self.page, self.theme_row, self.nightly_running = page, theme_row, nightly_running
+        self.request_status = request_status
+        self.writes: list = []
+
+    def transaction(self):
+        return _Tx()
+
+    async def fetchrow(self, sql, *args):
+        if sql is jnp.PAGE_FOR_UPDATE_SQL or sql is jnp.PAGE_STATE_SQL:
+            return dict(self.page) if self.page and args[0] == self.page["id"] else None
+        if sql is jnp.THEME_LATEST_ROW_SQL:
+            return dict(self.theme_row) if self.theme_row and args[0] == self.theme_row["name"] else None
+        raise AssertionError(f"unexpected fetchrow: {sql}")
+
+    async def fetchval(self, sql, *args):
+        if sql is jnp.NIGHTLY_RUNNING_SQL:
+            assert args == (jnp.NIGHTLY_PULL_JOB_ID,)
+            return 1 if self.nightly_running else None
+        if sql is jnp.PAGE_LAST_REQUEST_STATUS_SQL:
+            return self.request_status
+        if sql is dbmod.THEME_RENAME_REQUEST_INSERT_SQL:
+            self.writes.append(("request", args))
+            return 55
+        raise AssertionError(f"unexpected fetchval: {sql}")
+
+    async def execute(self, sql, *args):
+        if sql is jnp.PAGE_ADD_DONE_SQL:
+            self.page["added_tickers"], self.page["add_done_at"] = list(args[1]), "now"
+        elif sql is jnp.PAGE_RENAME_DONE_SQL:
+            self.page["rename_done_at"] = "now"
+        elif sql is jnp.PAGE_SUB_DONE_SQL:
+            self.page["sub_done_at"] = "now"
+        else:
+            raise AssertionError(f"unexpected execute: {sql}")
+        self.writes.append(("page", sql, args))
+
+
+def _press_page(**over):
+    page = {"id": 101, "group_key": "cybersecurity-sector-rally", "trigger_date": _D1203,
+            "bucket": jnt.BUCKET_SAME_MOVE, "theme_name": _CYBER, "group_name": "cybersecurity sector rally",
+            "seed_name": None, "event_tickers": ["NET"], "add_tickers": ["FFIV", "FTNT", "QNT"],
+            "rename_to": None, "token": _TOKEN, "sent_at": "sent", "added_tickers": [],
+            "add_done_at": None, "rename_done_at": None, "sub_done_at": None}
+    page.update(over)
+    return page
+
+
+def _press_env(monkeypatch, conn):
+    """Pool, allowlist, audit recorder and an `assign_ticker_to_theme` recorder for the press."""
+    cm = MagicMock()
+    cm.__aenter__ = AsyncMock(return_value=conn)
+    cm.__aexit__ = AsyncMock(return_value=None)
+    pool = MagicMock()
+    pool.acquire = MagicMock(return_value=cm)
+    monkeypatch.setattr(dbmod, "get_pool", AsyncMock(return_value=pool))
+    monkeypatch.setenv("TELEGRAM_ALLOWED_USER_IDS", str(_USER))
+    audits, assigns = [], []
+
+    async def _audit(event_type, summary, detail="", *, conn=None, strict=False):
+        audits.append((event_type, summary, strict))
+        return True
+
+    async def _assign(ticker, theme_name, scan_date=None, *, conn=None):
+        assigns.append((ticker, theme_name, scan_date, conn))
+        before = list(conn.theme_row["tickers"])
+        conn.theme_row["tickers"] = sorted(set(before) | {ticker})
+        return {"matched": True, "before": before, "after": conn.theme_row["tickers"],
+                "lifted_cooldown": ticker == "FTNT"}
+
+    monkeypatch.setattr(dbmod, "log_audit_event", _audit)
+    monkeypatch.setattr(dbmod, "assign_ticker_to_theme", _assign)
+    return audits, assigns
+
+
+def _theme_row(day=_D(2026, 12, 3), tickers=None, stage="Mainstream", parent=None, name=_CYBER):
+    return {"name": name, "theme_date": day, "stage": stage,
+            "tickers": list(tickers if tickers is not None else _CYBER16), "parent_theme": parent}
+
+
+def test_press_payloads_parse_strictly():
+    assert jnp.parse_payload(f"add.101.{_TOKEN}.a") == ("add", 101, _TOKEN, "a")
+    assert jnp.parse_payload(f"add.101.{_TOKEN}.2") == ("add", 101, _TOKEN, "2")
+    assert jnp.parse_payload(f"ren.101.{_TOKEN}") == ("ren", 101, _TOKEN, None)
+    assert jnp.parse_payload(f"sub.101.{_TOKEN}") == ("sub", 101, _TOKEN, None)
+    for bad in (f"add.101.{_TOKEN}", f"ren.101.{_TOKEN}.a", "add.101..a", f"del.101.{_TOKEN}",
+                "a1b2c3d4e5f6", f"add.x.{_TOKEN}.a", f"add.101.{_TOKEN.upper()}.a"):
+        assert jnp.parse_payload(bad) is None, bad
+
+
+def test_the_press_knows_the_nightly_pulls_real_job_id():
+    from agents.market_intelligence import scheduler as sched
+    assert jnp.NIGHTLY_PULL_JOB_ID == sched.JOB_NIGHTLY_DATA_PULL
+
+
+def test_add_the_next_morning_lands_on_the_themes_latest_row_and_a_second_tap_is_a_no_op(monkeypatch):
+    yesterday = _D(2026, 12, 3)                       # no row dated "today" exists before the evening run
+    conn = _PressConn(_press_page(), _theme_row(day=yesterday))
+    audits, assigns = _press_env(monkeypatch, conn)
+    msg = _run(jnp.handle_press(f"add.101.{_TOKEN}.1", user_id=_USER))
+    assert msg.startswith("Added FTNT to Network Security & Zero-Trust Edge (17 members)")
+    assert "cooldown lifted for FTNT" in msg
+    assert assigns == [("FTNT", _CYBER, yesterday, conn)]          # the latest row, on THIS connection
+    assert conn.page["added_tickers"] == ["FTNT"]
+    assert [a for a in audits if a[0] == jnp.ADD_EVENT and a[2] is True]   # raising write, in the transaction
+    again = _run(jnp.handle_press(f"add.101.{_TOKEN}.1", user_id=_USER))
+    assert again.startswith("Already added: FTNT") and len(assigns) == 1
+    # "Add all" then adds only what is left
+    rest = _run(jnp.handle_press(f"add.101.{_TOKEN}.a", user_id=_USER))
+    assert rest.startswith("Added FFIV, QNT to") and [a[0] for a in assigns] == ["FTNT", "FFIV", "QNT"]
+    assert conn.page["added_tickers"] == ["FFIV", "FTNT", "QNT"]
+
+
+@pytest.mark.parametrize("payload,user,why", [
+    (f"add.101.{'f' * 16}.a", _USER, "token did not match"),       # the chat assistant cannot know a token
+    (f"add.101.{_TOKEN}.a", 999, "not authorized"),
+    (f"add.999.{_TOKEN}.a", _USER, "no such page"),
+    (f"add.101.{_TOKEN}.7", _USER, "no name #7"),
+])
+def test_a_press_without_the_pages_token_or_right_is_refused_and_audited(monkeypatch, payload, user, why):
+    conn = _PressConn(_press_page(), _theme_row())
+    audits, assigns = _press_env(monkeypatch, conn)
+    msg = _run(jnp.handle_press(payload, user_id=user))
+    assert msg.startswith("Not done") and why in msg
+    assert assigns == [] and conn.page["added_tickers"] == []
+    assert [a for a in audits if a[0] == jnp.REFUSED_EVENT]
+
+
+def test_add_is_refused_while_the_nightly_pull_runs_when_the_theme_is_gone_and_past_the_cap(monkeypatch):
+    for kw, why in ((dict(nightly_running=True), "nightly theme run is in progress"),
+                    (dict(theme_row=_theme_row(stage="Retired")), "no longer a live theme"),
+                    (dict(theme_row=_theme_row(tickers=[f"T{i}" for i in range(19)])), "cap is 20")):
+        conn = _PressConn(_press_page(), **{"theme_row": _theme_row(), **kw})
+        audits, assigns = _press_env(monkeypatch, conn)
+        msg = _run(jnp.handle_press(f"add.101.{_TOKEN}.a", user_id=_USER))
+        assert msg.startswith("Not done") and why in msg, kw
+        assert assigns == [] and conn.page["added_tickers"] == []
+
+
+def test_a_write_that_did_not_commit_never_answers_added(monkeypatch):
+    """An audit write that fails inside the transaction aborts it; the COMMIT is then a silent
+    ROLLBACK. The answer is built from a re-read of the page, so it says Not done."""
+    conn = _PressConn(_press_page(), _theme_row())
+    _press_env(monkeypatch, conn)
+    real = conn.execute
+
+    async def _lost(sql, *args):          # the page UPDATE "succeeds" but nothing is stored
+        if sql is jnp.PAGE_ADD_DONE_SQL:
+            return None
+        return await real(sql, *args)
+
+    conn.execute = _lost
+    msg = _run(jnp.handle_press(f"add.101.{_TOKEN}.0", user_id=_USER))
+    assert msg.startswith("Not done — the write did not commit")
+
+
+def test_rename_tap_files_a_request_and_renames_nothing(monkeypatch):
+    conn = _PressConn(_press_page(rename_to="Cybersecurity & Zero-Trust Platforms"), _theme_row())
+    audits, assigns = _press_env(monkeypatch, conn)
+    msg = _run(jnp.handle_press(f"ren.101.{_TOKEN}", user_id=_USER))
+    assert msg.startswith("Queued") and "next theme run" in msg
+    assert ("request", (_CYBER, "Cybersecurity & Zero-Trust Platforms", jnp.RENAME_REQUEST_SOURCE, 101, _USER)) in conn.writes
+    assert assigns == [] and conn.theme_row["name"] == _CYBER       # nothing renamed at tap time
+    assert _run(jnp.handle_press(f"ren.101.{_TOKEN}", user_id=_USER)).startswith("Already queued")
+    assert len([w for w in conn.writes if w[0] == "request"]) == 1
+    # a refused request may be filed again from the same page
+    conn.request_status = "refused"
+    assert _run(jnp.handle_press(f"ren.101.{_TOKEN}", user_id=_USER)).startswith("Queued")
+    # a page that offered no rename has nothing to file
+    bare = _PressConn(_press_page(), _theme_row())
+    _press_env(monkeypatch, bare)
+    assert "offered no rename" in _run(jnp.handle_press(f"ren.101.{_TOKEN}", user_id=_USER))
+
+
+def test_sub_theme_tap_promotes_through_the_one_promote_path_with_the_parent_link(monkeypatch):
+    from agents.market_intelligence import theme_engine as te
+    page = _press_page(bucket=jnt.BUCKET_SUB_DRIVER, seed_name="post-quantum cryptography", add_tickers=[])
+    conn = _PressConn(page, _theme_row())
+    audits, _ = _press_env(monkeypatch, conn)
+    promote = AsyncMock(return_value={"status": "promoted", "name": "post-quantum cryptography",
+                                      "tickers": ["NET", "CRWD", "LAES"], "n_members": 3})
+    monkeypatch.setattr(te, "promote_candidate_by_name", promote)
+    msg = _run(jnp.handle_press(f"sub.101.{_TOKEN}", user_id=_USER,
+                                render_promote=lambda res, name: f"Promoted {res['name']}"))
+    assert promote.await_args.args[0] == "post-quantum cryptography"
+    assert promote.await_args.kwargs == {"parent_theme": _CYBER}
+    assert msg.startswith("Promoted post-quantum cryptography") and "Sub-theme of " + _CYBER in msg
+    assert conn.page["sub_done_at"] and [a for a in audits if a[0] == jnp.SUB_PROMOTED_EVENT]
+    assert _run(jnp.handle_press(f"sub.101.{_TOKEN}", user_id=_USER)).startswith("Already promoted")
+    assert promote.await_count == 1
+    # too few members: the page stays pressable (nothing marked)
+    conn2 = _PressConn(_press_page(bucket=jnt.BUCKET_SUB_DRIVER, seed_name="x y", add_tickers=[]), _theme_row())
+    _press_env(monkeypatch, conn2)
+    monkeypatch.setattr(te, "promote_candidate_by_name",
+                        AsyncMock(return_value={"status": "too_few", "name": "x y", "n_members": 2}))
+    _run(jnp.handle_press(f"sub.101.{_TOKEN}", user_id=_USER, render_promote=lambda res, name: "too few"))
+    assert conn2.page["sub_done_at"] is None
+
+
+def test_without_his_parent_link_toggle_the_sub_theme_tap_is_a_plain_promote(monkeypatch):
+    from agents.market_intelligence import theme_engine as te
+    monkeypatch.setattr(jnt, "SUBTHEME_PARENT_LINK", False)
+    conn = _PressConn(_press_page(bucket=jnt.BUCKET_SUB_DRIVER, seed_name="pqc names", add_tickers=[]), _theme_row())
+    _press_env(monkeypatch, conn)
+    promote = AsyncMock(return_value={"status": "promoted", "name": "pqc names", "tickers": [], "n_members": 3})
+    monkeypatch.setattr(te, "promote_candidate_by_name", promote)
+    msg = _run(jnp.handle_press(f"sub.101.{_TOKEN}", user_id=_USER, render_promote=lambda r, n: "ok"))
+    assert promote.await_args.kwargs == {"parent_theme": None} and "may be folded" in msg
+
+
+@pytest.mark.asyncio
+async def test_a_dotted_button_payload_goes_to_the_press_and_a_bare_id_still_promotes(monkeypatch):
+    """The ONE callback (`tpromo:`) carries both: `/promotetheme_id <12 hex>` is the unchanged
+    promote; a payload with a dot is a page press and never reaches the candidate lookup."""
+    from agents.market_intelligence.agent import MarketIntelligenceAgent
+    seen = {}
+
+    async def _press(payload, *, user_id, render_promote=None):
+        seen.update(payload=payload, user_id=user_id, render=render_promote)
+        return "Added FFIV"
+
+    monkeypatch.setattr(jnp, "handle_press", _press)
+    lookup = AsyncMock(return_value=[])
+    monkeypatch.setattr(dbmod, "get_shadow_theme_candidates", lookup)
+
+    class _Agent:
+        def _ok(self, request, *, result):
+            return SimpleNamespace(success=True, result=result, error=None)
+
+        def _error(self, request, error):
+            return SimpleNamespace(success=False, result=None, error=error)
+
+    req = MagicMock()
+    req.task, req.user_id = f"/promotetheme_id add.101.{_TOKEN}.0", _USER
+    resp = await MarketIntelligenceAgent._handle_promotetheme_id(_Agent(), req)
+    assert resp.result == "Added FFIV" and seen["payload"] == f"add.101.{_TOKEN}.0"
+    assert seen["user_id"] == _USER and callable(seen["render"])
+    lookup.assert_not_awaited()
+    req.task = "/promotetheme_id a1b2c3d4e5f6"
+    resp = await MarketIntelligenceAgent._handle_promotetheme_id(_Agent(), req)
+    lookup.assert_awaited_once()
+    assert "no longer in the 7-day shadow window" in resp.result
+
+
+def test_assign_runs_on_the_callers_connection_when_given_one(monkeypatch):
+    """The Add press must write the membership and its page row together: `conn=` means no
+    second connection is taken."""
+    monkeypatch.setattr(dbmod, "get_pool", AsyncMock(side_effect=AssertionError("took its own connection")))
+    monkeypatch.setattr(dbmod, "log_audit_event", AsyncMock(return_value=True))
+    conn = MagicMock()
+    conn.transaction = MagicMock(return_value=_Tx())
+    conn.fetchrow = AsyncMock(return_value={"id": 9, "tickers": ["NET"]})
+    conn.fetchval = AsyncMock(return_value=None)
+    conn.execute = AsyncMock()
+    res = _run(dbmod.assign_ticker_to_theme("ffiv", _CYBER, _D1203, conn=conn))
+    assert res["after"] == ["FFIV", "NET"] and conn.fetchrow.await_args.args[1:] == (_CYBER, _D1203)
+
+
+# ── walls: a page never writes a theme; only the press does ──
+
+def test_new_writers_are_registered_for_the_deploy_time_prepare():
+    from scripts.preflight_db_updates import SHADOW_WRITER_STATEMENTS
+    registered = [sql for _, sql in SHADOW_WRITER_STATEMENTS]
+    for sql in (dbmod.JUDGE_NAMED_PAGE_INSERT_SQL, dbmod.JUDGE_NAMED_PAGE_MARK_SENT_SQL,
+                dbmod.JUDGE_NAMED_NEWS_ROWS_SQL, dbmod.JUDGE_NAMED_DAY_MOVES_SQL,
+                dbmod.THEME_RENAME_REQUEST_INSERT_SQL, dbmod.THEME_RENAME_REQUEST_RESOLVE_SQL,
+                dbmod.THEME_RENAME_REQUEST_REPORTED_SQL, dbmod.THEME_ECOSYSTEM_COPY_SQL,
+                jnp.PAGE_FOR_UPDATE_SQL, jnp.PAGE_ADD_DONE_SQL, jnp.PAGE_RENAME_DONE_SQL,
+                jnp.PAGE_SUB_DONE_SQL, jnp.NIGHTLY_RUNNING_SQL, jnp.THEME_LATEST_ROW_SQL):
+        assert any(s is sql for s in registered), sql[:60]
+
+
+def test_the_surface_takes_no_theme_writer_and_the_press_is_the_only_caller_of_them():
+    """Behavioural wall: across every scenario above the surface was handed no theme writer.
+    Here: the module does not even import one — `assign_ticker_to_theme`, the rename request
+    writer and the promotion live behind `judge_named_press`."""
+    for name in ("assign_ticker_to_theme", "promote_candidate_by_name", "resolve_theme_rename_request",
+                 "record_theme_rename", "THEME_RENAME_REQUEST_INSERT_SQL"):
+        assert not hasattr(jnt, name), name
+

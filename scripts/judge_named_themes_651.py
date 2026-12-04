@@ -151,7 +151,8 @@ async def _surface(args) -> int:
     cands = out["would_fire"] if args.dry_run else out["fired"]
     print(f"{head}: {len(cands)}")
     for c in cands:
-        print(f"  {c['key']}  ->  '{c['name']}'  on {len(c['tickers'])} tickers: {', '.join(c['tickers'])}")
+        where = f"[{c.get('bucket', 'none')}" + (f" of '{c['theme']}'" if c.get("theme") else "") + "]"
+        print(f"  {c['key']} {where}  ->  '{c['name']}'  on {len(c['tickers'])} tickers: {', '.join(c['tickers'])}")
     if not args.dry_run:
         print(f"re-seeded (still being named): {out['n_refreshed']}; send failed: {out['n_send_failed']}; "
               f"seed failed: {out['n_seed_failed']}")

@@ -188,7 +188,7 @@ INTELLIGENCE_OWNED_JOB_IDS = frozenset({
     # No broker call, no grade/admission/sizing/exit input (THE LINE).
     "ecosystem_discovery",       # Sunday 09:30 ET weekly pass (<=2 Sonnet calls)
     "ecosystem_grace_sweep",     # hourly :12 — pending → live at grace-end
-    "judge_named_themes_extract",  # #651 2026-09-12 — nightly Haiku extraction of the GROUP the judge named in its stored rationale (mi_ep_alerts.judge_rationale) into mi_judge_named_themes, THEN the surface: a group named on >=2 tickers that matches no theme we ever had is seeded as a SHADOW candidate (source judge_named, walled off from auto-promote) and paged ONCE with the existing one-tap promote button (~1/month); bounded batch, ~pennies/month; no broker calls, no grade/admission change, NEVER CREATES A THEME — only the operator's tap promotes
+    "judge_named_themes_extract",  # #651 2026-09-12 — nightly Haiku extraction of the GROUP the judge named in its stored rationale (mi_ep_alerts.judge_rationale) into mi_judge_named_themes, THEN the surface: a group named on >=2 tickers that matches no theme we ever had is seeded as a SHADOW candidate (source judge_named, walled off from auto-promote) and paged ONCE with the existing one-tap promote button (~1/month); since 2026-12-03 a group that DOES match one of our themes gets the page its scenario calls for (rally inside our theme: member list with the day's % + add buttons, no promote / narrow driver: sub-theme promote) — reads the day's grader news + closes, writes one mi_judge_named_pages row per page; bounded batch, ~pennies/month; no broker calls, no grade/admission change, NEVER CREATES A THEME and never changes a member or a name — only the operator's tap does (judge_named_press)
     "theme_resilience_weekly",  # #644 2026-09-11 — Sunday weekly per-theme down-day-resilience capture for the November forward test; pure compute (get_active_themes + the already-tested get_down_day_resilience) + DB/audit, no broker calls, no grade/admission/ranking change, SILENT (no Telegram), RECORDS ONLY
     "book_concentration",  # #452 R1 Stage 1 — correlated-book telemetry (premortem TOP risk); read-only + audit, Telegram only when flagged
     "strength_spread_alert",  # #579 2026-09-12 — ad-hoc strength-map direction-spread crossing alert; read-only + audit, Telegram only on a genuine crossing
@@ -6241,9 +6241,23 @@ async def _judge_named_themes_extract_job():
     promote button (tpromo: -> /promotetheme_id -> promote_candidate_by_name). Expected
     ~one page a month. Every run writes a `judge_named_theme_candidates_evaluated` audit
     row with counts — the liveness signal, so a quiet month and a dead trigger never read
-    the same. THE LINE: writes mi_judge_named_themes, ONE shadow-candidate row and audit
-    rows; NO theme is created — only the operator's tap promotes; nothing reaches a grade,
-    entry, exit or size. The extraction swallows per-alert failures (retried next night);
+    the same.
+
+    SCENARIO PAGES (2026-12-03): a group that matches one of OUR themes is no longer dropped
+    silently. By how much of the theme moved on the naming day (members up 3%+ or in the same
+    news; half the theme = "the same move") it gets "Rally inside our theme: <T>" — every
+    member with the day's %, the same-day gappers whose grader news names the same event, an
+    "Add <ticker>" button per addable name and NO promote — or "New driver inside <T>" with a
+    sub-theme promote. Nothing theme-sized that day, or prices not in yet: no page, and the
+    audit row says which. The widening is one read of the gap board's stored grader news
+    (no model call). Adding a member, filing a rename and promoting a sub-theme happen only on his tap,
+    in `judge_named_press` (each page's buttons carry that page's random token). It also
+    reports any rename request the 17:00 theme run could not apply.
+
+    THE LINE: writes mi_judge_named_themes, ONE shadow-candidate row, one mi_judge_named_pages
+    row per page and audit rows; NO theme is created and no member or name changes — only the
+    operator's tap does that; nothing reaches a grade, entry, exit or size. The extraction
+    swallows per-alert failures (retried next night);
     the surface RAISES on a read failure on purpose — audit_wrap records the run failed and
     the #501 watch pages, because a trigger that dies quietly is the failure it exists to
     end."""

@@ -54,6 +54,8 @@ from agents.market_intelligence.ep_slot_rank_shadow import (
     _SHELF_UPDATE_SQL as _SLOT_RANK_SHELF_UPDATE_SQL,
 )
 from agents.market_intelligence.ladder_press import _DECIDE_PAGE_SQL as _LADDER_DECIDE_PAGE_SQL
+from agents.market_intelligence import judge_named_press as _jn_press
+from agents.market_intelligence import db as _jn_db
 from agents.market_intelligence.ladder_watchdog import (
     _CLOSE_EPISODE_SQL as _LADDER_CLOSE_EPISODE_SQL,
     _INSERT_PAGE_SQL as _LADDER_INSERT_PAGE_SQL,
@@ -449,6 +451,27 @@ SHADOW_WRITER_STATEMENTS: list[tuple[str, str]] = [
         "db.insert_judge_named_theme_row: #651 judge-named theme capture (nightly sweep)",
         JUDGE_NAMED_THEME_INSERT_SQL,
     ),
+    # #651 scenario pages (2026-12-03): the nightly surface's two new reads (a date-minus-int
+    # window and a LAG over daily closes), its page row, and every statement his three buttons
+    # run. A prepare failure here would otherwise surface on the first night a judge-named
+    # group pages, or on his first tap — first-use failures this gate moves to deploy time.
+    ("judge_named_themes: the day's grader news rows (+90d background)", _jn_db.JUDGE_NAMED_NEWS_ROWS_SQL),
+    ("judge_named_themes: the day's close-to-close moves", _jn_db.JUDGE_NAMED_DAY_MOVES_SQL),
+    ("judge_named_themes: the page row, written before the send", _jn_db.JUDGE_NAMED_PAGE_INSERT_SQL),
+    ("judge_named_themes: the page marked sent", _jn_db.JUDGE_NAMED_PAGE_MARK_SENT_SQL),
+    ("judge_named_press: the page row locked for a press", _jn_press.PAGE_FOR_UPDATE_SQL),
+    ("judge_named_press: the page re-read after the press", _jn_press.PAGE_STATE_SQL),
+    ("judge_named_press: names added from a page", _jn_press.PAGE_ADD_DONE_SQL),
+    ("judge_named_press: rename request filed from a page", _jn_press.PAGE_RENAME_DONE_SQL),
+    ("judge_named_press: sub-theme promoted from a page", _jn_press.PAGE_SUB_DONE_SQL),
+    ("judge_named_press: is the nightly pull running", _jn_press.NIGHTLY_RUNNING_SQL),
+    ("judge_named_press: the theme's latest row", _jn_press.THEME_LATEST_ROW_SQL),
+    ("judge_named_press: a recorded rename edge", _jn_press.RENAME_EDGE_EXISTS_SQL),
+    ("judge_named_press: the page's last rename request", _jn_press.PAGE_LAST_REQUEST_STATUS_SQL),
+    ("db: his theme rename request filed", _jn_db.THEME_RENAME_REQUEST_INSERT_SQL),
+    ("db: a theme rename request closed by the theme run", _jn_db.THEME_RENAME_REQUEST_RESOLVE_SQL),
+    ("db: refused rename requests marked reported", _jn_db.THEME_RENAME_REQUEST_REPORTED_SQL),
+    ("db: a renamed theme keeps its ecosystem row", _jn_db.THEME_ECOSYSTEM_COPY_SQL),
     (
         # #624: the low-cap lane's scan-tick recorder — a batched INSERT with one jsonb param
         # (blocking_filters) written from a DETACHED task off the ORB-window scan, so a

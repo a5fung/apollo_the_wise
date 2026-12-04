@@ -40,7 +40,7 @@
   - **Refusal paths** (all keep the old name and never strip): target name already live (`_name_is_live` — a collision on `(theme_date, name)` would collapse two themes into one row), target name itself recently mass-evicted, model returned the same/unusable name, naming call failed or truncated. A fresh thesis is adopted only if it passes the #125 description-quality check — a failing thesis could cap an Accelerating/Mainstream theme to Nascent and cost every member the +10 bonus.
   - **What this does NOT fix, stated**: the ten-day loop's upstream cause — merge/retire passes killing whichever theme hosts the energy cluster, so its members go uncovered and pour into whatever narrow-named energy theme still exists. That is explicitly undetermined in the 08-26 analysis (§6) and untouched here. FIX 1 stops the eviction, not the churn that keeps re-creating the mismatch.
   - Tests: `tests/test_theme_rename_on_mass_flag.py` (31), each mutation-proven.
-- **#601 OPERATOR RULINGS ARE KEYED ON THEME IDENTITY, NOT THE CURRENT NAME (2026-09-02, `db.mi_theme_renames`)**: an operator ruling is filed under a theme's NAME — a bypassed `mi_validation_cooldowns` row = *"this ticker belongs"* (the #213 shield), an `mi_theme_exclusions` row = *"never"*. A #214 rename keeps a NEW name, so the shield's exact `(ticker, theme_name)` match could never fire again, and the exclusion's 0.35-Jaccard word-overlap net fails on exactly the broadening renames #214 performs (`'Oil Refining & Marketing'` ↔ `'Energy Infrastructure'` scores unrelated — verified with the real function). **Fix**: `_save_themes` writes one append-only `(old_name, new_name, mechanism, theme_date)` row the moment the new name's `mi_themes` row lands (same connection, idempotent per day via `ON CONFLICT DO NOTHING`; **two writers**: a #214 rename — `renamed_from`, mechanism `mass_flag_rename` — and, since 2026-10-17, an Arm B thesis merge that ADOPTS the adjudicator's name — `arm_b_renamed_from`, mechanism `arm_b_merge_rename`, #655 d), and BOTH ruling loaders — `get_operator_protected_set` and `get_all_theme_exclusions` — expand every ruling across the connected component of that lineage (`resolve_theme_aliases`: symmetric + transitive, A→B→C means a ruling under A applies to C, no time bound because the rulings themselves never expire). **Why a new table and not the two traces a rename already leaves**: the Retired tombstone's `parent_theme` is overloaded (Pass 1.5 absorption and Pass 1 protect-strip write the same column) and `restore_recently_retired_themes` DELETEs Retired rows; the audit summary needs a string parse a name containing `'` or `%` defeats; a `renamed_from` column on `mi_themes` would be NULLed by the same-night re-run's `ON CONFLICT DO UPDATE` (the #539 nights ran three times). **Fail-open is ISOLATED to the lineage step**: a lineage error returns the raw name-keyed result (pre-#601 behaviour for one run), never an empty set — the shield's own fail-open reads a raise as "remove", so a lineage failure inside the loader would have dropped ALL protection. **Known gap (accepted)**: nodes are NAMES and names get reused — if B retires, an unrelated B is born months later and is renamed to D, A→B and B→D merge and a ruling under A reaches D; only a surrogate theme id closes that, and it was rejected as out of scope (every operator command, `mi_themes`' conflict key and every reader are name-keyed). The asymmetry is benign for protection (keeps a flagged member) and a mild over-application for bans — the same class the 0.35 fuzzy threshold already accepts by design. Deliberately NOT carried: NON-bypassed cooldowns (`get_cooldown_set`) — the rename's premise is that the members were right, so a machine strip under the old name should expire, not follow. **Nothing is ever written to `mi_theme_exclusions`** (read-side expansion only). Tests: `tests/test_theme_rename_lineage_601.py` — the acceptance case is CROSS-RUN: the ruling is recorded under the old name, run 1 persists the rename, run 2 is a fresh process (no in-memory `renamed_from`) validating under the new name, with the no-lineage negative control proving the in-memory flag alone would have lost it.
+- **#601 OPERATOR RULINGS ARE KEYED ON THEME IDENTITY, NOT THE CURRENT NAME (2026-09-02, `db.mi_theme_renames`)**: an operator ruling is filed under a theme's NAME — a bypassed `mi_validation_cooldowns` row = *"this ticker belongs"* (the #213 shield), an `mi_theme_exclusions` row = *"never"*. A #214 rename keeps a NEW name, so the shield's exact `(ticker, theme_name)` match could never fire again, and the exclusion's 0.35-Jaccard word-overlap net fails on exactly the broadening renames #214 performs (`'Oil Refining & Marketing'` ↔ `'Energy Infrastructure'` scores unrelated — verified with the real function). **Fix**: `_save_themes` writes one append-only `(old_name, new_name, mechanism, theme_date)` row the moment the new name's `mi_themes` row lands (same connection, idempotent per day via `ON CONFLICT DO NOTHING`; **three writers**: a #214 rename — `renamed_from`, mechanism `mass_flag_rename` — since 2026-10-17 an Arm B thesis merge that ADOPTS the adjudicator's name — `arm_b_renamed_from`, mechanism `arm_b_merge_rename`, #655 d — and, since 2026-12-03, the OPERATOR's own rename request from a judge-named page — `renamed_from` + the run's `OperatorRenames.tonight`, mechanism `operator_rename`, #651; unlike the other two the engine never takes that name back: canonicalize drops the old name as a donor, name inheritance resolves it forward, and the #214 rename skips a theme wearing it — change log 2026-12-03), and BOTH ruling loaders — `get_operator_protected_set` and `get_all_theme_exclusions` — expand every ruling across the connected component of that lineage (`resolve_theme_aliases`: symmetric + transitive, A→B→C means a ruling under A applies to C, no time bound because the rulings themselves never expire). **Why a new table and not the two traces a rename already leaves**: the Retired tombstone's `parent_theme` is overloaded (Pass 1.5 absorption and Pass 1 protect-strip write the same column) and `restore_recently_retired_themes` DELETEs Retired rows; the audit summary needs a string parse a name containing `'` or `%` defeats; a `renamed_from` column on `mi_themes` would be NULLed by the same-night re-run's `ON CONFLICT DO UPDATE` (the #539 nights ran three times). **Fail-open is ISOLATED to the lineage step**: a lineage error returns the raw name-keyed result (pre-#601 behaviour for one run), never an empty set — the shield's own fail-open reads a raise as "remove", so a lineage failure inside the loader would have dropped ALL protection. **Known gap (accepted)**: nodes are NAMES and names get reused — if B retires, an unrelated B is born months later and is renamed to D, A→B and B→D merge and a ruling under A reaches D; only a surrogate theme id closes that, and it was rejected as out of scope (every operator command, `mi_themes`' conflict key and every reader are name-keyed). The asymmetry is benign for protection (keeps a flagged member) and a mild over-application for bans — the same class the 0.35 fuzzy threshold already accepts by design. Deliberately NOT carried: NON-bypassed cooldowns (`get_cooldown_set`) — the rename's premise is that the members were right, so a machine strip under the old name should expire, not follow. **Nothing is ever written to `mi_theme_exclusions`** (read-side expansion only). Tests: `tests/test_theme_rename_lineage_601.py` — the acceptance case is CROSS-RUN: the ruling is recorded under the old name, run 1 persists the rename, run 2 is a fresh process (no in-memory `renamed_from`) validating under the new name, with the no-lineage negative control proving the in-memory flag alone would have lost it.
 - **`mi_theme_exclusions`**: user-directed permanent bans ONLY. NOT auto-populated from validation removals (deliberately — a bad-description removal once permanently banned TSEM from semiconductor theme).
 - **Fading themes**: tickers from Fading themes ARE in `covered_tickers` — prevents validation-removed stocks appearing as uncovered in the same run.
 - **Post-assignment validation**: immediately validates newly assigned stocks (don't wait for Mon/Wed/Fri).
@@ -310,6 +310,109 @@ membership that feeds the judge); visible only to operator surfaces via `include
 recurring group which theme suppressed it) — a quiet month and a dead trigger otherwise read
 identically; a read failure RAISES so `audit_wrap` records the failure and #501 pages.
 Expected ~one page a month. $0 preview: `scripts/judge_named_themes_651.py --surface --dry-run`.
+
+**Membership match (2026-12-03).** A group matches a theme of ours by MEMBERS before NAME:
+on some date within `[first_named − 7d, last_named]` one theme holds **>= 2 and >= half** of
+the group's tickers (`match_theme_by_members`; the theme's first-ever date stays the
+lead-time anchor). The name rule (token Jaccard / containment) is the fallback. Trigger:
+"cybersecurity sector rally" on NET + NTSK paged as "no theme of ours matches" while
+*Network Security & Zero-Trust Edge* held both.
+
+**Scenario pages (2026-12-03, operator rulings the same day).** He liked the NET/NTSK catch;
+the stock list was too thin (2 names) and the promote button would have duplicated a theme we
+hold. So a matched group is no longer dropped: it gets the page its scenario calls for. The
+discriminator is **how much of the theme moved that day**, not "the group covers X% of the
+theme" (the judge's names covered 2 of 16 members on 12-03; any coverage bar would have filed
+a sector rally under "narrow"). Everything day-based anchors on the key's LATEST naming date
+`D` (one key covered two events: NTSK 11-19 earnings sympathy, NET 12-03 the NSA advisory).
+
+Symbols — `N` tickers the judge named for the key (all dates) · `S` named on `D` · `W` other
+same-day gappers whose grader news names the same event · `E = S ∪ W` · `G = N ∪ W` · `T` the
+matched theme · `P(X)` = of theme X's members with both closes, the share in `E` or up
+`>= MOVE_BAR_PCT` on `D` · echo = the NAME rule also matches `T`.
+
+Thresholds (`judge_named_themes.py`, all stated before any data was read): `MOVE_BAR_PCT`
+3.0 (close-to-close on `D`), `SAME_MOVE_SHARE` 0.50 ("most" is his word; 50% is the literal
+read), `PAGE_WINDOW_DAYS` 3 (inclusive), `THEME_SIZED_MIN` 3 (= `_PROMOTE_MIN_MEMBERS`),
+`MIN_PRICED_SHARE` 0.70, `ROW2_REPAGE_DAYS` 7, `MAX_THEME_MEMBERS` 20 (= `MAX_THEME_STOCKS`).
+
+**Gate for every new page kind:** `D` within the last 3 calendar days (so the first run after
+a deploy pages nothing from history), no sent page for `(key, D)`, and theme-sized: `|E| >= 3`,
+or `|N|` reaches 3 for the first time on `D`. First hit wins (`classify_group`, pure):
+
+| # | Scenario | Detected by | Page | Buttons |
+|---|---|---|---|---|
+| 1 | No match | none below; `|N| >= 2` (the original trigger, ungated) | "Judge-named group — no theme of ours matches" + the widened list with the day's % | Promote (`tpromo:<12hex>`); seed = `N ∪ W` |
+| 2 | Same move inside one theme | `T` matched and live, and (`P(T) >= 0.50` or echo) — or, unmatched, a live theme holds >= 2 of `G` with `P >= 0.50` ("theme in motion") | "Rally inside our theme: `<T>`" + "k of n members moved"; every member with the day's %; then the same-news names not in it and where each sits | NO promote. "Add `<tk>`" per addable name + "Add all"; "Rename our theme to `<group>`" only if `rename_offer` passes |
+| 3 | Narrow driver inside a broad theme | `T` matched and live, `P(T) < 0.50`, not echo | "New driver inside `<T>`: `<group>`"; event names only | "Promote as sub-theme of `<T>`" |
+| 4 | Spans 2+ themes | no match; >= 2 live themes each hold >= 2 of `G`; none moved as a whole | "Move across our themes: A + B" | Promote |
+| 5 | Partial overlap | no match; a live theme holds >= 1 of `G` | page 1 + "k of its n names sit in `<A>`" | Promote only |
+| 6 | Names the engine cannot see | no `mi_stock_scores` row on the latest complete run, or close < $10 / ADV$ < $10M | a tag on any page: "not scored" / "below the leaders floor" | never in an Add button |
+| 7 | Theme retired / dormant | `T` matched, not in `get_active_themes(7)` (nor a live name in its rename lineage) | "New move in a group we retired: `<T>` (last live `<date>`)" | Promote under the GROUP's name |
+| 8 | Recurs and grows | a new naming date on a paged key | promote-type pages never re-page (forever by key; the seed is re-written for 7 days under the name the page's button carries) | — |
+| 9 | Event-label name | `is_event_label` | any | rename hidden; a promote page's seed prefers the most frequent non-event phrasing, else the page says "event-style name" |
+| 10 | One-day spike | a promote page never named again | page says "One day so far." | the button stops resolving after the 7-day seed window |
+| 11 | One name from the judge, 3+ in the news | `|N| = 1`, `|E| >= 3` (`PAGE_ONE_NAME_KEYS`) | classified as above on `G` | as its row |
+| 12 | Matched, nothing theme-sized | gate fails | none; the audit row says why | — |
+| 13 | Prices not in | < 70% of the theme has a close for `D` | none, no page row; retried next night ("deferred: prices") | — |
+
+- **Widening (`same_event_names`, no model call).** One read of `mi_catalyst_tier_shadow`
+  (`news_summary` cut at 600 + `claude_analysis` at 300 — the caps it was scored on) for `D`
+  and the 90 days before. Tokens: lowercase, possessives dropped, length >= 3, minus a fixed
+  stop list, crude singular. A token is **rare** when it sits in at most `max(2 rows, 1.5%)`
+  of the prior-90-day rows; a seed's signature = the rare tokens of its own row on `D`;
+  another row is a same-event name when it shares **>= 3** signature tokens with ONE seed;
+  cap 12. Scored once, as written, on 12 labelled multi-name events + 26 singles
+  (`scripts/probes/_mktnews_1203/`): 12-03 with NET as the only seed returns CRWD, FFIV, FTNT,
+  IONQ, QNT, RGTI and none of the five text-silent names; pair recall 72/88 (82%); 3 of 12
+  events fully missed (CoreWeave / Nvidia sympathy, Bitcoin — their words are not rare);
+  4 false names from event seeds, 2 on the singles. ⚠ The labels came from an agent read, not
+  from him. An event built from common words is missed by design.
+- **Add list (`addable_names`).** A name gets an Add button when it is in no live theme, has
+  no `mi_theme_exclusions` row for `T` (lineage-expanded loader), no active un-bypassed
+  cooldown for `(ticker, T)`, is scored and above the leaders floor, and `T` stays <= 20
+  members. Everything else is listed with its reason.
+- **Rename offer (`rename_offer`).** Never where it cannot work (normalises to `T`'s own
+  name, over 80 chars, already a live theme). With `RENAME_HIDE_EVENT_LABELS` (default on —
+  his call, ruling 3 said "every matched group") also hidden for a name carrying an event
+  word (`rally, selloff, sell-off, rebound, bounce, move, surge, spike, squeeze, rotation,
+  sympathy, relief, strength, weakness, pullback, breakout, earnings, beat, upgrade,
+  read-through`; "recovery" is NOT one — durable names of ours use it), for fewer than 2 words
+  after dropping event words and `sector / industry / stocks / names`, and on a narrow-driver
+  page. Why: a theme name is permanent and is the test every member is checked against on
+  Mon/Wed/Fri — "does CHKP fit 'rally'?" has no answer.
+- **Dedupe.** `mi_judge_named_pages` is UNIQUE `(group_key, trigger_date)`, written BEFORE
+  the send with `sent_at` NULL and marked after (a failed send retries on the same row).
+  Promote-type pages (1, 3, 4, 5, 7, 11) stay forever-by-key through the
+  `judge_named_theme_candidate` audit row. A "same move" page: one per `(key, D)`, one per
+  theme per `D` (a second key hitting the same theme is folded into the audit row), and at
+  most one per theme per 7 days unless it offers a name never offered before. A key that got
+  a "same move" page never later gets page 1.
+- **His tap only (`judge_named_press.py`, the `ladder_press` shape).** A page writes one
+  `mi_judge_named_pages` row and, for promote pages, the shadow seed — never `mi_themes`.
+  The three actions ride the EXISTING `tpromo:` callback (the orchestrator forwards the
+  payload verbatim as `/promotetheme_id <payload>`; a payload with a dot goes to the press,
+  a bare 12-hex is the unchanged promote — **no `channels/telegram.py` change**):
+  `tpromo:add.<page>.<token>.<i|a>` · `tpromo:ren.<page>.<token>` · `tpromo:sub.<page>.<token>`.
+  The 16-hex token on the page row is what keeps them his: the chat assistant can reach
+  `/promotetheme_id` but cannot know a token. One transaction, page row `FOR UPDATE`, token
+  compared in constant time, allowlist re-checked, a second press answered "already …", the
+  answer built from a re-read after the commit.
+  - **add** → `db.assign_ticker_to_theme(..., conn=)` on the theme's LATEST row (a
+    next-morning tap works), cooldown lifted, `theme_manual_assignment` + `judge_named_press_add`
+    audited. Refused while `nightly_data_pull` is `running` (the theme run would overwrite
+    it), when the theme is no longer live, or past the 20-member cap.
+  - **rename** → files `mi_theme_rename_requests`; applied by the next theme run (below).
+  - **sub** → `promote_candidate_by_name(seed, today, parent_theme=T)`: the row is born with
+    `parent_theme`, the next run reads it into `prior_sub_parents`, and the overlap merge does
+    not fold the sub-theme back into its parent (`SUBTHEME_PARENT_LINK`).
+- **Liveness.** The nightly `judge_named_theme_candidates_evaluated` row now carries, per
+  group, the bucket, `P` and the reason (`| same_move PAGED P=9/16: …`, `| silent: matched
+  '<T>'; nothing theme-sized …`, `| deferred: prices — …`), plus the one-name keys evaluated
+  inside the window. A "same move" page writes `judge_named_theme_page`.
+- **Not reachable here (stated):** the post-quantum miss (SEALSQ at $1–3). The widening reads
+  the gap board, which has its own price floor; the page can only TAG a name the engine cannot
+  see. That gap belongs to the "feed the dashboard's weekly leaders into discovery" proposal.
 
 ### 2026-09-13 (late evening) — the ASSIGNMENT JUDGEMENT is now on the EP money path (`judge_theme_fit`)
 
@@ -990,6 +1093,130 @@ perplexity doesn't affect live trades, just render as no-op or unavailable input
 demoting a theme and stripping its tickers' EP bonus is the opposite of a no-op.
 
 ## Change log
+
+### 2026-12-03 — #651 judge-named groups: scenario pages, the widened stock list, and the operator's rename (operator rulings 12-03; themes touch no money — shipped full, his tap only)
+
+**Trigger.** 12-03 "cybersecurity sector rally" on NET + NTSK paged as a new-theme candidate
+while *Network Security & Zero-Trust Edge* held both. He kept the page ("liked the catch") and
+ruled: no promote when it is our theme moving; list the theme's members with the day's % and
+offer "Add missing names"; keep promote for a narrower driver inside a broad theme; a rename
+option he taps only when the name reads better; widen the list with the same-day gappers
+whose news names the same event; think through every group-vs-theme scenario. Single-case
+trigger; thresholds were stated before any data was read and are NOT fitted to 12-03.
+
+**What changed.** The full rule lives in § *Judge-named theme capture (#651)* → "Scenario
+pages" (scenario table, thresholds, matcher score, dedupe, buttons). In code:
+`judge_named_themes.py` (pure: `same_event_names`, `theme_participation`, `is_event_label`,
+`rename_offer`, `classify_group`, `addable_names`; pages: `format_theme_rally_alert`,
+`format_sub_driver_alert`, `build_page_keyboard`; `surface_new_candidates` routes every key),
+new `judge_named_press.py` (the three taps), `db.py` (tables `mi_judge_named_pages`,
+`mi_theme_rename_requests`; readers; `assign_ticker_to_theme(conn=)`), `agent.py`
+(`/promotetheme_id` sends a dotted payload to the press), `theme_engine.py` (sub-theme parent
+link on promote; the operator rename, below). **No `channels/telegram.py` change, no new
+slash command.**
+
+**The operator's rename — the THIRD rename mechanism (`operator_rename`).** A tap-time rename
+cannot hold: `_canonicalize_theme_names` renames an unchanged ticker set back to its earliest
+name the same night. So the tap files `mi_theme_rename_requests` and the next theme run
+applies it in `_rescore_existing_theme` (`operator_rename_to=`), right AFTER the Mon/Wed/Fri
+validation block (any weekday, any member count), through the existing `renamed_from`
+machinery: day counters carried by `_save_themes`, the old name tombstoned with
+`parent_theme` = the new name, the lineage edge written with mechanism `operator_rename`,
+sub-theme links re-keyed, the old name's `mi_theme_ecosystems` row copied to the new one.
+Guards at apply: `_name_is_live`, `_name_recently_mass_evicted`. The request is closed AFTER
+the save against the final board (`_resolve_operator_rename_requests`): `applied` only if the
+new name reached it; otherwise `refused` with the reason (name already live · theme gone ·
+retired in the same run · merged away later in the run), and the 18:20 job tells him.
+The engine never takes his name back (`OperatorRenames`, read once per run):
+1. `_canonicalize_theme_names` drops donors he renamed away BEFORE the earliest-wins pick
+   (night 2 onward and a same-night re-run; a cosmetic re-wording still converges on HIS name);
+2. name inheritance resolves such a name forward to the one he ended on;
+3. `_apply_mass_flag_rename` leaves a theme wearing a name he chose alone — members kept,
+   `theme_rename_skipped_operator_named` audited (`OPERATOR_NAME_PROTECT_DAYS = None`, for good);
+4. a same-night re-run (the in-memory `renamed_from` is gone) still carries the OLD name's
+   counters, off the durable edge.
+A theme with no request and no operator-chosen name gets exactly the call it got before
+(pinned: `test_a_theme_with_no_request_rescoring_is_unchanged_by_the_operator_rename_work`).
+⚠ Known limit: the two PROMOTE paths call `_canonicalize_theme_names` without the rename
+state, so a shadow candidate whose ticker set equals an operator-renamed theme's OLD rows
+(inside 14 days) can still be promoted under the old name; the nightly save then dedupes the
+identical sets. Rare; not fixed here (those callers' query order is pinned by tests).
+
+**Four calls that are his (shipped as recommended; one constant each).**
+
+| Call | Shipped | Flip it and |
+|---|---|---|
+| `RENAME_HIDE_EVENT_LABELS` | True — rename hidden for event labels, one-word leftovers, narrow drivers | every rally and narrow-driver page offers the rename (ruling 3 as written), hidden only where it cannot work |
+| `PAGE_ONE_NAME_KEYS` | True — a key named on one stock pages when the day's news gives 3+ names (est. 3–4 more pages a month) | one-name keys stay silent; a 12-03-type catch then depends on the key having been used before |
+| `SUBTHEME_PARENT_LINK` | True — his sub-theme promote writes `parent_theme` | plain promote; the page warns it may be folded into the parent after 3 nights |
+| `theme_engine.OPERATOR_NAME_PROTECT_DAYS` | None — a name he chose is never auto-renamed | 14 = protected for the rename-loop window, then normal |
+
+**NOT VERIFIED before this commit (prod read was not available): does 12-03 itself clear the
+"same move" bar?** Local evidence only: 6 of the theme's 16 members were on the 12-03 gap
+board and PANW is described as "sharply higher"; the bar needs 8 of 16. Run BEFORE deploy and
+bring the number back rather than tune if it reads below:
+```sql
+SELECT ticker, round((100*(c1/NULLIF(c0,0)-1))::numeric,2) pct FROM (
+  SELECT ticker, max(close) FILTER (WHERE trade_date='2026-12-03') c1,
+                 max(close) FILTER (WHERE trade_date='2026-12-02') c0
+  FROM mi_daily_closes WHERE trade_date IN ('2026-12-02','2026-12-03')
+   AND ticker = ANY(ARRAY['RBRK','CHKP','OKTA','ATEN','PANW','RDWR','CRWD','TENB','QLYS','SAIL','S','NET','RPD','NTSK','ZS','VRNS'])
+  GROUP BY ticker) x ORDER BY pct DESC;
+```
+Also unmeasured: the base rate (share of theme-days with `P >= 0.5`; on a broad up-day every
+theme reads "same move", which only hides a promote button), and the test fixture's 12-03
+prices are FIXTURE values, not the real closes.
+
+**Verified before the commit (local throwaway Postgres, real asyncpg — not prod).**
+`initialize_schema()` twice (idempotent); all 17 new statements prepared; the readers on real
+rows (text caps 600/300, a ticker with no prior close absent, not 0%); the page row written,
+refreshed while unsent, refused once sent; the press end to end — wrong token refused, Add on
+the theme's latest row, second tap "already added", refused while `nightly_data_pull` is
+`running`, rename filed / "already queued" / re-filed after a refusal, every answer matching
+the committed rows; the sub-theme row born with `parent_theme` and read back by
+`get_active_themes`; and the rename across two nights through the real `_save_themes`
+(night 1 counters 120 → 121 and the `operator_rename` edge; a same-night re-run still 121
+under his name; night 2 still his name at 122, with the unguarded canonicalizer shown to
+rename it back on the very same rows). That run caught one defect: the re-run window was
+keyed on the edge's UTC write clock, so an evening re-run would have lost the counters — it
+is keyed on the edge's ET `theme_date` now.
+
+**Deploy.** `bash scripts/deploy.sh market-agent && bash scripts/deploy.sh execution`
+(`agent.py`, `db.py`, `theme_engine.py` are on `scripts/exec_loaded_modules.txt`). No
+orchestrator deploy. Two new tables are created by `init_db` at boot; 17 statements are
+registered in `scripts/preflight_db_updates.py`.
+
+**EXPECT** (written before deploy; baseline = zero rows in `mi_judge_named_pages` and
+`mi_theme_rename_requests`, matched groups never paged):
+- Every weekday 18:20 ET the `judge_named_theme_candidates_evaluated` audit row carries a
+  `| <bucket>` tail per recurring group (`silent: …` on a quiet night). Positive on night one.
+- The first night after deploy sends NO page for any naming older than 3 days (30+ matched
+  historical groups stay silent).
+- The next time a judge-named key lands on a theme of ours with 3+ event names: one page,
+  one `mi_judge_named_pages` row with `sent_at` set, `bucket` = `same_move` or `sub_driver`,
+  and the page's member list shows a % for at least 70% of the theme.
+- His first "Add" tap: the ticker appears in the theme's latest `mi_themes` row,
+  `theme_manual_assignment` + `judge_named_press_add` audit rows, `added_tickers` on the page
+  row; the ticker is still a member after that evening's theme run.
+- His first rename tap: a `pending` `mi_theme_rename_requests` row; after the next 17:00 run
+  it is `applied`, `mi_theme_renames` has an `operator_rename` edge, the new name's row
+  carries `days_active` = the old name's + 1, and the old name has a Retired row with
+  `parent_theme` = the new name. The night AFTER, the theme still wears his name.
+- Unintended, watched together: pages per month above ~5 (the one-name rule is the lever);
+  a rally page on a day the whole market was up 3% (every theme reads "same move");
+  a same-event list carrying an obviously unrelated name (the matcher's 4-in-88 false rate).
+
+**WOULD-FAIL-IF:** a matched group with 3+ event names produces no `mi_judge_named_pages`
+row and no `deferred` / `silent` reason in the audit row · a rally page carries a Promote
+button · an Add tap answers "Added" and the ticker is absent from the theme's latest row ·
+a theme he renamed is back under its old name on any later night (a
+`theme_renamed_for_continuity` row naming it) · a `theme_renamed_on_mass_flag` row whose old
+name is a name he chose · any `mi_themes` write between 18:20 and his tap attributable to the
+surface (it holds no theme writer — pinned).
+
+**DONE-WHEN:** one real rally page and one real Add tap verified as above, and — if he ever
+taps rename — the two-night check. Until a rename tap happens the rename half is
+verified by tests only (stated, not hidden).
 
 ### 2026-11-26 — #727: the 3-night promotion window now also covers the ADR 0025 Arm A flagged-pair dissolve (BUG FIX, operator "go")
 
