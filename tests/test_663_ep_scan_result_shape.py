@@ -164,6 +164,8 @@ _POISON = {
                                        "summary_done": True},
     # ep_theme_belonging (the module indexes these by key — keep the keys, poison the values)
     "_ctx_cache": lambda: {"key": ("poisoned",), "ctx": object()},
+    # weekly seeds F2(b): the last-close cache — a stale read pricing the admitted name under $5
+    "_floor_cache": lambda: {"key": ("poisoned",), "last": {ADMIT_TICKER: 1.0}},
     "_fit_cache": lambda: {(SESSION_DATE, ADMIT_TICKER, ("Grid",)): ("confirmed", "Grid", "Accelerating", "stale")},
     "_fit_day": lambda: {"date": SESSION_DATE, "calls": 3},
 }

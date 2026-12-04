@@ -4121,6 +4121,42 @@ async def _last_night_adv_map(today: date) -> dict[str, float]:
         return {}
 
 
+async def _load_ep_theme_board(today: date) -> tuple[list[dict], set[str]]:
+    """The theme board the EP scan reads, and its LISTED set (members of a THEME_BONUS_STAGES
+    theme). Weekly seeds F2(b) (operator 2026-12-03): members whose last close before `today` is
+    under MIN_PREV_CLOSE are removed from the board FIRST, through the ONE helper
+    `ep_theme_belonging.themes_without_sub_floor_members`, so the listed set and the belonging
+    baskets (`prepare_basket_context(<this board>)`) never carry a sub-$5 name. A failure of that
+    filter keeps the unfiltered board, loudly — it never disables the theme bonus. With no member
+    under $5 the board is the loaded list itself (byte-identical to pre-F2). Raises only if the
+    board itself cannot be loaded (the caller's existing fail path)."""
+    from agents.market_intelligence.audit_events import EP_THEME_SUB_FLOOR_FILTER_ERROR
+    from agents.market_intelligence.db import get_active_themes
+    from agents.market_intelligence.ep_theme_belonging import themes_without_sub_floor_members
+    themes = await get_active_themes(stale_after_days=7)
+    try:
+        themes, dropped = await themes_without_sub_floor_members(themes, today, MIN_PREV_CLOSE)
+        if dropped:
+            logger.info(
+                f"EP scan: {len(dropped)} theme member(s) under ${MIN_PREV_CLOSE:.2f} left out of the "
+                f"theme board (listed set + baskets): "
+                + ", ".join(f"{t} ${px:.2f}" for t, px in sorted(dropped.items())))
+    except Exception as e:  # loud-ok: the filter degrades to the unfiltered board; the bonus still works
+        logger.warning(f"EP scan: sub-${MIN_PREV_CLOSE:.0f} theme-member filter failed ({e}) — "
+                       f"unfiltered theme board this tick")
+        await log_audit_event(
+            EP_THEME_SUB_FLOOR_FILTER_ERROR,
+            summary=f"sub-${MIN_PREV_CLOSE:.0f} theme-member filter raised — unfiltered board this tick",
+            detail=f"{type(e).__name__}: {e}",
+        )
+    listed: set[str] = set()
+    for _theme in themes:
+        if (_theme.get("stage") or "").strip() in THEME_BONUS_STAGES:
+            for _t in (_theme.get("tickers") or []):
+                listed.add(_t)
+    return themes, listed
+
+
 async def run_ep_scan(prev_close_date: str | None = None) -> list[dict]:
     """
     Run pre-market EP scan.
@@ -4241,13 +4277,10 @@ async def run_ep_scan(prev_close_date: str | None = None) -> list[dict]:
     _in_active_theme_set: set[str] = set()
     _active_themes: list[dict] = []
     try:
-        from agents.market_intelligence.db import get_active_themes
-        _active_themes = await get_active_themes(stale_after_days=7)
-        for _theme in _active_themes:
-            stage = (_theme.get("stage") or "").strip()
-            if stage in THEME_BONUS_STAGES:
-                for _t in (_theme.get("tickers") or []):
-                    _in_active_theme_set.add(_t)
+        # F2(b) (2026-12-03): the board both EP theme readers use (this listed set AND the
+        # belonging baskets below) has its sub-$5 members removed ONCE, here — see
+        # `_load_ep_theme_board`.
+        _active_themes, _in_active_theme_set = await _load_ep_theme_board(today)
         logger.info(
             f"EP scan: {len(_in_active_theme_set)} tickers in active themes "
             f"({'/'.join(THEME_BONUS_STAGES)}) for R4 bonus"

@@ -417,6 +417,90 @@ async def fetch_closes(tickers: Iterable[str], start_date: date,
     return out, len(rows)
 
 
+# ── SUB-$5 THEME MEMBERS HAVE ZERO EP EFFECT (weekly seeds F2(b), operator 2026-12-03) ────────
+# The theme engine may now hold members under $5 (weekly-leader seeds, toggle `theme_weekly_seeds`).
+# A sub-$5 name can never be an EP candidate itself (`ep_detector.MIN_PREV_CLOSE`), but as a theme
+# MEMBER it could still move a tradeable name's score: through the listed set (a sub-$5 name in it
+# changes nothing, but the set is defined here once) and through the co-movement BASKETS, whose
+# equal-weight mean would carry its returns. THE ONE HELPER below removes, from every theme the EP
+# scan reads (paying + Nascent baskets), each member whose LAST close strictly before the scan date
+# is under the floor the caller passes (`ep_detector.MIN_PREV_CLOSE` — never a second literal). The
+# EP scan applies it ONCE to the board it loads, so the listed set, the baskets, the fit prompt's
+# member lists and everything downstream read the same filtered board.
+# - Strict `<`: a $5.00 member stays (the EP floor admits $5.00 too).
+# - A member with no close in the window is KEPT (unknown price = the pre-F2 behaviour).
+# - Nothing under the floor -> the SAME list object comes back: byte-identical to pre-F2.
+SUB_FLOOR_LOOKBACK_DAYS = 10   # calendar days: covers a long weekend + a holiday for "last close"
+_LAST_CLOSE_SQL = """
+    SELECT DISTINCT ON (ticker) ticker, close FROM mi_daily_closes
+    WHERE ticker = ANY($1::text[]) AND trade_date < $2::date AND trade_date >= $3::date
+      AND close IS NOT NULL AND close > 0
+    ORDER BY ticker, trade_date DESC
+"""
+_floor_cache: dict[str, Any] = {"key": None, "last": None}
+
+
+async def fetch_last_closes(tickers: Iterable[str], before_date: date) -> dict[str, float]:
+    """ONE query: each ticker's last close strictly before `before_date` (no lookahead), within
+    SUB_FLOOR_LOOKBACK_DAYS. A ticker with no row is absent from the result."""
+    syms = sorted({(t or "").upper() for t in tickers if t})
+    if not syms:
+        return {}
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        rows = await conn.fetch(_LAST_CLOSE_SQL, syms, before_date,
+                                before_date - timedelta(days=SUB_FLOOR_LOOKBACK_DAYS))
+    return {r["ticker"]: float(r["close"]) for r in rows}
+
+
+def drop_sub_floor_members(themes: list[dict], last_close: dict[str, float], floor: float,
+                           stages: tuple[str, ...] = BELONGING_SHADOW_STAGES,
+                           ) -> tuple[list[dict], dict[str, float]]:
+    """PURE. Returns (themes, dropped {ticker: last close}). A theme in `stages` loses every member
+    whose last close is known and < `floor`; themes outside `stages` are untouched (the EP scan
+    reads none of them). When nothing is dropped the INPUT LIST ITSELF is returned (identity), so
+    the pre-F2 board, its signature and every reader of it are byte-identical."""
+    dropped: dict[str, float] = {}
+    out: list[dict] = []
+    changed = False
+    for th in themes:
+        if (th.get("stage") or "").strip() not in stages:
+            out.append(th)
+            continue
+        members = list(th.get("tickers") or [])
+        keep = []
+        for t in members:
+            px = last_close.get((t or "").upper())
+            if px is not None and px < floor:
+                dropped[(t or "").upper()] = px
+            else:
+                keep.append(t)
+        if len(keep) != len(members):
+            changed = True
+            out.append({**th, "tickers": keep})
+        else:
+            out.append(th)
+    return (out if changed else themes), dropped
+
+
+async def themes_without_sub_floor_members(themes: list[dict], before_date: date,
+                                           floor: float) -> tuple[list[dict], dict[str, float]]:
+    """THE ONE HELPER the EP scan calls on its theme board (see the block comment above). The
+    closes read is cached per (scan date, floor, member set) — the board does not move intraday,
+    so a scan tick costs no query after the first. Raises on I/O failure; the caller keeps the
+    unfiltered board, loudly (never a dead scan, never a dropped bonus)."""
+    members = sorted({(t or "").upper() for th in themes
+                      if (th.get("stage") or "").strip() in BELONGING_SHADOW_STAGES
+                      for t in (th.get("tickers") or []) if t})
+    key = (before_date, float(floor), tuple(members))
+    if _floor_cache.get("key") == key and _floor_cache.get("last") is not None:
+        last = _floor_cache["last"]
+    else:
+        last = await fetch_last_closes(members, before_date)
+        _floor_cache["key"], _floor_cache["last"] = key, last
+    return drop_sub_floor_members(themes, last, floor)
+
+
 _ctx_cache: dict[str, Any] = {"key": None, "ctx": None}
 # Fit verdicts for the day: (scan_date, ticker, shortlist names) -> (status, theme, stage,
 # rationale). Only CONFIRMED / REJECTED are cached — a failure is retried next tick within
@@ -435,6 +519,7 @@ def _day_calls(scan_date: date) -> int:
 def _reset_cache() -> None:
     _ctx_cache["key"] = None
     _ctx_cache["ctx"] = None
+    _floor_cache["key"], _floor_cache["last"] = None, None
     _fit_cache.clear()
     _fit_day["date"], _fit_day["calls"] = None, 0
 
