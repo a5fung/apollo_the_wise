@@ -35,9 +35,10 @@ touch, and restored at exit):
     post-filters exactly as production), `_drop_thin_seed_themes`.
 
 PRODUCTION BEHAVIOUR APPROXIMATED (also printed in the report header):
-  A1 Seeds-only call: each night ONE discovery call whose only candidate pool is the seeds
-     (production would batch them with the uncovered / velocity / turner / elite pools, <= 22 names a
-     batch, sector-sorted, so a seed could also be grouped with a non-seed discovery candidate).
+  A1 Each night ONE discovery call holding the seeds plus the weekly leaders production already shows
+     in another discovery pool (uncovered / velocity / turner — so they are NOT seeds), in that pool.
+     The rest of production's pools are not shown, and production batches <= 22 names a call
+     (sector-sorted), so a seed could also be grouped with a non-weekly discovery candidate there.
   A2 No correlation clusters, and comove_ctx=None: the birth strip uses the sector-label test, not
      the tape (prod with the co-movement toggle ON can keep a singleton-sector member the label strips).
      The RAW model proposal (before any strip) is captured and is what noise/naming/mixed are judged on.
@@ -55,6 +56,10 @@ PRODUCTION BEHAVIOUR APPROXIMATED (also printed in the report header):
   A8 Descriptions and cached sectors are TODAY's (mi_ticker_overrides); a seed still undescribed gets
      the production `_ensure_descriptions` (yfinance + Haiku), not persisted. Exclusions are today's
      (get_all_theme_exclusions, user-directed only). The model is today's THEME_MODEL.
+  A9 The weekly lists are computed from TODAY's mi_daily_closes (a close corrected since reads differently).
+  A10 Not modelled: the a/a2 accelerator/recovery fold, the #491 seeded assignment pool, the elite pool.
+  A11 A kept theme is a PROPOSAL, not a birth: the birth gate, birth validation, merges, per-stock cap,
+     Arm B and the #655 fold are not run. A3 also: the board's stage/score are pre-rescore.
 
 COST: estimate = sum over nights of [ceil(prompt_chars / 3.0) x input_price x 1.25 (all priced as a
 cache WRITE) + max_tokens_for("theme_discovery") x output_price] + description chunks
@@ -93,15 +98,19 @@ CALIBRATION_MUST_ADMIT = ("LAES", "QNT", "XNDU")   # the free replay's guarded q
 GENERIC_NAME_WORDS = ("momentum", "movers", "mover", "rally", "speculative", "mixed", "diversified",
                       "various", "high-beta", "high beta", "small-cap", "small cap", "meme", "squeeze",
                       "rebound", "beaten", "low-priced", "penny")
+PROD_BATCH_CAP = 22                 # theme_engine._DISCOVERY_LLM_BATCH_STOCKS (read live where importable)
 APPROXIMATIONS = [
-    "A1 seeds-only call per night (prod batches seeds with the other discovery pools, <=22 names/batch)",
+    "A1 one call per night holding the seeds + the weekly leaders production already shows in another discovery pool (in that pool); the rest of production's pools are not shown, and production batches <=22 names a call",
     "A2 no correlation clusters; comove_ctx=None (sector-label birth strip, not the tape); noise/naming/mixed judged on the RAW proposal",
-    "A3 board as of D = newest mi_themes row per name in [D-7, D), Retired dropped",
+    "A3 board as of D = newest mi_themes row per name in [D-7, D), Retired dropped; its stage/score are the pre-rescore values",
     "A4 revalidated_out = validation cooldowns removed on D (ET), rehome excluded; removed_at is overwritten on upsert",
     "A5 global bans = 30-day window ending end of D; `bypassed` as of today",
     "A6 already_pooled = get_rs_leaders/velocity/turners on D via _build_theme_pools (fallback: that night's shown/declined row)",
     "A7 assignment drop = names that appear on D in a theme that existed before D",
-    "A8 descriptions, cached sectors, exclusions and the model are today's; undescribed seeds described in memory only",
+    "A8 descriptions, cached sectors, exclusions and the model are today's; undescribed names described in memory only",
+    "A9 the weekly lists are computed from TODAY's mi_daily_closes (a close corrected since reads differently)",
+    "A10 not modelled: the a/a2 accelerator/recovery fold, the #491 seeded assignment pool, the elite sub-theme pool",
+    "A11 a kept theme is a PROPOSAL, not a birth: the birth gate, birth validation, merges, per-stock cap, Arm B and the #655 fold are not run",
 ]
 
 
@@ -146,25 +155,33 @@ def industry_of(desc: str | None) -> str | None:
 
 
 def classify_theme(theme: dict, seeds: set[str], covered: set[str],
-                   sector_of: dict[str, str], desc_of: dict[str, str]) -> dict:
+                   sector_of: dict[str, str], desc_of: dict[str, str],
+                   pooled: set[str] | None = None) -> dict:
     """NOISE / NAMING / MIXED for one proposed theme. Heuristics only — the report leaves a column
     for the operator's eye on each."""
     members = [str(t).upper() for t in (theme.get("tickers") or [])]
     name = str(theme.get("name") or "")
     seed_m = [t for t in members if t in seeds]
+    pooled = pooled or set()
     themed_m = [t for t in members if t not in seeds and t in covered]
-    other_m = [t for t in members if t not in seeds and t not in covered]
+    pooled_m = [t for t in members if t not in seeds and t not in covered and t in pooled]
+    other_m = [t for t in members if t not in seeds and t not in covered and t not in pooled]
     sectors = sorted({sector_of.get(t) or "Unknown" for t in members})
     known_sectors = [s for s in sectors if s != "Unknown"]
     # Industries compared only among members whose description carries one; different known
     # sectors also mean different industries. A member with neither is not counted either way.
     industries = sorted({i for i in (industry_of(desc_of.get(t)) for t in members) if i})
+    # Two arms, reported apart: a seed grouped with names already in a theme, and a group spanning
+    # more than one industry (a cross-industry catalyst group trips the second arm legitimately).
+    arm_themed = bool(seed_m and themed_m)
+    arm_other = bool(seed_m and other_m)        # a name shown in no pool: the model reached outside
+    arm_industry = len(industries) > 1 or len(known_sectors) > 1
     mixed_reasons = []
-    if seed_m and themed_m:
+    if arm_themed:
         mixed_reasons.append("seed+already-themed")
-    if seed_m and other_m:
-        mixed_reasons.append("seed+unseeded-other")
-    if len(industries) > 1 or len(known_sectors) > 1:
+    if arm_other:
+        mixed_reasons.append("seed+name-not-shown")
+    if arm_industry:
         mixed_reasons.append(f"{max(len(industries), len(known_sectors))} industries/sectors")
     low = name.lower()
     generic = [w for w in GENERIC_NAME_WORDS if w in low]
@@ -174,7 +191,11 @@ def classify_theme(theme: dict, seeds: set[str], covered: set[str],
         "n": len(members),
         "seed_members": seed_m,
         "themed_members": themed_m,
+        "pooled_members": pooled_m,
         "other_members": other_m,
+        "mixed_themed": arm_themed,
+        "mixed_not_shown": arm_other,
+        "mixed_industry": arm_industry,
         "holds_seed": bool(seed_m),
         "sectors": sectors,
         "industries": industries,
@@ -225,6 +246,10 @@ def _cell(s: Any) -> str:
     return str(s).replace("|", "/").replace("\n", " ")
 
 
+def _rate(k: int, n: int) -> str:
+    return f"{k}/{n} = {k / n:.0%}" if n else "n/a (no seed-holding theme proposed)"
+
+
 def render_report(records: list[dict]) -> str:
     """Markdown report from capture records alone (no DB, no LLM)."""
     metas = [r for r in records if r.get("type") == "meta"]
@@ -241,6 +266,8 @@ def render_report(records: list[dict]) -> str:
                  f"estimate ${m.get('estimate', {}).get('total_usd', '?')}")
     spent = sum(float(c.get("cost_usd") or 0) for c in calls)
     L.append(f"- LLM calls captured: {len(calls)} · actual spend ${spent:.2f}")
+    L.append("- Markers: `*` seed · `+` weekly leader production already shows in another discovery pool · "
+             "`^` already in a theme · no mark = a name the model was not shown as a candidate")
     L.append("- Approximations of production:")
     for a in APPROXIMATIONS:
         L.append(f"  - {a}")
@@ -249,15 +276,21 @@ def render_report(records: list[dict]) -> str:
     agg = collections.Counter()
     seeds_per_night = []
     pqc_seed_nights: dict[str, list[str]] = collections.defaultdict(list)
+    pqc_pooled_nights: dict[str, list[str]] = collections.defaultdict(list)
     pqc_themes: dict[str, list[str]] = collections.defaultdict(list)
     for d in sorted(nights):
         n = nights[d]
         seeds = n.get("seeds") or []
         seed_set = {s["ticker"] for s in seeds}
+        co = n.get("co_pooled") or {}
+        co_rows = [dict(r, _pool=k) for k in ("uncovered", "velocity", "turner") for r in (co.get(k) or [])]
+        pooled_set = {r["ticker"] for r in co_rows}
         covered = set(n.get("covered") or [])
         sector_of = dict(n.get("member_sectors") or {})
+        sector_of.update({r["ticker"]: r.get("sector") for r in co_rows})
         sector_of.update({s["ticker"]: s.get("sector") for s in seeds})
-        desc_of = {s["ticker"]: s.get("desc") or "" for s in seeds}
+        desc_of = {r["ticker"]: r.get("desc") or "" for r in co_rows}
+        desc_of.update({s["ticker"]: s.get("desc") or "" for s in seeds})
         L.append(f"## {d}")
         if n.get("skipped"):
             L.append(f"- skipped: {n['skipped']}")
@@ -265,13 +298,23 @@ def render_report(records: list[dict]) -> str:
             continue
         seeds_per_night.append(len(seeds))
         L.append(f"- weekly lists as of {n.get('as_of_tonight')} / {n.get('as_of_previous')} · "
-                 f"admitted {n.get('n_admitted')} · dropped as assigned {len(n.get('assigned_drop') or [])} · "
-                 f"seeds {len(seeds)} · shown to the model (described) {n.get('n_shown')} · "
-                 f"already_pooled source: {n.get('pooled_source')}")
+                 f"admitted {n.get('n_admitted')} · seeds {len(seeds)} "
+                 f"({n.get('n_seeds_shown', '?')} described, shown) · co-pooled weekly leaders shown "
+                 f"{len(co_rows)} · names in the call {n.get('n_shown')}"
+                 + (f" (⚠ over production's {PROD_BATCH_CAP}-name batch)" if (n.get("n_shown") or 0) > PROD_BATCH_CAP else "")
+                 + f" · already_pooled source: {n.get('pooled_source')}")
+        if n.get("assigned_drop"):
+            L.append("- Not seeds — placed in an existing theme by that night's assignment pass: "
+                     + ", ".join(n["assigned_drop"]))
         ex = n.get("excluded") or {}
-        if ex:
-            L.append("- On both lists but not admitted: " + "; ".join(
+        if any(ex.values()):
+            L.append("- On both weekly lists but not admitted: " + "; ".join(
                 f"{k} {', '.join(sorted(v))}" for k, v in sorted(ex.items()) if v))
+        calls_meta = n.get("calls") or []
+        if calls_meta:
+            L.append("- Model calls: " + ", ".join(
+                f"{c.get('role')} stop={c.get('stop_reason')}{' (forced retry)' if c.get('forced') else ''}"
+                for c in calls_meta))
         if n.get("error"):
             L.append(f"- ⚠ {n['error']}")
         L.append("")
@@ -285,25 +328,34 @@ def render_report(records: list[dict]) -> str:
                      f"{ret} | {rs} | {_cell(s.get('sector'))} | {'yes' if s.get('desc') else 'NO'} |")
             if s["ticker"] in PQC_WATCH:
                 pqc_seed_nights[s["ticker"]].append(d)
+        if co_rows:
+            L.append("")
+            L.append("Co-pooled weekly leaders (production shows them in another pool, not as seeds): " + ", ".join(
+                f"{r['ticker']} (#{r.get('weekly_rank')}, {r['_pool']} pool)" for r in co_rows))
+            for r in co_rows:
+                if r["ticker"] in PQC_WATCH:
+                    pqc_pooled_nights[r["ticker"]].append(f"{d} {r['_pool']}")
         L.append("")
         raw = n.get("raw_themes") or []
         L.append(f"**Proposed (raw model output): {len(raw)}**")
         if raw:
             L.append("")
-            L.append("| theme | members (*seed, ^already themed) | sectors | NOISE (3+ sectors) | NAMING flag | MIXED | 3-name guard | operator: noise? name fits? |")
+            L.append("| theme | members | sectors | NOISE (3+ sectors) | NAMING flag | MIXED | 3-name guard | operator: noise? name fits? |")
             L.append("|---|---|---|---|---|---|---|---|")
         for t in raw:
-            c = classify_theme(t, seed_set, covered, sector_of, desc_of)
+            c = classify_theme(t, seed_set, covered, sector_of, desc_of, pooled_set)
             agg["proposed"] += 1
+            agg["naming_flag"] += int(bool(c["naming_flag"]))
             if c["holds_seed"]:
                 agg["seed_themes"] += 1
-                agg["seed_mixed"] += int(c["mixed"])
                 agg["seed_noise"] += int(c["noise"])
                 agg["seed_pass_guard"] += int(c["passes_3_name_guard"])
-            agg["mixed"] += int(c["mixed"])
-            agg["noise"] += int(c["noise"])
-            agg["naming_flag"] += int(bool(c["naming_flag"]))
-            marked = ", ".join(m + ("*" if m in seed_set else "^" if m in covered else "") for m in c["members"])
+                agg["seed_mixed_themed"] += int(c["mixed_themed"])
+                agg["seed_mixed_not_shown"] += int(c["mixed_not_shown"])
+                agg["seed_mixed_industry"] += int(c["mixed_industry"])
+                agg["seed_mixed_any"] += int(c["mixed"])
+            marked = ", ".join(m + ("*" if m in seed_set else "+" if m in pooled_set else "^" if m in covered else "")
+                               for m in c["members"])
             L.append(f"| {_cell(c['name'])} | {marked} | {_cell(', '.join(c['sectors']))} | "
                      f"{'NOISE' if c['noise'] else ''} | {_cell(c['naming_flag'])} | "
                      f"{_cell('; '.join(c['mixed_reasons']))} | {'pass' if c['passes_3_name_guard'] else 'DROPPED (<3)'} |  |")
@@ -320,7 +372,7 @@ def render_report(records: list[dict]) -> str:
                 for d_ in dec if isinstance(d_, dict)))
         ret_ = n.get("returned_themes") or []
         thin = n.get("thin_dropped") or []
-        L.append(f"- After production post-filters: {len(ret_)} theme(s) "
+        L.append(f"- Proposals left after discovery's own strips + the 3-name guard (NOT births, A11): {len(ret_)} "
                  + ("; ".join(f"{_cell(t.get('name'))} [{', '.join(t.get('tickers') or [])}]" for t in ret_))
                  + (f" · dropped by the 3-name guard: {', '.join(_cell(t.get('name')) for t in thin)}" if thin else ""))
         if seeds:
@@ -334,24 +386,29 @@ def render_report(records: list[dict]) -> str:
     if seeds_per_night:
         L.append(f"- Seeds a night: avg {sum(seeds_per_night) / len(seeds_per_night):.1f} "
                  f"(min {min(seeds_per_night)}, max {max(seeds_per_night)})")
-    L.append(f"- Themes proposed: {agg['proposed']} ({agg['seed_themes']} holding a seed; "
-             f"{agg['seed_pass_guard']} of those pass the 3-name guard)")
     st = agg["seed_themes"]
-    if st:
-        L.append(f"- Mixed-group rate (seed-holding themes): {agg['seed_mixed']}/{st} = {agg['seed_mixed'] / st:.0%}")
-        L.append(f"- Noise rate (3+ sectors, seed-holding themes): {agg['seed_noise']}/{st} = {agg['seed_noise'] / st:.0%}")
-    else:
-        L.append("- Mixed-group rate: n/a (no seed-holding theme proposed)")
+    L.append(f"- Themes proposed: {agg['proposed']} ({st} holding a seed; "
+             f"{agg['seed_pass_guard']} of those pass the 3-name guard)")
+    L.append(f"- Mixed, seed + a name already in a theme: {_rate(agg['seed_mixed_themed'], st)}")
+    L.append("- Mixed, more than one industry or sector (a cross-industry catalyst group trips this too): "
+             f"{_rate(agg['seed_mixed_industry'], st)}")
+    L.append(f"- Mixed, seed + a name the model was not shown: {_rate(agg['seed_mixed_not_shown'], st)}")
+    L.append(f"- Mixed, any arm: {_rate(agg['seed_mixed_any'], st)}")
+    L.append(f"- Noise (3+ sectors) among seed-holding themes: {_rate(agg['seed_noise'], st)}")
     L.append(f"- Names flagged generic by the naming heuristic: {agg['naming_flag']} of {agg['proposed']}")
     L.append("- PQC-style names:")
+    any_pqc = False
     for tk in PQC_WATCH:
         sn = pqc_seed_nights.get(tk) or []
+        pn = pqc_pooled_nights.get(tk) or []
         th = pqc_themes.get(tk) or []
-        if sn or th:
-            L.append(f"  - {tk}: seed on {len(sn)} night(s) ({', '.join(sn) or '-'}); "
-                     f"in a proposed theme: {'; '.join(th) or 'never'}")
-    if not any(pqc_seed_nights.get(t) or pqc_themes.get(t) for t in PQC_WATCH):
-        L.append("  - none of them was a seed or in a proposed theme")
+        if sn or pn or th:
+            any_pqc = True
+            L.append(f"  - {tk}: seed on {len(sn)} night(s) ({', '.join(sn) or '-'})"
+                     + (f"; held out as already in a discovery pool: {', '.join(pn)}" if pn else "")
+                     + f"; in a proposed theme: {'; '.join(th) or 'never'}")
+    if not any_pqc:
+        L.append("  - none of them was a seed, co-pooled, or in a proposed theme")
     L.append(f"- LLM spend: ${spent:.2f} over {len(calls)} call(s)")
     return "\n".join(L) + "\n"
 
@@ -392,6 +449,7 @@ GUARDED = [
     ("agents.market_intelligence.spend_tracker", "log_anthropic_call", True),
     ("agents.market_intelligence.theme_engine", "_alarm_discovery_batch_lost", True),
     ("agents.market_intelligence.llm_health", "maybe_alert_credit_exhausted", True),
+    ("agents.market_intelligence.llm_health", "alert_api_failure", True),
     ("agents.market_intelligence.briefing", "send_telegram_message", True),
     ("shared.llm_client", "_audit_best_effort", False),
 ]
@@ -538,6 +596,7 @@ class RecordingClient:
         self.budget_hit = False
         self.night: str | None = None
         self.night_calls: list[Any] = []
+        self.night_meta: list[dict] = []
         self._role = role_of_model
         self.messages = self
 
@@ -561,6 +620,11 @@ class RecordingClient:
                              int(getattr(u, "cache_read_input_tokens", 0) or 0))
         self.spent += cost
         self.night_calls.append(resp)
+        tc = kw.get("tool_choice") or {}
+        self.night_meta.append({
+            "role": self._role.get(kw.get("model"), "?"), "stop_reason": getattr(resp, "stop_reason", None),
+            "forced": isinstance(tc, dict) and tc.get("type") == "tool",
+            "out_tok": int(getattr(u, "output_tokens", 0) or 0), "cost_usd": cost})
         self._writer({
             "type": "llm_call", "night": self.night, "role": self._role.get(kw.get("model"), "?"),
             "model": kw.get("model"), "cost_usd": cost, "spent_usd": round(self.spent, 6),
@@ -573,8 +637,11 @@ class RecordingClient:
 
 
 def last_report(responses: list[Any]) -> tuple[list[dict], list[dict]]:
-    """The raw `report_themes` input of the LAST response that carried one."""
+    """The raw `report_themes` input of the LAST complete response that carried one. A response cut
+    off at max_tokens is skipped — production discards that partial and forces a bounded retry."""
     for resp in reversed(responses):
+        if getattr(resp, "stop_reason", None) == "max_tokens":
+            continue
         for b in getattr(resp, "content", None) or []:
             if getattr(b, "type", None) == "tool_use" and getattr(b, "name", None) == "report_themes":
                 inp = getattr(b, "input", None) or {}
@@ -659,6 +726,32 @@ async def shown_pools_on(conn, d: dt.date) -> set[str] | None:
     return {tk for k in ("uncovered", "velocity", "turner") for tk in (shown.get(k) or [])}
 
 
+def _plain(row: dict) -> dict:
+    """A reader row as JSON-safe plain values (Decimal -> float, date -> str)."""
+    out = {}
+    for k, v in dict(row).items():
+        if isinstance(v, (int, float, str, bool)) or v is None:
+            out[k] = v
+        elif hasattr(v, "is_finite"):               # Decimal
+            out[k] = float(v)
+        else:
+            out[k] = str(v)
+    return out
+
+
+async def _fill_sector(st: dict, yfinance: bool) -> None:
+    from agents.market_intelligence import db
+    from agents.market_intelligence import theme_engine as te
+    if not st.get("sector") or st["sector"] == "Unknown":
+        cached = (await db.get_sectors_batch([st["ticker"]])).get(st["ticker"])
+        if cached:
+            st["sector"] = cached
+        elif yfinance:
+            st["sector"] = await te._get_sector(st["ticker"])
+        else:
+            st["sector"] = st.get("sector") or "Unknown"
+
+
 async def reconstruct_night(d: dt.date, *, yfinance: bool) -> dict:
     """Everything production would hand the seed pool + discovery on night D — reads only."""
     from agents.market_intelligence import db
@@ -681,19 +774,28 @@ async def reconstruct_night(d: dt.date, *, yfinance: bool) -> dict:
         banned = await banned_as_of(conn, d, te._GLOBAL_BAN_THRESHOLD, te._GLOBAL_BAN_LOOKBACK_DAYS)
         shown_fallback = await shown_pools_on(conn, d)
     covered = {tk for t in board for tk in t["tickers"]}
+    weekly_rank = {str(r["ticker"]).upper(): r.get("rank") for r in tonight}
+    # The discovery pools production builds on D. A weekly leader already in one of them is NOT a
+    # seed (production) but IS in front of the model in that pool — so it is shown here too, in
+    # that pool, or a seed group it belongs to would read as a pair the 3-name guard kills.
+    pool_rows: dict[str, list[dict]] = {"uncovered": [], "velocity": [], "turner": []}
+    assign_pool: set[str] | None = None
     try:
         leaders, velocity_all, turners_all = await asyncio.gather(
             db.get_rs_leaders(ds, limit=te.ASSIGN_POOL_CEILING),
             db.get_rs_velocity(ds, min_rs=te.THEME_RS_MIN, limit=30),
             db.get_rs_turners(ds, max_rs_4w_ago=30.0, min_consecutive_weeks=3, limit=30))
-        uncovered, _assign = te._build_theme_pools(leaders, covered, reval)
-        pooled = {s["ticker"] for s in uncovered}
-        pooled |= {s["ticker"] for s in velocity_all if s["ticker"] not in covered}
-        pooled |= {s["ticker"] for s in turners_all if s["ticker"] not in covered}
+        uncovered, assignment_pool = te._build_theme_pools(leaders, covered, reval)
+        assign_pool = {s["ticker"] for s in assignment_pool}
+        velocity = [s for s in velocity_all if s["ticker"] not in covered]
+        turners = [s for s in turners_all if s["ticker"] not in covered]
+        pooled = {s["ticker"] for s in [*uncovered, *velocity, *turners]}
+        for key, rows in (("uncovered", uncovered), ("velocity", velocity[:20]), ("turner", turners[:20])):
+            pool_rows[key] = [_plain(r) for r in rows if str(r["ticker"]).upper() in weekly_rank]
         rec["pooled_source"] = "date-keyed readers"
     except Exception as e:  # noqa: BLE001
         pooled = set(shown_fallback or set())
-        rec["pooled_source"] = (f"shown/declined row (readers raised {type(e).__name__})"
+        rec["pooled_source"] = (f"shown/declined row (readers raised {type(e).__name__}; co-pooled leaders NOT shown)"
                                 if shown_fallback is not None else f"NONE (readers raised {type(e).__name__}, no row)")
     admitted = te._weekly_seed_admissions(tonight, previous, covered, reval, banned, pooled)
     both = {str(r["ticker"]).upper() for r in tonight} & {str(r["ticker"]).upper() for r in previous}
@@ -702,18 +804,21 @@ async def reconstruct_night(d: dt.date, *, yfinance: bool) -> dict:
         "banned": sorted(both & banned), "already_pooled": sorted(both & pooled)}
     rec["n_admitted"] = len(admitted)
     rec["admitted_tickers"] = [r["ticker"] for r in admitted]
-    rec["assigned_drop"] = sorted({r["ticker"] for r in admitted} & assigned)
-    final = [r for r in admitted if r["ticker"] not in assigned]
+    # Production drops a seed the assignment pass placed; it can only place assignment-pool names.
+    placed = assigned if assign_pool is None else (assigned & assign_pool)
+    rec["assigned_drop"] = sorted({r["ticker"] for r in admitted} & placed)
+    final = [r for r in admitted if r["ticker"] not in placed]
     tickers = [r["ticker"] for r in final]
     scores = await db.get_rs_for_tickers(ds, tickers) if tickers else {}
     stocks = [te._weekly_seed_stock(r, scores.get(r["ticker"])) for r in final]
-    for st in stocks:
-        if (not st.get("sector") or st["sector"] == "Unknown"):
-            cached = (await db.get_sectors_batch([st["ticker"]])).get(st["ticker"])
-            if cached:
-                st["sector"] = cached
-            elif yfinance:
-                st["sector"] = await te._get_sector(st["ticker"])
+    co_pooled = []
+    for key, rows in pool_rows.items():
+        for r in rows:
+            r["weekly_rank"] = weekly_rank.get(str(r["ticker"]).upper())
+            r["_pool"] = key
+            co_pooled.append(r)
+    for st in [*stocks, *co_pooled]:
+        await _fill_sector(st, yfinance)
     members = sorted(covered)
     rec["member_sectors"] = await db.get_sectors_batch(members) if members else {}
     rec["covered"] = members
@@ -721,29 +826,37 @@ async def reconstruct_night(d: dt.date, *, yfinance: bool) -> dict:
     rec["revalidated_out"] = sorted(reval)
     rec["banned"] = sorted(banned)
     rec["seeds"] = stocks
-    rec["undescribed"] = [t for t in tickers if not TICKER_DESC.get(t)]
+    rec["co_pooled"] = pool_rows
+    rec["undescribed"] = sorted({t for t in tickers + [r["ticker"] for r in co_pooled] if not TICKER_DESC.get(t)})
     return rec
 
 
 async def discover_night(rec: dict, exclusions: dict[str, set[str]]) -> tuple[list[dict], list[dict]]:
-    """ONE production discovery call (`_discover_new_themes_single`) with the seeds as its only pool,
-    then the production 3-name guard. Returns (post-filter themes, thin-dropped)."""
+    """ONE production discovery call (`_discover_new_themes_single`): the seeds in their own pool,
+    plus the weekly leaders production already shows in another discovery pool, in that pool; then
+    the production 3-name guard. Returns (themes after discovery's own post-filters, thin-dropped)."""
     from agents.market_intelligence import theme_engine as te
     from agents.market_intelligence.universe import TICKER_DESC
     seeds = [dict(s) for s in rec.get("seeds") or []]
+    co = rec.get("co_pooled") or {}
+    pools = {k: [dict(r) for r in (co.get(k) or [])] for k in ("uncovered", "velocity", "turner")}
     stocks_by_ticker: dict[str, dict] = {}
     for tk, sec in (rec.get("member_sectors") or {}).items():
         stocks_by_ticker[tk] = {"ticker": tk, "sector": sec}
+    for r in [*pools["uncovered"], *pools["velocity"], *pools["turner"]]:
+        stocks_by_ticker.setdefault(r["ticker"], r)
     for s in seeds:
         stocks_by_ticker[s["ticker"]] = s
-    rec["n_shown"] = sum(1 for s in seeds if TICKER_DESC.get(s["ticker"]))
-    if not rec["n_shown"]:
-        # Production would still have the other pools in the call; a seeds-only call with nothing
-        # described would be an empty prompt, so it is not made (and costs nothing).
+    shown = {s["ticker"] for s in seeds if TICKER_DESC.get(s["ticker"])}
+    shown |= {r["ticker"] for k in pools for r in pools[k] if TICKER_DESC.get(r["ticker"])}
+    rec["n_shown"] = len(shown)
+    rec["n_seeds_shown"] = sum(1 for s in seeds if TICKER_DESC.get(s["ticker"]))
+    if not rec["n_seeds_shown"]:
+        # No described seed: tonight's seed pool adds nothing to production's call, so no call here.
         return [], []
     themes = await te._discover_new_themes_single(
-        [], rec.get("existing_themes") or [], stocks_by_ticker,
-        [], [], [],
+        pools["uncovered"], rec.get("existing_themes") or [], stocks_by_ticker,
+        pools["velocity"], pools["turner"], [],
         theme_exclusions=exclusions, correlation_clusters=None,
         globally_banned=set(rec.get("banned") or []), recall_mode=False,
         advisor_state={"calls": 0}, comove_ctx=None, weekly_seeds=seeds)
@@ -892,6 +1005,7 @@ async def run_live(args: argparse.Namespace) -> int:
                     continue
                 rc.night = r["night"]
                 rc.night_calls = []
+                rc.night_meta = []
                 try:
                     kept, thin = await discover_night(r, exclusions)
                 except Exception as e:  # noqa: BLE001
@@ -900,6 +1014,10 @@ async def run_live(args: argparse.Namespace) -> int:
                 raw, declined = last_report(rc.night_calls)
                 for s in r.get("seeds") or []:
                     s["desc"] = TICKER_DESC.get(s["ticker"]) or ""
+                for rows in (r.get("co_pooled") or {}).values():
+                    for row in rows:
+                        row["desc"] = TICKER_DESC.get(row["ticker"]) or ""
+                r["calls"] = list(rc.night_meta)
                 r["raw_themes"] = raw
                 r["raw_declined"] = declined
                 r["returned_themes"] = kept
@@ -907,7 +1025,7 @@ async def run_live(args: argparse.Namespace) -> int:
                 r["n_llm_calls"] = len(rc.night_calls)
                 if rc.budget_hit and not r.get("error"):
                     r["error"] = "spend cap reached during this night — its result may be partial"
-                if r.get("n_shown") and not rc.night_calls and not r.get("error"):
+                if r.get("n_seeds_shown") and not rc.night_calls and not r.get("error"):
                     r["error"] = "no LLM response captured (discovery failed — see the stderr log)"
                 write(r)
                 print(f"[seed dry run] {r['night']}: {len(raw)} proposed, {len(kept)} kept, "
@@ -940,6 +1058,9 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    # scripts/probes/README.md: a probe calling live helpers (get_fmp_profile, the Anthropic client)
+    # marks its origin BEFORE importing them, so a probe failure never pages as a live one.
+    os.environ.setdefault("APOLLO_CALL_ORIGIN", "probe")
     if os.getcwd() not in sys.path:
         sys.path.insert(0, os.getcwd())     # `python -` in /app: the repo root is the cwd
     sys.exit(main())

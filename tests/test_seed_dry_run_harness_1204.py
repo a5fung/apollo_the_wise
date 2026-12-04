@@ -61,8 +61,12 @@ def _night_rec():
         "existing_themes": [{"name": "Network Security", "stage": "Accelerating", "score": 78.0,
                              "tickers": ["NET", "ZS"]}],
         "covered": ["NET", "ZS"], "member_sectors": {"NET": "Technology", "ZS": "Technology"},
-        "banned": [], "revalidated_out": [], "excluded": {"covered": [], "already_pooled": []},
+        "banned": [], "revalidated_out": [], "excluded": {"covered": [], "already_pooled": ["QBTS"]},
         "pooled_source": "fixture",
+        # A weekly leader production already shows in its velocity pool: not a seed, but shown.
+        "co_pooled": {"uncovered": [], "turner": [],
+                      "velocity": [{"ticker": "QBTS", "rs_now": 55.0, "v1w": 9.0, "v2w": 4.0,
+                                    "sector": "Technology", "weekly_rank": 24}]},
     }
 
 
@@ -106,7 +110,7 @@ def test_fixture_night_runs_real_discovery_and_reaches_no_real_writer(monkeypatc
     async def _no_pool():
         raise AssertionError("DB pool requested")
     monkeypatch.setattr(dbmod, "get_pool", _no_pool)
-    for tk in ("LAES", "QNT", "XNDU", "ZZZA"):
+    for tk in ("LAES", "QNT", "XNDU", "ZZZA", "QBTS"):
         monkeypatch.setitem(TICKER_DESC, tk, f"Technology / Security — {tk} post-quantum chips")
     canned = [[{"name": "Post-Quantum Cryptography", "tickers": ["LAES", "QNT", "XNDU"], "thesis": "t"},
                {"name": "Momentum Grab Bag", "tickers": ["LAES", "QNT"], "thesis": "t2"}]]
@@ -126,11 +130,14 @@ def test_fixture_night_runs_real_discovery_and_reaches_no_real_writer(monkeypatc
     assert "WEEKLY LEADERS NOT IN ANY ACTIVE THEME" in prompt        # the production seed block
     assert "strength: unscored" in prompt and "RS 0," not in prompt.split("WEEKLY LEADERS")[1].split("RS LEADERS")[0]
     assert "Network Security" in prompt                              # the as-of-D board is the context
+    vel = prompt.split("SUSTAINED MULTI-WEEK RS ACCELERATION")[1].split("WEEKLY LEADERS")[0]
+    assert "- QBTS (" in vel                                         # co-pooled leader, in ITS pool
+    assert "- QBTS (" not in prompt.split("WEEKLY LEADERS NOT IN ANY ACTIVE THEME")[1].split("RS LEADERS")[0]
     raw, _declined = sdr.last_report([sdr.fake_response(canned[0])])
     assert [t["name"] for t in raw] == ["Post-Quantum Cryptography", "Momentum Grab Bag"]
     assert [t["name"] for t in kept] == ["Post-Quantum Cryptography"]
     assert [t["name"] for t in thin] == ["Momentum Grab Bag"]        # production 3-name guard
-    assert rec["n_shown"] == 4
+    assert rec["n_shown"] == 5 and rec["n_seeds_shown"] == 4
     labels = {e[0] for e in sink.events}
     assert "spend_tracker.log_anthropic_call_safe" in labels and "theme_engine.log_audit_event" in labels
 
@@ -163,7 +170,9 @@ def test_from_capture_makes_zero_llm_calls_and_zero_db_reads(tmp_path, monkeypat
     for s in rec["seeds"]:
         s["desc"] = "Technology / Security — chips"
     rec["seeds"][3]["desc"] = "Healthcare / Biotech — drugs"
-    rec["raw_themes"] = [{"name": "Post-Quantum Cryptography", "tickers": ["LAES", "QNT", "XNDU"], "thesis": "pqc"},
+    rec["co_pooled"]["velocity"][0]["desc"] = "Technology / Security — quantum"
+    rec["raw_themes"] = [{"name": "Post-Quantum Cryptography", "tickers": ["LAES", "QNT", "XNDU", "QBTS"],
+                          "thesis": "pqc"},
                          {"name": "Speculative Movers", "tickers": ["LAES", "ZZZA", "NET"]}]
     rec["raw_declined"] = [{"tickers": ["ZZZA"], "reason": "alone"}]
     rec["returned_themes"] = [{"name": "Post-Quantum Cryptography", "tickers": ["LAES", "QNT", "XNDU"]}]
@@ -178,9 +187,23 @@ def test_from_capture_makes_zero_llm_calls_and_zero_db_reads(tmp_path, monkeypat
     assert sdr.main(["--from-capture", str(cap), "--report", str(out)]) == 0
     md = out.read_text()
     assert "## 2026-12-02" in md and "| LAES | 1 | $3.10 | yes |" in md
-    assert "Mixed-group rate (seed-holding themes): 1/2 = 50%" in md
+    assert "Mixed, seed + a name already in a theme: 1/2 = 50%" in md          # Speculative Movers + NET
+    assert "Mixed, more than one industry or sector (a cross-industry catalyst group trips this too): 1/2 = 50%" in md
+    assert "Mixed, seed + a name the model was not shown: 0/2 = 0%" in md     # QBTS was shown (co-pooled)
+    assert "LAES*, QNT*, XNDU*, QBTS+" in md and "NET^" in md
     assert "LAES: seed on 1 night(s)" in md and "Post-Quantum Cryptography" in md
+    assert "QBTS: seed on 0 night(s) (-); held out as already in a discovery pool: 2026-12-02 velocity" in md
     assert "actual spend $0.12" in md
+
+
+def test_last_report_skips_a_truncated_partial():
+    """Production discards a max_tokens response and forces a bounded retry; the report must read the
+    retry, never the partial."""
+    partial = sdr.fake_response([{"name": "Half", "tickers": ["A", "B"]}])
+    partial.stop_reason = "max_tokens"
+    retry = sdr.fake_response([{"name": "Whole", "tickers": ["A", "B", "C"]}])
+    assert [t["name"] for t in sdr.last_report([retry, partial])[0]] == ["Whole"]
+    assert sdr.last_report([partial])[0] == []
 
 
 # ═══ 3. the meter ═════════════════════════════════════════════════════════════════════════════════
@@ -240,7 +263,10 @@ def test_classify_theme_noise_and_mixed():
     c = sdr.classify_theme({"name": "Speculative Momentum", "tickers": ["A", "B", "C", "T"]},
                            {"A", "B"}, {"T"}, sec, desc)
     assert c["noise"] and c["mixed"] and "seed+already-themed" in c["mixed_reasons"]
-    assert "seed+unseeded-other" in c["mixed_reasons"] and c["naming_flag"].startswith("generic")
+    assert "seed+name-not-shown" in c["mixed_reasons"] and c["naming_flag"].startswith("generic")
+    shown = sdr.classify_theme({"name": "Q", "tickers": ["A", "C"]}, {"A"}, set(), {"A": "Technology", "C": "Technology"},
+                               {}, pooled={"C"})
+    assert shown["pooled_members"] == ["C"] and not shown["mixed"]       # a co-pooled name is not MIXED
     clean = sdr.classify_theme({"name": "Post-Quantum Cryptography", "tickers": ["A", "A2", "A3"]},
                                {"A", "A2", "A3"}, set(), {"A": "Technology", "A2": "Technology", "A3": "Technology"},
                                {"A": "Technology / Semis — x", "A2": "Technology / Semis — y"})
