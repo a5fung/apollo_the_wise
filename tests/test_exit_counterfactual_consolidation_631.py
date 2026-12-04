@@ -146,6 +146,12 @@ def test_giveback_review_is_closed_by_the_ruling_not_folded():
 @pytest.mark.parametrize("review_id", KEPT)
 def test_each_kept_review_is_still_pending(review_id):
     e = _registry()[review_id]
+    # "Kept" means the #631 consolidation did not fold it away. A kept review may still be closed by
+    # ITS OWN read — then it must carry a dated resolution (616: answered 2026-12-03, negative).
+    if e["status"] == "done":
+        assert any(k.startswith("resolution_") and k > "resolution_2026_11_07" for k in e), (
+            f"{review_id} closed without a resolution of its own")
+        return
     assert e["status"] == "pending", f"{review_id} is a different instrument or population — it stays"
 
 
