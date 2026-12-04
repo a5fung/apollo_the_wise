@@ -78,6 +78,7 @@ from agents.market_intelligence.db import (
     THEME_RENAME_MECHANISM_OPERATOR, get_operator_rename_edges, get_pending_theme_rename_requests,
     resolve_theme_rename_request, copy_theme_ecosystem,
     get_recent_rehome_judged_tickers, REHOME_JUDGED_EVENT,
+    get_theme_weekly_seeds_enabled, get_rs_weekly_leaders,
 )
 # ADR 0025 (#274) — theme fragmentation controls, behind THEME_MERGE_ARM (default OFF).
 # Arm A (dissolve-on-flagged-pair) + Arm B (thesis-coherence merge) both check
@@ -99,6 +100,7 @@ from agents.market_intelligence.audit_events import (
     THEME_SMALL_FOLDED, THEME_SMALL_FOLD_RAN, THEME_SMALL_FOLD_ERROR,
     THEME_PASS1_5_OPERATOR_EXEMPT, THEME_PASS1_5_OPERATOR_EXEMPT_ERROR,
     THEME_SECTOR_FILTER_FLOOR_KEPT, THEME_SECTOR_FILTER_OPERATOR_EXEMPT, THEME_DISSOLVE_OPERATOR_EXEMPT,
+    THEME_WEEKLY_SEEDS_ADMITTED, THEME_WEEKLY_SEEDS_DROPPED_THIN, THEME_WEEKLY_SEEDS_FAILED,
 )
 from shared.llm_response import content_block_types, first_text, is_truncated, stop_reason
 from shared.output_ceilings import max_tokens_for
@@ -316,6 +318,11 @@ THEME_COVERAGE_MIN = 3
 FADING_RETIRE_AFTER = 5
 # Min uncovered RS leaders needed to attempt new theme discovery
 NEW_THEME_MIN_STOCKS = 2
+# Weekly-leader SEEDS (operator ruling 2026-12-03, PQC flagged): a theme that holds ANY seed needs at
+# least this many members after the birth strips — discovery's own floor (2) is too thin for a group
+# whose members were picked by one-week price move alone. No other new threshold: the list is the
+# dashboard export's (top 50, $1, $5M) and the 2-session guard is the ruling's.
+WEEKLY_SEED_MIN_MEMBERS = 3
 
 # Pruning thresholds — remove weak stocks from themes
 PRUNE_RS_HARD = 25.0     # RS below this → prune after 1 day (crash/scandal)
@@ -7164,6 +7171,10 @@ def _partition_discovery_pools(
     "elite": [...], "clusters": [...]}, ...].
     """
     pool_keys = ("uncovered", "velocity", "turner", "elite")
+    if "weekly_seeds" in pools:
+        # Weekly-leader seeds (2026-12-03): a fifth pool, present ONLY when the seed toggle is ON,
+        # so every batch dict is byte-identical to the pre-seed shape when it is OFF.
+        pool_keys = pool_keys + ("weekly_seeds",)
 
     # ticker → its pool renderings (a ticker can legitimately sit in 2 pools).
     by_ticker: dict[str, list[tuple[str, dict]]] = {}
@@ -7493,6 +7504,7 @@ async def _discover_new_themes(
     globally_banned: set[str] | None = None,
     recall_mode: bool = False,
     comove_ctx: ComoveContext | None = None,
+    weekly_seeds: list[dict] | None = None,
 ) -> list[dict]:
     """Batching driver (2026-08-10) — bounds each discovery call's OUTPUT by
     construction. The response narrates every rendered stock (scratchpad) plus
@@ -7513,14 +7525,20 @@ async def _discover_new_themes(
     velocity_leaders = list(velocity_leaders or [])[:20]
     turners = list(turners or [])[:20]
     elite_covered = list(elite_covered or [])
+    # Weekly seeds (2026-12-03): None = toggle OFF = every line below this one is the pre-seed
+    # engine. A list (even empty) = toggle ON: the pool is shown, counted and recorded.
+    _seeds_on = weekly_seeds is not None
+    weekly_seeds = list(weekly_seeds or [])
 
     total = (len(uncovered_stocks) + len(velocity_leaders)
-             + len(turners) + len(elite_covered))
+             + len(turners) + len(elite_covered) + len(weekly_seeds))
     # RUN-level advisor budget shared across batches — _MAX_ADVISOR_CALLS was
     # always a per-run cost bound and batching must not multiply it.
     advisor_state = {"calls": 0}
     _pools_shown = {"uncovered": uncovered_stocks, "velocity": velocity_leaders,
                     "turner": turners, "elite": elite_covered}
+    if _seeds_on:
+        _pools_shown["weekly_seeds"] = weekly_seeds
     if total <= _DISCOVERY_LLM_BATCH_STOCKS:
         _out = await _discover_new_themes_single(
             uncovered_stocks, existing_themes, stocks_by_ticker,
@@ -7528,17 +7546,20 @@ async def _discover_new_themes(
             theme_exclusions=theme_exclusions,
             correlation_clusters=correlation_clusters,
             globally_banned=globally_banned, recall_mode=recall_mode,
-            advisor_state=advisor_state, comove_ctx=comove_ctx)
+            advisor_state=advisor_state, comove_ctx=comove_ctx,
+            weekly_seeds=weekly_seeds if _seeds_on else None)
         await _log_discovery_shown_and_declined(
             _pools_shown, correlation_clusters, _out, recall_mode=recall_mode,
             existing_themes=existing_themes,
             scratchpads=advisor_state.get("scratchpads") or [])
         return _out
 
+    _pools_in = {"uncovered": uncovered_stocks, "velocity": velocity_leaders,
+                 "turner": turners, "elite": elite_covered}
+    if _seeds_on:
+        _pools_in["weekly_seeds"] = weekly_seeds
     batches = _partition_discovery_pools(
-        {"uncovered": uncovered_stocks, "velocity": velocity_leaders,
-         "turner": turners, "elite": elite_covered},
-        correlation_clusters or [], _DISCOVERY_LLM_BATCH_STOCKS)
+        _pools_in, correlation_clusters or [], _DISCOVERY_LLM_BATCH_STOCKS)
     logger.info(
         f"Theme discovery: {total} candidates → {len(batches)} batches of "
         f"≤{_DISCOVERY_LLM_BATCH_STOCKS} rendered stocks (output-bounding batching)")
@@ -7551,7 +7572,8 @@ async def _discover_new_themes(
             theme_exclusions=theme_exclusions,
             correlation_clusters=b["clusters"],
             globally_banned=globally_banned, recall_mode=recall_mode,
-            advisor_state=advisor_state, comove_ctx=comove_ctx)
+            advisor_state=advisor_state, comove_ctx=comove_ctx,
+            weekly_seeds=b.get("weekly_seeds", []) if _seeds_on else None)
         for t in themes:
             key = (t.get("name") or "").strip().lower()
             if key in merged:
@@ -7615,6 +7637,7 @@ async def _discover_new_themes_single(
     recall_mode: bool = False,
     advisor_state: dict | None = None,
     comove_ctx: ComoveContext | None = None,
+    weekly_seeds: list[dict] | None = None,
 ) -> list[dict]:
     """
     Ask Claude to identify new themes from uncovered RS leaders + velocity accelerators + turners.
@@ -7642,6 +7665,13 @@ async def _discover_new_themes_single(
             f"Check _ensure_descriptions — yfinance may have returned no data for these tickers."
         )
     uncovered_stocks = [s for s in uncovered_stocks if TICKER_DESC.get(s["ticker"])]
+    # Weekly seeds (2026-12-03): same undescribed-name drop. None/[] = toggle OFF = nothing changes.
+    if weekly_seeds:
+        _seed_no_desc = [s["ticker"] for s in weekly_seeds if not TICKER_DESC.get(s["ticker"])]
+        if _seed_no_desc:
+            logger.warning(f"[theme discover] Excluding {len(_seed_no_desc)} weekly seeds with no "
+                           f"description from discovery: {_seed_no_desc}.")
+        weekly_seeds = [s for s in weekly_seeds if TICKER_DESC.get(s["ticker"])]
 
     # Global ban filter — strip untrusted tickers from every input pool the prompt sees.
     # Velocity/turner pools come from separate data paths, so banned tickers can re-enter
@@ -7660,6 +7690,8 @@ async def _discover_new_themes_single(
         uncovered_stocks = _drop_banned(uncovered_stocks, "uncovered")
         velocity_leaders = _drop_banned(velocity_leaders, "velocity")
         turners = _drop_banned(turners, "turners")
+        if weekly_seeds:
+            weekly_seeds = _drop_banned(weekly_seeds, "weekly seeds")
         # elite_covered is "stocks already in themes" — they passed historical validation,
         # don't strip them; sub-theme analysis on existing assignments stays useful.
 
@@ -7738,6 +7770,20 @@ Look for CLUSTERS here — if 3+ stocks from the same sector are all turning, th
 {turner_lines}
 """
 
+    weekly_block = ""
+    weekly_rule = ""
+    if weekly_seeds:
+        weekly_lines = "\n".join(_weekly_seed_line(s, TICKER_DESC.get(s["ticker"], "")) for s in weekly_seeds)
+        weekly_block = f"""
+WEEKLY LEADERS NOT IN ANY ACTIVE THEME (top 50 stocks by one-week price return on two sessions running; the price may be under $5; "unscored" means no long-window strength score exists yet, NOT that the stock is weak):
+These are the strongest one-week movers the strength board cannot see. Look for 3+ that share one specific business driver.
+{weekly_lines}
+"""
+        weekly_rule = (
+            f"\n- A theme that includes any WEEKLY LEADER above needs at least {WEEKLY_SEED_MIN_MEMBERS} stocks "
+            f"(one-week price move alone is thin evidence); a smaller group is dropped"
+        )
+
     # Build correlation cluster block if any clusters are relevant (have uncovered tickers)
     covered_in_themes = {tk for t in existing_themes for tk in (t.get("tickers") or [])}
     cluster_block = ""
@@ -7762,7 +7808,7 @@ Look for CLUSTERS here — if 3+ stocks from the same sector are all turning, th
         if recall_mode else
         "- When in doubt whether a stock belongs — exclude it. A smaller, correct theme beats a larger, wrong one.\n"
         "- Return zero themes if no clear cluster exists — that is the correct answer"
-    )
+    ) + weekly_rule
     # ── PROMPT-CACHE SPLIT (2026-09-08) ────────────────────────────────────────
     # `theme_discovery` is our LARGEST LLM caller ($3.78 MTD, 70 calls, ~9.8K input
     # tokens each) and had NO cache_control, while its sibling `theme_assignment`
@@ -7780,7 +7826,7 @@ Look for CLUSTERS here — if 3+ stocks from the same sector are all turning, th
 Themes emerge BOTTOM-UP from price action. The real alpha is finding sub-themes BEFORE they become common knowledge.
 {existing_block}"""
 
-    prompt_body = f"""{elite_block}{velocity_block}{turners_block}{cluster_block}
+    prompt_body = f"""{elite_block}{velocity_block}{turners_block}{cluster_block}{weekly_block}
 RS LEADERS NOT YET IN ANY ACTIVE THEME:
 {stock_lines}
 
@@ -8145,7 +8191,13 @@ async def _score_new_theme(
     """Score a newly discovered theme."""
     tickers = theme.get("tickers", [])
 
-    rs_scores = [stocks_by_ticker[t].get("rs_composite", 0) for t in tickers if t in stocks_by_ticker]
+    # An UNSCORED member (a weekly seed under the $5 scoring floor, 2026-12-03) is left OUT of the
+    # strength mean — it is not "RS 0". Byte-identical for every stock that has a score, which is
+    # every entry the pre-seed engine ever put here.
+    rs_scores = [stocks_by_ticker[t].get("rs_composite", 0) for t in tickers
+                 if t in stocks_by_ticker
+                 and not (stocks_by_ticker[t].get("weekly_seed")
+                          and stocks_by_ticker[t].get("rs_composite") is None)]
     momentum = trimmed_mean(rs_scores) if rs_scores else 0
     momentum_score = min(momentum / 100 * 50, 50)
 
@@ -8250,7 +8302,7 @@ def _build_theme_pools(
 
 
 def _comove_universe_for(leaders, velocity_all, turners_all, updated_themes, clusters,
-                         assignment_pool) -> set[str]:
+                         assignment_pool, weekly_seeds=None) -> set[str]:
     """Every ticker the night's membership tests may judge, so the co-movement test can price it.
 
     2026-09-28: the ASSIGNMENT POOL was missing. It holds names past the RS floor and the #491 M2
@@ -8267,6 +8319,9 @@ def _comove_universe_for(leaders, velocity_all, turners_all, updated_themes, clu
         universe.update(t.get("tickers") or [])
     for c in (clusters or []):
         universe.update(c.get("tickers") or [])
+    # Weekly seeds (2026-12-03): a seed missing here is unjudgeable by the tape (the 09-28 bug
+    # again) and the birth strip would hand it back to the sector label. No price floor here.
+    universe.update(s["ticker"] for s in (weekly_seeds or []))
     return universe
 
 def _seeded_pool_admissions(
@@ -8307,6 +8362,179 @@ def _seeded_pool_admissions(
         and tk not in revalidated_out
         and tk not in pool_tickers
     )
+
+
+def _weekly_seed_admissions(
+    tonight: list[dict],
+    previous: list[dict],
+    covered: set[str],
+    revalidated_out: set[str],
+    globally_banned: set[str],
+    already_pooled: set[str],
+) -> list[dict]:
+    """Operator ruling 2026-12-03 (PQC flagged) — the PURE admission decision for the weekly-leader
+    seed pool. Pure — no I/O, and NO strength-score argument BY DESIGN: a weekly leader coming off
+    lows scores low on the long-window RS (QNT 2-24, IONQ 3-9, RGTI 1-3 the week before the quantum
+    news) and the stocks under $5 are never scored at all, so a score gate here would reopen the
+    exact blind spot the pool exists to close. The 2-session guard is the quality bar instead.
+
+    Admits a name that sits in tonight's top-50 weekly-return list AND the previous session's, and
+    is not:
+    - covered by any theme (every stage incl. Fading — same set the discovery pools use);
+    - removed by membership validation THIS run (same-run re-assignment guard);
+    - globally banned (untrusted description);
+    - already in a discovery pool (uncovered / velocity / turners) or the assignment pool.
+
+    Returns tonight's rows (rank, close, ret_1w, ...) sorted by rank then ticker, so prompts and
+    audit rows are deterministic. Rows lacking a ticker are ignored."""
+    prev_tickers = {str(r.get("ticker") or "").upper() for r in (previous or [])}
+    prev_tickers.discard("")
+    skip = {str(t).upper() for t in (covered or set())}
+    skip |= {str(t).upper() for t in (revalidated_out or set())}
+    skip |= {str(t).upper() for t in (globally_banned or set())}
+    skip |= {str(t).upper() for t in (already_pooled or set())}
+    out: list[dict] = []
+    seen: set[str] = set()
+    for r in (tonight or []):
+        tk = str(r.get("ticker") or "").upper()
+        if not tk or tk in seen or tk not in prev_tickers or tk in skip:
+            continue
+        seen.add(tk)
+        out.append(r)
+    out.sort(key=lambda r: (r.get("rank") if r.get("rank") is not None else 10**9,
+                            str(r.get("ticker") or "")))
+    return out
+
+
+def _weekly_seed_stock(row: dict, score_row: dict | None) -> dict:
+    """The discovery-pool dict for one admitted weekly leader. `rs_composite` is set ONLY when the
+    name has a real strength score; an unscored name (every stock under the $5 scoring floor, plus
+    any too new for 60 sessions) carries NO such key, so nothing downstream can read it as RS 0 —
+    `_weekly_seed_line` prints "unscored" and `_score_new_theme` leaves it out of the average."""
+    stock: dict = {
+        "ticker": row["ticker"],
+        "sector": row.get("sector") or "Unknown",
+        "close": row.get("close"),
+        "ret_1w": row.get("ret_1w"),
+        "weekly_rank": row.get("rank"),
+        "dollar_volume": row.get("dollar_volume"),
+        "weekly_seed": True,
+    }
+    if score_row and score_row.get("rs_composite") is not None:
+        stock["rs_composite"] = float(score_row["rs_composite"])
+        for k in ("rs_1m", "rs_3m", "rs_6m"):
+            if score_row.get(k) is not None:
+                stock[k] = score_row[k]
+    return stock
+
+
+def _weekly_seed_line(s: dict, desc: str) -> str:
+    """One prompt line for a weekly seed. An unscored name says so in words — never "RS 0"."""
+    rs = s.get("rs_composite")
+    strength = "strength: unscored" if rs is None else f"strength: RS {rs:.0f}"
+    close = s.get("close")
+    ret = s.get("ret_1w")
+    close_part = f"close ${close:.2f}, " if close is not None else ""
+    ret_part = f"1-week {'+' if (ret or 0) >= 0 else ''}{ret:.0f}%, " if ret is not None else ""
+    return (f"- {s['ticker']} ({close_part}{ret_part}weekly rank #{s.get('weekly_rank', '?')}, "
+            f"on the weekly list 2 sessions running, {strength}, "
+            f"sector: {s.get('sector', 'Unknown')} — {desc})")
+
+
+def _drop_thin_seed_themes(themes: list[dict], seed_tickers: set[str]) -> tuple[list[dict], list[dict]]:
+    """A theme holding ANY weekly seed needs >= WEEKLY_SEED_MIN_MEMBERS members after the birth
+    strips (they ran inside discovery). Pure. Returns (kept, dropped); a theme with no seed is
+    kept untouched whatever its size — the pre-seed rule (discovery's own floor) still governs it."""
+    seeds = {str(t).upper() for t in (seed_tickers or set())}
+    kept: list[dict] = []
+    dropped: list[dict] = []
+    for t in themes:
+        members = list(t.get("tickers") or [])
+        if any(str(m).upper() in seeds for m in members) and len(members) < WEEKLY_SEED_MIN_MEMBERS:
+            dropped.append(t)
+        else:
+            kept.append(t)
+    return kept, dropped
+
+
+async def _apply_weekly_seed_guard(themes: list[dict], seed_tickers: set[str], where: str) -> list[dict]:
+    """`_drop_thin_seed_themes` + its log/audit row. Called twice per run: right after discovery
+    (before scoring: a dropped group costs no news call) and again after the LAST newborn-only member
+    strip (`_validate_new_themes_at_birth` and `_strip_commodity_contradictions` can each cut a
+    member, so a 3-name seed theme can reach persistence at 2 unless it is re-checked)."""
+    kept, thin = _drop_thin_seed_themes(themes, seed_tickers)
+    if thin:
+        logger.info(f"Theme engine: dropped {len(thin)} seed-holding theme(s) under "
+                    f"{WEEKLY_SEED_MIN_MEMBERS} members ({where}): {[t.get('name') for t in thin]}")
+        await log_audit_event(
+            THEME_WEEKLY_SEEDS_DROPPED_THIN,
+            summary=f"weekly seeds: {len(thin)} seed-holding theme(s) dropped under "
+                    f"{WEEKLY_SEED_MIN_MEMBERS} members ({where})",
+            detail=json.dumps([{"name": t.get("name"), "tickers": t.get("tickers")}
+                               for t in thin], default=str),
+        )
+    return kept
+
+
+async def _load_weekly_seeds(
+    today_str: str,
+    covered: set[str],
+    revalidated_out: set[str],
+    globally_banned: set[str],
+    already_pooled: set[str],
+    stocks_by_ticker: dict[str, dict],
+) -> list[dict]:
+    """Build tonight's weekly-leader seed pool (toggle `theme_weekly_seeds` ON only). Two reads of
+    the SAME list (tonight, and the session before), the pure admission rule, then the enrichment a
+    discovery candidate needs: a score where one exists, a sector, a description (an undescribed
+    name is silently dropped by discovery). Seeds go to DISCOVERY ONLY: never the assignment pool,
+    never `elite_covered`. FAIL-OPEN: any error costs the night its seeds (audited), never the run."""
+    try:
+        tonight, previous = await asyncio.gather(
+            get_rs_weekly_leaders(today_str),
+            get_rs_weekly_leaders(today_str, sessions_back=1),
+        )
+        admitted = _weekly_seed_admissions(
+            tonight, previous, covered, revalidated_out, globally_banned, already_pooled)
+        tickers = [r["ticker"] for r in admitted]
+        stocks: list[dict] = []
+        if tickers:
+            from agents.market_intelligence.db import get_rs_for_tickers
+            scores = await get_rs_for_tickers(today_str, tickers)
+            for r in admitted:
+                stocks.append(_weekly_seed_stock(r, scores.get(r["ticker"])))
+
+            async def _fill_sector(st: dict) -> None:
+                if not st.get("sector") or st["sector"] == "Unknown":
+                    async with _SECTOR_SEM:
+                        st["sector"] = await _get_sector(st["ticker"])
+
+            await asyncio.gather(*[_fill_sector(st) for st in stocks])
+            await _ensure_descriptions(tickers)
+            for st in stocks:
+                stocks_by_ticker.setdefault(st["ticker"], st)
+        n_under5 = sum(1 for st in stocks if (st.get("close") or 0) < 5.0)
+        n_unscored = sum(1 for st in stocks if st.get("rs_composite") is None)
+        await log_audit_event(
+            THEME_WEEKLY_SEEDS_ADMITTED,
+            summary=(f"weekly seeds: {len(stocks)} admitted ({n_under5} under $5, {n_unscored} unscored) "
+                     f"from {len(tonight)} tonight / {len(previous)} previous-session leaders"),
+            detail=json.dumps({
+                "admitted": [{"ticker": st["ticker"], "rank": st.get("weekly_rank"),
+                              "close": st.get("close"), "ret_1w": st.get("ret_1w"),
+                              "rs": st.get("rs_composite")} for st in stocks],
+                "n_tonight": len(tonight), "n_previous": len(previous),
+            }, default=str),
+        )
+        return stocks
+    except Exception as e:  # loud-ok: fail-open — a broken seed read costs one night of seeds, audited below
+        logger.warning(f"Theme engine: weekly seeds failed — none tonight: {type(e).__name__}: {e}")
+        await log_audit_event(
+            THEME_WEEKLY_SEEDS_FAILED,
+            summary=f"weekly seeds raised — no seeds tonight ({type(e).__name__})",
+            detail=f"{type(e).__name__}: {e}",
+        )
+        return []
 
 
 def _sector_group(theme_name: str) -> tuple[str, int] | None:
@@ -11486,6 +11714,22 @@ async def run_theme_engine(
             detail="\n".join(detail_lines),
         )
 
+    # --- Weekly-leader SEED POOL (operator ruling 2026-12-03, PQC flagged; toggle
+    # `theme_weekly_seeds`, ships OFF, fail-closed) ---
+    # The dashboard's unthemed one-week leaders, under $5 included, become extra DISCOVERY
+    # candidates behind the 2-session / 3-name guard. Discovery ONLY: they never enter
+    # `assignment_pool` or `elite_covered`, the $5 scoring floor (rs_engine.MIN_PRICE) is
+    # untouched, and OFF leaves `weekly_seeds=None` — no query, no pool, no prompt block, no
+    # audit key: the run is byte-identical. Placed BEFORE the co-movement context load so the
+    # tape prices the seeds. SSoT: docs/architecture/theme_engine.md 2026-12-03 (weekly seeds).
+    weekly_seeds: list[dict] | None = None
+    if await get_theme_weekly_seeds_enabled():
+        weekly_seeds = await _load_weekly_seeds(
+            today_str, covered_tickers, revalidated_out, globally_banned,
+            {s["ticker"] for s in [*uncovered, *velocity_leaders, *turners]},
+            stocks_by_ticker)
+        logger.info(f"Theme engine: {len(weekly_seeds)} weekly-leader seeds for discovery")
+
     # --- Step 2a: Carryforward deterministic-remove pass (2026-05-15) ---
     # Closes the adds/removes asymmetry. The theme engine ADDS daily
     # (assignment + discovery) but previously only REMOVED via LLM validation
@@ -11512,7 +11756,7 @@ async def run_theme_engine(
     if await _read_assign_comove_toggle():
         comove_ctx = await _load_comove_context(
             _comove_universe_for(leaders, velocity_all, turners_all, updated_themes, clusters,
-                                 assignment_pool),
+                                 assignment_pool, weekly_seeds),
             today)
     else:
         logger.info("Theme membership test: co-movement toggle OFF — sector test decides tonight")
@@ -11604,6 +11848,10 @@ async def run_theme_engine(
         changelog.extend(assign_log)
         _assigned = {c["ticker"] for c in assign_log if c.get("type") == "ticker_assigned"}
         uncovered = [s for s in uncovered if s["ticker"] not in _assigned]
+        if weekly_seeds:
+            # A weekly leader that ALSO clears the assignment pool's RS floor (it has started to score)
+            # was just placed in an existing theme: it is covered now, so it is no longer a seed.
+            weekly_seeds = [s for s in weekly_seeds if s["ticker"] not in _assigned]
         logger.info(f"Theme engine: {len(assign_log)} stocks assigned to existing themes "
                     f"({len(_assigned)} distinct), {len(uncovered)} remaining uncovered (discovery)")
 
@@ -11612,7 +11860,8 @@ async def run_theme_engine(
     has_enough = (len(uncovered) >= NEW_THEME_MIN_STOCKS
                   or len(velocity_leaders) >= NEW_THEME_MIN_STOCKS
                   or len(turners) >= NEW_THEME_MIN_STOCKS
-                  or len(elite_covered) >= NEW_THEME_MIN_STOCKS)
+                  or len(elite_covered) >= NEW_THEME_MIN_STOCKS
+                  or len(weekly_seeds or []) >= NEW_THEME_MIN_STOCKS)
     if has_enough:
         await _ensure_cluster_member_descriptions(clusters)
         new_raw = await _discover_new_themes(
@@ -11622,8 +11871,14 @@ async def run_theme_engine(
             correlation_clusters=clusters,
             globally_banned=globally_banned,
             comove_ctx=comove_ctx,
+            weekly_seeds=weekly_seeds,
         )
         logger.info(f"Theme engine: {len(new_raw)} new themes discovered")
+        if weekly_seeds:
+            # 3-name guard (the ruling's): a theme holding any seed needs >= 3 members AFTER the
+            # birth strips ran inside discovery. Before scoring, so a dropped group costs no news call.
+            new_raw = await _apply_weekly_seed_guard(
+                new_raw, {s["ticker"] for s in weekly_seeds}, "after discovery")
 
     new_themes: list[dict] = await asyncio.gather(*[
         _score_new_theme(raw, stocks_by_ticker, today)
@@ -11701,6 +11956,7 @@ async def run_theme_engine(
         _gate_passed: list[dict] = []
         _gate_outcomes: list[dict] = []
         _join_carry: dict[str, list[str]] = {}   # #491 feeder (iii): join target -> novel uncovered members
+        _seed_set = {s["ticker"] for s in (weekly_seeds or [])}   # empty when the seed toggle is OFF
         for nt in new_themes:
             if nt["name"] in _live_names:
                 _gate_passed.append(nt)  # re-emission of a live name, not a birth
@@ -11734,8 +11990,12 @@ async def run_theme_engine(
                     _tgt = res["join_target"]
                     _tgt_members = set(next((t.get("tickers") or [] for t in updated_themes
                                              if t["name"] == _tgt), []))
+                    # A weekly seed is never carried into a LIVE theme (it is a discovery-only
+                    # candidate; the carry is the assignment funnel and would put a possibly
+                    # sub-$5 name into a theme that may already pay — THE LINE, ruling 2026-12-03).
                     _novel = [tk for tk in (nt.get("tickers") or [])
-                              if tk not in _tgt_members and tk not in covered_tickers]
+                              if tk not in _tgt_members and tk not in covered_tickers
+                              and tk not in _seed_set]
                     if _novel:
                         _join_carry.setdefault(_tgt, [])
                         _join_carry[_tgt].extend(tk for tk in _novel if tk not in _join_carry[_tgt])
@@ -11844,6 +12104,11 @@ async def run_theme_engine(
     # --- Step 4: Deduplicate overlapping themes, merge, cap, sort, persist ---
     # Strip commodity contradictions from new clusters before merge (e.g. gold miners in uranium theme)
     new_themes = _strip_commodity_contradictions(new_themes)
+    if weekly_seeds:
+        # The 3-name guard again, after the last newborn-only strip (birth validation + the
+        # commodity strip above can each cut a member). Merges/caps below act on the whole board.
+        new_themes = await _apply_weekly_seed_guard(
+            new_themes, {s["ticker"] for s in weekly_seeds}, "after birth strips")
     # Pass existing theme names so they can't be absorbed by new clusters
     existing_names: set[str] = {t["name"] for t in updated_themes}
 

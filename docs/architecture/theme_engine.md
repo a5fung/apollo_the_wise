@@ -1120,6 +1120,67 @@ demoting a theme and stripping its tickers' EP bonus is the opposite of a no-op.
 
 ## Change log
 
+### 2026-12-03 — weekly-leader discovery SEEDS: unthemed one-week leaders (under $5 allowed) are extra discovery candidates behind a 2-session / 3-name guard (operator ruling 2026-12-03 "ok"; toggle `theme_weekly_seeds` SHIPS OFF — his flip)
+
+**Trigger (single case, named as one).** Post-quantum cryptography was flagged on 12-02: our own dashboard
+showed SEALSQ (LAES) as the #1 one-week mover and QNT was a weekly leader from 11-27, but the engine never reads
+that list (LAES is under the $5 scoring floor; discovery reads the long-window score). Analysis:
+`scripts/probes/_pqc_1203/` (`syn_report.md`, `ours_findings.md`, `replay_p1.md`). The rule below uses only
+numbers that already existed (the export's top 50 / $1 / $5M, the ruling's 2 sessions / 3 names) — nothing is fitted to LAES.
+
+**Ruling.** Build proposal 1: the unthemed weekly leaders feed discovery as extra seeds; stocks under $5 MAY be
+discovery seeds and theme members behind the existing 2-day / 3-name guard. NOT changed: the $5 scoring floor
+(`rs_engine.MIN_PRICE`), the sub-theme split (`theme_subtheme_arm`), `theme_ecosystems.yaml`, the correlation
+engine's $5 / $20M universe.
+
+**The rule** (all in `theme_engine.py`, pure parts unit-tested):
+1. **Producer** — `db.get_rs_weekly_leaders(as_of, limit=50, include_deal_pinned=False, sessions_back=0)`: the
+   export's `1w` leg (`scripts/export_rs_leaders_snapshot.sql`) read off Apollo's own closes: CS/ADRC, close >= $1.00,
+   20-session MEDIAN dollar volume >= $5M on >= 15 of 20 sessions, deal-pinned names out (same two legs, same numbers),
+   top 50 by 5-session return, ties by ticker. `tests/test_weekly_seed_pool.py` parses BOTH files so one cannot move alone;
+   the SQL was also run on embedded Postgres against a 3,300-stock synthetic fixture and matched the export row for row
+   for `sessions_back` 0 and 1 (incl. the deal pin and the liquidity floor). It carries a written `UNIVERSE-EXCEPTION`
+   (it reads the dashboard's $1 / $5M universe, not the scored one) for the one-universe gate (#673).
+2. **Admission** — `_weekly_seed_admissions(tonight, previous, covered, revalidated_out, globally_banned, already_pooled)`:
+   a name in tonight's list AND the previous session's (two calls, `sessions_back` 0 and 1 — no stored state) that is not
+   covered (any stage incl. Fading), not validation-removed tonight, not globally banned, not already in the uncovered /
+   velocity / turner DISCOVERY pools. A weekly leader that also clears the assignment pool's RS floor (it has started to score) IS a seed until
+   the assignment pass places it in an existing theme (then it is covered and is dropped from the seeds). **No strength-score argument by design** (QNT scored 2-24 the week it led; under $5 is never scored).
+3. **Where seeds go** — DISCOVERY ONLY: a fifth pool `weekly_seeds` through `_discover_new_themes` →
+   `_partition_discovery_pools` → `_discover_new_themes_single`, with its own prompt block that prints an unscored name as
+   `strength: unscored` (never `RS 0`). Never `assignment_pool`, never `elite_covered`. Descriptions and sectors are filled
+   first (an undescribed name is dropped by discovery); the pool is in `_comove_universe_for` (a name missing there is
+   unjudgeable by the tape — the 09-28 bug); it is recorded in `pools_shown` of the `theme_discovery_shown_declined` row.
+4. **3-name guard** — a proposed theme that holds ANY seed needs >= 3 members after the birth strips
+   (`_drop_thin_seed_themes`, `WEEKLY_SEED_MIN_MEMBERS = 3`; discovery's own floor of 2 still governs seed-free themes).
+   Applied twice: right after discovery (before scoring, so a dropped group costs no news call) and again after the last newborn-only strip
+   (`_validate_new_themes_at_birth` and `_strip_commodity_contradictions` can each cut a member). The prompt also states the rule.
+   A seed is never carried into a LIVE theme by the birth gate's join-carry (it would put a possibly sub-$5 name into a theme that may already pay).
+5. **Strength average** — `_score_new_theme` leaves an unscored seed OUT of the average (it is not RS 0). Byte-identical
+   for every entry that has a score.
+6. **Audit** — `theme_weekly_seeds_admitted` (one heartbeat per ON run: admitted / under $5 / unscored), `theme_weekly_seeds_dropped_thin`,
+   `theme_weekly_seeds_error` (fail-open: a broken read costs the night its seeds, never the run; the name carries `error` for the nightly sweep).
+7. **Toggle** — `mi_safeguard_state` `theme_weekly_seeds` / `paper`, `db.get_theme_weekly_seeds_enabled`, FAIL-CLOSED. OFF =
+   no query, no pool, no prompt block, no audit key, no batch key: the run is the pre-seed engine.
+   Cost ON: about one extra discovery batch a night, ~$0.15 (~$3 a month; estimate).
+
+**What the replay found (read before flipping; `replay_p1.md`).**
+- No seed-fed quantum theme forms before 12-02: the first session with three guarded quantum names is 12-02 (LAES, QNT, XNDU), the night the real theme was born. Coverage only, on this case.
+- **Birth is not survival (night 2).** After night 1 a theme stays out of Fading only if 3+ members score 50+ (or 2 score 80+) on the long-window score (`_rescore_existing_theme`); unscored sub-$5 names never count and weekly leaders coming off lows score low at any price. A seed-born theme therefore reads Nascent one night, Fading from night 2, and retires about a week later (the real 12-02 quantum theme was Fading on 12-03; the June quantum theme was born 06-30 and retired 07-09). **NOT fixed here** — a staging rule is a separate operator fork (F1 below).
+- Noise is not measurable for free: a same-sector stand-in forms 16 groups of 3+ over 10 sessions, ~13 of them grab-bags. The real rate needs the paid dry run.
+
+**THE LINE — every reader of theme membership, traced (table in `replay_p1.md` §4).**
+- **Proven from code: a sub-$5 member can never get its own EP score, alert or entry.** `ep_detector.MIN_PREV_CLOSE = 5.0` is checked in `run_ep_scan`'s snapshot loop and `continue`s BEFORE the candidate list and the real-time universe are built; the small-cap paper lane draws only downstream of the same floor. Pinned by `tests/test_weekly_seed_pool.py` (floor behaviour + an AST order check).
+- **Readers that CAN change something for a tradeable name act only through a theme at Accelerating or Mainstream** (`THEME_BONUS_STAGES`): the +10 listed bonus for its over-$5 members (e.g. QNT); the graded-shortlist order; the co-movement baskets (`ep_theme_belonging.prepare_basket_context` — `fetch_closes` has no price floor, so sub-$5 members' RETURNS enter a paying basket); the grade judge's `in_active_theme` flag and the small-cap paper lane (same set); a re-homing move or an Arm B merge of the NEWBORN seed theme into a live paying theme (the birth gate's join-carry is closed to seeds; merges are not); a member crossing $5 (LAES closed $3.53 on 12-03) becomes EP-eligible. Everything else (display, telemetry, shadow, engine-internal) has no tradeable effect.
+- **As built, sub-$5 seeds alone can never make a theme pay**: paying needs 3+ SCORED members at 50+ (or 2 at 80+). The EP readers were NOT changed.
+
+**Open forks left to the operator (not pre-decided, nothing built for them):**
+- **F1 — night-2 staging** (a NEW rule outside this ruling): (a) as built, a seed-born theme Fades on night 2; (b) a member in tonight's weekly top 50 counts as strong. (b) is a SKETCH with open points (needs a persisted seed-born marker or it applies to every theme on the board; a KeyError at the strong-member read for an unscored name; the score of a theme with no scored strong members is undefined) and would widen the money reach above. Replay rec: (b) if he wants the feed, else hold.
+- **F2 — sub-$5 members in the EP readers**: (a) leave them like any member; (b) skip members with last close < $5 in the EP listed set and baskets via one helper (zero EP effect from sub-$5 names). Needs a prod check first: any of the 29 unscored live members under $5 would change EP inputs on day one. Replay rec: (b).
+- **F3 — switch-on**: after a ~$2-3 one-run prod dry run of discovery with seeds over 11-18..12-02 (noise, naming, the mixed-group rate).
+
+**Verify live (after his flip).** EXPECT (baseline: no `theme_weekly_seeds_*` rows, no `weekly_seeds` key in `theme_discovery_shown_declined`): every ON night one `theme_weekly_seeds_admitted` row and `pools_shown.weekly_seeds` populated whenever the dashboard list shows 10+ unthemed leaders on two sessions; at least one seed-born theme within 2 weeks; every EP score unchanged while no seed-born theme is at a paying stage. WOULD-FAIL-IF: `pools_shown.weekly_seeds` is empty on a night the export shows 10+ guarded unthemed leaders, or a `theme_weekly_seeds_error` row appears. DONE-WHEN: 2 weeks of nights logged, births counted and named, noise judged by him. Tests: `tests/test_weekly_seed_pool.py` (24; mutations on the score guard, the 2-day guard, the 3-name guard and the pool floor each turn a named test red). Deploy scope: `db.py`, `audit_events.py` and `theme_engine.py` are all in `scripts/exec_loaded_modules.txt`, so this needs `market-agent` AND `execution` (the two-step: `deploy.sh both` alone leaves the running execution container on old code, silent-dark, which is harmless while the toggle is OFF but is the #456 drift class). Orchestrator not needed.
+
 ### 2026-12-03 — #651 judge-named groups: scenario pages, the widened stock list, and the operator's rename (operator rulings 12-03; themes touch no money — shipped full, his tap only)
 
 **Trigger.** 12-03 "cybersecurity sector rally" on NET + NTSK paged as a new-theme candidate

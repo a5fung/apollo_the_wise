@@ -6615,6 +6615,31 @@ async def set_theme_parent_pass_enabled(enabled: bool) -> None:
     await set_safeguard_state(*_PARENT_PASS_TOGGLE, "on" if enabled else "off")
 
 
+_WEEKLY_SEEDS_TOGGLE = ("theme_weekly_seeds", "paper")  # (safeguard, account_mode) PK
+
+
+async def get_theme_weekly_seeds_enabled() -> bool:
+    """Operator ruling 2026-12-03 (PQC flagged) — DB-backed toggle for the weekly-leader SEED POOL:
+    unthemed names that sit in tonight's AND the previous session's top 50 by one-week return
+    (`get_rs_weekly_leaders`) are shown to new-theme DISCOVERY as extra candidates, sub-$5 names
+    included. Durable across restarts (mi_safeguard_state), instant flip with NO redeploy.
+    FAIL-CLOSED: any error or missing row -> False. OFF => `run_theme_engine` is byte-identical to
+    the pre-seed engine (no query, no pool, no prompt block, no audit key). SHIPS OFF: the flip is
+    OPERATOR-gated (F3, after the prod dry run of discovery with seeds)."""
+    try:
+        row = await get_safeguard_state(*_WEEKLY_SEEDS_TOGGLE)
+        return bool(row) and row["state"] == "on"
+    except Exception as e:  # noqa: BLE001 — fail-closed to today's engine is the contract
+        logger.warning(f"theme_weekly_seeds read failed -> seeds OFF (fail-closed): {e}")
+        return False
+
+
+async def set_theme_weekly_seeds_enabled(enabled: bool) -> None:
+    """Flip the weekly-leader seed pool (OPERATOR-gated — never self-authorize).
+    Upserts the mi_safeguard_state row via the shared always-bump upsert."""
+    await set_safeguard_state(*_WEEKLY_SEEDS_TOGGLE, "on" if enabled else "off")
+
+
 _LANE2_V2_TOGGLE = ("lane2_grouping_v2", "paper")  # (safeguard, account_mode) PK
 
 
@@ -9493,6 +9518,152 @@ async def get_rs_leaders(
                 LIMIT $2
             """, score_date, limit, SKIP_TICKERS_LIST)
             return [dict(r) for r in rows]
+
+
+# The 1-week leg of scripts/export_rs_leaders_snapshot.sql, ported so the theme engine reads
+# APOLLO'S OWN data and not the dashboard repo's copy (the export runs ~18:30 ET, after the 17:07
+# theme run). Every number below is the export's: CS/ADRC, close >= 1.00, 20-session MEDIAN dollar
+# volume >= 5,000,000 on >= 15 of the 20 sessions, deal-pinned names out (the SAME two legs, the
+# same numbers), ranked by the 5-session return, ties by ticker. tests/test_weekly_seed_pool.py
+# parses BOTH files so one cannot move alone. Differences from the export, all non-ranking:
+# the session calendar is read over the last 60 calendar days (the export reads 500; only the
+# newest ~21 sessions matter here, the index is the same), the deal-pin scan runs on the liquid
+# names only (identical verdict, fewer rows), and `sector` is the newest score row's, else the
+# override cache (no usable-score-date guard; the engine fills a blank sector itself).
+_WEEKLY_LEADERS_SQL = """
+WITH latest AS (
+    SELECT max(trade_date) AS d FROM mi_daily_closes WHERE trade_date <= $1::date
+),
+cal AS (
+    SELECT c.trade_date
+      FROM mi_daily_closes c
+      JOIN mi_security_types t ON t.ticker = c.ticker
+     WHERE c.trade_date >= (SELECT d FROM latest) - 60
+       AND c.trade_date <= (SELECT d FROM latest)
+       AND t.security_type IN ('CS', 'ADRC')
+     GROUP BY c.trade_date
+    HAVING count(*) >= 3000
+),
+sess AS (
+    SELECT trade_date, (row_number() OVER (ORDER BY trade_date DESC) - 1)::int AS idx
+      FROM cal
+),
+win AS (
+    SELECT trade_date, (idx - $2::int) AS ridx FROM sess WHERE idx >= $2::int AND idx <= $2::int + 25
+),
+k AS (
+    SELECT (SELECT trade_date FROM win WHERE ridx = 0) AS as_of,
+           (SELECT min(trade_date) FROM win)           AS win_start
+),
+universe AS (
+    SELECT d.ticker
+      FROM mi_daily_closes d
+      JOIN mi_security_types t ON t.ticker = d.ticker
+     WHERE d.trade_date = (SELECT as_of FROM k)
+       AND t.security_type IN ('CS', 'ADRC')
+       AND d.close >= 1.00 AND d.close <> 'NaN'
+),
+px AS (
+    SELECT d.ticker,
+           max(d.close) FILTER (WHERE w.ridx = 0)   AS c0,
+           max(d.close) FILTER (WHERE w.ridx = 5)   AS c5,
+           percentile_cont(0.5) WITHIN GROUP (ORDER BY d.close * d.volume)
+               FILTER (WHERE w.ridx <= 19 AND d.volume > 0)                      AS dv20,
+           count(*) FILTER (WHERE w.ridx <= 19 AND d.volume > 0)                 AS n_dv
+      FROM mi_daily_closes d
+      JOIN win w ON w.trade_date = d.trade_date
+      CROSS JOIN k
+     WHERE d.trade_date BETWEEN k.win_start AND k.as_of
+       AND d.close > 0 AND d.close <> 'NaN'
+       AND d.ticker IN (SELECT ticker FROM universe)
+     GROUP BY d.ticker
+),
+liquid0 AS (
+    SELECT p.* FROM px p
+     WHERE p.c0 IS NOT NULL AND p.c5 IS NOT NULL AND p.n_dv >= 15 AND p.dv20 >= 5000000
+),
+pin_recent AS (
+    SELECT d.ticker, d.trade_date, d.close, d.high_price, d.low_price, d.volume,
+           row_number() OVER (PARTITION BY d.ticker ORDER BY d.trade_date DESC) AS rn
+      FROM mi_daily_closes d
+     CROSS JOIN k
+     WHERE d.trade_date <= k.as_of AND d.trade_date > k.as_of - 180
+       AND d.ticker IN (SELECT ticker FROM liquid0)
+),
+pin_leg AS (
+    SELECT ticker FROM pin_recent WHERE rn <= 4
+     GROUP BY ticker
+    HAVING count(*) = 4
+       AND bool_and((high_price - low_price) / NULLIF(close, 0) < 0.02)
+),
+pin_chg AS (
+    SELECT ticker,
+           100.0 * (close / NULLIF(lag(close) OVER (PARTITION BY ticker ORDER BY trade_date), 0) - 1) AS pct,
+           volume::numeric / NULLIF(avg(volume) OVER (PARTITION BY ticker ORDER BY trade_date
+                                     ROWS BETWEEN 21 PRECEDING AND 1 PRECEDING), 0) AS rvol
+      FROM pin_recent
+     WHERE ticker IN (SELECT ticker FROM pin_leg)
+),
+deal_pinned AS (
+    SELECT DISTINCT ticker FROM pin_chg WHERE pct >= 15 AND rvol >= 10
+),
+liquid AS (
+    SELECT p.* FROM liquid0 p
+     WHERE ($4::boolean OR p.ticker NOT IN (SELECT ticker FROM deal_pinned))
+),
+ranked AS (
+    SELECT l.ticker, l.c0, l.dv20,
+           (l.c0 / l.c5 - 1) * 100 AS ret,
+           row_number() OVER (ORDER BY (l.c0 / l.c5) DESC, l.ticker) AS rnk
+      FROM liquid l
+)
+SELECT r.rnk AS rank, r.ticker, st.name AS name,
+       round(r.c0::numeric, 2) AS close, round(r.ret::numeric, 1) AS ret_1w,
+       round(r.dv20::numeric, 0) AS dollar_volume,
+       COALESCE(NULLIF(s.sector, ''), NULLIF(o.sector, '')) AS sector,
+       (SELECT as_of FROM k) AS as_of
+  FROM ranked r
+  LEFT JOIN mi_security_types st ON st.ticker = r.ticker
+  LEFT JOIN mi_ticker_overrides o ON o.ticker = r.ticker
+  LEFT JOIN mi_stock_scores s ON s.ticker = r.ticker
+       AND s.score_date = (SELECT max(score_date) FROM mi_stock_scores
+                            WHERE score_date <= (SELECT as_of FROM k))
+ WHERE r.rnk <= $3
+ ORDER BY r.rnk
+"""
+
+
+async def get_rs_weekly_leaders(
+    as_of: "str | date",
+    limit: int = 50,
+    include_deal_pinned: bool = False,
+    sessions_back: int = 0,
+) -> list[dict[str, Any]]:
+    """The top `limit` stocks by 5-session price return, as the dashboard's 1-week leaders list
+    ranks them (`scripts/export_rs_leaders_snapshot.sql`, `1w` leg) — computed from Apollo's own
+    closes so the theme engine's weekly-seed pool (operator ruling 2026-12-03) does not read the
+    dashboard repo. `sessions_back=1` makes the session BEFORE `as_of` the newest one (universe,
+    close, liquidity and deal pin all as of that day), so one call per night pair gives tonight's
+    and the previous session's lists with no stored state. Rows: rank, ticker, name, close,
+    ret_1w, dollar_volume, sector, as_of. [] when the data has no such session.
+
+    UNIVERSE-EXCEPTION: weekly-return seeds read the dashboard's $1 / $5M universe from mi_daily_closes, not the scored universe (operator ruling 2026-12-03)
+    """
+    if sessions_back < 0:
+        raise ValueError("sessions_back must be >= 0")
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        rows = await conn.fetch(
+            _WEEKLY_LEADERS_SQL, _to_date(as_of), int(sessions_back), int(limit),
+            bool(include_deal_pinned))
+    out: list[dict[str, Any]] = []
+    for r in rows:
+        d = dict(r)
+        for key in ("close", "ret_1w", "dollar_volume"):
+            if d.get(key) is not None:
+                d[key] = float(d[key])
+        out.append(d)
+    return out
 
 
 async def get_rs_for_tickers(

@@ -397,6 +397,14 @@ THEME_PARENT_PASS_MERGE_SIGNAL = "theme_parent_pass_merge_signal"  # MERGE → a
 THEME_PARENT_PASS_INVERTED = "theme_parent_pass_inverted"       # adjudicator named the larger theme the child
 THEME_PARENT_PASS_ERROR = "theme_parent_pass_error"             # adjudication raised / ERROR verdict / pass raised
 
+# ── Weekly-leader discovery SEEDS (operator ruling 2026-12-03, behind `theme_weekly_seeds`) ──
+# ADMITTED = one heartbeat per ON run (counts: admitted / under $5 / unscored) — the "a rule is not
+# live until it has fired once" surface; DROPPED_THIN = a seed-holding theme cut below 3 members;
+# ERROR carries "error" so the nightly %error% sweep and /audit see a broken seed read.
+THEME_WEEKLY_SEEDS_ADMITTED = "theme_weekly_seeds_admitted"
+THEME_WEEKLY_SEEDS_DROPPED_THIN = "theme_weekly_seeds_dropped_thin"
+THEME_WEEKLY_SEEDS_FAILED = "theme_weekly_seeds_error"
+
 # ── #655 rule B: a weak-Fading theme under 3 members retires the night it is weak (2026-10-04,
 # operator "aligned"; behind `theme_small_fading_retire`, DEFAULT ON). One row PER retirement so
 # the live check can count them (the 5-night path's `theme_retired` + `theme_auto_retired` rows are

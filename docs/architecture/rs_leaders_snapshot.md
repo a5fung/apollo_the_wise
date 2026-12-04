@@ -1,6 +1,6 @@
 # RS Leaders snapshot (`apollo_rs_leaders_snapshot.json`)
 
-Read-only nightly export for portfolio-app2's **RS Leaders** page: the 50 strongest stocks by price return over 1 week / 1 month / 3 months / 6 months. Display only — no trade, grade, alert or sizing reads it.
+Read-only nightly export for portfolio-app2's **RS Leaders** page: the 50 strongest stocks by price return over 1 week / 1 month / 3 months / 6 months. Display only — no trade, grade, alert or sizing reads the FILE. (Since 2026-12-03 the theme engine computes the same 1-week list itself from `mi_daily_closes` — `db.get_rs_weekly_leaders`, parity-tested against this SQL — to seed new-theme discovery behind toggle `theme_weekly_seeds`, ships OFF; it never reads this file or the dashboard repo. SSoT: `theme_engine.md` change log 2026-12-03. Change the 1-week rules here AND in `db._WEEKLY_LEADERS_SQL`, or `tests/test_weekly_seed_pool.py` fails.)
 
 | | |
 |---|---|
