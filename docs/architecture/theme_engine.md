@@ -343,8 +343,8 @@ or `|N|` reaches 3 for the first time on `D`. First hit wins (`classify_group`, 
 | # | Scenario | Detected by | Page | Buttons |
 |---|---|---|---|---|
 | 1 | No match | none below; `|N| >= 2` (the original trigger, ungated) | "Judge-named group — no theme of ours matches" + the widened list with the day's % | Promote (`tpromo:<12hex>`); seed = `N ∪ W` |
-| 2 | Same move inside one theme | `T` matched and live, and (`P(T) >= 0.50` or echo) — or, unmatched, a live theme holds >= 2 of `G` with `P >= 0.50` ("theme in motion") | "Rally inside our theme: `<T>`" + "k of n members moved"; every member with the day's %; then the same-news names not in it and where each sits | NO promote. "Add `<tk>`" per addable name + "Add all"; "Rename our theme to `<group>`" only if `rename_offer` passes |
-| 3 | Narrow driver inside a broad theme | `T` matched and live, `P(T) < 0.50`, not echo | "New driver inside `<T>`: `<group>`"; event names only | "Promote as sub-theme of `<T>`" |
+| 2 | Same move inside one theme | `T` matched and live, and (`P(T) >= 0.50` or echo or the group's name is an event label — review fix 2026-12-03) — or, unmatched, a live theme holds >= 2 of `G` with `P >= 0.50` ("theme in motion") | "Rally inside our theme: `<T>`" + "k of n members moved"; every member with the day's %; then the same-news names not in it and where each sits | NO promote. "Add `<tk>`" per addable name + "Add all"; "Rename our theme to `<group>`" only if `rename_offer` passes |
+| 3 | Narrow driver inside a broad theme | `T` matched and live, `P(T) < 0.50`, not echo, and the group's name is NOT an event label (a "sector rally" claims the theme moved; a sub-theme named after one day's move is never offered) | "New driver inside `<T>`: `<group>`"; event names only | "Promote as sub-theme of `<T>`" |
 | 4 | Spans 2+ themes | no match; >= 2 live themes each hold >= 2 of `G`; none moved as a whole | "Move across our themes: A + B" | Promote |
 | 5 | Partial overlap | no match; a live theme holds >= 1 of `G` | page 1 + "k of its n names sit in `<A>`" | Promote only |
 | 6 | Names the engine cannot see | no `mi_stock_scores` row on the latest complete run, or close < $10 / ADV$ < $10M | a tag on any page: "not scored" / "below the leaders floor" | never in an Add button |
@@ -1151,8 +1151,12 @@ identical sets. Rare; not fixed here (those callers' query order is pinned by te
 | `SUBTHEME_PARENT_LINK` | True — his sub-theme promote writes `parent_theme` | plain promote; the page warns it may be folded into the parent after 3 nights |
 | `theme_engine.OPERATOR_NAME_PROTECT_DAYS` | None — a name he chose is never auto-renamed | 14 = protected for the rename-loop window, then normal |
 
-**NOT VERIFIED before this commit (prod read was not available): does 12-03 itself clear the
-"same move" bar?** Local evidence only: 6 of the theme's 16 members were on the 12-03 gap
+**Review fix (2026-12-03, same day): the 12-03 page no longer depends on the real closes.** As built, the
+triggering group ("cybersecurity sector rally", an event label) paged a SUB-THEME PROMOTE whenever
+under half the theme closed up 3%+ — the exact outcome he ruled out. A matched group whose name
+(the most frequent non-event phrasing, else the event label) is an event label is now always row 2:
+the rally page, with the honest "k of n members moved" count. A narrow driver needs a durable name.
+**Still NOT VERIFIED (prod read was not available): the real 12-03 participation count the page will print.** Local evidence only: 6 of the theme's 16 members were on the 12-03 gap
 board and PANW is described as "sharply higher"; the bar needs 8 of 16. Run BEFORE deploy and
 bring the number back rather than tune if it reads below:
 ```sql

@@ -1007,15 +1007,32 @@ def test_with_the_toggle_off_every_matched_page_offers_the_rename(monkeypatch):
 
 # ── classification (pure) ──
 
+def _pqc_rows():
+    """The 12-03 shape under a DURABLE name: the same tickers and dates as `_cyber_rows`."""
+    return [dict(r, canonical_key="post-quantum-cryptography", group_name="post-quantum cryptography")
+            for r in _cyber_rows()]
+
+
 def test_1203_rally_is_the_same_move_and_three_of_sixteen_is_a_narrow_driver():
-    g = _g(_cyber_rows())
     w = ["RGTI", "CRWD", "FFIV", "FTNT", "IONQ", "QNT"]
-    rally = _classify(g, same_news=w, match=_CYBER, live=_LIVE_1203, pct=_PCT_RALLY)
-    assert rally["bucket"] == jnt.BUCKET_SAME_MOVE and rally["theme"] == _CYBER
-    assert (rally["participation"]["n_moved"], rally["participation"]["n_priced"]) == (9, 16)
-    narrow = _classify(g, same_news=w, match=_CYBER, live=_LIVE_1203, pct=_PCT_NARROW)
+    for rows in (_cyber_rows(), _pqc_rows()):
+        rally = _classify(_g(rows), same_news=w, match=_CYBER, live=_LIVE_1203, pct=_PCT_RALLY)
+        assert rally["bucket"] == jnt.BUCKET_SAME_MOVE and rally["theme"] == _CYBER
+        assert (rally["participation"]["n_moved"], rally["participation"]["n_priced"]) == (9, 16)
+    narrow = _classify(_g(_pqc_rows()), same_news=w, match=_CYBER, live=_LIVE_1203, pct=_PCT_NARROW)
     assert narrow["bucket"] == jnt.BUCKET_SUB_DRIVER and narrow["theme"] == _CYBER
     assert narrow["participation"]["n_moved"] == 3
+
+
+def test_an_event_label_group_is_never_a_sub_driver_however_few_members_moved():
+    """Review fix 2026-12-03 — THE triggering case. 'cybersecurity sector rally' claims the
+    theme moved; as built, 3 of 16 closing up 3%+ paged a SUB-THEME PROMOTE named after one
+    day's move — the outcome he ruled out (it would duplicate the theme). It is the rally page,
+    with the honest count."""
+    w = ["RGTI", "CRWD", "FFIV", "FTNT", "IONQ", "QNT"]
+    dec = _classify(_g(_cyber_rows()), same_news=w, match=_CYBER, live=_LIVE_1203, pct=_PCT_NARROW)
+    assert dec["bucket"] == jnt.BUCKET_SAME_MOVE and dec["theme"] == _CYBER
+    assert dec["participation"]["n_moved"] == 3 and "a day's move" in dec["reason"]
 
 
 def test_post_quantum_inside_cyber_is_a_sub_driver_of_cyber():
@@ -1160,8 +1177,22 @@ def test_1203_net_ntsk_pages_rally_inside_our_theme_with_add_buttons_and_no_prom
     assert "same_move PAGED P=9/16" in audits[-1][3]
 
 
-def test_1203_with_three_of_sixteen_moving_pages_a_sub_driver_with_the_sub_theme_button(monkeypatch):
+def test_1203_with_three_of_sixteen_moving_still_pages_the_rally_with_no_promote(monkeypatch):
+    """Whatever the real 12-03 closes turn out to be, the NET/NTSK page reads as ruled."""
     events = _surface_fixture(monkeypatch, _cyber_rows(), _hist_1203(), live=_LIVE_1203,
+                              news=_real_news(monkeypatch), pct={_D1203: _PCT_NARROW})
+    out = asyncio.run(jnt.surface_new_candidates(today=_D1203))
+    assert out["n_fired"] == 1 and out["fired"][0]["bucket"] == jnt.BUCKET_SAME_MOVE
+    text = _sends(events)[0][1]
+    assert "Rally inside our theme: Network Security &amp; Zero-Trust Edge" in text
+    assert "3 of 16 members moved on 12-03" in text and "No promote button" in text
+    btns = _buttons(_sends(events)[0])
+    assert btns and all(b["callback_data"].startswith("tpromo:add.101.") for b in btns)
+    assert "seed" not in [e[0] for e in events]
+
+
+def test_1203_with_three_of_sixteen_moving_pages_a_sub_driver_with_the_sub_theme_button(monkeypatch):
+    events = _surface_fixture(monkeypatch, _pqc_rows(), _hist_1203(), live=_LIVE_1203,
                               news=_real_news(monkeypatch), pct={_D1203: _PCT_NARROW})
     out = asyncio.run(jnt.surface_new_candidates(today=_D1203))
     assert out["fired"][0]["bucket"] == jnt.BUCKET_SUB_DRIVER
@@ -1505,6 +1536,26 @@ def test_a_press_without_the_pages_token_or_right_is_refused_and_audited(monkeyp
     msg = _run(jnp.handle_press(payload, user_id=user))
     assert msg.startswith("Not done") and why in msg
     assert assigns == [] and conn.page["added_tickers"] == []
+    assert [a for a in audits if a[0] == jnp.REFUSED_EVENT]
+
+
+@pytest.mark.parametrize("page_over,payload,why", [
+    # a page row whose send was never confirmed: its buttons never (knowingly) reached him
+    (dict(sent_at=None), f"add.101.{_TOKEN}.a", "never confirmed as sent"),
+    # an Add press against a promote-type page (sub-driver) — even if the row carried names
+    (dict(bucket=jnt.BUCKET_SUB_DRIVER, seed_name="post-quantum cryptography"),
+     f"add.101.{_TOKEN}.a", "offers no name to add"),
+    # a sub-theme press against a rally page (no promote on a same-move page — ruling 1)
+    (dict(), f"sub.101.{_TOKEN}", "not a sub-theme page"),
+])
+def test_a_press_the_page_never_offered_changes_nothing(monkeypatch, page_over, payload, why):
+    """Review 2026-12-03: these guards survived mutation — a broken press would act on an
+    unsent page, or add names / promote from a page whose scenario offers no such button."""
+    conn = _PressConn(_press_page(**page_over), _theme_row())
+    audits, assigns = _press_env(monkeypatch, conn)
+    msg = _run(jnp.handle_press(payload, user_id=_USER))
+    assert msg.startswith("Not done") and why in msg
+    assert assigns == [] and conn.page["added_tickers"] == [] and conn.page["sub_done_at"] is None
     assert [a for a in audits if a[0] == jnp.REFUSED_EVENT]
 
 

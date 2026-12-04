@@ -75,14 +75,15 @@ only: one key covered two events (NTSK 11-19 earnings sympathy, NET 12-03 the NS
   GATE for every new page kind: D within PAGE_WINDOW_DAYS (so the first run after a deploy
   pages nothing from history), no sent page for (key, D), and theme-sized — |E| >= 3, or |N|
   reaches 3 for the first time on D. First hit wins (`classify_group`):
-    1. T matched and live, and (P(T) >= SAME_MOVE_SHARE or echo)  -> "same_move"
+    1. T matched and live, and (P(T) >= SAME_MOVE_SHARE or echo or the group's name is an
+       event label — "sector rally" claims the theme moved; review fix 2026-12-03) -> "same_move"
        "Rally inside our theme: <T>": every member with the day's %, then the same-news names
        not in it and where each sits. NO promote. "Add <tk>" per addable name (+ "Add all"),
        and "Rename our theme to <group>" only when `rename_offer` passes.
     2. T not matched, but a live theme holds >= 2 of G with P >= SAME_MOVE_SHARE -> "same_move"
        for that theme (the theme-in-motion rule: 12-03 stays this page even had only NET been
        named).
-    3. T matched and live, P < SAME_MOVE_SHARE, not echo -> "sub_driver": "New driver inside
+    3. T matched and live, P < SAME_MOVE_SHARE, not echo, durable name -> "sub_driver": "New driver inside
        <T>: <group>" with "Promote as sub-theme of <T>" (writes the parent link). No add, no
        rename.
     4. T matched but not live -> "retired": promote under the GROUP's name.
@@ -958,11 +959,18 @@ def classify_group(
                        reason=f"deferred: prices — {part['n_priced']} of {part['n_members']} "
                               f"members of '{match_live_name}' have a close for {sets['D']}")
             return out
-        if part["share"] >= SAME_MOVE_SHARE or echo:
+        # A judge name that is a DAY'S MOVE ("cybersecurity sector rally") claims the theme
+        # moved — it is never a narrower driver with its own reason, and a sub-theme promote
+        # would create a theme named after one day (review 2026-12-03: the triggering NET/NTSK
+        # case paged a sub-theme promote whenever under half the theme closed up 3%+).
+        day_label = is_event_label(seed_name_for(group, prefer_durable=True))
+        if part["share"] >= SAME_MOVE_SHARE or echo or day_label:
+            low = part["share"] < SAME_MOVE_SHARE
             out.update(bucket=BUCKET_SAME_MOVE,
                        reason=f"{part['n_moved']} of {part['n_priced']} members moved"
-                              + (" (the judge used our theme's own name)" if echo and
-                                 part["share"] < SAME_MOVE_SHARE else ""))
+                              + (" (the judge used our theme's own name)" if echo and low else
+                                 " (the judge's name is a day's move, not a narrower group)"
+                                 if day_label and low else ""))
         else:
             out.update(bucket=BUCKET_SUB_DRIVER,
                        reason=f"only {part['n_moved']} of {part['n_priced']} members moved")
