@@ -324,6 +324,8 @@ def render_report(records: list[dict]) -> str:
                          + (f" — ⚠ {cut['note']}" if cut.get("note") else ""))
             else:
                 L.append(f"- ⚠ {cut.get('note')}")
+        for note in n.get("notes") or []:
+            L.append(f"- ⚠ {note}")
         prod = n.get("prod_batches")
         if isinstance(prod, dict) and "call_of" in prod:
             L.append(f"- Production would split this night's {prod.get('n_candidates')} discovery candidates into "
@@ -960,6 +962,13 @@ async def reconstruct_night(d: dt.date, *, yfinance: bool) -> dict:
         reval = await revalidated_out_on(conn, d, cut["at"])
         banned = await banned_as_of(conn, d, te._GLOBAL_BAN_THRESHOLD, te._GLOBAL_BAN_LOOKBACK_DAYS, cut["at"])
         shown_fallback = await shown_pools_on(conn, d)
+    if cut["source"] == "theme_discovery_llm_call" and banned:
+        # Production writes global_ticker_ban_active whenever its ban set is non-empty, so a night
+        # with no such row had NO bans: the reconstructed set is an artifact of upserted removed_at.
+        rec.setdefault("notes", []).append(
+            f"ban set emptied: no global_ticker_ban_active row on this night, so production had no bans "
+            f"(reconstruction had {len(banned)}: {', '.join(sorted(banned))})")
+        banned = set()
     rec["seed_cutoff"] = {"at_et": (_et(cut["at"]).isoformat() if cut["at"] else None),
                           "source": cut["source"], "note": cut["note"], "n_rows": cut["n_rows"]}
     covered = {tk for t in board for tk in t["tickers"]}
