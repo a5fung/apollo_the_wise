@@ -14623,7 +14623,19 @@ reviews:
       12-01 may read about 27-28; the predicate, not a new date, holds the review until it reaches 30. Next
       read 2026-12-01, the first morning every September and October fire has had its 20 sessions; one read,
       no interim. Nothing flipped; the stop is the operator's call (THE LINE).
-    status: pending
+    status: done
+    resolution_2026_12_03: >-
+      NEGATIVE — the band does not clear zero out of sample; the incumbent stays, nothing flips
+      (action_when_ready: "Negative ... say so and stop"). Population = the predicate's 31 mature
+      ep_low_reclaim first attempts fired 2026-09-02..11 (scripts/probes/_616_review_1203/q.sql,
+      q.out, q2.out). Trail arm, per fire: incumbent mean -0.88R (median -1.00R, 1 winner of 31);
+      0.75xADR mean -0.16R (median -0.83R, 10 winners, best +7.58R); 1.00xADR mean -0.12R (median
+      -0.23R, 12 winners). Monthly: Sep +0.11/+0.03R (n 14), Oct -0.37/-0.32R (n 14), Nov -0.49/+0.06R
+      (n 3) — only September is positive. Drop-best: -0.42R / -0.32R. The R gain over the incumbent
+      is mostly the wider denominator: in PERCENT per fire (R x stop width, medians 1.1% / 3.4% /
+      4.6%) all three lose alike — incumbent -1.40%, 0.75x -0.96%, 1.00x -0.94%; drop-best -1.45 /
+      -1.53 / -1.52%. Bear-phase caveat (Oct-Nov, bear-market-regime-nov-2026): a regime read, not a
+      verdict on the lane; no strategy change off it.
     kind: accrual
     added_on: 2026-09-02
     action_when_ready: >-
