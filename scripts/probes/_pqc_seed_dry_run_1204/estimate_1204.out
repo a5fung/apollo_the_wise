@@ -1,0 +1,13 @@
+[seed dry run] 10 session(s) 2026-11-18..2026-12-02; already captured: []
+[seed dry run] 2026-11-18: admitted 15, seeds 14: ['NUAI', 'FRMI', 'MOD', 'MBGL', 'INO', 'URGN', 'OFRM', 'PUBM', 'STVN', 'CHA', 'SVC', 'UNFI', 'JBSS', 'KLAR']
+[seed dry run] 2026-11-19: admitted 12, seeds 12: ['NUAI', 'MOD', 'OFRM', 'URGN', 'INO', 'EDHL', 'HROW', 'STVN', 'BRCB', 'PRCT', 'PBH', 'JBSS']
+[seed dry run] 2026-11-20: admitted 13, seeds 11: ['OFRM', 'INO', 'KRSA', 'NUAI', 'OPEN', 'DMRA', 'RZLT', 'PANW', 'URGN', 'ASMB', 'CTKB']
+[seed dry run] 2026-11-23: admitted 13, seeds 13: ['NUAI', 'RMIX', 'KRSA', 'INO', 'MPT', 'RZLT', 'CTKB', 'BIP', 'LYCA', 'CRMD', 'OPEN', 'CBLL', 'IVR']
+[seed dry run] 2026-11-24: admitted 13, seeds 13: ['GRRR', 'NUAI', 'BORR', 'KRSA', 'CRMD', 'RBLX', 'ABSI', 'MPT', 'JBI', 'RMIX', 'IAM', 'CTKB', 'CBLL']
+[seed dry run] 2026-11-25: admitted 13, seeds 13: ['CCCC', 'EMBC', 'CELC', 'GRRR', 'BRVE', 'CRMD', 'BORR', 'KRSA', 'CYTK', 'RBLX', 'JBI', 'FRHC', 'AVBP']
+[seed dry run] 2026-11-27: admitted 14, seeds 14: ['CCCC', 'TROX', 'GRRR', 'FLNC', 'HELP', 'EMBC', 'KDK', 'BORR', 'CELC', 'AVTX', 'MLTX', 'OBX', 'AMLX', 'MNPR']
+[seed dry run] 2026-11-30: admitted 17, seeds 17: ['LAES', 'KDK', 'ASPI', 'TROX', 'FLNC', 'HELP', 'GRRR', 'CCCC', 'CELC', 'TMC', 'OBX', 'QNT', 'INTR', 'EMBC', 'PBLS', 'BORR', 'BBD']
+[seed dry run] 2026-12-01: admitted 23, seeds 23: ['LAES', 'KDK', 'FLNC', 'AGLT', 'TMC', 'HELP', 'SANA', 'EMBC', 'EOSE', 'TROX', 'OBX', 'ASPI', 'SHAZ', 'AADX', 'RCAT', 'VSTM', 'NN', 'QNT', 'CELC', 'HYMC', 'CCCC', 'INTR', 'IAM']
+[seed dry run] 2026-12-02: admitted 21, seeds 21: ['LAES', 'ASPI', 'BYND', 'SHAZ', 'KDK', 'AGLT', 'FCEL', 'QNT', 'TMC', 'FLNC', 'RCAT', 'EOSE', 'HUT', 'XNDU', 'SANA', 'NRGV', 'OBX', 'ACDC', 'AADX', 'HYMC', 'AMPX']
+[seed dry run] ESTIMATE: 10 discovery call(s) on claude-sonnet-5-5 ($2.0/$10.0 per MTok) + 2 description chunk(s) = $1.01 (cap $4.00; target $3.00). Per night: 2026-11-18 ~8102 in-tok $0.100, 2026-11-19 ~8300 in-tok $0.101, 2026-11-20 ~8079 in-tok $0.100, 2026-11-23 ~8194 in-tok $0.101, 2026-11-24 ~8300 in-tok $0.101, 2026-11-25 ~8245 in-tok $0.101, 2026-11-27 ~8392 in-tok $0.101, 2026-11-30 ~8697 in-tok $0.102, 2026-12-01 ~8827 in-tok $0.102, 2026-12-02 ~8895 in-tok $0.102
+[seed dry run] --estimate-only: stopping before any LLM call
