@@ -69,7 +69,9 @@ rally under "narrow"). Everything day-based is anchored on the key's LATEST nami
 only: one key covered two events (NTSK 11-19 earnings sympathy, NET 12-03 the NSA advisory).
   Symbols: N = tickers the judge named for the key (all dates); S = named on D; W = other
   same-day gappers whose grader news names the same event (`same_event_names`); E = S ∪ W;
-  G = N ∪ W; T = the theme `match_theme` returns; P(X) = of theme X's members with both closes,
+  G = N ∪ W (two keys paging the same D split the day's W by `assign_same_news`: a name stays
+  only on the page of the group it belongs to; an unowned one is X: counted in E, shown, never seeded/added);
+  T = the theme `match_theme` returns; P(X) = of theme X's members with both closes,
   the share in E or up >= MOVE_BAR_PCT on D (`theme_participation`); echo = the NAME rule also
   matches T (the judge repeated our own theme name).
   GATE for every new page kind: D within PAGE_WINDOW_DAYS (so the first run after a deploy
@@ -912,16 +914,54 @@ def visibility_tag(ticker: str, visibility: dict[str, dict]) -> str:
     return ""
 
 
-def group_day_sets(group: dict, same_news: "list[str] | None" = None) -> dict:
+def group_day_sets(group: dict, same_news: "list[str] | None" = None,
+                   same_news_other: "list[str] | None" = None,
+                   same_news_off: "list[str] | None" = None) -> dict:
     """N / D / S / W / E / G for one key (module docstring). `same_news` = the matcher's
-    tickers for D; a name the judge itself named on D is S, never W."""
+    tickers for D THAT BELONG TO THIS GROUP (`assign_same_news`); a name the judge itself named
+    on D is S, never W. `X` = same-news names nobody owns: still evidence the event was theme-sized
+    (in E, exactly as before the split) but never in G, so never in a seed or an Add button. `off` = names removed because
+    another group the same day owns them (audit only)."""
     n = {str(t).upper() for t in group.get("tickers", [])}
     day = group["last_named_date"]
     s = {t for d, t in group.get("mentions", []) if d == day}
     before = {t for d, t in group.get("mentions", []) if d < day}
     w = [t for t in dict.fromkeys(str(x).upper() for x in (same_news or [])) if t not in s]
-    return {"N": n, "D": day, "S": s, "before": before, "W": w,
-            "E": s | set(w), "G": n | set(w)}
+    x = [t for t in dict.fromkeys(str(y).upper() for y in (same_news_other or []))
+         if t not in s and t not in n and t not in w]
+    return {"N": n, "D": day, "S": s, "before": before, "W": w, "X": x,
+            "off": list(same_news_off or []),
+            "E": s | set(w) | set(x), "G": n | set(w)}
+
+
+def assign_same_news(entries: list[dict]) -> dict[str, dict]:
+    """Two or more keys that can page on the SAME day D share one event, so each gets the same
+    same-event list W — and a quantum page would list cyber stocks (2026-12-03 dry run).
+    Pure. `entries` = [{key, N, S, T, W}] for the keys sharing ONE D (N/S/T sets of upper-case
+    tickers; T = members of the matched theme, live or retired, empty when unmatched; W = that
+    key's own matcher list). Each pooled name goes to (1) the keys whose N include it; else
+    (2) the keys whose T holds it; else (3) nobody -> X (kept on EVERY page of the day for
+    display only). A name owned by another key is dropped from this key's W ("off"); an owner
+    gets it in W even when its own matcher missed it. One entry: W returned unchanged.
+    -> {key: {"W": [...], "X": [...], "off": [...]}}"""
+    if len(entries) < 2:
+        return {e["key"]: {"W": list(e.get("W") or []), "X": [], "off": []} for e in entries}
+    pool = list(dict.fromkeys(str(t).upper() for e in entries for t in (e.get("W") or [])))
+    out = {e["key"]: {"W": [], "X": [], "off": []} for e in entries}
+    for tk in pool:
+        owners = [e["key"] for e in entries if tk in e["N"]] or [
+            e["key"] for e in entries if tk in e["T"]]
+        for e in entries:
+            res = out[e["key"]]
+            if tk in e["S"]:
+                continue
+            if not owners:
+                res["X"].append(tk)
+            elif e["key"] in owners:
+                res["W"].append(tk)
+            elif tk in {str(t).upper() for t in (e.get("W") or [])}:
+                res["off"].append(tk)
+    return out
 
 
 def is_theme_sized(sets: dict) -> bool:
@@ -933,14 +973,15 @@ def is_theme_sized(sets: dict) -> bool:
 def classify_group(
     group: dict, *, today: date, same_news: "list[str] | None", match_name: "str | None",
     match_live_name: "str | None", echo: bool, live_themes: dict[str, list[str]],
-    pct: dict[str, float],
+    pct: dict[str, float], same_news_other: "list[str] | None" = None,
+    same_news_off: "list[str] | None" = None,
 ) -> dict:
     """Pick the page (module docstring, "SCENARIO PAGES"). Pure. `match_name` = the theme the
     match rule returned on N (None = unmatched); `match_live_name` = that theme's CURRENT live
     name (itself, or its rename successor), None when it is retired/dormant; `live_themes` =
     name -> current members; `pct` = ticker -> % move on D (absent = no close yet).
     Returns {bucket, theme, participation, reason, gated, sets, held, also_in}."""
-    sets = group_day_sets(group, same_news)
+    sets = group_day_sets(group, same_news, same_news_other, same_news_off)
     age = (today - sets["D"]).days
     in_window = 0 <= age <= PAGE_WINDOW_DAYS
     sized = is_theme_sized(sets)
@@ -1139,6 +1180,8 @@ def _event_note(group: dict, sets: dict, ticker: str) -> str:
         return "named by the judge"
     if ticker in sets["W"]:
         return "same news"
+    if ticker in sets.get("X", ()):
+        return "same news, not in this group's theme"
     if ticker in sets["N"]:
         return _named_when(group, ticker)
     return ""
@@ -1171,7 +1214,7 @@ def format_theme_rally_alert(group: dict, decision: dict, *, group_name: str, pc
         _stock_table([(t, _pct_cell(pct, t), _event_note(group, sets, t))
                       for t in _by_move({str(m).upper() for m in members}, pct)]),
     ]
-    outside = [t for t in _by_move(sets["G"] - {str(m).upper() for m in members}, pct)]
+    outside = [t for t in _by_move((sets["G"] | set(sets.get("X", ()))) - {str(m).upper() for m in members}, pct)]
     if outside:
         lines += ["Same news, not in this theme:",
                   _stock_table([(t, _pct_cell(pct, t), where.get(t, "")) for t in outside])]
@@ -1201,7 +1244,7 @@ def format_sub_driver_alert(group: dict, decision: dict, *, name: str, pct: dict
     rows = [(t, _pct_cell(pct, t),
              ("in the theme" if t in mem else "not in the theme")
              + (", " + _event_note(group, sets, t) if _event_note(group, sets, t) else ""))
-            for t in _by_move(sets["G"], pct)]
+            for t in _by_move(sets["G"] | set(sets.get("X", ())), pct)]
     lines = [
         f"🧭 {b('New driver inside ' + theme + ': ' + name)}",
         f"{part['n_moved']} of {part['n_priced']} members of the theme moved on "
@@ -1445,6 +1488,30 @@ async def surface_new_candidates(*, today: "date | None" = None, dry_run: bool =
     ctx = await _load_page_context(pool, recent) if recent else {
         "live": {}, "same_news": {}, "pct": {}, "visibility": {}, "exclusions": {}, "cooldowns": set()}
 
+    # Two or more keys paging the same D share one event: each widened name stays only on the
+    # page of the group it belongs to (`assign_same_news`; a quantum page must not list cyber).
+    same_news_x: dict[str, list[str]] = {}
+    same_news_off: dict[str, list[str]] = {}
+    by_day: dict = {}
+    for g in recent:
+        by_day.setdefault(g["last_named_date"], []).append(g)
+    for day, gs in by_day.items():
+        if len(gs) < 2:
+            continue
+        entries = []
+        for g in gs:
+            m, theme_members = g.get("match"), set()
+            if m:
+                live_name = _live_name_for(m["theme_name"], ctx["live"], aliases)
+                theme_members = ({str(t).upper() for t in ctx["live"].get(live_name, [])} if live_name
+                                 else {t for _, mem in member_idx.get(m["theme_name"], []) for t in mem})
+            entries.append({"key": g["key"], "N": {str(t).upper() for t in g["tickers"]},
+                            "S": {t for d, t in g["mentions"] if d == day}, "T": theme_members,
+                            "W": ctx["same_news"].get(g["key"], [])})
+        for key, res in assign_same_news(entries).items():
+            ctx["same_news"][key] = res["W"]
+            same_news_x[key], same_news_off[key] = res["X"], res["off"]
+
     decisions: dict[str, dict] = {}
     for g in groups + singles:
         if (g["key"], g["last_named_date"]) in paged_pairs:
@@ -1463,7 +1530,8 @@ async def surface_new_candidates(*, today: "date | None" = None, dry_run: bool =
         decisions[g["key"]] = classify_group(
             g, today=today, same_news=ctx["same_news"].get(g["key"]), match_name=match_name,
             match_live_name=_live_name_for(match_name, ctx["live"], aliases) if match_name else None,
-            echo=echo, live_themes=ctx["live"], pct=ctx["pct"].get(g["last_named_date"], {}))
+            echo=echo, live_themes=ctx["live"], pct=ctx["pct"].get(g["last_named_date"], {}),
+            same_news_other=same_news_x.get(g["key"]), same_news_off=same_news_off.get(g["key"]))
 
     # Which decisions actually page, after the dedupe rules.
     to_page: list[tuple[dict, dict]] = []
@@ -1475,6 +1543,14 @@ async def surface_new_candidates(*, today: "date | None" = None, dry_run: bool =
                 dec["theme"], members, sorted(dec["sets"]["N"] - set(members)) + dec["sets"]["W"],
                 live_themes=ctx["live"], exclusions=ctx["exclusions"], cooldowns=ctx["cooldowns"],
                 visibility=ctx["visibility"])
+            if dec["sets"]["X"]:
+                # Display only: where each unowned same-news name sits; never an Add candidate.
+                _, x_where = addable_names(
+                    dec["theme"], members, dec["sets"]["X"], live_themes=ctx["live"],
+                    exclusions=ctx["exclusions"], cooldowns=ctx["cooldowns"],
+                    visibility=ctx["visibility"])
+                for t, why in x_where.items():
+                    dec["where"][t] = ("same news, no theme of ours" if why == "no theme" else why)
             blocked = _same_move_blocked(dec["theme"], dec["sets"]["D"], dec["add"], pages + [
                 {"bucket": BUCKET_SAME_MOVE, "theme_name": d["theme"], "trigger_date": d["sets"]["D"],
                  "add_tickers": d.get("add", [])} for _, d in to_page if d["bucket"] == BUCKET_SAME_MOVE])
@@ -1602,7 +1678,7 @@ async def surface_new_candidates(*, today: "date | None" = None, dry_run: bool =
                     "table": [(t, _pct_cell(pct, t),
                                ", ".join(x for x in (_event_note(g, sets, t),
                                                      visibility_tag(t, ctx["visibility"])) if x))
-                              for t in _by_move(sets["G"], pct)],
+                              for t in _by_move(sets["G"] | set(sets.get("X", ())), pct)],
                     "sits_in": [(n, len(tk)) for n, tk in dec["held"]] if bucket != BUCKET_RETIRED else [],
                     "one_day": len({d for d, _ in g["mentions"]}) == 1,
                     "event_style": event_style,
@@ -1669,7 +1745,9 @@ async def surface_new_candidates(*, today: "date | None" = None, dry_run: bool =
         part = dec.get("participation")
         tail = (f" | {dec['bucket']}" + (" PAGED" if dec.get("paged") else "")
                 + (f" P={part['n_moved']}/{part['n_priced']}" if part else "")
-                + (f": {dec['reason']}" if dec["reason"] else ""))
+                + (f": {dec['reason']}" if dec["reason"] else "")
+                + (f" [same-day split: off={','.join(dec['sets']['off'])}]" if dec["sets"].get("off") else "")
+                + (f" [same news, unowned={','.join(dec['sets']['X'])}]" if dec["sets"].get("X") else ""))
         return f"{g['key']}[{g['n_tickers']}t] -> {head}{tail}"
 
     per_group = "; ".join(_line(g) for g in groups)

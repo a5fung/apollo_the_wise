@@ -1724,3 +1724,80 @@ def test_the_surface_takes_no_theme_writer_and_the_press_is_the_only_caller_of_t
                  "record_theme_rename", "THEME_RENAME_REQUEST_INSERT_SQL"):
         assert not hasattr(jnt, name), name
 
+
+
+# ── two groups paging the same day split the day's same-news names (12-03 dry run) ──
+
+def _quantum_rows():
+    return _named("quantum-computing-sector", ("RGTI", _D(2026, 11, 30)), ("IONQ", _D1203),
+                  name="quantum-sector rebound")
+
+
+def _hist_two_groups():
+    # quantum's matched theme is RETIRED (not in `live`); it held IONQ, RGTI and QNT
+    return _mhist((_CYBER, _D(2026, 9, 1), _CYBER16), (_CYBER, _D(2026, 12, 2), _CYBER16),
+                  ("Quantum Computing Pure-Plays", _D(2026, 11, 27), ["IONQ", "RGTI", "QNT"]))
+
+
+def _two_group_run(monkeypatch):
+    events = _surface_fixture(monkeypatch, _cyber_rows() + _quantum_rows(), _hist_two_groups(),
+                              live={_CYBER: _CYBER16}, news=_real_news(monkeypatch),
+                              pct={_D1203: _PCT_RALLY})
+    out = asyncio.run(jnt.surface_new_candidates(today=_D1203))
+    return events, out
+
+
+def test_1203_two_groups_one_event_each_name_stays_on_its_own_groups_page(monkeypatch):
+    events, out = _two_group_run(monkeypatch)
+    fired = {f["key"]: f for f in out["fired"]}
+    assert fired["cybersecurity-sector-rally"]["bucket"] == jnt.BUCKET_SAME_MOVE
+    assert fired["quantum-computing-sector"]["bucket"] == jnt.BUCKET_RETIRED
+    # the quantum seed is quantum's own: no cyber stock
+    seed = next(e for e in events if e[0] == "seed")
+    assert seed[3] == ["IONQ", "QNT", "RGTI"]
+    assert not {"CRWD", "FFIV", "FTNT", "NET", "NTSK"} & set(seed[3])
+    assert fired["quantum-computing-sector"]["tickers"] == ["IONQ", "QNT", "RGTI"]
+    sends = {("same" if "Rally inside" in e[1] else "quantum"): e for e in _sends(events)}
+    cyber_text, q_text = sends["same"][1], sends["quantum"][1]
+    # cyber page: members unchanged; quantum names (T-owned by quantum) are NOT listed there
+    for tk in _CYBER16:
+        assert tk in cyber_text
+    for tk in ("IONQ", "QNT", "RGTI"):
+        assert tk not in cyber_text
+    # unowned same news (FFIV, FTNT: no named group, no matched theme holds them) is shown, never added
+    assert "FFIV" in cyber_text and "same news, no theme of ours" in cyber_text
+    page = next(e for e in events if e[0] == "page" and e[1]["bucket"] == jnt.BUCKET_SAME_MOVE)[1]
+    assert page["add_tickers"] == [] and not {"IONQ", "QNT", "RGTI", "FFIV", "FTNT"} & set(page["event_tickers"])
+    assert not _buttons(sends["same"])
+    # quantum page: its own names only in the table-of-record; cyber stocks only as display, not in the seed
+    qpage = next(e for e in events if e[0] == "page" and e[1]["bucket"] == jnt.BUCKET_RETIRED)[1]
+    assert qpage["event_tickers"] == ["IONQ", "QNT", "RGTI"]
+    for tk in ("CRWD", "NET"):
+        assert tk not in q_text
+    assert "FFIV" in q_text and "same news, not in this group" in q_text
+    audit = [e for e in events if e[0] == "audit"][-1][3]
+    assert "same-day split: off=" in audit and "unowned=FFIV,FTNT" in audit
+
+
+def test_assign_same_news_rules_and_single_group_is_unchanged():
+    one = [{"key": "a", "N": {"X"}, "S": {"X"}, "T": set(), "W": ["P", "Q"]}]
+    assert jnt.assign_same_news(one) == {"a": {"W": ["P", "Q"], "X": [], "off": []}}
+    a = {"key": "a", "N": {"NET", "OWN"}, "S": {"NET"}, "T": {"CRWD", "BOTH"}, "W": ["CRWD", "IONQ", "OWN", "BOTH", "NEW"]}
+    b = {"key": "b", "N": {"IONQ"}, "S": {"IONQ"}, "T": {"BOTH", "QNT"}, "W": ["CRWD", "QNT", "BOTH", "NEW"]}
+    got = jnt.assign_same_news([a, b])
+    assert got["a"]["W"] == ["CRWD", "OWN", "BOTH"] and got["a"]["off"] == ["IONQ"]
+    assert got["b"]["W"] == ["BOTH", "QNT"] and got["b"]["off"] == ["CRWD"]
+    assert got["a"]["X"] == got["b"]["X"] == ["NEW"]              # unowned: shown on every page
+    # (1) beats (2): named by a, held by b's theme -> a only
+    c = {"key": "c", "N": {"ZZ"}, "S": set(), "T": {"OWN"}, "W": ["OWN"]}
+    assert jnt.assign_same_news([a, c])["c"]["W"] == [] and jnt.assign_same_news([a, c])["c"]["off"] == ["OWN"]
+
+
+def test_unowned_same_news_counts_toward_the_gate_but_never_the_seed():
+    g = _g(_named("k", ("AAA", _D1203), ("BBB", _D1203)))
+    dec = _classify(g, same_news=[], match=None)
+    dec2 = jnt.classify_group(g, today=_D1203, same_news=[], match_name=None, match_live_name=None,
+                              echo=False, live_themes={}, pct={}, same_news_other=["XX", "YY", "ZZ"])
+    assert dec2["sets"]["G"] == dec["sets"]["G"]                   # never in a seed / Add button
+    assert dec2["sets"]["E"] == dec["sets"]["E"] | {"XX", "YY", "ZZ"} and dec2["gated"]   # still sizes the page
+    assert dec2["sets"]["X"] == ["XX", "YY", "ZZ"]
