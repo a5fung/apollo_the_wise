@@ -372,17 +372,24 @@ or `|N|` reaches 3 for the first time on `D`. First hit wins (`classify_group`, 
   by the post-deploy dry run — one event, the NSA post-quantum advisory, moved cyber AND quantum
   names, so "cybersecurity sector rally" and "quantum-sector rebound" got the same `W` and the
   quantum page would have listed CRWD/FFIV/FTNT/NET and carried them into its promote seed).**
-  Applies only when 2+ keys that can page share the same `D` (one key alone: unchanged). The
-  day's widened names are pooled and each is assigned: (1) to the group(s) whose named tickers
+  Applies only when 2+ keys that PAGE share the same `D`: who pages is first decided on every
+  key's own list (the single-group run, unchanged); a key silent that night (one name, already
+  surfaced, nothing theme-sized) never takes a name off a page or gains one. The paging keys'
+  widened names are pooled and each is assigned: (1) to the group(s) whose named tickers
   `N` include it; else (2) to the group(s) whose matched theme `T` (live members, or the retired
-  theme's recorded members) holds it; else (3) to nobody — then it is `X`: shown on every page
-  of that day as "same news, not in this theme", never in `G` (so never in a promote seed or
-  an Add button); it still counts in `E` toward the theme-sized gate, exactly as before the split
-  (it is not a member of any matched theme, so `P` is unchanged). A name assigned to group A is REMOVED from group B's `W` (it is not on
-  B's page, seed or buttons); it is added to A's `W` even if A's own matcher missed it. A name in
-  `N` of one group and in `T` of another goes to the `N` group only. Unmatched groups have no `T`.
+  theme's recorded members) holds it; else (3) to nobody — then it is `X`, kept ONLY on the
+  pages whose own matcher found it, as "same news, not in this theme", never in `G` (so never
+  in a promote seed or an Add button); there it still counts in `E` (the theme-sized gate) and
+  in `held` (theme in motion / spans) exactly as before the split. A name assigned to group A
+  is REMOVED from group B's `W` (not on B's page, seed or buttons); it is added to A's `W` even
+  if A's own matcher missed it. A name in `N` of one group and in `T` of another goes to the
+  `N` group only. Unmatched groups have no `T`. A key that goes silent BECAUSE of the split
+  (it was theme-sized only on the other event's names) stays silent, and the remaining keys
+  re-split from their original lists, so the names it held return to the pages still going out.
+  Consequence (rule as written): on a day two groups page, a name neither owns loses its Add
+  button on the page that found it, even when the two events are unrelated.
   Expected 12-03: the quantum seed holds no CRWD/FFIV/FTNT/NET; IONQ/QNT/RGTI sit on the quantum
-  page when quantum's `T` holds them or it named them, otherwise they stay on both as `X`.
+  page when quantum's `T` holds them or it named them, otherwise they stay as `X` where found.
 - **Add list (`addable_names`).** A name gets an Add button when it is in no live theme, has
   no `mi_theme_exclusions` row for `T` (lineage-expanded loader), no active un-bypassed
   cooldown for `(ticker, T)`, is scored and above the leaders floor, and `T` stays <= 20

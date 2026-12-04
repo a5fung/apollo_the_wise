@@ -1793,11 +1793,76 @@ def test_assign_same_news_rules_and_single_group_is_unchanged():
     assert jnt.assign_same_news([a, c])["c"]["W"] == [] and jnt.assign_same_news([a, c])["c"]["off"] == ["OWN"]
 
 
-def test_unowned_same_news_counts_toward_the_gate_but_never_the_seed():
+def test_unowned_same_news_stays_only_where_its_own_matcher_found_it():
+    """An unowned name is never pushed onto another key's page or into its gate (review of
+    22034694: a one-name key with NO same-news of its own got the other event's five names,
+    became theme-sized and paged a Promote)."""
+    a = {"key": "a", "N": {"AAA"}, "S": {"AAA"}, "T": set(), "W": ["P", "Q"]}
+    b = {"key": "b", "N": {"BBB"}, "S": {"BBB"}, "T": set(), "W": []}
+    c = {"key": "c", "N": {"CCC"}, "S": {"CCC"}, "T": set(), "W": ["Q"]}
+    got = jnt.assign_same_news([a, b, c])
+    assert got["a"] == {"W": [], "X": ["P", "Q"], "off": []}
+    assert got["b"] == {"W": [], "X": [], "off": []}
+    assert got["c"] == {"W": [], "X": ["Q"], "off": []}
+
+
+def test_unowned_same_news_sizes_the_page_and_holds_its_theme_but_is_never_seeded():
+    """Split vs unsplit for the SAME names: E (the gate), `held` and the bucket are unchanged —
+    only G (seed / Add) loses them."""
     g = _g(_named("k", ("AAA", _D1203), ("BBB", _D1203)))
-    dec = _classify(g, same_news=[], match=None)
-    dec2 = jnt.classify_group(g, today=_D1203, same_news=[], match_name=None, match_live_name=None,
-                              echo=False, live_themes={}, pct={}, same_news_other=["XX", "YY", "ZZ"])
-    assert dec2["sets"]["G"] == dec["sets"]["G"]                   # never in a seed / Add button
-    assert dec2["sets"]["E"] == dec["sets"]["E"] | {"XX", "YY", "ZZ"} and dec2["gated"]   # still sizes the page
-    assert dec2["sets"]["X"] == ["XX", "YY", "ZZ"]
+    live = {"Grid": ["XX", "YY", "G1", "G2"]}
+    pct = {"XX": 6.0, "YY": 5.0, "G1": 4.0, "G2": 0.1}
+    whole = jnt.classify_group(g, today=_D1203, same_news=["XX", "YY"], match_name=None,
+                               match_live_name=None, echo=False, live_themes=live, pct=pct)
+    split = jnt.classify_group(g, today=_D1203, same_news=[], match_name=None, match_live_name=None,
+                               echo=False, live_themes=live, pct=pct, same_news_other=["XX", "YY"])
+    assert whole["bucket"] == split["bucket"] == jnt.BUCKET_SAME_MOVE and split["theme"] == "Grid"
+    assert split["held"] == whole["held"] == [("Grid", ["XX", "YY"])]
+    assert split["sets"]["E"] == whole["sets"]["E"] and split["gated"]
+    assert split["sets"]["G"] == {"AAA", "BBB"} and split["sets"]["X"] == ["XX", "YY"]
+
+
+def _silent_matched_rows():
+    # a 2-name key last named on 12-03 whose matched (retired) theme holds FFIV; BBB has no news,
+    # so it has no same-news of its own and is not theme-sized: silent on its own run
+    return _named("network-hardware", ("AAA", _D(2026, 11, 30)), ("BBB", _D1203),
+                  name="network hardware")
+
+
+def test_a_silent_key_on_the_same_day_takes_nothing_from_the_page_and_gains_nothing(monkeypatch):
+    """Only keys that PAGE split the day (review of 22034694: a silent matched key took FFIV off
+    the cyber page, the rest went 'unowned', the cyber page lost every Add button and the silent
+    key paged a retired-theme page built from the cyber event's names)."""
+    hist = _hist_1203() + _mhist(("Networking Hardware", _D(2026, 11, 29), ["AAA", "BBB", "FFIV"]))
+    events = _surface_fixture(monkeypatch, _cyber_rows() + _silent_matched_rows(), hist,
+                              live=_LIVE_1203, news=_real_news(monkeypatch), pct={_D1203: _PCT_RALLY})
+    out = asyncio.run(jnt.surface_new_candidates(today=_D1203))
+    assert [(f["key"], f["bucket"]) for f in out["fired"]] == [
+        ("cybersecurity-sector-rally", jnt.BUCKET_SAME_MOVE)]
+    assert len(_sends(events)) == 1 and "seed" not in [e[0] for e in events]
+    btns = _buttons(_sends(events)[0])                       # = the single-group 12-03 page
+    assert [b["text"] for b in btns[:3]] == ["➕ Add FFIV", "➕ Add FTNT", "➕ Add QNT"] and len(btns) == 4
+    page = next(e for e in events if e[0] == "page")[1]
+    assert page["add_tickers"] == ["FFIV", "FTNT", "QNT"]
+    audit = [e for e in events if e[0] == "audit"][-1][3]
+    assert "same-day split" not in audit and "unowned=" not in audit
+    assert "network-hardware" in audit and "matched [members] 'Networking Hardware'" in audit
+
+
+def test_a_group_that_paged_only_on_the_other_events_names_goes_silent_and_hands_them_back(monkeypatch):
+    """Quantum is theme-sized only on the cyber event's names: once they leave its list it is
+    silent — and the cyber page is then the single-group page again, IONQ/RGTI included."""
+    live = {_CYBER: _CYBER16 + ["FFIV", "FTNT", "QNT"]}
+    hist = _mhist((_CYBER, _D(2026, 9, 1), live[_CYBER]), (_CYBER, _D(2026, 12, 2), live[_CYBER]),
+                  ("Quantum Computing Pure-Plays", _D(2026, 11, 27), ["IONQ", "RGTI"]))
+    events = _surface_fixture(monkeypatch, _cyber_rows() + _quantum_rows(), hist, live=live,
+                              news=_real_news(monkeypatch), pct={_D1203: _PCT_RALLY})
+    out = asyncio.run(jnt.surface_new_candidates(today=_D1203))
+    assert [(f["key"], f["bucket"]) for f in out["fired"]] == [
+        ("cybersecurity-sector-rally", jnt.BUCKET_SAME_MOVE)]
+    assert "seed" not in [e[0] for e in events] and len(_sends(events)) == 1
+    text = _sends(events)[0][1]
+    for tk in ("IONQ", "RGTI"):
+        assert tk in text
+    audit = [e for e in events if e[0] == "audit"][-1][3]
+    assert "quantum-computing-sector" in audit and "same-day split: off=" in audit

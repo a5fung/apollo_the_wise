@@ -69,8 +69,9 @@ rally under "narrow"). Everything day-based is anchored on the key's LATEST nami
 only: one key covered two events (NTSK 11-19 earnings sympathy, NET 12-03 the NSA advisory).
   Symbols: N = tickers the judge named for the key (all dates); S = named on D; W = other
   same-day gappers whose grader news names the same event (`same_event_names`); E = S ∪ W;
-  G = N ∪ W (two keys paging the same D split the day's W by `assign_same_news`: a name stays
-  only on the page of the group it belongs to; an unowned one is X: counted in E, shown, never seeded/added);
+  G = N ∪ W (two keys that PAGE on the same D split the day's W by `assign_same_news`: a name
+  stays only on the page of the group it belongs to; an unowned one is X, kept only where that
+  key's own matcher found it: counted in E, shown, never seeded/added);
   T = the theme `match_theme` returns; P(X) = of theme X's members with both closes,
   the share in E or up >= MOVE_BAR_PCT on D (`theme_participation`); echo = the NAME rule also
   matches T (the judge repeated our own theme name).
@@ -919,9 +920,10 @@ def group_day_sets(group: dict, same_news: "list[str] | None" = None,
                    same_news_off: "list[str] | None" = None) -> dict:
     """N / D / S / W / E / G for one key (module docstring). `same_news` = the matcher's
     tickers for D THAT BELONG TO THIS GROUP (`assign_same_news`); a name the judge itself named
-    on D is S, never W. `X` = same-news names nobody owns: still evidence the event was theme-sized
-    (in E, exactly as before the split) but never in G, so never in a seed or an Add button. `off` = names removed because
-    another group the same day owns them (audit only)."""
+    on D is S, never W. `X` = names this key's OWN matcher found that no group paging the same
+    day owns: still evidence the event was theme-sized (in E, exactly as before the split) but
+    never in G, so never in a seed or an Add button. `off` = names removed because another
+    group paging the same day owns them (audit only)."""
     n = {str(t).upper() for t in group.get("tickers", [])}
     day = group["last_named_date"]
     s = {t for d, t in group.get("mentions", []) if d == day}
@@ -935,14 +937,16 @@ def group_day_sets(group: dict, same_news: "list[str] | None" = None,
 
 
 def assign_same_news(entries: list[dict]) -> dict[str, dict]:
-    """Two or more keys that can page on the SAME day D share one event, so each gets the same
+    """Two or more keys that page on the SAME day D share one event, so each gets the same
     same-event list W — and a quantum page would list cyber stocks (2026-12-03 dry run).
     Pure. `entries` = [{key, N, S, T, W}] for the keys sharing ONE D (N/S/T sets of upper-case
     tickers; T = members of the matched theme, live or retired, empty when unmatched; W = that
-    key's own matcher list). Each pooled name goes to (1) the keys whose N include it; else
-    (2) the keys whose T holds it; else (3) nobody -> X (kept on EVERY page of the day for
-    display only). A name owned by another key is dropped from this key's W ("off"); an owner
-    gets it in W even when its own matcher missed it. One entry: W returned unchanged.
+    key's own matcher list). Callers pass only keys that PAGE that night. Each pooled name goes
+    to (1) the keys whose N include it; else (2) the keys whose T holds it; else (3) nobody ->
+    X, display only, and only for the keys whose OWN W held it (it stays where it was found;
+    it is never pushed onto another key's page or into its gate). A name owned by another key
+    is dropped from this key's W ("off"); an owner gets it in W even when its own matcher
+    missed it. One entry: W returned unchanged.
     -> {key: {"W": [...], "X": [...], "off": [...]}}"""
     if len(entries) < 2:
         return {e["key"]: {"W": list(e.get("W") or []), "X": [], "off": []} for e in entries}
@@ -953,13 +957,15 @@ def assign_same_news(entries: list[dict]) -> dict[str, dict]:
             e["key"] for e in entries if tk in e["T"]]
         for e in entries:
             res = out[e["key"]]
+            own_w = tk in {str(t).upper() for t in (e.get("W") or [])}
             if tk in e["S"]:
                 continue
             if not owners:
-                res["X"].append(tk)
+                if own_w:
+                    res["X"].append(tk)
             elif e["key"] in owners:
                 res["W"].append(tk)
-            elif tk in {str(t).upper() for t in (e.get("W") or [])}:
+            elif own_w:
                 res["off"].append(tk)
     return out
 
@@ -987,7 +993,10 @@ def classify_group(
     sized = is_theme_sized(sets)
     gate = in_window and sized
     live_sets = {n: {str(t).upper() for t in (m or [])} for n, m in live_themes.items()}
-    held = sorted(((n, sorted(sets["G"] & m)) for n, m in live_sets.items() if sets["G"] & m),
+    # `held` reads G plus the unowned same-news names (X): a name nobody owns stays evidence
+    # for "theme in motion" / "spans" exactly as before the split; only seeds and Add read G.
+    cls = sets["G"] | set(sets["X"])
+    held = sorted(((n, sorted(cls & m)) for n, m in live_sets.items() if cls & m),
                   key=lambda kv: (-len(kv[1]), kv[0]))
     out = {"bucket": BUCKET_SILENT, "theme": None, "participation": None, "reason": "",
            "gated": gate, "sets": sets, "held": held, "also_in": []}
@@ -1488,84 +1497,117 @@ async def surface_new_candidates(*, today: "date | None" = None, dry_run: bool =
     ctx = await _load_page_context(pool, recent) if recent else {
         "live": {}, "same_news": {}, "pct": {}, "visibility": {}, "exclusions": {}, "cooldowns": set()}
 
-    # Two or more keys paging the same D share one event: each widened name stays only on the
-    # page of the group it belongs to (`assign_same_news`; a quantum page must not list cyber).
-    same_news_x: dict[str, list[str]] = {}
-    same_news_off: dict[str, list[str]] = {}
-    by_day: dict = {}
+    # Two or more keys that PAGE on the same D share one event: each widened name stays only on
+    # the page of the group it belongs to (`assign_same_news`; a quantum page must not list
+    # cyber). Who pages is first decided on every key's OWN list — exactly the single-group
+    # run — and only those keys split; a key that is silent that night (a one-name key, an
+    # already-surfaced one) never takes a name off a page or gains one. A key that goes
+    # silent BECAUSE of the split stays silent (decided on the split it lost names under: it
+    # paged only on the other event's names) and leaves the set; the rest re-split from the
+    # ORIGINAL lists, so the names it held return to the pages still going out.
+    orig_same_news = {k: list(v) for k, v in ctx["same_news"].items()}
+    theme_members_of: dict[str, set] = {}
     for g in recent:
-        by_day.setdefault(g["last_named_date"], []).append(g)
-    for day, gs in by_day.items():
-        if len(gs) < 2:
-            continue
-        entries = []
-        for g in gs:
-            m, theme_members = g.get("match"), set()
-            if m:
-                live_name = _live_name_for(m["theme_name"], ctx["live"], aliases)
-                theme_members = ({str(t).upper() for t in ctx["live"].get(live_name, [])} if live_name
-                                 else {t for _, mem in member_idx.get(m["theme_name"], []) for t in mem})
-            entries.append({"key": g["key"], "N": {str(t).upper() for t in g["tickers"]},
-                            "S": {t for d, t in g["mentions"] if d == day}, "T": theme_members,
-                            "W": ctx["same_news"].get(g["key"], [])})
-        for key, res in assign_same_news(entries).items():
-            ctx["same_news"][key] = res["W"]
-            same_news_x[key], same_news_off[key] = res["X"], res["off"]
+        m, tm = g.get("match"), set()
+        if m:
+            live_name = _live_name_for(m["theme_name"], ctx["live"], aliases)
+            tm = ({str(t).upper() for t in ctx["live"].get(live_name, [])} if live_name
+                  else {str(t).upper() for _, mem in member_idx.get(m["theme_name"], []) for t in mem})
+        theme_members_of[g["key"]] = tm
 
-    decisions: dict[str, dict] = {}
-    for g in groups + singles:
-        if (g["key"], g["last_named_date"]) in paged_pairs:
-            decisions[g["key"]] = {"bucket": BUCKET_SILENT, "theme": None, "participation": None,
-                                   "reason": f"already paged for {g['last_named_date']}",
-                                   "sets": group_day_sets(g), "held": [], "also_in": [], "gated": False}
-            continue
-        m = g.get("match")
-        match_name = m["theme_name"] if m else None
-        echo = False
-        if m is not None:
-            name_best, _ = match_theme(g, first_seen, None)
-            echo = name_best is not None and (
-                name_best["theme_name"] == match_name
-                or name_best["theme_name"] in aliases.get(match_name, ()))
-        decisions[g["key"]] = classify_group(
-            g, today=today, same_news=ctx["same_news"].get(g["key"]), match_name=match_name,
-            match_live_name=_live_name_for(match_name, ctx["live"], aliases) if match_name else None,
-            echo=echo, live_themes=ctx["live"], pct=ctx["pct"].get(g["last_named_date"], {}),
-            same_news_other=same_news_x.get(g["key"]), same_news_off=same_news_off.get(g["key"]))
-
-    # Which decisions actually page, after the dedupe rules.
-    to_page: list[tuple[dict, dict]] = []
-    for g in groups + singles:
-        dec = decisions[g["key"]]
-        if dec["bucket"] == BUCKET_SAME_MOVE:
-            members = ctx["live"].get(dec["theme"], [])
-            dec["add"], dec["where"] = addable_names(
-                dec["theme"], members, sorted(dec["sets"]["N"] - set(members)) + dec["sets"]["W"],
-                live_themes=ctx["live"], exclusions=ctx["exclusions"], cooldowns=ctx["cooldowns"],
-                visibility=ctx["visibility"])
-            if dec["sets"]["X"]:
-                # Display only: where each unowned same-news name sits; never an Add candidate.
-                _, x_where = addable_names(
-                    dec["theme"], members, dec["sets"]["X"], live_themes=ctx["live"],
-                    exclusions=ctx["exclusions"], cooldowns=ctx["cooldowns"],
-                    visibility=ctx["visibility"])
-                for t, why in x_where.items():
-                    dec["where"][t] = ("same news, no theme of ours" if why == "no theme" else why)
-            blocked = _same_move_blocked(dec["theme"], dec["sets"]["D"], dec["add"], pages + [
-                {"bucket": BUCKET_SAME_MOVE, "theme_name": d["theme"], "trigger_date": d["sets"]["D"],
-                 "add_tickers": d.get("add", [])} for _, d in to_page if d["bucket"] == BUCKET_SAME_MOVE])
-            if blocked:
-                dec.update(bucket=BUCKET_SILENT, reason=f"{dec['reason']}; not paged — {blocked}")
+    def _decide(split: dict) -> dict[str, dict]:
+        decs: dict[str, dict] = {}
+        for g in groups + singles:
+            if (g["key"], g["last_named_date"]) in paged_pairs:
+                decs[g["key"]] = {"bucket": BUCKET_SILENT, "theme": None, "participation": None,
+                                  "reason": f"already paged for {g['last_named_date']}",
+                                  "sets": group_day_sets(g), "held": [], "also_in": [], "gated": False}
                 continue
-            to_page.append((g, dec))
-        elif dec["bucket"] in PROMOTE_BUCKETS:
-            if g["key"] in surfaced:
-                dec.update(bucket=BUCKET_SILENT, reason="already surfaced")
-            elif dec["bucket"] in (BUCKET_NONE, BUCKET_SPANS) and g["key"] in same_move_keys:
-                dec.update(bucket=BUCKET_SILENT,
-                           reason="already paged as a rally inside one of our themes")
-            else:
-                to_page.append((g, dec))
+            m = g.get("match")
+            match_name = m["theme_name"] if m else None
+            echo = False
+            if m is not None:
+                name_best, _ = match_theme(g, first_seen, None)
+                echo = name_best is not None and (
+                    name_best["theme_name"] == match_name
+                    or name_best["theme_name"] in aliases.get(match_name, ()))
+            res = split.get(g["key"])
+            decs[g["key"]] = classify_group(
+                g, today=today,
+                same_news=res["W"] if res is not None else orig_same_news.get(g["key"]),
+                match_name=match_name,
+                match_live_name=_live_name_for(match_name, ctx["live"], aliases) if match_name else None,
+                echo=echo, live_themes=ctx["live"], pct=ctx["pct"].get(g["last_named_date"], {}),
+                same_news_other=res["X"] if res is not None else None,
+                same_news_off=res["off"] if res is not None else None)
+        return decs
+
+    def _select(decs: dict[str, dict]) -> list[tuple[dict, dict]]:
+        """Which decisions actually page, after the dedupe rules (mutates `decs`)."""
+        chosen: list[tuple[dict, dict]] = []
+        for g in groups + singles:
+            dec = decs[g["key"]]
+            if dec["bucket"] == BUCKET_SAME_MOVE:
+                members = ctx["live"].get(dec["theme"], [])
+                dec["add"], dec["where"] = addable_names(
+                    dec["theme"], members, sorted(dec["sets"]["N"] - set(members)) + dec["sets"]["W"],
+                    live_themes=ctx["live"], exclusions=ctx["exclusions"], cooldowns=ctx["cooldowns"],
+                    visibility=ctx["visibility"])
+                if dec["sets"]["X"]:
+                    # Display only: where each unowned same-news name sits; never an Add candidate.
+                    _, x_where = addable_names(
+                        dec["theme"], members, dec["sets"]["X"], live_themes=ctx["live"],
+                        exclusions=ctx["exclusions"], cooldowns=ctx["cooldowns"],
+                        visibility=ctx["visibility"])
+                    for t, why in x_where.items():
+                        dec["where"][t] = ("same news, no theme of ours" if why == "no theme" else why)
+                blocked = _same_move_blocked(dec["theme"], dec["sets"]["D"], dec["add"], pages + [
+                    {"bucket": BUCKET_SAME_MOVE, "theme_name": d["theme"], "trigger_date": d["sets"]["D"],
+                     "add_tickers": d.get("add", [])} for _, d in chosen if d["bucket"] == BUCKET_SAME_MOVE])
+                if blocked:
+                    dec.update(bucket=BUCKET_SILENT, reason=f"{dec['reason']}; not paged — {blocked}")
+                    continue
+                chosen.append((g, dec))
+            elif dec["bucket"] in PROMOTE_BUCKETS:
+                if g["key"] in surfaced:
+                    dec.update(bucket=BUCKET_SILENT, reason="already surfaced")
+                elif dec["bucket"] in (BUCKET_NONE, BUCKET_SPANS) and g["key"] in same_move_keys:
+                    dec.update(bucket=BUCKET_SILENT,
+                               reason="already paged as a rally inside one of our themes")
+                else:
+                    chosen.append((g, dec))
+        return chosen
+
+    def _split(pager_keys: set) -> dict[str, dict]:
+        by_day: dict = {}
+        for g in recent:
+            if g["key"] in pager_keys:
+                by_day.setdefault(g["last_named_date"], []).append(g)
+        split: dict[str, dict] = {}
+        for day, gs in by_day.items():
+            if len(gs) < 2:
+                continue
+            split.update(assign_same_news([
+                {"key": g["key"], "N": {str(t).upper() for t in g["tickers"]},
+                 "S": {t for d, t in g["mentions"] if d == day}, "T": theme_members_of[g["key"]],
+                 "W": orig_same_news.get(g["key"], [])} for g in gs]))
+        return split
+
+    decisions = _decide({})
+    to_page = _select(decisions)
+    pagers = {g["key"] for g, _ in to_page}
+    pinned: dict[str, dict] = {}
+    split = _split(pagers)
+    while split or pinned:          # the set only shrinks, so this ends
+        eff = {**split, **pinned}
+        decisions = _decide(eff)
+        to_page = _select(decisions)
+        dropped = pagers - {g["key"] for g, _ in to_page}
+        if not dropped:
+            break
+        pinned.update({k: eff[k] for k in dropped if k in eff})
+        pagers -= dropped
+        split = _split(pagers)
 
     refresh = [g for g in groups + singles
                if g["key"] in surfaced and (today - g["last_named_date"]).days <= SEED_REFRESH_DAYS
