@@ -1866,3 +1866,36 @@ def test_a_group_that_paged_only_on_the_other_events_names_goes_silent_and_hands
         assert tk in text
     audit = [e for e in events if e[0] == "audit"][-1][3]
     assert "quantum-computing-sector" in audit and "same-day split: off=" in audit
+
+
+def _two_group_next_night(monkeypatch, **kw):
+    events = _surface_fixture(monkeypatch, _cyber_rows() + _quantum_rows(), _hist_two_groups(),
+                              live={_CYBER: _CYBER16}, news=_real_news(monkeypatch),
+                              pct={_D1203: _PCT_RALLY}, **kw)
+    return events, asyncio.run(jnt.surface_new_candidates(today=_D(2026, 12, 4)))
+
+
+def test_a_group_paged_on_an_earlier_night_still_owns_its_names_that_day(monkeypatch):
+    """Cyber paged for 12-03 on 12-03; quantum (12-03 too) pages the next night: its seed is
+    still quantum's own — the paged key owns its names on D, it is not re-decided."""
+    events, out = _two_group_next_night(monkeypatch, pages=[_page("cybersecurity-sector-rally", _D1203)])
+    assert [(f["key"], f["tickers"]) for f in out["fired"]] == [
+        ("quantum-computing-sector", ["IONQ", "QNT", "RGTI"])]
+    assert [e[3] for e in events if e[0] == "seed"] == [["IONQ", "QNT", "RGTI"]]
+
+
+def test_a_refresh_only_seed_drops_the_paging_groups_names_and_takes_nothing_off_its_page(monkeypatch):
+    """Quantum is already surfaced (silent tonight, its seed refreshed); cyber pages. The
+    refreshed seed holds no cyber stock, and the cyber page is the single-group page."""
+    events, out = _two_group_next_night(
+        monkeypatch, surfaced={"quantum-computing-sector"},
+        pages=[_page("quantum-computing-sector", _D(2026, 11, 30), bucket=jnt.BUCKET_RETIRED,
+                     theme="Quantum Computing Pure-Plays")])
+    assert [e[3] for e in events if e[0] == "seed"] == [["IONQ", "QNT", "RGTI"]]
+    page = next(e for e in events if e[0] == "page")[1]
+    alone = _surface_fixture(monkeypatch, _cyber_rows(), _hist_two_groups(), live={_CYBER: _CYBER16},
+                             news=_real_news(monkeypatch), pct={_D1203: _PCT_RALLY})
+    asyncio.run(jnt.surface_new_candidates(today=_D(2026, 12, 4)))
+    page_alone = next(e for e in alone if e[0] == "page")[1]
+    assert page["bucket"] == jnt.BUCKET_SAME_MOVE and {"IONQ", "RGTI"} <= set(page["add_tickers"])
+    assert page["add_tickers"] == page_alone["add_tickers"] and _sends(events)[0][1] == _sends(alone)[0][1]

@@ -1507,7 +1507,13 @@ async def surface_new_candidates(*, today: "date | None" = None, dry_run: bool =
     # ORIGINAL lists, so the names it held return to the pages still going out.
     orig_same_news = {k: list(v) for k, v in ctx["same_news"].items()}
     theme_members_of: dict[str, set] = {}
-    for g in recent:
+    # A key ALREADY paged for its D (a past night) still owns its names on D: a group that pages
+    # that day later must not carry them (owners only — it is not re-decided, its own list is []).
+    paged_on: dict = {}
+    for g in groups + singles:
+        if (g["key"], g["last_named_date"]) in paged_pairs:
+            paged_on.setdefault(g["last_named_date"], []).append(g)
+    for g in recent + [g for gs in paged_on.values() for g in gs]:
         m, tm = g.get("match"), set()
         if m:
             live_name = _live_name_for(m["theme_name"], ctx["live"], aliases)
@@ -1578,6 +1584,19 @@ async def surface_new_candidates(*, today: "date | None" = None, dry_run: bool =
                     chosen.append((g, dec))
         return chosen
 
+    def _assign_day(gs: list[dict], day, extra: "list[dict]" = ()) -> dict[str, dict]:
+        """`assign_same_news` for the keys `gs` on `day` plus `extra` and the keys already
+        paged for it; returns only `gs`' results ({} when fewer than two groups share the day)."""
+        others = [o for o in list(extra) + paged_on.get(day, []) if o not in gs]
+        entries = [{"key": g["key"], "N": {str(t).upper() for t in g["tickers"]},
+                    "S": {t for d, t in g["mentions"] if d == day}, "T": theme_members_of[g["key"]],
+                    "W": orig_same_news.get(g["key"], [])}
+                   for g in gs + others]
+        if len(entries) < 2:
+            return {}
+        res = assign_same_news(entries)
+        return {g["key"]: res[g["key"]] for g in gs}
+
     def _split(pager_keys: set) -> dict[str, dict]:
         by_day: dict = {}
         for g in recent:
@@ -1585,12 +1604,7 @@ async def surface_new_candidates(*, today: "date | None" = None, dry_run: bool =
                 by_day.setdefault(g["last_named_date"], []).append(g)
         split: dict[str, dict] = {}
         for day, gs in by_day.items():
-            if len(gs) < 2:
-                continue
-            split.update(assign_same_news([
-                {"key": g["key"], "N": {str(t).upper() for t in g["tickers"]},
-                 "S": {t for d, t in g["mentions"] if d == day}, "T": theme_members_of[g["key"]],
-                 "W": orig_same_news.get(g["key"], [])} for g in gs]))
+            split.update(_assign_day(gs, day))
         return split
 
     decisions = _decide({})
@@ -1598,6 +1612,7 @@ async def surface_new_candidates(*, today: "date | None" = None, dry_run: bool =
     pagers = {g["key"] for g, _ in to_page}
     pinned: dict[str, dict] = {}
     split = _split(pagers)
+    eff: dict[str, dict] = {}
     while split or pinned:          # the set only shrinks, so this ends
         eff = {**split, **pinned}
         decisions = _decide(eff)
@@ -1640,7 +1655,17 @@ async def surface_new_candidates(*, today: "date | None" = None, dry_run: bool =
     # a page row keeps the NAME that page's button carries.
     for g in refresh:
         prior = page_seed.get(g["key"]) or {}
-        tickers = sorted(set(g["tickers"]) | decisions[g["key"]]["sets"]["G"]
+        # A refresh-only key (silent tonight) keeps the names it owns against the groups paging
+        # (or paged) that day; it never takes a name off a page (`gs` = it alone).
+        g_sets = decisions[g["key"]]["sets"]
+        g_w = g_sets["W"]
+        if g["key"] not in eff and g in recent:
+            day_pagers = [p for p, _ in to_page
+                          if p["last_named_date"] == g["last_named_date"] and p is not g]
+            mine = _assign_day([g], g["last_named_date"], extra=day_pagers)
+            if mine:
+                g_w = mine[g["key"]]["W"]
+        tickers = sorted(set(g["tickers"]) | g_sets["N"] | set(g_w)
                          | {str(t).upper() for t in (prior.get("event_tickers") or [])})
         try:
             async with pool.acquire() as conn:

@@ -386,6 +386,10 @@ or `|N|` reaches 3 for the first time on `D`. First hit wins (`classify_group`, 
   `N` group only. Unmatched groups have no `T`. A key that goes silent BECAUSE of the split
   (it was theme-sized only on the other event's names) stays silent, and the remaining keys
   re-split from their original lists, so the names it held return to the pages still going out.
+  A key ALREADY paged for `D` on an earlier night still owns its `N`/`T` names on `D` (and
+  counts toward "2+"): a group paging that day later never carries them. A key that only
+  refreshes its seed (already surfaced, silent tonight) never takes a name off a page, but its
+  refreshed seed keeps only the names assigned to it against the groups paging that day.
   Consequence (rule as written): on a day two groups page, a name neither owns loses its Add
   button on the page that found it, even when the two events are unrelated.
   Expected 12-03: the quantum seed holds no CRWD/FFIV/FTNT/NET; IONQ/QNT/RGTI sit on the quantum
