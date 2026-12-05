@@ -2764,3 +2764,12 @@ EVIDENCE:
 - Blind Opus recompute with its own code matched every cell checked; `v1_gates` output identical old vs new on 5,649 rows (live path unchanged, readings not wired in).
 - Live switch: brought to him in chat 12-04 with row B1; recommendation is no switch (below the bar).
 NOTE: VOR (his "wide flat range" negative) also reads flat; a ~1.0 ADR band would split BB from VOR but is a second setting fitted to two charts, not added. 2021-23 buys were looked at after the band was chosen (disclosed in the test log). Wide-stop refusals from the 12-02 note were not scored (not in the DoD).
+
+## #790 — reopened items closed: pre-registered weekly reading + wide-stop refusal scored (2026-12-05)
+BAR: "a scoreboard row for the pre-registered weekly reading with fewer than 10% of list rows unscored and BB read on it, and a scoreboard row for the wide-stop refusal (his buys refused / names refused a night); any live switch goes to him with those rows (CHANGE_PROCESS)"
+EVIDENCE:
+- Rows B2 (weekly swings, 26 weeks, 2-week pivots: 5.7% unscored) and B3 (weekly flat, 16 weeks, 1-week pivots: 9.8% unscored) in `docs/analysis/breakout_scoreboard.md`; grid frozen from coverage only in `scripts/probes/_790_weekly_widestop_1205/prereg.md` (commit 0d1ee01c, an ancestor of the first score commit db0f4ca3). Best +2.2 points vs the +10 bar.
+- BB read on both primaries on all 13 list sessions 11-12..12-01 (yfinance fixture `bb_bars_2026-12-01.psv`): passes both.
+- Row R1: the stop-too-wide refusal refuses 15 of his 169 firing buys, 0 big winners, 6 names a night of 54 eligible (level lifted to the open; minute check on 116 buys agrees on 109); the list-level 42 is shown as an artifact.
+- Blind Opus recount with its own code (77615a7d, committed before reading the first output) matched every weekly cell; wide-stop mismatch traced to the zero-range abstain (2e8186b6).
+- Live switch: brought to him in chat 12-05 with B2/B3/R1; recommendation is no switch (below the bar; the wide-stop refusal costs few of his buys).
