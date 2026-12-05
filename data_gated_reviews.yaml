@@ -13279,6 +13279,7 @@ reviews:
     discriminates_on: [api_usage.caller, api_usage.stop_reason]
     zero_verdict: "2026-10-05 WAITING — a cost watch: zero is the healthy reading (every night 09-14..10-02 under $0.51, no truncations); it fires on the first night over $1.00 or the first truncated call."
   - review_id: alert_rank_shadow_out_of_sample
+    resolution_2026_12_04: "RUNNING READ 2026-12-04 (scripts/probes/_reviews_1204/alert_rank_shadow_out_of_sample/score.out, recipe unchanged): 49 sessions, 119 rows, 112 matured at 5 days, 74 at 20 days. 5-day EOD rank: top quartile 0 of 12 reached 8x ADR vs 3 of 100 for the rest; 9 of 12 top broke the day-0 low (LOSS both directions); 09:45 rank same (0 of 14). 20-day: top 1 of 9 vs rest 3 of 65, but 6 of 9 top broke the low (LOSS). Verdict unchanged: the ranking does not pick the tail out of sample (records only, never acting)."
     resolution_2026_12_01_evening: "NOT RE-READ 2026-12-01 evening: 46 sessions — the new one is today's first new-scale alerts (MSTR, CBRS); neither matures at 5 days until 12-08, so no cell can move; the 11-29 read stands. Re-read when they mature."
     resolution_2026_12_01: "NOT RE-READ 2026-12-01: 45 sessions, the same 45 as the 11-29 running read — no new out-of-sample alert_date since 11-24 (no EP alert); the 11-29 read stands."
     resolution_2026_11_29: "RUNNING READ 2026-11-29 (scripts/probes/_reviews_1129/alert_rank_shadow_out_of_sample/score.out, recipe unchanged): 45 sessions, 112 rows, 101 matured at 5 days, 62 at 20 days. 5-day cells unchanged: top quartile 0 of 11 reached 8x ADR vs 3 of 90 for the rest; 8 of 11 top broke the day-0 low. Verdict unchanged: the rule does not hold out of sample (records only, never acting)."
@@ -14759,7 +14760,21 @@ reviews:
       of the 23 fires since 09-03 never scoreable, 12-01 reads about 26 and the predicate, not a new date, holds the review
       until 30 (about 12-08 to 12-10 at 0.8 fires per session). Next read 2026-12-01, the same morning as the 616 sibling;
       one read, no interim. Nothing flipped; the stop is the operator's call (THE LINE).
-    status: pending
+    resolution_2026_12_04: >-
+      READ 2026-12-04, DONE (scripts/probes/_reviews_1204/545/: score.out by a Sonnet analyst, verify.out by a blind Opus
+      recompute from scratch, every number matched). Predicate 31 >= 30. Judged = 31 ep_low_reclaim first attempts fired
+      09-02..11 with 20 sessions elapsed and all three trail arms settled. Trail arm, R per fire: 0.25xADR -0.67 (median -1,
+      5 winners of 31, drop-best -0.76) vs incumbent -0.87 (2 winners) vs 0.75xADR -0.15 (11 winners; ONON +7.58R tail,
+      drop-best -0.41). Hold-only: 0.25xADR -1.00 on all 31 (identical to the incumbent), 0.75xADR -0.71. Paired: 0.25 vs
+      incumbent trail 6 wins / 24 ties / 1 loss (+0.20); 0.25 vs 0.75 trail 5 / 16 / 10 (-0.52). Month: Sep -0.72, Oct -0.90,
+      Nov -0.07 (n=6). Censored 6 (DFTX, SRRK certain day-0 stop-outs; ERO, CIFR, ACN, SMCI touched the stop intraday,
+      bounded at -1R): judged+censored 0.25 trail -0.72 (n=37); even at +2R for the four uncertain it stays ~-0.40.
+      Backfill single-attempt leg (quoted, not pooled): -0.71R trail / -0.58R hold. VERDICT: negative and consistent with the
+      backfill -> a single 0.25xADR try is not viable alone. The #545 chained-retry candidate stays untested prospectively
+      (needs a recorder chaining off each variant's own stop-out — a separate operator decision, not implied here). Nothing
+      flipped; the stop is the operator's call (THE LINE). Side-note for the #616 sibling read (not this question): 0.75xADR
+      trail is the best arm on these same fires.
+    status: done
     kind: accrual
     added_on: 2026-09-02
     action_when_ready: >-

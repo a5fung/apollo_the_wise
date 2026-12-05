@@ -1,0 +1,81 @@
+rows 81
+spy_after>=20 38 judged 31 spy<20 43
+inc_trail missing in judged 0
+inc_hold missing in judged 0
+025_trail missing in judged 0
+025_hold missing in judged 0
+075_trail missing in judged 0
+075_hold missing in judged 0
+
+JUDGED
+inc_trail n=31 mean=-0.870 med=-1.000 sum=-26.96 win=2 dropbest=-0.930
+inc_hold n=31 mean=-1.000 med=-1.000 sum=-31.00 win=0 dropbest=-1.000
+025_trail n=31 mean=-0.670 med=-1.000 sum=-20.76 win=5 dropbest=-0.757
+025_hold n=31 mean=-1.000 med=-1.000 sum=-31.00 win=0 dropbest=-1.000
+075_trail n=31 mean=-0.153 med=-1.000 sum=-4.73 win=11 dropbest=-0.410
+075_hold n=31 mean=-0.713 med=-1.000 sum=-22.10 win=2 dropbest=-0.934
+
+PAIRED
+025t-inct n=31 W=6 T=24 L=1 mean=+0.200
+025h-inch n=31 W=0 T=31 L=0 mean=+0.000
+025t-075t n=31 W=5 T=16 L=10 mean=-0.517
+025h-075h n=31 W=0 T=29 L=2 mean=-0.287
+
+MONTH
+2026-09 12
+   inc_trail n=12 mean=-0.931 med=-1.000 sum=-11.17 win=0 dropbest=-0.969
+   inc_hold n=12 mean=-1.000 med=-1.000 sum=-12.00 win=0 dropbest=-1.000
+   025_trail n=12 mean=-0.717 med=-1.000 sum=-8.61 win=2 dropbest=-0.852
+   025_hold n=12 mean=-1.000 med=-1.000 sum=-12.00 win=0 dropbest=-1.000
+   075_trail n=12 mean=+0.249 med=-0.566 sum=+2.99 win=4 dropbest=-0.418
+   075_hold n=12 mean=-0.258 med=-1.000 sum=-3.10 win=2 dropbest=-0.819
+2026-10 13
+   inc_trail n=13 mean=-0.902 med=-1.000 sum=-11.73 win=1 dropbest=-1.000
+   inc_hold n=13 mean=-1.000 med=-1.000 sum=-13.00 win=0 dropbest=-1.000
+   025_trail n=13 mean=-0.901 med=-1.000 sum=-11.71 win=1 dropbest=-1.000
+   025_hold n=13 mean=-1.000 med=-1.000 sum=-13.00 win=0 dropbest=-1.000
+   075_trail n=13 mean=-0.377 med=-1.000 sum=-4.90 win=5 dropbest=-0.511
+   075_hold n=13 mean=-1.000 med=-1.000 sum=-13.00 win=0 dropbest=-1.000
+2026-11 6
+   inc_trail n=6 mean=-0.676 med=-1.000 sum=-4.06 win=1 dropbest=-1.000
+   inc_hold n=6 mean=-1.000 med=-1.000 sum=-6.00 win=0 dropbest=-1.000
+   025_trail n=6 mean=-0.073 med=-1.000 sum=-0.44 win=2 dropbest=-0.479
+   025_hold n=6 mean=-1.000 med=-1.000 sum=-6.00 win=0 dropbest=-1.000
+   075_trail n=6 mean=-0.469 med=-1.000 sum=-2.81 win=2 dropbest=-0.693
+   075_hold n=6 mean=-1.000 med=-1.000 sum=-6.00 win=0 dropbest=-1.000
+
+CENSORED
+CRWD 2026-09-02 o025= unscoreable r025t=  r025h=  stop025=  low= 200.6 close= 203.42 inct= -1 inch= -1 075t= -0.4131 075h= 7.9934  
+DFTX 2026-09-17 o025= unscoreable r025t=  r025h=  stop025= 39.072085213971725 low= 38.02 close= 38.68 inct= -0.3004 inch= -1 075t=  075h=  low<=s025 close<s025
+ERO 2026-09-22 o025= unscoreable r025t=  r025h=  stop025= 36.264869273634005 low= 35.455 close= 37.29 inct= -0.1893 inch= -0.7515 075t= -1 075h= -1 low<=s025 
+SRRK 2026-09-23 o025= unscoreable r025t=  r025h=  stop025= 51.09683798167229 low= 49.25 close= 49.85 inct= -0.3093 inch= -1 075t=  075h=  low<=s025 close<s025
+CIFR 2026-10-02 o025= unscoreable r025t=  r025h=  stop025= 15.681378782440216 low= 15.35 close= 15.71 inct= -0.2783 inch= -1 075t= -0.306 075h= -1 low<=s025 
+ACN 2026-10-12 o025= unscoreable r025t=  r025h=  stop025= 213.6742538127714 low= 210 close= 214.87 inct= 0.861 inch= 1.7007 075t=  075h=  low<=s025 
+SMCI 2026-10-27 o025=  r025t=  r025h=  stop025= 34.69817701664151 low= 33.23 close= 35.09 inct= -0.0365 inch= -1 075t=  075h=  low<=s025 
+censored ex-CRWD 6
+025_trail judged+cens@-1 n=37 mean=-0.723 med=-1.000 sum=-26.76 win=5 dropbest=-0.798
+025_hold judged+cens@-1 n=37 mean=-1.000 med=-1.000 sum=-37.00 win=0 dropbest=-1.000
+inc_trail on 37 where present n=37 mean=-0.735 med=-1.000 sum=-27.21 win=3 dropbest=-0.782
+inc_hold on 37 where present n=37 mean=-0.920 med=-1.000 sum=-34.05 win=1 dropbest=-0.993
+025_trail on 37 where present n=31 mean=-0.670 med=-1.000 sum=-20.76 win=5 dropbest=-0.757
+025_hold on 37 where present n=31 mean=-1.000 med=-1.000 sum=-31.00 win=0 dropbest=-1.000
+075_trail on 37 where present n=33 mean=-0.183 med=-1.000 sum=-6.04 win=11 dropbest=-0.425
+075_hold on 37 where present n=33 mean=-0.730 med=-1.000 sum=-24.10 win=2 dropbest=-0.938
+
+ODDITIES
+day0_resolved empty in judged 12
+inc trail!=hold in judged 4
+025 hold != inc hold 0
+  AGX 2026-09-09 ['-1', '-1', '0.1766', '-1', '0.0589', '-1'] t
+  QCOM 2026-09-10 ['-1', '-1', '-1', '-1', '1.437', '0.9886'] t
+  INTC 2026-09-28 ['-1', '-1', '0.7633', '-1', '0.2544', '-1'] t
+  ONON 2026-09-28 ['-1', '-1', '-1', '-1', '7.5788', '5.914'] t
+  NU 2026-10-14 ['0.2692', '-1', '0.2859', '-1', '0.0953', '-1'] 
+  SNPS 2026-10-15 ['-1', '-1', '-1', '-1', '0.2268', '-1'] t
+  SBAC 2026-10-27 ['-1', '-1', '-1', '-1', '1.2334', '-1'] t
+  CLS 2026-10-30 ['-1', '-1', '-1', '-1', '0.2005', '-1'] t
+  INIO 2026-10-30 ['-1', '-1', '-1', '-1', '0.3449', '-1'] t
+  FN 2026-11-04 ['-1', '-1', '1.6074', '-1', '0.5358', '-1'] t
+  SOFI 2026-11-05 ['0.9425', '-1', '1.9519', '-1', '0.6506', '-1'] 
+dup ticker/ep []
+fire_date min 2026-09-02

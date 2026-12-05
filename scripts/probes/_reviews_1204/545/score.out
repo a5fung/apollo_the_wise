@@ -1,0 +1,77 @@
+total rows 81 spy_after>=20 38 JUDGED 31 censored(0.25 empty) 7 [('CRWD', '2026-09-02'), ('DFTX', '2026-09-17'), ('ERO', '2026-09-22'), ('SRRK', '2026-09-23'), ('CIFR', '2026-10-02'), ('ACN', '2026-10-12'), ('SMCI', '2026-10-27')]
+
+== JUDGED, all arms N= 31
+arm                N     mean   median       sum winners  drop-best
+incumbent trail   31   -0.870   -1.000   -26.957       2     -0.930
+incumbent hold    31   -1.000   -1.000   -31.000       0     -1.000
+0.25 trail        31   -0.670   -1.000   -20.764       5     -0.757
+0.25 hold         31   -1.000   -1.000   -31.000       0     -1.000
+0.75 trail        31   -0.153   -1.000    -4.729      11     -0.410
+0.75 hold         31   -0.713   -1.000   -22.097       2     -0.934
+
+== PAIRED on judged
+0.25 trail - incumbent trail   n=31 wins 6 ties 24 losses 1 mean 0.200
+0.25 hold - incumbent hold     n=31 wins 0 ties 31 losses 0 mean 0.000
+0.25 trail - 0.75 trail        n=31 wins 5 ties 16 losses 10 mean -0.517
+0.25 hold - 0.75 hold          n=31 wins 0 ties 29 losses 2 mean -0.287
+
+== MONTH SPLIT (judged)
+
+== 2026-09 N= 12
+arm                N     mean   median       sum winners  drop-best
+incumbent trail   12   -0.931   -1.000   -11.169       0     -0.969
+incumbent hold    12   -1.000   -1.000   -12.000       0     -1.000
+0.25 trail        12   -0.717   -1.000    -8.609       2     -0.852
+0.25 hold         12   -1.000   -1.000   -12.000       0     -1.000
+0.75 trail        12    0.249   -0.566     2.986       4     -0.418
+0.75 hold         12   -0.258   -1.000    -3.097       2     -0.819
+
+== 2026-10 N= 13
+arm                N     mean   median       sum winners  drop-best
+incumbent trail   13   -0.902   -1.000   -11.731       1     -1.000
+incumbent hold    13   -1.000   -1.000   -13.000       0     -1.000
+0.25 trail        13   -0.901   -1.000   -11.714       1     -1.000
+0.25 hold         13   -1.000   -1.000   -13.000       0     -1.000
+0.75 trail        13   -0.377   -1.000    -4.902       5     -0.511
+0.75 hold         13   -1.000   -1.000   -13.000       0     -1.000
+
+== 2026-11 N= 6
+arm                N     mean   median       sum winners  drop-best
+incumbent trail    6   -0.676   -1.000    -4.058       1     -1.000
+incumbent hold     6   -1.000   -1.000    -6.000       0     -1.000
+0.25 trail         6   -0.073   -1.000    -0.441       2     -0.479
+0.25 hold          6   -1.000   -1.000    -6.000       0     -1.000
+0.75 trail         6   -0.469   -1.000    -2.814       2     -0.693
+0.75 hold          6   -1.000   -1.000    -6.000       0     -1.000
+
+== CENSORED (spy>=20, 0.25 arm empty)
+CRWD 2026-09-02 day_low 200.6 stop025 (none) close 203.42 inc_trail -1.0 r075 -0.4131 r_075hold 7.9934
+DFTX 2026-09-17 day_low 38.02 stop025 39.072085213971725 close 38.68 inc_trail -0.3004 r075 None r_075hold None
+ERO 2026-09-22 day_low 35.455 stop025 36.264869273634005 close 37.29 inc_trail -0.1893 r075 -1.0 r_075hold -1.0
+SRRK 2026-09-23 day_low 49.25 stop025 51.09683798167229 close 49.85 inc_trail -0.3093 r075 None r_075hold None
+CIFR 2026-10-02 day_low 15.35 stop025 15.681378782440216 close 15.71 inc_trail -0.2783 r075 -0.306 r_075hold -1.0
+ACN 2026-10-12 day_low 210 stop025 213.6742538127714 close 214.87 inc_trail 0.861 r075 None r_075hold None
+SMCI 2026-10-27 day_low 33.23 stop025 34.69817701664151 close 35.09 inc_trail -0.0365 r075 None r_075hold None
+(CRWD 09-02 in this list = excluded by design, recorded pre-0.25 column)
+censored excl CRWD: 6
+
+== 0.25 arm: judged vs judged + censored(excl CRWD) at -1R
+0.25 trail  judged N=31 mean -0.670 | +censored@-1R N=37 mean -0.723 sum -26.764 median -1.000 winners 5
+0.25 hold   judged N=31 mean -1.000 | +censored@-1R N=37 mean -1.000 sum -37.000 median -1.000 winners 0
+same 31+6 fires, incumbent/0.75 where known:
+  incumbent trail  N=37 mean -0.735 sum -27.210
+  incumbent hold   N=37 mean -0.920 sum -34.051
+  0.75 trail       N=33 mean -0.183 sum -6.035
+  0.75 hold        N=33 mean -0.730 sum -24.097
+
+Backfill (quote only, never pooled): single 0.25 attempt -0.71R trail / -0.58R hold per fire, 46 ex-May names
+
+== ODDITIES
+incumbent realized_r_trail != realized_r count (judged): 4
+0.25 hold values not in {-1}: 0 of 31
+0.75 hold values not -1: 2
+judged w/ day0_resolved empty: 12
+big winners: [('ONON', '2026-09-28', -1.0, -1.0, 7.5788)]
+rows spy>=20 with 0.25 present but incumbent empty: []
+judged missing 075 but 025 present: []
+dup tickers on same fire_date: []
