@@ -476,25 +476,123 @@ def _full_window_after_tuesday(blind_idx=None):
     return bars, days
 
 
-@pytest.mark.asyncio
-async def test_a_full_window_with_a_blind_session_is_held_before_no_reentry(monkeypatch):
-    """The 20-session window after the stop-out has elapsed with no fire, but ONE session
-    needed minutes that never came — a re-entry may be hiding there (where all of #545's
-    R sits). The terminal 'no_reentry' is held for retries; after CHAIN_BLIND_RETRY_DAYS
-    it is stamped WITH its blind count, which the review predicate excludes."""
-    bars, days = _full_window_after_tuesday(blind_idx=19)
-    today = days[20]
-    store, _ = _run(monkeypatch, triggers=[_first_trigger()], window=bars, minutes={}, today=today)
-    store.rows.append(_settled_head())
-    out = await des.run_delayed_entry_shadow(today)
-    assert store.rows[0]["chain_next"] is None and out["chain_blind_held"] == 1
+def _settled_on(d):
+    return datetime(d.year, d.month, d.day, 22, 0, tzinfo=_UTC)   # 18:00 ET, same date
 
-    monkeypatch.undo()
+
+async def _blind_run(monkeypatch, bars, today, settled_at):
     store, _ = _run(monkeypatch, triggers=[_first_trigger()], window=bars, minutes={}, today=today)
-    store.rows.append(_settled_head(settled_at=datetime(2026, 9, 1, 22, 0, tzinfo=_UTC)))
+    store.rows.append(_settled_head(settled_at=settled_at))
     out = await des.run_delayed_entry_shadow(today)
-    assert store.rows[0]["chain_next"] == "no_reentry"
-    assert store.rows[0]["window_blind"] == 1
+    monkeypatch.undo()
+    return store.rows[0], out
+
+
+@pytest.mark.asyncio
+async def test_a_live_campaigns_blind_window_is_held_a_week_after_the_window_fills(monkeypatch):
+    """A LIVE attempt settles on its stop day (Tuesday) and its 20-session window fills
+    ~4 weeks later. One session needed minutes that never came — a re-entry may be hiding
+    there (where all of #545's R sits). The hold runs from the window's LAST session, so the
+    night it fills it is held (a hold keyed on the settle night alone would stamp at once);
+    a week after that it is stamped WITH its blind count, which the review excludes."""
+    bars, days = _full_window_after_tuesday(blind_idx=19)
+    row, out = await _blind_run(monkeypatch, bars, days[20], _settled_on(_TUE))
+    assert row["chain_next"] is None and out["chain_blind_held"] == 1
+
+    later = days[19] + timedelta(days=des.CHAIN_BLIND_RETRY_DAYS + 1)
+    row, out = await _blind_run(monkeypatch, bars, later, _settled_on(_TUE))
+    assert row["chain_next"] == "no_reentry" and row["window_blind"] == 1
+    assert out["chain_blind_held"] == 0
+
+
+@pytest.mark.asyncio
+async def test_a_replayed_campaigns_blind_window_is_held_a_week_after_it_settled(monkeypatch):
+    """A REPLAYED attempt (settled tonight; its window ended a month ago) gets the same
+    week of retries, keyed on its settle night; a week later it is stamped."""
+    bars, days = _full_window_after_tuesday(blind_idx=19)
+    today = days[19] + timedelta(days=30)
+    row, out = await _blind_run(monkeypatch, bars, today, _settled_on(today))
+    assert row["chain_next"] is None and out["chain_blind_held"] == 1
+
+    settled = today - timedelta(days=des.CHAIN_BLIND_RETRY_DAYS + 1)
+    row, out = await _blind_run(monkeypatch, bars, today, _settled_on(settled))
+    assert row["chain_next"] == "no_reentry" and row["window_blind"] == 1
+
+
+@pytest.mark.asyncio
+async def test_a_next_attempt_whose_stop_cannot_be_priced_ends_the_campaign_counted(
+        monkeypatch):
+    """The new-high re-entry fires, but the head carries no ADR$, so the 0.25 stop cannot
+    be priced: the campaign ends 'unscoreable' (censored) and is counted — never retried
+    silently every night."""
+    window = _pre_ep_window() + [
+        _daily(_EP, 10.5, 12.0, 9.8, 11.0, 5_000_000),
+        _daily(_TUE, 9.85, 9.95, 9.6, 9.75),
+        _daily(_WED, 11.3, 12.5, 11.2, 12.3),
+    ]
+    store, _ = _run(monkeypatch, triggers=[_first_trigger()], window=window, minutes={},
+                    today=_WED)
+    store.rows.append(_settled_head(ep_adr20_dollar=None))
+    out = await des.run_delayed_entry_shadow(_WED)
+    (a1,) = store.chain()
+    assert a1["chain_next"] == "unscoreable"
+    assert out["chain_unpriced"] == 1 and out["chain_attempts"] == 0
+
+
+@pytest.mark.asyncio
+async def test_minute_fetches_are_cached_for_one_run_and_empty_results_are_not(monkeypatch):
+    """Inside a run a (ticker, day) pair is fetched from Polygon once; an empty result is
+    never cached (a failed fetch retries as before); outside a run nothing is cached."""
+    calls = []
+
+    async def _raw(ticker, start, end):
+        calls.append((ticker, start))
+        return [] if ticker == "EMPTY" else [{"x": 1}]
+
+    from agents.market_intelligence import collector
+    monkeypatch.setattr(collector, "get_minute_bars", _raw)
+    monkeypatch.setattr(des, "to_rth_5min",
+                        lambda raw, d: [_b5(570, 1, 1, 1, 1)] if raw else [])
+    tok = des._MINUTE_CACHE.set({"bars": {}, "fetches": 0})
+    try:
+        a = await des._fetch_minute_5("TST", _TUE)
+        b = await des._fetch_minute_5("TST", _TUE)
+        await des._fetch_minute_5("EMPTY", _TUE)
+        await des._fetch_minute_5("EMPTY", _TUE)
+        assert a == b and len(a) == 1
+        assert calls.count(("TST", _TUE.isoformat())) == 1
+        assert calls.count(("EMPTY", _TUE.isoformat())) == 2
+        assert des._MINUTE_CACHE.get()["fetches"] == 3
+    finally:
+        des._MINUTE_CACHE.reset(tok)
+    calls.clear()
+    await des._fetch_minute_5("TST", _TUE)
+    await des._fetch_minute_5("TST", _TUE)
+    assert len(calls) == 2
+
+
+@pytest.mark.asyncio
+async def test_later_rounds_do_not_resettle_a_row_that_abstained_this_run(monkeypatch):
+    """Campaign 41 chains through three rounds in one run; campaign 42 (another ticker)
+    abstains on its missing day-0 minutes. 42 is tried ONCE per run, not once per round —
+    later rounds only touch rows and heads the run has not tried."""
+    store, _ = _run(monkeypatch, triggers=[_first_trigger(),
+                                           _first_trigger(id=42, ticker="ABS")])
+    inner = des._fetch_minute_5
+    abs_calls = []
+
+    async def _minutes(ticker, day):
+        if ticker == "ABS":
+            abs_calls.append(day)
+            return []
+        return await inner(ticker, day)
+
+    monkeypatch.setattr(des, "_fetch_minute_5", _minutes)
+    out = await des.run_delayed_entry_shadow(_FRI)
+    assert [r["attempt_no"] for r in store.chain(41)] == [1, 2, 3]
+    (row,) = store.chain(42)
+    assert row["outcome"] is None
+    assert abs_calls == [_TUE] and out["chain_abstained"] == 1
 
 
 @pytest.mark.asyncio

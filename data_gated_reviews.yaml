@@ -16966,7 +16966,8 @@ reviews:
     # attempt's trail arm is NULL, and the incumbent and 0.75xADR trail arms on the trigger row are
     # settled. Mid-chain attempts are stops by construction, so counting attempt rows would be a
     # different (worse) population — this counts campaigns. A 'no_reentry' end whose searched window
-    # had blind sessions (window_blind > 0 — minutes or bars missing, so a re-entry may be hidden) is
+    # had blind sessions (window_blind > 0 — a same_pattern session with its minutes or daily bar
+    # missing, so a re-entry may be hidden; the level-break shape adds none, as in the probe) is
     # NOT readable: the probe's rule "every window searched with no fire was fully observable".
     predicate_sql: >-
       SELECT CASE WHEN to_regclass('mi_delayed_entry_chain') IS NULL THEN 0
@@ -16998,8 +16999,8 @@ reviews:
         session on prod. Live only once #794 is deployed — PLAN #794 carries the deploy and its verify."
       threshold_vs_observed: "30 complete campaigns (the #545 pass bar's n>=30). Expected supply: 37 ep_low_reclaim first
         attempts fired 09-02..11 per the 12-04 read (31 judged + 6 censored), all re-walked by the first run, plus ~0.8
-        fires a session going forward. A campaign completes 20 sessions after its LAST stop-out at the latest, so the
-        backfilled ones should mostly be terminal within a week of deploy; observed today = not measurable (no table)."
+        fires a session going forward. A campaign completes 20 sessions after its LAST stop-out at the latest (plus a
+        week when that window had a blind session), so the backfilled ones should mostly be terminal within a week of deploy; observed today = not measurable (no table)."
       era_scoped: "Reads mi_delayed_entry_chain (chain025_v1 only, a version column so a changed rule never pools) and
         mi_delayed_entry_trigger (incumbent + 0.75xADR trail arms, settle_v3 throughout since 09-03). fire_date >=
         2026-09-02 keeps it out of sample to the 46-name backfill. The backfill figure (+54.4R ex-May) is a different
@@ -17011,8 +17012,9 @@ reviews:
         stored settlements re-walked from raw bars on 10-15); the chain's re-entry search reuses the lane's
         _replay_same_pattern_reclaim and replay_level_break; day-0 minutes are fetched on every touch so the 6 censored
         fires of the 12-04 read cannot recur on a chain row; a replayed row's orphan horizon runs from the night it was
-        recorded, not its fire. A full re-entry window with blind sessions is re-searched for 7 days before
-        'no_reentry' is stamped, and a blind 'no_reentry' is excluded from the count. ⚠ Campaigns fired before the
+        recorded, not its fire. A full re-entry window with blind sessions is re-searched until 7 days after the later
+        of its last session and its settle night before 'no_reentry' is stamped, and a blind 'no_reentry' is excluded
+        from the count. A next attempt whose 0.25 stop cannot be priced ends 'unscoreable' (censored, counted). ⚠ Campaigns fired before the
         deploy are a REPLAY written in one night (recorded_lag_sessions > 1) — the same functions, but not observed
         live; split the read by that column. The review CAN fire on replayed campaigns alone."
     action_when_ready: >-
@@ -17020,10 +17022,17 @@ reviews:
       attempts, beside the incumbent's realized_r_trail and realized_r_trail_075 on the same trigger row. Report: totals
       for all three; how many campaigns re-entered, spent all 3 stops ('capped'), and never got positioned; the worst
       campaign; drop-best and drop-top-two; month by month; and the same table split live (recorded_lag_sessions <= 1)
-      vs replayed. Quote censored ('unscoreable') chains at their daily-bar bound beside the judged total, and the
-      M-none columns only as a side note (they are not a chain). PASS = the #545 bar on prospective data: the chain
-      total beats the 0.75xADR one-try total, the worst campaign is no worse than -3R (the cost of 3 cuts), and the
-      result survives drop-best. Anything else is no verdict or a fail. Either way the read goes to the operator —
+      vs replayed. GAP-THROUGHS (#545 §4 — under the -1.0R stop convention 3 cuts can never score below -3R, so the
+      worst-campaign check is empty without this): re-charge every stop whose stop day OPENED below its stop at that
+      open, R = (open - entry) / (entry - stop), open from mi_daily_closes on stop_hit_date (not mae_r, which is the
+      day's low); do the same for the 0.75xADR one-try on the trigger row; report both totals and both worst
+      campaigns gap-adjusted beside the convention ones, plus #545's dollar-equivalent column (each attempt's R scaled
+      by the share of the risk budget the 20% notional cap lets its stop width deploy). Quote censored
+      ('unscoreable') chains at their daily-bar bound beside the judged total, and the M-none columns only as a side
+      note (they are not a chain). PASS = the #545 bar on prospective data: the chain total beats the 0.75xADR one-try
+      total under the convention AND gap-adjusted; the worst campaign, gap-adjusted, is worse than the one-try's
+      gap-adjusted worst by no more than the 2 extra attempts' nominal risk (2R); and the result survives
+      drop-best. Anything else is no verdict or a fail. Either way the read goes to the operator —
       live re-buys and any stop change are his sign-off only (THE LINE); nothing flips on this evidence by itself.
     cross_refs: ["docs/analysis/545_retry_test_2026-09-02.md", "docs/setups/delayed_ep_reentry.md",
                  "review delayed_entry_adr_stop_variant_025_545", "task #794", "task #545"]

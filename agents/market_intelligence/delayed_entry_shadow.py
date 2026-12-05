@@ -229,9 +229,18 @@ under the primary policy, so a forward read is the same instrument as the backfi
     what followed it (chain_next) so a campaign's end state is a raw fact, never inferred.
   - Replay safety (the first night seeds every post-09-02 campaign): a row's orphan horizon
     runs from the LATER of its fire and the night it was recorded, and a full re-entry
-    window with blind sessions is re-searched for CHAIN_BLIND_RETRY_DAYS before
-    'no_reentry' is stamped with its blind count (window_blind) — a blind window may hide
-    the re-entry, which is where all of #545's R sat.
+    window with blind sessions is re-searched until CHAIN_BLIND_RETRY_DAYS after the LATER
+    of the window's last session and the night the attempt settled, before 'no_reentry' is
+    stamped with its blind count (window_blind) — a blind window may hide the re-entry,
+    which is where all of #545's R sat. Blind = the probe's rule: a same_pattern session
+    that could not be observed (minutes needed and none, or no daily bar anywhere); the
+    level-break shape adds nothing (an attempt that cannot state its stop is no hit).
+  - A next attempt whose 0.25 stop cannot be priced ends the campaign 'unscoreable'
+    (counted in the summary as chain_unpriced), never a silent nightly retry.
+  - Polygon minute fetches are cached per (ticker, day) for ONE evening run (non-empty
+    results only, so a failed fetch still retries exactly as before), and later chain
+    rounds touch only rows the run has not tried yet; the summary line carries the run's
+    real fetch count and the chain pass's seconds.
   - The M-none columns are settled on every attempt but are NOT a chain — summing them
     across a campaign is not the #545 M-none cell.
   - Fully failure-isolated: runs LAST in the evening job, self-catches per campaign, and can
@@ -243,7 +252,9 @@ unscoreable. The 0.75/1.00 legs keep the no-refetch rule and are written byte-id
 """
 from __future__ import annotations
 
+import contextvars
 import logging
+import time
 from bisect import insort
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Optional
@@ -349,7 +360,13 @@ CHAIN_ARM = "trail"               # the arm whose STOP re-arms the chain (#545 h
 CHAIN_MAX_ATTEMPTS = 3            # #545's cap — also a schema CHECK
 CHAIN_RUNG = RUNG_EP_LOW         # the only rung #545 found a candidate on
 CHAIN_BLIND_RETRY_DAYS = 7        # a full re-entry window with blind sessions is re-searched
-                                  # this many calendar days before 'no_reentry' is stamped
+                                  # until this many calendar days after the LATER of its last
+                                  # session and its settle night, then 'no_reentry' is stamped
+
+# #794 one evening run's Polygon 5-min cache, keyed (ticker, day). None = off (the default,
+# e.g. any caller outside run_delayed_entry_shadow). Non-empty results only.
+_MINUTE_CACHE: contextvars.ContextVar = contextvars.ContextVar(
+    "delayed_entry_minute_cache", default=None)
 
 _STATE_KEYS = (
     "undercut_seen", "low_since_undercut",
@@ -990,11 +1007,22 @@ def _trading_days(start: date, end: date) -> list[date]:
 
 async def _fetch_minute_5(ticker: str, session_day: date) -> list[dict]:
     """Polygon 1-min → completed RTH 5-min bars for one session. Empty list = missing
-    (the caller ABSTAINS — never a daily-bar fallback for a minute check)."""
+    (the caller ABSTAINS — never a daily-bar fallback for a minute check). Inside an
+    evening run (#794) a non-empty result is cached per (ticker, day) for that run only;
+    an empty one is never cached, so a failed fetch retries exactly as before."""
+    cache = _MINUTE_CACHE.get()
+    key = (ticker, session_day)
+    if cache is not None and key in cache["bars"]:
+        return list(cache["bars"][key])
     from agents.market_intelligence.collector import get_minute_bars
     iso = session_day.isoformat()
     raw = await get_minute_bars(ticker, iso, iso)
-    return to_rth_5min(raw, session_day)
+    bars5 = to_rth_5min(raw, session_day)
+    if cache is not None:
+        cache["fetches"] += 1
+        if bars5:
+            cache["bars"][key] = list(bars5)
+    return bars5
 
 
 async def _fetch_620_warmup(ticker: str, session_date: date, ordered_days: list,
@@ -2093,6 +2121,7 @@ async def _seed_chains(today: date, out: dict) -> None:
             entry, adr = _f(t.get("entry_price")), _f(t.get("ep_adr20_dollar"))
             stop = adr_variant_stop(entry, adr, CHAIN_STOP_MULT)
             if stop is None:
+                out["chain_unpriced"] += 1    # counted in the summary line every night
                 continue
             wrote = await insert_delayed_entry_chain_attempt({
                 "campaign_trigger_id": t["id"], "ticker": t["ticker"],
@@ -2181,8 +2210,10 @@ async def _search_chain_reentry(head: dict, sessions: list[date], bars_by_day: d
                                 ordered_days: list) -> tuple[Optional[dict], bool, int]:
     """Both lane shapes replayed fresh over the window after THIS attempt's stop-out —
     the same evaluators the lane's re-entry pass uses — then the #545 'either' pick.
-    Returns (hit, tie, blind): blind = sessions either shape could not see (minutes or
-    bars missing everywhere, or a level fire that abstained) — the probe's win_blind."""
+    Returns (hit, tie, blind): blind = same_pattern sessions that could not be observed
+    (minutes needed and none, or no daily bar anywhere) — the probe's rule
+    (_545_retry_test.py::_search_reentry): the level-break shape contributes no blind
+    count, and a level attempt that cannot state its stop is simply no hit."""
     hits: list[dict] = []
     stats: dict = {}
     same = await _replay_same_pattern_reclaim(head, sessions, bars_by_day, ordered_days,
@@ -2201,7 +2232,6 @@ async def _search_chain_reentry(head: dict, sessions: list[date], bars_by_day: d
         seed = bars_by_day.get(stop_day) or {}
         lb = replay_level_break(sessions, bars_by_day, level,
                                 seed_prior_low=_f(seed.get("low_price")))
-        blind += int(lb["missing"]) + (1 if lb["abstained"] else 0)
         if not lb["abstained"] and lb["fire_date"] is not None:
             hits.append({"fire": {"rung": head["rung"], "entry": level,
                                   "stop": lb["prior_low"], "fire_minute": None},
@@ -2240,7 +2270,11 @@ async def _advance_chain_head(head: dict, today: date, out: dict) -> bool:
         settled_day = (settled.astimezone(_ET).date()
                        if isinstance(settled, datetime) and settled.tzinfo is not None
                        else today)
-        if blind > 0 and settled_day > today - timedelta(days=CHAIN_BLIND_RETRY_DAYS):
+        # held from the LATER of the window's last session (a live campaign settles ~28
+        # days before its window fills) and its settle night (a replayed campaign's
+        # window ended long ago) — either way a full week of retries
+        hold_from = max(sessions[-1], settled_day)
+        if blind > 0 and hold_from > today - timedelta(days=CHAIN_BLIND_RETRY_DAYS):
             out["chain_blind_held"] += 1  # a blind session may hide the re-entry: retry
             return False
         if await set_delayed_entry_chain_next(head["id"], "no_reentry", blind):
@@ -2254,7 +2288,10 @@ async def _advance_chain_head(head: dict, today: date, out: dict) -> bool:
         derived = fm is not None
     adr = _f(head.get("ep_adr20_dollar"))
     stop = adr_variant_stop(entry, adr, CHAIN_STOP_MULT)
-    if stop is None:
+    if stop is None:                      # cannot price the 0.25 stop: end it censored
+        out["chain_unpriced"] += 1
+        if await set_delayed_entry_chain_next(head["id"], "unscoreable", None):
+            out["chain_ended"] += 1
         return False
     b = bars_by_day.get(fire_date) or {}
     wrote = await insert_delayed_entry_chain_attempt({
@@ -2293,7 +2330,11 @@ async def record_chain_attempts(today: date, out: dict) -> None:
     incumbent, variant and re-entry passes, none of which it reads or writes). Seed ->
     settle -> extend, repeated up to CHAIN_MAX_ATTEMPTS rounds so a chain whose next
     attempt already fired and resolved in the past (a replay) completes in one run.
+    Rounds 2-3 touch only rows and heads this run has not tried yet (a row that abstained
+    or a head whose window is still open would read the same bars again).
     RECORDING ONLY; never raises; per-row failures degrade to mi_audit_log."""
+    tried_rows: set = set()
+    tried_heads: set = set()
     try:
         await _seed_chains(today, out)
     except Exception as e:  # loud-ok: _chain_error logs it (logger.error) and audits it
@@ -2305,6 +2346,9 @@ async def record_chain_attempts(today: date, out: dict) -> None:
             await _chain_error(out, "open read", e)
             return
         for row in open_rows:
+            if row["id"] in tried_rows:
+                continue
+            tried_rows.add(row["id"])
             try:
                 await _settle_chain_attempt(row, today, out)
             except Exception as e:  # loud-ok: _chain_error logs it (logger.error) and audits it
@@ -2316,6 +2360,9 @@ async def record_chain_attempts(today: date, out: dict) -> None:
             return
         grew = False
         for head in heads:
+            if head["id"] in tried_heads:
+                continue
+            tried_heads.add(head["id"])
             try:
                 grew = await _advance_chain_head(head, today, out) or grew
             except Exception as e:  # loud-ok: _chain_error logs it (logger.error) and audits it
@@ -2344,7 +2391,17 @@ async def run_delayed_entry_shadow(today: Optional[date] = None) -> dict[str, in
            "variant_day0_fetched": 0,
            "chain_seeded": 0, "chain_attempts": 0, "chain_settled": 0,
            "chain_abstained": 0, "chain_unscoreable": 0, "chain_ended": 0,
-           "chain_day0_fetched": 0, "chain_blind_held": 0}
+           "chain_day0_fetched": 0, "chain_blind_held": 0, "chain_unpriced": 0,
+           "chain_seconds": 0, "minute_fetches": 0}
+    _cache_token = _MINUTE_CACHE.set({"bars": {}, "fetches": 0})
+    try:
+        return await _run_delayed_entry_shadow(today, out)
+    finally:
+        _MINUTE_CACHE.reset(_cache_token)
+
+
+async def _run_delayed_entry_shadow(today: date, out: dict) -> dict[str, int]:
+    """The body of run_delayed_entry_shadow, inside its run-scoped minute cache."""
     try:
         out["enrolled"] = await enroll_new_members(today)
     except Exception as e:
@@ -2392,10 +2449,14 @@ async def run_delayed_entry_shadow(today: Optional[date] = None) -> dict[str, in
     # #794 the 0.25xADR retry chain — LAST, so nothing above can see or depend on it.
     # Self-catches per row; the outer guard is belt-and-braces (it must never cost the
     # summary audit event below).
+    _chain_t0 = time.monotonic()
     try:
         await record_chain_attempts(today, out)
     except Exception as e:  # loud-ok: _chain_error logs it (logger.error) and audits it
         await _chain_error(out, "pass", e)
+    out["chain_seconds"] = int(round(time.monotonic() - _chain_t0))
+    _cache = _MINUTE_CACHE.get()
+    out["minute_fetches"] = int(_cache["fetches"]) if _cache is not None else 0
 
     try:
         await log_audit_event(
@@ -2419,7 +2480,9 @@ async def run_delayed_entry_shadow(today: Optional[date] = None) -> dict[str, in
             f"{out['chain_abstained']} abstained, {out['chain_unscoreable']} closed "
             f"unscoreable, {out['chain_ended']} chain end(s), "
             f"{out['chain_blind_held']} held on a blind window, "
-            f"{out['chain_day0_fetched']} day-0 fetch(es)")
+            f"{out['chain_unpriced']} unpriceable stop(s), "
+            f"{out['chain_day0_fetched']} day-0 fetch(es), {out['chain_seconds']}s; "
+            f"{out['minute_fetches']} Polygon minute fetch(es) this run")
     except Exception as _e:  # loud-ok: telemetry-of-telemetry; the rows are already durable
         logger.warning(f"delayed_entry_shadow audit emit failed (non-fatal): {_e}")
     return out

@@ -3596,11 +3596,13 @@ async def initialize_schema() -> None:
             --                        'reentered' | 'no_reentry' (20-session window elapsed, no
             --                        fire) | 'capped' (attempt 3 stopped) | 'exit' (a non-stop
             --                        trail outcome ends the campaign) | 'unscoreable'
-            --   window_blind         blind sessions (minutes or bars missing everywhere) in the
-            --                        re-entry window searched after THIS attempt, stamped with
-            --                        chain_next. A 'no_reentry' with window_blind > 0 may hide a
-            --                        re-entry: it is held for CHAIN_BLIND_RETRY_DAYS of retries
-            --                        first, and a reader excludes it (the probe's readability rule)
+            --   window_blind         blind same_pattern sessions (minutes needed and none, or no
+            --                        daily bar anywhere) in the re-entry window searched after
+            --                        THIS attempt, stamped with chain_next (the level-break shape
+            --                        adds none — the probe's rule). A 'no_reentry' with
+            --                        window_blind > 0 may hide a re-entry: it is held until
+            --                        CHAIN_BLIND_RETRY_DAYS after the later of the window's last
+            --                        session and the settle night, and a reader excludes it
             -- Day-0 minutes are FETCHED whenever the attempt's own stop is touched on its fire
             -- day (day0_minutes_fetched) — no 0.25 attempt is left unscoreable for want of them.
             -- Composite chain R per campaign = SUM(realized_r_trail) over its attempts, read

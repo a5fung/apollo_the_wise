@@ -444,8 +444,15 @@ data + the exit layer (the #168 actionability gate).
   bars + Polygon minutes); `recorded_lag_sessions` separates live rows (0–1) from that backfill.
   A replayed row's orphan horizon runs from the night it was recorded (so an empty minute fetch
   retries instead of censoring it), and a full re-entry window with blind sessions is re-searched
-  for 7 days before `no_reentry` is stamped with its `window_blind` count (excluded from the read).
-  Gated read: `delayed_entry_chain_025_794` (30 complete campaigns). Reversion: drop the
+  until 7 days after the LATER of its last session and its settle night (a live campaign settles
+  ~4 weeks before its window fills) before `no_reentry` is stamped with its `window_blind` count
+  (excluded from the read). Blind = the probe's rule: a same_pattern session with its minutes or
+  daily bar missing; the level-break shape adds none (a level attempt that cannot state its stop
+  is no hit). A next attempt whose 0.25 stop cannot be priced ends `unscoreable` (counted). Polygon
+  minute fetches are cached per (ticker, day) for one evening run (non-empty only), and the summary
+  line carries the run's fetch count and the chain pass's seconds. Review fixes 12-05 (same day,
+  pre-deploy). Gated read: `delayed_entry_chain_025_794` (30 complete campaigns; worst campaign
+  judged with gap-through stops charged at the open, as #545 §4). Reversion: drop the
   `record_chain_attempts` call; nothing else reads the table. No live entry, stop, sizing or
   safeguard path changed (THE LINE); live re-buys only on his sign-off after the read.
 
