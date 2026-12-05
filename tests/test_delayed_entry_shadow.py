@@ -334,6 +334,20 @@ def _wire(monkeypatch, *, member, window, minute_bars, upsert_raises=False):
     async def _day0_cache(row_id, post_low, post_high):
         return None
 
+    # #794 chain collaborators: default stubs (empty — no chain rows), so every pre-#794
+    # test runs the chain pass as a no-op without a real pool.
+    async def _no_chain_rows():
+        return []
+
+    async def _chain_write(*_a, **_k):
+        raise AssertionError("no chain write expected without chain rows")
+
+    monkeypatch.setattr(des, "get_delayed_entry_chain_seeds", _no_chain_rows)
+    monkeypatch.setattr(des, "get_delayed_entry_chain_open", _no_chain_rows)
+    monkeypatch.setattr(des, "get_delayed_entry_chain_heads", _no_chain_rows)
+    monkeypatch.setattr(des, "insert_delayed_entry_chain_attempt", _chain_write)
+    monkeypatch.setattr(des, "settle_delayed_entry_chain_attempt", _chain_write)
+    monkeypatch.setattr(des, "set_delayed_entry_chain_next", _chain_write)
     monkeypatch.setattr(des, "get_delayed_entry_variant_pending", _no_variant_pending)
     monkeypatch.setattr(des, "settle_delayed_entry_trigger_variant", _variant_settle)
     monkeypatch.setattr(des, "record_delayed_entry_trigger_day0", _day0_cache)
@@ -1527,8 +1541,11 @@ async def test_orphan_variant_needing_unfetched_day0_minutes_closes_unscoreable(
     """The censored class, closed honestly: a minute-grade fire whose day low reached
     the variant stops, with NO day-0 cache (the incumbent never needed those minutes,
     so they were never in scope) can never settle without a refetch — which #616
-    forbids. Past the orphan horizon the pass closes all THREE variants 'unscoreable'
-    with every R column NULL — counted, never interpolated, never a fetch."""
+    forbids for the 0.75/1.00 legs. Past the orphan horizon the pass closes all THREE
+    variants 'unscoreable' with every R column NULL — counted, never interpolated.
+    #794 narrowed the pin: the 0.25 leg of an ep_low_reclaim row now gets ONE fetch
+    attempt; here it comes back empty (a Polygon miss), so the 0.25 leg closes exactly
+    as before. Only the 0.25 leg's need may trigger a fetch — never the 0.75/1.00 legs'."""
     old_fire = _FRI - _td(days=50)
     pending = {
         "id": 55, "ticker": "TST", "ep_date": _EP, "rung": "ep_low_reclaim",
@@ -1545,12 +1562,16 @@ async def test_orphan_variant_needing_unfetched_day0_minutes_closes_unscoreable(
     async def _pending():
         return [dict(pending)]
 
-    async def _no_minutes(ticker, day):                     # pinned: NEVER refetched
-        raise AssertionError("the variant pass must never fetch minute bars")
+    fetches = []
+
+    async def _empty_minutes(ticker, day):                  # #794: one 0.25 attempt, empty
+        fetches.append((ticker, day))
+        return []
 
     monkeypatch.setattr(des, "get_delayed_entry_variant_pending", _pending)
-    monkeypatch.setattr(des, "_fetch_minute_5", _no_minutes)
+    monkeypatch.setattr(des, "_fetch_minute_5", _empty_minutes)
     out = await des.run_delayed_entry_shadow(_FRI)
+    assert fetches == [("TST", old_fire)] and out["variant_day0_fetched"] == 1
     assert out["variant_unscoreable"] == 3
     for _, _, fields in variant_settles:
         assert fields["outcome"] == "unscoreable"

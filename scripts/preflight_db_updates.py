@@ -26,6 +26,7 @@ from agents.market_intelligence.db import (
     _ANALYST_EST_DIVERGENCE_UPSERT_SQL, _ANALYST_EST_UPSERT_SQL, _BOOK_ARM_FILLS_SQL,
     _COUNTERFACTUAL_FILLS_SQL, _DELAYED_DAY0_SQL,
     _DELAYED_SETTLE_SQL,
+    DELAYED_CHAIN_INSERT_SQL, DELAYED_CHAIN_NEXT_SQL, DELAYED_CHAIN_SETTLE_SQL,
     _DELAYED_VARIANT_SETTLE_SQL, EOD_UNSCORED_THEME_AXIS_INSERT_SQL,
     EP_ALERT_JUDGE_RESULT_UPDATE_SQL,
     GAP_NEAR_MISS_REPLAY_UPSERT_SQL, JUDGE_NAMED_THEME_INSERT_SQL,
@@ -403,6 +404,14 @@ SHADOW_WRITER_STATEMENTS: list[tuple[str, str]] = [
         "db.record_delayed_entry_trigger_day0: #616 day-0 excursion cache",
         _DELAYED_DAY0_SQL,
     ),
+    # #794 (2026-12-05): the 0.25xADR retry chain — a SILENT shadow writer; a type-deduction
+    # bug here would leave mi_delayed_entry_chain empty with nothing downstream to notice.
+    ("db.insert_delayed_entry_chain_attempt: #794 0.25xADR retry-chain attempt",
+     DELAYED_CHAIN_INSERT_SQL),
+    ("db.settle_delayed_entry_chain_attempt: #794 retry-chain attempt settlement",
+     DELAYED_CHAIN_SETTLE_SQL),
+    ("db.set_delayed_entry_chain_next: #794 retry-chain end/next stamp",
+     DELAYED_CHAIN_NEXT_SQL),
     (
         # #601: the theme-identity record. If this write dies silently, every operator
         # ruling filed under a renamed theme's old name is discarded — the exact defect.

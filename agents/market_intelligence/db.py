@@ -3489,8 +3489,9 @@ async def initialize_schema() -> None:
             --   stop on ep_low_reclaim a candidate WHEN COMBINED with up to 3 re-entry attempts
             --   (docs/analysis/545_retry_test_2026-09-02.md). This recorder still stamps only the
             --   FIRST-ATTEMPT counterfactual (re-entry rows key off the INCUMBENT's stop-out, not
-            --   a variant's — a chained 025 read is NOT reconstructable from this table alone; see
-            --   the review entry). Same mechanism, same rules, one more suffix — no new code path.
+            --   a variant's — a chained 025 read is NOT reconstructable from this table alone; the
+            --   chain lives in mi_delayed_entry_chain since #794, 2026-12-05). Same mechanism, same
+            --   rules, one more suffix — no new code path.
             --   ep_adr20_dollar/_n  the ADR basis at fire time. A missing ADR records NULL and
             --                       is COUNTED, never substituted. ep_adr20_n IS NOT NULL marks
             --                       a post-#616 row; triggers fired BEFORE the deploy keep every
@@ -3567,6 +3568,99 @@ async def initialize_schema() -> None:
                 ON mi_delayed_entry_trigger(fire_date)
                 WHERE outcome IS NOT NULL AND ep_adr20_n IS NOT NULL
                   AND (outcome_025 IS NULL OR outcome_075 IS NULL OR outcome_100 IS NULL);
+
+            -- 2026-12-05 #794 — THE 0.25xADR RETRY CHAIN (operator 'Go' 12-04; SHADOW ONLY,
+            -- recording, nothing live reads it — THE LINE). The #545 Phase 1 retry test
+            -- (docs/analysis/545_retry_test_2026-09-02.md) found 0.25xADR x up to 3 tries a
+            -- candidate on ep_low_reclaim; the trigger table above can never reconstruct it
+            -- because its re-entry rows key off the INCUMBENT's stop-out. This table chains
+            -- off the 0.25xADR leg's OWN stop-out, mirroring the probe's run_chain:
+            --   campaign_trigger_id  the reentry_shape='first' ep_low_reclaim trigger row the
+            --                        chain starts from (attempt 1 = its fire, at its 0.25 stop)
+            --   attempt_no           1..3, SEQUENTIAL (unlike the lane's parallel shapes: one
+            --                        next attempt per stop-out — the earliest of same_pattern /
+            --                        new_high_break, a same-day tie to same_pattern). The cap
+            --                        is the CHECK + the unique index, mechanically.
+            --   stop_price           entry - stop_mult x ep_adr20_dollar (the campaign's fixed
+            --                        EP-anchored ADR$ from the trigger row) — every attempt
+            --   chain_arm            'trail' = the arm whose STOP re-arms the chain (the #545
+            --                        headline arm, the only one past drop-best). The M-none
+            --                        columns are settled too but are NOT a chain: when the trail
+            --                        arm exits and M-none stops later, no re-entry follows.
+            --   derived_touch        a level (new_high_break) attempt's fire minute was
+            --                        derived from contiguous 5-min bars (the probe's convention);
+            --                        FALSE + fire_minute_et NULL = daily-grade, pess day 0
+            --   recorded_lag_sessions sessions between the fire and the night the row was
+            --                        written (0-1 = recorded live; larger = a backfill replay)
+            --   chain_next           NULL while the chain may still extend from this attempt;
+            --                        'reentered' | 'no_reentry' (20-session window elapsed, no
+            --                        fire) | 'capped' (attempt 3 stopped) | 'exit' (a non-stop
+            --                        trail outcome ends the campaign) | 'unscoreable'
+            --   window_blind         blind same_pattern sessions (minutes needed and none — the
+            --                        probe's rule — plus no daily bar anywhere, stricter on
+            --                        purpose) in the re-entry window searched after THIS attempt,
+            --                        stamped with chain_next (level-break adds none). A 'no_reentry' with
+            --                        window_blind > 0 may hide a re-entry: it is held until
+            --                        CHAIN_BLIND_RETRY_DAYS after the later of the window's last
+            --                        session and the settle night, and a reader excludes it
+            -- Day-0 minutes are FETCHED whenever the attempt's own stop is touched on its fire
+            -- day (day0_minutes_fetched) — no 0.25 attempt is left unscoreable for want of them.
+            -- Composite chain R per campaign = SUM(realized_r_trail) over its attempts, read
+            -- only once the last attempt's chain_next is terminal.
+            CREATE TABLE IF NOT EXISTS mi_delayed_entry_chain (
+                id                    SERIAL PRIMARY KEY,
+                campaign_trigger_id   INT NOT NULL,
+                ticker                TEXT NOT NULL,
+                ep_date               DATE NOT NULL,
+                rung                  TEXT NOT NULL,
+                chain_version         TEXT NOT NULL,
+                stop_mult             FLOAT NOT NULL,
+                chain_arm             TEXT NOT NULL,
+                attempt_no            INT NOT NULL,
+                reentry_shape         TEXT NOT NULL,
+                prior_chain_id        INT,
+                fire_date             DATE NOT NULL,
+                fire_minute_et        INT,
+                derived_touch         BOOLEAN NOT NULL DEFAULT FALSE,
+                resolution            TEXT NOT NULL,
+                entry_price           FLOAT NOT NULL,
+                stop_price            FLOAT NOT NULL,
+                stop_width_pct        FLOAT NOT NULL,
+                ep_adr20_dollar       FLOAT NOT NULL,
+                day_high              FLOAT,
+                day_low               FLOAT,
+                day_close             FLOAT,
+                prior_missing_sessions INT NOT NULL DEFAULT 0,
+                reentry_tie           BOOLEAN NOT NULL DEFAULT FALSE,
+                recorded_lag_sessions INT,
+                outcome               TEXT,
+                realized_r            FLOAT,
+                outcome_trail         TEXT,
+                realized_r_trail      FLOAT,
+                mfe_r                 FLOAT,
+                mae_r                 FLOAT,
+                reached_4r            BOOLEAN,
+                stop_hit_date         DATE,
+                day0_minutes_fetched  BOOLEAN,
+                settle_version        TEXT,
+                settled_at            TIMESTAMPTZ,
+                chain_next            TEXT,
+                chain_next_at         TIMESTAMPTZ,
+                window_blind          INT,
+                created_at            TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                CHECK (attempt_no BETWEEN 1 AND 3),
+                CHECK (chain_arm IN ('trail')),
+                CHECK (reentry_shape IN ('first','same_pattern','new_high_break')),
+                CHECK (attempt_no = 1 OR reentry_shape <> 'first'),
+                CHECK (resolution IN ('minute_5','daily')),
+                CHECK (outcome IS NULL OR outcome IN ('stop','time_exit','unscoreable')),
+                CHECK (outcome_trail IS NULL OR outcome_trail IN ('stop','trail_exit','time_exit','unscoreable')),
+                CHECK (chain_next IS NULL OR chain_next IN ('reentered','no_reentry','capped','exit','unscoreable'))
+            );
+            CREATE UNIQUE INDEX IF NOT EXISTS idx_delayed_entry_chain_attempt
+                ON mi_delayed_entry_chain(campaign_trigger_id, chain_arm, attempt_no);
+            CREATE INDEX IF NOT EXISTS idx_delayed_entry_chain_open
+                ON mi_delayed_entry_chain(fire_date) WHERE outcome IS NULL OR chain_next IS NULL;
 
             -- HTF (High Tight Flag) breakout-entry SHADOW (#356 Phase 3). Records the would-be
             -- breakout-entry ORDER SHAPE + settled outcome for every #94 flag-high break — NO order
@@ -14032,6 +14126,119 @@ async def get_delayed_entry_variant_pending() -> list[dict]:
             WHERE outcome IS NOT NULL AND ep_adr20_n IS NOT NULL
               AND (outcome_025 IS NULL OR outcome_075 IS NULL OR outcome_100 IS NULL)
             ORDER BY fire_date, id
+        """)
+    return [dict(r) for r in rows]
+
+
+# ── #794 the 0.25xADR retry chain (2026-12-05) — SHADOW, mi_delayed_entry_chain only ───
+# Hoisted constants so scripts/preflight_db_updates.py PREPAREs the real statements.
+_DELAYED_CHAIN_INSERT_COLS = (
+    "campaign_trigger_id", "ticker", "ep_date", "rung", "chain_version", "stop_mult",
+    "chain_arm", "attempt_no", "reentry_shape", "prior_chain_id", "fire_date",
+    "fire_minute_et", "derived_touch", "resolution", "entry_price", "stop_price",
+    "stop_width_pct", "ep_adr20_dollar", "day_high", "day_low", "day_close",
+    "prior_missing_sessions", "reentry_tie", "recorded_lag_sessions",
+)
+DELAYED_CHAIN_INSERT_SQL = (
+    "INSERT INTO mi_delayed_entry_chain (" + ", ".join(_DELAYED_CHAIN_INSERT_COLS)
+    + ") VALUES (" + ", ".join(f"${i + 1}" for i in range(len(_DELAYED_CHAIN_INSERT_COLS)))
+    + ") ON CONFLICT (campaign_trigger_id, chain_arm, attempt_no) DO NOTHING RETURNING id"
+)
+_DELAYED_CHAIN_SETTLE_COLS = (
+    "outcome", "realized_r", "outcome_trail", "realized_r_trail", "mfe_r", "mae_r",
+    "reached_4r", "stop_hit_date", "day0_minutes_fetched", "settle_version",
+)
+DELAYED_CHAIN_SETTLE_SQL = (
+    "UPDATE mi_delayed_entry_chain SET "
+    + ", ".join(f"{c} = ${i + 2}" for i, c in enumerate(_DELAYED_CHAIN_SETTLE_COLS))
+    + ", settled_at = NOW() WHERE id = $1 AND outcome IS NULL"
+)
+DELAYED_CHAIN_NEXT_SQL = (
+    "UPDATE mi_delayed_entry_chain SET chain_next = $2, window_blind = $3::int, "
+    "chain_next_at = NOW() WHERE id = $1 AND chain_next IS NULL AND outcome IS NOT NULL"
+)
+
+
+async def insert_delayed_entry_chain_attempt(row: dict) -> bool:
+    """Record one #794 chain attempt (SHADOW — no execution, no alert). Idempotent on
+    (campaign_trigger_id, chain_arm, attempt_no): a replay re-deriving an attempt is a
+    no-op and an attempt row is never overwritten. True iff a NEW row was written."""
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        got = await conn.fetchrow(DELAYED_CHAIN_INSERT_SQL,
+                                  *(row.get(c) for c in _DELAYED_CHAIN_INSERT_COLS))
+    return got is not None
+
+
+async def settle_delayed_entry_chain_attempt(row_id: int, fields: dict) -> bool:
+    """Write back ONE settled chain attempt, guarded on outcome IS NULL (a settled
+    attempt is immutable). True iff THIS call settled it."""
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        res = await conn.execute(DELAYED_CHAIN_SETTLE_SQL, row_id,
+                                 *(fields.get(c) for c in _DELAYED_CHAIN_SETTLE_COLS))
+    return res.endswith(" 1")
+
+
+async def set_delayed_entry_chain_next(row_id: int, status: str,
+                                       window_blind: "int | None" = None) -> bool:
+    """Stamp what followed a SETTLED attempt (reentered / no_reentry / capped / exit /
+    unscoreable) + the searched window's blind-session count, write-once. True iff THIS
+    call stamped it."""
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        res = await conn.execute(DELAYED_CHAIN_NEXT_SQL, row_id, status, window_blind)
+    return res.endswith(" 1")
+
+
+async def get_delayed_entry_chain_seeds() -> list[dict]:
+    """reentry_shape='first' ep_low_reclaim triggers carrying a 0.25xADR stop (post-#545
+    rows) that have no chain attempt 1 yet. Every such fire is a campaign — the chain
+    seeds from the fire itself, never from either settlement."""
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        rows = await conn.fetch("""
+            SELECT t.id, t.ticker, t.ep_date, t.rung, t.fire_date, t.fire_minute_et,
+                   t.resolution, t.entry_price, t.ep_adr20_dollar, t.stop_price_025,
+                   t.day_high, t.day_low, t.day_close, t.prior_missing_sessions
+            FROM mi_delayed_entry_trigger t
+            WHERE t.reentry_shape = 'first' AND t.rung = 'ep_low_reclaim'
+              AND t.stop_price_025 IS NOT NULL AND t.ep_adr20_dollar IS NOT NULL
+              -- the #327 population invariant, restated (health_checks
+              -- run_delayed_entry_population_check): live EP alerts only
+              AND EXISTS (SELECT 1 FROM mi_ep_alerts a WHERE a.ticker = t.ticker
+                          AND a.alert_date = t.ep_date AND COALESCE(a.source, 'live') = 'live')
+              AND NOT EXISTS (SELECT 1 FROM mi_delayed_entry_chain c
+                              WHERE c.campaign_trigger_id = t.id AND c.attempt_no = 1)
+            ORDER BY t.fire_date, t.id
+        """)
+    return [dict(r) for r in rows]
+
+
+async def get_delayed_entry_chain_open() -> list[dict]:
+    """Every chain attempt not yet settled (outcome IS NULL), oldest fire first."""
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        rows = await conn.fetch("""
+            SELECT * FROM mi_delayed_entry_chain
+            WHERE outcome IS NULL
+            ORDER BY fire_date, id
+        """)
+    return [dict(r) for r in rows]
+
+
+async def get_delayed_entry_chain_heads() -> list[dict]:
+    """SETTLED chain attempts with nothing stamped after them yet — the chain heads the
+    nightly pass may extend — joined to the campaign trigger's EP-day pivots (the fresh
+    same-pattern replay needs them)."""
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        rows = await conn.fetch("""
+            SELECT c.*, t.gap_day_low, t.gap_day_close, t.gap_day_high
+            FROM mi_delayed_entry_chain c
+            JOIN mi_delayed_entry_trigger t ON t.id = c.campaign_trigger_id
+            WHERE c.outcome IS NOT NULL AND c.chain_next IS NULL
+            ORDER BY c.fire_date, c.id
         """)
     return [dict(r) for r in rows]
 
