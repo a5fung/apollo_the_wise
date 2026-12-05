@@ -1,0 +1,25 @@
+# #790 weekly reading — COVERAGE ONLY (no buy, rank, fire or score read); slice 200 sessions; era A
+list rows 100033; rows with no era-A bar at D: 0
+
+family  weeks  k  unscored    share  kept (< 10%)
+WN         12  1     11749   11.75%  dropped
+WN         12  2     72917   72.89%  dropped
+WN         16  1      2163    2.16%  KEPT
+WN         16  2     39084   39.07%  dropped
+WN         20  1       444    0.44%  KEPT
+WN         20  2     19061   19.05%  dropped
+WN         26  1      1010    1.01%  KEPT
+WN         26  2      5706    5.70%  KEPT
+WF         12  1     34959   34.95%  dropped
+WF         12  2     94732   94.70%  dropped
+WF         16  1      9835    9.83%  KEPT
+WF         16  2     73958   73.93%  dropped
+WF         20  1      2278    2.28%  KEPT
+WF         20  2     46398   46.38%  dropped
+WF         26  1      1123    1.12%  KEPT
+WF         26  2     18374   18.37%  dropped
+
+bridge vs 12-04 ('WN', 12, 2): 72917 (12-04 printed 72917) OK
+bridge vs 12-04 ('WN', 16, 2): 39084 (12-04 printed 39084) OK
+bridge vs 12-04 ('WN', 12, 1): 11749 (12-04 printed 11749) OK
+bridge vs 12-04 ('WN', 16, 1): 2163 (12-04 printed 2163) OK
