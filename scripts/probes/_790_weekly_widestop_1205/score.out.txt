@@ -130,9 +130,13 @@ WF26k1 2.0 (ref, not chosen): alone big  0 of 26 | narrow OR it big 22 of 26
 
 ## BB (tests/fixtures/qm_breakout_scorecard/bb_bars_2026-12-01.psv, yfinance) at the frozen primary
 BB 2026-11-12: WN26k2 ratio 0.410 PASS at chosen 0.7 | WF16k1 hi band 0.31, lo band 0.53 (highs 3, lows 3) PASS at chosen 2.0
+BB 2026-11-13: WN26k2 ratio 0.410 PASS at chosen 0.7 | WF16k1 hi band 0.30, lo band 0.52 (highs 3, lows 3) PASS at chosen 2.0
+BB 2026-11-16: WN26k2 ratio 0.358 PASS at chosen 0.7 | WF16k1 hi band 0.18, lo band 0.53 (highs 3, lows 3) PASS at chosen 2.0
 BB 2026-11-17: WN26k2 ratio 0.358 PASS at chosen 0.7 | WF16k1 hi band 0.17, lo band 0.51 (highs 3, lows 3) PASS at chosen 2.0
+BB 2026-11-18: WN26k2 ratio 0.358 PASS at chosen 0.7 | WF16k1 hi band 0.17, lo band 0.51 (highs 3, lows 3) PASS at chosen 2.0
 BB 2026-11-19: WN26k2 ratio 0.358 PASS at chosen 0.7 | WF16k1 hi band 0.17, lo band 0.51 (highs 3, lows 3) PASS at chosen 2.0
 BB 2026-11-20: WN26k2 ratio 0.438 PASS at chosen 0.7 | WF16k1 hi band 0.16, lo band 0.49 (highs 3, lows 3) PASS at chosen 2.0
+BB 2026-11-23: WN26k2 ratio 0.463 PASS at chosen 0.7 | WF16k1 hi band 0.17, lo band 0.51 (highs 3, lows 4) PASS at chosen 2.0
 BB 2026-11-24: WN26k2 ratio 0.463 PASS at chosen 0.7 | WF16k1 hi band 0.17, lo band 0.50 (highs 3, lows 4) PASS at chosen 2.0
 BB 2026-11-25: WN26k2 ratio 0.463 PASS at chosen 0.7 | WF16k1 hi band 0.16, lo band 0.49 (highs 3, lows 4) PASS at chosen 2.0
 BB 2026-11-27: WN26k2 ratio 0.463 PASS at chosen 0.7 | WF16k1 hi band 0.16, lo band 0.48 (highs 3, lows 4) PASS at chosen 2.0
@@ -149,6 +153,7 @@ his buys that fire on their night: 169; the refusal drops 42 (width 11, zero-ran
 BUYABLE picks (top 5 AND fires AND not refused on that night): 67 today -> 56 with the refusal (-11); the scoreboard's ranking-only 'picked' below still counts a refused buy it ranks
 re-ranked (refused names leave eligible, slots free up; a refused buy may take a later night of its window): picked 106 of 462 (+1.9 pts); states {'narrow_not_fired': 85, 'not_listed': 179, 'narrow_fired': 127, 'listed_not_narrow': 71}; median eligible on buy nights 88
 picked buys refused (sample): [('APT', '2020-05-14', 5), ('CODX', '2020-04-06', 2), ('DKNG', '2020-06-22', 1), ('ENPH', '2020-11-05', 5), ('LVGO', '2020-08-05', 3), ('MIK', '2019-10-22', 5), ('NVAX', '2020-02-26', 4), ('PI', '2017-07-27', 1), ('PLUG', '2020-09-15', 5), ('ROKU', '2018-08-09', 2), ('SQM', '2017-10-04', 1), ('TSLA', '2020-04-14', 3)]
+ORIGINAL list (every listed name eligible): his buys that fire on their night 225; refused 57; of the 104 picked on that list: refused 14; big (fit) refused [('JMIA', '2020-11-18'), ('NVAX', '2020-02-26'), ('PDD', '2020-05-08'), ('SHOP', '2020-06-15')]
 big winners (of 26, fixture route): narrow and fire on E 22; refused 4: [('NVAX', '2020-02-26', 'zero'), ('PDD', '2020-05-08', 'zero'), ('SHOP', '2020-06-15', 'zero'), ('BE', '2021-01-06', 'zero')]
 
 ### variant S max(list level, open E)
@@ -159,4 +164,12 @@ his buys that fire on their night: 169; the refusal drops 15 (width 15, zero-ran
 BUYABLE picks (top 5 AND fires AND not refused on that night): 67 today -> 60 with the refusal (-7); the scoreboard's ranking-only 'picked' below still counts a refused buy it ranks
 re-ranked (refused names leave eligible, slots free up; a refused buy may take a later night of its window): picked 101 of 462 (+0.9 pts); states {'narrow_not_fired': 58, 'not_listed': 179, 'narrow_fired': 154, 'listed_not_narrow': 71}; median eligible on buy nights 94
 picked buys refused (sample): [('APT', '2020-05-14', 5), ('DKNG', '2020-06-22', 1), ('INO', '2020-04-23', 2), ('LVGO', '2020-08-05', 3), ('MIK', '2019-10-22', 5), ('PI', '2017-07-27', 1), ('TSLA', '2020-04-30', 1), ('TSLA', '2020-06-29', 2), ('WKHS', '2020-07-20', 1)]
+ORIGINAL list (every listed name eligible): his buys that fire on their night 225; refused 28; of the 104 picked on that list: refused 9; big (fit) refused [('JMIA', '2020-11-18')]
 big winners (of 26, fixture route): narrow and fire on E 22; refused 0: none
+
+## BB live refusals vs the daily proxy (only tests the refuse direction)
+BB E 2026-11-17: live level 9.38 adr 6.24% | proxy list level 9.38 adr 6.26% open 8.82 low 8.07 high 8.88 | P: wide; S: wide
+BB E 2026-11-19: live level 9.22 adr 6.28% | proxy list level 9.22 adr 6.30% open 8.74 low 8.31 high 8.87 | P: wide; S: wide
+BB E 2026-11-20: live level 8.9 adr 6.16% | proxy list level 8.90 adr 6.18% open 8.08 low 7.71 high 8.19 | P: wide; S: wide
+BB E 2026-11-24: live level 8.87 adr 6.16% | proxy list level 8.87 adr 6.17% open 8.22 low 8.15 high 8.49 | P: wide; S: wide
+BB E 2026-11-25: live level 8.59 adr 6.05% | proxy list level 8.59 adr 6.06% open 8.09 low 7.93 high 8.55 | P: wide; S: wide

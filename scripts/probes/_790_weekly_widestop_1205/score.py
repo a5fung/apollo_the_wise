@@ -254,11 +254,10 @@ def main():
     rows_bb = [ln.strip().split("|") for ln in open(os.path.join(FX, "bb_bars_2026-12-01.psv")) if ln[:2] == "20"]
     ds = [date.fromisoformat(r[0]) for r in rows_bb]
     o, h, l, c = (np.array([float(r[k]) for r in rows_bb]) for k in (1, 2, 3, 4))
-    for n in ("2026-11-12", "2026-11-14", "2026-11-17", "2026-11-19", "2026-11-20", "2026-11-24", "2026-11-25",
-              "2026-11-27", "2026-11-30", "2026-12-01"):
-        if date.fromisoformat(n) not in ds:
+    for D, dd in enumerate(ds):
+        if not (date(2026, 11, 12) <= dd <= date(2026, 12, 1)):      # every fixture session BB was on the list
             continue
-        D = ds.index(date.fromisoformat(n))
+        n = dd.isoformat()
         m = weekly(ds, o, h, l, c, D)
         wn, wf = m[("WN", 26, 2)], m[("WF", 16, 1)]
         wfs = ("unscored" if not (wf and wf["n_hi"] >= 2 and wf["n_lo"] >= 2) else
@@ -308,11 +307,39 @@ def main():
           f"picked {rr_['picked']} of 462 ({(rr_['picked'] - 97) / 462 * 100:+.1f} pts); states {rr_['st']}; median "
           f"eligible on buy nights {rr_['nel_b']:.0f}")
         w(f"picked buys refused (sample): {sorted(drop_p)[:12]}")
+        # the ORIGINAL list (no narrow filter): his listed buys that fire on their night and are refused
+        allT = np.ones(len(cap), dtype=bool)
+        ro = run(allT)
+        fo = [(t, lo, r, ci) for t, lo, s_, r, ci in ro["rows"] if s_ == "narrow_fired"]
+        dro = [(t, lo, r) for t, lo, r, ci in fo if refused[key[(ci, t)]]]
+        w(f"ORIGINAL list (every listed name eligible): his buys that fire on their night {len(fo)}; refused {len(dro)}; "
+          f"of the {ro['picked']} picked on that list: refused {sum(1 for x in dro if x[2] <= 5)}; big (fit) refused "
+          f"{sorted((t, lo) for t, lo, r in dro if (t, lo) in big_fit) or 'none'}")
         # the 26 big winners (269-dated fixture route): narrow on the fixture's own v1_gates AND fires on E AND refused
         fb = [(r["sym"], r["E"], refused_width(max(g["level"], e[0]) if tag[0] == "S" else g["level"], e[2], g["adr20"]))
               for r, g, m, e in fx_rows if r["big_winner"] == "1" and g["narrow"]["pass"] and e and g["level"] and e[1] > g["level"]]
         w(f"big winners (of 26, fixture route): narrow and fire on E {len(fb)}; refused {sum(1 for x in fb if x[2])}: "
           f"{[(a, b, x) for a, b, x in fb if x] or 'none'}")
+
+
+BB_LIVE = {"2026-11-17": (9.38, 0.0624), "2026-11-19": (9.22, 0.0628), "2026-11-20": (8.90, 0.0616),
+           "2026-11-24": (8.87, 0.0616), "2026-11-25": (8.59, 0.0605)}   # live level / ADR20 (`_bb_1202/q3.out`)
+
+
+def bb_refusal_check():
+    """Does the daily proxy refuse BB on its 5 live refusal days? Level = v1_gates' list level at D (fixture bars,
+    rs_best forced 99: the level does not depend on RS) and max(list, open E); ADR20 = v1_gates'; low = the whole day."""
+    rows_bb = [ln.strip().split("|") for ln in open(os.path.join(FX, "bb_bars_2026-12-01.psv")) if ln[:2] == "20"]
+    ds = [date.fromisoformat(r[0]) for r in rows_bb]
+    o, h, l, c, v = (np.array([float(r[k]) for r in rows_bb]) for k in (1, 2, 3, 4, 5))
+    bars = cb.daily_bars_from_arrays(ds, o, h, l, c, v)
+    w("\n## BB live refusals vs the daily proxy (only tests the refuse direction)")
+    for E, (lv_live, adr_live) in BB_LIVE.items():
+        Ei = ds.index(date.fromisoformat(E)); D = Ei - 1
+        g = bv.v1_gates(bars, D, rs_best=99.0)
+        lvP, lvS = g["level"], max(g["level"], o[Ei])
+        w(f"BB E {E}: live level {lv_live} adr {adr_live:.2%} | proxy list level {lvP:.2f} adr {g['adr20']:.2%} open {o[Ei]} "
+          f"low {l[Ei]} high {h[Ei]} | P: {refused_width(lvP, l[Ei], g['adr20']) or 'buy'}; S: {refused_width(lvS, l[Ei], g['adr20']) or 'buy'}")
 
 
 def fixture_rows():
@@ -339,3 +366,4 @@ def fixture_rows():
 
 if __name__ == "__main__":
     main()
+    bb_refusal_check()
