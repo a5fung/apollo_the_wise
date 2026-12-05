@@ -202,8 +202,38 @@ have been hit produces no re-entry row keyed to that counterfactual stop-out, so
 read as one. What this DOES give: a genuinely prospective, out-of-sample FIRST-ATTEMPT
 reading of the 0.25×ADR single-shot cell (the review entry gates on exactly that,
 `reentry_shape='first'`) — confirmatory of the backfill's negative single-attempt leg,
-not a test of the retry idea. Building a recorder that chains off each variant's OWN
-stop-out is a separate, not-yet-built piece; whether to build it is the operator's call.
+not a test of the retry idea. The recorder that chains off the 0.25 leg's OWN stop-out is
+#794 below (built 2026-12-05 on the operator's 12-04 'Go').
+
+#794 THE 0.25xADR RETRY CHAIN (2026-12-05 — SHADOW ONLY, recording; no live entry, stop,
+order, sizing or safeguard path reads or changes anything here — THE LINE; live re-buys only
+on his sign-off after a read). Writes `mi_delayed_entry_chain` (a THIRD write target, same
+lane, same silence). It mirrors the #545 probe's `run_chain` (scripts/probes/_545_retry_test.py)
+under the primary policy, so a forward read is the same instrument as the backfill:
+  - Campaign = every reentry_shape='first' ep_low_reclaim trigger carrying a 0.25xADR stop.
+    Attempt 1 = that fire at entry − 0.25×ADR$ (the trigger's own EP-anchored ADR$, fixed for
+    the campaign); every later attempt = ITS entry − 0.25×ADR$.
+  - Each attempt is settled here, through compute_settlement, with day-0 minutes FETCHED
+    whenever the attempt's own stop is touched on its fire day (an empty fetch abstains and
+    retries; the orphan horizon backstops) — the #616 censoring hole (DFTX/ERO/SRRK/CIFR/ACN/
+    SMCI) cannot occur on a chain row.
+  - Re-arm ONLY on the M-trail arm's STOP (the #545 headline arm; a trail/time exit ends the
+    campaign — a harvest is not a shake-out). The window = REENTRY_WATCH_SESSIONS sessions
+    from the session AFTER that stop-out. The next attempt is the EARLIER of the two lane
+    shapes replayed fresh (same_pattern = the rung's own undercut-and-reclaim; new_high_break
+    = a break above MAX(EP-day high, every session high through the LATEST stop-out)); a
+    same-day tie takes same_pattern. A level attempt's fire minute is derived from contiguous
+    5-min bars when present (the probe's convention), else it settles daily-grade (pess).
+  - Max 3 attempts (CHAIN_MAX_ATTEMPTS, schema-CHECKed); each settled attempt is stamped with
+    what followed it (chain_next) so a campaign's end state is a raw fact, never inferred.
+  - The M-none columns are settled on every attempt but are NOT a chain — summing them
+    across a campaign is not the #545 M-none cell.
+  - Fully failure-isolated: runs LAST in the evening job, self-catches per campaign, and can
+    neither block nor alter the incumbent, the variants or the re-entry pass.
+Also #794 (narrow amendment to the #616 no-minute-refetch rule): the variant-completion pass
+now fetches the fire day's minutes for the 0.25xADR leg of an ep_low_reclaim row when that
+stop was touched on day 0 and no day-0 cache exists, so that leg settles instead of closing
+unscoreable. The 0.75/1.00 legs keep the no-refetch rule and are written byte-identically.
 """
 from __future__ import annotations
 
@@ -226,14 +256,20 @@ from agents.market_intelligence.db import (
     get_delayed_entry_daily_bar,
     get_delayed_entry_daily_window,
     get_delayed_entry_open_lane,
+    get_delayed_entry_chain_heads,
+    get_delayed_entry_chain_open,
+    get_delayed_entry_chain_seeds,
     get_delayed_entry_open_triggers,
     get_delayed_entry_reentry_candidates,
     get_delayed_entry_seed_candidates,
     get_delayed_entry_variant_pending,
     get_delayed_entry_watch_row,
+    insert_delayed_entry_chain_attempt,
     insert_delayed_entry_trigger,
     log_audit_event,
     record_delayed_entry_trigger_day0,
+    set_delayed_entry_chain_next,
+    settle_delayed_entry_chain_attempt,
     settle_delayed_entry_trigger,
     settle_delayed_entry_trigger_variant,
     upsert_delayed_entry_watch,
@@ -299,6 +335,13 @@ SHAPE_SAME = "same_pattern"
 SHAPE_NEWHIGH = "new_high_break"
 REENTRY_WATCH_SESSIONS = 20       # re-entry patterns watched 20 sessions from the stop-out
 REENTRY_MAX_CAL_DAYS = 45         # candidates age out of the nightly pass past this
+
+# ── #794 the 0.25xADR retry chain (2026-12-05 — recording only; see the docstring)
+CHAIN_VERSION = "chain025_v1"     # stamped on every chain row: the acting chain definition
+CHAIN_SFX, CHAIN_STOP_MULT = "025", 0.25   # the chained leg (one of ADR_STOP_VARIANTS)
+CHAIN_ARM = "trail"               # the arm whose STOP re-arms the chain (#545 headline arm)
+CHAIN_MAX_ATTEMPTS = 3            # #545's cap — also a schema CHECK
+CHAIN_RUNG = RUNG_EP_LOW         # the only rung #545 found a candidate on
 
 _STATE_KEYS = (
     "undercut_seen", "low_since_undercut",
@@ -1387,7 +1430,8 @@ async def _settle_trigger_variants(trig: dict, today: date, out: dict, *,
                                    sessions: list, bars_by_day: dict,
                                    closes_before: list, fire_day_bar: dict,
                                    post5: Optional[list], cache_day0: bool,
-                                   gap_fill_ticker: Optional[str] = None) -> None:
+                                   gap_fill_ticker: Optional[str] = None,
+                                   suffixes: Optional[tuple] = None) -> None:
     """Settle the #616 ADR-variant counterfactuals for ONE trigger — beside the
     incumbent, never instead of it (callers invoke this only AFTER the incumbent
     write). Each variant lands through its OWN guarded write (its outcome IS NULL) the
@@ -1397,7 +1441,9 @@ async def _settle_trigger_variants(trig: dict, today: date, out: dict, *,
     bounded single-day daily-bar fills (the standalone pass), never a minute fetch. A
     per-variant exception degrades to audit + retry-next-run. When a variant stays
     pending and the fire day's post-fire 5-min bars are in scope, their (min low,
-    max high) is cached once so later runs can finish day 0 without a refetch."""
+    max high) is cached once so later runs can finish day 0 without a refetch.
+    `suffixes` (#794) restricts the pass to those variants; None = every variant (all
+    pre-#794 call sites)."""
     if trig.get("ep_adr20_n") is None:
         return                            # pre-#616 row — no variant record exists
     entry = _f(trig.get("entry_price"))
@@ -1405,6 +1451,8 @@ async def _settle_trigger_variants(trig: dict, today: date, out: dict, *,
     orphan = trig["fire_date"] <= today - timedelta(days=SETTLE_ORPHAN_CAL_DAYS)
     abstained = False
     for sfx, _mult in ADR_STOP_VARIANTS:
+        if suffixes is not None and sfx not in suffixes:
+            continue                      # #794: a separate call settles this variant
         if trig.get(f"outcome_{sfx}") is not None:
             continue                      # this variant already settled on a prior run
         vstop = _f(trig.get(f"stop_price_{sfx}"))
@@ -1630,10 +1678,47 @@ async def _settle_variant_one(trig: dict, today: date, out: dict) -> None:
         ticker, fire_date, today, trig)
     post5 = day0_pseudo_bars(trig.get("day0_resolved"), trig.get("day0_post_low"),
                              trig.get("day0_post_high"))
+    post5_025 = await _fetch_day0_for_025(trig, fire_day_bar, out) if post5 is None else None
+    if post5_025 is None:
+        # every row whose 0.25 leg did not need (or could not get) day-0 minutes: the
+        # call is exactly what it was before #794
+        await _settle_trigger_variants(
+            trig, today, out, sessions=sessions, bars_by_day=bars_by_day,
+            closes_before=closes_before, fire_day_bar=fire_day_bar, post5=post5,
+            cache_day0=False, gap_fill_ticker=ticker)
+        return
+    # #794: the 0.75/1.00 legs keep the #616 no-refetch rule — they see post5=None exactly
+    # as before (byte-identical writes) — and ONLY the 0.25 leg walks the fetched minutes.
+    # No day-0 cache is written from here (it would feed the 0.75/1.00 legs on a later run).
     await _settle_trigger_variants(
         trig, today, out, sessions=sessions, bars_by_day=bars_by_day,
         closes_before=closes_before, fire_day_bar=fire_day_bar, post5=post5,
-        cache_day0=False, gap_fill_ticker=ticker)
+        cache_day0=False, gap_fill_ticker=ticker,
+        suffixes=tuple(s for s, _ in ADR_STOP_VARIANTS if s != CHAIN_SFX))
+    await _settle_trigger_variants(
+        trig, today, out, sessions=sessions, bars_by_day=bars_by_day,
+        closes_before=closes_before, fire_day_bar=fire_day_bar, post5=post5_025,
+        cache_day0=False, gap_fill_ticker=ticker, suffixes=(CHAIN_SFX,))
+
+
+async def _fetch_day0_for_025(trig: dict, fire_day_bar: dict, out: dict) -> Optional[list]:
+    """#794 — the NARROW amendment to the #616 no-refetch rule. For an ep_low_reclaim row
+    whose 0.25xADR leg is still open with NO day-0 cache, on a minute-grade fire whose
+    fire-day low reached the 0.25 stop (day0_needs_minutes): fetch the fire day's minutes
+    and return the post-fire 5-min bars. None = not needed, or the fetch came back empty
+    (the leg then abstains exactly as before; the orphan horizon backstops). Refetched on
+    each run the leg stays open — bounded by the 20-session hold, a handful of rows."""
+    if trig.get("rung") != CHAIN_RUNG or trig.get(f"outcome_{CHAIN_SFX}") is not None:
+        return None
+    vstop = _f(trig.get(f"stop_price_{CHAIN_SFX}"))
+    fm = trig.get("fire_minute_et")
+    if vstop is None or not day0_needs_minutes(fm, fire_day_bar.get("l"), vstop):
+        return None
+    out["variant_day0_fetched"] = out.get("variant_day0_fetched", 0) + 1
+    bars5 = await _fetch_minute_5(trig["ticker"], trig["fire_date"])
+    if not bars5:
+        return None
+    return [b for b in bars5 if b["m"] > fm]
 
 
 async def settle_open_variant_triggers(today: date, out: dict) -> None:
@@ -1933,6 +2018,272 @@ async def record_reentry_attempts(today: date, out: dict) -> None:
                 pass
 
 
+# ── #794 the 0.25xADR retry chain (RECORDING only — mi_delayed_entry_chain) ──────────────
+
+
+def contiguous_through(bars5: list[dict], k: int) -> bool:
+    """True when the 5-min series starts at the 9:30 bucket and has no hole through index
+    k — required before trusting a DERIVED first-touch bar. Pure; a verbatim port of
+    scripts/probes/_562_stop_population_probe.py::_contiguous_to (the #545 probe's rule)."""
+    if not bars5 or bars5[0]["m"] != _RTH_OPEN_MIN:
+        return False
+    return all(bars5[i]["m"] - bars5[i - 1]["m"] == 5 for i in range(1, k + 1))
+
+
+def locate_level_touch(bars5: list[dict], level: float) -> Optional[int]:
+    """The minute (bucket start) of the first 5-min bar whose high reaches `level`, when
+    the series is contiguous from the open through it; else None (the attempt settles
+    daily-grade, pess). Pure; mirrors the #545 probe's _locate_level_touch."""
+    if not bars5:
+        return None
+    k = next((i for i, b in enumerate(bars5) if b["h"] >= level), None)
+    if k is not None and contiguous_through(bars5, k):
+        return bars5[k]["m"]
+    return None
+
+
+def chain_next_after(attempt_no: int, outcome_trail: Optional[str]) -> Optional[str]:
+    """What a SETTLED attempt's M-trail outcome implies for the chain. Pure.
+    'unscoreable' ends the campaign censored; any non-stop exit ends it ('exit' — a
+    harvest is not a shake-out); a stop on the last allowed attempt caps it; None = a
+    stop with attempts left -> the re-entry search runs."""
+    if outcome_trail == "unscoreable":
+        return "unscoreable"
+    if outcome_trail != "stop":
+        return "exit"
+    if attempt_no >= CHAIN_MAX_ATTEMPTS:
+        return "capped"
+    return None
+
+
+def pick_reentry(hits: list[dict]) -> tuple[Optional[dict], bool]:
+    """The #545 'either' policy: the EARLIEST fire of the two shapes; a same-day tie
+    takes same_pattern (the minute-resolved one). Returns (hit, tie). Pure."""
+    hits = [h for h in hits if h is not None]
+    if not hits:
+        return None, False
+    order = {SHAPE_SAME: 0, SHAPE_NEWHIGH: 1}
+    hits.sort(key=lambda h: (h["fire_date"], order[h["shape"]]))
+    tie = len(hits) == 2 and hits[0]["fire_date"] == hits[1]["fire_date"]
+    return hits[0], tie
+
+
+def _lag_sessions(fire_date: date, today: date) -> int:
+    return max(0, len(_trading_days(fire_date, today)) - 1)
+
+
+async def _seed_chains(today: date, out: dict) -> None:
+    """Attempt 1 for every ep_low_reclaim first attempt carrying a 0.25 stop that has no
+    chain yet: the SAME fire (entry, minute, day bar) at entry − 0.25×ADR$."""
+    for t in await get_delayed_entry_chain_seeds():
+        try:
+            entry, adr = _f(t.get("entry_price")), _f(t.get("ep_adr20_dollar"))
+            stop = adr_variant_stop(entry, adr, CHAIN_STOP_MULT)
+            if stop is None:
+                continue
+            wrote = await insert_delayed_entry_chain_attempt({
+                "campaign_trigger_id": t["id"], "ticker": t["ticker"],
+                "ep_date": t["ep_date"], "rung": t["rung"],
+                "chain_version": CHAIN_VERSION, "stop_mult": CHAIN_STOP_MULT,
+                "chain_arm": CHAIN_ARM, "attempt_no": 1, "reentry_shape": SHAPE_FIRST,
+                "prior_chain_id": None, "fire_date": t["fire_date"],
+                "fire_minute_et": t.get("fire_minute_et"), "derived_touch": False,
+                "resolution": t.get("resolution") or (
+                    "minute_5" if t.get("fire_minute_et") is not None else "daily"),
+                "entry_price": entry, "stop_price": stop,
+                "stop_width_pct": stop_width_pct(entry, stop), "ep_adr20_dollar": adr,
+                "day_high": _f(t.get("day_high")), "day_low": _f(t.get("day_low")),
+                "day_close": _f(t.get("day_close")),
+                "prior_missing_sessions": int(t.get("prior_missing_sessions") or 0),
+                "reentry_tie": False,
+                "recorded_lag_sessions": _lag_sessions(t["fire_date"], today),
+            })
+            if wrote:
+                out["chain_seeded"] += 1
+        except Exception as e:  # loud-ok: _chain_error logs it (logger.error) and audits it
+            await _chain_error(out, f"seed {t.get('ticker')} {t.get('fire_date')}", e)
+
+
+async def _settle_chain_attempt(row: dict, today: date, out: dict) -> None:
+    """Settle ONE open chain attempt through compute_settlement — the lane's walk, both
+    arms — FETCHING the fire day's minutes whenever this attempt's own stop was touched
+    on day 0 (no 0.25 attempt is left unscoreable for want of them). Abstain -> retry;
+    past the orphan horizon -> closed unscoreable, counted."""
+    ticker, fire_date = row["ticker"], row["fire_date"]
+    fm = row.get("fire_minute_et")
+    entry, stop = _f(row.get("entry_price")), _f(row.get("stop_price"))
+    sessions, bars_by_day, closes_before, fire_day_bar = await _assemble_settle_window(
+        ticker, fire_date, today, row)
+    post5, fetched = None, False
+    if day0_needs_minutes(fm, fire_day_bar["l"], stop):
+        fetched = True
+        out["chain_day0_fetched"] += 1
+        bars5 = await _fetch_minute_5(ticker, fire_date)
+        if bars5:
+            post5 = [b for b in bars5 if b["m"] > fm]
+    res = {"status": "abstain", "reason": "window_open"}
+    for _ in range(6):  # bounded single-day gap fills, as on the incumbent path
+        res = compute_settlement(
+            entry=entry, stop=stop, fire_minute=fm, fire_day_bar=fire_day_bar,
+            post_fire_bars5=post5, sessions=sessions, bars_by_day=bars_by_day,
+            closes_before_fire=closes_before)
+        reason = res.get("reason", "")
+        if res["status"] == "abstain" and reason.startswith("missing_session:"):
+            d = date.fromisoformat(reason.split(":", 1)[1])
+            if await _resolve_session_bar(ticker, d, bars_by_day) is None:
+                break
+            continue
+        break
+    if res["status"] == "settled":
+        fields = {k: res.get(k) for k in _VARIANT_SETTLE_KEYS}
+        idx = res.get("stop_session_idx")
+        fields["stop_hit_date"] = (None if idx is None
+                                   else fire_date if idx == 0 else sessions[idx - 1])
+    elif (res["status"] == "unscoreable"
+          or fire_date <= today - timedelta(days=SETTLE_ORPHAN_CAL_DAYS)):
+        fields = variant_unscoreable_fields()
+    else:
+        out["chain_abstained"] += 1
+        return
+    fields["day0_minutes_fetched"] = fetched
+    fields["settle_version"] = SETTLE_VERSION
+    if await settle_delayed_entry_chain_attempt(row["id"], fields):
+        key = "chain_unscoreable" if fields["outcome"] == "unscoreable" else "chain_settled"
+        out[key] += 1
+
+
+async def _search_chain_reentry(head: dict, sessions: list[date], bars_by_day: dict,
+                                ordered_days: list) -> tuple[Optional[dict], bool]:
+    """Both lane shapes replayed fresh over the window after THIS attempt's stop-out —
+    the same evaluators the lane's re-entry pass uses — then the #545 'either' pick."""
+    hits: list[dict] = []
+    same = await _replay_same_pattern_reclaim(head, sessions, bars_by_day, ordered_days)
+    if same is not None:
+        hits.append({**same, "shape": SHAPE_SAME})
+    gap_high = _f(head.get("gap_day_high"))
+    stop_day = head["stop_hit_date"]
+    if gap_high is not None:
+        ref_days = _trading_days(head["ep_date"] + timedelta(days=1), stop_day)
+        highs = [_f((bars_by_day.get(d) or {}).get("high_price")) for d in ref_days]
+        level = max([gap_high] + [h for h in highs if h is not None])
+        for d in sessions:
+            await _resolve_session_bar(head["ticker"], d, bars_by_day, ordered_days)
+        seed = bars_by_day.get(stop_day) or {}
+        lb = replay_level_break(sessions, bars_by_day, level,
+                                seed_prior_low=_f(seed.get("low_price")))
+        if not lb["abstained"] and lb["fire_date"] is not None:
+            hits.append({"fire": {"rung": head["rung"], "entry": level,
+                                  "stop": lb["prior_low"], "fire_minute": None},
+                         "fire_date": lb["fire_date"], "prior_low": lb["prior_low"],
+                         "missing": lb["missing"], "shape": SHAPE_NEWHIGH})
+    return pick_reentry(hits)
+
+
+async def _advance_chain_head(head: dict, today: date, out: dict) -> bool:
+    """Extend ONE settled chain attempt: stamp the campaign's end, or search the
+    20-session window after its trail-arm stop-out and record the next attempt. Returns
+    True iff a new attempt row was written."""
+    attempt_no = int(head["attempt_no"])
+    nxt = chain_next_after(attempt_no, head.get("outcome_trail"))
+    if nxt is not None:
+        if await set_delayed_entry_chain_next(head["id"], nxt):
+            out["chain_ended"] += 1
+        return False
+    stop_day = head.get("stop_hit_date")
+    if stop_day is None:                  # a trail stop always dates itself; belt-and-braces
+        return False
+    sessions = _trading_days(stop_day + timedelta(days=1), today)[:REENTRY_WATCH_SESSIONS]
+    if not sessions:
+        return False                      # stopped tonight — the window opens tomorrow
+    ticker, ep_date = head["ticker"], head["ep_date"]
+    window = await get_delayed_entry_daily_window(
+        ticker, min(ep_date, stop_day) - timedelta(days=_ADR_FETCH_CAL_DAYS), today)
+    bars_by_day = {b["trade_date"]: b for b in window}
+    ordered_days = [b["trade_date"] for b in window]
+    hit, tie = await _search_chain_reentry(head, sessions, bars_by_day, ordered_days)
+    if hit is None:
+        if len(sessions) >= REENTRY_WATCH_SESSIONS:
+            if await set_delayed_entry_chain_next(head["id"], "no_reentry"):
+                out["chain_ended"] += 1
+        return False                      # else: the window is still open — retry tomorrow
+    fire, fire_date = hit["fire"], hit["fire_date"]
+    entry = float(fire["entry"])
+    fm, derived = fire.get("fire_minute"), False
+    if fm is None:                        # a level attempt: derive the touch bar if we can
+        fm = locate_level_touch(await _fetch_minute_5(ticker, fire_date), entry)
+        derived = fm is not None
+    adr = _f(head.get("ep_adr20_dollar"))
+    stop = adr_variant_stop(entry, adr, CHAIN_STOP_MULT)
+    if stop is None:
+        return False
+    b = bars_by_day.get(fire_date) or {}
+    wrote = await insert_delayed_entry_chain_attempt({
+        "campaign_trigger_id": head["campaign_trigger_id"], "ticker": ticker,
+        "ep_date": ep_date, "rung": head["rung"], "chain_version": CHAIN_VERSION,
+        "stop_mult": CHAIN_STOP_MULT, "chain_arm": CHAIN_ARM,
+        "attempt_no": attempt_no + 1, "reentry_shape": hit["shape"],
+        "prior_chain_id": head["id"], "fire_date": fire_date, "fire_minute_et": fm,
+        "derived_touch": derived, "resolution": "minute_5" if fm is not None else "daily",
+        "entry_price": entry, "stop_price": stop,
+        "stop_width_pct": stop_width_pct(entry, stop), "ep_adr20_dollar": adr,
+        "day_high": _f(b.get("high_price")), "day_low": _f(b.get("low_price")),
+        "day_close": _f(b.get("close")),
+        "prior_missing_sessions": int(hit.get("missing") or 0),
+        "reentry_tie": tie, "recorded_lag_sessions": _lag_sessions(fire_date, today),
+    })
+    # stamped whether this call wrote the row or a prior run already had (ON CONFLICT)
+    await set_delayed_entry_chain_next(head["id"], "reentered")
+    if wrote:
+        out["chain_attempts"] += 1
+    return wrote
+
+
+async def _chain_error(out: dict, what: str, e: Exception) -> None:
+    out["errors"] += 1
+    logger.error(f"delayed_entry_shadow: chain {what} failed: {e}")
+    try:
+        await log_audit_event("delayed_entry_shadow_error",
+                              f"chain {what}: {type(e).__name__}: {e}")
+    except Exception:  # loud-ok: log_audit_event self-catches; logger fired above
+        pass
+
+
+async def record_chain_attempts(today: date, out: dict) -> None:
+    """#794 — the 0.25xADR retry-chain pass. Rides the same evening run, LAST (after the
+    incumbent, variant and re-entry passes, none of which it reads or writes). Seed ->
+    settle -> extend, repeated up to CHAIN_MAX_ATTEMPTS rounds so a chain whose next
+    attempt already fired and resolved in the past (a replay) completes in one run.
+    RECORDING ONLY; never raises; per-row failures degrade to mi_audit_log."""
+    try:
+        await _seed_chains(today, out)
+    except Exception as e:  # loud-ok: _chain_error logs it (logger.error) and audits it
+        await _chain_error(out, "seed read", e)
+    for _round in range(CHAIN_MAX_ATTEMPTS):
+        try:
+            open_rows = await get_delayed_entry_chain_open()
+        except Exception as e:  # loud-ok: _chain_error logs it (logger.error) and audits it
+            await _chain_error(out, "open read", e)
+            return
+        for row in open_rows:
+            try:
+                await _settle_chain_attempt(row, today, out)
+            except Exception as e:  # loud-ok: _chain_error logs it (logger.error) and audits it
+                await _chain_error(out, f"settle {row.get('ticker')} #{row.get('id')}", e)
+        try:
+            heads = await get_delayed_entry_chain_heads()
+        except Exception as e:  # loud-ok: _chain_error logs it (logger.error) and audits it
+            await _chain_error(out, "head read", e)
+            return
+        grew = False
+        for head in heads:
+            try:
+                grew = await _advance_chain_head(head, today, out) or grew
+            except Exception as e:  # loud-ok: _chain_error logs it (logger.error) and audits it
+                await _chain_error(out, f"extend {head.get('ticker')} #{head.get('id')}", e)
+        if not grew:
+            return
+
+
 async def run_delayed_entry_shadow(today: Optional[date] = None) -> dict[str, int]:
     """The evening job: enroll today's EP-scan names, advance every lane member through
     today, then SETTLE every open trigger that has become definitive (inline — one job,
@@ -1949,7 +2300,11 @@ async def run_delayed_entry_shadow(today: Optional[date] = None) -> dict[str, in
            "settle_considered": 0, "settle_settled": 0, "settle_abstained": 0,
            "settle_unscoreable": 0, "reentry_considered": 0, "reentry_recorded": 0,
            "variant_considered": 0, "variant_settled": 0, "variant_abstained": 0,
-           "variant_unscoreable": 0, "variant_missing_adr": 0}
+           "variant_unscoreable": 0, "variant_missing_adr": 0,
+           "variant_day0_fetched": 0,
+           "chain_seeded": 0, "chain_attempts": 0, "chain_settled": 0,
+           "chain_abstained": 0, "chain_unscoreable": 0, "chain_ended": 0,
+           "chain_day0_fetched": 0}
     try:
         out["enrolled"] = await enroll_new_members(today)
     except Exception as e:
@@ -1994,6 +2349,14 @@ async def run_delayed_entry_shadow(today: Optional[date] = None) -> dict[str, in
     # pass immediately (their replay window starts the next session — day-2+)
     await record_reentry_attempts(today, out)
 
+    # #794 the 0.25xADR retry chain — LAST, so nothing above can see or depend on it.
+    # Self-catches per row; the outer guard is belt-and-braces (it must never cost the
+    # summary audit event below).
+    try:
+        await record_chain_attempts(today, out)
+    except Exception as e:  # loud-ok: _chain_error logs it (logger.error) and audits it
+        await _chain_error(out, "pass", e)
+
     try:
         await log_audit_event(
             "delayed_entry_shadow_recorded",
@@ -2009,7 +2372,13 @@ async def run_delayed_entry_shadow(today: Optional[date] = None) -> dict[str, in
             f"(#616): {out['variant_considered']} pending considered, "
             f"{out['variant_settled']} settled, {out['variant_abstained']} abstained, "
             f"{out['variant_unscoreable']} closed unscoreable, "
-            f"{out['variant_missing_adr']} fire(s) with no ADR")
+            f"{out['variant_missing_adr']} fire(s) with no ADR, "
+            f"{out['variant_day0_fetched']} 0.25 day-0 fetch(es); 0.25xADR chain (#794): "
+            f"{out['chain_seeded']} campaign(s) seeded, {out['chain_attempts']} re-entry "
+            f"attempt(s) recorded, {out['chain_settled']} settled, "
+            f"{out['chain_abstained']} abstained, {out['chain_unscoreable']} closed "
+            f"unscoreable, {out['chain_ended']} chain end(s), "
+            f"{out['chain_day0_fetched']} day-0 fetch(es)")
     except Exception as _e:  # loud-ok: telemetry-of-telemetry; the rows are already durable
         logger.warning(f"delayed_entry_shadow audit emit failed (non-fatal): {_e}")
     return out

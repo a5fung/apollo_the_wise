@@ -16942,3 +16942,82 @@ reviews:
       Read the tail walk (ticker, signal day, realized_r, how it got there) and the lane's running
       count; report to him with the settled n and whether the 30-walk sample gate is near. Re-open
       a #624-style task only on his word. No live or paper change follows from this (THE LINE).
+
+  - review_id: delayed_entry_chain_025_794
+    title: "#794 0.25xADR retry chain — does up to 3 tight tries beat one try, per campaign, out of sample?"
+    status: pending
+    kind: accrual
+    added_on: 2026-12-05
+    earliest_review_date: 2026-12-14
+    question: >-
+      The #545 Phase 1 retry test (docs/analysis/545_retry_test_2026-09-02.md) found ONE candidate
+      cell on ep_low_reclaim: a 0.25xADR stop with up to 3 re-entries, trail arm, +54.4R across 46
+      ex-May backfill names against +5.3R for one try at 0.75xADR — carried by two names (NRIX, EFOR),
+      surviving one drop-best but not two. The single-try leg of that cell was read prospectively
+      12-04 and lost (-0.67R trail per fire, 31 fires; review delayed_entry_adr_stop_variant_025_545).
+      #794 records the CHAIN itself in mi_delayed_entry_chain: each attempt re-armed off the 0.25
+      leg's OWN trail-arm stop-out, the probe's run_chain rules copied exactly. The question: on
+      prospective campaigns (fires from 2026-09-02, out of sample to the 46 backfill names), does the
+      composite chain R per campaign (SUM of realized_r_trail over its attempts) beat the incumbent's
+      single attempt (the campaign trigger's realized_r_trail) — and the pre-registered comparator,
+      one try at 0.75xADR (realized_r_trail_075) — on the SAME campaigns?
+    # A campaign counts once its chain is TERMINAL and fully scored: its last attempt's chain_next is
+    # exit / no_reentry / capped (an 'unscoreable' end is censored, quoted beside, never counted), no
+    # attempt's trail arm is NULL, and the incumbent and 0.75xADR trail arms on the trigger row are
+    # settled. Mid-chain attempts are stops by construction, so counting attempt rows would be a
+    # different (worse) population — this counts campaigns.
+    predicate_sql: >-
+      SELECT CASE WHEN to_regclass('mi_delayed_entry_chain') IS NULL THEN 0
+                  ELSE (SELECT COUNT(DISTINCT c.campaign_trigger_id)
+                        FROM mi_delayed_entry_chain c
+                        JOIN mi_delayed_entry_trigger t ON t.id = c.campaign_trigger_id
+                        WHERE c.rung = 'ep_low_reclaim' AND c.chain_arm = 'trail'
+                          AND c.chain_version = 'chain025_v1'
+                          AND c.chain_next IN ('exit', 'no_reentry', 'capped')
+                          AND t.fire_date >= DATE '2026-09-02'
+                          AND t.realized_r_trail IS NOT NULL AND t.realized_r_trail_075 IS NOT NULL
+                          AND NOT EXISTS (SELECT 1 FROM mi_delayed_entry_chain u
+                                          WHERE u.campaign_trigger_id = c.campaign_trigger_id
+                                            AND u.chain_arm = c.chain_arm
+                                            AND u.realized_r_trail IS NULL)) END
+    threshold: 30
+    discriminates_on: [mi_delayed_entry_chain.rung, mi_delayed_entry_chain.chain_arm,
+                       mi_delayed_entry_chain.chain_version, mi_delayed_entry_chain.chain_next]
+    can_fire:
+      predicate_runs: "NOT RUN against prod — mi_delayed_entry_chain does not exist there until the #794 market-agent
+        deploy (built 2026-12-05 on a branch). The to_regclass guard makes it read 0 until then. First real run is a
+        named step of the #794 deploy verify; until it has run, this key is a declaration, not evidence."
+      nonzero_possible: "Writer: agents/market_intelligence/delayed_entry_shadow.py::record_chain_attempts, called last
+        by run_delayed_entry_shadow inside scheduler._delayed_entry_shadow_job (17:57 ET, already registered). It seeds
+        a campaign from every reentry_shape='first' ep_low_reclaim trigger with a 0.25xADR stop and stamps chain_next on
+        every settled attempt; tests/test_794_delayed_entry_chain.py drives a 3-attempt chain to 'capped'."
+      lane_live: "Shadow lane by design (recording only, SILENT); it rides the delayed-entry job, which runs every
+        session on prod. Live only once #794 is deployed — PLAN #794 carries the deploy and its verify."
+      threshold_vs_observed: "30 complete campaigns (the #545 pass bar's n>=30). Expected supply: 37 ep_low_reclaim first
+        attempts fired 09-02..11 per the 12-04 read (31 judged + 6 censored), all re-walked by the first run, plus ~0.8
+        fires a session going forward. A campaign completes 20 sessions after its LAST stop-out at the latest, so the
+        backfilled ones should mostly be terminal within a week of deploy; observed today = not measurable (no table)."
+      era_scoped: "Reads mi_delayed_entry_chain (chain025_v1 only, a version column so a changed rule never pools) and
+        mi_delayed_entry_trigger (incumbent + 0.75xADR trail arms, settle_v3 throughout since 09-03). fire_date >=
+        2026-09-02 keeps it out of sample to the 46-name backfill. The backfill figure (+54.4R ex-May) is a different
+        era and population — quote it beside, never pooled."
+      population_actionable: "The predicate counts exactly the campaigns the action compares: ep_low_reclaim, trail-arm
+        chain, terminal and fully scored, with the incumbent and 0.75xADR trail arms settled on the same trigger row.
+        Censored chains ('unscoreable' end) are excluded from the count and quoted at their bound in the action."
+      instrument_trusted: "Every attempt settles through the lane's own compute_settlement (pinned since 08-30, 52/52
+        stored settlements re-walked from raw bars on 10-15); the chain's re-entry search reuses the lane's
+        _replay_same_pattern_reclaim and replay_level_break; day-0 minutes are fetched on every touch so the 6 censored
+        fires of the 12-04 read cannot recur on a chain row. ⚠ Campaigns fired before the deploy are a REPLAY written in
+        one night (recorded_lag_sessions > 1) — the same functions, but not observed live; split the read by that column."
+    action_when_ready: >-
+      Per campaign (the #545 unit of account; NO per-trade average): composite chain R = SUM(realized_r_trail) over its
+      attempts, beside the incumbent's realized_r_trail and realized_r_trail_075 on the same trigger row. Report: totals
+      for all three; how many campaigns re-entered, spent all 3 stops ('capped'), and never got positioned; the worst
+      campaign; drop-best and drop-top-two; month by month; and the same table split live (recorded_lag_sessions <= 1)
+      vs replayed. Quote censored ('unscoreable') chains at their daily-bar bound beside the judged total, and the
+      M-none columns only as a side note (they are not a chain). PASS = the #545 bar on prospective data: the chain
+      total beats the 0.75xADR one-try total, the worst campaign is no worse than -3R (the cost of 3 cuts), and the
+      result survives drop-best. Anything else is no verdict or a fail. Either way the read goes to the operator —
+      live re-buys and any stop change are his sign-off only (THE LINE); nothing flips on this evidence by itself.
+    cross_refs: ["docs/analysis/545_retry_test_2026-09-02.md", "docs/setups/delayed_ep_reentry.md",
+                 "review delayed_entry_adr_stop_variant_025_545", "task #794", "task #545"]

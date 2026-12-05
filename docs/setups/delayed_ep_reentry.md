@@ -140,6 +140,10 @@ never substituted; triggers fired before the deploy keep every variant column NU
 (`ep_adr20_n IS NULL` marks them). RECORDING ONLY — nothing live reads any variant
 column. Accrual gate `delayed_entry_adr_stop_variant_616` (30 trail-settled
 `ep_low_reclaim` 0.75×ADR fires) reads the grid's candidate band out of sample.
+**#794 0.25×ADR retry chain (2026-12-05, SHADOW):** `mi_delayed_entry_chain` — up to 3 attempts
+per ep_low_reclaim campaign, each re-armed off the 0.25 leg's OWN trail-arm stop-out (the #545
+probe's `run_chain`, primary policy); rules in the change log below; gated read
+`delayed_entry_chain_025_794`.
 **`compute_settlement(target_r=None)` (2026-09-26, #327 Block 5 P3):** the walk carries an
 INERT-BY-DEFAULT profit-target parameter so the offline stop × target × exit grid
 (`scripts/probes/_327_block5/p3_grid.py`, its README carries the result) scores a target through
@@ -418,6 +422,29 @@ data + the exit layer (the #168 actionability gate).
   CHANGE_PROCESS + sign-off). `replay()` stays frozen (golden test intact). Shadow; gate-free.
   TODO: slot the operator's exact "bar % range" formula (from the 6/15 tweet) into the recorder
   alongside `atr14_pct`/`fresh_2bar_tr_pct` (pluggable placeholder until confirmed).
+- **2026-12-05 — #794 the 0.25×ADR RETRY CHAIN recorder (SHADOW ONLY; operator 'Go' 12-04 after
+  the `delayed_entry_adr_stop_variant_025_545` read: a single 0.25×ADR try lost −0.67R trail on
+  31 prospective first attempts, matching the backfill; the backfill's +54.4R ex-May came only
+  WITH up to 3 re-entries).** What changed: a new table `mi_delayed_entry_chain`, written LAST by
+  the same 17:57 ET job (`record_chain_attempts`), chains off the 0.25 leg's OWN stop-out — the
+  trigger table's re-entry rows key off the incumbent's stop-out and can never reconstruct #545.
+  Rules copied from the probe's `run_chain` (`docs/analysis/545_retry_test_2026-09-02.md` §1–2):
+  ep_low_reclaim first attempts only; every attempt's stop = its entry − 0.25 × the campaign's
+  EP-anchored ADR$; re-arm only on the M-trail arm's STOP (a trail/time exit ends the campaign);
+  window = 20 sessions from the session after each stop-out; next attempt = the earlier of
+  same_pattern (fresh undercut-and-reclaim) / new_high_break (break of the campaign high through
+  the latest stop-out), a same-day tie to same_pattern; level attempts derive their touch bar from
+  contiguous 5-min bars, else settle daily-grade (pess); max 3 attempts (schema CHECK); each
+  attempt settled on the lane's existing ladder (`compute_settlement`, both arms) with day-0
+  minutes FETCHED whenever its own stop is touched on the fire day. The M-none columns are
+  settled but are NOT a chain. Also narrowed the #616 no-refetch rule: the variant pass now
+  fetches day-0 minutes for the 0.25 leg of an ep_low_reclaim row whose 0.25 stop was touched on
+  day 0 (the DFTX/ERO/SRRK/CIFR/ACN/SMCI censoring hole); the 0.75/1.00 legs are byte-unchanged.
+  Existing chains seed from EVERY post-09-02 ep_low_reclaim first attempt (a replay over stored
+  bars + Polygon minutes); `recorded_lag_sessions` separates live rows (0–1) from that backfill.
+  Gated read: `delayed_entry_chain_025_794` (30 complete campaigns). Reversion: drop the
+  `record_chain_attempts` call; nothing else reads the table. No live entry, stop, sizing or
+  safeguard path changed (THE LINE); live re-buys only on his sign-off after the read.
 
 ---
 
