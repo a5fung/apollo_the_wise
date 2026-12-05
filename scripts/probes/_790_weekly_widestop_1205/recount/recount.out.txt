@@ -1,0 +1,71 @@
+# #790 BLIND RECOUNT — weekly primaries + wide-stop refusal (own code; frame held)
+rows 100033; no era-A bar at D 0
+own weekly code == bv.weekly_readings: WN26 k2 100033 / 100033; WF16 k1 100033 / 100033
+unscored: WN26 k2 5706 (5.70%; prereg 5.70%) | WF16 k1 9835 (9.83%; prereg 9.83%)
+E bar present: 100020; capture has_e 100020; disagree 0
+fired recomputed (high(E) > level) vs capture on listed rows: disagree 0 (capture fired 38205, recompute 38205)
+in_adr20 vs ADR20 recomputed from bars: max |diff| 0.00e+00; rows > 1e-6 0; in_adr20 null 0, <= 0 0
+
+BASELINE live narrow: picked 97 of 462; on the list (reading) 212; states {'narrow_fired': 169, 'not_listed': 179, 'listed_not_narrow': 71, 'narrow_not_fired': 43}; median a night eligible 54, admitted 192; eligible on buy nights 108
+fixture: 269 dated buys, big winners 26; live narrow passes 203, big 22
+CALIB narrow OR F40 2.5        picked 101 ( +0.9 pts; bar 143) | his buys on the list 240 | median names a night: eligible   74, admitted  240, eligible on buy nights  138 | big winners 24 back [('CODX', '2020-07-16'), ('JMIA', '2020-11-18')] of 26
+
+## (a) WN26 k2 (frozen primary)
+WN26 k2 0.4 alone              picked  50 (-10.2 pts; bar 143) | his buys on the list  72 | median names a night: eligible   17, admitted   45, eligible on buy nights   46 | big winners 6 of 26
+narrow OR WN26 k2 0.4          picked  99 ( +0.4 pts; bar 143) | his buys on the list 228 | median names a night: eligible   68, admitted  222, eligible on buy nights  125 | big winners 23 back [('CODX', '2020-07-16')] of 26
+    recov +16, not-narrow admitted 30.44%, lift 0.740
+WN26 k2 0.5 alone              picked  67 ( -6.5 pts; bar 143) | his buys on the list 110 | median names a night: eligible   28, admitted   68, eligible on buy nights   87 | big winners 9 of 26
+narrow OR WN26 k2 0.5          picked 102 ( +1.1 pts; bar 143) | his buys on the list 241 | median names a night: eligible   74, admitted  234, eligible on buy nights  139 | big winners 24 back [('BLDP', '2020-06-29'), ('CODX', '2020-07-16')] of 26
+    recov +29, not-narrow admitted 44.28%, lift 0.922
+WN26 k2 0.6 alone              picked  75 ( -4.8 pts; bar 143) | his buys on the list 146 | median names a night: eligible   43, admitted   96, eligible on buy nights  106 | big winners 12 of 26
+narrow OR WN26 k2 0.6          picked 106 ( +1.9 pts; bar 143) | his buys on the list 251 | median names a night: eligible   80, admitted  246, eligible on buy nights  146 | big winners 25 back [('BLDP', '2020-06-29'), ('CODX', '2020-07-16'), ('JMIA', '2020-11-18')] of 26
+    recov +39, not-narrow admitted 57.06%, lift 0.963
+WN26 k2 0.7 alone              picked  89 ( -1.7 pts; bar 143) | his buys on the list 210 | median names a night: eligible   58, admitted  154, eligible on buy nights  147 | big winners 18 of 26
+narrow OR WN26 k2 0.7          picked 107 ( +2.2 pts; bar 143) | his buys on the list 268 | median names a night: eligible   86, admitted  256, eligible on buy nights  155 | big winners 25 back [('BLDP', '2020-06-29'), ('CODX', '2020-07-16'), ('JMIA', '2020-11-18')] of 26
+    recov +56, not-narrow admitted 71.43%, lift 1.104
+plateau cells [0.6, 0.7]; CHOSEN 0.7
+
+## (a) WF16 k1 (frozen primary)
+WF16 k1 0.25 alone             picked   0 (-21.0 pts; bar 143) | his buys on the list   0 | median names a night: eligible    0, admitted    0, eligible on buy nights  nan | big winners 0 of 26
+narrow OR WF16 k1 0.25         picked  97 ( +0.0 pts; bar 143) | his buys on the list 212 | median names a night: eligible   54, admitted  192, eligible on buy nights  108 | big winners 22 back [] of 26
+    recov +0, not-narrow admitted 0.38%, lift 0.000
+WF16 k1 0.5 alone              picked   3 (-20.3 pts; bar 143) | his buys on the list   4 | median names a night: eligible    1, admitted    3, eligible on buy nights    3 | big winners 0 of 26
+narrow OR WF16 k1 0.5          picked  97 ( +0.0 pts; bar 143) | his buys on the list 215 | median names a night: eligible   56, admitted  195, eligible on buy nights  109 | big winners 22 back [] of 26
+    recov +3, not-narrow admitted 1.95%, lift 2.168
+WF16 k1 0.75 alone             picked   8 (-19.3 pts; bar 143) | his buys on the list   9 | median names a night: eligible    3, admitted    8, eligible on buy nights   10 | big winners 0 of 26
+narrow OR WF16 k1 0.75         picked  97 ( +0.0 pts; bar 143) | his buys on the list 217 | median names a night: eligible   58, admitted  202, eligible on buy nights  113 | big winners 22 back [] of 26
+    recov +5, not-narrow admitted 5.86%, lift 1.203
+WF16 k1 1.0 alone              picked  18 (-17.1 pts; bar 143) | his buys on the list  21 | median names a night: eligible    7, admitted   20, eligible on buy nights   17 | big winners 1 of 26
+narrow OR WF16 k1 1.0          picked  98 ( +0.2 pts; bar 143) | his buys on the list 222 | median names a night: eligible   61, admitted  207, eligible on buy nights  117 | big winners 22 back [] of 26
+    recov +10, not-narrow admitted 12.04%, lift 1.170
+WF16 k1 1.25 alone             picked  25 (-15.6 pts; bar 143) | his buys on the list  33 | median names a night: eligible   13, admitted   35, eligible on buy nights   30 | big winners 2 of 26
+narrow OR WF16 k1 1.25         picked  99 ( +0.4 pts; bar 143) | his buys on the list 229 | median names a night: eligible   65, admitted  218, eligible on buy nights  123 | big winners 22 back [] of 26
+    recov +17, not-narrow admitted 19.82%, lift 1.208
+WF16 k1 1.5 alone              picked  34 (-13.6 pts; bar 143) | his buys on the list  52 | median names a night: eligible   19, admitted   58, eligible on buy nights   54 | big winners 3 of 26
+narrow OR WF16 k1 1.5          picked 100 ( +0.6 pts; bar 143) | his buys on the list 232 | median names a night: eligible   68, admitted  230, eligible on buy nights  126 | big winners 22 back [] of 26
+    recov +20, not-narrow admitted 28.23%, lift 0.998
+WF16 k1 2.0 alone              picked  44 (-11.5 pts; bar 143) | his buys on the list  83 | median names a night: eligible   34, admitted  112, eligible on buy nights   85 | big winners 4 of 26
+narrow OR WF16 k1 2.0          picked  97 ( +0.0 pts; bar 143) | his buys on the list 241 | median names a night: eligible   75, admitted  254, eligible on buy nights  134 | big winners 22 back [] of 26
+    recov +29, not-narrow admitted 45.20%, lift 0.904
+plateau cells [2.0]; CHOSEN 2.0
+
+## (b) wide-stop refusal (refused when (level - floor(low E)) / level > ADR20; ADR20 null/<=0 = refused)
+
+### WS-A list level: refused fired rows 3562 of 38205 (narrow fired 1965 of 22275); median a night: narrow+fired 54, of them refused 5
+his buys refused on their baseline night: 11 of 169 that fired; of the 97 picked 7; fit big winners refused 0 of 14 fired big winners
+held + refused peers out       picked  94 ( -0.6 pts; bar 143) | his buys on the list 212 | median names a night: eligible   50, admitted  192, eligible on buy nights   98
+held, peers untouched          picked  90 ( -1.5 pts; bar 143) | his buys on the list 212 | median names a night: eligible   54, admitted  192, eligible on buy nights  108
+re-chosen (fired AND not refused) picked 101 ( +0.9 pts; bar 143) | his buys on the list 212 | median names a night: eligible   50, admitted  192, eligible on buy nights   98
+    re-chosen states {'narrow_not_fired': 54, 'not_listed': 179, 'narrow_fired': 158, 'listed_not_narrow': 71} (a refused buy falls to narrow_not_fired and the frame still ranks it)
+re-chosen, refused buy not picked picked  94 ( -0.6 pts; bar 143) | his buys on the list 212 | median names a night: eligible   50, admitted  192, eligible on buy nights   98
+
+### WS-B level lifted to open: refused fired rows 4284 of 38205 (narrow fired 2349 of 22275); median a night: narrow+fired 54, of them refused 6
+his buys refused on their baseline night: 15 of 169 that fired; of the 97 picked 9; fit big winners refused 0 of 14 fired big winners
+held + refused peers out       picked  92 ( -1.1 pts; bar 143) | his buys on the list 212 | median names a night: eligible   48, admitted  192, eligible on buy nights   96
+held, peers untouched          picked  88 ( -1.9 pts; bar 143) | his buys on the list 212 | median names a night: eligible   54, admitted  192, eligible on buy nights  108
+re-chosen (fired AND not refused) picked 101 ( +0.9 pts; bar 143) | his buys on the list 212 | median names a night: eligible   48, admitted  192, eligible on buy nights   96
+    re-chosen states {'narrow_not_fired': 58, 'not_listed': 179, 'narrow_fired': 154, 'listed_not_narrow': 71} (a refused buy falls to narrow_not_fired and the frame still ranks it)
+re-chosen, refused buy not picked picked  92 ( -1.1 pts; bar 143) | his buys on the list 212 | median names a night: eligible   48, admitted  192, eligible on buy nights   96
+
+## minute side check (exact live rule: level = max(ORH5, list level); stop = floor(low through the break minute))
+his fired buys 169; with minutes 116 (+0 skipped: scale mismatch > 1%); {'min ref / daily ref': 6, 'min ok / daily ref': 2, 'min ref / daily ok': 1, 'min ok / daily ok': 103, 'no break after 09:35': 4}
