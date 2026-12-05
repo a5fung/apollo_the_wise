@@ -1,0 +1,17 @@
+# #790 the chosen cells on Qullamaggie's 269 dated buys (scorecard fixture), VOR and BB
+live narrow: 203 of 269 | listed 175 of 218 | big winners 22 of 26
+F40 2.5 (chosen, primary)       alone  52 of 269, listed  40 of 218, big  7 of 26 | narrow OR it: 228 of 269, listed 191 of 218, big 24 of 26 | of the 4 lost big winners back: [('CODX', '2020-07-16'), ('JMIA', '2020-11-18')]
+F30 2.5 (chosen)                alone  87 of 269, listed  63 of 218, big 11 of 26 | narrow OR it: 227 of 269, listed 189 of 218, big 24 of 26 | of the 4 lost big winners back: [('CODX', '2020-07-16'), ('JMIA', '2020-11-18')]
+WN12 k2 0.6 (no plateau; ref)   alone  32 of 269, listed  27 of 218, big  4 of 26 | narrow OR it: 209 of 269, listed 180 of 218, big 23 of 26 | of the 4 lost big winners back: [('CODX', '2020-07-16')]
+WF12 k2 2.0 (no plateau; ref)   alone  12 of 269, listed  11 of 218, big  0 of 26 | narrow OR it: 204 of 269, listed 176 of 218, big 22 of 26 | of the 4 lost big winners back: none
+WN12 k1 0.6 (post-hoc chosen)   alone 170 of 269, listed 142 of 218, big 19 of 26 | narrow OR it: 236 of 269, listed 196 of 218, big 25 of 26 | of the 4 lost big winners back: [('CODX', '2020-07-16'), ('JMIA', '2020-11-18'), ('APHA', '2021-01-06')]
+WF12 k1 2.0 (post-hoc chosen)   alone 115 of 269, listed  90 of 218, big  6 of 26 | narrow OR it: 241 of 269, listed 199 of 218, big 22 of 26 | of the 4 lost big winners back: none
+VOR 2026-11-13: narrow ratio 0.701; F40 highs 4 band 1.56, lows 5 band 0.75 | F40 2.5 YES, F30 2.5 YES, WN12 k2 0.6 YES, WF12 k2 2.0 YES, WN12 k1 0.6 YES, WF12 k1 2.0 YES
+VOR 2026-11-20: narrow ratio 0.701; F40 highs 3 band 1.45, lows 4 band 0.54 | F40 2.5 YES, F30 2.5 YES, WN12 k2 0.6 no, WF12 k2 2.0 no, WN12 k1 0.6 YES, WF12 k1 2.0 YES
+VOR 2026-11-23: narrow ratio 0.736; F40 highs 3 band 1.41, lows 4 band 0.53 | F40 2.5 YES, F30 2.5 YES, WN12 k2 0.6 no, WF12 k2 2.0 no, WN12 k1 0.6 no, WF12 k1 2.0 YES
+VOR 2026-11-24: narrow ratio 0.904; F40 highs 3 band 1.45, lows 4 band 0.14 | F40 2.5 YES, F30 2.5 YES, WN12 k2 0.6 no, WF12 k2 2.0 no, WN12 k1 0.6 no, WF12 k1 2.0 YES
+BB_ 2026-11-24: narrow ratio 0.927; F40 highs 3 band 0.37, lows 2 band 0.06 | F40 2.5 YES, F30 2.5 no, WN12 k2 0.6 no, WF12 k2 2.0 no, WN12 k1 0.6 no, WF12 k1 2.0 YES
+BB_ 2026-11-25: narrow ratio 0.720; F40 highs 3 band 0.37, lows 3 band 0.58 | F40 2.5 YES, F30 2.5 YES, WN12 k2 0.6 no, WF12 k2 2.0 no, WN12 k1 0.6 no, WF12 k1 2.0 YES
+BB_ 2026-11-27: narrow ratio 0.835; F40 highs 2 band 0.37, lows 3 band 0.58 | F40 2.5 YES, F30 2.5 YES, WN12 k2 0.6 no, WF12 k2 2.0 no, WN12 k1 0.6 no, WF12 k1 2.0 YES
+BB_ 2026-11-30: narrow ratio 0.937; F40 highs 2 band 0.37, lows 3 band 0.59 | F40 2.5 YES, F30 2.5 YES, WN12 k2 0.6 no, WF12 k2 2.0 no, WN12 k1 0.6 no, WF12 k1 2.0 YES
+BB_ 2026-12-01: narrow ratio 0.962; F40 highs 2 band 0.38, lows 3 band 0.59 | F40 2.5 YES, F30 2.5 YES, WN12 k2 0.6 no, WF12 k2 2.0 no, WN12 k1 0.6 no, WF12 k1 2.0 YES
