@@ -442,6 +442,9 @@ data + the exit layer (the #168 actionability gate).
   day 0 (the DFTX/ERO/SRRK/CIFR/ACN/SMCI censoring hole); the 0.75/1.00 legs are byte-unchanged.
   Existing chains seed from EVERY post-09-02 ep_low_reclaim first attempt (a replay over stored
   bars + Polygon minutes); `recorded_lag_sessions` separates live rows (0–1) from that backfill.
+  A replayed row's orphan horizon runs from the night it was recorded (so an empty minute fetch
+  retries instead of censoring it), and a full re-entry window with blind sessions is re-searched
+  for 7 days before `no_reentry` is stamped with its `window_blind` count (excluded from the read).
   Gated read: `delayed_entry_chain_025_794` (30 complete campaigns). Reversion: drop the
   `record_chain_attempts` call; nothing else reads the table. No live entry, stop, sizing or
   safeguard path changed (THE LINE); live re-buys only on his sign-off after the read.

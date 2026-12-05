@@ -10,9 +10,10 @@ historical studies' fatal flaw was that names were in them *because they worked*
 docs/analysis/327_stage0_anticipation_diagnosis_2026-08-30.md).
 
 THE LINE — read this before touching anything here. This module is a passive OBSERVER:
-  - It has EXACTLY TWO write targets: `mi_delayed_entry_watch` and
-    `mi_delayed_entry_trigger` (plus `mi_audit_log` via the shared `log_audit_event`
-    telemetry helper — never a trade-state table).
+  - It has EXACTLY THREE write targets: `mi_delayed_entry_watch`,
+    `mi_delayed_entry_trigger` and (since #794, 2026-12-05) `mi_delayed_entry_chain`
+    (plus `mi_audit_log` via the shared `log_audit_event` telemetry helper — never a
+    trade-state table).
   - It NEVER writes to `mi_live_trades`, `mi_live_orders`, or any column any live
     decision reads. It never calls the Alpaca client, `order_manager`, or
     `live_tracker`, and imports NOTHING from `broker/`.
@@ -226,6 +227,11 @@ under the primary policy, so a forward read is the same instrument as the backfi
     5-min bars when present (the probe's convention), else it settles daily-grade (pess).
   - Max 3 attempts (CHAIN_MAX_ATTEMPTS, schema-CHECKed); each settled attempt is stamped with
     what followed it (chain_next) so a campaign's end state is a raw fact, never inferred.
+  - Replay safety (the first night seeds every post-09-02 campaign): a row's orphan horizon
+    runs from the LATER of its fire and the night it was recorded, and a full re-entry
+    window with blind sessions is re-searched for CHAIN_BLIND_RETRY_DAYS before
+    'no_reentry' is stamped with its blind count (window_blind) — a blind window may hide
+    the re-entry, which is where all of #545's R sat.
   - The M-none columns are settled on every attempt but are NOT a chain — summing them
     across a campaign is not the #545 M-none cell.
   - Fully failure-isolated: runs LAST in the evening job, self-catches per campaign, and can
@@ -342,6 +348,8 @@ CHAIN_SFX, CHAIN_STOP_MULT = "025", 0.25   # the chained leg (one of ADR_STOP_VA
 CHAIN_ARM = "trail"               # the arm whose STOP re-arms the chain (#545 headline arm)
 CHAIN_MAX_ATTEMPTS = 3            # #545's cap — also a schema CHECK
 CHAIN_RUNG = RUNG_EP_LOW         # the only rung #545 found a candidate on
+CHAIN_BLIND_RETRY_DAYS = 7        # a full re-entry window with blind sessions is re-searched
+                                  # this many calendar days before 'no_reentry' is stamped
 
 _STATE_KEYS = (
     "undercut_seen", "low_since_undercut",
@@ -1759,7 +1767,8 @@ async def settle_open_variant_triggers(today: date, out: dict) -> None:
 
 
 async def _replay_same_pattern_reclaim(cand: dict, sessions: list[date], bars_by_day: dict,
-                                       ordered_days: list) -> Optional[dict]:
+                                       ordered_days: list,
+                                       stats: Optional[dict] = None) -> Optional[dict]:
     """Fresh-state walk of the rung's OWN pattern over the re-entry window (same
     evaluators, same pivots — the definition is reused, not redesigned). Only THIS
     rung's fire is taken; other rungs' fires in the fresh walk are ignored (this is a
@@ -1802,8 +1811,12 @@ async def _replay_same_pattern_reclaim(cand: dict, sessions: list[date], bars_by
         state = res["state"]
         for fire in res["fires"]:
             if fire["rung"] == rung:
+                if stats is not None:
+                    stats["missing"] = missing
                 return {"fire": fire, "fire_date": d, "prior_low": prior_low,
                         "missing": missing}
+    if stats is not None:                 # #794: the blind count of a window with NO fire
+        stats["missing"] = missing
     return None
 
 
@@ -2140,7 +2153,7 @@ async def _settle_chain_attempt(row: dict, today: date, out: dict) -> None:
         fields["stop_hit_date"] = (None if idx is None
                                    else fire_date if idx == 0 else sessions[idx - 1])
     elif (res["status"] == "unscoreable"
-          or fire_date <= today - timedelta(days=SETTLE_ORPHAN_CAL_DAYS)):
+          or _chain_row_age_start(row) <= today - timedelta(days=SETTLE_ORPHAN_CAL_DAYS)):
         fields = variant_unscoreable_fields()
     else:
         out["chain_abstained"] += 1
@@ -2152,12 +2165,29 @@ async def _settle_chain_attempt(row: dict, today: date, out: dict) -> None:
         out[key] += 1
 
 
+def _chain_row_age_start(row: dict) -> date:
+    """The orphan horizon's start for a chain attempt = the LATER of its fire date and
+    the ET date it was recorded. A campaign replayed months after its fire therefore gets
+    the same SETTLE_ORPHAN_CAL_DAYS of retries (e.g. against an empty Polygon fetch) as a
+    live row, instead of closing unscoreable on its first abstain. Pure."""
+    start = row["fire_date"]
+    created = row.get("created_at")
+    if isinstance(created, datetime) and created.tzinfo is not None:
+        start = max(start, created.astimezone(_ET).date())
+    return start
+
+
 async def _search_chain_reentry(head: dict, sessions: list[date], bars_by_day: dict,
-                                ordered_days: list) -> tuple[Optional[dict], bool]:
+                                ordered_days: list) -> tuple[Optional[dict], bool, int]:
     """Both lane shapes replayed fresh over the window after THIS attempt's stop-out —
-    the same evaluators the lane's re-entry pass uses — then the #545 'either' pick."""
+    the same evaluators the lane's re-entry pass uses — then the #545 'either' pick.
+    Returns (hit, tie, blind): blind = sessions either shape could not see (minutes or
+    bars missing everywhere, or a level fire that abstained) — the probe's win_blind."""
     hits: list[dict] = []
-    same = await _replay_same_pattern_reclaim(head, sessions, bars_by_day, ordered_days)
+    stats: dict = {}
+    same = await _replay_same_pattern_reclaim(head, sessions, bars_by_day, ordered_days,
+                                              stats=stats)
+    blind = int(stats.get("missing", 1))  # no count = pivots missing: the window is blind
     if same is not None:
         hits.append({**same, "shape": SHAPE_SAME})
     gap_high = _f(head.get("gap_day_high"))
@@ -2171,12 +2201,14 @@ async def _search_chain_reentry(head: dict, sessions: list[date], bars_by_day: d
         seed = bars_by_day.get(stop_day) or {}
         lb = replay_level_break(sessions, bars_by_day, level,
                                 seed_prior_low=_f(seed.get("low_price")))
+        blind += int(lb["missing"]) + (1 if lb["abstained"] else 0)
         if not lb["abstained"] and lb["fire_date"] is not None:
             hits.append({"fire": {"rung": head["rung"], "entry": level,
                                   "stop": lb["prior_low"], "fire_minute": None},
                          "fire_date": lb["fire_date"], "prior_low": lb["prior_low"],
                          "missing": lb["missing"], "shape": SHAPE_NEWHIGH})
-    return pick_reentry(hits)
+    hit, tie = pick_reentry(hits)
+    return hit, tie, blind
 
 
 async def _advance_chain_head(head: dict, today: date, out: dict) -> bool:
@@ -2186,7 +2218,7 @@ async def _advance_chain_head(head: dict, today: date, out: dict) -> bool:
     attempt_no = int(head["attempt_no"])
     nxt = chain_next_after(attempt_no, head.get("outcome_trail"))
     if nxt is not None:
-        if await set_delayed_entry_chain_next(head["id"], nxt):
+        if await set_delayed_entry_chain_next(head["id"], nxt, None):
             out["chain_ended"] += 1
         return False
     stop_day = head.get("stop_hit_date")
@@ -2200,12 +2232,20 @@ async def _advance_chain_head(head: dict, today: date, out: dict) -> bool:
         ticker, min(ep_date, stop_day) - timedelta(days=_ADR_FETCH_CAL_DAYS), today)
     bars_by_day = {b["trade_date"]: b for b in window}
     ordered_days = [b["trade_date"] for b in window]
-    hit, tie = await _search_chain_reentry(head, sessions, bars_by_day, ordered_days)
+    hit, tie, blind = await _search_chain_reentry(head, sessions, bars_by_day, ordered_days)
     if hit is None:
-        if len(sessions) >= REENTRY_WATCH_SESSIONS:
-            if await set_delayed_entry_chain_next(head["id"], "no_reentry"):
-                out["chain_ended"] += 1
-        return False                      # else: the window is still open — retry tomorrow
+        if len(sessions) < REENTRY_WATCH_SESSIONS:
+            return False                  # the window is still open — retry tomorrow
+        settled = head.get("settled_at")
+        settled_day = (settled.astimezone(_ET).date()
+                       if isinstance(settled, datetime) and settled.tzinfo is not None
+                       else today)
+        if blind > 0 and settled_day > today - timedelta(days=CHAIN_BLIND_RETRY_DAYS):
+            out["chain_blind_held"] += 1  # a blind session may hide the re-entry: retry
+            return False
+        if await set_delayed_entry_chain_next(head["id"], "no_reentry", blind):
+            out["chain_ended"] += 1
+        return False
     fire, fire_date = hit["fire"], hit["fire_date"]
     entry = float(fire["entry"])
     fm, derived = fire.get("fire_minute"), False
@@ -2232,7 +2272,7 @@ async def _advance_chain_head(head: dict, today: date, out: dict) -> bool:
         "reentry_tie": tie, "recorded_lag_sessions": _lag_sessions(fire_date, today),
     })
     # stamped whether this call wrote the row or a prior run already had (ON CONFLICT)
-    await set_delayed_entry_chain_next(head["id"], "reentered")
+    await set_delayed_entry_chain_next(head["id"], "reentered", int(hit.get("missing") or 0))
     if wrote:
         out["chain_attempts"] += 1
     return wrote
@@ -2304,7 +2344,7 @@ async def run_delayed_entry_shadow(today: Optional[date] = None) -> dict[str, in
            "variant_day0_fetched": 0,
            "chain_seeded": 0, "chain_attempts": 0, "chain_settled": 0,
            "chain_abstained": 0, "chain_unscoreable": 0, "chain_ended": 0,
-           "chain_day0_fetched": 0}
+           "chain_day0_fetched": 0, "chain_blind_held": 0}
     try:
         out["enrolled"] = await enroll_new_members(today)
     except Exception as e:
@@ -2378,6 +2418,7 @@ async def run_delayed_entry_shadow(today: Optional[date] = None) -> dict[str, in
             f"attempt(s) recorded, {out['chain_settled']} settled, "
             f"{out['chain_abstained']} abstained, {out['chain_unscoreable']} closed "
             f"unscoreable, {out['chain_ended']} chain end(s), "
+            f"{out['chain_blind_held']} held on a blind window, "
             f"{out['chain_day0_fetched']} day-0 fetch(es)")
     except Exception as _e:  # loud-ok: telemetry-of-telemetry; the rows are already durable
         logger.warning(f"delayed_entry_shadow audit emit failed (non-fatal): {_e}")

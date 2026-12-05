@@ -5,8 +5,9 @@ and leaves every pre-#794 write path unchanged. Module-level db functions are re
 small in-memory store so every assertion checks VALUES computed from the bars.
 """
 import sys
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import pytest
 
@@ -63,9 +64,10 @@ def _first_trigger(**over):
 class _Store:
     """In-memory mi_delayed_entry_chain + the trigger rows the seed/heads reads join."""
 
-    def __init__(self, triggers):
+    def __init__(self, triggers, today=_FRI):
         self.triggers = {t["id"]: t for t in triggers}
         self.rows = []
+        self.recorded_at = datetime(today.year, today.month, today.day, 23, 0, tzinfo=ZoneInfo("UTC"))
         self.fetches = []
 
     def install(self, monkeypatch, minutes_by_day):
@@ -83,7 +85,8 @@ class _Store:
                    for r in self.rows):
                 return False
             r = {c: row.get(c) for c in dbmod._DELAYED_CHAIN_INSERT_COLS}
-            r.update({"id": 900 + len(self.rows), "outcome": None, "chain_next": None})
+            r.update({"id": 900 + len(self.rows), "outcome": None, "chain_next": None,
+                      "created_at": self.recorded_at, "settled_at": None})
             self.rows.append(r)
             return True
 
@@ -94,11 +97,11 @@ class _Store:
             r.update({c: fields.get(c) for c in dbmod._DELAYED_CHAIN_SETTLE_COLS})
             return True
 
-        async def _next(row_id, status):
+        async def _next(row_id, status, window_blind=None):
             r = next(x for x in self.rows if x["id"] == row_id)
             if r["chain_next"] is not None or r["outcome"] is None:
                 return False
-            r["chain_next"] = status
+            r["chain_next"], r["window_blind"] = status, window_blind
             return True
 
         async def _open():
@@ -139,7 +142,7 @@ def _run(monkeypatch, *, triggers, window=_WINDOW, minutes=_MINUTES, today=_FRI)
         return []
 
     monkeypatch.setattr(des, "get_delayed_entry_open_lane", _no_lane)
-    store = _Store(triggers)
+    store = _Store(triggers, today)
     store.install(monkeypatch, minutes)
     return store, trig_writes
 
@@ -409,3 +412,125 @@ def test_the_chain_imports_nothing_from_broker():
     src = Path(des.__file__).read_text()
     assert "from agents.market_intelligence.broker" not in src
     assert "import broker" not in src
+
+
+# ── replay safety: a campaign recorded long after its fire must not lose its retries ──
+
+
+def _settled_head(**over):
+    """Attempt 1 already settled as a trail-arm stop on Tuesday, nothing stamped after."""
+    r = {c: None for c in dbmod._DELAYED_CHAIN_INSERT_COLS}
+    r.update({"id": 900, "campaign_trigger_id": 41, "ticker": "TST", "ep_date": _EP,
+              "rung": "ep_low_reclaim", "chain_version": des.CHAIN_VERSION,
+              "stop_mult": 0.25, "chain_arm": "trail", "attempt_no": 1,
+              "reentry_shape": "first", "fire_date": _TUE, "fire_minute_et": 575,
+              "resolution": "minute_5", "entry_price": 9.9, "stop_price": 9.7,
+              "ep_adr20_dollar": _ADR, "outcome": "stop", "outcome_trail": "stop",
+              "realized_r": -1.0, "realized_r_trail": -1.0, "stop_hit_date": _TUE,
+              "settled_at": None, "chain_next": None})
+    r.update(over)
+    return r
+
+
+_UTC = ZoneInfo("UTC")
+
+
+@pytest.mark.asyncio
+async def test_a_replayed_campaign_gets_the_orphan_retries_of_a_live_one(monkeypatch):
+    """A fire 60 days old, recorded TODAY (a first-night replay), whose day-0 minutes come
+    back empty: it must stay open and retry — not close unscoreable on its first abstain
+    the way an orphan-horizon check keyed on the fire date would."""
+    old = _TUE - timedelta(days=60)
+    old_days = des._trading_days(old - timedelta(days=45), old)
+    window = [_daily(d, 10.0, 10.1, 9.9, 10.0) for d in old_days if d < old] + [
+        _daily(old, 9.85, 9.95, 9.6, 9.75)]
+    trig = _first_trigger(fire_date=old)
+    store, _ = _run(monkeypatch, triggers=[trig], window=window, minutes={}, today=_FRI)
+    out = await des.run_delayed_entry_shadow(_FRI)
+    (row,) = store.chain()
+    assert row["outcome"] is None and out["chain_abstained"] == 1
+    # the same row, recorded 50 days ago and still blocked: past the horizon -> censored
+    monkeypatch.undo()
+    store, _ = _run(monkeypatch, triggers=[trig], window=window, minutes={}, today=_FRI)
+    store.rows.append({**_settled_head(fire_date=old, outcome=None, outcome_trail=None,
+                                       stop_hit_date=None, realized_r=None,
+                                       realized_r_trail=None, day_low=9.6),
+                       "created_at": datetime(2026, 7, 9, 18, 0, tzinfo=_UTC)})
+    out = await des.run_delayed_entry_shadow(_FRI)
+    (row,) = store.chain()
+    assert row["outcome"] == "unscoreable" and out["chain_unscoreable"] == 1
+
+
+def _full_window_after_tuesday(blind_idx=None):
+    """21 sessions from Wednesday; the 20-session window is days[0..19]. A blind session
+    is placed LAST (an undercut folds state, so every later session would need minutes
+    too and count as blind — correct, but it would muddy a count of one)."""
+    days = des._trading_days(_WED, _WED + timedelta(days=40))[:21]
+    bars = _pre_ep_window() + [_daily(_EP, 10.5, 12.0, 9.8, 11.0, 5_000_000),
+                               _daily(_TUE, 9.85, 9.95, 9.6, 9.75)]
+    for i, d in enumerate(days):
+        if i == blind_idx:
+            bars.append(_daily(d, 9.85, 9.9, 9.6, 9.85))   # undercut + back over: needs minutes
+        else:
+            bars.append(_daily(d, 10.2, 10.5, 10.0, 10.3))  # no pattern can fire
+    return bars, days
+
+
+@pytest.mark.asyncio
+async def test_a_full_window_with_a_blind_session_is_held_before_no_reentry(monkeypatch):
+    """The 20-session window after the stop-out has elapsed with no fire, but ONE session
+    needed minutes that never came — a re-entry may be hiding there (where all of #545's
+    R sits). The terminal 'no_reentry' is held for retries; after CHAIN_BLIND_RETRY_DAYS
+    it is stamped WITH its blind count, which the review predicate excludes."""
+    bars, days = _full_window_after_tuesday(blind_idx=19)
+    today = days[20]
+    store, _ = _run(monkeypatch, triggers=[_first_trigger()], window=bars, minutes={}, today=today)
+    store.rows.append(_settled_head())
+    out = await des.run_delayed_entry_shadow(today)
+    assert store.rows[0]["chain_next"] is None and out["chain_blind_held"] == 1
+
+    monkeypatch.undo()
+    store, _ = _run(monkeypatch, triggers=[_first_trigger()], window=bars, minutes={}, today=today)
+    store.rows.append(_settled_head(settled_at=datetime(2026, 9, 1, 22, 0, tzinfo=_UTC)))
+    out = await des.run_delayed_entry_shadow(today)
+    assert store.rows[0]["chain_next"] == "no_reentry"
+    assert store.rows[0]["window_blind"] == 1
+
+
+@pytest.mark.asyncio
+async def test_a_clean_full_window_ends_no_reentry_at_once(monkeypatch):
+    bars, days = _full_window_after_tuesday()
+    today = days[20]
+    store, _ = _run(monkeypatch, triggers=[_first_trigger()], window=bars, minutes={}, today=today)
+    store.rows.append(_settled_head())
+    out = await des.run_delayed_entry_shadow(today)
+    assert store.rows[0]["chain_next"] == "no_reentry"
+    assert store.rows[0]["window_blind"] == 0 and out["chain_blind_held"] == 0
+
+
+@pytest.mark.asyncio
+async def test_new_high_break_reentry_derives_its_minute_and_stops_at_level_minus_quarter_adr(
+        monkeypatch):
+    """Wednesday breaks the campaign high (12.0, the EP-day high) without any undercut,
+    so new_high_break wins. Buy = the level; the touch bar is DERIVED from Wednesday's
+    contiguous 5-min bars (9:35); the stop is level − 0.25×ADR$ = 11.8 — NOT the prior
+    session's low that the lane's own new_high_break row would use."""
+    window = _pre_ep_window() + [
+        _daily(_EP, 10.5, 12.0, 9.8, 11.0, 5_000_000),
+        _daily(_TUE, 9.85, 9.95, 9.6, 9.75),
+        _daily(_WED, 11.3, 12.5, 11.2, 12.3),
+    ]
+    minutes = {_WED: [_b5(570, 11.3, 11.8, 11.2, 11.7), _b5(575, 11.7, 12.1, 11.7, 12.0),
+                      _b5(580, 12.0, 12.4, 11.9, 12.3)]}
+    store, _ = _run(monkeypatch, triggers=[_first_trigger()], window=window, minutes=minutes, today=_WED)
+    store.rows.append(_settled_head())
+    out = await des.run_delayed_entry_shadow(_WED)
+    a1, a2 = store.chain()
+    assert a1["chain_next"] == "reentered"
+    assert a2["reentry_shape"] == "new_high_break" and a2["attempt_no"] == 2
+    assert a2["entry_price"] == 12.0
+    assert a2["stop_price"] == pytest.approx(12.0 - 0.25 * _ADR)
+    assert a2["fire_minute_et"] == 575 and a2["derived_touch"] is True
+    assert a2["resolution"] == "minute_5"
+    assert a2["outcome"] is None                  # post-fire low 11.9 > 11.8: still holding
+    assert out["chain_attempts"] == 1

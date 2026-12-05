@@ -3596,6 +3596,11 @@ async def initialize_schema() -> None:
             --                        'reentered' | 'no_reentry' (20-session window elapsed, no
             --                        fire) | 'capped' (attempt 3 stopped) | 'exit' (a non-stop
             --                        trail outcome ends the campaign) | 'unscoreable'
+            --   window_blind         blind sessions (minutes or bars missing everywhere) in the
+            --                        re-entry window searched after THIS attempt, stamped with
+            --                        chain_next. A 'no_reentry' with window_blind > 0 may hide a
+            --                        re-entry: it is held for CHAIN_BLIND_RETRY_DAYS of retries
+            --                        first, and a reader excludes it (the probe's readability rule)
             -- Day-0 minutes are FETCHED whenever the attempt's own stop is touched on its fire
             -- day (day0_minutes_fetched) — no 0.25 attempt is left unscoreable for want of them.
             -- Composite chain R per campaign = SUM(realized_r_trail) over its attempts, read
@@ -3639,6 +3644,7 @@ async def initialize_schema() -> None:
                 settled_at            TIMESTAMPTZ,
                 chain_next            TEXT,
                 chain_next_at         TIMESTAMPTZ,
+                window_blind          INT,
                 created_at            TIMESTAMPTZ NOT NULL DEFAULT NOW(),
                 CHECK (attempt_no BETWEEN 1 AND 3),
                 CHECK (chain_arm IN ('trail')),
@@ -14146,8 +14152,8 @@ DELAYED_CHAIN_SETTLE_SQL = (
     + ", settled_at = NOW() WHERE id = $1 AND outcome IS NULL"
 )
 DELAYED_CHAIN_NEXT_SQL = (
-    "UPDATE mi_delayed_entry_chain SET chain_next = $2, chain_next_at = NOW() "
-    "WHERE id = $1 AND chain_next IS NULL AND outcome IS NOT NULL"
+    "UPDATE mi_delayed_entry_chain SET chain_next = $2, window_blind = $3::int, "
+    "chain_next_at = NOW() WHERE id = $1 AND chain_next IS NULL AND outcome IS NOT NULL"
 )
 
 
@@ -14172,12 +14178,14 @@ async def settle_delayed_entry_chain_attempt(row_id: int, fields: dict) -> bool:
     return res.endswith(" 1")
 
 
-async def set_delayed_entry_chain_next(row_id: int, status: str) -> bool:
+async def set_delayed_entry_chain_next(row_id: int, status: str,
+                                       window_blind: "int | None" = None) -> bool:
     """Stamp what followed a SETTLED attempt (reentered / no_reentry / capped / exit /
-    unscoreable), write-once. True iff THIS call stamped it."""
+    unscoreable) + the searched window's blind-session count, write-once. True iff THIS
+    call stamped it."""
     pool = await get_pool()
     async with pool.acquire() as conn:
-        res = await conn.execute(DELAYED_CHAIN_NEXT_SQL, row_id, status)
+        res = await conn.execute(DELAYED_CHAIN_NEXT_SQL, row_id, status, window_blind)
     return res.endswith(" 1")
 
 
@@ -14194,6 +14202,10 @@ async def get_delayed_entry_chain_seeds() -> list[dict]:
             FROM mi_delayed_entry_trigger t
             WHERE t.reentry_shape = 'first' AND t.rung = 'ep_low_reclaim'
               AND t.stop_price_025 IS NOT NULL AND t.ep_adr20_dollar IS NOT NULL
+              -- the #327 population invariant, restated (health_checks
+              -- run_delayed_entry_population_check): live EP alerts only
+              AND EXISTS (SELECT 1 FROM mi_ep_alerts a WHERE a.ticker = t.ticker
+                          AND a.alert_date = t.ep_date AND COALESCE(a.source, 'live') = 'live')
               AND NOT EXISTS (SELECT 1 FROM mi_delayed_entry_chain c
                               WHERE c.campaign_trigger_id = t.id AND c.attempt_no = 1)
             ORDER BY t.fire_date, t.id
