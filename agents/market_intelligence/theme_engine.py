@@ -7229,32 +7229,36 @@ def _seed_together_batches(batches: list[dict], seeds: list[dict], cap: int) -> 
         return []
     if sum(1 for b in batches if b.get("weekly_seeds")) <= 1:
         return []
-    keys = [k for k in (batches[0] if batches else {}) if k != "clusters"]
+    keys = [k for k in batches[0] if k != "clusters"]   # >= 2 seeded batches, so batches[0] exists
     n_calls = -(-len(seeds) // cap)
     size = -(-len(seeds) // n_calls)          # even halves, never a 22 + 1 split
     out = []
-    for i in range(0, len(seeds), size):
+    for chunk in _chunk_list(seeds, size):
         b = {k: [] for k in keys}
-        b["weekly_seeds"] = list(seeds[i:i + size])
+        b["weekly_seeds"] = list(chunk)
         b["clusters"] = []
         out.append(b)
     return out
 
 
-def _drop_redundant_seed_call_themes(themes: list[dict], regular: list[dict]) -> tuple[list[dict], list[dict]]:
-    """An extra seeds-together call exists for groups the regular calls could NOT form. A theme from
-    it sharing >= 2 members, AND more than half of its own members, with a theme a regular call
-    already proposed is the same group seen twice (a larger group a regular call only fragmented is
-    kept) (the overlap merge needs 3 shared names, so a 3-name pair sharing 2 would survive as a
-    near-duplicate newborn) — drop it; the regular call's version, with its sector peers, stands.
-    A same-NAME theme is left to the driver's union. Pure. Returns (kept, dropped)."""
-    reg = [(str(t.get("name") or "").strip().lower(), set(t.get("tickers") or [])) for t in regular]
+def _drop_redundant_seed_call_themes(themes: list[dict], already_proposed: list[dict]) -> tuple[list[dict], list[dict]]:
+    """An extra seeds-together call exists for groups the regular calls could NOT form, so a theme
+    from it that repeats an already-proposed group is dropped; that version, with its sector peers,
+    stands. Pure. Returns (kept, dropped).
+
+    Repeat = a DIFFERENT-named theme in `already_proposed` sharing >= 2 members AND more than half of
+    this theme's own members. A larger group a regular call only fragmented is kept. Needed because
+    the overlap merge wants 3 shared names, so a 3-name pair sharing 2 would survive as a
+    near-duplicate newborn. A same-NAME theme is left to the driver's union. The driver passes the
+    themes merged so far: the regular calls' and, from a second extra call on, the earlier extra
+    calls' too."""
+    prior = [(str(t.get("name") or "").strip().lower(), set(t.get("tickers") or [])) for t in already_proposed]
     kept: list[dict] = []
     dropped: list[dict] = []
     for t in themes:
         name = str(t.get("name") or "").strip().lower()
         mem = set(t.get("tickers") or [])
-        if any(n != name and len(mem & m) >= 2 and len(mem & m) * 2 > len(mem) for n, m in reg):
+        if any(n != name and (s := len(mem & m)) >= 2 and s * 2 > len(mem) for n, m in prior):
             dropped.append(t)
         else:
             kept.append(t)
@@ -7678,8 +7682,9 @@ async def _discover_new_themes(
     batches = _partition_discovery_pools(
         _pools_in, correlation_clusters or [], _DISCOVERY_LLM_BATCH_STOCKS)
     n_regular = len(batches)
-    if _seeds_on:
-        batches = batches + _seed_together_batches(batches, weekly_seeds, _DISCOVERY_LLM_BATCH_STOCKS)
+    extra = (_seed_together_batches(batches, weekly_seeds, _DISCOVERY_LLM_BATCH_STOCKS)
+             if _seeds_on else [])
+    batches = batches + extra
     logger.info(
         f"Theme discovery: {total} candidates → {len(batches)} batches of "
         f"≤{_DISCOVERY_LLM_BATCH_STOCKS} rendered stocks (output-bounding batching)")
@@ -7710,16 +7715,15 @@ async def _discover_new_themes(
             else:
                 merged[key] = dict(t)
     _out = list(merged.values())
-    if len(batches) > n_regular:
-        _extra = batches[n_regular:]
+    if extra:
         await log_audit_event(
             THEME_WEEKLY_SEEDS_EXTRA_CALL,
             summary=(f"weekly seeds: spread over {sum(1 for b in batches[:n_regular] if b.get('weekly_seeds'))} "
-                     f"of {n_regular} discovery calls -> {len(_extra)} extra call(s) with all "
-                     f"{sum(len(b['weekly_seeds']) for b in _extra)} seeds together; "
+                     f"of {n_regular} discovery calls -> {len(extra)} extra call(s) with all "
+                     f"{sum(len(b['weekly_seeds']) for b in extra)} seeds together; "
                      f"{len(extra_redundant)} redundant theme(s) dropped"),
             detail=json.dumps({"n_regular": n_regular,
-                               "extra_seeds": [[s["ticker"] for s in b["weekly_seeds"]] for b in _extra],
+                               "extra_seeds": [[s["ticker"] for s in b["weekly_seeds"]] for b in extra],
                                "redundant": [{"name": t.get("name"), "tickers": t.get("tickers")}
                                              for t in extra_redundant]}, default=str),
         )

@@ -926,12 +926,14 @@ def flat_base_measure(h, l, c, D: int, window: int, k: int = SWING_K, adr_n: int
     a = D - window + 1
     if a < 0 or D - adr_n + 1 < 0:
         return None
-    hh = np.asarray(h[:D + 1], dtype=np.float64)
-    lw = np.asarray(l[:D + 1], dtype=np.float64)
-    cc = np.asarray(c[:D + 1], dtype=np.float64)
+    s = D - max(window, adr_n) + 1            # only the bars either measure reads (no copy of the whole prefix)
+    hh = np.asarray(h[s:D + 1], dtype=np.float64)
+    lw = np.asarray(l[s:D + 1], dtype=np.float64)
+    cc = np.asarray(c[s:D + 1], dtype=np.float64)
+    wa, ra = a - s, D - adr_n + 1 - s
     with np.errstate(divide="ignore", invalid="ignore"):
-        H, L = np.log(hh[a:]), np.log(lw[a:])
-        adr = float(((hh[D - adr_n + 1:] - lw[D - adr_n + 1:]) / cc[D - adr_n + 1:]).mean())
+        H, L = np.log(hh[wa:]), np.log(lw[wa:])
+        adr = float(((hh[ra:] - lw[ra:]) / cc[ra:]).mean())
     if len(H) != window or not (np.isfinite(H).all() and np.isfinite(L).all()) or not (math.isfinite(adr) and adr > 0):
         return None
     piv = swing_pivots(H, L, k)
