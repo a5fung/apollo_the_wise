@@ -1,0 +1,162 @@
+# #790 (a) pre-registered weekly reading + (b) wide-stop refusal, fixed scoreboard (2026-12-05; outcome-free)
+bridge narrow ratio: recomputed == capture on 100033 of 100033
+bridge ADR20: era-A recompute == capture in_adr20 on 100033 of 100033; max abs diff 0
+bridge E: next era-A bar is E on 100020; capture has_e 100020; agree 100033
+bridge fired: high(E) > capture level == capture fired on 100033 of 100033 (bars-only fired 38205, capture fired 38205)
+live narrow: picked 97 of 462; his buys on the list 212; big winners on the list 14 of 17 (fit); median eligible a night 54, on buy nights 108
+
+## WN 16 weeks k=1
+unscored rows (count as NO): 2163 of 100033 (2.16%)
+WN16k1 0.4 alone               picked  82 ( -3.2 pts) | lost 41 | his buys on the list 133 (recov  -79) | big 11 of 17 | not-narrow admitted  25.3% | median eligible a night   28, on buy nights   65
+narrow OR WN16k1 0.4           picked  98 ( +0.2 pts) | lost  4 | his buys on the list 228 (recov  +16) | big 15 of 17 | not-narrow admitted  25.3% | median eligible a night   65, on buy nights  123
+WN16k1 0.5 alone               picked  93 ( -0.9 pts) | lost 31 | his buys on the list 170 (recov  -42) | big 14 of 17 | not-narrow admitted  38.6% | median eligible a night   46, on buy nights   85
+narrow OR WN16k1 0.5           picked 104 ( +1.5 pts) | lost  4 | his buys on the list 240 (recov  +28) | big 16 of 17 | not-narrow admitted  38.6% | median eligible a night   70, on buy nights  132
+WN16k1 0.6 alone               picked  94 ( -0.6 pts) | lost 23 | his buys on the list 203 (recov   -9) | big 16 of 17 | not-narrow admitted  53.0% | median eligible a night   61, on buy nights  116
+narrow OR WN16k1 0.6           picked 103 ( +1.3 pts) | lost  7 | his buys on the list 252 (recov  +40) | big 16 of 17 | not-narrow admitted  53.0% | median eligible a night   78, on buy nights  147
+WN16k1 0.7 alone               picked 102 ( +1.1 pts) | lost 16 | his buys on the list 243 (recov  +31) | big 17 of 17 | not-narrow admitted  72.1% | median eligible a night   80, on buy nights  142
+narrow OR WN16k1 0.7           picked 104 ( +1.5 pts) | lost  9 | his buys on the list 265 (recov  +53) | big 17 of 17 | not-narrow admitted  72.1% | median eligible a night   90, on buy nights  162
+lift (recov/71 / not-narrow admitted): 0.4: 0.89*, 0.5: 1.02*, 0.6: 1.06*, 0.7: 1.04*
+plateau cells: [0.4, 0.5, 0.6, 0.7]; chosen: 0.6
+
+## WN 20 weeks k=1
+unscored rows (count as NO): 444 of 100033 (0.44%)
+WN20k1 0.4 alone               picked  80 ( -3.7 pts) | lost 36 | his buys on the list 156 (recov  -56) | big 12 of 17 | not-narrow admitted  39.7% | median eligible a night   37, on buy nights   82
+narrow OR WN20k1 0.4           picked  98 ( +0.2 pts) | lost  6 | his buys on the list 236 (recov  +24) | big 16 of 17 | not-narrow admitted  39.7% | median eligible a night   72, on buy nights  131
+WN20k1 0.5 alone               picked  86 ( -2.4 pts) | lost 34 | his buys on the list 187 (recov  -25) | big 15 of 17 | not-narrow admitted  54.9% | median eligible a night   57, on buy nights  100
+narrow OR WN20k1 0.5           picked 101 ( +0.9 pts) | lost  9 | his buys on the list 250 (recov  +38) | big 17 of 17 | not-narrow admitted  54.9% | median eligible a night   80, on buy nights  141
+WN20k1 0.6 alone               picked  91 ( -1.3 pts) | lost 24 | his buys on the list 220 (recov   +8) | big 17 of 17 | not-narrow admitted  68.7% | median eligible a night   72, on buy nights  131
+narrow OR WN20k1 0.6           picked 102 ( +1.1 pts) | lost 10 | his buys on the list 263 (recov  +51) | big 17 of 17 | not-narrow admitted  68.7% | median eligible a night   86, on buy nights  156
+WN20k1 0.7 alone               picked 104 ( +1.5 pts) | lost 14 | his buys on the list 259 (recov  +47) | big 17 of 17 | not-narrow admitted  83.3% | median eligible a night   86, on buy nights  153
+narrow OR WN20k1 0.7           picked 105 ( +1.7 pts) | lost 11 | his buys on the list 275 (recov  +63) | big 17 of 17 | not-narrow admitted  83.3% | median eligible a night   92, on buy nights  166
+lift (recov/71 / not-narrow admitted): 0.4: 0.85*, 0.5: 0.97*, 0.6: 1.05*, 0.7: 1.06*
+plateau cells: [0.4, 0.5, 0.6, 0.7]; chosen: 0.7
+
+## WN 26 weeks k=1
+unscored rows (count as NO): 1010 of 100033 (1.01%)
+WN26k1 0.4 alone               picked  84 ( -2.8 pts) | lost 33 | his buys on the list 175 (recov  -37) | big 14 of 17 | not-narrow admitted  53.1% | median eligible a night   50, on buy nights   99
+narrow OR WN26k1 0.4           picked 102 ( +1.1 pts) | lost  6 | his buys on the list 242 (recov  +30) | big 16 of 17 | not-narrow admitted  53.1% | median eligible a night   81, on buy nights  146
+WN26k1 0.5 alone               picked  88 ( -1.9 pts) | lost 31 | his buys on the list 206 (recov   -6) | big 16 of 17 | not-narrow admitted  67.6% | median eligible a night   66, on buy nights  127
+narrow OR WN26k1 0.5           picked 103 ( +1.3 pts) | lost  9 | his buys on the list 257 (recov  +45) | big 17 of 17 | not-narrow admitted  67.6% | median eligible a night   89, on buy nights  157
+WN26k1 0.6 alone               picked  94 ( -0.6 pts) | lost 18 | his buys on the list 239 (recov  +27) | big 17 of 17 | not-narrow admitted  79.6% | median eligible a night   82, on buy nights  156
+narrow OR WN26k1 0.6           picked 101 ( +0.9 pts) | lost 10 | his buys on the list 268 (recov  +56) | big 17 of 17 | not-narrow admitted  79.6% | median eligible a night   93, on buy nights  162
+WN26k1 0.7 alone               picked 105 ( +1.7 pts) | lost 13 | his buys on the list 265 (recov  +53) | big 17 of 17 | not-narrow admitted  89.9% | median eligible a night   88, on buy nights  163
+narrow OR WN26k1 0.7           picked 105 ( +1.7 pts) | lost 11 | his buys on the list 275 (recov  +63) | big 17 of 17 | not-narrow admitted  89.9% | median eligible a night   96, on buy nights  172
+lift (recov/71 / not-narrow admitted): 0.4: 0.80, 0.5: 0.94, 0.6: 0.99*, 0.7: 0.99*
+plateau cells: [0.6, 0.7]; chosen: 0.6
+
+## WN 26 weeks k=2 (PRIMARY)
+unscored rows (count as NO): 5706 of 100033 (5.70%)
+WN26k2 0.4 alone               picked  50 (-10.2 pts) | lost 71 | his buys on the list  72 (recov -140) | big  6 of 17 | not-narrow admitted  30.4% | median eligible a night   17, on buy nights   46
+narrow OR WN26k2 0.4           picked  99 ( +0.4 pts) | lost  2 | his buys on the list 228 (recov  +16) | big 15 of 17 | not-narrow admitted  30.4% | median eligible a night   68, on buy nights  125
+WN26k2 0.5 alone               picked  67 ( -6.5 pts) | lost 66 | his buys on the list 110 (recov -102) | big  9 of 17 | not-narrow admitted  44.3% | median eligible a night   28, on buy nights   87
+narrow OR WN26k2 0.5           picked 102 ( +1.1 pts) | lost  5 | his buys on the list 241 (recov  +29) | big 16 of 17 | not-narrow admitted  44.3% | median eligible a night   74, on buy nights  139
+WN26k2 0.6 alone               picked  75 ( -4.8 pts) | lost 51 | his buys on the list 146 (recov  -66) | big 11 of 17 | not-narrow admitted  57.1% | median eligible a night   43, on buy nights  106
+narrow OR WN26k2 0.6           picked 106 ( +1.9 pts) | lost  5 | his buys on the list 251 (recov  +39) | big 17 of 17 | not-narrow admitted  57.1% | median eligible a night   80, on buy nights  146
+WN26k2 0.7 alone               picked  89 ( -1.7 pts) | lost 33 | his buys on the list 210 (recov   -2) | big 12 of 17 | not-narrow admitted  71.4% | median eligible a night   58, on buy nights  147
+narrow OR WN26k2 0.7           picked 107 ( +2.2 pts) | lost  7 | his buys on the list 268 (recov  +56) | big 17 of 17 | not-narrow admitted  71.4% | median eligible a night   86, on buy nights  155
+lift (recov/71 / not-narrow admitted): 0.4: 0.74, 0.5: 0.92, 0.6: 0.96*, 0.7: 1.10*
+plateau cells: [0.6, 0.7]; chosen: 0.7
+
+## WF 16 weeks k=1 (PRIMARY)
+unscored rows (count as NO): 9835 of 100033 (9.83%)
+WF16k1 0.25 alone              picked   0 (-21.0 pts) | lost 97 | his buys on the list   0 (recov -212) | big  0 of 17 | not-narrow admitted   0.4% | median eligible a night    0, on buy nights  nan
+narrow OR WF16k1 0.25          picked  97 ( +0.0 pts) | lost  0 | his buys on the list 212 (recov   +0) | big 14 of 17 | not-narrow admitted   0.4% | median eligible a night   54, on buy nights  108
+WF16k1 0.5 alone               picked   3 (-20.3 pts) | lost 96 | his buys on the list   4 (recov -208) | big  0 of 17 | not-narrow admitted   1.9% | median eligible a night    1, on buy nights    3
+narrow OR WF16k1 0.5           picked  97 ( +0.0 pts) | lost  0 | his buys on the list 215 (recov   +3) | big 14 of 17 | not-narrow admitted   1.9% | median eligible a night   56, on buy nights  109
+WF16k1 0.75 alone              picked   8 (-19.3 pts) | lost 94 | his buys on the list   9 (recov -203) | big  0 of 17 | not-narrow admitted   5.9% | median eligible a night    3, on buy nights   10
+narrow OR WF16k1 0.75          picked  97 ( +0.0 pts) | lost  0 | his buys on the list 217 (recov   +5) | big 14 of 17 | not-narrow admitted   5.9% | median eligible a night   58, on buy nights  113
+WF16k1 1.0 alone               picked  18 (-17.1 pts) | lost 93 | his buys on the list  21 (recov -191) | big  1 of 17 | not-narrow admitted  12.0% | median eligible a night    7, on buy nights   17
+narrow OR WF16k1 1.0           picked  98 ( +0.2 pts) | lost  0 | his buys on the list 222 (recov  +10) | big 14 of 17 | not-narrow admitted  12.0% | median eligible a night   61, on buy nights  117
+WF16k1 1.25 alone              picked  25 (-15.6 pts) | lost 93 | his buys on the list  33 (recov -179) | big  1 of 17 | not-narrow admitted  19.8% | median eligible a night   13, on buy nights   30
+narrow OR WF16k1 1.25          picked  99 ( +0.4 pts) | lost  1 | his buys on the list 229 (recov  +17) | big 14 of 17 | not-narrow admitted  19.8% | median eligible a night   65, on buy nights  123
+WF16k1 1.5 alone               picked  34 (-13.6 pts) | lost 90 | his buys on the list  52 (recov -160) | big  1 of 17 | not-narrow admitted  28.2% | median eligible a night   19, on buy nights   54
+narrow OR WF16k1 1.5           picked 100 ( +0.6 pts) | lost  1 | his buys on the list 232 (recov  +20) | big 14 of 17 | not-narrow admitted  28.2% | median eligible a night   68, on buy nights  126
+WF16k1 2.0 alone               picked  44 (-11.5 pts) | lost 83 | his buys on the list  83 (recov -129) | big  2 of 17 | not-narrow admitted  45.2% | median eligible a night   34, on buy nights   85
+narrow OR WF16k1 2.0           picked  97 ( +0.0 pts) | lost  5 | his buys on the list 241 (recov  +29) | big 14 of 17 | not-narrow admitted  45.2% | median eligible a night   75, on buy nights  134
+lift (recov/71 / not-narrow admitted): 0.25: 0.00, 0.5: 2.17, 0.75: 1.20, 1.0: 1.17, 1.25: 1.21, 1.5: 1.00, 2.0: 0.90*
+plateau cells: [2.0]; chosen: 2.0
+
+## WF 20 weeks k=1
+unscored rows (count as NO): 2278 of 100033 (2.28%)
+WF20k1 0.25 alone              picked   0 (-21.0 pts) | lost 97 | his buys on the list   0 (recov -212) | big  0 of 17 | not-narrow admitted   0.0% | median eligible a night    0, on buy nights  nan
+narrow OR WF20k1 0.25          picked  97 ( +0.0 pts) | lost  0 | his buys on the list 212 (recov   +0) | big 14 of 17 | not-narrow admitted   0.0% | median eligible a night   54, on buy nights  108
+WF20k1 0.5 alone               picked   1 (-20.8 pts) | lost 97 | his buys on the list   1 (recov -211) | big  0 of 17 | not-narrow admitted   0.3% | median eligible a night    0, on buy nights    2
+narrow OR WF20k1 0.5           picked  97 ( +0.0 pts) | lost  0 | his buys on the list 213 (recov   +1) | big 14 of 17 | not-narrow admitted   0.3% | median eligible a night   54, on buy nights  108
+WF20k1 0.75 alone              picked   3 (-20.3 pts) | lost 96 | his buys on the list   3 (recov -209) | big  0 of 17 | not-narrow admitted   1.6% | median eligible a night    1, on buy nights    6
+narrow OR WF20k1 0.75          picked  97 ( +0.0 pts) | lost  0 | his buys on the list 214 (recov   +2) | big 14 of 17 | not-narrow admitted   1.6% | median eligible a night   54, on buy nights  109
+WF20k1 1.0 alone               picked   7 (-19.5 pts) | lost 95 | his buys on the list   7 (recov -205) | big  1 of 17 | not-narrow admitted   3.9% | median eligible a night    2, on buy nights    2
+narrow OR WF20k1 1.0           picked  98 ( +0.2 pts) | lost  0 | his buys on the list 215 (recov   +3) | big 14 of 17 | not-narrow admitted   3.9% | median eligible a night   55, on buy nights  109
+WF20k1 1.25 alone              picked  12 (-18.4 pts) | lost 95 | his buys on the list  12 (recov -200) | big  1 of 17 | not-narrow admitted   7.8% | median eligible a night    5, on buy nights   12
+narrow OR WF20k1 1.25          picked 101 ( +0.9 pts) | lost  0 | his buys on the list 220 (recov   +8) | big 14 of 17 | not-narrow admitted   7.8% | median eligible a night   58, on buy nights  113
+WF20k1 1.5 alone               picked  18 (-17.1 pts) | lost 93 | his buys on the list  22 (recov -190) | big  1 of 17 | not-narrow admitted  13.3% | median eligible a night    9, on buy nights   30
+narrow OR WF20k1 1.5           picked 101 ( +0.9 pts) | lost  0 | his buys on the list 223 (recov  +11) | big 14 of 17 | not-narrow admitted  13.3% | median eligible a night   62, on buy nights  117
+WF20k1 2.0 alone               picked  31 (-14.3 pts) | lost 88 | his buys on the list  47 (recov -165) | big  2 of 17 | not-narrow admitted  26.2% | median eligible a night   20, on buy nights   53
+narrow OR WF20k1 2.0           picked 100 ( +0.6 pts) | lost  3 | his buys on the list 231 (recov  +19) | big 15 of 17 | not-narrow admitted  26.2% | median eligible a night   66, on buy nights  122
+lift (recov/71 / not-narrow admitted): 0.25: 0.00, 0.5: 4.81, 0.75: 1.72, 1.0: 1.09, 1.25: 1.45, 1.5: 1.16, 2.0: 1.02*
+plateau cells: [2.0]; chosen: 2.0
+
+## WF 26 weeks k=1
+unscored rows (count as NO): 1123 of 100033 (1.12%)
+WF26k1 0.25 alone              picked   0 (-21.0 pts) | lost 97 | his buys on the list   0 (recov -212) | big  0 of 17 | not-narrow admitted   0.0% | median eligible a night    0, on buy nights  nan
+narrow OR WF26k1 0.25          picked  97 ( +0.0 pts) | lost  0 | his buys on the list 212 (recov   +0) | big 14 of 17 | not-narrow admitted   0.0% | median eligible a night   54, on buy nights  108
+WF26k1 0.5 alone               picked   0 (-21.0 pts) | lost 97 | his buys on the list   0 (recov -212) | big  0 of 17 | not-narrow admitted   0.0% | median eligible a night    0, on buy nights  nan
+narrow OR WF26k1 0.5           picked  97 ( +0.0 pts) | lost  0 | his buys on the list 212 (recov   +0) | big 14 of 17 | not-narrow admitted   0.0% | median eligible a night   54, on buy nights  108
+WF26k1 0.75 alone              picked   0 (-21.0 pts) | lost 97 | his buys on the list   0 (recov -212) | big  0 of 17 | not-narrow admitted   0.1% | median eligible a night    0, on buy nights  nan
+narrow OR WF26k1 0.75          picked  97 ( +0.0 pts) | lost  0 | his buys on the list 212 (recov   +0) | big 14 of 17 | not-narrow admitted   0.1% | median eligible a night   54, on buy nights  108
+WF26k1 1.0 alone               picked   2 (-20.6 pts) | lost 96 | his buys on the list   2 (recov -210) | big  0 of 17 | not-narrow admitted   0.4% | median eligible a night    0, on buy nights    1
+narrow OR WF26k1 1.0           picked  98 ( +0.2 pts) | lost  0 | his buys on the list 213 (recov   +1) | big 14 of 17 | not-narrow admitted   0.4% | median eligible a night   54, on buy nights  108
+WF26k1 1.25 alone              picked   3 (-20.3 pts) | lost 96 | his buys on the list   3 (recov -209) | big  0 of 17 | not-narrow admitted   1.4% | median eligible a night    1, on buy nights    2
+narrow OR WF26k1 1.25          picked  98 ( +0.2 pts) | lost  0 | his buys on the list 214 (recov   +2) | big 14 of 17 | not-narrow admitted   1.4% | median eligible a night   54, on buy nights  108
+WF26k1 1.5 alone               picked   8 (-19.3 pts) | lost 96 | his buys on the list   8 (recov -204) | big  0 of 17 | not-narrow admitted   3.3% | median eligible a night    2, on buy nights   12
+narrow OR WF26k1 1.5           picked  99 ( +0.4 pts) | lost  0 | his buys on the list 216 (recov   +4) | big 14 of 17 | not-narrow admitted   3.3% | median eligible a night   55, on buy nights  109
+WF26k1 2.0 alone               picked  15 (-17.7 pts) | lost 95 | his buys on the list  19 (recov -193) | big  0 of 17 | not-narrow admitted   9.4% | median eligible a night    6, on buy nights   36
+narrow OR WF26k1 2.0           picked  98 ( +0.2 pts) | lost  1 | his buys on the list 219 (recov   +7) | big 14 of 17 | not-narrow admitted   9.4% | median eligible a night   57, on buy nights  110
+lift (recov/71 / not-narrow admitted): 0.25: 0.00, 0.5: 0.00, 0.75: 0.00, 1.0: 3.51, 1.25: 2.04, 1.5: 1.68, 2.0: 1.05
+plateau cells: none; chosen: NO PLATEAU
+
+## chosen: {('WN', 16, 1): 0.6, ('WN', 20, 1): 0.7, ('WN', 26, 1): 0.6, ('WN', 26, 2): 0.7, ('WF', 16, 1): 2.0, ('WF', 20, 1): 2.0, ('WF', 26, 1): None}
+
+## big winners of 26 (269 dated buys, fixture bars; includes 2021-23 buys, already LOOKED AT)
+live narrow: big winners narrow 22 of 26
+WN16k1 0.6 (chosen): alone big 23 of 26 | narrow OR it big 25 of 26
+WN20k1 0.7 (chosen): alone big 26 of 26 | narrow OR it big 26 of 26
+WN20k1 0.6 (ref, not chosen): alone big 25 of 26 | narrow OR it big 26 of 26
+WN26k1 0.6 (chosen): alone big 25 of 26 | narrow OR it big 26 of 26
+WN26k2 0.7 (chosen): alone big 18 of 26 | narrow OR it big 25 of 26
+WN26k2 0.6 (ref, not chosen): alone big 12 of 26 | narrow OR it big 25 of 26
+WF16k1 2.0 (chosen): alone big  4 of 26 | narrow OR it big 22 of 26
+WF20k1 2.0 (chosen): alone big  4 of 26 | narrow OR it big 23 of 26
+WF26k1 2.0 (ref, not chosen): alone big  0 of 26 | narrow OR it big 22 of 26
+
+## BB (tests/fixtures/qm_breakout_scorecard/bb_bars_2026-12-01.psv, yfinance) at the frozen primary
+BB 2026-11-12: WN26k2 ratio 0.410 PASS at chosen 0.7 | WF16k1 hi band 0.31, lo band 0.53 (highs 3, lows 3) PASS at chosen 2.0
+BB 2026-11-17: WN26k2 ratio 0.358 PASS at chosen 0.7 | WF16k1 hi band 0.17, lo band 0.51 (highs 3, lows 3) PASS at chosen 2.0
+BB 2026-11-19: WN26k2 ratio 0.358 PASS at chosen 0.7 | WF16k1 hi band 0.17, lo band 0.51 (highs 3, lows 3) PASS at chosen 2.0
+BB 2026-11-20: WN26k2 ratio 0.438 PASS at chosen 0.7 | WF16k1 hi band 0.16, lo band 0.49 (highs 3, lows 3) PASS at chosen 2.0
+BB 2026-11-24: WN26k2 ratio 0.463 PASS at chosen 0.7 | WF16k1 hi band 0.17, lo band 0.50 (highs 3, lows 4) PASS at chosen 2.0
+BB 2026-11-25: WN26k2 ratio 0.463 PASS at chosen 0.7 | WF16k1 hi band 0.16, lo band 0.49 (highs 3, lows 4) PASS at chosen 2.0
+BB 2026-11-27: WN26k2 ratio 0.463 PASS at chosen 0.7 | WF16k1 hi band 0.16, lo band 0.48 (highs 3, lows 4) PASS at chosen 2.0
+BB 2026-11-30: WN26k2 ratio 0.407 PASS at chosen 0.7 | WF16k1 hi band 0.17, lo band 0.51 (highs 3, lows 4) PASS at chosen 2.0
+BB 2026-12-01: WN26k2 ratio 0.452 PASS at chosen 0.7 | WF16k1 hi band 0.16, lo band 0.50 (highs 3, lows 4) PASS at chosen 2.0
+
+## (b) wide-stop refusal (daily-bar proxy; applied to names that fire on E)
+
+### variant P list level
+fired list rows 38205: width-refused 3562 (9.3%), zero-range 3087
+eligible (narrow & fired) rows 22275: refused 3690 (16.6%)
+names refused a night (median over 266 nights): eligible 8 of 54; all fired list names 14 of 100 | on his buy nights: eligible 12 of 92
+his buys that fire on their night: 169; the refusal drops 42 (width 11, zero-range 31); of the 97 picked: drops 16; big winners (fit, of 17) dropped: [('NVAX', '2020-02-26'), ('PDD', '2020-05-08'), ('SHOP', '2020-06-15')]
+BUYABLE picks (top 5 AND fires AND not refused on that night): 67 today -> 56 with the refusal (-11); the scoreboard's ranking-only 'picked' below still counts a refused buy it ranks
+re-ranked (refused names leave eligible, slots free up; a refused buy may take a later night of its window): picked 106 of 462 (+1.9 pts); states {'narrow_not_fired': 85, 'not_listed': 179, 'narrow_fired': 127, 'listed_not_narrow': 71}; median eligible on buy nights 88
+picked buys refused (sample): [('APT', '2020-05-14', 5), ('CODX', '2020-04-06', 2), ('DKNG', '2020-06-22', 1), ('ENPH', '2020-11-05', 5), ('LVGO', '2020-08-05', 3), ('MIK', '2019-10-22', 5), ('NVAX', '2020-02-26', 4), ('PI', '2017-07-27', 1), ('PLUG', '2020-09-15', 5), ('ROKU', '2018-08-09', 2), ('SQM', '2017-10-04', 1), ('TSLA', '2020-04-14', 3)]
+big winners (of 26, fixture route): narrow and fire on E 22; refused 4: [('NVAX', '2020-02-26', 'zero'), ('PDD', '2020-05-08', 'zero'), ('SHOP', '2020-06-15', 'zero'), ('BE', '2021-01-06', 'zero')]
+
+### variant S max(list level, open E)
+fired list rows 38205: width-refused 4284 (11.2%), zero-range 335
+eligible (narrow & fired) rows 22275: refused 2526 (11.3%)
+names refused a night (median over 266 nights): eligible 6 of 54; all fired list names 12 of 100 | on his buy nights: eligible 8 of 92
+his buys that fire on their night: 169; the refusal drops 15 (width 15, zero-range 0); of the 97 picked: drops 9; big winners (fit, of 17) dropped: none
+BUYABLE picks (top 5 AND fires AND not refused on that night): 67 today -> 60 with the refusal (-7); the scoreboard's ranking-only 'picked' below still counts a refused buy it ranks
+re-ranked (refused names leave eligible, slots free up; a refused buy may take a later night of its window): picked 101 of 462 (+0.9 pts); states {'narrow_not_fired': 58, 'not_listed': 179, 'narrow_fired': 154, 'listed_not_narrow': 71}; median eligible on buy nights 94
+picked buys refused (sample): [('APT', '2020-05-14', 5), ('DKNG', '2020-06-22', 1), ('INO', '2020-04-23', 2), ('LVGO', '2020-08-05', 3), ('MIK', '2019-10-22', 5), ('PI', '2017-07-27', 1), ('TSLA', '2020-04-30', 1), ('TSLA', '2020-06-29', 2), ('WKHS', '2020-07-20', 1)]
+big winners (of 26, fixture route): narrow and fire on E 22; refused 0: none
