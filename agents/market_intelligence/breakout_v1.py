@@ -894,3 +894,107 @@ def rs_returns_contiguous(bars: "cb.DailyBars", i: int, cidx: Optional[Sequence[
             if r[k] is not None and (j < 0 or int(cidx[i]) - int(cidx[j]) != hz):
                 r[k] = None
     return tuple(r)
+
+
+# ═══════════════════════════════════════════════════════════════════════════════════════════════
+# 4. #790 RESEARCH READINGS — a FLAT BASE and the WEEKLY bars (2026-12-04; OFF: no caller in the list, the gates or the
+#    paper entry; `v1_gates` does not compute them, so every list row and every paper decision is byte-identical)
+# ═══════════════════════════════════════════════════════════════════════════════════════════════
+# His 2026-12-02 correction on BB (docs/methodology/operator_shared_notes.md): "local tops and bottoms forming as clean
+# flat base ... it's not erratic". The narrow reading above demands SHRINKING swings, so an even flat rectangle reads
+# ~1.0 and never passes (BB 0.96 on 12-01). A FLAT base = the swing highs sit inside one band AND the swing lows sit
+# inside one band over the base, the band measured in average ranges (ADR on daily bars, the average WEEKLY range on
+# weekly bars). His follow-up ("investigate looking at different timeframes to spot patterns") = the same swing / flat
+# measures on WEEKLY bars resampled from the dailies (`weekly_bars`, no bar after D read). Scored on the fixed
+# scoreboard (docs/analysis/breakout_scoreboard.md row B1; docs/setups/consolidation_breakout.md test log 2026-12-04).
+# Any use in the list or the paper buy rule is HIS call through CHANGE_PROCESS — the constants are research defaults.
+FLAT_MIN_PIVOTS = 2                  # at least two swing highs AND two swing lows (repeated local tops and bottoms)
+FLAT_ADR_SESSIONS = 20               # the daily band unit: mean (h - l) / c of the 20 sessions ending D (= ADR20)
+WEEKLY_SWING_K = 2                   # a weekly swing high / low = the extreme of the 2 weeks either side
+WEEKLY_ADR_WEEKS = 10                # the weekly band unit: mean (h - l) / c of the 10 weeks ending D's week
+
+
+def flat_base_measure(h, l, c, D: int, window: int, k: int = SWING_K, adr_n: int = FLAT_ADR_SESSIONS) -> Optional[dict]:
+    """The flat-base measures of the last `window` bars ending D -> {"hi_band", "lo_band", "n_hi", "n_lo", "adr"} or
+    None (UNSCORED). PURE; bars <= D only; works on daily or weekly arrays alike.
+
+    On the LOG highs / lows of the window: the confirmed swing points (`swing_pivots`, k bars either side); hi_band =
+    (the highest swing high - the lowest swing high) / adr, lo_band the same over the swing lows (None when fewer than
+    two of that kind); adr = mean((h - l) / c) of the `adr_n` bars ending D (a log-range unit). None = fewer than
+    `window` (or `adr_n`) bars to D, a non-finite value in the window, or a non-positive adr."""
+    D, window, adr_n = int(D), int(window), int(adr_n)
+    a = D - window + 1
+    if a < 0 or D - adr_n + 1 < 0:
+        return None
+    hh = np.asarray(h[:D + 1], dtype=np.float64)
+    lw = np.asarray(l[:D + 1], dtype=np.float64)
+    cc = np.asarray(c[:D + 1], dtype=np.float64)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        H, L = np.log(hh[a:]), np.log(lw[a:])
+        adr = float(((hh[D - adr_n + 1:] - lw[D - adr_n + 1:]) / cc[D - adr_n + 1:]).mean())
+    if len(H) != window or not (np.isfinite(H).all() and np.isfinite(L).all()) or not (math.isfinite(adr) and adr > 0):
+        return None
+    piv = swing_pivots(H, L, k)
+    highs = [float(v) for _i, v, t in piv if t == 1]
+    lows = [float(v) for _i, v, t in piv if t == -1]
+    return {"hi_band": (max(highs) - min(highs)) / adr if len(highs) >= 2 else None,
+            "lo_band": (max(lows) - min(lows)) / adr if len(lows) >= 2 else None,
+            "n_hi": len(highs), "n_lo": len(lows), "adr": adr}
+
+
+def flat_base_pass(m: Optional[dict], band_adr: float, min_pivots: int = FLAT_MIN_PIVOTS) -> bool:
+    """FLAT when at least `min_pivots` swing highs AND swing lows exist and BOTH bands are <= `band_adr` average
+    ranges. UNSCORED (None) is NOT flat — this reading only ever adds a chart on evidence, never by default."""
+    if not m or m["n_hi"] < min_pivots or m["n_lo"] < min_pivots or m["hi_band"] is None or m["lo_band"] is None:
+        return False
+    return bool(m["hi_band"] <= band_adr and m["lo_band"] <= band_adr)
+
+
+def weekly_bars(dates: Sequence, o, h, l, c, D: int) -> tuple:
+    """Weekly bars from the dailies, NO BAR AFTER D READ -> (wo, wh, wl, wc, week_keys), oldest first. A week = the
+    sessions sharing an ISO (year, week); the LAST week is D's own week up to D (a partial bar on a mid-week night).
+    open = the week's first open, high / low = the extremes, close = the last close. PURE."""
+    D = int(D)
+    keys = [tuple(d.isocalendar()[:2]) for d in dates[:D + 1]]
+    oo, hh, lw, cc = (np.asarray(x[:D + 1], dtype=np.float64) for x in (o, h, l, c))
+    wo, wh, wl, wc, wk = [], [], [], [], []
+    i, n = 0, len(keys)
+    while i < n:
+        j = i
+        while j + 1 < n and keys[j + 1] == keys[i]:
+            j += 1
+        wo.append(oo[i]); wh.append(hh[i:j + 1].max()); wl.append(lw[i:j + 1].min()); wc.append(cc[j]); wk.append(keys[i])
+        i = j + 1
+    return np.asarray(wo), np.asarray(wh), np.asarray(wl), np.asarray(wc), wk
+
+
+def swings_shrink_ratio_k(h, l, D: int, window: int, k: int, min_legs: int = NARROW_MIN_LEGS) -> Optional[float]:
+    """`swings_shrink_ratio` with the swing width `k` as a parameter (the weekly reading uses `WEEKLY_SWING_K`); with
+    window = NARROW_WINDOW, k = SWING_K and min_legs = NARROW_MIN_LEGS it equals `swings_shrink_ratio` (test-pinned)."""
+    a = int(D) - int(window) + 1
+    if a < 0:
+        return None
+    with np.errstate(divide="ignore", invalid="ignore"):
+        H = np.log(np.asarray(h[a:D + 1], dtype=np.float64))
+        L = np.log(np.asarray(l[a:D + 1], dtype=np.float64))
+    if len(H) != window or not (np.isfinite(H).all() and np.isfinite(L).all()):
+        return None
+    legs, _ = swing_legs(H, L, k)
+    if len(legs) < min_legs:
+        return None
+    top = float(legs.max())
+    if not (math.isfinite(top) and top > 0):
+        return None
+    ratio = float(legs[-2:].mean() / top)
+    return ratio if math.isfinite(ratio) else None
+
+
+def weekly_readings(dates: Sequence, o, h, l, c, D: int, weeks: int, k: int = WEEKLY_SWING_K) -> dict:
+    """The swing (narrow) and flat measures on weekly bars resampled to D -> {"ratio", "flat", "n_weeks"}. `ratio` =
+    `swings_shrink_ratio_k` over the last `weeks` weekly bars (swing width k; None = unscored); `flat` =
+    `flat_base_measure` over the same weeks (band unit = the mean weekly range of WEEKLY_ADR_WEEKS weeks). PURE."""
+    _wo, wh, wl, wc, _wk = weekly_bars(dates, o, h, l, c, D)
+    W = len(wh) - 1
+    return {"ratio": swings_shrink_ratio_k(wh, wl, W, weeks, k),
+            "flat": flat_base_measure(wh, wl, wc, W, weeks, k, WEEKLY_ADR_WEEKS),
+            "n_weeks": len(wh)}

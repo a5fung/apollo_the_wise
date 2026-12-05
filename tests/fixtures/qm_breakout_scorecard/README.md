@@ -12,6 +12,9 @@
   shows holdings, not why he bought): some are leveraged or index funds the list never takes, some may be other setups.
   The last three columns are the 2026-11-11 reading (on the list on any night `lo-1 .. hi-1`), not a spec.
 - `mtw_bars.csv` — MTW to 2026-10-30 (breakout v1's first paper buy, "not a breakout").
+- `bb_bars_2026-12-01.psv` — BB's daily bars 2025-09-02 .. 2026-12-01 from a PUBLIC source (yfinance, unadjusted;
+  no prod access in the #790 build, 2026-12-04), bridged to prod: the live narrow reading on these bars at 12-01 is
+  0.96, the value prod recorded on 12-02 ("swings ratio 0.96 > 0.60"). His 12-02 "clean flat base" example (#790).
 - `vor_bars_2026-11-24.psv` — VOR's daily bars 2026-03-02 .. 2026-11-24 (prod `mi_daily_closes`; a copy of
   `scripts/probes/_vor_1125/vor_bars.psv`, 2026-11-25): the paper buy he called "a wide flat range", the bridge for the
   narrow reading (0.701 at 2026-11-20 — not narrow).

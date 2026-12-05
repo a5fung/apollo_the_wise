@@ -688,6 +688,34 @@ multiplier** to ≤ 1% of the account at the article's sizing (position = min(20
 
 - **The pick among a day's breakouts (2026-11-13 research; WIRED 2026-11-14 as the list's order on his sign-off — change log 2026-11-14 "the PICK MODEL orders the list"):** which of the ~68 names that fire a day Qullamaggie bought is being measured in `docs/analysis/cb_pick_model_2026-11-13.md` (pre-registered before the fit, `730db6c7`). ESTABLISHED on the test years 2021-01..2022-03 (138 of his buys fire): the live order score's daily top 5 takes 18 of them, a model fitted on 2017-2020 takes 41, and ranking by dollar volume alone takes 43 (on his stream-dated buys only, post-hoc: model 30, dollar volume 23, order score 12 of 78) — liquidity is by far the largest weight (his dated buys and his panel sightings both sit at the 96th percentile of the day's list), then 6-month strength, daily range, a long advance since the major low, and tightness; base depth / length / run-up and industry-group strength carry none. Slot mechanics move the count far less than the ranking (resting on the model's top 5: 33; break-only: 28-41 by break order). PART 2, the TEMPLATE (the average path of his 62 best-confirmed 2017-2020 setups, 90 sessions in daily ranges from the buy level): ranking by likeness to it takes 6 of his 138 test-year buys (the random floor) and 16 when multiplied into the model — it does not find his picks; it DOES lean with the operator's eye (his 4 ok charts median 88th percentile of the day, his 7 no charts 56th; 22 of 28 pairs ordered right) — a candidate shape filter, not a ranking. No ranking or filter change ships without his sign-off.
 
+## Test log — readings scored on the fixed scoreboard (research; no list gate, buy rule, exit, size or safeguard changed)
+
+### 2026-12-04 — #790 a FLAT-BASE reading and WEEKLY readings vs the narrow rule (his 12-02 BB correction; scoreboard row B1)
+- **Why:** his words on BB: *"local tops and bottoms forming as clean flat base which is what the weekly shows, it's not erratic"*; follow-up *"investigate looking at different timeframes to spot patterns"*. The narrow rule demands SHRINKING swings, so a flat rectangle reads ~1.0 (BB 0.96 on 12-01) and paper never buys it.
+- **Built (OFF, pure, not called by the list or the paper entry):** `breakout_v1.flat_base_measure` / `flat_base_pass` (swing highs within a band AND swing lows within a band, at least 2 of each, band in ADR20; unscored = NOT flat), `weekly_bars` (ISO weeks from the dailies, D's week partial, no bar after D), `swings_shrink_ratio_k`, `weekly_readings`. Tests: `tests/test_breakout_v1_flat_weekly.py`.
+- **Frame:** the N1 row's (`docs/analysis/breakout_scoreboard.md`): Qullamaggie's 462 fit-year buys (2017-20), the live list on the 266 nights of his buy windows (100,033 rows, era-A bars; the bars reproduce the live narrow ratio on 100,033 of 100,033 rows; 97 of 462 picked and 108 eligible names on his buy nights reproduced). Grid, plateau rule and bar frozen in `scripts/probes/_790_flat_base_1204/score.py` before it ran; BB and VOR read after the choice.
+- **Plateau (daily flat, 40 sessions):** lift (his recovered not-narrow buys ÷ the share of other not-narrow names admitted) 0.95 / 0.99 / 0.97 at bands 2.0 / 2.5 / 3.0 → chosen 2.5; bands 0.5-1.5 recover under 10 buys, so 1.75 (12) is off the plateau through its neighbour; the plateau runs to the grid's edge at 3.0, so its upper side is not bounded. 30 sessions: plateau 1.5-3.0, chosen 2.5. 60 sessions and every weekly cell at 2-week swings: no plateau.
+
+| Row (scoreboard B1) | His 462 fit buys picked (top 5) | His buys on the narrow list (of 462) | Eligible names, his buy nights (median) | Admitted list names a night (median) | 269 dated: kept / listed 218 / big winners 26 |
+|---|---|---|---|---|---|
+| live narrow (today) | 97 (21.0%) | 212 | 108 | 192 | 203 / 175 / 22 |
+| daily flat alone (40, 2.5 ADR) | 39 (−12.6 pts) | 56 | 53 | 53 | 52 / 40 / 7 |
+| narrow OR daily flat (40, 2.5) | 101 (+0.9 pts) | 240 | 138 | 240 | 228 / 191 / 24 (CODX, JMIA back) |
+| narrow OR daily flat (30, 2.5) | 103 (+1.3 pts) | 245 | 138 | 244 | 227 / 189 / 24 |
+| narrow OR weekly swings (12 wk, 0.6; no plateau) | 100 (+0.6 pts) | 217 | 109 | 199 | 209 / 180 / 23 |
+| narrow OR weekly swings (16 wk, 0.7; no plateau) | 104 (+1.5 pts) | 236 | 125 | 232 | — |
+| narrow OR weekly flat (12 wk, 2.0; no plateau) | 97 (+0.0 pts) | 213 | 112 | 198 | 204 / 176 / 22 |
+| POST-HOC weekly swings at 1-week swings (12 wk, 0.6) | 101 (+0.9 pts) | 238 | 128 | 242 | 236 / 196 / 25 |
+| POST-HOC weekly flat at 1-week swings (12 wk, 2.0) | 99 (+0.4 pts) | 246 | 136 | 258 | 241 / 199 / 22 |
+
+- **Result:** no reading reaches the scoreboard's +10-point bar (best +1.5). Flat bases are about as common among the other not-narrow list names as among his not-narrow buys (lift ~1), so adding them lifts his buys on the list (212 → 240) and the eligible names in step (108 → 138), and the top 5 barely moves — the N1 pattern.
+- **Weekly at 2-week swings is mostly unscorable:** 12 weeks hold too few swing points (73% of list rows unscored for the swing ratio; the flat reading finds fewer than 2 weekly swing highs on most charts, BB included). The 1-week-swing rows were added AFTER the frozen run and are disclosed as post-hoc.
+- **BB 12-01 reads flat** at the chosen cell: 2 swing highs 0.38 ADR apart, 3 swing lows 0.59 apart (also flat on 11-24 .. 11-30). Bars from a public source (yfinance), bridged to prod's 0.96 narrow reading: `tests/fixtures/qm_breakout_scorecard/bb_bars_2026-12-01.psv`.
+- **VOR (his "a wide flat range", a negative) ALSO reads flat** on all four listed nights (swing highs ~1.45 ADR apart). A band near 1.0 would split BB from VOR, but that is a second knob fitted on two charts — not added.
+- **His call (CHANGE_PROCESS):** no change was made in this build; whether paper switches to narrow-OR-flat is his decision on this row. Narrow-OR-flat (40, 2.5) picks 4 more of his 462 fit buys (+0.9 points, bar +10), keeps 2 more of the 4 lost big winners (CODX, JMIA), and raises the eligible names on his buy nights from 108 to 138.
+- **Caveats:** the 269-buy columns are partly in-sample (the cell was chosen on 2017-20); the 2021-24 check years are unspent. Names a night come from the 2017-20 replay list, not the prod list. The grid and plateau rule were written in `score.py` before the first run but not committed before it.
+- Output: `scripts/probes/_790_flat_base_1204/score.out.txt`, `fixtures.out.txt`.
+
 ## Change log
 
 ### 2026-11-30 — the 26-of-26 big-winner bar stays on the ORIGINAL list only (OPERATOR RULING 2026-11-30: "original"; a scoring rule — NO list gate, buy rule, exit, size or safeguard changed)

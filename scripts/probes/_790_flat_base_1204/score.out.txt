@@ -1,0 +1,234 @@
+# #790 flat-base + weekly readings on the fixed scoreboard (2026-12-04; frame = N1's; outcome-free)
+bridge: rows 100033, no bar at D 0, live narrow ratio recomputed == capture on 100033 (100.0000%); differing rows 0
+live narrow: picked 97 of 462 = 21.0%; states {'narrow_fired': 169, 'not_listed': 179, 'listed_not_narrow': 71, 'narrow_not_fired': 43}; median eligible a night 54; median admitted list names a night 192; N1's figure (median eligible over the buys' nights) 108
+
+## F window 30
+unscored rows (count as NO): 0 of 100033
+F30 0.5 alone                picked   7 (-19.5 pts) | lost 95 | buys reaching   7 (recov -205) | not-narrow admitted   2.0% | median a night: eligible    1, admitted    4; on buy nights eligible    3
+narrow OR F30 0.5            picked  97 ( +0.0 pts) | lost  1 | buys reaching 216 (recov   +4) | not-narrow admitted   2.0% | median a night: eligible   54, admitted  196; on buy nights eligible  109
+F30 0.75 alone               picked  13 (-18.2 pts) | lost 95 | buys reaching  13 (recov -199) | not-narrow admitted   4.7% | median a night: eligible    3, admitted    8; on buy nights eligible    9
+narrow OR F30 0.75           picked  97 ( +0.0 pts) | lost  1 | buys reaching 216 (recov   +4) | not-narrow admitted   4.7% | median a night: eligible   56, admitted  198; on buy nights eligible  111
+F30 1.0 alone                picked  21 (-16.5 pts) | lost 92 | buys reaching  21 (recov -191) | not-narrow admitted   8.5% | median a night: eligible    6, admitted   14; on buy nights eligible   13
+narrow OR F30 1.0            picked  99 ( +0.4 pts) | lost  1 | buys reaching 219 (recov   +7) | not-narrow admitted   8.5% | median a night: eligible   59, admitted  203; on buy nights eligible  113
+F30 1.25 alone               picked  31 (-14.3 pts) | lost 89 | buys reaching  35 (recov -177) | not-narrow admitted  13.8% | median a night: eligible    9, admitted   24; on buy nights eligible   22
+narrow OR F30 1.25           picked  99 ( +0.4 pts) | lost  1 | buys reaching 222 (recov  +10) | not-narrow admitted  13.8% | median a night: eligible   62, admitted  211; on buy nights eligible  118
+F30 1.5 alone                picked  38 (-12.8 pts) | lost 86 | buys reaching  45 (recov -167) | not-narrow admitted  19.3% | median a night: eligible   13, admitted   34; on buy nights eligible   31
+narrow OR F30 1.5            picked  99 ( +0.4 pts) | lost  1 | buys reaching 225 (recov  +13) | not-narrow admitted  19.3% | median a night: eligible   65, admitted  218; on buy nights eligible  123
+F30 1.75 alone               picked  46 (-11.0 pts) | lost 81 | buys reaching  62 (recov -150) | not-narrow admitted  25.2% | median a night: eligible   18, admitted   50; on buy nights eligible   46
+narrow OR F30 1.75           picked  98 ( +0.2 pts) | lost  3 | buys reaching 230 (recov  +18) | not-narrow admitted  25.2% | median a night: eligible   68, admitted  226; on buy nights eligible  126
+F30 2.0 alone                picked  50 (-10.2 pts) | lost 76 | buys reaching  78 (recov -134) | not-narrow admitted  30.8% | median a night: eligible   23, admitted   63; on buy nights eligible   63
+narrow OR F30 2.0            picked 101 ( +0.9 pts) | lost  3 | buys reaching 237 (recov  +25) | not-narrow admitted  30.8% | median a night: eligible   70, admitted  235; on buy nights eligible  129
+F30 2.5 alone                picked  55 ( -9.1 pts) | lost 68 | buys reaching 105 (recov -107) | not-narrow admitted  40.7% | median a night: eligible   31, admitted   90; on buy nights eligible   84
+narrow OR F30 2.5            picked 103 ( +1.3 pts) | lost  4 | buys reaching 245 (recov  +33) | not-narrow admitted  40.7% | median a night: eligible   75, admitted  244; on buy nights eligible  138
+F30 3.0 alone                picked  59 ( -8.2 pts) | lost 63 | buys reaching 122 (recov  -90) | not-narrow admitted  48.3% | median a night: eligible   40, admitted  108; on buy nights eligible  101
+narrow OR F30 3.0            picked 102 ( +1.1 pts) | lost  5 | buys reaching 248 (recov  +36) | not-narrow admitted  48.3% | median a night: eligible   78, admitted  248; on buy nights eligible  144
+lift (recov/71 ÷ not-narrow admitted): 0.5: 2.79, 0.75: 1.19, 1.0: 1.15, 1.25: 1.02, 1.5: 0.95*, 1.75: 1.01*, 2.0: 1.14*, 2.5: 1.14*, 3.0: 1.05*
+plateau cells: [1.5, 1.75, 2.0, 2.5, 3.0]; chosen: 2.5
+
+## F window 40 (PRIMARY)
+unscored rows (count as NO): 0 of 100033
+F40 0.5 alone                picked   1 (-20.8 pts) | lost 97 | buys reaching   1 (recov -211) | not-narrow admitted   1.0% | median a night: eligible    0, admitted    1; on buy nights eligible    1
+narrow OR F40 0.5            picked  97 ( +0.0 pts) | lost  0 | buys reaching 213 (recov   +1) | not-narrow admitted   1.0% | median a night: eligible   55, admitted  195; on buy nights eligible  108
+F40 0.75 alone               picked   1 (-20.8 pts) | lost 97 | buys reaching   1 (recov -211) | not-narrow admitted   2.3% | median a night: eligible    1, admitted    3; on buy nights eligible    3
+narrow OR F40 0.75           picked  97 ( +0.0 pts) | lost  0 | buys reaching 213 (recov   +1) | not-narrow admitted   2.3% | median a night: eligible   56, admitted  198; on buy nights eligible  109
+F40 1.0 alone                picked   6 (-19.7 pts) | lost 95 | buys reaching   6 (recov -206) | not-narrow admitted   4.8% | median a night: eligible    2, admitted    6; on buy nights eligible    4
+narrow OR F40 1.0            picked  99 ( +0.4 pts) | lost  0 | buys reaching 216 (recov   +4) | not-narrow admitted   4.8% | median a night: eligible   56, admitted  200; on buy nights eligible  111
+F40 1.25 alone               picked   8 (-19.3 pts) | lost 95 | buys reaching   8 (recov -204) | not-narrow admitted   8.9% | median a night: eligible    4, admitted   10; on buy nights eligible    6
+narrow OR F40 1.25           picked  99 ( +0.4 pts) | lost  0 | buys reaching 217 (recov   +5) | not-narrow admitted   8.9% | median a night: eligible   58, admitted  206; on buy nights eligible  115
+F40 1.5 alone                picked  13 (-18.2 pts) | lost 94 | buys reaching  13 (recov -199) | not-narrow admitted  13.7% | median a night: eligible    7, admitted   16; on buy nights eligible   10
+narrow OR F40 1.5            picked 100 ( +0.6 pts) | lost  0 | buys reaching 220 (recov   +8) | not-narrow admitted  13.7% | median a night: eligible   60, admitted  214; on buy nights eligible  119
+F40 1.75 alone               picked  21 (-16.5 pts) | lost 91 | buys reaching  21 (recov -191) | not-narrow admitted  19.9% | median a night: eligible   10, admitted   22; on buy nights eligible   18
+narrow OR F40 1.75           picked  98 ( +0.2 pts) | lost  3 | buys reaching 224 (recov  +12) | not-narrow admitted  19.9% | median a night: eligible   64, admitted  226; on buy nights eligible  123
+F40 2.0 alone                picked  28 (-14.9 pts) | lost 88 | buys reaching  33 (recov -179) | not-narrow admitted  26.6% | median a night: eligible   14, admitted   33; on buy nights eligible   26
+narrow OR F40 2.0            picked 101 ( +0.9 pts) | lost  3 | buys reaching 230 (recov  +18) | not-narrow admitted  26.6% | median a night: eligible   68, admitted  230; on buy nights eligible  130
+F40 2.5 alone                picked  39 (-12.6 pts) | lost 86 | buys reaching  56 (recov -156) | not-narrow admitted  39.8% | median a night: eligible   23, admitted   53; on buy nights eligible   53
+narrow OR F40 2.5            picked 101 ( +0.9 pts) | lost  5 | buys reaching 240 (recov  +28) | not-narrow admitted  39.8% | median a night: eligible   74, admitted  240; on buy nights eligible  138
+F40 3.0 alone                picked  48 (-10.6 pts) | lost 79 | buys reaching  79 (recov -133) | not-narrow admitted  52.2% | median a night: eligible   31, admitted   77; on buy nights eligible   60
+narrow OR F40 3.0            picked 102 ( +1.1 pts) | lost  6 | buys reaching 248 (recov  +36) | not-narrow admitted  52.2% | median a night: eligible   82, admitted  252; on buy nights eligible  146
+lift (recov/71 ÷ not-narrow admitted): 0.5: 1.42, 0.75: 0.61, 1.0: 1.18, 1.25: 0.79, 1.5: 0.82, 1.75: 0.85, 2.0: 0.95*, 2.5: 0.99*, 3.0: 0.97*
+plateau cells: [2.0, 2.5, 3.0]; chosen: 2.5
+
+## F window 60
+unscored rows (count as NO): 0 of 100033
+F60 0.5 alone                picked   0 (-21.0 pts) | lost 97 | buys reaching   0 (recov -212) | not-narrow admitted   0.0% | median a night: eligible    0, admitted    0; on buy nights eligible  nan
+narrow OR F60 0.5            picked  97 ( +0.0 pts) | lost  0 | buys reaching 212 (recov   +0) | not-narrow admitted   0.0% | median a night: eligible   54, admitted  192; on buy nights eligible  108
+F60 0.75 alone               picked   0 (-21.0 pts) | lost 97 | buys reaching   0 (recov -212) | not-narrow admitted   0.1% | median a night: eligible    0, admitted    0; on buy nights eligible  nan
+narrow OR F60 0.75           picked  97 ( +0.0 pts) | lost  0 | buys reaching 212 (recov   +0) | not-narrow admitted   0.1% | median a night: eligible   54, admitted  192; on buy nights eligible  108
+F60 1.0 alone                picked   0 (-21.0 pts) | lost 97 | buys reaching   0 (recov -212) | not-narrow admitted   0.2% | median a night: eligible    0, admitted    0; on buy nights eligible  nan
+narrow OR F60 1.0            picked  97 ( +0.0 pts) | lost  0 | buys reaching 212 (recov   +0) | not-narrow admitted   0.2% | median a night: eligible   54, admitted  192; on buy nights eligible  108
+F60 1.25 alone               picked   0 (-21.0 pts) | lost 97 | buys reaching   0 (recov -212) | not-narrow admitted   0.5% | median a night: eligible    0, admitted    0; on buy nights eligible  nan
+narrow OR F60 1.25           picked  97 ( +0.0 pts) | lost  0 | buys reaching 212 (recov   +0) | not-narrow admitted   0.5% | median a night: eligible   54, admitted  193; on buy nights eligible  108
+F60 1.5 alone                picked   0 (-21.0 pts) | lost 97 | buys reaching   0 (recov -212) | not-narrow admitted   1.1% | median a night: eligible    0, admitted    1; on buy nights eligible  nan
+narrow OR F60 1.5            picked  97 ( +0.0 pts) | lost  0 | buys reaching 212 (recov   +0) | not-narrow admitted   1.1% | median a night: eligible   55, admitted  194; on buy nights eligible  108
+F60 1.75 alone               picked   0 (-21.0 pts) | lost 97 | buys reaching   0 (recov -212) | not-narrow admitted   2.4% | median a night: eligible    1, admitted    3; on buy nights eligible  nan
+narrow OR F60 1.75           picked  97 ( +0.0 pts) | lost  0 | buys reaching 212 (recov   +0) | not-narrow admitted   2.4% | median a night: eligible   56, admitted  197; on buy nights eligible  109
+F60 2.0 alone                picked   0 (-21.0 pts) | lost 97 | buys reaching   0 (recov -212) | not-narrow admitted   4.1% | median a night: eligible    2, admitted    6; on buy nights eligible  nan
+narrow OR F60 2.0            picked  97 ( +0.0 pts) | lost  0 | buys reaching 212 (recov   +0) | not-narrow admitted   4.1% | median a night: eligible   58, admitted  198; on buy nights eligible  110
+F60 2.5 alone                picked   4 (-20.1 pts) | lost 97 | buys reaching   5 (recov -207) | not-narrow admitted   9.4% | median a night: eligible    5, admitted   14; on buy nights eligible   23
+narrow OR F60 2.5            picked  98 ( +0.2 pts) | lost  0 | buys reaching 216 (recov   +4) | not-narrow admitted   9.4% | median a night: eligible   60, admitted  206; on buy nights eligible  114
+F60 3.0 alone                picked  16 (-17.5 pts) | lost 95 | buys reaching  18 (recov -194) | not-narrow admitted  16.5% | median a night: eligible   10, admitted   28; on buy nights eligible   30
+narrow OR F60 3.0            picked  98 ( +0.2 pts) | lost  2 | buys reaching 221 (recov   +9) | not-narrow admitted  16.5% | median a night: eligible   64, admitted  216; on buy nights eligible  119
+lift (recov/71 ÷ not-narrow admitted): 0.5: 0.00, 0.75: 0.00, 1.0: 0.00, 1.25: 0.00, 1.5: 0.00, 1.75: 0.00, 2.0: 0.00, 2.5: 0.60, 3.0: 0.77
+plateau cells: none; chosen: NO PLATEAU
+
+## WN window 8
+unscored rows (count as NO): 98775 of 100033
+WN8 0.4 alone                picked   1 (-20.8 pts) | lost 97 | buys reaching   1 (recov -211) | not-narrow admitted   0.0% | median a night: eligible    0, admitted    0; on buy nights eligible    1
+narrow OR WN8 0.4            picked  97 ( +0.0 pts) | lost  0 | buys reaching 212 (recov   +0) | not-narrow admitted   0.0% | median a night: eligible   54, admitted  192; on buy nights eligible  108
+WN8 0.5 alone                picked   1 (-20.8 pts) | lost 97 | buys reaching   1 (recov -211) | not-narrow admitted   0.0% | median a night: eligible    0, admitted    0; on buy nights eligible    1
+narrow OR WN8 0.5            picked  97 ( +0.0 pts) | lost  0 | buys reaching 212 (recov   +0) | not-narrow admitted   0.0% | median a night: eligible   54, admitted  192; on buy nights eligible  108
+WN8 0.6 alone                picked   2 (-20.6 pts) | lost 97 | buys reaching   2 (recov -210) | not-narrow admitted   0.0% | median a night: eligible    0, admitted    0; on buy nights eligible    1
+narrow OR WN8 0.6            picked  97 ( +0.0 pts) | lost  0 | buys reaching 212 (recov   +0) | not-narrow admitted   0.0% | median a night: eligible   54, admitted  192; on buy nights eligible  108
+WN8 0.7 alone                picked   2 (-20.6 pts) | lost 97 | buys reaching   2 (recov -210) | not-narrow admitted   0.2% | median a night: eligible    0, admitted    0; on buy nights eligible    1
+narrow OR WN8 0.7            picked  97 ( +0.0 pts) | lost  0 | buys reaching 212 (recov   +0) | not-narrow admitted   0.2% | median a night: eligible   54, admitted  192; on buy nights eligible  108
+lift (recov/71 ÷ not-narrow admitted): 0.4: 0.00, 0.5: 0.00, 0.6: 0.00, 0.7: 0.00
+plateau cells: none; chosen: NO PLATEAU
+
+## WN window 12 (PRIMARY)
+unscored rows (count as NO): 72917 of 100033
+WN12 0.4 alone               picked  12 (-18.4 pts) | lost 91 | buys reaching  12 (recov -200) | not-narrow admitted   0.7% | median a night: eligible    1, admitted    3; on buy nights eligible    3
+narrow OR WN12 0.4           picked  98 ( +0.2 pts) | lost  0 | buys reaching 213 (recov   +1) | not-narrow admitted   0.7% | median a night: eligible   54, admitted  192; on buy nights eligible  108
+WN12 0.5 alone               picked  20 (-16.7 pts) | lost 89 | buys reaching  20 (recov -192) | not-narrow admitted   1.6% | median a night: eligible    2, admitted    7; on buy nights eligible    6
+narrow OR WN12 0.5           picked  99 ( +0.4 pts) | lost  0 | buys reaching 215 (recov   +3) | not-narrow admitted   1.6% | median a night: eligible   54, admitted  194; on buy nights eligible  108
+WN12 0.6 alone               picked  28 (-14.9 pts) | lost 85 | buys reaching  28 (recov -184) | not-narrow admitted   3.0% | median a night: eligible    5, admitted   13; on buy nights eligible    9
+narrow OR WN12 0.6           picked 100 ( +0.6 pts) | lost  0 | buys reaching 217 (recov   +5) | not-narrow admitted   3.0% | median a night: eligible   54, admitted  199; on buy nights eligible  109
+WN12 0.7 alone               picked  39 (-12.6 pts) | lost 76 | buys reaching  43 (recov -169) | not-narrow admitted   7.1% | median a night: eligible   10, admitted   28; on buy nights eligible   13
+narrow OR WN12 0.7           picked 100 ( +0.6 pts) | lost  0 | buys reaching 219 (recov   +7) | not-narrow admitted   7.1% | median a night: eligible   58, admitted  205; on buy nights eligible  110
+lift (recov/71 ÷ not-narrow admitted): 0.4: 2.11, 0.5: 2.63, 0.6: 2.34, 0.7: 1.39
+plateau cells: none; chosen: NO PLATEAU
+
+## WN window 16
+unscored rows (count as NO): 39084 of 100033
+WN16 0.4 alone               picked  27 (-15.2 pts) | lost 85 | buys reaching  28 (recov -184) | not-narrow admitted   5.7% | median a night: eligible    5, admitted   14; on buy nights eligible   10
+narrow OR WN16 0.4           picked  97 ( +0.0 pts) | lost  1 | buys reaching 214 (recov   +2) | not-narrow admitted   5.7% | median a night: eligible   56, admitted  201; on buy nights eligible  110
+WN16 0.5 alone               picked  38 (-12.8 pts) | lost 83 | buys reaching  41 (recov -171) | not-narrow admitted  11.1% | median a night: eligible   10, admitted   25; on buy nights eligible   19
+narrow OR WN16 0.5           picked  99 ( +0.4 pts) | lost  1 | buys reaching 218 (recov   +6) | not-narrow admitted  11.1% | median a night: eligible   58, admitted  204; on buy nights eligible  114
+WN16 0.6 alone               picked  51 (-10.0 pts) | lost 75 | buys reaching  61 (recov -151) | not-narrow admitted  17.7% | median a night: eligible   18, admitted   49; on buy nights eligible   35
+narrow OR WN16 0.6           picked 101 ( +0.9 pts) | lost  2 | buys reaching 222 (recov  +10) | not-narrow admitted  17.7% | median a night: eligible   60, admitted  214; on buy nights eligible  119
+WN16 0.7 alone               picked  73 ( -5.2 pts) | lost 61 | buys reaching 115 (recov  -97) | not-narrow admitted  28.9% | median a night: eligible   30, admitted   98; on buy nights eligible   53
+narrow OR WN16 0.7           picked 104 ( +1.5 pts) | lost  3 | buys reaching 236 (recov  +24) | not-narrow admitted  28.9% | median a night: eligible   66, admitted  232; on buy nights eligible  125
+lift (recov/71 ÷ not-narrow admitted): 0.4: 0.49, 0.5: 0.76, 0.6: 0.79, 0.7: 1.17
+plateau cells: none; chosen: NO PLATEAU
+
+## WF window 8
+unscored rows (count as NO): 0 of 100033
+WF8 0.25 alone               picked   0 (-21.0 pts) | lost 97 | buys reaching   0 (recov -212) | not-narrow admitted   0.0% | median a night: eligible    0, admitted    0; on buy nights eligible  nan
+narrow OR WF8 0.25           picked  97 ( +0.0 pts) | lost  0 | buys reaching 212 (recov   +0) | not-narrow admitted   0.0% | median a night: eligible   54, admitted  192; on buy nights eligible  108
+WF8 0.5 alone                picked   0 (-21.0 pts) | lost 97 | buys reaching   0 (recov -212) | not-narrow admitted   0.0% | median a night: eligible    0, admitted    0; on buy nights eligible  nan
+narrow OR WF8 0.5            picked  97 ( +0.0 pts) | lost  0 | buys reaching 212 (recov   +0) | not-narrow admitted   0.0% | median a night: eligible   54, admitted  192; on buy nights eligible  108
+WF8 0.75 alone               picked   0 (-21.0 pts) | lost 97 | buys reaching   0 (recov -212) | not-narrow admitted   0.0% | median a night: eligible    0, admitted    0; on buy nights eligible  nan
+narrow OR WF8 0.75           picked  97 ( +0.0 pts) | lost  0 | buys reaching 212 (recov   +0) | not-narrow admitted   0.0% | median a night: eligible   54, admitted  192; on buy nights eligible  108
+WF8 1.0 alone                picked   0 (-21.0 pts) | lost 97 | buys reaching   0 (recov -212) | not-narrow admitted   0.0% | median a night: eligible    0, admitted    0; on buy nights eligible  nan
+narrow OR WF8 1.0            picked  97 ( +0.0 pts) | lost  0 | buys reaching 212 (recov   +0) | not-narrow admitted   0.0% | median a night: eligible   54, admitted  192; on buy nights eligible  108
+WF8 1.25 alone               picked   0 (-21.0 pts) | lost 97 | buys reaching   0 (recov -212) | not-narrow admitted   0.0% | median a night: eligible    0, admitted    0; on buy nights eligible  nan
+narrow OR WF8 1.25           picked  97 ( +0.0 pts) | lost  0 | buys reaching 212 (recov   +0) | not-narrow admitted   0.0% | median a night: eligible   54, admitted  192; on buy nights eligible  108
+WF8 1.5 alone                picked   0 (-21.0 pts) | lost 97 | buys reaching   0 (recov -212) | not-narrow admitted   0.0% | median a night: eligible    0, admitted    0; on buy nights eligible  nan
+narrow OR WF8 1.5            picked  97 ( +0.0 pts) | lost  0 | buys reaching 212 (recov   +0) | not-narrow admitted   0.0% | median a night: eligible   54, admitted  192; on buy nights eligible  108
+WF8 2.0 alone                picked   0 (-21.0 pts) | lost 97 | buys reaching   0 (recov -212) | not-narrow admitted   0.0% | median a night: eligible    0, admitted    0; on buy nights eligible  nan
+narrow OR WF8 2.0            picked  97 ( +0.0 pts) | lost  0 | buys reaching 212 (recov   +0) | not-narrow admitted   0.0% | median a night: eligible   54, admitted  192; on buy nights eligible  108
+lift (recov/71 ÷ not-narrow admitted): 0.25: 0.00, 0.5: 0.00, 0.75: 0.00, 1.0: 0.00, 1.25: 0.00, 1.5: 0.00, 2.0: 0.00
+plateau cells: none; chosen: NO PLATEAU
+
+## WF window 12 (PRIMARY)
+unscored rows (count as NO): 0 of 100033
+WF12 0.25 alone              picked   1 (-20.8 pts) | lost 97 | buys reaching   1 (recov -211) | not-narrow admitted   0.7% | median a night: eligible    0, admitted    1; on buy nights eligible    6
+narrow OR WF12 0.25          picked  97 ( +0.0 pts) | lost  0 | buys reaching 212 (recov   +0) | not-narrow admitted   0.7% | median a night: eligible   54, admitted  194; on buy nights eligible  109
+WF12 0.5 alone               picked   2 (-20.6 pts) | lost 97 | buys reaching   2 (recov -210) | not-narrow admitted   2.0% | median a night: eligible    1, admitted    3; on buy nights eligible   12
+narrow OR WF12 0.5           picked  97 ( +0.0 pts) | lost  0 | buys reaching 212 (recov   +0) | not-narrow admitted   2.0% | median a night: eligible   55, admitted  197; on buy nights eligible  110
+WF12 0.75 alone              picked   4 (-20.1 pts) | lost 96 | buys reaching   4 (recov -208) | not-narrow admitted   3.3% | median a night: eligible    2, admitted    5; on buy nights eligible    9
+narrow OR WF12 0.75          picked  97 ( +0.0 pts) | lost  0 | buys reaching 213 (recov   +1) | not-narrow admitted   3.3% | median a night: eligible   56, admitted  198; on buy nights eligible  110
+WF12 1.0 alone               picked   6 (-19.7 pts) | lost 96 | buys reaching   6 (recov -206) | not-narrow admitted   4.4% | median a night: eligible    2, admitted    7; on buy nights eligible    8
+narrow OR WF12 1.0           picked  97 ( +0.0 pts) | lost  0 | buys reaching 213 (recov   +1) | not-narrow admitted   4.4% | median a night: eligible   56, admitted  198; on buy nights eligible  110
+WF12 1.25 alone              picked   6 (-19.7 pts) | lost 96 | buys reaching   6 (recov -206) | not-narrow admitted   5.0% | median a night: eligible    3, admitted    8; on buy nights eligible   10
+narrow OR WF12 1.25          picked  97 ( +0.0 pts) | lost  0 | buys reaching 213 (recov   +1) | not-narrow admitted   5.0% | median a night: eligible   57, admitted  198; on buy nights eligible  110
+WF12 1.5 alone               picked   6 (-19.7 pts) | lost 96 | buys reaching   6 (recov -206) | not-narrow admitted   5.3% | median a night: eligible    3, admitted   10; on buy nights eligible   10
+narrow OR WF12 1.5           picked  97 ( +0.0 pts) | lost  0 | buys reaching 213 (recov   +1) | not-narrow admitted   5.3% | median a night: eligible   57, admitted  198; on buy nights eligible  110
+WF12 2.0 alone               picked   9 (-19.0 pts) | lost 95 | buys reaching   9 (recov -203) | not-narrow admitted   5.7% | median a night: eligible    3, admitted   10; on buy nights eligible   10
+narrow OR WF12 2.0           picked  97 ( +0.0 pts) | lost  0 | buys reaching 213 (recov   +1) | not-narrow admitted   5.7% | median a night: eligible   57, admitted  198; on buy nights eligible  112
+lift (recov/71 ÷ not-narrow admitted): 0.25: 0.00, 0.5: 0.00, 0.75: 0.43, 1.0: 0.32, 1.25: 0.28, 1.5: 0.26, 2.0: 0.25
+plateau cells: none; chosen: NO PLATEAU
+
+## WF window 16
+unscored rows (count as NO): 0 of 100033
+WF16 0.25 alone              picked   1 (-20.8 pts) | lost 97 | buys reaching   1 (recov -211) | not-narrow admitted   0.9% | median a night: eligible    0, admitted    2; on buy nights eligible    3
+narrow OR WF16 0.25          picked  97 ( +0.0 pts) | lost  0 | buys reaching 213 (recov   +1) | not-narrow admitted   0.9% | median a night: eligible   54, admitted  194; on buy nights eligible  109
+WF16 0.5 alone               picked   4 (-20.1 pts) | lost 97 | buys reaching   5 (recov -207) | not-narrow admitted   3.2% | median a night: eligible    2, admitted    5; on buy nights eligible    7
+narrow OR WF16 0.5           picked  97 ( +0.0 pts) | lost  0 | buys reaching 215 (recov   +3) | not-narrow admitted   3.2% | median a night: eligible   57, admitted  198; on buy nights eligible  109
+WF16 0.75 alone              picked  10 (-18.8 pts) | lost 96 | buys reaching  11 (recov -201) | not-narrow admitted   6.8% | median a night: eligible    4, admitted   12; on buy nights eligible    5
+narrow OR WF16 0.75          picked  98 ( +0.2 pts) | lost  0 | buys reaching 217 (recov   +5) | not-narrow admitted   6.8% | median a night: eligible   58, admitted  204; on buy nights eligible  112
+WF16 1.0 alone               picked  12 (-18.4 pts) | lost 96 | buys reaching  16 (recov -196) | not-narrow admitted  10.1% | median a night: eligible    6, admitted   18; on buy nights eligible   13
+narrow OR WF16 1.0           picked  98 ( +0.2 pts) | lost  0 | buys reaching 217 (recov   +5) | not-narrow admitted  10.1% | median a night: eligible   60, admitted  207; on buy nights eligible  116
+WF16 1.25 alone              picked  14 (-18.0 pts) | lost 96 | buys reaching  21 (recov -191) | not-narrow admitted  12.8% | median a night: eligible    9, admitted   24; on buy nights eligible   17
+narrow OR WF16 1.25          picked  99 ( +0.4 pts) | lost  0 | buys reaching 219 (recov   +7) | not-narrow admitted  12.8% | median a night: eligible   62, admitted  208; on buy nights eligible  118
+WF16 1.5 alone               picked  21 (-16.5 pts) | lost 95 | buys reaching  29 (recov -183) | not-narrow admitted  15.4% | median a night: eligible   11, admitted   31; on buy nights eligible   30
+narrow OR WF16 1.5           picked  98 ( +0.2 pts) | lost  1 | buys reaching 221 (recov   +9) | not-narrow admitted  15.4% | median a night: eligible   62, admitted  212; on buy nights eligible  118
+WF16 2.0 alone               picked  34 (-13.6 pts) | lost 88 | buys reaching  49 (recov -163) | not-narrow admitted  19.5% | median a night: eligible   16, admitted   42; on buy nights eligible   31
+narrow OR WF16 2.0           picked  98 ( +0.2 pts) | lost  2 | buys reaching 225 (recov  +13) | not-narrow admitted  19.5% | median a night: eligible   64, admitted  218; on buy nights eligible  119
+lift (recov/71 ÷ not-narrow admitted): 0.25: 1.55, 0.5: 1.31, 0.75: 1.04, 1.0: 0.70, 1.25: 0.77, 1.5: 0.82, 2.0: 0.94
+plateau cells: none; chosen: NO PLATEAU
+
+## WNk1_ (POST-HOC k=1 sensitivity, not chosen from) window 12 (PRIMARY)
+unscored rows (count as NO): 11749 of 100033
+WNk1_12 0.4 alone            picked  70 ( -5.8 pts) | lost 54 | buys reaching  99 (recov -113) | not-narrow admitted   9.7% | median a night: eligible   17, admitted   47; on buy nights eligible   32
+narrow OR WNk1_12 0.4        picked  98 ( +0.2 pts) | lost  2 | buys reaching 220 (recov   +8) | not-narrow admitted   9.7% | median a night: eligible   58, admitted  206; on buy nights eligible  115
+WNk1_12 0.5 alone            picked  84 ( -2.8 pts) | lost 42 | buys reaching 139 (recov  -73) | not-narrow admitted  18.4% | median a night: eligible   28, admitted   94; on buy nights eligible   55
+narrow OR WNk1_12 0.5        picked 101 ( +0.9 pts) | lost  3 | buys reaching 230 (recov  +18) | not-narrow admitted  18.4% | median a night: eligible   60, admitted  224; on buy nights eligible  118
+WNk1_12 0.6 alone            picked  88 ( -1.9 pts) | lost 35 | buys reaching 163 (recov  -49) | not-narrow admitted  30.0% | median a night: eligible   42, admitted  152; on buy nights eligible   80
+narrow OR WNk1_12 0.6        picked 101 ( +0.9 pts) | lost  5 | buys reaching 238 (recov  +26) | not-narrow admitted  30.0% | median a night: eligible   66, admitted  242; on buy nights eligible  128
+WNk1_12 0.7 alone            picked  95 ( -0.4 pts) | lost 28 | buys reaching 211 (recov   -1) | not-narrow admitted  51.4% | median a night: eligible   62, admitted  210; on buy nights eligible  111
+narrow OR WNk1_12 0.7        picked 103 ( +1.3 pts) | lost  7 | buys reaching 254 (recov  +42) | not-narrow admitted  51.4% | median a night: eligible   80, admitted  265; on buy nights eligible  146
+lift (recov/71 ÷ not-narrow admitted): 0.4: 1.16, 0.5: 1.38, 0.6: 1.22*, 0.7: 1.15*
+plateau cells: [0.6, 0.7]; chosen: 0.6
+
+## WNk1_ (POST-HOC k=1 sensitivity, not chosen from) window 16
+unscored rows (count as NO): 2163 of 100033
+WNk1_16 0.4 alone            picked  82 ( -3.2 pts) | lost 41 | buys reaching 133 (recov  -79) | not-narrow admitted  25.3% | median a night: eligible   28, admitted   78; on buy nights eligible   65
+narrow OR WNk1_16 0.4        picked  98 ( +0.2 pts) | lost  4 | buys reaching 228 (recov  +16) | not-narrow admitted  25.3% | median a night: eligible   65, admitted  227; on buy nights eligible  123
+WNk1_16 0.5 alone            picked  93 ( -0.9 pts) | lost 31 | buys reaching 170 (recov  -42) | not-narrow admitted  38.6% | median a night: eligible   46, admitted  135; on buy nights eligible   85
+narrow OR WNk1_16 0.5        picked 104 ( +1.5 pts) | lost  4 | buys reaching 240 (recov  +28) | not-narrow admitted  38.6% | median a night: eligible   70, admitted  246; on buy nights eligible  132
+WNk1_16 0.6 alone            picked  94 ( -0.6 pts) | lost 23 | buys reaching 203 (recov   -9) | not-narrow admitted  53.0% | median a night: eligible   61, admitted  202; on buy nights eligible  116
+narrow OR WNk1_16 0.6        picked 103 ( +1.3 pts) | lost  7 | buys reaching 252 (recov  +40) | not-narrow admitted  53.0% | median a night: eligible   78, admitted  265; on buy nights eligible  147
+WNk1_16 0.7 alone            picked 102 ( +1.1 pts) | lost 16 | buys reaching 243 (recov  +31) | not-narrow admitted  72.1% | median a night: eligible   80, admitted  256; on buy nights eligible  142
+narrow OR WNk1_16 0.7        picked 104 ( +1.5 pts) | lost  9 | buys reaching 265 (recov  +53) | not-narrow admitted  72.1% | median a night: eligible   90, admitted  277; on buy nights eligible  162
+lift (recov/71 ÷ not-narrow admitted): 0.4: 0.89*, 0.5: 1.02*, 0.6: 1.06*, 0.7: 1.04*
+plateau cells: [0.4, 0.5, 0.6, 0.7]; chosen: 0.6
+
+## WFk1_ (POST-HOC k=1 sensitivity, not chosen from) window 12 (PRIMARY)
+unscored rows (count as NO): 0 of 100033
+WFk1_12 0.25 alone           picked   4 (-20.1 pts) | lost 97 | buys reaching   4 (recov -208) | not-narrow admitted   1.5% | median a night: eligible    1, admitted    2; on buy nights eligible    6
+narrow OR WFk1_12 0.25       picked  97 ( +0.0 pts) | lost  0 | buys reaching 214 (recov   +2) | not-narrow admitted   1.5% | median a night: eligible   54, admitted  194; on buy nights eligible  108
+WFk1_12 0.5 alone            picked   9 (-19.0 pts) | lost 96 | buys reaching  10 (recov -202) | not-narrow admitted   6.6% | median a night: eligible    3, admitted    8; on buy nights eligible   11
+narrow OR WFk1_12 0.5        picked  98 ( +0.2 pts) | lost  0 | buys reaching 216 (recov   +4) | not-narrow admitted   6.6% | median a night: eligible   56, admitted  204; on buy nights eligible  112
+WFk1_12 0.75 alone           picked  22 (-16.2 pts) | lost 93 | buys reaching  24 (recov -188) | not-narrow admitted  14.8% | median a night: eligible    8, admitted   20; on buy nights eligible   26
+narrow OR WFk1_12 0.75       picked  98 ( +0.2 pts) | lost  2 | buys reaching 222 (recov  +10) | not-narrow admitted  14.8% | median a night: eligible   59, admitted  210; on buy nights eligible  118
+WFk1_12 1.0 alone            picked  27 (-15.2 pts) | lost 92 | buys reaching  35 (recov -177) | not-narrow admitted  24.2% | median a night: eligible   14, admitted   39; on buy nights eligible   34
+narrow OR WFk1_12 1.0        picked  98 ( +0.2 pts) | lost  2 | buys reaching 226 (recov  +14) | not-narrow admitted  24.2% | median a night: eligible   64, admitted  226; on buy nights eligible  124
+WFk1_12 1.25 alone           picked  32 (-14.1 pts) | lost 89 | buys reaching  53 (recov -159) | not-narrow admitted  33.5% | median a night: eligible   22, admitted   55; on buy nights eligible   47
+narrow OR WFk1_12 1.25       picked  97 ( +0.0 pts) | lost  4 | buys reaching 233 (recov  +21) | not-narrow admitted  33.5% | median a night: eligible   70, admitted  235; on buy nights eligible  127
+WFk1_12 1.5 alone            picked  47 (-10.8 pts) | lost 80 | buys reaching  79 (recov -133) | not-narrow admitted  41.1% | median a night: eligible   28, admitted   70; on buy nights eligible   56
+narrow OR WFk1_12 1.5        picked 100 ( +0.6 pts) | lost  4 | buys reaching 238 (recov  +26) | not-narrow admitted  41.1% | median a night: eligible   74, admitted  246; on buy nights eligible  132
+WFk1_12 2.0 alone            picked  60 ( -8.0 pts) | lost 65 | buys reaching 111 (recov -101) | not-narrow admitted  52.9% | median a night: eligible   42, admitted  114; on buy nights eligible   71
+narrow OR WFk1_12 2.0        picked  99 ( +0.4 pts) | lost  5 | buys reaching 246 (recov  +34) | not-narrow admitted  52.9% | median a night: eligible   80, admitted  258; on buy nights eligible  136
+lift (recov/71 ÷ not-narrow admitted): 0.25: 1.82, 0.5: 0.86, 0.75: 0.95, 1.0: 0.81, 1.25: 0.88*, 1.5: 0.89*, 2.0: 0.90*
+plateau cells: [1.25, 1.5, 2.0]; chosen: 2.0
+
+## WFk1_ (POST-HOC k=1 sensitivity, not chosen from) window 16
+unscored rows (count as NO): 0 of 100033
+WFk1_16 0.25 alone           picked   0 (-21.0 pts) | lost 97 | buys reaching   0 (recov -212) | not-narrow admitted   0.4% | median a night: eligible    0, admitted    0; on buy nights eligible  nan
+narrow OR WFk1_16 0.25       picked  97 ( +0.0 pts) | lost  0 | buys reaching 212 (recov   +0) | not-narrow admitted   0.4% | median a night: eligible   54, admitted  192; on buy nights eligible  108
+WFk1_16 0.5 alone            picked   3 (-20.3 pts) | lost 96 | buys reaching   4 (recov -208) | not-narrow admitted   1.9% | median a night: eligible    1, admitted    3; on buy nights eligible    3
+narrow OR WFk1_16 0.5        picked  97 ( +0.0 pts) | lost  0 | buys reaching 215 (recov   +3) | not-narrow admitted   1.9% | median a night: eligible   56, admitted  195; on buy nights eligible  109
+WFk1_16 0.75 alone           picked   8 (-19.3 pts) | lost 94 | buys reaching   9 (recov -203) | not-narrow admitted   5.9% | median a night: eligible    3, admitted    8; on buy nights eligible   10
+narrow OR WFk1_16 0.75       picked  97 ( +0.0 pts) | lost  0 | buys reaching 217 (recov   +5) | not-narrow admitted   5.9% | median a night: eligible   58, admitted  202; on buy nights eligible  113
+WFk1_16 1.0 alone            picked  18 (-17.1 pts) | lost 93 | buys reaching  21 (recov -191) | not-narrow admitted  12.0% | median a night: eligible    7, admitted   20; on buy nights eligible   17
+narrow OR WFk1_16 1.0        picked  98 ( +0.2 pts) | lost  0 | buys reaching 222 (recov  +10) | not-narrow admitted  12.0% | median a night: eligible   61, admitted  207; on buy nights eligible  117
+WFk1_16 1.25 alone           picked  25 (-15.6 pts) | lost 93 | buys reaching  33 (recov -179) | not-narrow admitted  19.8% | median a night: eligible   13, admitted   35; on buy nights eligible   30
+narrow OR WFk1_16 1.25       picked  99 ( +0.4 pts) | lost  1 | buys reaching 229 (recov  +17) | not-narrow admitted  19.8% | median a night: eligible   65, admitted  218; on buy nights eligible  123
+WFk1_16 1.5 alone            picked  34 (-13.6 pts) | lost 90 | buys reaching  52 (recov -160) | not-narrow admitted  28.2% | median a night: eligible   19, admitted   58; on buy nights eligible   54
+narrow OR WFk1_16 1.5        picked 100 ( +0.6 pts) | lost  1 | buys reaching 232 (recov  +20) | not-narrow admitted  28.2% | median a night: eligible   68, admitted  230; on buy nights eligible  126
+WFk1_16 2.0 alone            picked  44 (-11.5 pts) | lost 83 | buys reaching  83 (recov -129) | not-narrow admitted  45.2% | median a night: eligible   34, admitted  112; on buy nights eligible   85
+narrow OR WFk1_16 2.0        picked  97 ( +0.0 pts) | lost  5 | buys reaching 241 (recov  +29) | not-narrow admitted  45.2% | median a night: eligible   75, admitted  254; on buy nights eligible  134
+lift (recov/71 ÷ not-narrow admitted): 0.25: 0.00, 0.5: 2.17, 0.75: 1.20, 1.0: 1.17, 1.25: 1.21, 1.5: 1.00, 2.0: 0.90*
+plateau cells: [2.0]; chosen: 2.0
+
+## chosen cells: {('F', 30): 2.5, ('F', 40): 2.5, ('F', 60): None, ('WN', 8): None, ('WN', 12): None, ('WN', 16): None, ('WF', 8): None, ('WF', 12): None, ('WF', 16): None, ('WNk1_', 12): 0.6, ('WNk1_', 16): 0.6, ('WFk1_', 12): 2.0, ('WFk1_', 16): 2.0}

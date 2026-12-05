@@ -163,7 +163,10 @@ def display_name(version: str, strategy: Optional[str] = None) -> str:
 # `ranked_by`); the strategy row (`mi_strategies`) and the shared sizing / position limits (not setup rules).
 
 # breakout_v1.py: EVERY module-level constant is in, except these (recorded on the row, gate nothing):
-BV_NOT_BUY_RULES = frozenset({"VOL_WINDOW_50"})
+# #790 (2026-12-04): the flat-base / weekly RESEARCH readings — no caller in the list, the gates or the paper entry.
+# If one is ever wired into the buy rule (his call, CHANGE_PROCESS), take it out of this set and bump the version.
+BV_NOT_BUY_RULES = frozenset({"VOL_WINDOW_50", "FLAT_MIN_PIVOTS", "FLAT_ADR_SESSIONS", "WEEKLY_SWING_K",
+                              "WEEKLY_ADR_WEEKS"})
 BV_NOT_BUY_RULE_PREFIX = "SHAPE_"        # the shape readings gate nothing while ENFORCED_SHAPE_GATES == () (hashed)
 # broker/breakout_v1_entry.py: mostly plumbing, so the buy rules are NAMED and every other constant is classified
 # below — a new constant fails the test until it is put in one of the two sets.
