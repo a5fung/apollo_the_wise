@@ -2754,3 +2754,12 @@ EVIDENCE:
 - Rendered card (portfolio-app2 `cot_view.watch_lines` on the live `apollo_cot_snapshot.json`, as of 17:40 ET): same figures and verdicts, e.g. Swiss Franc "Closed DOWN on a news day; the news had no clear read. A failure by the live rule only · alert sent".
 - WOULD-FAIL-IF checked: forecast seen before 08:30 ET; card figures = verdict figures; the 17:15 ET `cot_daily` row has `errors: {}`.
 NOTE: a 96K payrolls miss scored "in line" because the better unemployment figure offsets it in the combined score (surprise -0.16); filed nowhere new, raised to him in chat.
+
+## #790 — Breakout v1 narrow rule vs a FLAT BASE: flat and weekly readings scored (2026-12-04)
+BAR: "a scoreboard row per reading (his buys kept, names admitted per night) written to the breakout SSoT test log, and BB 12-01 read by the flat reading; a live switch of the paper buy rule goes to him with that row (CHANGE_PROCESS)"
+EVIDENCE:
+- Row B1 in `docs/analysis/breakout_scoreboard.md` and the 2026-12-04 test-log entry in `docs/setups/consolidation_breakout.md`: one row per reading (daily flat alone, narrow-OR-flat at 40/30 sessions, weekly swings and weekly flat), each with Qullamaggie buys picked of 462, his buys on the list, eligible names on his buy nights and names admitted a night. Best cell +1.5 points against the +10 bar; chosen narrow-OR-flat (40 sessions, 2.5 ADR, plateau 2.0-3.0) = 101 of 462 (+0.9), eligible 108 -> 138 (`scripts/probes/_790_flat_base_1204/score.out.txt`).
+- BB 12-01 reads flat (swing highs 0.38 ADR apart, lows 0.59) on bars matching prod's list closes on all 11 nights 11-12..12-01 (`fixtures.out.txt`, `tests/test_breakout_v1_flat_weekly.py`).
+- Blind Opus recompute with its own code matched every cell checked; `v1_gates` output identical old vs new on 5,649 rows (live path unchanged, readings not wired in).
+- Live switch: brought to him in chat 12-04 with row B1; recommendation is no switch (below the bar).
+NOTE: VOR (his "wide flat range" negative) also reads flat; a ~1.0 ADR band would split BB from VOR but is a second setting fitted to two charts, not added. 2021-23 buys were looked at after the band was chosen (disclosed in the test log). Wide-stop refusals from the 12-02 note were not scored (not in the DoD).
