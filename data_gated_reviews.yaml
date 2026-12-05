@@ -14761,8 +14761,8 @@ reviews:
       until 30 (about 12-08 to 12-10 at 0.8 fires per session). Next read 2026-12-01, the same morning as the 616 sibling;
       one read, no interim. Nothing flipped; the stop is the operator's call (THE LINE).
     resolution_2026_12_04: >-
-      READ 2026-12-04, DONE (scripts/probes/_reviews_1204/545/: score.out by a Sonnet analyst, verify.out by a blind Opus
-      recompute from scratch, every number matched). Predicate 31 >= 30. Judged = 31 ep_low_reclaim first attempts fired
+      READ 2026-12-04, DONE (scripts/probes/_reviews_1204/545/: score.out by a Sonnet analyst, verify.out by an Opus
+      recompute from its own code — NOT blind: it was handed the first report to refute; every number matched). Predicate 31 >= 30. Judged = 31 ep_low_reclaim first attempts fired
       09-02..11 with 20 sessions elapsed and all three trail arms settled. Trail arm, R per fire: 0.25xADR -0.67 (median -1,
       5 winners of 31, drop-best -0.76) vs incumbent -0.87 (2 winners) vs 0.75xADR -0.15 (11 winners; ONON +7.58R tail,
       drop-best -0.41). Hold-only: 0.25xADR -1.00 on all 31 (identical to the incumbent), 0.75xADR -0.71. Paired: 0.25 vs

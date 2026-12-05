@@ -2756,6 +2756,7 @@ EVIDENCE:
 NOTE: a 96K payrolls miss scored "in line" because the better unemployment figure offsets it in the combined score (surprise -0.16); filed nowhere new, raised to him in chat.
 
 ## #790 — Breakout v1 narrow rule vs a FLAT BASE: flat and weekly readings scored (2026-12-04)
+⚠ REOPENED 2026-12-04 (same evening, advisor review): the weekly reading was blind at its planned setting (73% of list rows unscored, BB blank) and the wide-stop refusals from the 12-02 note were not scored — see the #790 PLAN line.
 BAR: "a scoreboard row per reading (his buys kept, names admitted per night) written to the breakout SSoT test log, and BB 12-01 read by the flat reading; a live switch of the paper buy rule goes to him with that row (CHANGE_PROCESS)"
 EVIDENCE:
 - Row B1 in `docs/analysis/breakout_scoreboard.md` and the 2026-12-04 test-log entry in `docs/setups/consolidation_breakout.md`: one row per reading (daily flat alone, narrow-OR-flat at 40/30 sessions, weekly swings and weekly flat), each with Qullamaggie buys picked of 462, his buys on the list, eligible names on his buy nights and names admitted a night. Best cell +1.5 points against the +10 bar; chosen narrow-OR-flat (40 sessions, 2.5 ADR, plateau 2.0-3.0) = 101 of 462 (+0.9), eligible 108 -> 138 (`scripts/probes/_790_flat_base_1204/score.out.txt`).
