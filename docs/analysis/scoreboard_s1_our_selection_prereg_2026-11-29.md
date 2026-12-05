@@ -168,3 +168,5 @@ module after that changes a pin and the run refuses.
 - s1_module: 2ea1230c3f488f05b2d336cf35948c300018931a2fa5ed47c62e6de2b4097628
 - picks: 74bc1cca30854d9c2eeba99f706e2110c42a3868f1c1b53e9219888e1cdedfb2
 - doc_body: d029e5f4699a185b325aaff20644daef0c75154e644f2373bc67fe8fb5c21f54
+
+> **Pin note 2026-12-04 (append-only, run already done):** `live_breakout_v1` and `live_setup_versions` no longer match HEAD — #790 (4923c717) appended the flat-base / weekly research readings to `breakout_v1.py` and listed four research constants in `setup_versions.py`; the 12-04 cleanup (533d6b49) touched only those new functions. `v1_gates` output is identical old vs new on 5,649 fixture rows and all 269 dated buys, and the buy-rule version hash is unchanged. A re-run of S1 must re-pin; the S1 result itself is unaffected. Same note applies to `scripts/probes/_breakout_winner_study_1124/stage1ab/pins.json`.
