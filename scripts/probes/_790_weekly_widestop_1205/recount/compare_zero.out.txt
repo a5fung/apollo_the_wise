@@ -1,0 +1,36 @@
+# #790 BLIND RECOUNT — weekly primaries + wide-stop refusal (own code; frame held)
+rows 100033; no era-A bar at D 0
+own weekly code == bv.weekly_readings: WN26 k2 100033 / 100033; WF16 k1 100033 / 100033
+unscored: WN26 k2 5706 (5.70%; prereg 5.70%) | WF16 k1 9835 (9.83%; prereg 9.83%)
+E bar present: 100020; capture has_e 100020; disagree 0
+fired recomputed (high(E) > level) vs capture on listed rows: disagree 0 (capture fired 38205, recompute 38205)
+in_adr20 vs ADR20 recomputed from bars: max |diff| 0.00e+00; rows > 1e-6 0; in_adr20 null 0, <= 0 0
+
+BASELINE live narrow: picked 97 of 462; on the list (reading) 212; states {'narrow_fired': 169, 'not_listed': 179, 'listed_not_narrow': 71, 'narrow_not_fired': 43}; median a night eligible 54, admitted 192; eligible on buy nights 108
+fixture: 269 dated buys, big winners 26; live narrow passes 203, big 22
+CALIB narrow OR F40 2.5        picked 101 ( +0.9 pts; bar 143) | his buys on the list 240 | median names a night: eligible   74, admitted  240, eligible on buy nights  138 | big winners 24 back [('CODX', '2020-07-16'), ('JMIA', '2020-11-18')] of 26
+
+## (b) wide-stop refusal (refused when (level - floor(low E)) / level > ADR20; ADR20 null/<=0 = refused)
+
+### WS-A list level: refused fired rows 6649 of 38205 (narrow fired 3690 of 22275); median a night: narrow+fired 54, of them refused 8
+his buys refused on their baseline night: 42 of 169 that fired; of the 97 picked 16; fit big winners refused 3 of 14 fired big winners
+BUYABLE picks (top 5 AND fired): 67 today -> 51 not refused; zero-range buys 31
+held + refused peers out       picked  88 ( -1.9 pts; bar 143) | his buys on the list 212 | median names a night: eligible   48, admitted  192, eligible on buy nights   88
+held, peers untouched          picked  81 ( -3.5 pts; bar 143) | his buys on the list 212 | median names a night: eligible   54, admitted  192, eligible on buy nights  108
+re-chosen (fired AND not refused) picked 106 ( +1.9 pts; bar 143) | his buys on the list 212 | median names a night: eligible   48, admitted  192, eligible on buy nights   88
+    re-chosen BUYABLE (state narrow_fired AND rank <= 5 in the re-chosen run): 56
+    re-chosen states {'narrow_not_fired': 85, 'not_listed': 179, 'narrow_fired': 127, 'listed_not_narrow': 71} (a refused buy falls to narrow_not_fired and the frame still ranks it)
+re-chosen, refused buy not picked picked  88 ( -1.9 pts; bar 143) | his buys on the list 212 | median names a night: eligible   48, admitted  192, eligible on buy nights   88
+
+### WS-B level lifted to open: refused fired rows 4619 of 38205 (narrow fired 2526 of 22275); median a night: narrow+fired 54, of them refused 6
+his buys refused on their baseline night: 15 of 169 that fired; of the 97 picked 9; fit big winners refused 0 of 14 fired big winners
+BUYABLE picks (top 5 AND fired): 67 today -> 58 not refused; zero-range buys 0
+held + refused peers out       picked  92 ( -1.1 pts; bar 143) | his buys on the list 212 | median names a night: eligible   48, admitted  192, eligible on buy nights   94
+held, peers untouched          picked  88 ( -1.9 pts; bar 143) | his buys on the list 212 | median names a night: eligible   54, admitted  192, eligible on buy nights  108
+re-chosen (fired AND not refused) picked 101 ( +0.9 pts; bar 143) | his buys on the list 212 | median names a night: eligible   48, admitted  192, eligible on buy nights   94
+    re-chosen BUYABLE (state narrow_fired AND rank <= 5 in the re-chosen run): 60
+    re-chosen states {'narrow_not_fired': 58, 'not_listed': 179, 'narrow_fired': 154, 'listed_not_narrow': 71} (a refused buy falls to narrow_not_fired and the frame still ranks it)
+re-chosen, refused buy not picked picked  92 ( -1.1 pts; bar 143) | his buys on the list 212 | median names a night: eligible   48, admitted  192, eligible on buy nights   94
+
+## minute side check (exact live rule: level = max(ORH5, list level); stop = floor(low through the break minute))
+his fired buys 169; with minutes 116 (+0 skipped: scale mismatch > 1%); {'min ref / daily ref': 7, 'min ok / daily ref': 25, 'min ref / daily ok': 0, 'min ok / daily ok': 80, 'no break after 09:35': 4}
