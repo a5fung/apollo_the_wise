@@ -1,0 +1,20 @@
+SET
+v|count
+v5-2026-12-03-market-moving-named-event|1
+(1 row)
+ticker|gap_pct_last|live_quality_last|sector|grade|reason
+ATRC|14.94|routine|Healthcare||
+BV|10.99|routine|||
+DFH|9.55|routine|||
+DOCU|21.06|routine|Technology||
+KRT|9.07|routine|Consumer Cyclical||
+PD|16.27|routine|Technology||
+SWBI|11.75|routine|Industrials||
+TTAN|9.2|routine|Technology||
+TTD|9|routine|Communication Services||
+TYRA|9.92|routine|Healthcare||
+VOR|9.2|routine|Healthcare||
+VSXY|10.23|routine|Consumer Cyclical||
+WLTH|10.51|routine|Technology||
+S|12.3|strong|Technology|strong|22% revenue growth with a guidance raise on a $9.3B company is material, but growth is steady rather than accelerating.
+(14 rows)

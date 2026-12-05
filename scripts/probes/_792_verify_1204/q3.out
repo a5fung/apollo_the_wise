@@ -1,0 +1,15 @@
+SET
+ticker|live_quality_first|live_quality_last|shadow_tier_last|rule_last|expct_combined|expct_beat|demotion_marker|concrete_event|news|ca
+ATRC|routine|routine|routine|routine_unchanged|backward|f|f|t|I don’t see evidence in the latest available news of a fresh company announcement behind an ATRC gap-up. The most recent|No fresh catalyst explains the gap. The Q3 2026 beat and guidance raise (revenue +15% to $154.5M) is old news, the Dec. 1 Piper Sandler conference appearance only previewed future catalysts, and the i
+DOCU|routine|routine|routine|routine_unchanged|forward|f|f|t|[SEC 8-K filed 2026-12-03, items 2.02,9.01] DOCU’s gap-up is primarily an earnings reaction. After Thursday’s close, Doc|DocuSign reported Q3 FY2027 results on Dec 3: revenue of $896.9M (+9.6% YoY, about 1% of that from FX), non-GAAP EPS of $1.25 vs $1.01 a year ago, and non-GAAP operating margin of 33.4%. It raised FY2
+PD|routine|routine|routine|routine_unchanged|forward|t|f|t|[SEC 8-K filed 2026-12-03, items 2.02,9.01] PD (PagerDuty) gapped up after reporting fiscal Q3 2027 results on December |PagerDuty reported Q3 FY27 results on Dec 3: revenue of $126M grew only 1% YoY, ARR was $504M, non-GAAP operating margin was 31.9% (above the high end of guidance), and the company raised its FY27 top
+S|strong|strong|strong|strong_unchanged|forward|t|f|t|[SEC 8-K filed 2026-12-03, items 2.02,7.01,9.01] Assuming you mean SentinelOne (NYSE: S), the gap up was driven by its f|SentinelOne reported Q3 FY27 results on Dec 3: revenue up 22% to $314.7M and ARR up 21% to $1.276B, beating guidance on all top- and bottom-line metrics. Record 14% non-GAAP operating margin, record Q
+SWBI|routine|routine|routine|routine_unchanged|backward|t|f|t|[SEC 8-K filed 2026-12-03, items 2.02] SWBI’s gap up was driven by its fiscal Q2 2027 earnings report and sharply higher|SWBI reported Q2 FY2027 results on Dec 3: net sales of $151.8M (+21.8% YoY), gross margin of 28.0% vs 24.3%, adjusted EPS of $0.15 vs $0.04, and said results far outperformed expectations. It also rai
+TTD|routine|routine|routine|routine_unchanged|forward|f|f|t|TTD’s latest gap-up catalyst is a report that YouTube is discussing opening some ad inventory to third-party platforms, |The apparent trigger is a report that YouTube is discussing opening some ad inventory to third-party platforms, possibly in Q1 2027, with TTD among the firms considered. This is an unconfirmed report 
+(6 rows)
+live_quality_last|count
+game_changer|2
+mna|1
+routine|121
+strong|17
+(4 rows)
