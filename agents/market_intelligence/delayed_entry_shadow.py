@@ -232,8 +232,9 @@ under the primary policy, so a forward read is the same instrument as the backfi
     window with blind sessions is re-searched until CHAIN_BLIND_RETRY_DAYS after the LATER
     of the window's last session and the night the attempt settled, before 'no_reentry' is
     stamped with its blind count (window_blind) — a blind window may hide the re-entry,
-    which is where all of #545's R sat. Blind = the probe's rule: a same_pattern session
-    that could not be observed (minutes needed and none, or no daily bar anywhere); the
+    which is where all of #545's R sat. Blind = the probe's minute rule (a same_pattern
+    session whose minutes were needed and missing) PLUS a session with no daily bar
+    anywhere (the probe counts that as missing, not blind — stricter on purpose); the
     level-break shape adds nothing (an attempt that cannot state its stop is no hit).
   - A next attempt whose 0.25 stop cannot be priced ends the campaign 'unscoreable'
     (counted in the summary as chain_unpriced), never a silent nightly retry.
@@ -2210,10 +2211,10 @@ async def _search_chain_reentry(head: dict, sessions: list[date], bars_by_day: d
                                 ordered_days: list) -> tuple[Optional[dict], bool, int]:
     """Both lane shapes replayed fresh over the window after THIS attempt's stop-out —
     the same evaluators the lane's re-entry pass uses — then the #545 'either' pick.
-    Returns (hit, tie, blind): blind = same_pattern sessions that could not be observed
-    (minutes needed and none, or no daily bar anywhere) — the probe's rule
-    (_545_retry_test.py::_search_reentry): the level-break shape contributes no blind
-    count, and a level attempt that cannot state its stop is simply no hit."""
+    Returns (hit, tie, blind): blind = same_pattern sessions whose minutes were needed
+    and missing (the probe's rule, _545_retry_test.py::_search_reentry) plus sessions with
+    no daily bar anywhere (stricter than the probe on purpose); the level-break shape
+    contributes no blind count, and a level attempt that cannot state its stop is no hit."""
     hits: list[dict] = []
     stats: dict = {}
     same = await _replay_same_pattern_reclaim(head, sessions, bars_by_day, ordered_days,

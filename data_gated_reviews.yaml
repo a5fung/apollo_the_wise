@@ -16966,8 +16966,9 @@ reviews:
     # attempt's trail arm is NULL, and the incumbent and 0.75xADR trail arms on the trigger row are
     # settled. Mid-chain attempts are stops by construction, so counting attempt rows would be a
     # different (worse) population — this counts campaigns. A 'no_reentry' end whose searched window
-    # had blind sessions (window_blind > 0 — a same_pattern session with its minutes or daily bar
-    # missing, so a re-entry may be hidden; the level-break shape adds none, as in the probe) is
+    # had blind sessions (window_blind > 0 — a same_pattern session whose minutes were needed and
+    # missing, the probe's rule, PLUS one with no daily bar anywhere, stricter than the probe on
+    # purpose; the level-break shape adds none, as in the probe) is
     # NOT readable: the probe's rule "every window searched with no fire was fully observable".
     predicate_sql: >-
       SELECT CASE WHEN to_regclass('mi_delayed_entry_chain') IS NULL THEN 0
@@ -17023,9 +17024,13 @@ reviews:
       for all three; how many campaigns re-entered, spent all 3 stops ('capped'), and never got positioned; the worst
       campaign; drop-best and drop-top-two; month by month; and the same table split live (recorded_lag_sessions <= 1)
       vs replayed. GAP-THROUGHS (#545 §4 — under the -1.0R stop convention 3 cuts can never score below -3R, so the
-      worst-campaign check is empty without this): re-charge every stop whose stop day OPENED below its stop at that
-      open, R = (open - entry) / (entry - stop), open from mi_daily_closes on stop_hit_date (not mae_r, which is the
-      day's low); do the same for the 0.75xADR one-try on the trigger row; report both totals and both worst
+      worst-campaign check is empty without this): re-charge every stop hit on a session AFTER its fire day
+      (stop_hit_date > fire_date — a fire-day open came before the buy) whose OPEN was already below the stop, at that
+      open, R = (open - entry) / (entry - stop), open_price from mi_daily_closes on stop_hit_date (not mae_r, which is
+      the day's low) — the probe's rule (_545_reentry_sweep.py "GAP-THROUGH ADJUSTMENT"); do the same for the 0.75xADR
+      one-try on the trigger row, whose stop day is NOT stored (no stop_hit_date_075): re-derive it from
+      mi_daily_closes as the first session after the fire day whose low reached stop_price_075 when
+      outcome_trail_075 = 'stop'; report both totals and both worst
       campaigns gap-adjusted beside the convention ones, plus #545's dollar-equivalent column (each attempt's R scaled
       by the share of the risk budget the 20% notional cap lets its stop width deploy). Quote censored
       ('unscoreable') chains at their daily-bar bound beside the judged total, and the M-none columns only as a side

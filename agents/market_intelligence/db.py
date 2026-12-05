@@ -3596,10 +3596,10 @@ async def initialize_schema() -> None:
             --                        'reentered' | 'no_reentry' (20-session window elapsed, no
             --                        fire) | 'capped' (attempt 3 stopped) | 'exit' (a non-stop
             --                        trail outcome ends the campaign) | 'unscoreable'
-            --   window_blind         blind same_pattern sessions (minutes needed and none, or no
-            --                        daily bar anywhere) in the re-entry window searched after
-            --                        THIS attempt, stamped with chain_next (the level-break shape
-            --                        adds none — the probe's rule). A 'no_reentry' with
+            --   window_blind         blind same_pattern sessions (minutes needed and none — the
+            --                        probe's rule — plus no daily bar anywhere, stricter on
+            --                        purpose) in the re-entry window searched after THIS attempt,
+            --                        stamped with chain_next (level-break adds none). A 'no_reentry' with
             --                        window_blind > 0 may hide a re-entry: it is held until
             --                        CHAIN_BLIND_RETRY_DAYS after the later of the window's last
             --                        session and the settle night, and a reader excludes it
