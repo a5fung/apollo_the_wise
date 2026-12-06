@@ -356,7 +356,8 @@ REENTRY_MAX_CAL_DAYS = 45         # candidates age out of the nightly pass past 
 
 # ── #794 the 0.25xADR retry chain (2026-12-05 — recording only; see the docstring)
 CHAIN_VERSION = "chain025_v1"     # stamped on every chain row: the acting chain definition
-CHAIN_SFX, CHAIN_STOP_MULT = "025", 0.25   # the chained leg (one of ADR_STOP_VARIANTS)
+CHAIN_SFX = "025"                 # the chained leg (one of ADR_STOP_VARIANTS)
+CHAIN_STOP_MULT = dict(ADR_STOP_VARIANTS)[CHAIN_SFX]   # 0.25 — one source for the multiple
 CHAIN_ARM = "trail"               # the arm whose STOP re-arms the chain (#545 headline arm)
 CHAIN_MAX_ATTEMPTS = 3            # #545's cap — also a schema CHECK
 CHAIN_RUNG = RUNG_EP_LOW         # the only rung #545 found a candidate on
@@ -1716,26 +1717,21 @@ async def _settle_variant_one(trig: dict, today: date, out: dict) -> None:
     post5 = day0_pseudo_bars(trig.get("day0_resolved"), trig.get("day0_post_low"),
                              trig.get("day0_post_high"))
     post5_025 = await _fetch_day0_for_025(trig, fire_day_bar, out) if post5 is None else None
+    kw = dict(sessions=sessions, bars_by_day=bars_by_day, closes_before=closes_before,
+              fire_day_bar=fire_day_bar, cache_day0=False, gap_fill_ticker=ticker)
     if post5_025 is None:
         # every row whose 0.25 leg did not need (or could not get) day-0 minutes: the
         # call is exactly what it was before #794
-        await _settle_trigger_variants(
-            trig, today, out, sessions=sessions, bars_by_day=bars_by_day,
-            closes_before=closes_before, fire_day_bar=fire_day_bar, post5=post5,
-            cache_day0=False, gap_fill_ticker=ticker)
+        await _settle_trigger_variants(trig, today, out, post5=post5, **kw)
         return
     # #794: the 0.75/1.00 legs keep the #616 no-refetch rule — they see post5=None exactly
     # as before (byte-identical writes) — and ONLY the 0.25 leg walks the fetched minutes.
     # No day-0 cache is written from here (it would feed the 0.75/1.00 legs on a later run).
     await _settle_trigger_variants(
-        trig, today, out, sessions=sessions, bars_by_day=bars_by_day,
-        closes_before=closes_before, fire_day_bar=fire_day_bar, post5=post5,
-        cache_day0=False, gap_fill_ticker=ticker,
-        suffixes=tuple(s for s, _ in ADR_STOP_VARIANTS if s != CHAIN_SFX))
-    await _settle_trigger_variants(
-        trig, today, out, sessions=sessions, bars_by_day=bars_by_day,
-        closes_before=closes_before, fire_day_bar=fire_day_bar, post5=post5_025,
-        cache_day0=False, gap_fill_ticker=ticker, suffixes=(CHAIN_SFX,))
+        trig, today, out, post5=post5,
+        suffixes=tuple(s for s, _ in ADR_STOP_VARIANTS if s != CHAIN_SFX), **kw)
+    await _settle_trigger_variants(trig, today, out, post5=post5_025,
+                                   suffixes=(CHAIN_SFX,), **kw)
 
 
 async def _fetch_day0_for_025(trig: dict, fire_day_bar: dict, out: dict) -> Optional[list]:
@@ -1752,7 +1748,13 @@ async def _fetch_day0_for_025(trig: dict, fire_day_bar: dict, out: dict) -> Opti
     if vstop is None or not day0_needs_minutes(fm, fire_day_bar.get("l"), vstop):
         return None
     out["variant_day0_fetched"] = out.get("variant_day0_fetched", 0) + 1
-    bars5 = await _fetch_minute_5(trig["ticker"], trig["fire_date"])
+    return await _post_fire_bars(trig["ticker"], trig["fire_date"], fm)
+
+
+async def _post_fire_bars(ticker: str, fire_date: date, fm: int) -> Optional[list]:
+    """The fire day's 5-min bars AFTER the fire bucket; None when the fetch came back empty
+    (the pure core then abstains — retry next run)."""
+    bars5 = await _fetch_minute_5(ticker, fire_date)
     if not bars5:
         return None
     return [b for b in bars5 if b["m"] > fm]
@@ -2124,23 +2126,18 @@ async def _seed_chains(today: date, out: dict) -> None:
             if stop is None:
                 out["chain_unpriced"] += 1    # counted in the summary line every night
                 continue
-            wrote = await insert_delayed_entry_chain_attempt({
-                "campaign_trigger_id": t["id"], "ticker": t["ticker"],
-                "ep_date": t["ep_date"], "rung": t["rung"],
-                "chain_version": CHAIN_VERSION, "stop_mult": CHAIN_STOP_MULT,
-                "chain_arm": CHAIN_ARM, "attempt_no": 1, "reentry_shape": SHAPE_FIRST,
-                "prior_chain_id": None, "fire_date": t["fire_date"],
-                "fire_minute_et": t.get("fire_minute_et"), "derived_touch": False,
-                "resolution": t.get("resolution") or (
+            wrote = await insert_delayed_entry_chain_attempt(_chain_attempt_row(
+                campaign_trigger_id=t["id"], ticker=t["ticker"], ep_date=t["ep_date"],
+                rung=t["rung"], attempt_no=1, reentry_shape=SHAPE_FIRST,
+                prior_chain_id=None, fire_date=t["fire_date"],
+                fire_minute_et=t.get("fire_minute_et"), derived_touch=False,
+                resolution=t.get("resolution") or (
                     "minute_5" if t.get("fire_minute_et") is not None else "daily"),
-                "entry_price": entry, "stop_price": stop,
-                "stop_width_pct": stop_width_pct(entry, stop), "ep_adr20_dollar": adr,
-                "day_high": _f(t.get("day_high")), "day_low": _f(t.get("day_low")),
-                "day_close": _f(t.get("day_close")),
-                "prior_missing_sessions": int(t.get("prior_missing_sessions") or 0),
-                "reentry_tie": False,
-                "recorded_lag_sessions": _lag_sessions(t["fire_date"], today),
-            })
+                entry=entry, stop=stop, adr=adr,
+                day_high=_f(t.get("day_high")), day_low=_f(t.get("day_low")),
+                day_close=_f(t.get("day_close")),
+                prior_missing_sessions=int(t.get("prior_missing_sessions") or 0),
+                reentry_tie=False, today=today))
             if wrote:
                 out["chain_seeded"] += 1
         except Exception as e:  # loud-ok: _chain_error logs it (logger.error) and audits it
@@ -2161,9 +2158,7 @@ async def _settle_chain_attempt(row: dict, today: date, out: dict) -> None:
     if day0_needs_minutes(fm, fire_day_bar["l"], stop):
         fetched = True
         out["chain_day0_fetched"] += 1
-        bars5 = await _fetch_minute_5(ticker, fire_date)
-        if bars5:
-            post5 = [b for b in bars5 if b["m"] > fm]
+        post5 = await _post_fire_bars(ticker, fire_date, fm)
     res = {"status": "abstain", "reason": "window_open"}
     for _ in range(6):  # bounded single-day gap fills, as on the incumbent path
         res = compute_settlement(
@@ -2178,7 +2173,7 @@ async def _settle_chain_attempt(row: dict, today: date, out: dict) -> None:
             continue
         break
     if res["status"] == "settled":
-        fields = {k: res.get(k) for k in _VARIANT_SETTLE_KEYS}
+        fields = variant_settle_fields(res)
         idx = res.get("stop_session_idx")
         fields["stop_hit_date"] = (None if idx is None
                                    else fire_date if idx == 0 else sessions[idx - 1])
@@ -2200,11 +2195,44 @@ def _chain_row_age_start(row: dict) -> date:
     the ET date it was recorded. A campaign replayed months after its fire therefore gets
     the same SETTLE_ORPHAN_CAL_DAYS of retries (e.g. against an empty Polygon fetch) as a
     live row, instead of closing unscoreable on its first abstain. Pure."""
-    start = row["fire_date"]
-    created = row.get("created_at")
-    if isinstance(created, datetime) and created.tzinfo is not None:
-        start = max(start, created.astimezone(_ET).date())
-    return start
+    return max(row["fire_date"], _et_date_or(row.get("created_at"), row["fire_date"]))
+
+
+def _et_date_or(ts: Any, default: date) -> date:
+    """The ET date of a tz-aware timestamp, else `default` (a missing or naive value). Pure."""
+    if isinstance(ts, datetime) and ts.tzinfo is not None:
+        return ts.astimezone(_ET).date()
+    return default
+
+
+async def _end_chain(head_id: int, status: str, blind: Optional[int], out: dict) -> None:
+    """Stamp a chain head's end; counted only when THIS call stamped it."""
+    if await set_delayed_entry_chain_next(head_id, status, blind):
+        out["chain_ended"] += 1
+
+
+def _chain_attempt_row(*, campaign_trigger_id: int, ticker: str, ep_date: date, rung: str,
+                       attempt_no: int, reentry_shape: str, prior_chain_id: Optional[int],
+                       fire_date: date, fire_minute_et: Optional[int], derived_touch: bool,
+                       resolution: str, entry: float, stop: float, adr: Optional[float],
+                       day_high: Optional[float], day_low: Optional[float],
+                       day_close: Optional[float], prior_missing_sessions: int,
+                       reentry_tie: bool, today: date) -> dict:
+    """ONE builder for a chain attempt row (seed and extension); the chain constants and
+    stop width are filled here once. Pure."""
+    return {
+        "campaign_trigger_id": campaign_trigger_id, "ticker": ticker,
+        "ep_date": ep_date, "rung": rung,
+        "chain_version": CHAIN_VERSION, "stop_mult": CHAIN_STOP_MULT,
+        "chain_arm": CHAIN_ARM, "attempt_no": attempt_no, "reentry_shape": reentry_shape,
+        "prior_chain_id": prior_chain_id, "fire_date": fire_date,
+        "fire_minute_et": fire_minute_et, "derived_touch": derived_touch,
+        "resolution": resolution, "entry_price": entry, "stop_price": stop,
+        "stop_width_pct": stop_width_pct(entry, stop), "ep_adr20_dollar": adr,
+        "day_high": day_high, "day_low": day_low, "day_close": day_close,
+        "prior_missing_sessions": prior_missing_sessions, "reentry_tie": reentry_tie,
+        "recorded_lag_sessions": _lag_sessions(fire_date, today),
+    }
 
 
 async def _search_chain_reentry(head: dict, sessions: list[date], bars_by_day: dict,
@@ -2249,8 +2277,7 @@ async def _advance_chain_head(head: dict, today: date, out: dict) -> bool:
     attempt_no = int(head["attempt_no"])
     nxt = chain_next_after(attempt_no, head.get("outcome_trail"))
     if nxt is not None:
-        if await set_delayed_entry_chain_next(head["id"], nxt, None):
-            out["chain_ended"] += 1
+        await _end_chain(head["id"], nxt, None, out)
         return False
     stop_day = head.get("stop_hit_date")
     if stop_day is None:                  # a trail stop always dates itself; belt-and-braces
@@ -2267,10 +2294,7 @@ async def _advance_chain_head(head: dict, today: date, out: dict) -> bool:
     if hit is None:
         if len(sessions) < REENTRY_WATCH_SESSIONS:
             return False                  # the window is still open — retry tomorrow
-        settled = head.get("settled_at")
-        settled_day = (settled.astimezone(_ET).date()
-                       if isinstance(settled, datetime) and settled.tzinfo is not None
-                       else today)
+        settled_day = _et_date_or(head.get("settled_at"), today)
         # held from the LATER of the window's last session (a live campaign settles ~28
         # days before its window fills) and its settle night (a replayed campaign's
         # window ended long ago) — either way a full week of retries
@@ -2278,8 +2302,7 @@ async def _advance_chain_head(head: dict, today: date, out: dict) -> bool:
         if blind > 0 and hold_from > today - timedelta(days=CHAIN_BLIND_RETRY_DAYS):
             out["chain_blind_held"] += 1  # a blind session may hide the re-entry: retry
             return False
-        if await set_delayed_entry_chain_next(head["id"], "no_reentry", blind):
-            out["chain_ended"] += 1
+        await _end_chain(head["id"], "no_reentry", blind, out)
         return False
     fire, fire_date = hit["fire"], hit["fire_date"]
     entry = float(fire["entry"])
@@ -2291,26 +2314,21 @@ async def _advance_chain_head(head: dict, today: date, out: dict) -> bool:
     stop = adr_variant_stop(entry, adr, CHAIN_STOP_MULT)
     if stop is None:                      # cannot price the 0.25 stop: end it censored
         out["chain_unpriced"] += 1
-        if await set_delayed_entry_chain_next(head["id"], "unscoreable", None):
-            out["chain_ended"] += 1
+        await _end_chain(head["id"], "unscoreable", None, out)
         return False
     b = bars_by_day.get(fire_date) or {}
-    wrote = await insert_delayed_entry_chain_attempt({
-        "campaign_trigger_id": head["campaign_trigger_id"], "ticker": ticker,
-        "ep_date": ep_date, "rung": head["rung"], "chain_version": CHAIN_VERSION,
-        "stop_mult": CHAIN_STOP_MULT, "chain_arm": CHAIN_ARM,
-        "attempt_no": attempt_no + 1, "reentry_shape": hit["shape"],
-        "prior_chain_id": head["id"], "fire_date": fire_date, "fire_minute_et": fm,
-        "derived_touch": derived, "resolution": "minute_5" if fm is not None else "daily",
-        "entry_price": entry, "stop_price": stop,
-        "stop_width_pct": stop_width_pct(entry, stop), "ep_adr20_dollar": adr,
-        "day_high": _f(b.get("high_price")), "day_low": _f(b.get("low_price")),
-        "day_close": _f(b.get("close")),
-        "prior_missing_sessions": int(hit.get("missing") or 0),
-        "reentry_tie": tie, "recorded_lag_sessions": _lag_sessions(fire_date, today),
-    })
+    missing = int(hit.get("missing") or 0)
+    wrote = await insert_delayed_entry_chain_attempt(_chain_attempt_row(
+        campaign_trigger_id=head["campaign_trigger_id"], ticker=ticker, ep_date=ep_date,
+        rung=head["rung"], attempt_no=attempt_no + 1, reentry_shape=hit["shape"],
+        prior_chain_id=head["id"], fire_date=fire_date, fire_minute_et=fm,
+        derived_touch=derived, resolution="minute_5" if fm is not None else "daily",
+        entry=entry, stop=stop, adr=adr,
+        day_high=_f(b.get("high_price")), day_low=_f(b.get("low_price")),
+        day_close=_f(b.get("close")), prior_missing_sessions=missing,
+        reentry_tie=tie, today=today))
     # stamped whether this call wrote the row or a prior run already had (ON CONFLICT)
-    await set_delayed_entry_chain_next(head["id"], "reentered", int(hit.get("missing") or 0))
+    await set_delayed_entry_chain_next(head["id"], "reentered", missing)
     if wrote:
         out["chain_attempts"] += 1
     return wrote
