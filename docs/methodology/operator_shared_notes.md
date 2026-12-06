@@ -3398,3 +3398,7 @@ Recorded: ONT 2026-11-05 added to `docs/methodology/operator_labelled_eps.md` (a
 ## 2026-12-05 — rally-page Add does not pull a name out of another live theme (his ruling, #793)
 - The question: FFIV was listed on the 12-04 cyber rally pages but got no Add because it already sits in another live theme ('Application Delivery & Web Security Infrastructure Re-Rating'). Should Add be able to move a name that sits in another live theme?
 - His answer: "No". The Add checks stay as built; the page keeps showing where such a name sits. The former-member Add build (branch worktree-wf_cccd3407-5e0-1) is not merged.
+
+## 2026-12-06 — the sealed 2025-26 test's trigger is re-pointed (his ruling, #710)
+- The question: #710 waited (his 10-25 "1") for an entry and an exit that reproduce Qullamaggie's trades; every registered route ran and failed or is short of data (`docs/analysis/710_trigger_reachability_2026-12-06.md`). A: keep waiting; B: run the sealed test once a full rule set beats the scoreboard anchor (his 236 calls through our current buy and sell rules: +0.64R, 1.85x).
+- His answer: "b since there's no way to meet a". #710's trigger now reads B; nothing runs on the sealed data until a full rule set beats that anchor.
