@@ -287,6 +287,11 @@ serves a market 1-20 bars instead of its ~65 is skipped for that market without 
   news items that can disagree (headline stronger, prices cooler); each item states its own read, but the ONE
   alert-level label takes "with the crowd" over "against" when both are present (the existing rule for any day
   with two events) — on an ISM day that now happens by construction, so read the items, not the single label.
+- **Heating oil on his close list is his discretion (2026-12-06, not built).** Three weeks running he lists heating oil
+  as a close long while its Large Specs sit past the close rule's 15 band on HIS OWN heat-map numbers (29 / 27, 26, then
+  42 for the 12-01 report; ours 92 / 46 / 0). The rule cannot reproduce it without moving the band it was fit on
+  (11-16 study: a plateau from 15 to 40, and 42 is outside even that), so heating oil stays off our close list and gets
+  no daily watch. A criteria change would need the close-rule study rerun and his sign-off.
 - **USDA monthly fats and oils report (2026-12-06) is a rule and an inference.** Which report his 12-01 after-close
   soybean oil trigger was is OUR inference (the NASS Fats and Oils stocks report is the USDA soybean-oil stocks
   release dated that day). Dates follow the first-federal-business-day rule (38 of 40 listed releases; a shutdown
@@ -309,6 +314,23 @@ serves a market 1-20 bars instead of its ~65 is skipped for that market without 
 - A federal-holiday week moves the CFTC release; the daily job picks it up the day it lands.
 
 ## Change log
+
+### 2026-12-06 — heating oil's place on his close list recorded as his discretion (Known limits only, nothing built)
+
+**Trigger**: the 12-06 scoring (`~/cmr_lab/docs/score_week_2026-12-06.md`, gap G3): heating oil is missing from our close
+list for the third week. The blind check ran the live close rule on HIS published numbers: it flags 4 of his 5 close
+markets and misses only heating oil (Large Specs 42).
+
+**What**: a Known-limits line. No criterion, band or market changes.
+
+**Evidence**: his own numbers fail the rule (Large Specs 29 / 27, 26, 42 over three reports vs the ≤ 15 band; the
+11-16 study's plateau ends at 40). Adding it would be a fit to his discretion, not a rule.
+
+**Anticipated effect**: none (documentation).
+
+**Reversion-flag**: NEW (documentation).
+
+**Status**: built on branch `cot-gaps-1206` (doc only); nothing to deploy.
 
 ### 2026-12-06 — the USDA monthly fats and oils report is a watched soybean oil day (11-22 standing word: "we should continually expand our news failure sources")
 
