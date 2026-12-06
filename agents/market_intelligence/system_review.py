@@ -57,7 +57,6 @@ from agents.market_intelligence.db import (
     get_judge_graded_alert_flags,
     get_latest_regime,
     get_latest_system_review,
-    get_paper_trade_stats,
     get_weekly_theme_churn,
     insert_system_review,
 )
@@ -2276,10 +2275,29 @@ async def _aggregate_9m_outcomes(days: int) -> dict:
 
 
 async def _aggregate_paper_trades(window_start: date) -> dict:
-    all_rows = await get_paper_trade_stats()
-    rows = [r for r in all_rows if r.get("alert_date") and r["alert_date"] >= window_start]
+    """Paper-account trades CLOSED in the window, from mi_live_trades (account_mode = 'paper').
+
+    2026-12-06: this read the legacy mi_paper_trades table (last row 2026-04-14), so it reported
+    total_closed 0 every week while breakout v1 closed paper trades — the weekly narrative flagged the
+    mismatch two weeks running. Windowed on the CLOSE date (ET), the same question as the losers list.
+    `total_pnl` is dollars on this table, so the field is `total_pnl_dollars`, not a percent.
+    """
+    from agents.market_intelligence.db import get_pool
+
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        rows = await conn.fetch("""
+            SELECT ticker, total_pnl
+            FROM mi_live_trades
+            WHERE account_mode = 'paper'
+              AND status = 'closed'
+              AND closed_at IS NOT NULL
+              AND (closed_at AT TIME ZONE 'America/New_York')::date >= $1
+            ORDER BY closed_at DESC
+        """, window_start)
+    rows = [dict(r) for r in rows]
     if not rows:
-        return {"total_closed": 0, "win_rate": None, "avg_pnl_pct": None, "best": None, "worst": None}
+        return {"total_closed": 0, "win_rate": None, "total_pnl_dollars": None, "best": None, "worst": None}
     pnls = [float(r["total_pnl"]) for r in rows if r.get("total_pnl") is not None]
     wins = [p for p in pnls if p > 0]
     best = max(rows, key=lambda r: float(r.get("total_pnl") or 0))
@@ -2287,7 +2305,7 @@ async def _aggregate_paper_trades(window_start: date) -> dict:
     return {
         "total_closed": len(rows),
         "win_rate": round(len(wins) / len(pnls), 3) if pnls else None,
-        "avg_pnl_pct": round(sum(pnls) / len(pnls), 2) if pnls else None,
+        "total_pnl_dollars": round(sum(pnls), 2) if pnls else None,
         "best": {"ticker": best["ticker"], "pnl": round(float(best.get("total_pnl") or 0), 2)},
         "worst": {"ticker": worst["ticker"], "pnl": round(float(worst.get("total_pnl") or 0), 2)},
     }

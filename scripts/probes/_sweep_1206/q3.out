@@ -1,0 +1,15 @@
+SET
+Output format is unaligned.
+paper_trades
+{"best": null, "worst": null, "win_rate": null, "avg_pnl_pct": null, "total_closed": 0}
+(1 row)
+paper_trades_prev
+{"best": null, "worst": null, "win_rate": null, "avg_pnl_pct": null, "total_closed": 0}
+(1 row)
+account_mode|c7|closed_null_stop|closed_all
+paper|3|57|60
+live|1|45|45
+(2 rows)
+ERROR:  column "strategy" does not exist
+LINE 1: SELECT id,ticker,account_mode,strategy,status,stop_order_id ...
+                                      ^

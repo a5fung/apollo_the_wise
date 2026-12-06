@@ -870,7 +870,7 @@ Source rows: `scripts/probes/_gkos_1029/q5_missed_ledger.out` (the four earlier 
 
 **Reversion-flag**: NEW (a recorded column beside the six existing ones; the acting RS order of 2026-08-30 is untouched).
 
-**Status**: built + tested locally 2026-11-21; not deployed. Detail: §"Within-day slot ranking" above and `ep_slot_rank_shadow.py` "THE SHELF STEP". The one definition moved from the analysis folder to `agents/market_intelligence/shelf_distance.py`; the analysis scripts import it.
+**Status**: built + tested locally 2026-11-21; DEPLOYED and live — re-checked on prod 2026-12-06: `mi_ep_slot_rank_shadow` holds 13 rows since 11-21 (first 11-23, last 12-04), 11 of them with `shelf_dmin` (`scripts/probes/_sweep_1206/q6.out`). Detail: §"Within-day slot ranking" above and `ep_slot_rank_shadow.py` "THE SHELF STEP". The one definition moved from the analysis folder to `agents/market_intelligence/shelf_distance.py`; the analysis scripts import it.
 
 ### 2026-11-01 — #482 weekend follow-ups: (1) the replays model the 2026-10-28 trail-arming fix from the session it went live · (2) a LATE fill's open hour row and its catch-up are ONE transaction · (3) the deferred tidy-ups in the two hour-bar recorders, rows byte-identical (RECORD / REPLAY CODE ONLY — no live entry, exit, stop, size or safeguard change; BUILT on branch `482-followups`; DEPLOYED 2026-11-01 on his "deploy" — server `1330bc75`, market-agent then execution, DEPLOY OK x2; VERIFY-LIVE the first 18:04 ET run, Mon 11-02, against `scripts/probes/_482_deploy_1101/pre_deploy_lfc_dump.csv`)
 

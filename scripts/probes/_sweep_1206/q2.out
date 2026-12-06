@@ -1,0 +1,29 @@
+SET
+Output format is unaligned.
+✅ *Working*
+• Audit footprint cleared: `audit_errors` total is 1 (last week 45) with `open_total` 0. The one row, `stop_refresh_failed` (TENB, 11-30), is dispositioned quiet. `l1_invariants` count is 0, down from 3.
+• Losses stayed small: 2 losers totalling -$140.11 (last week 4 for -$765.20), and `n_fast_stop_lt_10min` is 0 (last week 1). The CBRS postmortem shows the stop filled only `gap_through_dollars` 0.031 past the level for about -1R (-$23.19). The trade had peaked near +1.15R before fading.
+• The judge covered 7 of 7 alerts with 0 fallbacks (last week 1 of 11). `breakout_v1` is at n_closed 21 (18 last week), win rate 0.143, median R -1.08. That is still below the 30-trade bar, so it is not read as a verdict.
+
+⚠️ *Anomalies to verify* — UNVERIFIED; do NOT act before checking ground truth
+• `paper_trades.total_closed` is 0, while `loser_breakdown` lists 2 closed paper/live losers and `strategy_promotions` shows `breakout_v1` n_closed 21. This may be a definition or window difference, and it was flagged last week too. Check it against the trade ledger.
+• Cooldown churn: `active_count` 124 (93 last week) and `triggered_this_week` 74 (50 last week). `l2_anomalies` count is 1 (`cooldowns_per_day`). The recent reasons are "description does not match theme". This may be the designed theme-membership mechanism. Check it against audit ground truth.
+• `stop_order_id` is null on both SN and CBRS. SN stopped 0.50 through its level (-$116.92, about -1.3R, peak +0.4%). `ep_score` is null, and the regime is Crisis with an EP threshold of 80. This may be the designed websocket-managed stop and the unscored `breakout_v1` path. Note `l1_invariants` is 0 and `transitions_this_week` is 2 (0 last week). The CBRS trade is tagged Crisis while the regime snapshot says Correcting. Check the stop design and the regime tag timing.
+
+🔁 *Last week:* The `l1_invariants` count of 3 went to 0 and `ep_candidate_parse_error` (open 25) is absent from this week's `audit_errors` (total 45→1). The `total_closed` 0 vs n_closed mismatch, and null `stop_order_id` on the loser postmortems, both persist.
+
+📉 *Drift:*
+• `theme_count_active`: 2→1 (145 vs 143)
+• `cooldowns_per_day`: 3→2 (6 vs 12)
+• `skip_count_setup`: 1→2 (3 vs 1)
+
+📄 *Docs drift (unverified):* `unverified_n` is 15.
+• `docs/setups/consolidation_breakout.md:97`: deployment-status assertion nothing can verify
+• `docs/setups/consolidation_breakout.md:293`: deployment-status assertion nothing can verify
+• `docs/setups/consolidation_breakout.md:717`: dated status claim nothing can verify
+=====SUGG
+[
+    "`paper_trades.total_closed` is 0, while `loser_breakdown` lists 2 closed paper/live losers and `strategy_promotions` shows `breakout_v1` n_closed 21. This may be a definition or window difference, and it was flagged last week too. Check it against the trade ledger.",
+    "Cooldown churn: `active_count` 124 (93 last week) and `triggered_this_week` 74 (50 last week). `l2_anomalies` count is 1 (`cooldowns_per_day`). The recent reasons are \"description does not match theme\". This may be the designed theme-membership mechanism. Check it against audit ground truth.",
+    "`stop_order_id` is null on both SN and CBRS. SN stopped 0.50 through its level (-$116.92, about -1.3R, peak +0.4%). `ep_score` is null, and the regime is Crisis with an EP threshold of 80. This may be the designed websocket-managed stop and the unscored `breakout_v1` path. Note `l1_invariants` is 0 and `transitions_this_week` is 2 (0 last week). The CBRS trade is tagged Crisis while the regime snapshot says Correcting. Check the stop design and the regime tag timing."
+]
