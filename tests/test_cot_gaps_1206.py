@@ -220,6 +220,77 @@ def test_the_column_is_added_idempotently_to_the_familys_own_table_at_init():
     assert "await conn.execute(_COT_FAMILY_COLUMNS_DDL)" in (REPO / "agents" / "market_intelligence" / "db.py").read_text()
 
 
+# ── item 4: the USDA monthly fats and oils report (after the grains close) as a watched soybean oil day ──
+NASS = json.loads((REPO / "scripts/probes/_cot_gaps_1206/nass_fats_oils_releases.json").read_text())
+
+
+def test_the_rule_reproduces_every_listed_release_but_the_2025_shutdown():
+    listed = {date.fromisoformat(d) for d in NASS["release_dates"]}
+    ruled = set(cf.usda_fats_oils_dates(date(2023, 8, 1), date(2026, 12, 31)))
+    assert len(listed) == 40 and len(listed & ruled) == 38
+    assert listed - ruled == {date(2025, 11, 21), date(2025, 12, 10)}           # the shutdown catch-up releases
+    assert ruled - listed == {date(2025, 10, 1), date(2025, 11, 3), date(2025, 12, 1)}
+    assert date(2026, 12, 1) in ruled and cf.usda_fats_oils_dates(date(2027, 1, 1), date(2027, 1, 31)) == [date(2027, 1, 4)]
+
+
+def test_the_12_01_release_is_the_12_02_soybean_oil_session_with_no_read():
+    rows = cf.calendar_rows_from_usda_fats_oils(date(2026, 11, 30), date(2026, 12, 6))
+    assert [(r["event_date"], r["event_type"], r["release_et"]) for r in rows] == [
+        (date(2026, 12, 2), "USDA_FATS_OILS", datetime(2026, 12, 1, 15, 0, tzinfo=cf._ET))]
+    assert cf.markets_for_event("USDA_FATS_OILS") == ("soybean_oil",)
+    assert cf.news_sign("USDA_FATS_OILS", "soybean_oil") is None
+    assert cf.watch_series_names("USDA_FATS_OILS", "soybean_oil") == []
+    assert cf.watch_read("USDA_FATS_OILS", "soybean_oil") == "none"
+    assert cf.news_class("USDA_FATS_OILS", "soybean_oil", "long", date(2026, 12, 2), {})["cls"] == "UNKNOWN"
+    assert cf.release_label("USDA_FATS_OILS") == "US USDA monthly fats and oils stocks report"
+    # a Friday release is Monday's session
+    fri = cf.calendar_rows_from_usda_fats_oils(date(2026, 5, 1), date(2026, 5, 8))
+    assert [r["event_date"] for r in fri] == [date(2026, 5, 4)]
+    # the release minute finds the grains shut (last bar 14:19 ET): no first-minute read
+    shut = [(datetime(2026, 12, 1, 14, 19, tzinfo=cf._ET), 70.0)]
+    assert cf.first_minute(shut, rows[0]["release_et"], 1.0, "long")["status"] == "no bar just before the release"
+    # the 12-02 shape: soybean oil long (the crowd short) closes UP on that session -> a news alert (no consensus read)
+    feat = cf.features_at(bars_to(date(2026, 12, 2), 101.0), date(2026, 12, 2))
+    hit = cf.detect("soybean_oil", "long", feat, ["USDA_FATS_OILS"], {})
+    assert hit is not None and hit["kinds"] == ["news"] and hit["events"] == ["USDA_FATS_OILS"]
+
+
+def test_the_monday_refresh_and_the_past_reader_carry_the_rows():
+    io = FakeIo()
+    res = _run(cf.refresh_calendar(io, date(2026, 11, 30)))
+    assert "usda fats and oils" not in res["errors"]
+    assert [(r["event_date"], r["source"]) for r in io.cal if r["event_type"] == "USDA_FATS_OILS"] == [
+        (date(2026, 12, 2), cf.USDA_FATS_OILS_SOURCE), (date(2027, 1, 5), cf.USDA_FATS_OILS_SOURCE)]
+    past, _failed = _run(cf.read_past_calendar(FakeIo(), date(2026, 12, 1), date(2026, 12, 4)))
+    assert [r["event_date"] for r in past if r["event_type"] == "USDA_FATS_OILS"] == [date(2026, 12, 2)]
+
+
+def test_every_existing_type_keeps_main_keying():
+    """The same stored answers and rules through the new builders give main's rows exactly (the new type is keyed by
+    its own builder; session_date is unchanged)."""
+    probes = REPO / "scripts/probes/_cot_events_1117"
+    rows = []
+    for country in ("united-states", "australia"):
+        rows += cf.calendar_rows_from_fx(json.loads((probes / f"{country}.json").read_text()), country)
+    rows += cf.calendar_rows_from_usda_exports(date(2023, 8, 1), date(2027, 3, 31))
+    rows += cf.calendar_rows_from_opec()
+    rows += cf.calendar_rows_from_wasde([date(2026, 12, 10), date(2027, 1, 12)])
+    got = sorted({(str(r["event_date"]), r["event_type"], r["release_et"].isoformat() if r["release_et"] else None,
+                   r["source"]) for r in rows})
+    assert [list(k) for k in got] == REPLAY["main_calendar_keying"] and len(got) == 294
+    # prod's stored calendar 11-28..12-12: every row's session is the one session_date gives its release time
+    n = 0
+    for r in REPLAY["calendar"]:
+        if r["release_et"] is None:
+            continue
+        ts = datetime.fromisoformat(r["release_et"].replace("+00", "+00:00")).astimezone(cf._ET)
+        assert str(cf.session_date(ts, earnings=r["event_type"].startswith("EARN_"))) == r["event_date"], r
+        n += 1
+    assert n == 18
+    # a 15:00 ET release of any OTHER type stays on its own day (only the new type moves)
+    assert cf.session_date(datetime(2026, 12, 1, 15, 0, tzinfo=cf._ET)) == date(2026, 12, 1)
+
+
 def test_the_export_ships_bond_close_without_needing_the_column():
     sql = (REPO / "scripts" / "export_cot_snapshot.sql").read_text()
     assert "'bond_close', to_jsonb(nw) -> 'bond_close'," in sql and "nw.bond_close" not in sql

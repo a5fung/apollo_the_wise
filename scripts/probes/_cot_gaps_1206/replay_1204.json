@@ -1041,6 +1041,1772 @@
    "source": "usda.gov WASDE release dates"
   }
  ],
+ "main_calendar_keying": [
+  [
+   "2023-08-03",
+   "USDA_EXPORTS",
+   "2023-08-03T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2023-08-10",
+   "USDA_EXPORTS",
+   "2023-08-10T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2023-08-17",
+   "USDA_EXPORTS",
+   "2023-08-17T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2023-08-24",
+   "USDA_EXPORTS",
+   "2023-08-24T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2023-08-31",
+   "USDA_EXPORTS",
+   "2023-08-31T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2023-09-08",
+   "USDA_EXPORTS",
+   "2023-09-08T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2023-09-14",
+   "USDA_EXPORTS",
+   "2023-09-14T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2023-09-21",
+   "USDA_EXPORTS",
+   "2023-09-21T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2023-09-28",
+   "USDA_EXPORTS",
+   "2023-09-28T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2023-10-05",
+   "USDA_EXPORTS",
+   "2023-10-05T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2023-10-13",
+   "USDA_EXPORTS",
+   "2023-10-13T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2023-10-19",
+   "USDA_EXPORTS",
+   "2023-10-19T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2023-10-26",
+   "USDA_EXPORTS",
+   "2023-10-26T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2023-11-02",
+   "USDA_EXPORTS",
+   "2023-11-02T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2023-11-09",
+   "USDA_EXPORTS",
+   "2023-11-09T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2023-11-17",
+   "USDA_EXPORTS",
+   "2023-11-17T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2023-11-24",
+   "USDA_EXPORTS",
+   "2023-11-24T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2023-11-30",
+   "USDA_EXPORTS",
+   "2023-11-30T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2023-12-07",
+   "USDA_EXPORTS",
+   "2023-12-07T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2023-12-14",
+   "USDA_EXPORTS",
+   "2023-12-14T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2023-12-21",
+   "USDA_EXPORTS",
+   "2023-12-21T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2023-12-29",
+   "USDA_EXPORTS",
+   "2023-12-29T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-01-05",
+   "USDA_EXPORTS",
+   "2024-01-05T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-01-11",
+   "USDA_EXPORTS",
+   "2024-01-11T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-01-19",
+   "USDA_EXPORTS",
+   "2024-01-19T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-01-25",
+   "USDA_EXPORTS",
+   "2024-01-25T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-02-01",
+   "USDA_EXPORTS",
+   "2024-02-01T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-02-08",
+   "USDA_EXPORTS",
+   "2024-02-08T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-02-15",
+   "USDA_EXPORTS",
+   "2024-02-15T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-02-23",
+   "USDA_EXPORTS",
+   "2024-02-23T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-02-29",
+   "USDA_EXPORTS",
+   "2024-02-29T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-03-07",
+   "USDA_EXPORTS",
+   "2024-03-07T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-03-14",
+   "USDA_EXPORTS",
+   "2024-03-14T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-03-21",
+   "USDA_EXPORTS",
+   "2024-03-21T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-03-28",
+   "USDA_EXPORTS",
+   "2024-03-28T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-04-04",
+   "USDA_EXPORTS",
+   "2024-04-04T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-04-11",
+   "USDA_EXPORTS",
+   "2024-04-11T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-04-18",
+   "USDA_EXPORTS",
+   "2024-04-18T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-04-25",
+   "USDA_EXPORTS",
+   "2024-04-25T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-05-02",
+   "USDA_EXPORTS",
+   "2024-05-02T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-05-09",
+   "USDA_EXPORTS",
+   "2024-05-09T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-05-16",
+   "USDA_EXPORTS",
+   "2024-05-16T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-05-23",
+   "USDA_EXPORTS",
+   "2024-05-23T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-05-31",
+   "USDA_EXPORTS",
+   "2024-05-31T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-06-06",
+   "USDA_EXPORTS",
+   "2024-06-06T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-06-13",
+   "USDA_EXPORTS",
+   "2024-06-13T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-06-21",
+   "USDA_EXPORTS",
+   "2024-06-21T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-06-27",
+   "USDA_EXPORTS",
+   "2024-06-27T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-07-05",
+   "USDA_EXPORTS",
+   "2024-07-05T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-07-11",
+   "USDA_EXPORTS",
+   "2024-07-11T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-07-18",
+   "USDA_EXPORTS",
+   "2024-07-18T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-07-25",
+   "USDA_EXPORTS",
+   "2024-07-25T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-08-01",
+   "USDA_EXPORTS",
+   "2024-08-01T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-08-08",
+   "USDA_EXPORTS",
+   "2024-08-08T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-08-15",
+   "USDA_EXPORTS",
+   "2024-08-15T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-08-22",
+   "USDA_EXPORTS",
+   "2024-08-22T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-08-29",
+   "USDA_EXPORTS",
+   "2024-08-29T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-09-06",
+   "USDA_EXPORTS",
+   "2024-09-06T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-09-12",
+   "USDA_EXPORTS",
+   "2024-09-12T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-09-19",
+   "USDA_EXPORTS",
+   "2024-09-19T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-09-26",
+   "USDA_EXPORTS",
+   "2024-09-26T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-10-03",
+   "USDA_EXPORTS",
+   "2024-10-03T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-10-10",
+   "USDA_EXPORTS",
+   "2024-10-10T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-10-18",
+   "USDA_EXPORTS",
+   "2024-10-18T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-10-24",
+   "USDA_EXPORTS",
+   "2024-10-24T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-10-31",
+   "USDA_EXPORTS",
+   "2024-10-31T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-11-07",
+   "USDA_EXPORTS",
+   "2024-11-07T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-11-15",
+   "USDA_EXPORTS",
+   "2024-11-15T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-11-21",
+   "USDA_EXPORTS",
+   "2024-11-21T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-11-29",
+   "USDA_EXPORTS",
+   "2024-11-29T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-12-05",
+   "USDA_EXPORTS",
+   "2024-12-05T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-12-12",
+   "USDA_EXPORTS",
+   "2024-12-12T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-12-19",
+   "USDA_EXPORTS",
+   "2024-12-19T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2024-12-27",
+   "USDA_EXPORTS",
+   "2024-12-27T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-01-03",
+   "USDA_EXPORTS",
+   "2025-01-03T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-01-09",
+   "USDA_EXPORTS",
+   "2025-01-09T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-01-16",
+   "USDA_EXPORTS",
+   "2025-01-16T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-01-24",
+   "USDA_EXPORTS",
+   "2025-01-24T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-01-30",
+   "USDA_EXPORTS",
+   "2025-01-30T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-02-06",
+   "USDA_EXPORTS",
+   "2025-02-06T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-02-13",
+   "USDA_EXPORTS",
+   "2025-02-13T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-02-21",
+   "USDA_EXPORTS",
+   "2025-02-21T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-02-27",
+   "USDA_EXPORTS",
+   "2025-02-27T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-03-06",
+   "USDA_EXPORTS",
+   "2025-03-06T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-03-13",
+   "USDA_EXPORTS",
+   "2025-03-13T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-03-20",
+   "USDA_EXPORTS",
+   "2025-03-20T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-03-27",
+   "USDA_EXPORTS",
+   "2025-03-27T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-04-03",
+   "USDA_EXPORTS",
+   "2025-04-03T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-04-10",
+   "USDA_EXPORTS",
+   "2025-04-10T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-04-17",
+   "USDA_EXPORTS",
+   "2025-04-17T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-04-24",
+   "USDA_EXPORTS",
+   "2025-04-24T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-05-01",
+   "USDA_EXPORTS",
+   "2025-05-01T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-05-08",
+   "USDA_EXPORTS",
+   "2025-05-08T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-05-15",
+   "USDA_EXPORTS",
+   "2025-05-15T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-05-22",
+   "USDA_EXPORTS",
+   "2025-05-22T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-05-30",
+   "USDA_EXPORTS",
+   "2025-05-30T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-06-05",
+   "USDA_EXPORTS",
+   "2025-06-05T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-06-12",
+   "USDA_EXPORTS",
+   "2025-06-12T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-06-20",
+   "USDA_EXPORTS",
+   "2025-06-20T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-06-26",
+   "USDA_EXPORTS",
+   "2025-06-26T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-07-03",
+   "USDA_EXPORTS",
+   "2025-07-03T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-07-11",
+   "USDA_EXPORTS",
+   "2025-07-11T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-07-17",
+   "USDA_EXPORTS",
+   "2025-07-17T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-07-24",
+   "USDA_EXPORTS",
+   "2025-07-24T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-07-31",
+   "USDA_EXPORTS",
+   "2025-07-31T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-08-07",
+   "USDA_EXPORTS",
+   "2025-08-07T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-08-14",
+   "USDA_EXPORTS",
+   "2025-08-14T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-08-21",
+   "USDA_EXPORTS",
+   "2025-08-21T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-08-28",
+   "USDA_EXPORTS",
+   "2025-08-28T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-09-05",
+   "USDA_EXPORTS",
+   "2025-09-05T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-09-11",
+   "USDA_EXPORTS",
+   "2025-09-11T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-09-18",
+   "USDA_EXPORTS",
+   "2025-09-18T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-09-25",
+   "USDA_EXPORTS",
+   "2025-09-25T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-10-02",
+   "USDA_EXPORTS",
+   "2025-10-02T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-10-09",
+   "USDA_EXPORTS",
+   "2025-10-09T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-10-17",
+   "USDA_EXPORTS",
+   "2025-10-17T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-10-23",
+   "USDA_EXPORTS",
+   "2025-10-23T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-10-30",
+   "USDA_EXPORTS",
+   "2025-10-30T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-11-06",
+   "USDA_EXPORTS",
+   "2025-11-06T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-11-14",
+   "USDA_EXPORTS",
+   "2025-11-14T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-11-20",
+   "USDA_EXPORTS",
+   "2025-11-20T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-11-28",
+   "USDA_EXPORTS",
+   "2025-11-28T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-12-04",
+   "USDA_EXPORTS",
+   "2025-12-04T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-12-11",
+   "USDA_EXPORTS",
+   "2025-12-11T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-12-18",
+   "USDA_EXPORTS",
+   "2025-12-18T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2025-12-26",
+   "USDA_EXPORTS",
+   "2025-12-26T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-01-02",
+   "USDA_EXPORTS",
+   "2026-01-02T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-01-08",
+   "USDA_EXPORTS",
+   "2026-01-08T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-01-15",
+   "USDA_EXPORTS",
+   "2026-01-15T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-01-23",
+   "USDA_EXPORTS",
+   "2026-01-23T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-01-29",
+   "USDA_EXPORTS",
+   "2026-01-29T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-02-05",
+   "USDA_EXPORTS",
+   "2026-02-05T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-02-12",
+   "USDA_EXPORTS",
+   "2026-02-12T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-02-20",
+   "USDA_EXPORTS",
+   "2026-02-20T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-02-26",
+   "USDA_EXPORTS",
+   "2026-02-26T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-03-05",
+   "USDA_EXPORTS",
+   "2026-03-05T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-03-12",
+   "USDA_EXPORTS",
+   "2026-03-12T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-03-19",
+   "USDA_EXPORTS",
+   "2026-03-19T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-03-26",
+   "USDA_EXPORTS",
+   "2026-03-26T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-04-02",
+   "USDA_EXPORTS",
+   "2026-04-02T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-04-09",
+   "USDA_EXPORTS",
+   "2026-04-09T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-04-16",
+   "USDA_EXPORTS",
+   "2026-04-16T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-04-23",
+   "USDA_EXPORTS",
+   "2026-04-23T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-04-30",
+   "USDA_EXPORTS",
+   "2026-04-30T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-05-07",
+   "USDA_EXPORTS",
+   "2026-05-07T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-05-14",
+   "USDA_EXPORTS",
+   "2026-05-14T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-05-21",
+   "USDA_EXPORTS",
+   "2026-05-21T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-05-29",
+   "USDA_EXPORTS",
+   "2026-05-29T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-06-04",
+   "USDA_EXPORTS",
+   "2026-06-04T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-06-11",
+   "USDA_EXPORTS",
+   "2026-06-11T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-06-18",
+   "USDA_EXPORTS",
+   "2026-06-18T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-06-26",
+   "USDA_EXPORTS",
+   "2026-06-26T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-07-02",
+   "USDA_EXPORTS",
+   "2026-07-02T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-07-10",
+   "USDA_EXPORTS",
+   "2026-07-10T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-07-16",
+   "USDA_EXPORTS",
+   "2026-07-16T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-07-22",
+   "EIA_PETRO",
+   "2026-07-22T10:30:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-07-23",
+   "AU_JOBS",
+   "2026-07-22T21:30:00-04:00",
+   "fxempire.com economic calendar (australia)"
+  ],
+  [
+   "2026-07-23",
+   "EIA_NATGAS",
+   "2026-07-23T10:30:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-07-23",
+   "USDA_EXPORTS",
+   "2026-07-23T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-07-29",
+   "AU_CPI",
+   "2026-07-28T21:30:00-04:00",
+   "fxempire.com economic calendar (australia)"
+  ],
+  [
+   "2026-07-29",
+   "EIA_PETRO",
+   "2026-07-29T10:30:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-07-29",
+   "FOMC",
+   "2026-07-29T14:00:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-07-30",
+   "EIA_NATGAS",
+   "2026-07-30T10:30:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-07-30",
+   "GDP",
+   "2026-07-30T08:30:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-07-30",
+   "PCE",
+   "2026-07-30T08:30:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-07-30",
+   "USDA_EXPORTS",
+   "2026-07-30T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-08-03",
+   "ISM",
+   "2026-08-03T10:00:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-08-03",
+   "ISM_PRICES",
+   "2026-08-03T10:00:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-08-05",
+   "EIA_PETRO",
+   "2026-08-05T10:30:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-08-05",
+   "ISM",
+   "2026-08-05T10:00:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-08-05",
+   "ISM_PRICES",
+   "2026-08-05T10:00:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-08-06",
+   "EIA_NATGAS",
+   "2026-08-06T10:30:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-08-06",
+   "USDA_EXPORTS",
+   "2026-08-06T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-08-07",
+   "NFP",
+   "2026-08-07T08:30:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-08-11",
+   "RBA",
+   "2026-08-11T00:30:00-04:00",
+   "fxempire.com economic calendar (australia)"
+  ],
+  [
+   "2026-08-12",
+   "CPI",
+   "2026-08-12T08:30:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-08-12",
+   "EIA_PETRO",
+   "2026-08-12T10:30:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-08-13",
+   "EIA_NATGAS",
+   "2026-08-13T10:30:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-08-13",
+   "PPI",
+   "2026-08-13T08:30:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-08-13",
+   "USDA_EXPORTS",
+   "2026-08-13T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-08-14",
+   "RETAIL",
+   "2026-08-14T08:30:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-08-19",
+   "AU_WAGES",
+   "2026-08-18T21:30:00-04:00",
+   "fxempire.com economic calendar (australia)"
+  ],
+  [
+   "2026-08-19",
+   "EIA_PETRO",
+   "2026-08-19T10:30:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-08-19",
+   "FED_MINUTES",
+   "2026-08-19T14:00:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-08-20",
+   "AU_JOBS",
+   "2026-08-19T21:30:00-04:00",
+   "fxempire.com economic calendar (australia)"
+  ],
+  [
+   "2026-08-20",
+   "EIA_NATGAS",
+   "2026-08-20T10:30:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-08-20",
+   "USDA_EXPORTS",
+   "2026-08-20T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-08-25",
+   "RBA_MINUTES",
+   "2026-08-24T21:30:00-04:00",
+   "fxempire.com economic calendar (australia)"
+  ],
+  [
+   "2026-08-26",
+   "AU_CPI",
+   "2026-08-25T21:30:00-04:00",
+   "fxempire.com economic calendar (australia)"
+  ],
+  [
+   "2026-08-26",
+   "EIA_PETRO",
+   "2026-08-26T10:30:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-08-26",
+   "GDP",
+   "2026-08-26T08:30:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-08-26",
+   "PCE",
+   "2026-08-26T08:30:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-08-27",
+   "EIA_NATGAS",
+   "2026-08-27T10:30:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-08-27",
+   "USDA_EXPORTS",
+   "2026-08-27T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-09-01",
+   "ISM",
+   "2026-09-01T10:00:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-09-01",
+   "ISM_PRICES",
+   "2026-09-01T10:00:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-09-02",
+   "AU_GDP",
+   "2026-09-01T21:30:00-04:00",
+   "fxempire.com economic calendar (australia)"
+  ],
+  [
+   "2026-09-02",
+   "EIA_PETRO",
+   "2026-09-02T10:30:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-09-03",
+   "EIA_NATGAS",
+   "2026-09-03T10:30:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-09-03",
+   "ISM",
+   "2026-09-03T10:00:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-09-03",
+   "ISM_PRICES",
+   "2026-09-03T10:00:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-09-03",
+   "USDA_EXPORTS",
+   "2026-09-03T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-09-04",
+   "NFP",
+   "2026-09-04T08:30:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-09-10",
+   "EIA_NATGAS",
+   "2026-09-10T10:30:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-09-10",
+   "EIA_PETRO",
+   "2026-09-10T12:00:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-09-10",
+   "PPI",
+   "2026-09-10T08:30:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-09-11",
+   "CPI",
+   "2026-09-11T08:30:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-09-11",
+   "USDA_EXPORTS",
+   "2026-09-11T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-09-16",
+   "EIA_PETRO",
+   "2026-09-16T10:30:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-09-16",
+   "FOMC",
+   "2026-09-16T14:00:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-09-16",
+   "RETAIL",
+   "2026-09-16T08:30:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-09-17",
+   "EIA_NATGAS",
+   "2026-09-17T10:30:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-09-17",
+   "USDA_EXPORTS",
+   "2026-09-17T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-09-23",
+   "EIA_PETRO",
+   "2026-09-23T10:30:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-09-24",
+   "AU_JOBS",
+   "2026-09-23T21:30:00-04:00",
+   "fxempire.com economic calendar (australia)"
+  ],
+  [
+   "2026-09-24",
+   "EIA_NATGAS",
+   "2026-09-24T10:30:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-09-24",
+   "USDA_EXPORTS",
+   "2026-09-24T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-09-29",
+   "RBA",
+   "2026-09-29T00:30:00-04:00",
+   "fxempire.com economic calendar (australia)"
+  ],
+  [
+   "2026-09-30",
+   "AU_CPI",
+   "2026-09-29T21:30:00-04:00",
+   "fxempire.com economic calendar (australia)"
+  ],
+  [
+   "2026-09-30",
+   "EIA_PETRO",
+   "2026-09-30T10:30:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-09-30",
+   "GDP",
+   "2026-09-30T08:30:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-09-30",
+   "PCE",
+   "2026-09-30T08:30:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-10-01",
+   "EIA_NATGAS",
+   "2026-10-01T10:30:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-10-01",
+   "ISM",
+   "2026-10-01T10:00:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-10-01",
+   "ISM_PRICES",
+   "2026-10-01T10:00:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-10-01",
+   "USDA_EXPORTS",
+   "2026-10-01T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-10-02",
+   "NFP",
+   "2026-10-02T08:30:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-10-05",
+   "ISM",
+   "2026-10-05T10:00:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-10-05",
+   "ISM_PRICES",
+   "2026-10-05T10:00:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-10-07",
+   "EIA_PETRO",
+   "2026-10-07T10:30:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-10-07",
+   "FED_MINUTES",
+   "2026-10-07T14:00:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-10-08",
+   "EIA_NATGAS",
+   "2026-10-08T10:30:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-10-08",
+   "USDA_EXPORTS",
+   "2026-10-08T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-10-13",
+   "RBA_MINUTES",
+   "2026-10-12T20:30:00-04:00",
+   "fxempire.com economic calendar (australia)"
+  ],
+  [
+   "2026-10-14",
+   "CPI",
+   "2026-10-14T08:30:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-10-15",
+   "AU_JOBS",
+   "2026-10-14T20:30:00-04:00",
+   "fxempire.com economic calendar (australia)"
+  ],
+  [
+   "2026-10-15",
+   "EIA_NATGAS",
+   "2026-10-15T10:30:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-10-15",
+   "EIA_PETRO",
+   "2026-10-15T12:00:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-10-15",
+   "PPI",
+   "2026-10-15T08:30:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-10-15",
+   "RETAIL",
+   "2026-10-15T08:30:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-10-16",
+   "USDA_EXPORTS",
+   "2026-10-16T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-10-21",
+   "EIA_PETRO",
+   "2026-10-21T10:30:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-10-22",
+   "EIA_NATGAS",
+   "2026-10-22T10:30:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-10-22",
+   "USDA_EXPORTS",
+   "2026-10-22T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-10-28",
+   "AU_CPI",
+   "2026-10-27T20:30:00-04:00",
+   "fxempire.com economic calendar (australia)"
+  ],
+  [
+   "2026-10-28",
+   "EIA_PETRO",
+   "2026-10-28T10:30:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-10-28",
+   "FOMC",
+   "2026-10-28T14:00:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-10-29",
+   "EIA_NATGAS",
+   "2026-10-29T10:30:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-10-29",
+   "GDP",
+   "2026-10-29T08:30:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-10-29",
+   "PCE",
+   "2026-10-29T08:30:00-04:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-10-29",
+   "USDA_EXPORTS",
+   "2026-10-29T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-11-02",
+   "ISM",
+   "2026-11-02T10:00:00-05:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-11-02",
+   "ISM_PRICES",
+   "2026-11-02T10:00:00-05:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-11-03",
+   "RBA",
+   "2026-11-02T22:30:00-05:00",
+   "fxempire.com economic calendar (australia)"
+  ],
+  [
+   "2026-11-04",
+   "EIA_PETRO",
+   "2026-11-04T10:30:00-05:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-11-04",
+   "ISM",
+   "2026-11-04T10:00:00-05:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-11-04",
+   "ISM_PRICES",
+   "2026-11-04T10:00:00-05:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-11-05",
+   "EIA_NATGAS",
+   "2026-11-05T10:30:00-05:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-11-05",
+   "USDA_EXPORTS",
+   "2026-11-05T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-11-06",
+   "NFP",
+   "2026-11-06T08:30:00-05:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-11-10",
+   "CPI",
+   "2026-11-10T08:30:00-05:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-11-12",
+   "EIA_PETRO",
+   "2026-11-12T12:00:00-05:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-11-13",
+   "EIA_NATGAS",
+   "2026-11-13T10:30:00-05:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-11-13",
+   "PPI",
+   "2026-11-13T08:30:00-05:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-11-13",
+   "USDA_EXPORTS",
+   "2026-11-13T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-11-17",
+   "RBA_MINUTES",
+   "2026-11-16T19:30:00-05:00",
+   "fxempire.com economic calendar (australia)"
+  ],
+  [
+   "2026-11-17",
+   "RETAIL",
+   "2026-11-17T08:30:00-05:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-11-18",
+   "AU_WAGES",
+   "2026-11-17T19:30:00-05:00",
+   "fxempire.com economic calendar (australia)"
+  ],
+  [
+   "2026-11-18",
+   "EIA_PETRO",
+   "2026-11-18T10:30:00-05:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-11-18",
+   "FED_MINUTES",
+   "2026-11-18T14:00:00-05:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-11-19",
+   "AU_JOBS",
+   "2026-11-18T19:30:00-05:00",
+   "fxempire.com economic calendar (australia)"
+  ],
+  [
+   "2026-11-19",
+   "EIA_NATGAS",
+   "2026-11-19T10:30:00-05:00",
+   "fxempire.com economic calendar (united-states)"
+  ],
+  [
+   "2026-11-19",
+   "USDA_EXPORTS",
+   "2026-11-19T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-11-27",
+   "USDA_EXPORTS",
+   "2026-11-27T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-11-30",
+   "OPEC",
+   null,
+   "opec.org press releases (announced OPEC+ meeting dates)"
+  ],
+  [
+   "2026-12-03",
+   "USDA_EXPORTS",
+   "2026-12-03T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-12-10",
+   "USDA_EXPORTS",
+   "2026-12-10T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-12-10",
+   "WASDE",
+   "2026-12-10T12:00:00-05:00",
+   "usda.gov WASDE release dates"
+  ],
+  [
+   "2026-12-17",
+   "USDA_EXPORTS",
+   "2026-12-17T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2026-12-24",
+   "USDA_EXPORTS",
+   "2026-12-24T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2027-01-04",
+   "USDA_EXPORTS",
+   "2027-01-04T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2027-01-08",
+   "USDA_EXPORTS",
+   "2027-01-08T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2027-01-12",
+   "WASDE",
+   "2027-01-12T12:00:00-05:00",
+   "usda.gov WASDE release dates"
+  ],
+  [
+   "2027-01-14",
+   "USDA_EXPORTS",
+   "2027-01-14T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2027-01-22",
+   "USDA_EXPORTS",
+   "2027-01-22T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2027-01-28",
+   "USDA_EXPORTS",
+   "2027-01-28T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2027-02-04",
+   "USDA_EXPORTS",
+   "2027-02-04T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2027-02-11",
+   "USDA_EXPORTS",
+   "2027-02-11T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2027-02-19",
+   "USDA_EXPORTS",
+   "2027-02-19T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2027-02-25",
+   "USDA_EXPORTS",
+   "2027-02-25T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2027-03-04",
+   "USDA_EXPORTS",
+   "2027-03-04T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2027-03-11",
+   "USDA_EXPORTS",
+   "2027-03-11T08:30:00-05:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2027-03-18",
+   "USDA_EXPORTS",
+   "2027-03-18T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ],
+  [
+   "2027-03-25",
+   "USDA_EXPORTS",
+   "2027-03-25T08:30:00-04:00",
+   "fas.usda.gov weekly export sales schedule (rule)"
+  ]
+ ],
  "main_news_sign": {
   "AU_CPI|australian_dollar": null,
   "AU_GDP|australian_dollar": 1,

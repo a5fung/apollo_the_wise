@@ -51,8 +51,20 @@ def main(snapshot: str, old_path: str) -> None:
              for m in snap["markets"] for e in (m.get("news_watch") or [])]
     pairs = sorted({(et, mk) for et in set(old.EVENT_MARKETS) | {f"EARN_{t}" for t in old.EARNINGS_TICKERS}
                     for mk in old.markets_for_event(et)})
+    # every calendar row main's builders make from the stored answers and rules: (event_date, type, release_et, source)
+    from datetime import date
+    probes = REPO / "scripts" / "probes" / "_cot_events_1117"
+    rows = []
+    for country in ("united-states", "australia"):
+        rows += old.calendar_rows_from_fx(json.loads((probes / f"{country}.json").read_text()), country)
+    rows += old.calendar_rows_from_usda_exports(date(2023, 8, 1), date(2027, 3, 31))
+    rows += old.calendar_rows_from_opec()
+    rows += old.calendar_rows_from_wasde([date(2026, 12, 10), date(2027, 1, 12)])
+    keying = sorted({(str(r["event_date"]), r["event_type"], r["release_et"].isoformat() if r["release_et"] else None,
+                      r["source"]) for r in rows})
     out = {
         "source": f"apollo_cot_snapshot.json generated {snap['generated_at']}; mi_cot_calendar from q.out",
+        "main_calendar_keying": [list(k) for k in keying],
         "alerts": alerts,
         "watch": watch,
         "calendar": _calendar(HERE / "q.out"),

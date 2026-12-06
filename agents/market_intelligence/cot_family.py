@@ -194,6 +194,9 @@ EVENT_MARKETS: dict[str, tuple[str, ...]] = {
     "AU_GDP": ("australian_dollar",),
     "OPEC": ("crude_oil", "heating_oil", "unleaded_gas"),
     "USDA_EXPORTS": ("soybean_oil", "soybeans", "soybean_meal", "corn", "wheat"),
+    # the 12-06 news-gap check: the after-close USDA report behind his 12-02 soybean oil trade (our inference: the NASS
+    # monthly Fats and Oils stocks report, released 12-01). Soybean oil only (the one case); no forecast, no read.
+    "USDA_FATS_OILS": ("soybean_oil",),
 }
 EARNINGS_TICKERS = ("NVDA", "MSFT", "AAPL", "AMZN", "GOOGL", "META", "TSLA", "MU", "INTC", "AVGO")
 EARNINGS_MARKETS = ("nasdaq", "sp500", "dow")
@@ -266,6 +269,7 @@ RELEASE_CONVENTION: dict[str, tuple[int, int, str]] = {
     "PCE": (8, 30, "America/New_York"), "AU_CPI": (11, 30, "Australia/Sydney"),
     "AU_GDP": (11, 30, "Australia/Sydney"),
     "USDA_EXPORTS": (8, 30, "America/New_York"),
+    "USDA_FATS_OILS": (15, 0, "America/New_York"),     # convention (see usda_fats_oils_dates); its session = next weekday
     "ISM": (10, 0, "America/New_York"), "ISM_PRICES": (10, 0, "America/New_York"),
     # OPEC has NO entry on purpose: a meeting has no standing release minute (its row carries no release time).
 }
@@ -873,6 +877,47 @@ def calendar_rows_from_usda_exports(d0: date, d1: date) -> list[dict]:
              "source": USDA_EXPORTS_SOURCE} for d in usda_export_sales_dates(d0, d1)]
 
 
+# ── USDA NASS "Fats and Oils: Oilseed Crushings, Production, Consumption and Stocks" (2026-12-06): a rule, not a read ──
+# Monthly, with end-of-month soybean oil stocks. DATES: the first federal business day of the month — 38 of the 40
+# releases ESMIS lists for 2023-08 .. 2026-12 (scripts/probes/_cot_gaps_1206/nass_fats_oils_releases.json); the two
+# others (2025-11-21, 2025-12-10, and no October 2025 release) are the 2025 federal shutdown, which a rule cannot see.
+# TIME: 15:00 ET is NASS's usual afternoon slot for this report, a CONVENTION — the release pages and the 12-01 text
+# file state the date only. 15:00 is after the grains close (14:20 ET) and before the daily bar's 17:00 ET cut, so the
+# release belongs to the NEXT weekday's session (its first trade is the evening reopen). That keying is THIS type's
+# own, set here: `session_date()` and every other type's keying are untouched. No forecast exists: no bullish /
+# bearish read, and the first-minute label reads no bar (the market is shut at 15:00; the reopen gap is not read).
+USDA_FATS_OILS_SOURCE = "nass.usda.gov Fats and Oils monthly schedule (rule)"
+
+
+def usda_fats_oils_dates(d0: date, d1: date) -> list[date]:
+    """The release DAYS (not sessions) in d0..d1: the first weekday of each month that is not a federal holiday."""
+    out = []
+    y, mo = d0.year, d0.month
+    while date(y, mo, 1) <= d1:
+        d = date(y, mo, 1)
+        while d.weekday() >= 5 or d in us_federal_holidays(d.year):
+            d += timedelta(days=1)
+        if d0 <= d <= d1:
+            out.append(d)
+        y, mo = (y + 1, 1) if mo == 12 else (y, mo + 1)
+    return out
+
+
+def calendar_rows_from_usda_fats_oils(d0: date, d1: date) -> list[dict]:
+    """Rows whose SESSION (the weekday after the release) falls in d0..d1."""
+    h, mi, tz = RELEASE_CONVENTION["USDA_FATS_OILS"]
+    out = []
+    for rel in usda_fats_oils_dates(d0 - timedelta(days=4), d1):
+        s = rel + timedelta(days=1)
+        while s.weekday() >= 5:
+            s += timedelta(days=1)
+        if d0 <= s <= d1:
+            out.append({"event_date": s, "event_type": "USDA_FATS_OILS",
+                        "release_et": datetime.combine(rel, time(h, mi), ZoneInfo(tz)).astimezone(_ET),
+                        "source": USDA_FATS_OILS_SOURCE})
+    return out
+
+
 def calendar_rows_from_earnings(ticker: str, stamps: list[datetime]) -> list[dict]:
     """After-close report -> the next session (the research rule)."""
     out = []
@@ -890,7 +935,7 @@ def calendar_rows_from_earnings(ticker: str, stamps: list[datetime]) -> list[dic
 MINUTE_PULL_PAUSE = 1.0         # seconds between the watch's own per-market 1-minute pulls (the source throttles bursts)
 WATCH_DAYS = 7                  # how far ahead a card lists events (and how far back the page shows them)
 FM_FLAT_BAND = 0.01             # of a day's range: a first minute at or below this is "flat" (the page's flat band)
-NO_FORECAST_TYPES = frozenset({"WASDE", "OPEC", "USDA_EXPORTS", "FED_MINUTES", "RBA_MINUTES"})   # kind C
+NO_FORECAST_TYPES = frozenset({"WASDE", "OPEC", "USDA_EXPORTS", "USDA_FATS_OILS", "FED_MINUTES", "RBA_MINUTES"})   # kind C
 def _fx_names_of_type() -> dict[str, list[str]]:
     out: dict[str, list[str]] = {}
     for names in FX_COUNTRY_EVENTS.values():
@@ -962,6 +1007,7 @@ RELEASE_NAMES: dict[str, tuple[str, str]] = {        # event type -> (whose, whi
     "FOMC": ("US", "Fed rate decision — rate only, statement not read"), "FED_MINUTES": ("US", "Fed meeting minutes"),
     "EIA_PETRO": ("US", "EIA weekly oil stocks"), "EIA_NATGAS": ("US", "EIA weekly gas storage"),
     "WASDE": ("US", "USDA WASDE crop report"), "USDA_EXPORTS": ("US", "USDA weekly export sales"),
+    "USDA_FATS_OILS": ("US", "USDA monthly fats and oils stocks report"),
     "OPEC": ("OPEC+", "meeting"),
     "ECB": ("Euro area", "ECB rate decision"), "BOE": ("UK", "Bank of England rate decision"),
     "BOJ": ("Japan", "Bank of Japan rate decision"), "BOC": ("Canada", "Bank of Canada rate decision"),
@@ -2159,6 +2205,7 @@ async def read_past_calendar(io: Io, d0: date, d1: date, fx_ok: bool = True) -> 
         logger.warning(f"cot: past WASDE dates could not be read: {type(e).__name__}: {e}")
         failed.append("WASDE")
     rows += calendar_rows_from_opec(d0=d0, d1=d1) + calendar_rows_from_usda_exports(d0, d1)     # a table and a rule: no read to fail
+    rows += calendar_rows_from_usda_fats_oils(d0, d1)                                         # a rule (2026-12-06)
     bad = 0
     for tk in EARNINGS_TICKERS:
         try:
@@ -2283,6 +2330,9 @@ async def refresh_calendar(io: Io, today: date, fx_ok: bool = True, raw_out: Opt
                                 "add the next date")
     await take("usda export sales", lambda: (calendar_rows_from_usda_exports(today, monday + timedelta(days=41)), True),
                USDA_EXPORTS_SOURCE, today)
+    await take("usda fats and oils",
+               lambda: (calendar_rows_from_usda_fats_oils(today, monday + timedelta(days=41)), True),
+               USDA_FATS_OILS_SOURCE, today)
     return {"rows": n, "errors": errors}
 
 

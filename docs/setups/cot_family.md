@@ -119,6 +119,9 @@ index values and whether the set up is main or close-list, and two LABELS on new
   for the Australian Dollar only: stronger Australian growth is BULLISH the Australian Dollar (the opposite of US
   growth, which is bearish it). A figure counts only for the types of its own country's page, and it is read on the
   session day its release belongs to (an Australian 11:30 Sydney release = the next weekday's session).
+  Added 2026-12-06: the **USDA monthly fats and oils stocks report** (`USDA_FATS_OILS`, soybean oil only, a dated rule
+  like export sales) is a watched day with no consensus read: unknown; released after the grains close, it is the next
+  weekday's session.
 
 **Friday confirmation:** a market that is a main set up this week and was not last week, with a failure day (N1 or
 C1) between the Wednesday after the report date and the release day, whose stop has not since been closed through.
@@ -284,6 +287,12 @@ serves a market 1-20 bars instead of its ~65 is skipped for that market without 
   news items that can disagree (headline stronger, prices cooler); each item states its own read, but the ONE
   alert-level label takes "with the crowd" over "against" when both are present (the existing rule for any day
   with two events) — on an ISM day that now happens by construction, so read the items, not the single label.
+- **USDA monthly fats and oils report (2026-12-06) is a rule and an inference.** Which report his 12-01 after-close
+  soybean oil trigger was is OUR inference (the NASS Fats and Oils stocks report is the USDA soybean-oil stocks
+  release dated that day). Dates follow the first-federal-business-day rule (38 of 40 listed releases; a shutdown
+  moves them unseen); the 15:00 ET time is a convention, not stated on the release pages. Its session is the next
+  weekday (after the grains close, before 17:00), keyed by its own builder. No forecast: no bullish / bearish read; the
+  first-minute label reads no bar (the market is shut at release; the reopen gap he describes is not read).
 - **FOMC = the rate only (2026-12-06).** The Fed day is read on the decided rate vs its forecast; nothing reads the
   statement, the projections or the press conference, and no input in the family could (no model call, no text
   source). A fully priced move reads "in line", so the row can only read bullish / bearish on a rate surprise. Every
@@ -300,6 +309,38 @@ serves a market 1-20 bars instead of its ~65 is skipped for that market without 
 - A federal-holiday week moves the CFTC release; the daily job picks it up the day it lands.
 
 ## Change log
+
+### 2026-12-06 — the USDA monthly fats and oils report is a watched soybean oil day (11-22 standing word: "we should continually expand our news failure sources")
+
+**Trigger**: his 12-06 issue: a long soybean oil trade at the 12-02 close on a bearish USDA inventory report released
+after the grains closed on Tue 12-01 (gap down on the reopen, closed up). We had no row and no alert (the 12-06
+news-gap check, gap G5). A single-case trigger, flagged as such.
+
+**What**: type `USDA_FATS_OILS` = the NASS monthly "Fats and Oils: Oilseed Crushings, Production, Consumption and
+Stocks" report, soybean oil only, no forecast (kind C: no bullish / bearish read, like export sales and WASDE). Label
+"US USDA monthly fats and oils stocks report" (mirrored in `newsdef`). Dates = a rule: the first weekday of the month
+that is not a federal holiday; time 15:00 ET by convention; the row's SESSION is the next weekday (after the 14:20 ET
+grains close and before the 17:00 bar cut). That keying is set in this type's own builder
+(`calendar_rows_from_usda_fats_oils`); `session_date()` and every other type are untouched. Written by the Monday
+full refresh (and the Friday check's past reader).
+
+**Evidence**: which report — OUR INFERENCE, medium-high confidence: ESMIS lists a NASS Fats and Oils release dated
+2026-12-01 (it carries end-of-month soybean oil stocks); no other USDA soybean-oil stocks release is dated that day
+that we know of (NOPA's crush is mid-month). Dates — the rule reproduces 38 of the 40 releases ESMIS lists for
+2023-08 .. 2026-12 (`scripts/probes/_cot_gaps_1206/nass_fats_oils_releases.json`); the misses are the 2025 shutdown
+(no October release; 11-21 and 12-10). Time — 15:00 ET is NASS's usual slot for it, NOT stated on the pages read:
+medium confidence (only the session keying depends on it: anything from 14:20 to 17:00 gives the same session).
+Keying: the stored US / Australian answers of 11-17 plus the export-sales, OPEC and WASDE rules give main's 294 rows
+exactly, and prod's stored calendar 11-28..12-12 re-keys identically (`tests/test_cot_gaps_1206.py`).
+
+**Anticipated effect**: about one more soybean oil news day a month: a set-up soybean oil market that closes against
+the crowd on the session after the report now alerts as a news failure (no consensus read, first minute "no bar"),
+and the Friday confirmation sees the day. Next one: release Mon 2027-01-04 → session Tue 01-05. No orders, no sizing.
+
+**Reversion-flag**: NEW (additive).
+
+**Status**: built on branch `cot-gaps-1206`, not deployed; deploy scope market-agent plus a server `git pull` for the
+SQL. Rows arrive with the next Monday full refresh after deploy.
 
 ### 2026-12-06 — the 10-year notes' close is recorded on inflation / Fed news days (record + display only)
 

@@ -124,6 +124,7 @@ newsdef(event_type, country, release, family, cause_up, cause_down) AS (
         ('RETAIL', 'US', 'retail sales', 'growth', 'stronger US consumer spending', 'weaker US consumer spending'),
         ('SNB', 'Switzerland', 'SNB rate decision', NULL, NULL, NULL),
         ('USDA_EXPORTS', 'US', 'USDA weekly export sales', NULL, NULL, NULL),
+        ('USDA_FATS_OILS', 'US', 'USDA monthly fats and oils stocks report', NULL, NULL, NULL),
         ('WASDE', 'US', 'USDA WASDE crop report', NULL, NULL, NULL)
 ),
 whygrp(market, grp) AS (
