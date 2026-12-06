@@ -42,10 +42,10 @@ async def test_reads_closed_paper_trades_from_live_trades(monkeypatch):
     out = await sr._aggregate_paper_trades(date(2026, 11, 29))
     sql = " ".join(seen["sql"].split())
     assert "FROM mi_live_trades" in sql and "mi_paper_trades" not in sql
-    assert "account_mode = 'paper'" in sql and "status = 'closed'" in sql
+    assert "account_mode = $2" in sql and "status = 'closed'" in sql
     assert "pnl_attribution IS NULL" in sql
     assert "(closed_at AT TIME ZONE 'America/New_York')::date >= $1" in sql
-    assert seen["args"] == (date(2026, 11, 29),)
+    assert seen["args"] == (date(2026, 11, 29), db.BREAKOUT_V1_ACCOUNT_MODE)
     assert out["total_closed"] == 3
     assert out["win_rate"] == round(1 / 3, 3)
     assert out["total_pnl_dollars"] == round(128.0 - 116.92 - 40.0, 2)

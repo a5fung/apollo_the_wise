@@ -2283,20 +2283,20 @@ async def _aggregate_paper_trades(window_start: date) -> dict:
     `total_pnl` is dollars on this table, so the field is `total_pnl_dollars`, not a percent.
     Bug-attributed trades (pnl_attribution set) are excluded, as on every methodology read.
     """
-    from agents.market_intelligence.db import get_pool
+    from agents.market_intelligence.db import BREAKOUT_V1_ACCOUNT_MODE, get_pool
 
     pool = await get_pool()
     async with pool.acquire() as conn:
         rows = await conn.fetch("""
             SELECT ticker, total_pnl
             FROM mi_live_trades
-            WHERE account_mode = 'paper'
+            WHERE account_mode = $2
               AND status = 'closed'
               AND closed_at IS NOT NULL
               AND pnl_attribution IS NULL
               AND (closed_at AT TIME ZONE 'America/New_York')::date >= $1
             ORDER BY closed_at DESC
-        """, window_start)
+        """, window_start, BREAKOUT_V1_ACCOUNT_MODE)
     rows = [dict(r) for r in rows]
     if not rows:
         return {"total_closed": 0, "win_rate": None, "total_pnl_dollars": None, "best": None, "worst": None}
