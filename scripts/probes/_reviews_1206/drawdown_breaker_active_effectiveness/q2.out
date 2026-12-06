@@ -1,0 +1,8 @@
+SET
+id|ticker|status|entry_price|entry_shares|stop_price|remaining_shares|total_pnl|confirmed_at
+2057|CBRS|closed|117.9859|2|106.41999999999999|0|-23.19380000000001|2026-12-01 14:31:02.051147+00
+1467|KYMR|filled|140.98|1|153.94|1|0|2026-11-23 14:31:01.398844+00
+(2 rows)
+ERROR:  relation "mi_daily_bars" does not exist
+LINE 1: SELECT close FROM mi_daily_bars WHERE ticker='KYMR' ORDER BY...
+                          ^

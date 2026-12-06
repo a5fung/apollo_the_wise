@@ -2783,6 +2783,7 @@ reviews:
     resolution_2026_07_04: |
       GATE-1 CLOSED (operator 7/4, evidence pack 2026-07-04): the breaker is ACTIVE per-mode in prod (mi_safeguard_state paper=REDUCE / live=OK, live-confirmed 7/3), armed BEFORE cutover per the 6/3 tie-break; the cutover it gated occurred 6/22-6/28; tier transitions Telegram (6/12) and are TOCTOU-proof (7/3). Nothing left to promote.
   - review_id: drawdown_breaker_active_effectiveness
+    resolution_2026_12_06: "READ 2026-12-06 (scripts/probes/_reviews_1206/drawdown_breaker_active_effectiveness/q.out, q2.out): the FIRST live REDUCE window is CLOSED - entered 11-12 (dd -7.22%), released 11-30 to WATCH at -3.87%. The release came from the rolling peak window aging out (peak $5,103 -> $4,959; equity barely moved, $4,735 -> $4,767), which is the designed DRAWDOWN_PEAK_WINDOW_DAYS behaviour, not a recovery. (a) trip justified: a real -7% drawdown. (b) one live entry sized inside it: KYMR 11-23 at 0.5x = 1 share instead of 2, still open with its stop above entry ($153.94 vs $140.98), so the breaker has so far cost about one share's gain (>= $13); 0 blocks. CBRS 12-01 came after the release at full size (2 shares, -$23). (c) net: one entry is not a read - too small to call helped or hurt; no threshold change (his, THE LINE). KYMR's final half-size cost is read by #720's monthly review when it closes. Predicate re-pointed to trips after 2026-12-01 so the next live trip, not the calendar, fires the next read."
     resolution_2026_11_29: "READ 2026-11-29 (scripts/probes/_reviews_1129/drawdown_breaker_active_effectiveness/q.out): WAITING. Live still REDUCE since 11-12; 0 live entries since (one 11-16 HELP skip was the gap floor, not the breaker); equity $4,769 on 11-27 (low $4,594 11-23); paper REDUCE since 11-20. Nothing the breaker sized or blocked yet - no effectiveness to judge. Re-read Sun 12-06."
     resolution_2026_11_22: >-
       READ 2026-11-22 (scripts/probes/_reviews_1122/drawdown_breaker_active_effectiveness/q.out): WAITING. Live has sat in REDUCE since 11-12 (dd -7.22%, equity flat at $4,734.81 through 11-20 - no position held); paper entered REDUCE 11-20 (dd -8.92%). Zero live entries since REDUCE (4 alerts, all skipped by entry gates: 2 gap below floor, 1 stop too wide, 1 outside the ORB window - none by the breaker), so no half-size entry exists and the 0.5x effect is still unproven; 0 lifetime block:drawdown_breaker skips. The net read needs a REDUCE-window entry to close. Re-read Sun 11-29.
@@ -2813,7 +2814,7 @@ reviews:
       (release at drawdown >= -4%). Re-read weekly; thresholds are his (THE LINE).
       Probe: scripts/probes/_dd_review_1113/.
     can_fire:
-      predicate_runs: "2026-11-13 - runs on prod and returns 1 (drawdown_reduce_entered, 'live: WATCH -> REDUCE', 2026-11-12 16:12 ET)."
+      predicate_runs: "2026-12-06 - re-pointed to trips after 2026-12-01; same table and event types that returned 1 on 2026-11-12, so the query runs; returns 0 until the next live trip. Earlier: 2026-11-13 - runs on prod and returns 1 (drawdown_reduce_entered, 'live: WATCH -> REDUCE', 2026-11-12 16:12 ET)."
       nonzero_possible: "proven - it fired: the live breaker crossed -7% on 2026-11-12."
       lane_live: "the live account trades MAGNA53 EP; mi_safeguard_state drawdown_breaker live = REDUCE."
       threshold_vs_observed: "threshold 1, observed 1 - the gate is only the first trip; the effectiveness read needs the REDUCE window's outcomes, not more trips."
@@ -2824,11 +2825,12 @@ reviews:
       SELECT COUNT(*) FROM mi_audit_log
       WHERE event_type IN ('drawdown_reduce_entered', 'drawdown_block_entered')
         AND summary LIKE 'live%'
+        AND created_at >= TIMESTAMPTZ '2026-12-01 00:00:00-05'
     threshold: 1
     # 2026-11-15: re-dated to the next WEEKLY re-read the 11-13 resolution set. The predicate (a live trip) is met for good,
     # so with a past earliest date it read "ripe 137d" in every weekly review although it was handled 11-13 — surfacing, not
     # triage. Each re-read moves this date one week; it fires early only by date, never by a new trip.
-    earliest_review_date: 2026-12-06
+    earliest_review_date: 2026-12-07
     action_when_ready: |
       Pull the active-phase record since 2026-06-03: tier-transition audit
       (drawdown_watch/reduce/block_entered + *_released), BLOCKED entries
@@ -13284,6 +13286,7 @@ reviews:
     discriminates_on: [api_usage.caller, api_usage.stop_reason]
     zero_verdict: "2026-10-05 WAITING — a cost watch: zero is the healthy reading (every night 09-14..10-02 under $0.51, no truncations); it fires on the first night over $1.00 or the first truncated call."
   - review_id: alert_rank_shadow_out_of_sample
+    resolution_2026_12_06: "NOT RE-READ 2026-12-06: 49 sessions, the same 49 as the 12-04 running read - no new out-of-sample alert_date since; the 12-04 read stands (the ranking does not pick the tail)."
     resolution_2026_12_04: "RUNNING READ 2026-12-04 (scripts/probes/_reviews_1204/alert_rank_shadow_out_of_sample/score.out, recipe unchanged): 49 sessions, 119 rows, 112 matured at 5 days, 74 at 20 days. 5-day EOD rank: top quartile 0 of 12 reached 8x ADR vs 3 of 100 for the rest; 9 of 12 top broke the day-0 low (LOSS both directions); 09:45 rank same (0 of 14). 20-day: top 1 of 9 vs rest 3 of 65, but 6 of 9 top broke the low (LOSS). Verdict unchanged: the ranking does not pick the tail out of sample (records only, never acting)."
     resolution_2026_12_01_evening: "NOT RE-READ 2026-12-01 evening: 46 sessions — the new one is today's first new-scale alerts (MSTR, CBRS); neither matures at 5 days until 12-08, so no cell can move; the 11-29 read stands. Re-read when they mature."
     resolution_2026_12_01: "NOT RE-READ 2026-12-01: 45 sessions, the same 45 as the 11-29 running read — no new out-of-sample alert_date since 11-24 (no EP alert); the 11-29 read stands."
