@@ -1,0 +1,12 @@
+SET
+created_at|event_type|left
+2026-12-04 23:20:04.871399+00|judge_named_theme_candidates_evaluated|ai-infrastructure[6t] -> matched [name] 'AI Data Center Power Infrastructure' (2026-03-19, lead -109d) | silent: matched 'AI Data Center Power Infrastructure'; named more than 3 days ago; ai-data-center-buildout[9t] -> matched [name] 'AI Data Center Power Infrastructure' (2026-03-19, lead -117d) | silent: matched 'AI Data Center Power Infrastructure'; named more than 3 days ago; ai-data-center-infrastructure[9t] -> matched [name] 'AI data center infrastructure buildout' (2026-07-31, lead 11d) | silent: matched 'AI data center infrastructure buildout'; named more than 3 days ago; ai-data-center-semiconductor[2t] -> matched [name] 'AI & Data Center Semiconductor Surge' (2026-07-30, lead -1d) | silent: matched 'AI & Data Center Semiconductor Surge'; named more than 3 days ago; ai-data-center-power[13t] -> matched [name] 'AI Data-Center Power & Physical Infrastructure Buildout' (2026-08-12, lead 8d) | silent: matched 'AI Data-Center Power & Physical Infrastructure Buildout'; named more than 3 days ago; ai-monetization[3t] -> matched [name] 'AI monetization' (2026-09-14, lead 39d) | silent: matched 'AI monetization'; named more than 3 days ago; semiconductor-equipment-cycle-recovery[2t] -> already surfaced | silent: already surfaced; ai-power[2t] -> matched [name] 'AI Data Center Power Infrastructure' (2026-03-19, lead -201d) | silent: matched 'AI Data Center Power Infrastructure'; nothing theme-sized on 2026-12-02 (2 event name(s), 2 named in all); semiconductor-sector-rebound[2t
+(1 row)
+created_at|event_type|count
+2026-12-03|judge_named_theme_candidate|1
+2026-12-03|judge_named_theme_candidates_evaluated|1
+2026-12-03|judge_named_themes_extracted|1
+2026-12-04|judge_named_theme_candidates_evaluated|1
+2026-12-04|judge_named_theme_page|2
+2026-12-04|judge_named_themes_extracted|1
+(6 rows)
