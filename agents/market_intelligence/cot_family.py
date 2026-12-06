@@ -1375,7 +1375,30 @@ def _watch_row(ev: dict, market: str, direction: str, level: str, report_date: d
             "release_et": ev.get("release_et"), "direction": direction, "level": level, "report_date": report_date,
             "read": read, "crowd_outcome": "", "series": [], "forecast_seen_at": None, "news_class": None,
             "surprise_z": None, "first_minute": None, "close_z": None, "close_against": None, "verdict": None,
-            "strict": None, "alerted": None, "judged_at": None}
+            "strict": None, "alerted": None, "judged_at": None, "bond_close": None}
+
+
+# ── The bond reaction (2026-12-06, RECORD + DISPLAY ONLY). On a US inflation / Fed day, how the 10-Year Note closed: the
+# check his recent issues name (inflation news with bonds selling off). Read from the same Yahoo daily bars the family
+# reads for every market (ZN=F), stored on the judged news-watch rows of those types and shown on the card. It changes
+# no alert, label, class or verdict: nothing reads `bond_close` back (a test flips it and compares everything).
+BOND_TYPES = frozenset({"CPI", "PCE", "ISM_PRICES", "FOMC"})
+BOND_MARKET = "notes_10y"
+
+
+def bond_reaction(feat: Optional[dict], error: Optional[str] = None) -> dict:
+    """The 10-year notes' close on the event session: {status, close, prev_close, z, move, text}. `feat` =
+    features_at() of the notes' bars for the day (None = no bar today). The note's PRICE: down = yields up."""
+    if error:
+        return {"market": BOND_MARKET, "status": "not read", "error": error[:160],
+                "text": "10-year notes: not read today"}
+    if feat is None:
+        return {"market": BOND_MARKET, "status": "no bar", "text": "10-year notes: no bar for the day"}
+    z = feat["z"]
+    move = "down" if z < 0 else "up" if z > 0 else "flat"
+    yields = {"down": " (yields up)", "up": " (yields down)", "flat": ""}[move]
+    return {"market": BOND_MARKET, "status": "ok", "close": feat["close"], "prev_close": feat["prev_close"], "z": z,
+            "move": move, "text": f"10-year notes closed {move} {abs(z):.2f} of a day's range{yields}"}
 
 
 def upcoming_watch_row(ev: dict, market: str, direction: str, level: str, report_date: date, old: Optional[dict],
@@ -1419,9 +1442,10 @@ def frozen_news_class(event_type: str, market: str, direction: str, day: date, s
 
 def judged_watch_row(ev: dict, market: str, direction: str, level: str, report_date: date, old: Optional[dict],
                      fresh: Optional[dict], nc: dict, fm: dict, feat: Optional[dict], alerted: bool,
-                     now: datetime) -> dict:
+                     now: datetime, bond: Optional[dict] = None) -> dict:
     """The row for an event day, judged after the close. `nc` is `news_class()` (the same value the alert label uses),
-    `fm` is `first_minute()`, `feat` the day's `features_at()` (None = no bar), `alerted` = a news alert was stored."""
+    `fm` is `first_minute()`, `feat` the day's `features_at()` (None = no bar), `alerted` = a news alert was stored.
+    `bond` = bond_reaction() for a BOND_TYPES row (display only; a re-judge keeps the stored one)."""
     et = ev["event_type"]
     row = _watch_row(ev, market, direction, level, report_date, watch_read(et, market))
     row["series"] = own_day_series(et, merge_series(watch_series_names(et, market), (old or {}).get("series"), fresh, True))
@@ -1436,6 +1460,8 @@ def judged_watch_row(ev: dict, market: str, direction: str, level: str, report_d
         row["close_against"] = z < 0 if crowd_sign(direction) == 1 else z > 0
     row["verdict"], row["strict"] = watch_verdict(row["close_z"], direction, nc["cls"], fm)
     row["alerted"], row["judged_at"] = alerted, now
+    if et in BOND_TYPES:
+        row["bond_close"] = bond if bond is not None else (old or {}).get("bond_close")
     return row
 
 
@@ -1780,8 +1806,8 @@ _COT_ALERT_UPSERT_SQL = (
 _COT_ALERTS_SENT_SQL = "UPDATE mi_cot_alerts SET sent_at = NOW() WHERE id = ANY($1::int[])"
 _COT_WATCH_COLS = ("event_date", "event_type", "market", "release_et", "direction", "level", "report_date", "read",
                    "crowd_outcome", "series", "forecast_seen_at", "news_class", "surprise_z", "first_minute", "close_z",
-                   "close_against", "verdict", "strict", "alerted", "judged_at")
-_COT_WATCH_JSON = ("series", "first_minute")
+                   "close_against", "verdict", "strict", "alerted", "judged_at", "bond_close")
+_COT_WATCH_JSON = ("series", "first_minute", "bond_close")
 _COT_WATCH_UPSERT_SQL = (
     f"INSERT INTO mi_cot_news_watch ({', '.join(_COT_WATCH_COLS)}) VALUES ("
     + ", ".join(f"${i + 1}{'::jsonb' if c in _COT_WATCH_JSON else ''}" for i, c in enumerate(_COT_WATCH_COLS))
@@ -2791,6 +2817,17 @@ async def _watch_judge(io: Io, today: date, now: datetime, nw: dict, ctx: dict, 
         exp.update(e_exp)
         surprises.update(e_sur)
         nw["errors"].update(e_err)
+        bond = None
+        if types & BOND_TYPES:      # the 10-year notes' close: the alert path's bars when it read them, else one read
+            try:
+                nb = (ctx.get("bars") or {}).get(BOND_MARKET)
+                if nb is None:
+                    nb = await _cached(cache, ("daily", BOND_MARKET), io.daily_bars, ticker_of(BOND_MARKET))
+                bond = bond_reaction(features_at(nb, today))
+            except Exception as e:  # loud-ok: recorded; the card says "not read" and nothing else changes
+                nw["errors"]["bond"] = _err_text(e)
+                bond = bond_reaction(None, _err_text(e))
+            nw["bond"] = bond.get("move") or bond["status"]
         for m, ev_rows in evs.items():
             direction, level = setups[m]
             feat = feats.get(m)
@@ -2808,7 +2845,8 @@ async def _watch_judge(io: Io, today: date, now: datetime, nw: dict, ctx: dict, 
                 rows.append(judged_watch_row(
                     {"event_date": today, "event_type": et, "release_et": r.get("release_et")}, m, direction, level,
                     ctx["report"], old.get((et, m)), lookup_expectation(exp, today, et),
-                    news_class(et, m, direction, today, surprises), fm, feat, m in ctx["alerted"], now))
+                    news_class(et, m, direction, today, surprises), fm, feat, m in ctx["alerted"], now,
+                    bond if et in BOND_TYPES else None))
     await io.replace_watch(today, today, rows)
     nw["judged"] = len(rows)
     nw["verdicts"] = {v: sum(1 for r in rows if r["verdict"] == v) for v in sorted({r["verdict"] for r in rows})}

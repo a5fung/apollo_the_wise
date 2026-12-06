@@ -5803,6 +5803,7 @@ async def initialize_schema() -> None:
         # no entry / sizing / order / safeguard path. Idempotent (`_COT_FAMILY_DDL`, end of this file). Owner doc:
         # docs/setups/cot_family.md §Live alerts.
         await conn.execute(_COT_FAMILY_DDL)
+        await conn.execute(_COT_FAMILY_COLUMNS_DDL)     # 2026-12-06: mi_cot_news_watch.bond_close (display only)
 
         # ── One-time cleanup: delete auto-generated descriptions for tickers ──
         # that now have authoritative static entries in universe.py.
@@ -21516,6 +21517,12 @@ _COT_FAMILY_DDL = """
         alerted          BOOLEAN,                     -- a news alert row exists for this market and day (the live, looser rule)
         judged_at        TIMESTAMPTZ,
         updated_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        bond_close       JSONB,                       -- 2026-12-06: 10-year notes' close on a CPI / PCE / ISM prices / FOMC day; display only
         PRIMARY KEY (event_date, event_type, market)
     );
+"""
+# Columns added to the COT tables after their first install (the CREATE above carries them for a new install).
+# ADD COLUMN IF NOT EXISTS on the family's own table only: idempotent, nothing dropped or rewritten.
+_COT_FAMILY_COLUMNS_DDL = """
+    ALTER TABLE mi_cot_news_watch ADD COLUMN IF NOT EXISTS bond_close JSONB;
 """

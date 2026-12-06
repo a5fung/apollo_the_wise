@@ -6,7 +6,7 @@ the news_sign / release_label of main BEFORE these changes. Each test checks tha
 identically and that the change itself is exactly the derived set (so it fails on the old code).
 """
 import json
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 from agents.market_intelligence import cot_family as cf
@@ -137,3 +137,90 @@ def test_every_fomc_surface_says_rate_only():
     assert "('FOMC', 'US', 'Fed rate decision — rate only, statement not read', 'fed'," in sql
     # display only: the classes are the ones main gave
     assert hot["class"] == "WITH" and inl["class"] == "INLINE"
+
+
+# ── item 3: the 10-year notes' close on an inflation / Fed day, recorded on the card and read by nothing ──
+from tests.test_cot_family import (AFTER_CLOSE, WED, FakeIo, _daily_io, _fx, _no_real_send, _run,  # noqa: E402,F401
+                                   bars_to)
+
+
+def _cpi_day(notes_close):
+    io = _daily_io()                                    # gold set up short; CPI 08:30 ET; gold closed DOWN (an alert)
+    io.minutes["GC=F"] = [(datetime(2026, 11, 11, 8, 29, tzinfo=cf._ET), 100.0),
+                          (datetime(2026, 11, 11, 8, 30, tzinfo=cf._ET), 101.0)]
+    io.fx = [_fx("Inflation Rate MoM", "0.4%", "0.2%")]
+    if notes_close is not None:
+        io.bars["ZN=F"] = bars_to(WED, notes_close)
+    res = _run(cf.run_daily(WED, io, AFTER_CLOSE))
+    return io, res
+
+
+def _strip_bond(rows):
+    return {k: {c: v for c, v in r.items() if c != "bond_close"} for k, r in rows.items()}
+
+
+def test_the_bond_close_is_recorded_on_the_card_and_changes_nothing_else():
+    down, r_down = _cpi_day(99.0)                       # notes price down 0.5 of a range = yields up
+    up, r_up = _cpi_day(101.0)
+    row_d, row_u = down.watch[(WED, "CPI", "gold")], up.watch[(WED, "CPI", "gold")]
+    assert row_d["bond_close"]["text"] == "10-year notes closed down 0.50 of a day's range (yields up)"
+    assert row_u["bond_close"]["text"] == "10-year notes closed up 0.50 of a day's range (yields down)"
+    assert row_d["bond_close"]["move"] == "down" and row_d["bond_close"]["z"] == -0.5
+    # flipping the notes changes no alert, message, class, verdict or audit outcome
+    assert down.alerts == up.alerts and down.sent == up.sent and len(down.sent) == 1
+    assert _strip_bond(down.watch) == _strip_bond(up.watch)
+    assert r_down["alerts"] == r_up["alerts"] == 1 and r_down["problems"] == r_up["problems"] == []
+    assert "10-year" not in down.sent[0]                  # Telegram is untouched: the card only
+
+
+def test_a_notes_read_failure_is_recorded_never_paged_and_the_card_says_not_read():
+    io = _daily_io()
+    io.fx = [_fx("Inflation Rate MoM", "0.4%", "0.2%")]
+    io.bar_fail = {"ZN=F"}
+    res = _run(cf.run_daily(WED, io, AFTER_CLOSE))
+    assert res["problems"] == [] and res["alerts"] == 1
+    assert "bond" in res["news_watch"]["errors"]
+    b = io.watch[(WED, "CPI", "gold")]["bond_close"]
+    assert b["status"] == "not read" and b["text"] == "10-year notes: not read today"
+    io2 = _daily_io()                                    # no ZN=F bars served at all: an honest "no bar"
+    io2.fx = [_fx("Inflation Rate MoM", "0.4%", "0.2%")]
+    _run(cf.run_daily(WED, io2, AFTER_CLOSE))
+    assert io2.watch[(WED, "CPI", "gold")]["bond_close"]["status"] == "no bar"
+
+
+def test_only_the_four_rates_types_carry_it_and_other_days_read_no_notes():
+    assert cf.BOND_TYPES == {"CPI", "PCE", "ISM_PRICES", "FOMC"}
+    io = _daily_io()
+    io.cal = [{"event_date": WED, "event_type": "NFP", "release_et": datetime(2026, 11, 11, 8, 30, tzinfo=cf._ET),
+               "source": "s"}]
+    io.fx = [_fx("Non Farm Payrolls", "250K", "150K")]
+    _run(cf.run_daily(WED, io, AFTER_CLOSE))
+    assert io.watch[(WED, "NFP", "gold")]["bond_close"] is None and "ZN=F" not in io.bar_calls
+
+
+def test_a_rejudged_row_keeps_its_stored_bond_close():
+    ev = {"event_date": WED, "event_type": "CPI", "release_et": None}
+    stored = cf.bond_reaction(cf.features_at(bars_to(WED, 99.0), WED))
+    old = {"series": [], "forecast_seen_at": None, "bond_close": stored}
+    row = cf.judged_watch_row(ev, "gold", "short", "main", WED, old, None, {"cls": "UNKNOWN", "z": None},
+                              {"status": "not read"}, cf.features_at(bars_to(WED, 99.0), WED), False, AFTER_CLOSE)
+    assert row["bond_close"] == stored
+    nfp = cf.judged_watch_row({**ev, "event_type": "NFP"}, "gold", "short", "main", WED, old, None,
+                              {"cls": "UNKNOWN", "z": None}, {"status": "not read"}, None, False, AFTER_CLOSE, stored)
+    assert nfp["bond_close"] is None
+
+
+def test_the_column_is_added_idempotently_to_the_familys_own_table_at_init():
+    import re
+    from agents.market_intelligence import db
+    stmts = [s.strip() for s in db._COT_FAMILY_COLUMNS_DDL.split(";") if s.strip()]
+    assert stmts == ["ALTER TABLE mi_cot_news_watch ADD COLUMN IF NOT EXISTS bond_close JSONB"]
+    assert re.search(r"^\s+bond_close\s+JSONB,", db._COT_FAMILY_DDL, re.M)          # a new install has it too
+    # source-pin-ok: that the schema init EXECUTES this DDL is decidable only from its source (the _COT_FAMILY_DDL precedent)
+    assert "await conn.execute(_COT_FAMILY_COLUMNS_DDL)" in (REPO / "agents" / "market_intelligence" / "db.py").read_text()
+
+
+def test_the_export_ships_bond_close_without_needing_the_column():
+    sql = (REPO / "scripts" / "export_cot_snapshot.sql").read_text()
+    assert "'bond_close', to_jsonb(nw) -> 'bond_close'," in sql and "nw.bond_close" not in sql
+    assert "`bond_close`" in (REPO / "docs" / "architecture" / "cot_snapshot.md").read_text()

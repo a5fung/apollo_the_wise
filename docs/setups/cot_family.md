@@ -215,7 +215,8 @@ meeting ahead. With only 2026-11-29 in it, it goes red on 2026-12-21 unless the 
 **Tables:** `mi_cot_nets_weekly` (CFTC nets cache), `mi_cot_weeks` (report week, known_from, message sent),
 `mi_cot_index_weekly` (report_date, market, comm, lspec, sspec, setup, close_setup), `mi_cot_calendar` (scheduled
 events), `mi_cot_alerts` (one row per alert day / market / direction / kind, with entry, stop and the two labels),
-`mi_cot_news_watch` (the news watch above: one row per session day / event / market).
+`mi_cot_news_watch` (the news watch above: one row per session day / event / market; since 2026-12-06 its
+`bond_close` holds the 10-year notes' close on CPI / PCE / ISM prices paid / FOMC rows, display only).
 
 **Failure handling:** one market's error never stops the rest: the readable markets alert and send first. Then any
 of these raises AFTER the audit row, which pages: ANY set-up market with no bar today or a failed read (nothing
@@ -299,6 +300,34 @@ serves a market 1-20 bars instead of its ~65 is skipped for that market without 
 - A federal-holiday week moves the CFTC release; the daily job picks it up the day it lands.
 
 ## Change log
+
+### 2026-12-06 — the 10-year notes' close is recorded on inflation / Fed news days (record + display only)
+
+**Trigger**: the 12-06 news-gap check (gap G9): his narrowed reading of a metals / Australian Dollar failure needs
+bonds selling off on the inflation news; we recorded no bond reaction at all. Whether to make that a CONDITION of the
+failure rule (G6) is his call and is NOT built here.
+
+**What**: on a day with a CPI, PCE, ISM prices paid or FOMC release for any set-up market, the news watch records how
+the 10-Year Note (ZN=F) closed that session — `bond_close` {status, move up / down / flat, z in day-ranges, close,
+prev_close, text "10-year notes closed down 0.45 of a day's range (yields up)"} — on each judged row of those four
+types (new nullable column `mi_cot_news_watch.bond_close`; `ADD COLUMN IF NOT EXISTS` at schema init), and the export
+ships it on the news-watch entry. Source: the same `fetch_daily_bars` the family reads for every market; the alert
+path's bars are reused when notes are a set-up or a peer that day, else ONE more Yahoo daily read, inside the news
+watch (after the alerts are stored and sent). A failed read is recorded (`news_watch.errors.bond`, card "not read"),
+never paged. A re-judged pending row keeps the stored value.
+
+**Evidence**: none needed — nothing reads it. `tests/test_cot_gaps_1206.py` flips the notes' close (down vs up) on a CPI
+alert day and asserts the alerts, the Telegram text, every news-watch field but `bond_close` and the audit outcome are
+identical; a growth day (jobs) carries none and reads no notes.
+
+**Anticipated effect** (BASELINE: no bond field anywhere): judged CPI / PCE / ISM prices / FOMC rows carry the notes'
+close; one more Yahoo request on about 4 days a month. Telegram is unchanged. The page shows it only once
+portfolio-app2 prints the field (`cot_view.watch_lines`, not in this repo). No orders, no sizing.
+
+**Reversion-flag**: NEW (additive).
+
+**Status**: built on branch `cot-gaps-1206`, not deployed; deploy scope market-agent AND execution (`db.py` is in
+`scripts/exec_loaded_modules.txt`; the column is added at market-agent boot), plus a server `git pull` for the SQL.
 
 ### 2026-12-06 — the FOMC read says "rate only — statement not read" (display only)
 

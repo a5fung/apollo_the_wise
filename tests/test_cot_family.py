@@ -613,7 +613,10 @@ def test_daily_alert_end_to_end_with_both_labels():
     assert (row["comm"], row["lspec"], row["sspec"]) == (3, 97, 96) and row["sent"] is True
     assert "GOLD SHORT — " in io.sent[0] and "alert: news (CPI)" in io.sent[0] and "news vs consensus: bearish Gold" in io.sent[0]
     assert [a[0] for a in io.audits] == ["cot_daily"] and "alerts 1" in io.audits[0][1]
-    assert "DX-Y.NYB" not in io.bar_calls and set(io.bar_calls) == {"GC=F", "SI=F", "PL=F", "PA=F"}   # the market + its peers only
+    # the alert path reads the market + its peers only; on a CPI day the news watch then reads the 10-year notes once
+    # (the bond reaction, 2026-12-06), AFTER the alert was stored and sent
+    assert "DX-Y.NYB" not in io.bar_calls and set(io.bar_calls[:-1]) == {"GC=F", "SI=F", "PL=F", "PA=F"}
+    assert io.bar_calls[-1] == "ZN=F" and io.bar_calls.count("ZN=F") == 1
 
 
 def test_a_wednesday_alert_uses_the_week_known_before_wednesday():
@@ -1900,7 +1903,7 @@ def test_the_real_watch_writer_deletes_then_inserts_in_one_transaction_with_obje
     assert [e[0] for e in log] == ["begin", "execute", "executemany", "commit"]
     assert log[1][1] == cf._COT_WATCH_DELETE_SQL and log[1][2] == (THU, THU)
     sql, binds = log[2][1], log[2][2]
-    assert sql == cf._COT_WATCH_UPSERT_SQL and len(binds) == 1 and len(binds[0]) == len(cf._COT_WATCH_COLS) == 20
+    assert sql == cf._COT_WATCH_UPSERT_SQL and len(binds) == 1 and len(binds[0]) == len(cf._COT_WATCH_COLS) == 21   # + bond_close (2026-12-06)
     b = dict(zip(cf._COT_WATCH_COLS, binds[0]))
     assert isinstance(b["series"], list) and isinstance(b["first_minute"], dict)        # objects: the jsonb codec encodes them
     assert b["forecast_seen_at"] == _t(17, 15) and b["verdict"] is None and b["close_z"] is None
