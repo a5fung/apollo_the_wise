@@ -43,6 +43,7 @@ async def test_reads_closed_paper_trades_from_live_trades(monkeypatch):
     sql = " ".join(seen["sql"].split())
     assert "FROM mi_live_trades" in sql and "mi_paper_trades" not in sql
     assert "account_mode = 'paper'" in sql and "status = 'closed'" in sql
+    assert "pnl_attribution IS NULL" in sql
     assert "(closed_at AT TIME ZONE 'America/New_York')::date >= $1" in sql
     assert seen["args"] == (date(2026, 11, 29),)
     assert out["total_closed"] == 3

@@ -2281,6 +2281,7 @@ async def _aggregate_paper_trades(window_start: date) -> dict:
     total_closed 0 every week while breakout v1 closed paper trades — the weekly narrative flagged the
     mismatch two weeks running. Windowed on the CLOSE date (ET), the same question as the losers list.
     `total_pnl` is dollars on this table, so the field is `total_pnl_dollars`, not a percent.
+    Bug-attributed trades (pnl_attribution set) are excluded, as on every methodology read.
     """
     from agents.market_intelligence.db import get_pool
 
@@ -2292,6 +2293,7 @@ async def _aggregate_paper_trades(window_start: date) -> dict:
             WHERE account_mode = 'paper'
               AND status = 'closed'
               AND closed_at IS NOT NULL
+              AND pnl_attribution IS NULL
               AND (closed_at AT TIME ZONE 'America/New_York')::date >= $1
             ORDER BY closed_at DESC
         """, window_start)
