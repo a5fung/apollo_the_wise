@@ -283,6 +283,11 @@ serves a market 1-20 bars instead of its ~65 is skipped for that market without 
   news items that can disagree (headline stronger, prices cooler); each item states its own read, but the ONE
   alert-level label takes "with the crowd" over "against" when both are present (the existing rule for any day
   with two events) — on an ISM day that now happens by construction, so read the items, not the single label.
+- **FOMC = the rate only (2026-12-06).** The Fed day is read on the decided rate vs its forecast; nothing reads the
+  statement, the projections or the press conference, and no input in the family could (no model call, no text
+  source). A fully priced move reads "in line", so the row can only read bullish / bearish on a rate surprise. Every
+  surface names it "US Fed rate decision — rate only, statement not read". Reading the statement's tone would be a new
+  paid model call: the operator's call, with its price.
 - **Copper / platinum on rates news (2026-12-06).** They read like gold / silver on US inflation releases (CPI, PPI,
   PCE, ISM prices paid) and the Fed rate; that sign is our reading of his grouping, not a research finding. Copper keeps
   the OPPOSITE sign on growth data (stronger = more demand = bullish), so on a day with both (GDP + PCE, ISM headline +
@@ -294,6 +299,31 @@ serves a market 1-20 bars instead of its ~65 is skipped for that market without 
 - A federal-holiday week moves the CFTC release; the daily job picks it up the day it lands.
 
 ## Change log
+
+### 2026-12-06 — the FOMC read says "rate only — statement not read" (display only)
+
+**Trigger**: the 12-06 news-gap check (gap G8): for FOMC Wed 12-09 a 25 bp hike is priced in and the statement is what
+matters on his reading; our FOMC rows read the rate vs forecast only, so an in-line decision reads "in line" and a
+reader could take that as the whole verdict on the day.
+
+**What**: the mechanism was checked first — no existing input reads the statement, the projections or the press
+conference (the FOMC type is one series, `Fed Interest Rate Decision`; `cot_family.py` makes no model call). No paid
+model call is added. The release name becomes "US Fed rate decision — rate only, statement not read"
+(`RELEASE_NAMES`; mirrored in `newsdef` in `scripts/export_cot_snapshot.sql`), so the Telegram item line, the alert
+headline, the news-watch sentence, the Friday confirmation's release list and the page's card head all say it. Words
+only: the class, z, verdict and the alert rule are unchanged.
+
+**Evidence**: none needed (words). `tests/test_cot_gaps_1206.py`: the release labels of main differ in FOMC only; each
+surface carries the words; the classes are main's.
+
+**Anticipated effect** (BASELINE: "US Fed rate decision: the Fed rate 4.25% vs 4.25% forecast → in line with forecast:
+no read either way for Gold"): the same line reads "US Fed rate decision — rate only, statement not read: …". Old
+alerts get the new name from the export too. No orders, no sizing.
+
+**Reversion-flag**: NEW (words).
+
+**Status**: built on branch `cot-gaps-1206`, not deployed; deploy scope market-agent plus a server `git pull` for the
+SQL. The stored 12-09 watch sentences are rewritten by the next `cot_daily` run.
 
 ### 2026-12-06 — copper and platinum read like gold / silver on US inflation news and the Fed rate (single-case reasoning)
 

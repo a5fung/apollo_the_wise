@@ -103,3 +103,37 @@ def test_copper_and_platinum_cards_now_carry_the_watch_sentence_for_fomc_and_cpi
         assert cf.why_words("CPI", m, -1.0).endswith(f"→ bullish {cf.name_of(m).title()}")
     assert cf.why_words("ISM", "copper", 1.0).endswith("→ bullish Copper")           # growth: unchanged (demand)
     assert cf.why_words("NFP", "platinum", 1.0) == "" and cf.why_words("CPI", "palladium", 1.0) == ""
+
+
+# ── item 2: the FOMC read is the rate only; every surface says the statement is not read ──
+FOMC_LABEL = "US Fed rate decision — rate only, statement not read"
+FED = date(2026, 12, 9)
+
+
+def test_release_labels_differ_from_main_only_for_fomc():
+    old = REPLAY["main_release_label"]
+    assert {et for et, lab in old.items() if cf.release_label(et) != lab} == {"FOMC"}
+    assert old["FOMC"] == "US Fed rate decision" and cf.release_label("FOMC") == FOMC_LABEL
+
+
+def test_every_fomc_surface_says_rate_only():
+    def fx(actual):
+        return cf.surprises_from_fx([{"date": "2026-12-09T19:00:00.000Z", "name": "Fed Interest Rate Decision",
+                                      "actual": actual, "forecast": "4.25%", "previous": "4%"}])
+    rate, flat = fx("4.5%"), fx("4.25%")
+    # the Telegram item line, for a surprise and for an in-line (fully priced) decision
+    hot = cf.news_item("FOMC", "gold", "long", cf.news_class("FOMC", "gold", "long", FED, rate), {"status": "ok"})
+    inl = cf.news_item("FOMC", "gold", "long", cf.news_class("FOMC", "gold", "long", FED, flat), {"status": "ok"})
+    assert hot["text"].startswith(FOMC_LABEL + ": the Fed rate 4.5% vs 4.25% forecast")
+    assert inl["text"].startswith(FOMC_LABEL + ":")
+    assert inl["text"].endswith("in line with forecast: no read either way for Gold")
+    # the headline of a news failure names it the same way
+    a = {"market": "gold", "direction": "long", "kinds": ["news"], "z": 0.8, "news_class": "WITH",
+         "first_minute": {"status": "ok", "move": 0.3}, "news_detail": [hot]}
+    assert cf.alert_verdict(a) == ("0", f"NEWS FAILURE: bearish news ({FOMC_LABEL}), first move down, closed UP")
+    # the news-watch sentence and the export's card head
+    assert cf.crowd_outcome_words("FOMC", "gold", "long", []).startswith(FOMC_LABEL + ":")
+    sql = (REPO / "scripts" / "export_cot_snapshot.sql").read_text()
+    assert "('FOMC', 'US', 'Fed rate decision — rate only, statement not read', 'fed'," in sql
+    # display only: the classes are the ones main gave
+    assert hot["class"] == "WITH" and inl["class"] == "INLINE"

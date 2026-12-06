@@ -957,7 +957,9 @@ RELEASE_NAMES: dict[str, tuple[str, str]] = {        # event type -> (whose, whi
     "CPI": ("US", "CPI inflation"), "PPI": ("US", "PPI producer prices"), "PCE": ("US", "PCE inflation"),
     "NFP": ("US", "jobs report"), "RETAIL": ("US", "retail sales"), "GDP": ("US", "GDP"),
     "ISM": ("US", "ISM PMI"), "ISM_PRICES": ("US", "ISM prices paid"),
-    "FOMC": ("US", "Fed rate decision"), "FED_MINUTES": ("US", "Fed meeting minutes"),
+    # 2026-12-06: the FOMC read is the RATE vs forecast only; nothing reads the statement or the projections, so the
+    # name says so on every surface (Telegram line, headline, watch sentence, the page's card head via the export)
+    "FOMC": ("US", "Fed rate decision — rate only, statement not read"), "FED_MINUTES": ("US", "Fed meeting minutes"),
     "EIA_PETRO": ("US", "EIA weekly oil stocks"), "EIA_NATGAS": ("US", "EIA weekly gas storage"),
     "WASDE": ("US", "USDA WASDE crop report"), "USDA_EXPORTS": ("US", "USDA weekly export sales"),
     "OPEC": ("OPEC+", "meeting"),

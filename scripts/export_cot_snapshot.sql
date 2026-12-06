@@ -111,7 +111,7 @@ newsdef(event_type, country, release, family, cause_up, cause_down) AS (
         ('EIA_NATGAS', 'US', 'EIA weekly gas storage', 'gas_stocks', 'a bigger US gas storage build (or smaller draw) than expected', 'a smaller US gas storage build (or bigger draw) than expected'),
         ('EIA_PETRO', 'US', 'EIA weekly oil stocks', 'oil_stocks', 'a bigger US stock build (or smaller draw) than expected', 'a smaller US stock build (or bigger draw) than expected'),
         ('FED_MINUTES', 'US', 'Fed meeting minutes', NULL, NULL, NULL),
-        ('FOMC', 'US', 'Fed rate decision', 'fed', 'a higher Fed rate than expected', 'a lower Fed rate than expected'),
+        ('FOMC', 'US', 'Fed rate decision — rate only, statement not read', 'fed', 'a higher Fed rate than expected', 'a lower Fed rate than expected'),
         ('GDP', 'US', 'GDP', 'growth', 'stronger US growth', 'weaker US growth'),
         ('ISM', 'US', 'ISM PMI', 'growth', 'stronger US business activity', 'weaker US business activity'),
         ('ISM_PRICES', 'US', 'ISM prices paid', 'inflation', 'hotter US business input prices', 'cooler US business input prices'),
