@@ -288,8 +288,8 @@ serves a market 1-20 bars instead of its ~65 is skipped for that market without 
   alert-level label takes "with the crowd" over "against" when both are present (the existing rule for any day
   with two events) — on an ISM day that now happens by construction, so read the items, not the single label.
 - **Heating oil on his close list is his discretion (2026-12-06, not built).** Three weeks running he lists heating oil
-  as a close long while its Large Specs sit past the close rule's 15 band on HIS OWN heat-map numbers (29 / 27, 26, then
-  42 for the 12-01 report; ours 92 / 46 / 0). The rule cannot reproduce it without moving the band it was fit on
+  as a close long while its Large Specs sit past the close rule's 15 band on HIS OWN published heat-map numbers (all three reports, the latest above 40;
+  ours 92 / 46 / 0). The rule cannot reproduce it without moving the band it was fit on
   (11-16 study: a plateau from 15 to 40, and 42 is outside even that), so heating oil stays off our close list and gets
   no daily watch. A criteria change would need the close-rule study rerun and his sign-off.
 - **USDA monthly fats and oils report (2026-12-06) is a rule and an inference.** Which report his 12-01 after-close
@@ -323,8 +323,8 @@ markets and misses only heating oil (Large Specs 42).
 
 **What**: a Known-limits line. No criterion, band or market changes.
 
-**Evidence**: his own numbers fail the rule (Large Specs 29 / 27, 26, 42 over three reports vs the ≤ 15 band; the
-11-16 study's plateau ends at 40). Adding it would be a fit to his discretion, not a rule.
+**Evidence**: his own published figures fail the rule (Large Specs past the ≤ 15 band on all three reports, the
+latest above the 11-16 study's plateau end of 40). Adding it would be a fit to his discretion, not a rule.
 
 **Anticipated effect**: none (documentation).
 
@@ -356,7 +356,8 @@ Keying: the stored US / Australian answers of 11-17 plus the export-sales, OPEC 
 exactly, and prod's stored calendar 11-28..12-12 re-keys identically (`tests/test_cot_gaps_1206.py`).
 
 **Anticipated effect**: about one more soybean oil news day a month: a set-up soybean oil market that closes against
-the crowd on the session after the report now alerts as a news failure (no consensus read, first minute "no bar"),
+the crowd on the session after the report now alerts, labelled "the news had no clear read (a failure by the live rule
+only)" — rank 2, under "No failure" in the Daily message — because there is no consensus read (first minute "no bar"),
 and the Friday confirmation sees the day. Next one: release Mon 2027-01-04 → session Tue 01-05. No orders, no sizing.
 
 **Reversion-flag**: NEW (additive).
@@ -409,8 +410,8 @@ only: the class, z, verdict and the alert rule are unchanged.
 surface carries the words; the classes are main's.
 
 **Anticipated effect** (BASELINE: "US Fed rate decision: the Fed rate 4.25% vs 4.25% forecast → in line with forecast:
-no read either way for Gold"): the same line reads "US Fed rate decision — rate only, statement not read: …". Old
-alerts get the new name from the export too. No orders, no sizing.
+no read either way for Gold"): the same line reads "US Fed rate decision — rate only, statement not read: …". Stored
+alerts keep the name they were stored with (the export prefers a stored `release`); none were stored for FOMC. No orders, no sizing.
 
 **Reversion-flag**: NEW (words).
 
