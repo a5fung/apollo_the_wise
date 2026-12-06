@@ -3402,3 +3402,7 @@ Recorded: ONT 2026-11-05 added to `docs/methodology/operator_labelled_eps.md` (a
 ## 2026-12-06 — the sealed 2025-26 test's trigger is re-pointed (his ruling, #710)
 - The question: #710 waited (his 10-25 "1") for an entry and an exit that reproduce Qullamaggie's trades; every registered route ran and failed or is short of data (`docs/analysis/710_trigger_reachability_2026-12-06.md`). A: keep waiting; B: run the sealed test once a full rule set beats the scoreboard anchor (his 236 calls through our current buy and sell rules: +0.64R, 1.85x).
 - His answer: "b since there's no way to meet a". #710's trigger now reads B; nothing runs on the sealed data until a full rule set beats that anchor.
+
+## 2026-12-06 — COT family: the bonds-down-on-inflation-news failure is Shapiro's current read, not a rule (his ruling, #727)
+- The question: the 12-06 issue counts a metals / AUD news failure only when bonds sell off on inflation news and metals still rise; adopt it as the detection rule (4 of this week's alerts would not count) or keep the current rule?
+- His answer: "no, that's only the current read". The detection rule stays as is; the 10-year notes' close stays display only (#727 bond_close).
