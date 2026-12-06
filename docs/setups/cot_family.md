@@ -290,7 +290,7 @@ serves a market 1-20 bars instead of its ~65 is skipped for that market without 
 - **Heating oil on his close list is his discretion (2026-12-06, not built).** Three weeks running he lists heating oil
   as a close long while its Large Specs sit past the close rule's 15 band on HIS OWN published heat-map numbers (all three reports, the latest above 40;
   ours 92 / 46 / 0). The rule cannot reproduce it without moving the band it was fit on
-  (11-16 study: a plateau from 15 to 40, and 42 is outside even that), so heating oil stays off our close list and gets
+  (11-16 study: a plateau from 15 to 40, and his latest figure is above even that), so heating oil stays off our close list and gets
   no daily watch. A criteria change would need the close-rule study rerun and his sign-off.
 - **USDA monthly fats and oils report (2026-12-06) is a rule and an inference.** Which report his 12-01 after-close
   soybean oil trigger was is OUR inference (the NASS Fats and Oils stocks report is the USDA soybean-oil stocks
@@ -319,7 +319,7 @@ serves a market 1-20 bars instead of its ~65 is skipped for that market without 
 
 **Trigger**: the 12-06 scoring (`~/cmr_lab/docs/score_week_2026-12-06.md`, gap G3): heating oil is missing from our close
 list for the third week. The blind check ran the live close rule on HIS published numbers: it flags 4 of his 5 close
-markets and misses only heating oil (Large Specs 42).
+markets and misses only heating oil (Large Specs above the band).
 
 **What**: a Known-limits line. No criterion, band or market changes.
 
@@ -362,7 +362,7 @@ and the Friday confirmation sees the day. Next one: release Mon 2027-01-04 → s
 
 **Reversion-flag**: NEW (additive).
 
-**Status**: built on branch `cot-gaps-1206`, not deployed; deploy scope market-agent plus a server `git pull` for the
+**Status**: deployed 2026-12-06 (b528a3fe, market-agent && execution; verify Wed 12-09 FOMC / Thu 12-10 CPI per PLAN #727); deploy scope market-agent plus a server `git pull` for the
 SQL. Rows arrive with the next Monday full refresh after deploy.
 
 ### 2026-12-06 — the 10-year notes' close is recorded on inflation / Fed news days (record + display only)
@@ -390,7 +390,7 @@ portfolio-app2 prints the field (`cot_view.watch_lines`, not in this repo). No o
 
 **Reversion-flag**: NEW (additive).
 
-**Status**: built on branch `cot-gaps-1206`, not deployed; deploy scope market-agent AND execution (`db.py` is in
+**Status**: deployed 2026-12-06 (b528a3fe, market-agent && execution; verify Wed 12-09 FOMC / Thu 12-10 CPI per PLAN #727); deploy scope market-agent AND execution (`db.py` is in
 `scripts/exec_loaded_modules.txt`; the column is added at market-agent boot), plus a server `git pull` for the SQL.
 
 ### 2026-12-06 — the FOMC read says "rate only — statement not read" (display only)
@@ -415,7 +415,7 @@ alerts keep the name they were stored with (the export prefers a stored `release
 
 **Reversion-flag**: NEW (words).
 
-**Status**: built on branch `cot-gaps-1206`, not deployed; deploy scope market-agent plus a server `git pull` for the
+**Status**: deployed 2026-12-06 (b528a3fe, market-agent && execution; verify Wed 12-09 FOMC / Thu 12-10 CPI per PLAN #727); deploy scope market-agent plus a server `git pull` for the
 SQL. The stored 12-09 watch sentences are rewritten by the next `cot_daily` run.
 
 ### 2026-12-06 — copper and platinum read like gold / silver on US inflation news and the Fed rate (single-case reasoning)
@@ -454,7 +454,7 @@ month. No orders, no sizing.
 
 **Reversion-flag**: REFINEMENT of the 2026-11-15 sign table (the research's a-priori 0 for these two markets).
 
-**Status**: built on branch `cot-gaps-1206`, not deployed; deploy scope market-agent (`cot_family.py` is not in
+**Status**: deployed 2026-12-06 (b528a3fe, market-agent && execution; verify Wed 12-09 FOMC / Thu 12-10 CPI per PLAN #727); deploy scope market-agent (`cot_family.py` is not in
 `scripts/exec_loaded_modules.txt`) plus a server `git pull` for the SQL.
 
 ### 2026-12-02 — daily alert reads verdict first (operator: "really hard to pick up what the news failure is")
@@ -558,7 +558,7 @@ prices-paid number and mapping are new, not the research's).
 
 **Reversion-flag**: NEW (additive; the existing events are untouched).
 
-**Status**: built on branch `cot-ism-1201`, not deployed; deploy scope market-agent. ISM comes with the daily read of
+**Status**: deployed (live on prod by 2026-12-06, b528a3fe); deploy scope market-agent. ISM comes with the daily read of
 the US page (no full refresh needed). Services for November is Thu 2026-12-03 10:00 ET.
 
 ### 2026-11-27 — news lines say whose release, the figures and why (operator: "what GDP, US GDP or Australia GDP, why is it bearish ... compare to what")
@@ -590,7 +590,7 @@ reproduce) and `scripts/probes/_cot_newsfacts_backfill_1127/backfill_1125.sql` w
 the export's; aborts unless 9 alerts / 16 items change; dry-run on a local Postgres 16: 9 / 16, a rerun changes nothing,
 a tampered z aborts).
 
-**Reversion-flag**: NEW (additive words). **Status**: built, not deployed; scope `market-agent` only (`cot_family.py` is
+**Reversion-flag**: NEW (additive words). **Status**: deployed (live on prod by 2026-12-06, b528a3fe); scope `market-agent` only (`cot_family.py` is
 not in `scripts/exec_loaded_modules.txt`; `db.py` untouched) plus a server `git pull` for the SQL, then a portfolio-app2 push.
 
 ### 2026-11-25 — news watch: each set-up card lists the news to watch for and its verdict (operator "Ok", display only)
@@ -651,7 +651,7 @@ keep expanding the sources (the STANDING STEP under "Sources" above).
 
 **Reversion-flag**: NEW (additive; the existing events are untouched).
 
-**Status**: built on branch `cot-news-sources`, not deployed; deploy scope market-agent. The OPEC+, export sales and
+**Status**: deployed (live on prod by 2026-12-06, b528a3fe); deploy scope market-agent. The OPEC+, export sales and
 Australian CPI rows are written by the next full calendar refresh (Monday's 17:15 run, before that day's alerts are
 judged); PCE comes with the daily read. So this week's Australian CPI (session Wed 11-25) and export sales (Fri 11-27)
 are watched only if it is deployed before Mon 11-23 17:15 ET; PCE needs it before Wed 11-25 17:15 ET.

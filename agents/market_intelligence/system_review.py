@@ -2279,7 +2279,8 @@ async def _aggregate_paper_trades(window_start: date) -> dict:
 
     2026-12-06: this read the legacy mi_paper_trades table (last row 2026-04-14), so it reported
     total_closed 0 every week while breakout v1 closed paper trades — the weekly narrative flagged the
-    mismatch two weeks running. Windowed on the CLOSE date (ET), the same question as the losers list.
+    mismatch two weeks running. Windowed on the CLOSE date (ET) — unlike the losers list and the best / worst reviews, which window on
+    the ALERT date across both books.
     `total_pnl` is dollars on this table, so the field is `total_pnl_dollars`, not a percent.
     Bug-attributed trades (pnl_attribution set) are excluded, as on every methodology read.
     """

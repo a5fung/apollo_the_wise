@@ -2816,18 +2816,19 @@ reviews:
     can_fire:
       predicate_runs: "2026-12-06 - re-pointed to trips after 2026-12-01; same table and event types that returned 1 on 2026-11-12, so the query runs; returns 0 until the next live trip. Earlier: 2026-11-13 - runs on prod and returns 1 (drawdown_reduce_entered, 'live: WATCH -> REDUCE', 2026-11-12 16:12 ET)."
       nonzero_possible: "proven - it fired: the live breaker crossed -7% on 2026-11-12."
-      lane_live: "the live account trades MAGNA53 EP; mi_safeguard_state drawdown_breaker live = REDUCE."
-      threshold_vs_observed: "threshold 1, observed 1 - the gate is only the first trip; the effectiveness read needs the REDUCE window's outcomes, not more trips."
+      lane_live: "the live account trades MAGNA53 EP; mi_safeguard_state drawdown_breaker live = WATCH since 2026-11-30 (REDUCE released; was REDUCE 11-12..11-30)."
+      threshold_vs_observed: "threshold 1, observed 0 since the 2026-12-01 re-point (prod 2026-12-06); it fires on the next live REDUCE / BLOCK trip. The first window (11-12..11-30) was read 2026-12-06."
       era_scoped: "summary LIKE 'live%' scopes it to the live account since cutover (paper trips excluded)."
       population_actionable: "yes - the half-size live entries in the REDUCE window and the trades it would have skipped are the population; thresholds stay his (THE LINE)."
-      instrument_trusted: "the 16:12 ET evaluation wrote the transition and the safeguard row agrees (REDUCE, same minute); the half-size effect itself is unproven until the first live entry in REDUCE."
+      instrument_trusted: "the 16:12 ET evaluation wrote the transition and the safeguard row agrees (REDUCE, same minute); the 0.5x sizing was then proven live by KYMR 2026-11-23 (per_strategy_sizing_applied composite=0.50x -> 1 share; _reviews_1206 q.out)."
     predicate_sql: |
       SELECT COUNT(*) FROM mi_audit_log
       WHERE event_type IN ('drawdown_reduce_entered', 'drawdown_block_entered')
         AND summary LIKE 'live%'
         AND created_at >= TIMESTAMPTZ '2026-12-01 00:00:00-05'
     threshold: 1
-    # 2026-11-15: re-dated to the next WEEKLY re-read the 11-13 resolution set. The predicate (a live trip) is met for good,
+    # 2026-12-06: now EVENT-gated - the predicate counts only trips after 2026-12-01, so the date no longer drives it.
+    # 2026-11-15 (superseded): re-dated to the next WEEKLY re-read the 11-13 resolution set. The predicate (a live trip) is met for good,
     # so with a past earliest date it read "ripe 137d" in every weekly review although it was handled 11-13 — surfacing, not
     # triage. Each re-read moves this date one week; it fires early only by date, never by a new trip.
     earliest_review_date: 2026-12-07
@@ -2919,7 +2920,7 @@ reviews:
     # the `paper:` prefix (2026-06-05) plus 2 `drawdown_watch_entered` rows with the `live:` prefix
     # (last 2026-08-28) — same emitter, same summary shape the LIKE 'live%' matches. Live sits in
     # WATCH (-4.88% since 08-28; multiplier 1.0x); REDUCE engages at -7%. Zero is the truth.
-    zero_verdict: "2026-09-09 WAITING — the reduce/block events are emitted with a 'live:' summary (paper rows prove the shape); live sits in WATCH at -4.88%, REDUCE is -7%. Nothing has engaged yet."
+    zero_verdict: "2026-12-06 WAITING — for the next live trip after 2026-12-01 (predicate re-pointed 12-06); the first live REDUCE window (11-12 to 11-30) was read 12-06 - see resolution_2026_12_06. Earlier: 2026-09-09 WAITING — the reduce/block events are emitted with a 'live:' summary (paper rows prove the shape); live sits in WATCH at -4.88%, REDUCE is -7%. Nothing has engaged yet."
     status: pending
     regated_on: 2026-08-06
     regate_kind: predicate
