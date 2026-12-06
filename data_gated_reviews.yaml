@@ -239,7 +239,7 @@ reviews:
       Sheet 2 (week of 11-30, `scripts/probes/_717_weekly_sheet_1205/`) graded by him in chat: A+ 3 of 6 ok
       (MRNA, QLYS, CRWD; PANW/OKTA maybe, P no), B/C 1 of 6 ok (DHT; TBCH/ATEX/ULS maybe, FWRG/BEAM no).
       Running 2 sheets: A+ 7/12 ok vs B/C 1/12. His recurring reason: base not tight yet ("needs tight days").
-      Words in docs/methodology/operator_shared_notes.md 2026-12-05. Re-armed: list nights after 12-04, next Sat 12-12.
+      Words in docs/methodology/operator_shared_notes.md 2026-12-05. Re-armed: list nights after 12-04, next Sat 12-12. ⚠ QLYS and OKTA were on BOTH sheets (A+ each week), so the running 7/12 is 10 distinct A+ names, not 12. RULE CHANGE stated before the 12-12 draw: from sheet 3 on, tickers shown on any earlier sheet are excluded from the pool before the seeded permutation (README of the new folder states it).
     added_on: 2026-11-30
     cadence: weekly  # re-arm after each sheet
 
@@ -14765,6 +14765,10 @@ reviews:
       of the 23 fires since 09-03 never scoreable, 12-01 reads about 26 and the predicate, not a new date, holds the review
       until 30 (about 12-08 to 12-10 at 0.8 fires per session). Next read 2026-12-01, the same morning as the 616 sibling;
       one read, no interim. Nothing flipped; the stop is the operator's call (THE LINE).
+    era_note_2026_12_05: >-
+      SCORING ERA CHANGE: from the #794 deploy (2026-12-05, f2b88395) the variant pass fetches day-0 minute bars for an
+      ep_low_reclaim 0.25xADR leg whose stop was touched on day 0, so those legs settle instead of closing unscoreable.
+      At the 2027-01-15 re-read split the 0.25 leg by settle date (before / after 2026-12-05); never pool the two eras.
     resolution_2026_12_04: >-
       READ 2026-12-04, DONE (scripts/probes/_reviews_1204/545/: score.out by a Sonnet analyst, verify.out by an Opus
       recompute from its own code — NOT blind: it was handed the first report to refute; every number matched). Predicate 31 >= 30. Judged = 31 ep_low_reclaim first attempts fired
@@ -16994,9 +16998,7 @@ reviews:
     discriminates_on: [mi_delayed_entry_chain.rung, mi_delayed_entry_chain.chain_arm,
                        mi_delayed_entry_chain.chain_version, mi_delayed_entry_chain.chain_next]
     can_fire:
-      predicate_runs: "NOT RUN against prod — mi_delayed_entry_chain does not exist there until the #794 market-agent
-        deploy (built 2026-12-05 on a branch). The to_regclass guard makes it read 0 until then. First real run is a
-        named step of the #794 deploy verify; until it has run, this key is a declaration, not evidence."
+      predicate_runs: "2026-12-05 21:50 ET, after the #794 deploy (table present): the predicate reads 0 on prod (`scripts/probes/_794_deploy_1205/pred.out`); the seed query's population reads 80 ep_low_reclaim first attempts 09-09..12-04 with a 0.25 stop and a live EP alert, all un-seeded until the first 17:57 run (Mon 12-07)."
       nonzero_possible: "Writer: agents/market_intelligence/delayed_entry_shadow.py::record_chain_attempts, called last
         by run_delayed_entry_shadow inside scheduler._delayed_entry_shadow_job (17:57 ET, already registered). It seeds
         a campaign from every reentry_shape='first' ep_low_reclaim trigger with a 0.25xADR stop and stamps chain_next on

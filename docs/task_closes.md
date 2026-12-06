@@ -2770,6 +2770,7 @@ BAR: "a scoreboard row for the pre-registered weekly reading with fewer than 10%
 EVIDENCE:
 - Rows B2 (weekly swings, 26 weeks, 2-week pivots: 5.7% unscored) and B3 (weekly flat, 16 weeks, 1-week pivots: 9.8% unscored) in `docs/analysis/breakout_scoreboard.md`; grid frozen from coverage only in `scripts/probes/_790_weekly_widestop_1205/prereg.md` (commit 0d1ee01c, an ancestor of the first score commit db0f4ca3). Best +2.2 points vs the +10 bar.
 - BB read on both primaries on all 13 list sessions 11-12..12-01 (yfinance fixture `bb_bars_2026-12-01.psv`): passes both.
+- Disclosed: the 16-week 1-week-pivot weekly cell (B3 primary) was already seen on 12-04; the 20/26-week cells were not.
 - Row R1: the stop-too-wide refusal refuses 15 of his 169 firing buys, 0 big winners, 6 names a night of 54 eligible (level lifted to the open; minute check on 116 buys agrees on 109); the list-level 42 is shown as an artifact.
 - Blind Opus recount with its own code (77615a7d, committed before reading the first output) matched every weekly cell; wide-stop mismatch traced to the zero-range abstain (2e8186b6).
 - Live switch: brought to him in chat 12-05 with B2/B3/R1; recommendation is no switch (below the bar; the wide-stop refusal costs few of his buys).

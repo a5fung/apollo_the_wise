@@ -690,6 +690,14 @@ multiplier** to ≤ 1% of the account at the article's sizing (position = min(20
 
 ## Test log — readings scored on the fixed scoreboard (research; no list gate, buy rule, exit, size or safeguard changed)
 
+### 2026-12-05 — #790 the WEEKLY reading pre-registered, and the stop-too-wide refusal (scoreboard rows B2, B3, R1)
+- **Why:** the 12-04 weekly reading was blind at its planned setting (73% of list rows unscored, BB blank), and his 12-02 BB note named the wide-stop refusals (BB skipped 11-17..11-25, level − day low > ADR20).
+- **Pre-registered from coverage only** (`scripts/probes/_790_weekly_widestop_1205/prereg.md`, commit 0d1ee01c, before any score): weekly swings 26 weeks / 2-week pivots (5.7% unscored) and weekly flat 16 weeks / 1-week pivots (9.8% unscored; this family was already seen 12-04). Same frame, plateau rule and +10-point bar as B1.
+- **Result:** narrow OR weekly swings (0.7) 107 of 462 picked (+2.2 pts), his buys on the list 212 → 268, big winners 22 → 25 of 26, eligible names on his nights 108 → 155; narrow OR weekly flat (2.0) +0.0. Below the bar; no switch.
+- **BB:** reads clean on both weekly readings on all 13 of its list nights (yfinance fixture) — it matches his eye, but the reading does not pick more of Qullamaggie's buys.
+- **Stop-too-wide refusal (R1):** refuses 15 of his 169 firing buys (9 of the 97 picked, 0 big winners), 6 names a night of 54 eligible; level lifted to the day's open. The list-level 42 is a gap-up artifact (minute check). Not pre-registered.
+- **Verified:** blind Opus recount with its own code (77615a7d) matched every weekly cell; the wide-stop mismatch traced to the zero-range abstain (2e8186b6). Any live change is his call (CHANGE_PROCESS).
+
 ### 2026-12-04 — #790 a FLAT-BASE reading and WEEKLY readings vs the narrow rule (his 12-02 BB correction; scoreboard row B1)
 - **Why:** his words on BB: *"local tops and bottoms forming as clean flat base which is what the weekly shows, it's not erratic"*; follow-up *"investigate looking at different timeframes to spot patterns"*. The narrow rule demands SHRINKING swings, so a flat rectangle reads ~1.0 (BB 0.96 on 12-01) and paper never buys it.
 - **Built (OFF, pure, not called by the list or the paper entry):** `breakout_v1.flat_base_measure` / `flat_base_pass` (swing highs within a band AND swing lows within a band, at least 2 of each, band in ADR20; unscored = NOT flat), `weekly_bars` (ISO weeks from the dailies, D's week partial, no bar after D), `swings_shrink_ratio_k`, `weekly_readings`. Tests: `tests/test_breakout_v1_flat_weekly.py`.

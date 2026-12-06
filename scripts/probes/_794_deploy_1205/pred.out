@@ -1,0 +1,7 @@
+SET
+?column?|count
+predicate|0
+(1 row)
+?column?|count|min|max
+seeds|80|2026-09-09|2026-12-04
+(1 row)
