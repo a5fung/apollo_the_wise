@@ -1,0 +1,2742 @@
+{
+ "alerts": [
+  {
+   "alert_date": "2026-12-04",
+   "direction": "short",
+   "kind": "news",
+   "market": "swiss_franc",
+   "news": [
+    {
+     "class": "INLINE",
+     "event": "NFP",
+     "first_minute": {
+      "big": true,
+      "move": 0.47452314666313544,
+      "status": "ok"
+     },
+     "z": -0.1575789677026776
+    }
+   ],
+   "news_class": "INLINE",
+   "z": -0.1348103418019409
+  },
+  {
+   "alert_date": "2026-12-04",
+   "direction": "long",
+   "kind": "news",
+   "market": "silver",
+   "news": [
+    {
+     "class": "INLINE",
+     "event": "NFP",
+     "first_minute": {
+      "big": false,
+      "move": -0.5567359459923924,
+      "status": "ok"
+     },
+     "z": -0.1575789677026776
+    }
+   ],
+   "news_class": "INLINE",
+   "z": 0.30876059004132134
+  },
+  {
+   "alert_date": "2026-12-04",
+   "direction": "short",
+   "kind": "news",
+   "market": "russell",
+   "news": [
+    {
+     "class": "AMBIG",
+     "event": "NFP",
+     "first_minute": {
+      "big": false,
+      "move": 0.15680998438572455,
+      "status": "ok"
+     },
+     "z": -0.1575789677026776
+    }
+   ],
+   "news_class": "AMBIG",
+   "z": -0.1239552882989555
+  },
+  {
+   "alert_date": "2026-12-04",
+   "direction": "long",
+   "kind": "news",
+   "market": "platinum",
+   "news": [
+    {
+     "class": "AMBIG",
+     "event": "NFP",
+     "first_minute": {
+      "big": false,
+      "move": -0.47330414409636445,
+      "status": "ok"
+     },
+     "z": -0.1575789677026776
+    }
+   ],
+   "news_class": "AMBIG",
+   "z": 0.23361512724428368
+  },
+  {
+   "alert_date": "2026-12-04",
+   "direction": "long",
+   "kind": "news",
+   "market": "notes_10y",
+   "news": [
+    {
+     "class": "INLINE",
+     "event": "NFP",
+     "first_minute": {
+      "big": false,
+      "move": -0.3792667509481669,
+      "status": "ok"
+     },
+     "z": -0.1575789677026776
+    }
+   ],
+   "news_class": "INLINE",
+   "z": 0.45512010113780027
+  },
+  {
+   "alert_date": "2026-12-04",
+   "direction": "long",
+   "kind": "news",
+   "market": "gold",
+   "news": [
+    {
+     "class": "INLINE",
+     "event": "NFP",
+     "first_minute": {
+      "big": false,
+      "move": -0.4553425966837956,
+      "status": "ok"
+     },
+     "z": -0.1575789677026776
+    }
+   ],
+   "news_class": "INLINE",
+   "z": 0.4211083694149579
+  },
+  {
+   "alert_date": "2026-12-04",
+   "direction": "long",
+   "kind": "news",
+   "market": "copper",
+   "news": [
+    {
+     "class": "INLINE",
+     "event": "NFP",
+     "first_minute": {
+      "big": false,
+      "move": -0.3187978595609916,
+      "status": "ok"
+     },
+     "z": -0.1575789677026776
+    }
+   ],
+   "news_class": "INLINE",
+   "z": 0.4287273124385716
+  },
+  {
+   "alert_date": "2026-12-03",
+   "direction": "long",
+   "kind": "correlation",
+   "market": "wheat",
+   "news": [
+    {
+     "class": "UNKNOWN",
+     "event": "USDA_EXPORTS",
+     "first_minute": {
+      "big": false,
+      "move": 0.018034265103697024,
+      "status": "ok"
+     },
+     "z": null
+    }
+   ],
+   "news_class": "UNKNOWN",
+   "z": 1.8034265103697023
+  },
+  {
+   "alert_date": "2026-12-03",
+   "direction": "long",
+   "kind": "news",
+   "market": "wheat",
+   "news": [
+    {
+     "class": "UNKNOWN",
+     "event": "USDA_EXPORTS",
+     "first_minute": {
+      "big": false,
+      "move": 0.018034265103697024,
+      "status": "ok"
+     },
+     "z": null
+    }
+   ],
+   "news_class": "UNKNOWN",
+   "z": 1.8034265103697023
+  },
+  {
+   "alert_date": "2026-12-03",
+   "direction": "short",
+   "kind": "news",
+   "market": "swiss_franc",
+   "news": [
+    {
+     "class": "AGAINST",
+     "event": "ISM",
+     "first_minute": {
+      "big": false,
+      "move": 0.010497682752269703,
+      "status": "ok"
+     },
+     "z": 0.7942132401456448
+    },
+    {
+     "class": "WITH",
+     "event": "ISM_PRICES",
+     "first_minute": {
+      "big": false,
+      "move": 0.010497682752269703,
+      "status": "ok"
+     },
+     "z": -1.1194483358600882
+    }
+   ],
+   "news_class": "WITH",
+   "z": -0.49330350439926735
+  },
+  {
+   "alert_date": "2026-12-03",
+   "direction": "long",
+   "kind": "news",
+   "market": "silver",
+   "news": [
+    {
+     "class": "WITH",
+     "event": "ISM",
+     "first_minute": {
+      "big": false,
+      "move": -0.02952323900524008,
+      "status": "ok"
+     },
+     "z": 0.7942132401456448
+    },
+    {
+     "class": "AGAINST",
+     "event": "ISM_PRICES",
+     "first_minute": {
+      "big": false,
+      "move": -0.02952323900524008,
+      "status": "ok"
+     },
+     "z": -1.1194483358600882
+    }
+   ],
+   "news_class": "WITH",
+   "z": 1.0080799850848057
+  },
+  {
+   "alert_date": "2026-12-03",
+   "direction": "short",
+   "kind": "news",
+   "market": "russell",
+   "news": [
+    {
+     "class": "AMBIG",
+     "event": "ISM",
+     "first_minute": {
+      "big": false,
+      "move": 0.035821737182840756,
+      "status": "ok"
+     },
+     "z": 0.7942132401456448
+    },
+    {
+     "class": "WITH",
+     "event": "ISM_PRICES",
+     "first_minute": {
+      "big": false,
+      "move": 0.035821737182840756,
+      "status": "ok"
+     },
+     "z": -1.1194483358600882
+    }
+   ],
+   "news_class": "WITH",
+   "z": -0.04298608461940891
+  },
+  {
+   "alert_date": "2026-12-03",
+   "direction": "long",
+   "kind": "news",
+   "market": "platinum",
+   "news": [
+    {
+     "class": "AMBIG",
+     "event": "ISM",
+     "first_minute": {
+      "big": false,
+      "move": -0.025877657259502397,
+      "status": "ok"
+     },
+     "z": 0.7942132401456448
+    },
+    {
+     "class": "AMBIG",
+     "event": "ISM_PRICES",
+     "first_minute": {
+      "big": false,
+      "move": -0.025877657259502397,
+      "status": "ok"
+     },
+     "z": -1.1194483358600882
+    }
+   ],
+   "news_class": "AMBIG",
+   "z": 0.7274313696310793
+  },
+  {
+   "alert_date": "2026-12-03",
+   "direction": "long",
+   "kind": "news",
+   "market": "natural_gas",
+   "news": [
+    {
+     "class": "INLINE",
+     "event": "EIA_NATGAS",
+     "first_minute": {
+      "big": false,
+      "move": 0.034372546778009834,
+      "status": "ok"
+     },
+     "z": -0.10557499308483795
+    }
+   ],
+   "news_class": "INLINE",
+   "z": 0.6432606715723643
+  },
+  {
+   "alert_date": "2026-12-03",
+   "direction": "short",
+   "kind": "news",
+   "market": "japanese_yen",
+   "news": [
+    {
+     "class": "AGAINST",
+     "event": "ISM",
+     "first_minute": {
+      "big": false,
+      "move": 0.0,
+      "status": "ok"
+     },
+     "z": 0.7942132401456448
+    },
+    {
+     "class": "WITH",
+     "event": "ISM_PRICES",
+     "first_minute": {
+      "big": false,
+      "move": 0.0,
+      "status": "ok"
+     },
+     "z": -1.1194483358600882
+    }
+   ],
+   "news_class": "WITH",
+   "z": -0.13100877707292174
+  },
+  {
+   "alert_date": "2026-12-03",
+   "direction": "long",
+   "kind": "news",
+   "market": "gold",
+   "news": [
+    {
+     "class": "WITH",
+     "event": "ISM",
+     "first_minute": {
+      "big": false,
+      "move": -0.011066878012717971,
+      "status": "ok"
+     },
+     "z": 0.7942132401456448
+    },
+    {
+     "class": "AGAINST",
+     "event": "ISM_PRICES",
+     "first_minute": {
+      "big": false,
+      "move": -0.011066878012717971,
+      "status": "ok"
+     },
+     "z": -1.1194483358600882
+    }
+   ],
+   "news_class": "WITH",
+   "z": 0.6751814139641177
+  },
+  {
+   "alert_date": "2026-12-03",
+   "direction": "long",
+   "kind": "news",
+   "market": "copper",
+   "news": [
+    {
+     "class": "AGAINST",
+     "event": "ISM",
+     "first_minute": {
+      "big": false,
+      "move": -0.03206779874117664,
+      "status": "ok"
+     },
+     "z": 0.7942132401456448
+    },
+    {
+     "class": "AMBIG",
+     "event": "ISM_PRICES",
+     "first_minute": {
+      "big": false,
+      "move": -0.03206779874117664,
+      "status": "ok"
+     },
+     "z": -1.1194483358600882
+    }
+   ],
+   "news_class": "AGAINST",
+   "z": 0.6698727669222881
+  },
+  {
+   "alert_date": "2026-12-02",
+   "direction": "long",
+   "kind": "news",
+   "market": "crude_oil",
+   "news": [
+    {
+     "class": "WITH",
+     "event": "EIA_PETRO",
+     "first_minute": {
+      "big": false,
+      "move": 0.019846647457221638,
+      "status": "ok"
+     },
+     "z": 0.7956987391368135
+    }
+   ],
+   "news_class": "WITH",
+   "z": 0.25551943480018596
+  },
+  {
+   "alert_date": "2026-12-01",
+   "direction": "short",
+   "kind": "news",
+   "market": "swiss_franc",
+   "news": [
+    {
+     "class": "AGAINST",
+     "event": "ISM",
+     "first_minute": {
+      "big": false,
+      "move": -0.0846575663882592,
+      "status": "ok"
+     },
+     "z": 0.33511222070490737
+    },
+    {
+     "class": "INLINE",
+     "event": "ISM_PRICES",
+     "first_minute": {
+      "big": false,
+      "move": -0.0846575663882592,
+      "status": "ok"
+     },
+     "z": -0.20057112628208754
+    }
+   ],
+   "news_class": "AGAINST",
+   "z": -0.8624324007250956
+  },
+  {
+   "alert_date": "2026-12-01",
+   "direction": "long",
+   "kind": "news",
+   "market": "silver",
+   "news": [
+    {
+     "class": "WITH",
+     "event": "ISM",
+     "first_minute": {
+      "big": false,
+      "move": 0.13330847631458692,
+      "status": "ok"
+     },
+     "z": 0.33511222070490737
+    },
+    {
+     "class": "INLINE",
+     "event": "ISM_PRICES",
+     "first_minute": {
+      "big": false,
+      "move": 0.13330847631458692,
+      "status": "ok"
+     },
+     "z": -0.20057112628208754
+    }
+   ],
+   "news_class": "WITH",
+   "z": 0.24635502433679102
+  },
+  {
+   "alert_date": "2026-12-01",
+   "direction": "short",
+   "kind": "news",
+   "market": "japanese_yen",
+   "news": [
+    {
+     "class": "AGAINST",
+     "event": "ISM",
+     "first_minute": {
+      "big": false,
+      "move": -0.07680912381948353,
+      "status": "ok"
+     },
+     "z": 0.33511222070490737
+    },
+    {
+     "class": "INLINE",
+     "event": "ISM_PRICES",
+     "first_minute": {
+      "big": false,
+      "move": -0.07680912381948353,
+      "status": "ok"
+     },
+     "z": -0.20057112628208754
+    }
+   ],
+   "news_class": "AGAINST",
+   "z": -1.6743502018224463
+  },
+  {
+   "alert_date": "2026-12-01",
+   "direction": "long",
+   "kind": "news",
+   "market": "copper",
+   "news": [
+    {
+     "class": "AGAINST",
+     "event": "ISM",
+     "first_minute": {
+      "big": false,
+      "move": 0.12039854872179881,
+      "status": "ok"
+     },
+     "z": 0.33511222070490737
+    },
+    {
+     "class": "AMBIG",
+     "event": "ISM_PRICES",
+     "first_minute": {
+      "big": false,
+      "move": 0.12039854872179881,
+      "status": "ok"
+     },
+     "z": -0.20057112628208754
+    }
+   ],
+   "news_class": "AGAINST",
+   "z": 0.9047147185913567
+  },
+  {
+   "alert_date": "2026-12-01",
+   "direction": "long",
+   "kind": "news",
+   "market": "australian_dollar",
+   "news": [
+    {
+     "class": "WITH",
+     "event": "ISM",
+     "first_minute": {
+      "big": false,
+      "move": 0.0934188122703923,
+      "status": "ok"
+     },
+     "z": 0.33511222070490737
+    },
+    {
+     "class": "INLINE",
+     "event": "ISM_PRICES",
+     "first_minute": {
+      "big": false,
+      "move": 0.0934188122703923,
+      "status": "ok"
+     },
+     "z": -0.20057112628208754
+    }
+   ],
+   "news_class": "WITH",
+   "z": 0.26155931131326426
+  },
+  {
+   "alert_date": "2026-11-27",
+   "direction": "long",
+   "kind": "news",
+   "market": "soybean_oil",
+   "news": [
+    {
+     "class": "UNKNOWN",
+     "event": "USDA_EXPORTS",
+     "first_minute": {
+      "status": "no bar just before the release"
+     },
+     "z": null
+    }
+   ],
+   "news_class": "UNKNOWN",
+   "z": 0.8900327216674455
+  },
+  {
+   "alert_date": "2026-11-27",
+   "direction": "long",
+   "kind": "correlation",
+   "market": "australian_dollar",
+   "news": [],
+   "news_class": null,
+   "z": 0.3890208482592759
+  },
+  {
+   "alert_date": "2026-11-25",
+   "direction": "long",
+   "kind": "news",
+   "market": "silver",
+   "news": [
+    {
+     "class": "WITH",
+     "event": "GDP",
+     "first_minute": {
+      "big": false,
+      "move": 0.2013948109295235,
+      "status": "ok"
+     },
+     "z": 2.954198839738405
+    },
+    {
+     "class": "WITH",
+     "event": "PCE",
+     "first_minute": {
+      "big": false,
+      "move": 0.2013948109295235,
+      "status": "ok"
+     },
+     "z": 0.3122498098398647
+    }
+   ],
+   "news_class": "WITH",
+   "z": 0.5021104653126895
+  },
+  {
+   "alert_date": "2026-11-25",
+   "direction": "long",
+   "kind": "news",
+   "market": "platinum",
+   "news": [
+    {
+     "class": "AMBIG",
+     "event": "GDP",
+     "first_minute": {
+      "big": false,
+      "move": 0.10023600036231926,
+      "status": "ok"
+     },
+     "z": 2.954198839738405
+    },
+    {
+     "class": "AMBIG",
+     "event": "PCE",
+     "first_minute": {
+      "big": false,
+      "move": 0.10023600036231926,
+      "status": "ok"
+     },
+     "z": 0.3122498098398647
+    }
+   ],
+   "news_class": "AMBIG",
+   "z": 0.22831892185204966
+  },
+  {
+   "alert_date": "2026-11-25",
+   "direction": "long",
+   "kind": "news",
+   "market": "notes_10y",
+   "news": [
+    {
+     "class": "WITH",
+     "event": "GDP",
+     "first_minute": {
+      "big": false,
+      "move": -0.025608194622279132,
+      "status": "ok"
+     },
+     "z": 2.954198839738405
+    },
+    {
+     "class": "WITH",
+     "event": "PCE",
+     "first_minute": {
+      "big": false,
+      "move": -0.025608194622279132,
+      "status": "ok"
+     },
+     "z": 0.3122498098398647
+    }
+   ],
+   "news_class": "WITH",
+   "z": 0.23047375160051217
+  },
+  {
+   "alert_date": "2026-11-25",
+   "direction": "long",
+   "kind": "news",
+   "market": "new_zealand_dollar",
+   "news": [
+    {
+     "class": "WITH",
+     "event": "GDP",
+     "first_minute": {
+      "big": false,
+      "move": 0.009937073099668015,
+      "status": "ok"
+     },
+     "z": 2.954198839738405
+    },
+    {
+     "class": "WITH",
+     "event": "PCE",
+     "first_minute": {
+      "big": false,
+      "move": 0.009937073099668015,
+      "status": "ok"
+     },
+     "z": 0.3122498098398647
+    }
+   ],
+   "news_class": "WITH",
+   "z": 0.01987414619933603
+  },
+  {
+   "alert_date": "2026-11-25",
+   "direction": "long",
+   "kind": "news",
+   "market": "natural_gas",
+   "news": [
+    {
+     "class": "AGAINST",
+     "event": "EIA_NATGAS",
+     "first_minute": {
+      "big": false,
+      "move": -0.10884473960342456,
+      "status": "ok"
+     },
+     "z": -0.5278749654241898
+    }
+   ],
+   "news_class": "AGAINST",
+   "z": 1.9156463972581925
+  },
+  {
+   "alert_date": "2026-11-25",
+   "direction": "long",
+   "kind": "news",
+   "market": "gold",
+   "news": [
+    {
+     "class": "WITH",
+     "event": "GDP",
+     "first_minute": {
+      "big": false,
+      "move": 0.10580911245990096,
+      "status": "ok"
+     },
+     "z": 2.954198839738405
+    },
+    {
+     "class": "WITH",
+     "event": "PCE",
+     "first_minute": {
+      "big": false,
+      "move": 0.10580911245990096,
+      "status": "ok"
+     },
+     "z": 0.3122498098398647
+    }
+   ],
+   "news_class": "WITH",
+   "z": 0.50989823948406
+  },
+  {
+   "alert_date": "2026-11-25",
+   "direction": "long",
+   "kind": "news",
+   "market": "euro",
+   "news": [
+    {
+     "class": "WITH",
+     "event": "GDP",
+     "first_minute": {
+      "big": false,
+      "move": -0.02231743223672432,
+      "status": "ok"
+     },
+     "z": 2.954198839738405
+    },
+    {
+     "class": "WITH",
+     "event": "PCE",
+     "first_minute": {
+      "big": false,
+      "move": -0.02231743223672432,
+      "status": "ok"
+     },
+     "z": 0.3122498098398647
+    }
+   ],
+   "news_class": "WITH",
+   "z": 0.11896130876938593
+  },
+  {
+   "alert_date": "2026-11-25",
+   "direction": "long",
+   "kind": "news",
+   "market": "crude_oil",
+   "news": [
+    {
+     "class": "INLINE",
+     "event": "EIA_PETRO",
+     "first_minute": {
+      "big": false,
+      "move": 0.009516546027531901,
+      "status": "ok"
+     },
+     "z": -0.08414384714299276
+    }
+   ],
+   "news_class": "INLINE",
+   "z": 0.4997021767692071
+  },
+  {
+   "alert_date": "2026-11-25",
+   "direction": "long",
+   "kind": "news",
+   "market": "copper",
+   "news": [
+    {
+     "class": "AGAINST",
+     "event": "GDP",
+     "first_minute": {
+      "big": true,
+      "move": 0.27417838895750174,
+      "status": "ok"
+     },
+     "z": 2.954198839738405
+    },
+    {
+     "class": "AMBIG",
+     "event": "PCE",
+     "first_minute": {
+      "big": true,
+      "move": 0.27417838895750174,
+      "status": "ok"
+     },
+     "z": 0.3122498098398647
+    }
+   ],
+   "news_class": "AGAINST",
+   "z": 0.8938969107023631
+  },
+  {
+   "alert_date": "2026-11-24",
+   "direction": "short",
+   "kind": "correlation",
+   "market": "japanese_yen",
+   "news": [],
+   "news_class": null,
+   "z": -0.4354472988406274
+  },
+  {
+   "alert_date": "2026-11-23",
+   "direction": "long",
+   "kind": "correlation",
+   "market": "australian_dollar",
+   "news": [],
+   "news_class": null,
+   "z": 0.22765792012636055
+  },
+  {
+   "alert_date": "2026-11-19",
+   "direction": "long",
+   "kind": "correlation",
+   "market": "wheat",
+   "news": [],
+   "news_class": null,
+   "z": 1.7923691215616682
+  },
+  {
+   "alert_date": "2026-11-17",
+   "direction": "long",
+   "kind": "news",
+   "market": "silver",
+   "news": [
+    {
+     "class": "WITH",
+     "event": "RETAIL",
+     "first_minute": {
+      "big": false,
+      "move": 0.06534387792173317,
+      "status": "ok"
+     },
+     "z": 0.27928514175117364
+    }
+   ],
+   "news_class": "WITH",
+   "z": 0.3299797288160519
+  },
+  {
+   "alert_date": "2026-11-17",
+   "direction": "short",
+   "kind": "news",
+   "market": "russell",
+   "news": [
+    {
+     "class": "AMBIG",
+     "event": "RETAIL",
+     "first_minute": {
+      "big": false,
+      "move": -0.003373279303201588,
+      "status": "ok"
+     },
+     "z": 0.27928514175117364
+    }
+   ],
+   "news_class": "AMBIG",
+   "z": -0.6697586334223606
+  }
+ ],
+ "calendar": [
+  {
+   "event_date": "2026-11-30",
+   "event_type": "OPEC",
+   "release_et": null,
+   "source": "opec.org press releases (announced OPEC+ meeting dates)"
+  },
+  {
+   "event_date": "2026-12-01",
+   "event_type": "ISM",
+   "release_et": "2026-12-01 15:00:00+00",
+   "source": "fxempire.com economic calendar (united-states)"
+  },
+  {
+   "event_date": "2026-12-01",
+   "event_type": "ISM_PRICES",
+   "release_et": "2026-12-01 15:00:00+00",
+   "source": "fxempire.com economic calendar (united-states)"
+  },
+  {
+   "event_date": "2026-12-02",
+   "event_type": "AU_GDP",
+   "release_et": "2026-12-02 00:30:00+00",
+   "source": "fxempire.com economic calendar (australia)"
+  },
+  {
+   "event_date": "2026-12-02",
+   "event_type": "EIA_PETRO",
+   "release_et": "2026-12-02 15:30:00+00",
+   "source": "fxempire.com economic calendar (united-states)"
+  },
+  {
+   "event_date": "2026-12-03",
+   "event_type": "EIA_NATGAS",
+   "release_et": "2026-12-03 15:30:00+00",
+   "source": "fxempire.com economic calendar (united-states)"
+  },
+  {
+   "event_date": "2026-12-03",
+   "event_type": "ISM",
+   "release_et": "2026-12-03 15:00:00+00",
+   "source": "fxempire.com economic calendar (united-states)"
+  },
+  {
+   "event_date": "2026-12-03",
+   "event_type": "ISM_PRICES",
+   "release_et": "2026-12-03 15:00:00+00",
+   "source": "fxempire.com economic calendar (united-states)"
+  },
+  {
+   "event_date": "2026-12-03",
+   "event_type": "USDA_EXPORTS",
+   "release_et": "2026-12-03 13:30:00+00",
+   "source": "fas.usda.gov weekly export sales schedule (rule)"
+  },
+  {
+   "event_date": "2026-12-04",
+   "event_type": "NFP",
+   "release_et": "2026-12-04 13:30:00+00",
+   "source": "fxempire.com economic calendar (united-states)"
+  },
+  {
+   "event_date": "2026-12-08",
+   "event_type": "RBA",
+   "release_et": "2026-12-08 03:30:00+00",
+   "source": "fxempire.com economic calendar (australia)"
+  },
+  {
+   "event_date": "2026-12-09",
+   "event_type": "BOC",
+   "release_et": "2026-12-09 14:45:00+00",
+   "source": "fxempire.com economic calendar (canada)"
+  },
+  {
+   "event_date": "2026-12-09",
+   "event_type": "EIA_PETRO",
+   "release_et": "2026-12-09 15:30:00+00",
+   "source": "fxempire.com economic calendar (united-states)"
+  },
+  {
+   "event_date": "2026-12-09",
+   "event_type": "FOMC",
+   "release_et": "2026-12-09 19:00:00+00",
+   "source": "fxempire.com economic calendar (united-states)"
+  },
+  {
+   "event_date": "2026-12-10",
+   "event_type": "CPI",
+   "release_et": "2026-12-10 13:30:00+00",
+   "source": "fxempire.com economic calendar (united-states)"
+  },
+  {
+   "event_date": "2026-12-10",
+   "event_type": "EARN_AVGO",
+   "release_et": "2026-12-09 21:00:00+00",
+   "source": "yfinance earnings dates"
+  },
+  {
+   "event_date": "2026-12-10",
+   "event_type": "EIA_NATGAS",
+   "release_et": "2026-12-10 15:30:00+00",
+   "source": "fxempire.com economic calendar (united-states)"
+  },
+  {
+   "event_date": "2026-12-10",
+   "event_type": "USDA_EXPORTS",
+   "release_et": "2026-12-10 13:30:00+00",
+   "source": "fas.usda.gov weekly export sales schedule (rule)"
+  },
+  {
+   "event_date": "2026-12-10",
+   "event_type": "WASDE",
+   "release_et": "2026-12-10 17:00:00+00",
+   "source": "usda.gov WASDE release dates"
+  }
+ ],
+ "main_news_sign": {
+  "AU_CPI|australian_dollar": null,
+  "AU_GDP|australian_dollar": 1,
+  "AU_JOBS|australian_dollar": null,
+  "AU_WAGES|australian_dollar": null,
+  "BOC|canadian_dollar": null,
+  "BOE|british_pound": null,
+  "BOJ|japanese_yen": null,
+  "CPI|australian_dollar": -1,
+  "CPI|bitcoin": -1,
+  "CPI|bonds_30y": -1,
+  "CPI|british_pound": -1,
+  "CPI|canadian_dollar": -1,
+  "CPI|copper": 0,
+  "CPI|dollar_index": 1,
+  "CPI|dow": -1,
+  "CPI|ethereum": -1,
+  "CPI|euro": -1,
+  "CPI|gold": -1,
+  "CPI|japanese_yen": -1,
+  "CPI|nasdaq": -1,
+  "CPI|new_zealand_dollar": -1,
+  "CPI|notes_10y": -1,
+  "CPI|notes_2y": -1,
+  "CPI|notes_5y": -1,
+  "CPI|palladium": 0,
+  "CPI|platinum": 0,
+  "CPI|russell": -1,
+  "CPI|silver": -1,
+  "CPI|sp500": -1,
+  "CPI|swiss_franc": -1,
+  "EARN_AAPL|dow": 1,
+  "EARN_AAPL|nasdaq": 1,
+  "EARN_AAPL|sp500": 1,
+  "EARN_AMZN|dow": 1,
+  "EARN_AMZN|nasdaq": 1,
+  "EARN_AMZN|sp500": 1,
+  "EARN_AVGO|dow": 1,
+  "EARN_AVGO|nasdaq": 1,
+  "EARN_AVGO|sp500": 1,
+  "EARN_GOOGL|dow": 1,
+  "EARN_GOOGL|nasdaq": 1,
+  "EARN_GOOGL|sp500": 1,
+  "EARN_INTC|dow": 1,
+  "EARN_INTC|nasdaq": 1,
+  "EARN_INTC|sp500": 1,
+  "EARN_META|dow": 1,
+  "EARN_META|nasdaq": 1,
+  "EARN_META|sp500": 1,
+  "EARN_MSFT|dow": 1,
+  "EARN_MSFT|nasdaq": 1,
+  "EARN_MSFT|sp500": 1,
+  "EARN_MU|dow": 1,
+  "EARN_MU|nasdaq": 1,
+  "EARN_MU|sp500": 1,
+  "EARN_NVDA|dow": 1,
+  "EARN_NVDA|nasdaq": 1,
+  "EARN_NVDA|sp500": 1,
+  "EARN_TSLA|dow": 1,
+  "EARN_TSLA|nasdaq": 1,
+  "EARN_TSLA|sp500": 1,
+  "ECB|euro": null,
+  "EIA_NATGAS|natural_gas": -1,
+  "EIA_PETRO|crude_oil": -1,
+  "EIA_PETRO|heating_oil": -1,
+  "EIA_PETRO|unleaded_gas": -1,
+  "FED_MINUTES|australian_dollar": null,
+  "FED_MINUTES|bitcoin": null,
+  "FED_MINUTES|bonds_30y": null,
+  "FED_MINUTES|british_pound": null,
+  "FED_MINUTES|canadian_dollar": null,
+  "FED_MINUTES|copper": null,
+  "FED_MINUTES|dollar_index": null,
+  "FED_MINUTES|dow": null,
+  "FED_MINUTES|ethereum": null,
+  "FED_MINUTES|euro": null,
+  "FED_MINUTES|gold": null,
+  "FED_MINUTES|japanese_yen": null,
+  "FED_MINUTES|nasdaq": null,
+  "FED_MINUTES|new_zealand_dollar": null,
+  "FED_MINUTES|notes_10y": null,
+  "FED_MINUTES|notes_2y": null,
+  "FED_MINUTES|notes_5y": null,
+  "FED_MINUTES|palladium": null,
+  "FED_MINUTES|platinum": null,
+  "FED_MINUTES|russell": null,
+  "FED_MINUTES|silver": null,
+  "FED_MINUTES|sp500": null,
+  "FED_MINUTES|swiss_franc": null,
+  "FOMC|australian_dollar": -1,
+  "FOMC|bitcoin": -1,
+  "FOMC|bonds_30y": -1,
+  "FOMC|british_pound": -1,
+  "FOMC|canadian_dollar": -1,
+  "FOMC|copper": 0,
+  "FOMC|dollar_index": 1,
+  "FOMC|dow": -1,
+  "FOMC|ethereum": -1,
+  "FOMC|euro": -1,
+  "FOMC|gold": -1,
+  "FOMC|japanese_yen": -1,
+  "FOMC|nasdaq": -1,
+  "FOMC|new_zealand_dollar": -1,
+  "FOMC|notes_10y": -1,
+  "FOMC|notes_2y": -1,
+  "FOMC|notes_5y": -1,
+  "FOMC|palladium": 0,
+  "FOMC|platinum": 0,
+  "FOMC|russell": -1,
+  "FOMC|silver": -1,
+  "FOMC|sp500": -1,
+  "FOMC|swiss_franc": -1,
+  "GDP|australian_dollar": -1,
+  "GDP|bitcoin": 0,
+  "GDP|bonds_30y": -1,
+  "GDP|british_pound": -1,
+  "GDP|canadian_dollar": -1,
+  "GDP|copper": 1,
+  "GDP|dollar_index": 1,
+  "GDP|dow": 0,
+  "GDP|ethereum": 0,
+  "GDP|euro": -1,
+  "GDP|gold": -1,
+  "GDP|japanese_yen": -1,
+  "GDP|nasdaq": 0,
+  "GDP|new_zealand_dollar": -1,
+  "GDP|notes_10y": -1,
+  "GDP|notes_2y": -1,
+  "GDP|notes_5y": -1,
+  "GDP|palladium": 0,
+  "GDP|platinum": 0,
+  "GDP|russell": 0,
+  "GDP|silver": -1,
+  "GDP|sp500": 0,
+  "GDP|swiss_franc": -1,
+  "ISM_PRICES|australian_dollar": -1,
+  "ISM_PRICES|bitcoin": -1,
+  "ISM_PRICES|bonds_30y": -1,
+  "ISM_PRICES|british_pound": -1,
+  "ISM_PRICES|canadian_dollar": -1,
+  "ISM_PRICES|copper": 0,
+  "ISM_PRICES|dollar_index": 1,
+  "ISM_PRICES|dow": -1,
+  "ISM_PRICES|ethereum": -1,
+  "ISM_PRICES|euro": -1,
+  "ISM_PRICES|gold": -1,
+  "ISM_PRICES|japanese_yen": -1,
+  "ISM_PRICES|nasdaq": -1,
+  "ISM_PRICES|new_zealand_dollar": -1,
+  "ISM_PRICES|notes_10y": -1,
+  "ISM_PRICES|notes_2y": -1,
+  "ISM_PRICES|notes_5y": -1,
+  "ISM_PRICES|palladium": 0,
+  "ISM_PRICES|platinum": 0,
+  "ISM_PRICES|russell": -1,
+  "ISM_PRICES|silver": -1,
+  "ISM_PRICES|sp500": -1,
+  "ISM_PRICES|swiss_franc": -1,
+  "ISM|australian_dollar": -1,
+  "ISM|bitcoin": 0,
+  "ISM|bonds_30y": -1,
+  "ISM|british_pound": -1,
+  "ISM|canadian_dollar": -1,
+  "ISM|copper": 1,
+  "ISM|dollar_index": 1,
+  "ISM|dow": 0,
+  "ISM|ethereum": 0,
+  "ISM|euro": -1,
+  "ISM|gold": -1,
+  "ISM|japanese_yen": -1,
+  "ISM|nasdaq": 0,
+  "ISM|new_zealand_dollar": -1,
+  "ISM|notes_10y": -1,
+  "ISM|notes_2y": -1,
+  "ISM|notes_5y": -1,
+  "ISM|palladium": 0,
+  "ISM|platinum": 0,
+  "ISM|russell": 0,
+  "ISM|silver": -1,
+  "ISM|sp500": 0,
+  "ISM|swiss_franc": -1,
+  "NFP|australian_dollar": -1,
+  "NFP|bitcoin": 0,
+  "NFP|bonds_30y": -1,
+  "NFP|british_pound": -1,
+  "NFP|canadian_dollar": -1,
+  "NFP|copper": 1,
+  "NFP|dollar_index": 1,
+  "NFP|dow": 0,
+  "NFP|ethereum": 0,
+  "NFP|euro": -1,
+  "NFP|gold": -1,
+  "NFP|japanese_yen": -1,
+  "NFP|nasdaq": 0,
+  "NFP|new_zealand_dollar": -1,
+  "NFP|notes_10y": -1,
+  "NFP|notes_2y": -1,
+  "NFP|notes_5y": -1,
+  "NFP|palladium": 0,
+  "NFP|platinum": 0,
+  "NFP|russell": 0,
+  "NFP|silver": -1,
+  "NFP|sp500": 0,
+  "NFP|swiss_franc": -1,
+  "OPEC|crude_oil": null,
+  "OPEC|heating_oil": null,
+  "OPEC|unleaded_gas": null,
+  "PCE|australian_dollar": -1,
+  "PCE|bitcoin": -1,
+  "PCE|bonds_30y": -1,
+  "PCE|british_pound": -1,
+  "PCE|canadian_dollar": -1,
+  "PCE|copper": 0,
+  "PCE|dollar_index": 1,
+  "PCE|dow": -1,
+  "PCE|ethereum": -1,
+  "PCE|euro": -1,
+  "PCE|gold": -1,
+  "PCE|japanese_yen": -1,
+  "PCE|nasdaq": -1,
+  "PCE|new_zealand_dollar": -1,
+  "PCE|notes_10y": -1,
+  "PCE|notes_2y": -1,
+  "PCE|notes_5y": -1,
+  "PCE|palladium": 0,
+  "PCE|platinum": 0,
+  "PCE|russell": -1,
+  "PCE|silver": -1,
+  "PCE|sp500": -1,
+  "PCE|swiss_franc": -1,
+  "PPI|australian_dollar": -1,
+  "PPI|bitcoin": -1,
+  "PPI|bonds_30y": -1,
+  "PPI|british_pound": -1,
+  "PPI|canadian_dollar": -1,
+  "PPI|copper": 0,
+  "PPI|dollar_index": 1,
+  "PPI|dow": -1,
+  "PPI|ethereum": -1,
+  "PPI|euro": -1,
+  "PPI|gold": -1,
+  "PPI|japanese_yen": -1,
+  "PPI|nasdaq": -1,
+  "PPI|new_zealand_dollar": -1,
+  "PPI|notes_10y": -1,
+  "PPI|notes_2y": -1,
+  "PPI|notes_5y": -1,
+  "PPI|palladium": 0,
+  "PPI|platinum": 0,
+  "PPI|russell": -1,
+  "PPI|silver": -1,
+  "PPI|sp500": -1,
+  "PPI|swiss_franc": -1,
+  "RBA_MINUTES|australian_dollar": null,
+  "RBA|australian_dollar": null,
+  "RETAIL|australian_dollar": -1,
+  "RETAIL|bitcoin": 0,
+  "RETAIL|bonds_30y": -1,
+  "RETAIL|british_pound": -1,
+  "RETAIL|canadian_dollar": -1,
+  "RETAIL|copper": 1,
+  "RETAIL|dollar_index": 1,
+  "RETAIL|dow": 0,
+  "RETAIL|ethereum": 0,
+  "RETAIL|euro": -1,
+  "RETAIL|gold": -1,
+  "RETAIL|japanese_yen": -1,
+  "RETAIL|nasdaq": 0,
+  "RETAIL|new_zealand_dollar": -1,
+  "RETAIL|notes_10y": -1,
+  "RETAIL|notes_2y": -1,
+  "RETAIL|notes_5y": -1,
+  "RETAIL|palladium": 0,
+  "RETAIL|platinum": 0,
+  "RETAIL|russell": 0,
+  "RETAIL|silver": -1,
+  "RETAIL|sp500": 0,
+  "RETAIL|swiss_franc": -1,
+  "SNB|swiss_franc": null,
+  "USDA_EXPORTS|corn": null,
+  "USDA_EXPORTS|soybean_meal": null,
+  "USDA_EXPORTS|soybean_oil": null,
+  "USDA_EXPORTS|soybeans": null,
+  "USDA_EXPORTS|wheat": null,
+  "WASDE|corn": null,
+  "WASDE|cotton": null,
+  "WASDE|lean_hogs": null,
+  "WASDE|live_cattle": null,
+  "WASDE|soybean_meal": null,
+  "WASDE|soybean_oil": null,
+  "WASDE|soybeans": null,
+  "WASDE|sugar": null,
+  "WASDE|wheat": null
+ },
+ "main_release_label": {
+  "AU_CPI": "Australia CPI inflation",
+  "AU_GDP": "Australia GDP",
+  "AU_JOBS": "Australia jobs report",
+  "AU_WAGES": "Australia wage price index",
+  "BOC": "Canada Bank of Canada rate decision",
+  "BOE": "UK Bank of England rate decision",
+  "BOJ": "Japan Bank of Japan rate decision",
+  "CPI": "US CPI inflation",
+  "EARN_NVDA": "NVDA earnings",
+  "ECB": "Euro area ECB rate decision",
+  "EIA_NATGAS": "US EIA weekly gas storage",
+  "EIA_PETRO": "US EIA weekly oil stocks",
+  "FED_MINUTES": "US Fed meeting minutes",
+  "FOMC": "US Fed rate decision",
+  "GDP": "US GDP",
+  "ISM": "US ISM PMI",
+  "ISM_PRICES": "US ISM prices paid",
+  "NFP": "US jobs report",
+  "OPEC": "OPEC+ meeting",
+  "PCE": "US PCE inflation",
+  "PPI": "US PPI producer prices",
+  "RBA": "Australia RBA rate decision",
+  "RBA_MINUTES": "Australia RBA meeting minutes",
+  "RETAIL": "US retail sales",
+  "SNB": "Switzerland SNB rate decision",
+  "USDA_EXPORTS": "US USDA weekly export sales",
+  "WASDE": "US USDA WASDE crop report"
+ },
+ "source": "apollo_cot_snapshot.json generated 2026-12-04T18:30:44 ET; mi_cot_calendar from q.out",
+ "watch": [
+  {
+   "alerted": true,
+   "close_against": true,
+   "close_z": 0.26155931131326426,
+   "direction": "long",
+   "event": "ISM",
+   "event_date": "2026-12-01",
+   "first_minute": {
+    "big": false,
+    "move": 0.0934188122703923,
+    "status": "ok"
+   },
+   "level": "close",
+   "market": "australian_dollar",
+   "news_class": "WITH",
+   "read": "mapped",
+   "strict": true,
+   "surprise_z": 0.33511222070490737,
+   "verdict": "failure_full"
+  },
+  {
+   "alerted": true,
+   "close_against": true,
+   "close_z": 0.26155931131326426,
+   "direction": "long",
+   "event": "ISM_PRICES",
+   "event_date": "2026-12-01",
+   "first_minute": {
+    "big": false,
+    "move": 0.0934188122703923,
+    "status": "ok"
+   },
+   "level": "close",
+   "market": "australian_dollar",
+   "news_class": "INLINE",
+   "read": "mapped",
+   "strict": false,
+   "surprise_z": -0.20057112628208754,
+   "verdict": "against_unread"
+  },
+  {
+   "alerted": false,
+   "close_against": false,
+   "close_z": -0.2816831227353723,
+   "direction": "long",
+   "event": "ISM",
+   "event_date": "2026-12-03",
+   "first_minute": {
+    "big": false,
+    "move": -0.009088299491423526,
+    "status": "ok"
+   },
+   "level": "close",
+   "market": "australian_dollar",
+   "news_class": "WITH",
+   "read": "mapped",
+   "strict": false,
+   "surprise_z": 0.7942132401456448,
+   "verdict": "followed_news"
+  },
+  {
+   "alerted": false,
+   "close_against": false,
+   "close_z": -0.2816831227353723,
+   "direction": "long",
+   "event": "ISM_PRICES",
+   "event_date": "2026-12-03",
+   "first_minute": {
+    "big": false,
+    "move": -0.009088299491423526,
+    "status": "ok"
+   },
+   "level": "close",
+   "market": "australian_dollar",
+   "news_class": "AGAINST",
+   "read": "mapped",
+   "strict": false,
+   "surprise_z": -1.1194483358600882,
+   "verdict": "shrugged"
+  },
+  {
+   "alerted": false,
+   "close_against": false,
+   "close_z": -0.752989676727948,
+   "direction": "long",
+   "event": "NFP",
+   "event_date": "2026-12-04",
+   "first_minute": {
+    "big": false,
+    "move": -0.44995257348373346,
+    "status": "ok"
+   },
+   "level": "close",
+   "market": "australian_dollar",
+   "news_class": "INLINE",
+   "read": "mapped",
+   "strict": false,
+   "surprise_z": -0.1575789677026776,
+   "verdict": "no_failure"
+  },
+  {
+   "alerted": null,
+   "close_against": null,
+   "close_z": null,
+   "direction": "long",
+   "event": "RBA",
+   "event_date": "2026-12-08",
+   "first_minute": null,
+   "level": "close",
+   "market": "australian_dollar",
+   "news_class": null,
+   "read": "ambiguous",
+   "strict": null,
+   "surprise_z": null,
+   "verdict": null
+  },
+  {
+   "alerted": null,
+   "close_against": null,
+   "close_z": null,
+   "direction": "long",
+   "event": "FOMC",
+   "event_date": "2026-12-09",
+   "first_minute": null,
+   "level": "close",
+   "market": "australian_dollar",
+   "news_class": null,
+   "read": "mapped",
+   "strict": null,
+   "surprise_z": null,
+   "verdict": null
+  },
+  {
+   "alerted": null,
+   "close_against": null,
+   "close_z": null,
+   "direction": "long",
+   "event": "CPI",
+   "event_date": "2026-12-10",
+   "first_minute": null,
+   "level": "close",
+   "market": "australian_dollar",
+   "news_class": null,
+   "read": "mapped",
+   "strict": null,
+   "surprise_z": null,
+   "verdict": null
+  },
+  {
+   "alerted": true,
+   "close_against": true,
+   "close_z": 0.9047147185913567,
+   "direction": "long",
+   "event": "ISM",
+   "event_date": "2026-12-01",
+   "first_minute": {
+    "big": false,
+    "move": 0.12039854872179881,
+    "status": "ok"
+   },
+   "level": "close",
+   "market": "copper",
+   "news_class": "AGAINST",
+   "read": "mapped",
+   "strict": false,
+   "surprise_z": 0.33511222070490737,
+   "verdict": "followed_news"
+  },
+  {
+   "alerted": true,
+   "close_against": true,
+   "close_z": 0.9047147185913567,
+   "direction": "long",
+   "event": "ISM_PRICES",
+   "event_date": "2026-12-01",
+   "first_minute": {
+    "big": false,
+    "move": 0.12039854872179881,
+    "status": "ok"
+   },
+   "level": "close",
+   "market": "copper",
+   "news_class": "AMBIG",
+   "read": "ambiguous",
+   "strict": false,
+   "surprise_z": -0.20057112628208754,
+   "verdict": "against_unread"
+  },
+  {
+   "alerted": true,
+   "close_against": true,
+   "close_z": 0.6698727669222881,
+   "direction": "long",
+   "event": "ISM",
+   "event_date": "2026-12-03",
+   "first_minute": {
+    "big": false,
+    "move": -0.03206779874117664,
+    "status": "ok"
+   },
+   "level": "close",
+   "market": "copper",
+   "news_class": "AGAINST",
+   "read": "mapped",
+   "strict": false,
+   "surprise_z": 0.7942132401456448,
+   "verdict": "followed_news"
+  },
+  {
+   "alerted": true,
+   "close_against": true,
+   "close_z": 0.6698727669222881,
+   "direction": "long",
+   "event": "ISM_PRICES",
+   "event_date": "2026-12-03",
+   "first_minute": {
+    "big": false,
+    "move": -0.03206779874117664,
+    "status": "ok"
+   },
+   "level": "close",
+   "market": "copper",
+   "news_class": "AMBIG",
+   "read": "ambiguous",
+   "strict": false,
+   "surprise_z": -1.1194483358600882,
+   "verdict": "against_unread"
+  },
+  {
+   "alerted": true,
+   "close_against": true,
+   "close_z": 0.4287273124385716,
+   "direction": "long",
+   "event": "NFP",
+   "event_date": "2026-12-04",
+   "first_minute": {
+    "big": false,
+    "move": -0.3187978595609916,
+    "status": "ok"
+   },
+   "level": "close",
+   "market": "copper",
+   "news_class": "INLINE",
+   "read": "mapped",
+   "strict": false,
+   "surprise_z": -0.1575789677026776,
+   "verdict": "against_unread"
+  },
+  {
+   "alerted": null,
+   "close_against": null,
+   "close_z": null,
+   "direction": "long",
+   "event": "FOMC",
+   "event_date": "2026-12-09",
+   "first_minute": null,
+   "level": "close",
+   "market": "copper",
+   "news_class": null,
+   "read": "ambiguous",
+   "strict": null,
+   "surprise_z": null,
+   "verdict": null
+  },
+  {
+   "alerted": null,
+   "close_against": null,
+   "close_z": null,
+   "direction": "long",
+   "event": "CPI",
+   "event_date": "2026-12-10",
+   "first_minute": null,
+   "level": "close",
+   "market": "copper",
+   "news_class": null,
+   "read": "ambiguous",
+   "strict": null,
+   "surprise_z": null,
+   "verdict": null
+  },
+  {
+   "alerted": false,
+   "close_against": false,
+   "close_z": -0.1337870439968322,
+   "direction": "long",
+   "event": "OPEC",
+   "event_date": "2026-11-30",
+   "first_minute": {
+    "status": "no release time"
+   },
+   "level": "main",
+   "market": "crude_oil",
+   "news_class": "UNKNOWN",
+   "read": "none",
+   "strict": false,
+   "surprise_z": null,
+   "verdict": "no_failure"
+  },
+  {
+   "alerted": true,
+   "close_against": true,
+   "close_z": 0.25551943480018596,
+   "direction": "long",
+   "event": "EIA_PETRO",
+   "event_date": "2026-12-02",
+   "first_minute": {
+    "big": false,
+    "move": 0.019846647457221638,
+    "status": "ok"
+   },
+   "level": "close",
+   "market": "crude_oil",
+   "news_class": "WITH",
+   "read": "mapped",
+   "strict": true,
+   "surprise_z": 0.7956987391368135,
+   "verdict": "failure_full"
+  },
+  {
+   "alerted": null,
+   "close_against": null,
+   "close_z": null,
+   "direction": "long",
+   "event": "EIA_PETRO",
+   "event_date": "2026-12-09",
+   "first_minute": null,
+   "level": "main",
+   "market": "crude_oil",
+   "news_class": null,
+   "read": "mapped",
+   "strict": null,
+   "surprise_z": null,
+   "verdict": null
+  },
+  {
+   "alerted": false,
+   "close_against": false,
+   "close_z": -0.29187039390222885,
+   "direction": "long",
+   "event": "ISM",
+   "event_date": "2026-12-01",
+   "first_minute": {
+    "big": false,
+    "move": 0.10448473106423753,
+    "status": "ok"
+   },
+   "level": "main",
+   "market": "gold",
+   "news_class": "WITH",
+   "read": "mapped",
+   "strict": false,
+   "surprise_z": 0.33511222070490737,
+   "verdict": "followed_news"
+  },
+  {
+   "alerted": false,
+   "close_against": false,
+   "close_z": -0.29187039390222885,
+   "direction": "long",
+   "event": "ISM_PRICES",
+   "event_date": "2026-12-01",
+   "first_minute": {
+    "big": false,
+    "move": 0.10448473106423753,
+    "status": "ok"
+   },
+   "level": "main",
+   "market": "gold",
+   "news_class": "INLINE",
+   "read": "mapped",
+   "strict": false,
+   "surprise_z": -0.20057112628208754,
+   "verdict": "no_failure"
+  },
+  {
+   "alerted": true,
+   "close_against": true,
+   "close_z": 0.6751814139641177,
+   "direction": "long",
+   "event": "ISM",
+   "event_date": "2026-12-03",
+   "first_minute": {
+    "big": false,
+    "move": -0.011066878012717971,
+    "status": "ok"
+   },
+   "level": "main",
+   "market": "gold",
+   "news_class": "WITH",
+   "read": "mapped",
+   "strict": false,
+   "surprise_z": 0.7942132401456448,
+   "verdict": "failure"
+  },
+  {
+   "alerted": true,
+   "close_against": true,
+   "close_z": 0.6751814139641177,
+   "direction": "long",
+   "event": "ISM_PRICES",
+   "event_date": "2026-12-03",
+   "first_minute": {
+    "big": false,
+    "move": -0.011066878012717971,
+    "status": "ok"
+   },
+   "level": "main",
+   "market": "gold",
+   "news_class": "AGAINST",
+   "read": "mapped",
+   "strict": false,
+   "surprise_z": -1.1194483358600882,
+   "verdict": "followed_news"
+  },
+  {
+   "alerted": true,
+   "close_against": true,
+   "close_z": 0.4211083694149579,
+   "direction": "long",
+   "event": "NFP",
+   "event_date": "2026-12-04",
+   "first_minute": {
+    "big": false,
+    "move": -0.4553425966837956,
+    "status": "ok"
+   },
+   "level": "main",
+   "market": "gold",
+   "news_class": "INLINE",
+   "read": "mapped",
+   "strict": false,
+   "surprise_z": -0.1575789677026776,
+   "verdict": "against_unread"
+  },
+  {
+   "alerted": null,
+   "close_against": null,
+   "close_z": null,
+   "direction": "long",
+   "event": "FOMC",
+   "event_date": "2026-12-09",
+   "first_minute": null,
+   "level": "main",
+   "market": "gold",
+   "news_class": null,
+   "read": "mapped",
+   "strict": null,
+   "surprise_z": null,
+   "verdict": null
+  },
+  {
+   "alerted": null,
+   "close_against": null,
+   "close_z": null,
+   "direction": "long",
+   "event": "CPI",
+   "event_date": "2026-12-10",
+   "first_minute": null,
+   "level": "main",
+   "market": "gold",
+   "news_class": null,
+   "read": "mapped",
+   "strict": null,
+   "surprise_z": null,
+   "verdict": null
+  },
+  {
+   "alerted": true,
+   "close_against": true,
+   "close_z": -1.6743502018224463,
+   "direction": "short",
+   "event": "ISM",
+   "event_date": "2026-12-01",
+   "first_minute": {
+    "big": false,
+    "move": -0.07680912381948353,
+    "status": "ok"
+   },
+   "level": "close",
+   "market": "japanese_yen",
+   "news_class": "AGAINST",
+   "read": "mapped",
+   "strict": false,
+   "surprise_z": 0.33511222070490737,
+   "verdict": "followed_news"
+  },
+  {
+   "alerted": true,
+   "close_against": true,
+   "close_z": -1.6743502018224463,
+   "direction": "short",
+   "event": "ISM_PRICES",
+   "event_date": "2026-12-01",
+   "first_minute": {
+    "big": false,
+    "move": -0.07680912381948353,
+    "status": "ok"
+   },
+   "level": "close",
+   "market": "japanese_yen",
+   "news_class": "INLINE",
+   "read": "mapped",
+   "strict": false,
+   "surprise_z": -0.20057112628208754,
+   "verdict": "against_unread"
+  },
+  {
+   "alerted": true,
+   "close_against": true,
+   "close_z": -0.13100877707292174,
+   "direction": "short",
+   "event": "ISM",
+   "event_date": "2026-12-03",
+   "first_minute": {
+    "big": false,
+    "move": 0.0,
+    "status": "ok"
+   },
+   "level": "close",
+   "market": "japanese_yen",
+   "news_class": "AGAINST",
+   "read": "mapped",
+   "strict": false,
+   "surprise_z": 0.7942132401456448,
+   "verdict": "followed_news"
+  },
+  {
+   "alerted": true,
+   "close_against": true,
+   "close_z": -0.13100877707292174,
+   "direction": "short",
+   "event": "ISM_PRICES",
+   "event_date": "2026-12-03",
+   "first_minute": {
+    "big": false,
+    "move": 0.0,
+    "status": "ok"
+   },
+   "level": "close",
+   "market": "japanese_yen",
+   "news_class": "WITH",
+   "read": "mapped",
+   "strict": false,
+   "surprise_z": -1.1194483358600882,
+   "verdict": "failure"
+  },
+  {
+   "alerted": false,
+   "close_against": false,
+   "close_z": 0.05970194896630141,
+   "direction": "short",
+   "event": "NFP",
+   "event_date": "2026-12-04",
+   "first_minute": {
+    "big": true,
+    "move": 0.49254455405632697,
+    "status": "ok"
+   },
+   "level": "close",
+   "market": "japanese_yen",
+   "news_class": "INLINE",
+   "read": "mapped",
+   "strict": false,
+   "surprise_z": -0.1575789677026776,
+   "verdict": "no_failure"
+  },
+  {
+   "alerted": true,
+   "close_against": true,
+   "close_z": 0.6432606715723643,
+   "direction": "long",
+   "event": "EIA_NATGAS",
+   "event_date": "2026-12-03",
+   "first_minute": {
+    "big": false,
+    "move": 0.034372546778009834,
+    "status": "ok"
+   },
+   "level": "close",
+   "market": "natural_gas",
+   "news_class": "INLINE",
+   "read": "mapped",
+   "strict": false,
+   "surprise_z": -0.10557499308483795,
+   "verdict": "against_unread"
+  },
+  {
+   "alerted": false,
+   "close_against": false,
+   "close_z": -0.1913351744952061,
+   "direction": "long",
+   "event": "ISM",
+   "event_date": "2026-12-01",
+   "first_minute": {
+    "big": false,
+    "move": 0.09063750579989999,
+    "status": "ok"
+   },
+   "level": "close",
+   "market": "new_zealand_dollar",
+   "news_class": "WITH",
+   "read": "mapped",
+   "strict": false,
+   "surprise_z": 0.33511222070490737,
+   "verdict": "followed_news"
+  },
+  {
+   "alerted": false,
+   "close_against": false,
+   "close_z": -0.1913351744952061,
+   "direction": "long",
+   "event": "ISM_PRICES",
+   "event_date": "2026-12-01",
+   "first_minute": {
+    "big": false,
+    "move": 0.09063750579989999,
+    "status": "ok"
+   },
+   "level": "close",
+   "market": "new_zealand_dollar",
+   "news_class": "INLINE",
+   "read": "mapped",
+   "strict": false,
+   "surprise_z": -0.20057112628208754,
+   "verdict": "no_failure"
+  },
+  {
+   "alerted": false,
+   "close_against": false,
+   "close_z": -0.7064992906273009,
+   "direction": "long",
+   "event": "ISM",
+   "event_date": "2026-12-03",
+   "first_minute": {
+    "big": false,
+    "move": -0.010391334692009632,
+    "status": "ok"
+   },
+   "level": "close",
+   "market": "new_zealand_dollar",
+   "news_class": "WITH",
+   "read": "mapped",
+   "strict": false,
+   "surprise_z": 0.7942132401456448,
+   "verdict": "followed_news"
+  },
+  {
+   "alerted": false,
+   "close_against": false,
+   "close_z": -0.7064992906273009,
+   "direction": "long",
+   "event": "ISM_PRICES",
+   "event_date": "2026-12-03",
+   "first_minute": {
+    "big": false,
+    "move": -0.010391334692009632,
+    "status": "ok"
+   },
+   "level": "close",
+   "market": "new_zealand_dollar",
+   "news_class": "AGAINST",
+   "read": "mapped",
+   "strict": false,
+   "surprise_z": -1.1194483358600882,
+   "verdict": "shrugged"
+  },
+  {
+   "alerted": false,
+   "close_against": false,
+   "close_z": -0.2983470748954299,
+   "direction": "long",
+   "event": "NFP",
+   "event_date": "2026-12-04",
+   "first_minute": {
+    "big": false,
+    "move": -0.41554941055875294,
+    "status": "ok"
+   },
+   "level": "close",
+   "market": "new_zealand_dollar",
+   "news_class": "INLINE",
+   "read": "mapped",
+   "strict": false,
+   "surprise_z": -0.1575789677026776,
+   "verdict": "no_failure"
+  },
+  {
+   "alerted": false,
+   "close_against": false,
+   "close_z": -1.6666666666666667,
+   "direction": "long",
+   "event": "ISM",
+   "event_date": "2026-12-01",
+   "first_minute": {
+    "big": false,
+    "move": 0.1794871794871795,
+    "status": "ok"
+   },
+   "level": "close",
+   "market": "notes_10y",
+   "news_class": "WITH",
+   "read": "mapped",
+   "strict": false,
+   "surprise_z": 0.33511222070490737,
+   "verdict": "followed_news"
+  },
+  {
+   "alerted": false,
+   "close_against": false,
+   "close_z": -1.6666666666666667,
+   "direction": "long",
+   "event": "ISM_PRICES",
+   "event_date": "2026-12-01",
+   "first_minute": {
+    "big": false,
+    "move": 0.1794871794871795,
+    "status": "ok"
+   },
+   "level": "close",
+   "market": "notes_10y",
+   "news_class": "INLINE",
+   "read": "mapped",
+   "strict": false,
+   "surprise_z": -0.20057112628208754,
+   "verdict": "no_failure"
+  },
+  {
+   "alerted": false,
+   "close_against": false,
+   "close_z": -0.45743329097839897,
+   "direction": "long",
+   "event": "ISM",
+   "event_date": "2026-12-03",
+   "first_minute": {
+    "big": false,
+    "move": -0.05082592121982211,
+    "status": "ok"
+   },
+   "level": "close",
+   "market": "notes_10y",
+   "news_class": "WITH",
+   "read": "mapped",
+   "strict": false,
+   "surprise_z": 0.7942132401456448,
+   "verdict": "followed_news"
+  },
+  {
+   "alerted": false,
+   "close_against": false,
+   "close_z": -0.45743329097839897,
+   "direction": "long",
+   "event": "ISM_PRICES",
+   "event_date": "2026-12-03",
+   "first_minute": {
+    "big": false,
+    "move": -0.05082592121982211,
+    "status": "ok"
+   },
+   "level": "close",
+   "market": "notes_10y",
+   "news_class": "AGAINST",
+   "read": "mapped",
+   "strict": false,
+   "surprise_z": -1.1194483358600882,
+   "verdict": "shrugged"
+  },
+  {
+   "alerted": true,
+   "close_against": true,
+   "close_z": 0.45512010113780027,
+   "direction": "long",
+   "event": "NFP",
+   "event_date": "2026-12-04",
+   "first_minute": {
+    "big": false,
+    "move": -0.3792667509481669,
+    "status": "ok"
+   },
+   "level": "close",
+   "market": "notes_10y",
+   "news_class": "INLINE",
+   "read": "mapped",
+   "strict": false,
+   "surprise_z": -0.1575789677026776,
+   "verdict": "against_unread"
+  },
+  {
+   "alerted": false,
+   "close_against": false,
+   "close_z": -0.2647149617494529,
+   "direction": "long",
+   "event": "ISM",
+   "event_date": "2026-12-01",
+   "first_minute": {
+    "big": false,
+    "move": 0.11546323141666937,
+    "status": "ok"
+   },
+   "level": "main",
+   "market": "platinum",
+   "news_class": "AMBIG",
+   "read": "ambiguous",
+   "strict": false,
+   "surprise_z": 0.33511222070490737,
+   "verdict": "no_failure"
+  },
+  {
+   "alerted": false,
+   "close_against": false,
+   "close_z": -0.2647149617494529,
+   "direction": "long",
+   "event": "ISM_PRICES",
+   "event_date": "2026-12-01",
+   "first_minute": {
+    "big": false,
+    "move": 0.11546323141666937,
+    "status": "ok"
+   },
+   "level": "main",
+   "market": "platinum",
+   "news_class": "AMBIG",
+   "read": "ambiguous",
+   "strict": false,
+   "surprise_z": -0.20057112628208754,
+   "verdict": "no_failure"
+  },
+  {
+   "alerted": true,
+   "close_against": true,
+   "close_z": 0.7274313696310793,
+   "direction": "long",
+   "event": "ISM",
+   "event_date": "2026-12-03",
+   "first_minute": {
+    "big": false,
+    "move": -0.025877657259502397,
+    "status": "ok"
+   },
+   "level": "main",
+   "market": "platinum",
+   "news_class": "AMBIG",
+   "read": "ambiguous",
+   "strict": false,
+   "surprise_z": 0.7942132401456448,
+   "verdict": "against_unread"
+  },
+  {
+   "alerted": true,
+   "close_against": true,
+   "close_z": 0.7274313696310793,
+   "direction": "long",
+   "event": "ISM_PRICES",
+   "event_date": "2026-12-03",
+   "first_minute": {
+    "big": false,
+    "move": -0.025877657259502397,
+    "status": "ok"
+   },
+   "level": "main",
+   "market": "platinum",
+   "news_class": "AMBIG",
+   "read": "ambiguous",
+   "strict": false,
+   "surprise_z": -1.1194483358600882,
+   "verdict": "against_unread"
+  },
+  {
+   "alerted": true,
+   "close_against": true,
+   "close_z": 0.23361512724428368,
+   "direction": "long",
+   "event": "NFP",
+   "event_date": "2026-12-04",
+   "first_minute": {
+    "big": false,
+    "move": -0.47330414409636445,
+    "status": "ok"
+   },
+   "level": "main",
+   "market": "platinum",
+   "news_class": "AMBIG",
+   "read": "ambiguous",
+   "strict": false,
+   "surprise_z": -0.1575789677026776,
+   "verdict": "against_unread"
+  },
+  {
+   "alerted": null,
+   "close_against": null,
+   "close_z": null,
+   "direction": "long",
+   "event": "FOMC",
+   "event_date": "2026-12-09",
+   "first_minute": null,
+   "level": "close",
+   "market": "platinum",
+   "news_class": null,
+   "read": "ambiguous",
+   "strict": null,
+   "surprise_z": null,
+   "verdict": null
+  },
+  {
+   "alerted": null,
+   "close_against": null,
+   "close_z": null,
+   "direction": "long",
+   "event": "CPI",
+   "event_date": "2026-12-10",
+   "first_minute": null,
+   "level": "close",
+   "market": "platinum",
+   "news_class": null,
+   "read": "ambiguous",
+   "strict": null,
+   "surprise_z": null,
+   "verdict": null
+  },
+  {
+   "alerted": false,
+   "close_against": false,
+   "close_z": 0.2830745807805796,
+   "direction": "short",
+   "event": "ISM",
+   "event_date": "2026-12-01",
+   "first_minute": {
+    "big": false,
+    "move": -0.03271414350152814,
+    "status": "ok"
+   },
+   "level": "main",
+   "market": "russell",
+   "news_class": "AMBIG",
+   "read": "ambiguous",
+   "strict": false,
+   "surprise_z": 0.33511222070490737,
+   "verdict": "no_failure"
+  },
+  {
+   "alerted": false,
+   "close_against": false,
+   "close_z": 0.2830745807805796,
+   "direction": "short",
+   "event": "ISM_PRICES",
+   "event_date": "2026-12-01",
+   "first_minute": {
+    "big": false,
+    "move": -0.03271414350152814,
+    "status": "ok"
+   },
+   "level": "main",
+   "market": "russell",
+   "news_class": "INLINE",
+   "read": "mapped",
+   "strict": false,
+   "surprise_z": -0.20057112628208754,
+   "verdict": "no_failure"
+  },
+  {
+   "alerted": true,
+   "close_against": true,
+   "close_z": -0.04298608461940891,
+   "direction": "short",
+   "event": "ISM",
+   "event_date": "2026-12-03",
+   "first_minute": {
+    "big": false,
+    "move": 0.035821737182840756,
+    "status": "ok"
+   },
+   "level": "main",
+   "market": "russell",
+   "news_class": "AMBIG",
+   "read": "ambiguous",
+   "strict": false,
+   "surprise_z": 0.7942132401456448,
+   "verdict": "against_unread"
+  },
+  {
+   "alerted": true,
+   "close_against": true,
+   "close_z": -0.04298608461940891,
+   "direction": "short",
+   "event": "ISM_PRICES",
+   "event_date": "2026-12-03",
+   "first_minute": {
+    "big": false,
+    "move": 0.035821737182840756,
+    "status": "ok"
+   },
+   "level": "main",
+   "market": "russell",
+   "news_class": "WITH",
+   "read": "mapped",
+   "strict": true,
+   "surprise_z": -1.1194483358600882,
+   "verdict": "failure_full"
+  },
+  {
+   "alerted": true,
+   "close_against": true,
+   "close_z": -0.1239552882989555,
+   "direction": "short",
+   "event": "NFP",
+   "event_date": "2026-12-04",
+   "first_minute": {
+    "big": false,
+    "move": 0.15680998438572455,
+    "status": "ok"
+   },
+   "level": "main",
+   "market": "russell",
+   "news_class": "AMBIG",
+   "read": "ambiguous",
+   "strict": false,
+   "surprise_z": -0.1575789677026776,
+   "verdict": "against_unread"
+  },
+  {
+   "alerted": true,
+   "close_against": true,
+   "close_z": 0.24635502433679102,
+   "direction": "long",
+   "event": "ISM",
+   "event_date": "2026-12-01",
+   "first_minute": {
+    "big": false,
+    "move": 0.13330847631458692,
+    "status": "ok"
+   },
+   "level": "main",
+   "market": "silver",
+   "news_class": "WITH",
+   "read": "mapped",
+   "strict": true,
+   "surprise_z": 0.33511222070490737,
+   "verdict": "failure_full"
+  },
+  {
+   "alerted": true,
+   "close_against": true,
+   "close_z": 0.24635502433679102,
+   "direction": "long",
+   "event": "ISM_PRICES",
+   "event_date": "2026-12-01",
+   "first_minute": {
+    "big": false,
+    "move": 0.13330847631458692,
+    "status": "ok"
+   },
+   "level": "main",
+   "market": "silver",
+   "news_class": "INLINE",
+   "read": "mapped",
+   "strict": false,
+   "surprise_z": -0.20057112628208754,
+   "verdict": "against_unread"
+  },
+  {
+   "alerted": true,
+   "close_against": true,
+   "close_z": 1.0080799850848057,
+   "direction": "long",
+   "event": "ISM",
+   "event_date": "2026-12-03",
+   "first_minute": {
+    "big": false,
+    "move": -0.02952323900524008,
+    "status": "ok"
+   },
+   "level": "main",
+   "market": "silver",
+   "news_class": "WITH",
+   "read": "mapped",
+   "strict": false,
+   "surprise_z": 0.7942132401456448,
+   "verdict": "failure"
+  },
+  {
+   "alerted": true,
+   "close_against": true,
+   "close_z": 1.0080799850848057,
+   "direction": "long",
+   "event": "ISM_PRICES",
+   "event_date": "2026-12-03",
+   "first_minute": {
+    "big": false,
+    "move": -0.02952323900524008,
+    "status": "ok"
+   },
+   "level": "main",
+   "market": "silver",
+   "news_class": "AGAINST",
+   "read": "mapped",
+   "strict": false,
+   "surprise_z": -1.1194483358600882,
+   "verdict": "followed_news"
+  },
+  {
+   "alerted": true,
+   "close_against": true,
+   "close_z": 0.30876059004132134,
+   "direction": "long",
+   "event": "NFP",
+   "event_date": "2026-12-04",
+   "first_minute": {
+    "big": false,
+    "move": -0.5567359459923924,
+    "status": "ok"
+   },
+   "level": "main",
+   "market": "silver",
+   "news_class": "INLINE",
+   "read": "mapped",
+   "strict": false,
+   "surprise_z": -0.1575789677026776,
+   "verdict": "against_unread"
+  },
+  {
+   "alerted": null,
+   "close_against": null,
+   "close_z": null,
+   "direction": "long",
+   "event": "FOMC",
+   "event_date": "2026-12-09",
+   "first_minute": null,
+   "level": "main",
+   "market": "silver",
+   "news_class": null,
+   "read": "mapped",
+   "strict": null,
+   "surprise_z": null,
+   "verdict": null
+  },
+  {
+   "alerted": null,
+   "close_against": null,
+   "close_z": null,
+   "direction": "long",
+   "event": "CPI",
+   "event_date": "2026-12-10",
+   "first_minute": null,
+   "level": "main",
+   "market": "silver",
+   "news_class": null,
+   "read": "mapped",
+   "strict": null,
+   "surprise_z": null,
+   "verdict": null
+  },
+  {
+   "alerted": true,
+   "close_against": true,
+   "close_z": 0.8900327216674455,
+   "direction": "long",
+   "event": "USDA_EXPORTS",
+   "event_date": "2026-11-27",
+   "first_minute": {
+    "status": "no bar just before the release"
+   },
+   "level": "main",
+   "market": "soybean_oil",
+   "news_class": "UNKNOWN",
+   "read": "none",
+   "strict": false,
+   "surprise_z": null,
+   "verdict": "against_unread"
+  },
+  {
+   "alerted": false,
+   "close_against": false,
+   "close_z": -0.22407045846142054,
+   "direction": "long",
+   "event": "USDA_EXPORTS",
+   "event_date": "2026-12-03",
+   "first_minute": {
+    "big": false,
+    "move": 0.021683259525510507,
+    "status": "ok"
+   },
+   "level": "main",
+   "market": "soybean_oil",
+   "news_class": "UNKNOWN",
+   "read": "none",
+   "strict": false,
+   "surprise_z": null,
+   "verdict": "no_failure"
+  },
+  {
+   "alerted": null,
+   "close_against": null,
+   "close_z": null,
+   "direction": "long",
+   "event": "USDA_EXPORTS",
+   "event_date": "2026-12-10",
+   "first_minute": null,
+   "level": "main",
+   "market": "soybean_oil",
+   "news_class": null,
+   "read": "none",
+   "strict": null,
+   "surprise_z": null,
+   "verdict": null
+  },
+  {
+   "alerted": null,
+   "close_against": null,
+   "close_z": null,
+   "direction": "long",
+   "event": "WASDE",
+   "event_date": "2026-12-10",
+   "first_minute": null,
+   "level": "main",
+   "market": "soybean_oil",
+   "news_class": null,
+   "read": "none",
+   "strict": null,
+   "surprise_z": null,
+   "verdict": null
+  },
+  {
+   "alerted": true,
+   "close_against": true,
+   "close_z": -0.8624324007250956,
+   "direction": "short",
+   "event": "ISM",
+   "event_date": "2026-12-01",
+   "first_minute": {
+    "big": false,
+    "move": -0.0846575663882592,
+    "status": "ok"
+   },
+   "level": "close",
+   "market": "swiss_franc",
+   "news_class": "AGAINST",
+   "read": "mapped",
+   "strict": false,
+   "surprise_z": 0.33511222070490737,
+   "verdict": "followed_news"
+  },
+  {
+   "alerted": true,
+   "close_against": true,
+   "close_z": -0.8624324007250956,
+   "direction": "short",
+   "event": "ISM_PRICES",
+   "event_date": "2026-12-01",
+   "first_minute": {
+    "big": false,
+    "move": -0.0846575663882592,
+    "status": "ok"
+   },
+   "level": "close",
+   "market": "swiss_franc",
+   "news_class": "INLINE",
+   "read": "mapped",
+   "strict": false,
+   "surprise_z": -0.20057112628208754,
+   "verdict": "against_unread"
+  },
+  {
+   "alerted": true,
+   "close_against": true,
+   "close_z": -0.49330350439926735,
+   "direction": "short",
+   "event": "ISM",
+   "event_date": "2026-12-03",
+   "first_minute": {
+    "big": false,
+    "move": 0.010497682752269703,
+    "status": "ok"
+   },
+   "level": "close",
+   "market": "swiss_franc",
+   "news_class": "AGAINST",
+   "read": "mapped",
+   "strict": false,
+   "surprise_z": 0.7942132401456448,
+   "verdict": "followed_news"
+  },
+  {
+   "alerted": true,
+   "close_against": true,
+   "close_z": -0.49330350439926735,
+   "direction": "short",
+   "event": "ISM_PRICES",
+   "event_date": "2026-12-03",
+   "first_minute": {
+    "big": false,
+    "move": 0.010497682752269703,
+    "status": "ok"
+   },
+   "level": "close",
+   "market": "swiss_franc",
+   "news_class": "WITH",
+   "read": "mapped",
+   "strict": true,
+   "surprise_z": -1.1194483358600882,
+   "verdict": "failure_full"
+  },
+  {
+   "alerted": true,
+   "close_against": true,
+   "close_z": -0.1348103418019409,
+   "direction": "short",
+   "event": "NFP",
+   "event_date": "2026-12-04",
+   "first_minute": {
+    "big": true,
+    "move": 0.47452314666313544,
+    "status": "ok"
+   },
+   "level": "close",
+   "market": "swiss_franc",
+   "news_class": "INLINE",
+   "read": "mapped",
+   "strict": false,
+   "surprise_z": -0.1575789677026776,
+   "verdict": "against_unread"
+  },
+  {
+   "alerted": null,
+   "close_against": null,
+   "close_z": null,
+   "direction": "short",
+   "event": "FOMC",
+   "event_date": "2026-12-09",
+   "first_minute": null,
+   "level": "close",
+   "market": "swiss_franc",
+   "news_class": null,
+   "read": "mapped",
+   "strict": null,
+   "surprise_z": null,
+   "verdict": null
+  },
+  {
+   "alerted": null,
+   "close_against": null,
+   "close_z": null,
+   "direction": "short",
+   "event": "CPI",
+   "event_date": "2026-12-10",
+   "first_minute": null,
+   "level": "close",
+   "market": "swiss_franc",
+   "news_class": null,
+   "read": "mapped",
+   "strict": null,
+   "surprise_z": null,
+   "verdict": null
+  },
+  {
+   "alerted": true,
+   "close_against": true,
+   "close_z": 1.8034265103697023,
+   "direction": "long",
+   "event": "USDA_EXPORTS",
+   "event_date": "2026-12-03",
+   "first_minute": {
+    "big": false,
+    "move": 0.018034265103697024,
+    "status": "ok"
+   },
+   "level": "close",
+   "market": "wheat",
+   "news_class": "UNKNOWN",
+   "read": "none",
+   "strict": false,
+   "surprise_z": null,
+   "verdict": "against_unread"
+  }
+ ]
+}

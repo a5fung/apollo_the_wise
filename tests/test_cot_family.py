@@ -283,7 +283,7 @@ def test_news_class_with_against_inline_unknown():
     assert cf.news_class("CPI", "gold", "long", WED, hot)["cls"] == "WITH"
     assert cf.news_class("CPI", "gold", "short", WED, hot)["cls"] == "AGAINST"
     assert cf.news_class("CPI", "dollar_index", "short", WED, hot)["cls"] == "WITH"        # bullish for the dollar
-    assert cf.news_class("CPI", "platinum", "short", WED, hot)["cls"] == "AMBIG"
+    assert cf.news_class("CPI", "palladium", "short", WED, hot)["cls"] == "AMBIG"     # (platinum: gold's sign since 2026-12-06)
     assert cf.news_class("CPI", "corn", "short", WED, hot)["cls"] == "UNKNOWN"             # no mapping for the market
     flat = cf.surprises_from_fx([_fx("Inflation Rate MoM", "0.22%", "0.2%")])
     assert cf.news_class("CPI", "gold", "short", WED, flat)["cls"] == "INLINE"             # |z| 0.2 < 0.25
@@ -1352,7 +1352,7 @@ def test_pce_is_signed_like_cpi_and_the_other_1122_types_read_unknown():
     assert hot[(WED, "PCE")]["z"] == pytest.approx((0.2 / 0.0531085 + 0.1 / 0.0599145) / 2)
     assert cf.news_class("PCE", "gold", "short", WED, hot)["cls"] == "AGAINST"      # hot inflation: gold down, the crowd is long
     assert cf.news_class("PCE", "gold", "long", WED, hot)["cls"] == "WITH"
-    assert cf.news_class("PCE", "platinum", "long", WED, hot)["cls"] == "AMBIG"
+    assert cf.news_class("PCE", "palladium", "long", WED, hot)["cls"] == "AMBIG"
     flat = cf.surprises_from_fx([_fx("PCE Price Index MoM", "0.2%", "0.2%")])
     assert cf.news_class("PCE", "gold", "short", WED, flat)["cls"] == "INLINE"
     assert cf.news_class("PCE", "gold", "short", WED, {})["cls"] == "UNKNOWN"
@@ -1577,7 +1577,7 @@ def test_the_crowd_sentence_for_a_long_and_a_short_set_up():
     # no forecast figure listed yet: the sentence still names the news, without figures
     assert "(" not in cf.crowd_outcome_words("NFP", "silver", "long", [{"name": "Non Farm Payrolls", "forecast": None}]).split("→")[0]
     # an ambiguous pair, an unmapped pair and a no-forecast event carry no sentence
-    for et, m in (("NFP", "sp500"), ("CPI", "platinum"), ("OPEC", "crude_oil"), ("WASDE", "corn"), ("AU_CPI", "australian_dollar")):
+    for et, m in (("NFP", "sp500"), ("CPI", "palladium"), ("OPEC", "crude_oil"), ("WASDE", "corn"), ("AU_CPI", "australian_dollar")):
         assert cf.crowd_outcome_words(et, m, "short", []) == ""
     assert [cf.watch_read(et, m) for et, m in (("CPI", "gold"), ("NFP", "sp500"), ("AU_CPI", "australian_dollar"),
                                                ("OPEC", "crude_oil"), ("ECB", "euro"), ("EARN_NVDA", "nasdaq"))] == \
@@ -2195,7 +2195,7 @@ def test_mixed_figures_keep_their_words_and_the_chain_says_on_balance():
                        {"status": "ok"})
     assert "0.2% forecast → hotter US inflation" in one["text"] and ": hotter" not in one["text"]
     # no chain (no read on this market): the figure keeps its word
-    amb = cf.news_item("CPI", "platinum", "long", cf.news_class("CPI", "platinum", "long", WED,
+    amb = cf.news_item("CPI", "palladium", "long", cf.news_class("CPI", "palladium", "long", WED,
                                                                 cf.surprises_from_fx([_fx("Inflation Rate MoM", "0.4%", "0.2%")])),
                        {"status": "ok"})
     assert amb["why"] == "" and "0.2% forecast: hotter →" in amb["text"]

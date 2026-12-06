@@ -679,6 +679,12 @@ def news_sign(event_type: str, market: str) -> Optional[int]:
             return 1 if market == "dollar_index" else -1
         if market in ("gold", "silver"):
             return -1
+        # Copper and platinum on US INFLATION news and the Fed rate (2026-12-06): gold / silver's sign. The research
+        # (step5e.md E3) mapped them 0 a priori, never measured; Shapiro's 11-30 and 12-06 issues group them with gold
+        # and silver as rates-sensitive longs. Single-case reasoning, flagged in cot_family.md. Growth data keeps the
+        # research's reading (copper +1 demand, platinum 0); palladium stays 0 (named in no group).
+        if market in ("copper", "platinum") and not g:
+            return -1
         if market == "copper":
             return 1 if g else 0
         if market in ("platinum", "palladium"):
@@ -1080,7 +1086,7 @@ WHY_CAUSE = {
     "EARN": ("{tk} earnings beating forecast", "{tk} earnings missing forecast")}
 WHY_GROUP = {**{m: "usd_fx" for m in _CUR}, "dollar_index": "dollar", "gold": "precious", "silver": "precious",
              **{m: "bonds" for m in _FI}, **{m: "equities" for m in EARNINGS_MARKETS}, "russell": "small_caps",
-             "copper": "copper",
+             "copper": "copper", "platinum": "platinum",
              "bitcoin": "crypto", "ethereum": "crypto", "crude_oil": "oil", "heating_oil": "oil", "unleaded_gas": "oil",
              "natural_gas": "natgas"}
 _RATES_FX = (-1, "lifts US interest rates and the US dollar against the {mk}",
@@ -1102,6 +1108,9 @@ WHY: dict[tuple[str, str], tuple[int, str, str]] = {
     # (small_caps = the Russell: the mega-cap earnings it does not hold have no mapping there)
     **{(fam, "crypto"): _RATES_CRYPTO for fam in ("inflation", "fed")},      # growth: no clear read for crypto
     ("growth", "copper"): (1, "means more demand for industrial metals", "means less demand for industrial metals"),
+    # 2026-12-06: copper and platinum read like gold / silver on inflation and the Fed rate (news_sign). Platinum has its
+    # own group: its growth sign is 0, so it must not share ("growth", "precious").
+    **{(fam, g): _RATES_PM for fam in ("inflation", "fed") for g in ("copper", "platinum")},
     # Australia's own growth (AU_GDP): the OPPOSITE sign to US growth for a currency quoted against the dollar. Only the
     # Australian Dollar has a mapping (news_sign), so only it ever prints this chain.
     ("au_growth", "usd_fx"): (1, "lifts Australian interest rates and the {mk}",

@@ -274,20 +274,65 @@ serves a market 1-20 bars instead of its ~65 is skipped for that market without 
 - **ISM (2026-12-01).** (1) The prices-paid typical surprise (manufacturing 3.98861, services 3.12654) was computed
   for this change, and the research never mapped prices paid to a direction at all; reading it as inflation is the
   design of 2026-12-01, not a research finding. The headline's numbers and its growth mapping are the research's own.
-  (2) Under the inflation mapping prices paid has **no clear read for Copper and Platinum** (and Palladium), and the
-  headline has none for stock indices (incl. the Russell), Platinum, Palladium and crypto — so of the nine markets
-  his 11-30 issue named for prices paid, Copper and Platinum show the figure with no bullish / bearish read. (3) The
+  (2) Under the inflation mapping prices paid had **no clear read for Copper and Platinum** (and Palladium) until
+  2026-12-06 (they now take gold / silver's sign, see that entry; Palladium still has none), and the headline has none
+  for stock indices (incl. the Russell), Platinum, Palladium and crypto. (3) The
   research scored ISM days only as extra events, never as a news-failure trigger. (4) The sub-indices (New Orders,
   Employment, Business Activity) are not read. (5) A card built before the source lists a figure for the day shows
   both the manufacturing and the services series name until one carries a figure. (6) An ISM-day alert carries two
   news items that can disagree (headline stronger, prices cooler); each item states its own read, but the ONE
   alert-level label takes "with the crowd" over "against" when both are present (the existing rule for any day
   with two events) — on an ISM day that now happens by construction, so read the items, not the single label.
+- **Copper / platinum on rates news (2026-12-06).** They read like gold / silver on US inflation releases (CPI, PPI,
+  PCE, ISM prices paid) and the Fed rate; that sign is our reading of his grouping, not a research finding. Copper keeps
+  the OPPOSITE sign on growth data (stronger = more demand = bullish), so on a day with both (GDP + PCE, ISM headline +
+  prices paid) its two items can point opposite ways and the one alert-level label takes "with the crowd" (11-25:
+  stronger GDP bullish copper, hotter PCE bearish copper → the alert reads WITH). Read the items. Platinum has no
+  growth read; palladium has no read at all.
 - A missed day re-run by the job-recovery sweep holds its Telegram (the sweep's summary names it); it does not run
   the weekly catch-up and leaves the alert rows unmarked.
 - A federal-holiday week moves the CFTC release; the daily job picks it up the day it lands.
 
 ## Change log
+
+### 2026-12-06 — copper and platinum read like gold / silver on US inflation news and the Fed rate (single-case reasoning)
+
+**Trigger**: the 12-06 news-gap check (`~/cmr_lab/docs/news_gap_2026-12-06.md`, gap G2, open since 11-30): copper and
+platinum are close-list longs this week, both named for FOMC Wed 12-09 and CPI Thu 12-10, and our cards read "no clear
+read" for all four rows. His 11-30 and 12-06 issues group the metals (gold, silver, copper, platinum) as one
+rates-sensitive long block: rates up on inflation news = bearish metals.
+
+**What**: `news_sign` for copper and platinum on the inflation types (CPI, PPI, PCE, ISM prices paid) and FOMC = −1,
+gold / silver's sign (was 0). The why chain is gold's ("lifts US interest rates and the dollar; Copper pays no interest
+and is priced in dollars"); platinum gets its own `WHY_GROUP` (its growth sign stays 0, so it cannot share gold's
+group). Mirror: `whygrp` / `whydef` in `scripts/export_cot_snapshot.sql`. Not changed: growth data (copper +1 demand,
+platinum 0), palladium (0 everywhere), the alert rule, every threshold, the set-up and close-list rules.
+
+**Why they had none**: the research's direction table (`~/cmr_lab/docs/step5e.md` E3, mirrored in
+`surprise_rules.py` `mapping`) set copper and platinum to 0 on inflation and the Fed **a priori** ("economics, fixed
+now") — no measurement behind it, and step 5e's only platinum control (11-06 payrolls) was AMBIG "only because the
+mapping has no view on platinum".
+
+**Evidence**: single-case reasoning, flagged as such — his grouping in two issues plus the economic chain gold already
+uses; no backtest. Replay on every stored prod answer (`scripts/probes/_cot_gaps_1206/replay_1204.json`: 39 alerts, 72
+watch rows; `tests/test_cot_gaps_1206.py`): every item outside the 10 changed (type, market) pairs re-derives
+identically. Contradiction check against his calls: the week he said held **no metals news failure** (12-01..12-04)
+gains no failure — 12-03 copper and platinum prices-paid rows move from "no clear read" to "followed the news" (cooler
+prices, metals up), 12-01 reads in line. The one day that gains failure headlines is 11-25 (hotter core PCE, z 0.31):
+copper and platinum alerts read WITH, as gold and silver already did that day; he named no failure that day — the
+same open question as gold / silver (his narrowed bond-reaction rule, G6, his call), not a sign contradiction.
+
+**Anticipated effect** (BASELINE: copper / platinum rows on CPI, PPI, PCE, ISM prices paid and FOMC read
+`ambiguous`, no watch sentence, item "no clear read"): those rows read `mapped` with a sentence ("hotter … → bearish
+Copper. A failure: that news, a first move down, then a close UP."); the alert SET is unchanged (any event + a close
+against still alerts), but the headline (`alert_verdict`) and `strict` change for these pairs — a hot-inflation day
+with copper / platinum closing up now reads NEWS FAILURE instead of "no clear read". About 4–5 such release days a
+month. No orders, no sizing.
+
+**Reversion-flag**: REFINEMENT of the 2026-11-15 sign table (the research's a-priori 0 for these two markets).
+
+**Status**: built on branch `cot-gaps-1206`, not deployed; deploy scope market-agent (`cot_family.py` is not in
+`scripts/exec_loaded_modules.txt`) plus a server `git pull` for the SQL.
 
 ### 2026-12-02 — daily alert reads verdict first (operator: "really hard to pick up what the news failure is")
 
