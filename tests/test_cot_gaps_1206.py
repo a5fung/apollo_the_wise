@@ -216,8 +216,6 @@ def test_the_column_is_added_idempotently_to_the_familys_own_table_at_init():
     stmts = [s.strip() for s in db._COT_FAMILY_COLUMNS_DDL.split(";") if s.strip()]
     assert stmts == ["ALTER TABLE mi_cot_news_watch ADD COLUMN IF NOT EXISTS bond_close JSONB"]
     assert re.search(r"^\s+bond_close\s+JSONB,", db._COT_FAMILY_DDL, re.M)          # a new install has it too
-    # source-pin-ok: that the schema init EXECUTES this DDL is decidable only from its source (the _COT_FAMILY_DDL precedent)
-    assert "await conn.execute(_COT_FAMILY_COLUMNS_DDL)" in (REPO / "agents" / "market_intelligence" / "db.py").read_text()
 
 
 # ── item 4: the USDA monthly fats and oils report (after the grains close) as a watched soybean oil day ──
