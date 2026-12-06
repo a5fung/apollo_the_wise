@@ -1,0 +1,74 @@
+[
+{
+"scan_date": "2026-11-30",
+"ticker": "DHT",
+"grade": "B",
+"level": 22.225
+},
+{
+"scan_date": "2026-11-30",
+"ticker": "MRNA",
+"grade": "A+",
+"level": 249.62
+},
+{
+"scan_date": "2026-12-02",
+"ticker": "QLYS",
+"grade": "A+",
+"level": 214.67
+},
+{
+"scan_date": "2026-11-30",
+"ticker": "TBCH",
+"grade": "C",
+"level": 17.0
+},
+{
+"scan_date": "2026-11-30",
+"ticker": "ATEX",
+"grade": "C",
+"level": 98.32
+},
+{
+"scan_date": "2026-12-02",
+"ticker": "PANW",
+"grade": "A+",
+"level": 411.85
+},
+{
+"scan_date": "2026-11-30",
+"ticker": "ULS",
+"grade": "C",
+"level": 78.1599
+},
+{
+"scan_date": "2026-11-30",
+"ticker": "OKTA",
+"grade": "A+",
+"level": 223.49
+},
+{
+"scan_date": "2026-11-30",
+"ticker": "FWRG",
+"grade": "C",
+"level": 13.14
+},
+{
+"scan_date": "2026-11-30",
+"ticker": "P",
+"grade": "A+",
+"level": 108.585
+},
+{
+"scan_date": "2026-12-02",
+"ticker": "CRWD",
+"grade": "A+",
+"level": 239.6099
+},
+{
+"scan_date": "2026-12-03",
+"ticker": "BEAM",
+"grade": "C",
+"level": 28.56
+}
+]

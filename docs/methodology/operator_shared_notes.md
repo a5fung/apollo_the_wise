@@ -3387,3 +3387,10 @@ Recorded: ONT 2026-11-05 added to `docs/methodology/operator_labelled_eps.md` (a
   - broader rule: lifted 4, but demoted SRRK's FDA approval;
   - fix wording: lifted CRWD, FTNT, IONQ and NET; 0 of 52 sector-momentum or commodity moves; 0 demotions. One merger target (MFIC) drifted from mna.
 - His words: "ship". The rule goes into the live grader with a guard: the target of a signed deal keeps "mna". Built, then deploy on his OK.
+
+## 2026-12-05 — weekly breakout grade sheet 2 (week of 11-30), his grades (chat, #717 review)
+- Sheet: `scripts/probes/_717_weekly_sheet_1205/sheet_week_1130.png`, drawn blind by the frozen README rule (seed 1205); key hash committed before grading (e1215868) and verified at unblind.
+- His words, verbatim: "1 ok / 2 ok / 3 ok / 4 needs a few tight days / 5 3 up days in a row, wide bars, need to tighten / 6 needs tight days / 7 maybe in a few days / 8 maybe / 9 no, chop / 10 no / 11 ok / 12 no, chop and just came straigt up from bottom with no rest, late"
+- Unblinded: #1 DHT B ok · #2 MRNA A+ ok · #3 QLYS A+ ok · #4 TBCH C needs tight days · #5 ATEX C needs to tighten · #6 PANW A+ needs tight days · #7 ULS C maybe in a few days · #8 OKTA A+ maybe · #9 FWRG C no (chop) · #10 P A+ no · #11 CRWD A+ ok · #12 BEAM C no (chop, straight up from the bottom with no rest, late).
+- Read ("needs tight days" counted as maybe): A+ 3 of 6 ok, B/C 1 of 6 ok. Running (2 sheets): A+ 7 of 12 ok, B/C 1 of 12 ok.
+- Recurring reason in his words: the base is not tight yet ("needs tight days", "wide bars") — 3 of the 12, one an A+ (PANW). Feeds #720's monthly review; no rule change from one sheet (CHANGE_PROCESS).

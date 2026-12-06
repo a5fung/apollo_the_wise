@@ -219,9 +219,9 @@ reviews:
       on its own (CHANGE_PROCESS).
     predicate_sql: >-
       SELECT COUNT(DISTINCT scan_date) FROM mi_breakout_v1_list
-      WHERE scan_date > DATE '2026-11-27' AND grade IS NOT NULL
+      WHERE scan_date > DATE '2026-12-04' AND grade IS NOT NULL
     threshold: 4
-    earliest_review_date: 2026-12-05
+    earliest_review_date: 2026-12-12
     discriminates_on: [mi_breakout_v1_list.scan_date, mi_breakout_v1_list.grade]
     action_when_ready: |
       Draw the next sheet from the list nights since the last sheet's week (README rule, new folder
@@ -235,6 +235,11 @@ reviews:
       era_scoped: "Each sheet carries the setup version of its list nights (gates.setup_version); a version change mid-week is named on the sheet."
       population_actionable: "The sheet draws from exactly the rows the predicate counts (grade A+ vs B/C)."
       instrument_trusted: "Grade written on every row of every list night since 11-16 (0 nulls in 2,913 rows)."
+    resolution_2026_12_05: >-
+      Sheet 2 (week of 11-30, `scripts/probes/_717_weekly_sheet_1205/`) graded by him in chat: A+ 3 of 6 ok
+      (MRNA, QLYS, CRWD; PANW/OKTA maybe, P no), B/C 1 of 6 ok (DHT; TBCH/ATEX/ULS maybe, FWRG/BEAM no).
+      Running 2 sheets: A+ 7/12 ok vs B/C 1/12. His recurring reason: base not tight yet ("needs tight days").
+      Words in docs/methodology/operator_shared_notes.md 2026-12-05. Re-armed: list nights after 12-04, next Sat 12-12.
     added_on: 2026-11-30
     cadence: weekly  # re-arm after each sheet
 
