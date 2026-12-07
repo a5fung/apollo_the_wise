@@ -469,6 +469,13 @@ not impossible.
 
 ## Change log (newest first)
 
+### 2026-12-07 — #687 ruling (iii): a market sale refused because the just-cancelled stop still holds the shares is retried ONCE after that cancel settles (BUG FIX — no stop level, share count, session gate, page or safeguard changed; built, not deployed)
+- **Classification** (CHANGE_PROCESS): BUG FIX on ruling (iii)'s sale (the signed rule never executed). No criterion moved, no backtest applies. **Single case:** paper QLYS trade 2355, 2026-12-07 15:45 ET (audit 98158) — first occurrence in six ruling (iii) sales.
+- **Trigger:** `update_stop` cancelled the old stop, the new stop was refused as above the market, and the sale went out ~3 s later — refused `insufficient qty available … held_for_orders 24` (the cancel had not settled). 8 s later the stop-ACK watchdog placed a 24-sh stop fine.
+- **Change:** `_sell_free_shares_after_stop_breach(settle_ids=…)`, passed only by `_sell_at_market_for_refused_stop` from its `exclude_ids` (today: `update_stop` when its cancel went through, and the stream's partial-exit cancel restore). On a held-shares refusal (`_is_shares_held_refusal`, not the bare code 40310000) it polls that order to a terminal status (~3 s), waits for the shares to read free (`_await_shares_released`, ≤5 s), and retries the SAME qty once. A `stop_breach_sale_retried` row records `ok` / `failed` / `skipped_stop_filled`.
+- **Unchanged:** the excluded stop FILLED → no retry; any other refusal, or no excluded stop → today's path; a final failure writes today's single `stop_breach_sale_failed` row and returns None. Ruling (3)'s direct callers (`_restore_stop_after_failed_exit` ×2, the stream's dead full-exit restore) pass nothing. Tests: `tests/test_stop_breach_sale_cancel_race.py`.
+- **Reversion flag:** n/a (bug fix).
+
 ### 2026-11-30 — "No stop on X" / "Position unprotected": a closing order that is PART-FILLED no longer reads as a gap (BUG FIX in the coverage comparison — no stop level, share count, safeguard threshold or page text changed; built on a branch, not deployed)
 - **Classification** (CHANGE_PROCESS): BUG FIX on #687 ruling (2) / (f) ("our queued closing order covers the shares"). No criterion or threshold moved, so no N≥10 backtest applies. **Single case:** TENB 1579 (breakout v1 PAPER), Mon 2026-11-30 09:35 ET.
 - **Trigger:** the closing order for all 102 shares part-filled 81 at the open. The books keep `remaining_shares` at 102 until the order's LAST fill (`trade_stream._handle_partial_fill` is visibility-only before that). The comparison counted the order's unfilled 21 against 102 and paged "No stop on TENB … unprotected" on a position that was mid-sale.

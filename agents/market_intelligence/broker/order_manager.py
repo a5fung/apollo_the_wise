@@ -5810,9 +5810,53 @@ async def _audit_restore_skipped_broker_flat(
     )
 
 
+# ── 2026-12-07 (QLYS 2355, audit 98158): the ruling (iii) sale raced its own just-cancelled stop.
+# `update_stop` cancelled the old stop, the new one was refused as above the market, and the sale
+# went out ~3 s after the cancel — Alpaca refused it `insufficient qty … held_for_orders 24`: the
+# cancel had not settled. 8 s later the stop-ACK watchdog placed a 24-sh stop fine, so it had.
+# Now, when the sale is refused for HELD shares AND the caller names the stop it just cancelled
+# (`settle_ids`), we wait for that order to reach a terminal status (bounded), then for the shares
+# to read free, and retry the sale ONCE. Never retried when the excluded order FILLED (the stop
+# triggered — the sized count is stale). Any other refusal, or no `settle_ids`: today's path
+# exactly. The final failure is today's `stop_breach_sale_failed` row, written once.
+_BREACH_SALE_SETTLE_POLLS = 6          # ~3 s of order reads, then `_await_shares_released` (≤5 s)
+_BREACH_SALE_SETTLE_SLEEP_S = 0.5
+STOP_BREACH_SALE_RETRIED_EVENT = "stop_breach_sale_retried"
+
+
+async def _await_cancelled_orders_settled(
+    order_ids: "tuple[str, ...]", account_mode: str,
+) -> "tuple[bool, dict]":
+    """Poll each id until it reads a terminal status (bounded). Returns `(may_retry, statuses)`:
+    `may_retry` False only when an order FILLED (wholly or partly) — the stop triggered, so the
+    position moved and the sale's count is stale. A read failure (`get_order` → None) or the window
+    running out reads as "not yet" and still allows the one retry: a clean rejection places
+    nothing, and the wait is an optimisation, never a gate."""
+    statuses: dict = {}
+    for oid in order_ids:
+        status = None
+        for i in range(_BREACH_SALE_SETTLE_POLLS):
+            try:
+                o = await alpaca.get_order(oid, account_mode=account_mode)
+            except Exception as e:   # loud-ok: an unreadable order reads as "not yet"
+                logger.warning(f"_await_cancelled_orders_settled: read of {oid} failed — {e}")
+                o = None
+            if o:
+                status = _canonical_order_status(o.get("status"))
+                if status == "filled" or float(o.get("filled_qty") or 0) > 0:
+                    statuses[str(oid)] = status
+                    return False, statuses
+                if status in _TERMINAL_ORDER_STATUSES:
+                    break
+            if i < _BREACH_SALE_SETTLE_POLLS - 1:
+                await asyncio.sleep(_BREACH_SALE_SETTLE_SLEEP_S)
+        statuses[str(oid)] = status
+    return True, statuses
+
+
 async def _sell_free_shares_after_stop_breach(
     trade_id: int, ticker: str, qty: int, reason: str, account_mode: str, *,
-    stop_price: float, site: str, error: str,
+    stop_price: float, site: str, error: str, settle_ids=(),
 ) -> "dict | None":
     """⚖ #687 RULING (3), operator 2026-10-01: a stop that cannot be placed because the price is
     already through it → SELL AT MARKET, as the triggered stop would have.
@@ -5825,9 +5869,51 @@ async def _sell_free_shares_after_stop_breach(
     profit-take third keeps its own OCO). A `full_exit` row, so the fill commits through
     `finalize_full_exit`. Ruling (iii)'s sites reach this through `_sell_at_market_for_refused_stop`.
     Returns the broker order, or None when the sale itself failed (the caller then pages
-    UNPROTECTED, as before)."""
+    UNPROTECTED, as before).
+
+    `settle_ids` (2026-12-07, QLYS 2355): the stop(s) the caller has JUST cancelled. Only then is
+    a held-shares refusal waited out and the sale retried once (see the block comment above).
+    Default () = today's path exactly; ruling (3)'s direct callers pass nothing."""
+    settle = tuple(str(i) for i in settle_ids if i)
     try:
-        order = await alpaca.close_position(ticker, qty=int(qty), account_mode=account_mode)
+        try:
+            order = await alpaca.close_position(ticker, qty=int(qty), account_mode=account_mode)
+        except Exception as first:
+            if not settle or not _is_shares_held_refusal(first):
+                raise
+            may_retry, statuses = await _await_cancelled_orders_settled(settle, account_mode)
+            retry_detail = {"trade_id": trade_id, "ticker": ticker, "account_mode": account_mode,
+                            "qty": int(qty), "stop_price": stop_price, "site": site,
+                            "settle_ids": list(settle), "settle_statuses": statuses,
+                            "first_error": str(first)[:300]}
+            if not may_retry:
+                await log_audit_event(
+                    STOP_BREACH_SALE_RETRIED_EVENT,
+                    f"{ticker}: market sale refused (shares held) and the cancelled stop FILLED — "
+                    f"no retry",
+                    json.dumps({**retry_detail, "outcome": "skipped_stop_filled"}),
+                )
+                raise
+            await _await_shares_released(ticker, float(qty), account_mode)
+            try:
+                order = await alpaca.close_position(
+                    ticker, qty=int(qty), account_mode=account_mode)
+            except Exception as second:
+                await log_audit_event(
+                    STOP_BREACH_SALE_RETRIED_EVENT,
+                    f"{ticker}: market sale refused (shares held); retried once after the "
+                    f"cancelled stop settled — FAILED again — {second}",
+                    json.dumps({**retry_detail, "outcome": "failed",
+                                "retry_error": str(second)[:300]}),
+                )
+                raise
+            await log_audit_event(
+                STOP_BREACH_SALE_RETRIED_EVENT,
+                f"{ticker}: market sale refused (shares held); retried once after the cancelled "
+                f"stop settled — placed",
+                json.dumps({**retry_detail, "outcome": "ok",
+                            "order_id": (order or {}).get("id")}),
+            )
     except Exception as e:   # loud-ok: returned None — the caller pages UNPROTECTED
         logger.error(f"{site}: {ticker} stop-breach market sale FAILED — {e}")
         await log_audit_event(
@@ -5965,7 +6051,7 @@ async def _sell_at_market_for_refused_stop(
         return None
     order = await _sell_free_shares_after_stop_breach(
         trade_id, ticker, qty, "stop_hit", account_mode,
-        stop_price=float(stop_price), site=site, error=error)
+        stop_price=float(stop_price), site=site, error=error, settle_ids=exclude_ids)
     if not order:
         return None
     await send_telegram_message(md_to_html(   # #647: money-path pages go out on the HTML layer

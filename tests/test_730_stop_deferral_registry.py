@@ -128,6 +128,9 @@ NOT_IN_THE_REGISTRY_TODAY = frozenset({
     "partial_exit_stop_telegram_pending", "planned_sale_stop_cancel", "stop_ack_broker_covered",
     "stop_ack_broker_unreadable", "stop_ack_deferred_trade_locked", "stop_ack_remediation_failed",
     "stop_breach_sale_failed", "stop_breach_sale_skipped", "stop_cancel_by_planned_sale_silent",
+    # 2026-12-07 (QLYS 2355): a diagnostic beside the sale's own terminal row
+    # (`stop_breach_market_sale` / `stop_breach_sale_failed`, unchanged) — ends neither deferral.
+    "stop_breach_sale_retried",
     "stop_cancel_partial_fill_committed", "stop_coverage_ambiguous", "stop_coverage_breach",
     "stop_coverage_no_price", "stop_coverage_repair_failed", "stop_coverage_retry_attempted",
     "stop_coverage_retry_deferred", "stop_exit_committed", "stop_fill_position_stays_open",
