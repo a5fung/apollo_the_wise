@@ -1,0 +1,27 @@
+SET
+=== TRADE
+=== AUDIT for QLYS since 15:00 ET
+ERROR:  column "qty" does not exist
+LINE 1: SELECT id, ticker, account_mode, status, qty, entry_price, s...
+                                                 ^
+et|event_type|left
+2026-12-07 15:45:04.133126|breakout_pp_session_third_due|QLYS #2355: session 3 at $232.16, above the fill $231.56 — a third is due at the close (session_third); a sale that does not happen today is retried at the next close
+2026-12-07 15:45:04.134317|breakout_pp_session_third|QLYS: day 3 at $232.16 (fill $231.56) — selling 12 sh
+2026-12-07 15:45:04.683512|partial_exit_started|QLYS: sell 12 of 36 (new_remaining=24)
+2026-12-07 15:45:04.914647|partial_exit_stop_replaced|QLYS: stop reissued for 24 sh @$222.41 (396d3746-10c1-44fa-a246-7ceac2c0e56d)
+2026-12-07 15:45:07.554086|partial_exit_sell_placed|QLYS: market sell 12 placed (9a75b0ca-11f1-4536-ab1d-6469c745d907, status=pending_new)
+2026-12-07 15:45:13.485986|entry_partial_fill|[paper] QLYS partial_fill 10/12 (cum 10) @ $231.50 side=sell
+2026-12-07 15:45:15.486786|entry_partial_fill|[paper] QLYS partial_fill 1/12 (cum 11) @ $231.50 side=sell
+2026-12-07 15:45:16.89929|partial_exit_committed|QLYS: DB committed on WS fill — sold 12 @$231.50, pnl $-0.72, remaining 24
+2026-12-07 15:45:19.838706|stop_update_started|QLYS: $222.41 → $231.56 (24 of 24 after 0 held)
+2026-12-07 15:45:19.890286|stop_update_retry_triggered|QLYS: place_stop_order raised on first attempt — APIError — retrying in 3s
+2026-12-07 15:45:22.997162|stop_breach_sale_failed|QLYS: price already through the stop $231.56; market sale of 24 sh FAILED — {"available":"0","code":40310000,"existing_qty":"24","held_for_orders":"24","message":"insufficient qty available for order (requested: 24, available: 0)","symbol":"QLYS"}
+2026-12-07 15:45:23.000587|stop_update_failed|QLYS: retry also failed — position naked, APIError
+2026-12-07 15:45:23.001309|naked_position_detected|QLYS: stop_order_id cleared; sync_positions will remediate
+2026-12-07 15:45:23.427883|breakout_pp_stop_to_fill_after_third|QLYS #2355: a third sold (order 9a75b0ca) — the stop on the rest $222.41 -> the fill $231.56 (NOT moved, update_stop)
+2026-12-07 15:45:30.063469|stop_ack_timeout_remediated|QLYS #2355: stop-ACK timeout (filled_at 09:37:13 ET, stop_order_id NULL >30s); fallback stop placed at $222.41 order=2528f8a1-a651-4031-ae53-309f335b504d
+2026-12-07 15:55:10.519334|breakout_v1_entry_day|2026-12-07: 358 list name(s) — narrow list 179, not narrow 179, no reading 0; broke today: narrow 42, original-only 40 — MRNA never_placed, SLS never_placed, OKTA row_skipped, CGON row_skipped, FROG row_skipped, CRWD row_skipped, U row_skipped, PANW row_skipped, RBRK row_skipped, ZS row_skipped, APP
+2026-12-07 16:17:00.021728|ladder_demotion_shadow|ladder watchdog 2026-12-07: 3 evaluated (breakout_v1/paper, magna53/live, magna53_smallcap/paper) · 2 would demote · paged: none · acted: none (a phase moves only on his press)
+2026-12-07 16:20:00.217936|stop_refresh_ran|post-close: examined 6, placed 0, already-covered 6, skipped 0 (none)
+2026-12-07 16:45:04.243799|stop_updated|QLYS: stop now $231.56 (3d9e98d8-ce5e-442c-ad87-6c790d408a51) for 24 sh — price-only replace
+(19 rows)

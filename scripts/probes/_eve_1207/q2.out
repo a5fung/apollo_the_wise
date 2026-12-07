@@ -1,0 +1,16 @@
+SET
+attempt_no|count|live_lag
+1|81|3
+2|48|1
+3|33|2
+(3 rows)
+substr
+0.25xADR chain (#794): 81 campaign(s) seeded, 81 re-entry a
+(1 row)
+open_|unscoreable
+11|0
+(1 row)
+timezone|detail
+2026-12-07 09:05:11.603791|{"ticker": "AD", "old_reasons": ["keyword_in_text_0:takeover", "grader_deal_no_pin"], "old_rule_would_block": true, "grader": {"role": "buyer", "status": "signed", "consideration": "cash", "counterparty": "Verizon Communications Inc."}, "headlines": [], "overruled_headline": null, "unanswered_n": 0}
+2026-12-07 09:55:20.766784|{"ticker": "SM", "old_reasons": ["keyword_in_text_1:merger", "headline_keyword", "headline_keyword_alpaca", "grader_deal_no_pin"], "old_rule_would_block": true, "grader": {"role": "buyer", "status": "signed", "consideration": "cash", "counterparty": "BKV Corporation (BKV Eagle Ford I LLC)"}, "headlines": [{"match_path": "description+symbols", "matched_keyword": "definitive agreement", "title": "SM Energy to Divest Remaining South Texas Assets for $2 Billion", "published_utc": "2026-12-07T12:31:59Z", "publisher": "fiscal.ai", "news_source": "alpaca", "news_sources": ["alpaca"], "role": "none", "status": "signed", "consideration": "cash", "counterparty": "BKV Corporation", "note": "SM Energy 'entered into a definitive agreement to sell its remaining South Texas assets' for $2 billion cash; it is the seller of assets, not being acquired or buying."}, {"match_path": "description+insights", "matched_keyword": "merger", "title": "SM Energy (SM) Down 1.3% Since Last Earnings Report: Can It Rebound?", "published_utc": "2026-12-03T15:30:20Z", "publisher": "Zacks Investment Research", "news_source": "polygon", "news_sources": ["polygon"], "role": "buyer", "status": "completed", "consideration": "unknown", "counterparty": "Civitas Resources", "note": "Production more than doubled \"after the Civitas merger\", and merger synergies exceeded targets, indicating the deal has closed; consideration is not stated in the text."}], "overruled_headline": null, "unanswered_n": 0}
+(2 rows)

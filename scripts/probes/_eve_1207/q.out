@@ -1,0 +1,80 @@
+SET
+=== 794 chain rows
+=== 794 audit
+ERROR:  column "attempt" does not exist
+LINE 1: SELECT attempt, count(*), sum((recorded_lag_sessions<=1)::in...
+               ^
+HINT:  Perhaps you meant to reference the column "mi_delayed_entry_chain.attempt_no".
+et|left
+2026-12-07 17:58:03.114487|45 watch row(s), 6 trigger(s) across 46 lane member(s) for 2026-12-07 (1 enrolled, 0 unscoreable, 0 error(s)); settlement: 73 open trigger(s) considered, 11 settled, 62 abstained (still open — retry), 0 closed unscoreable; re-entry: 106 stopped campaign(s) considered, 2 attempt row(s) recorded; ADR-stop variants (#616): 47 pending considered, 39 settled, 75 abstained, 0 closed unscoreable, 0 fire(s) with no ADR, 10 0.25 day-0 fetch(es); 0.25xADR chain (#794): 81 campaign(s) seeded, 81 re-entry a
+(1 row)
+=== 793 seed/theme events today
+event_type|count|last_et|left
+theme_load_state|1|2026-12-07 17:00:51.38978|theme_load_state n=145 stages={'Mainstream': 81, 'Accelerating': 4, 'Fading': 26, 'Nascent': 34} dates=2 DUPS_AT_LOAD=1
+theme_member_pruned_rs|19|2026-12-07 17:00:56.838185|'Theme Parks, Casino Gaming & Timeshare Leisure Venue Operators': PRKS pruned — RS 24.2 below the hard floor 25 (not rising)
+theme_stage_flip_held|6|2026-12-07 17:02:45.053291|South African & Latin American Precious Metals Producers: Fading→Accelerating held; y_Δ=-4.5
+theme_breadth_fade|4|2026-12-07 17:03:07.226823|Specialty P&C Insurance Underwriters Rotation Reversal: breadth 19%, members 16
+theme_low_quality_description|10|2026-12-07 17:03:27.380503|Theme 'Waste Collection & Environmental Remediation Services': capped Mainstream → Nascent (no_member_ticker_mentioned)
+theme_dissolved_flagged_pair|1|2026-12-07 17:03:33.722004|Arm A dissolve: 'Offshore Energy Services & Supply Vessels' — validation flagged DPC at 2 members
+seeded_pool_admission|1|2026-12-07 17:03:39.686351|#491 M2: 10 seeded ticker(s) admitted to the assignment pool past the RS floor
+theme_weekly_seeds_admitted|1|2026-12-07 17:03:46.893596|weekly seeds: 21 admitted (8 under $5, 12 unscored) from 50 tonight / 50 previous-session leaders
+theme_rehome_pass_ran|1|2026-12-07 17:04:27.283277|Re-homing pass: 61 candidate(s) on the tape, 18 offered, 3 moved, 11 stayed, skipped {'unjudgeable': 4} ⚠ 61 candidates exceeds the 18-per-night offer cap
+theme_retired_small_fading|1|2026-12-07 17:04:27.285419|HVAC Equipment Manufacturing & Distribution: retired — weak Fading at 2 members (< 3), #655
+theme_weekly_seeds_extra_call|1|2026-12-07 17:06:48.232103|weekly seeds: spread over 4 of 6 discovery calls -> 1 extra call(s) with all 21 seeds together; 0 redundant theme(s) dropped
+theme_weekly_seeds_dropped_thin|1|2026-12-07 17:06:48.238152|weekly seeds: 1 seed-holding theme(s) dropped under 3 members (after discovery)
+theme_member_rehomed|4|2026-12-07 17:06:56.738536|Rehome: 'Precision Oncology Targeted Therapy & Liquid Biopsy Diagnostics' -> 'AI-Driven Diagnostics & Imaging Re-Rating' NEO moved on the tape (0.75 vs own unreadable; own_unjudgeable:thin_basket) — a paying theme: +10 on its next EP
+theme_rehome_judged|15|2026-12-07 17:06:56.740176|WTS moved -> 'Industrial Flow Control, Pumps & Fluid Power Machinery' (tape 0.60, g2_misfiled)
+theme_rehome_join_carry_ran|1|2026-12-07 17:06:56.741543|Re-homing join-carry: 1 novel member(s) from 1 suppressed newborn(s); 1 on the tape, 1 joined, 0 stayed
+theme_engine_funnel|1|2026-12-07 17:06:58.366038|births: uncovered=3 v/t/e=16/7/37 discovery=ON → LLM=5 → survived=4 | retired=2
+theme_discovered|4|2026-12-07 17:06:58.370439|New theme: Ophthalmology Therapeutics & Eye Care Innovators (3 stocks)
+theme_retired|2|2026-12-07 17:06:58.37206|Retired: Offshore Energy Services & Supply Vessels
+theme_pass1_protect_strip|1|2026-12-07 17:06:58.413262|Pass1: stripped 8 ticker(s) from 'Travel & Hospitality Lodging Brand Franchisors Rotation' (protect 'Global Hotel Franchisors & Operators')
+theme_pass1_5_operator_exempt|1|2026-12-07 17:06:58.422154|Pass1.5: 'Application Delivery & Web Security Infrastructure Re-Rating' exempt (operator-promoted, night 2 of 3); would have joined 'Network Security & Zero-Trust Edge'
+theme_pass1_5_absorption|2|2026-12-07 17:06:58.426045|Pass1.5: 'Targeted Precision Oncology & Protein Degradation Biotech' -> 'Clinical-Stage Oncology Targeted & Cell Therapy Biotech'
+theme_pass1_5_skip|4|2026-12-07 17:06:58.427126|Pass1.5: 'Mobility Technology & Autonomous Perception Platforms' eligible but no target passed (1 candidate(s) skipped)
+theme_sector_cap_absorbed|3|2026-12-07 17:07:05.976719|Pass2: 'Oil & Gas Midstream Pipeline Operators' -> 'LNG Liquefaction & Export Infrastructure': admitted 2 of 2 member(s) (sector group 'oil_gas')
+theme_sector_cap_dropped|8|2026-12-07 17:07:05.978611|'Rare Neurology, Immunology & Nephrology Biotech Rotation' dropped by sector cap (group 'biotech', family 'autoimmune' slot taken)
+theme_sector_cap_kept_distinct|1|2026-12-07 17:07:05.982214|Pass2: 'Satellite & Network Infrastructure Services (Broadband, CDN, PNT)' kept distinct from 'Aircraft MRO, Aftermarket & Aerospace Parts Distribution' — 4 of 4 member(s) judged, none admitted (tape passed 0, description check refused 0, on cooldown 1; sector group 'satellite')
+theme_empty_tickers|1|2026-12-07 17:07:05.987037|1 theme(s) with empty ticker list after 'after_merge_1'
+theme_cap_drop|1|2026-12-07 17:07:05.989398|Cap: 2 theme(s) dropped below PRUNE_MIN_TICKERS=2
+theme_score_ties|2|2026-12-07 17:07:05.990965|23 score-tie group(s) after stage 'after_merge_1'
+theme_merge_pairs_proposed|1|2026-12-07 17:07:09.17409|Arm B Stage A: 8 candidate pair(s) for adjudication
+theme_merge_distinct|8|2026-12-07 17:07:31.840848|Arm B: 'Small/Mid-Cap Silver & Gold Producers' vs 'Specialty Chemicals & Commodity Chemical Strength' DISTINCT — 30d pair cooldown
+theme_move_rejected_by_description|4|2026-12-07 17:07:44.894523|WTTR not moved into 'LNG Liquefaction & Export Infrastructure' — description check refused it (#655)
+theme_small_folded|2|2026-12-07 17:07:46.719204|'Unmanned Systems & Defense Technology Small Caps' -> 'Aircraft MRO, Aftermarket & Aerospace Parts Distribution': moved 1, released 1 of 2 (G3 fail, cohesion 0.3745659369667709 vs random p95 0.6149977314674108), #655 fold
+theme_small_fold_ran|1|2026-12-07 17:07:46.72034|Small-theme fold: ran — 35 theme(s) of 2-3 members, 16 failed G3, 2 folded
+theme_auto_retired|1|2026-12-07 17:07:46.784581|Auto-retired 15 theme(s) dropped during merge passes (6 with successor pointer)
+theme_parent_pass_distinct|6|2026-12-07 17:08:07.013842|Parent pass: 'Software & Data Platforms Re-Rating for the AI Era' vs 'Data Analytics, Verification & Compliance Information Services' PEERS — no containment, 30d pair cooldown
+theme_parent_pass_ran|1|2026-12-07 17:08:07.015536|Parent pass: 6 candidate(s) adjudicated — 0 linked, 6 no containment (peers/unrelated), 0 inverted, 0 error
+theme_constituent_churn|1|2026-12-07 17:08:09.417133|657 high-churn (theme,ticker) pair(s) in last 10d — sample: BRBR↔Active Lifestyle, Fi(2), FRPT↔Active Lifestyle, Fi(2), LTH↔Active Lifestyle, Fi(2), PLNT↔Active Lifestyle, Fi(2), BE↔AI data-center power(2)
+theme_discovery_llm_call|12|2026-12-07 17:08:44.041085|stop=tool_use out_tok=920 forced=False tool_uses=1 iter=1
+theme_discovery_shown_declined|2|2026-12-07 17:08:44.044666|shown=84 declined=71 proposed=6 clusters shown=4 declined=1 already_named=2 partial=1 taken=0 recall_mode=False
+theme_discovery_shadow_ran|1|2026-12-07 17:08:44.060434|Theme discovery shadow: 16 candidate themes written
+theme_renamed_for_continuity|1|2026-12-07 17:08:46.84665|1 theme(s) renamed to prior canonical names
+theme_birth_gate|2|2026-12-07 17:08:48.878935|2026-12-07 [promote/dedup_only] birth-gate: 5 birth / 4 join / 4 awaiting-2nd-sighting / 0 held-floor · ⚠ 131 previously-held later PASSED
+theme_ecosystem_assigned|9|2026-12-07 17:09:07.99653|'Wealth & Retirement Asset Management Platforms' → E-BANKFIN (haiku)
+theme_composition_churn|1|2026-12-07 17:09:24.419768|Composition churn (on-demand): Government IT & Public-Sector Services Contractors: +EFOR · AI-Driven Diagnostics & Imaging Re-Rating: +NEO · Post-Acute & Home-Based Healthcare Services: +AVAH · Steel Producers & Flat-Rolled Steel Processors: +TX · Cement, Aggregates & Heavy Construction Materials: +USLM · nascent +1/-2
+theme_quality_clean|1|2026-12-07 17:30:46.698423|clean: 0 retirement flag(s), 0 prune flag(s); 1 departure(s) explained by another rule
+theme_hierarchy_health|1|2026-12-07 17:30:47.089452|13 of 138 themes sit under a parent theme, 115 under their sector group, 10 unassigned; no links lost this week; largest group is Consumer / retail / dining at 15%
+theme_correctness_check|1|2026-12-07 17:31:09.639805|G1 716/749 (95.6% bar 90.0%) · G2 20/749 (2.7% bar<= 5.0%) · G3 111/137 (81.0% bar 90.0%) · G4 8/138 small (5.8% bar<= 10.0%; settled 6/136 4.4%) · latency median 16 sessions (n=1)
+theme_axis_co_move_refreshed|1|2026-12-07 17:58:00.020861|2026-12-07: 1 themed row(s) recomputed, 0 skipped (cohort not re-derivable strictly-prior)
+theme_axis_eod_unscored_logged|1|2026-12-07 18:03:00.303241|2026-12-07: 9/9 written (4 themed / 5 themeless)
+theme_synthesis_run|1|2026-12-07 18:05:09.929292|52 candidates → 1 proposed → 0 kept
+theme_axis_bounded_sweep|1|2026-12-07 18:10:00.016051|bounded read swept: 0 row(s) filled, 0 still missing
+(51 rows)
+=== 793 seed_born themes
+id|name|stage|seed_born|timezone
+(0 rows)
+=== 789
+et|event_type|left
+2026-12-07 09:05:11.603791|mna_filter_released|AD: old rule would have blocked (keyword_in_text_0:takeover); grader read buyer/signed/cash
+2026-12-07 09:55:20.766784|mna_filter_released|SM: old rule would have blocked (keyword_in_text_1:merger, headline_keyword); grader read buyer/signed/cash; 2 headline(s) answered no pin
+2026-12-07 17:35:21.26186|mna_filter_released|WTW: old rule would have blocked (headline_keyword); grader read no grader answer; 2 headline(s) answered no pin
+2026-12-07 17:35:23.271236|mna_filter_released|APP: released for review (a Benzinga-via-Alpaca headline was answered as not pinning; the pre-#692 rule never read that feed); grader read no grader answer; 1 headline(s) answered no pin
+2026-12-07 17:35:26.946559|mna_filter_released|KHC: old rule would have blocked (headline_keyword); grader read no grader answer; 1 headline(s) answered no pin
+(5 rows)
+=== 730 deferral/refusal since 12-05
+et|event_type|left
+2026-12-07 15:45:22.997162|stop_breach_sale_failed|QLYS: price already through the stop $231.56; market sale of 24 sh FAILED — {"available":"0","code":40310000,"existing_qty":"24","held_for_orders":"24","message":"insufficient qty available for order (requested: 24, available: 0)","symbol":"QLYS"}
+2026-12-07 15:45:30.063469|stop_ack_timeout_remediated|QLYS #2355: stop-ACK timeout (filled_at 09:37:13 ET, stop_order_id NULL >30s); fallback stop placed at $222.41 order=2528f8a1-a651-4031-ae53-309f335b504d
+(2 rows)

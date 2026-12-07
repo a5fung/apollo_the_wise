@@ -1,0 +1,18 @@
+SET
+=== lag<=1 rows
+id|ticker|ep_date|attempt_no|fire_date|recorded_lag_sessions|outcome|stop_hit_date|prior_chain_id
+80|NET|2026-12-03|1|2026-12-04|1|||
+81|IONQ|2026-12-03|1|2026-12-07|0|||
+79|CBRS|2026-12-01|1|2026-12-04|1|stop|2026-12-04|
+111|QXO|2026-11-09|2|2026-12-04|1|stop|2026-12-04|51
+162|DELL|2026-11-23|3|2026-12-07|0|||127
+158|SIMO|2026-11-06|3|2026-12-04|1|stop|2026-12-04|113
+(6 rows)
+=== attempt2 vs incumbent trigger stop: fired on/before trigger stop_hit_date or trigger not stopped
+total2|own_armed
+48|11
+(1 row)
+=== unscoreable with touch
+count
+0
+(1 row)

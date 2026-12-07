@@ -1,0 +1,14 @@
+SET
+=== HISTORY stop_breach_sale_failed / market_sale by sale error
+event_type|d|m|t|e|s
+stop_breach_sale_failed|2026-12-07|paper|QLYS|{"available":"0","code":40310000,"existing_qty":"24","held_for_orders":"24","message":"ins|order_manager.update_stop
+(1 row)
+=== successful sales count
+m|count
+live|1
+paper|4
+(2 rows)
+=== telegram for QLYS 15:44-15:50
+timezone|event_type|left
+2026-12-07 15:45:19.714802|telegram_send_retried|Telegram send landed after 2 attempts
+(1 row)

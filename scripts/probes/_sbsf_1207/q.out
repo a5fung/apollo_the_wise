@@ -1,0 +1,5 @@
+SET
+=== EVENT
+id|et|event_type|summary|detail
+98158|2026-12-07 15:45:22.997162|stop_breach_sale_failed|QLYS: price already through the stop $231.56; market sale of 24 sh FAILED — {"available":"0","code":40310000,"existing_qty":"24","held_for_orders":"24","message":"insufficient qty available for order (requested: 24, available: 0)","symbol":"QLYS"}|{"trade_id": 2355, "ticker": "QLYS", "account_mode": "paper", "qty": 24, "stop_price": 231.56, "site": "order_manager.update_stop", "stop_error": "{\"code\":42210000,\"market_price\":\"231.5\",\"message\":\"stop price must be less than current price\",\"stop_price\":\"231.56\"}", "sale_error": "{\"available\":\"0\",\"code\":40310000,\"existing_qty\":\"24\",\"held_for_orders\":\"24\",\"message\":\"insufficient qty available for order (requested: 24, available: 0)\",\"symbol\":\"QLYS\"}"}
+(1 row)
