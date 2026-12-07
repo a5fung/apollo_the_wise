@@ -11265,6 +11265,24 @@ reviews:
       (removals < 15, from Mon 10-12) is where a remaining wrong removal surfaces.
     added_on: 2026-09-15
   - review_id: b6_gate_inversion_post_rescale
+    closed_on: 2026-12-07
+    outcome: >-
+      CLOSED FOR GOOD 2026-12-07 — the one re-read at 30 added entries the 11-19 ruling allowed. Gate stays
+      composite_min = 22 (status quo; nothing live changes). Fresh read-only prod pulls 12-07 10:06 ET, driver
+      run on the 11-19 code (d249264e worktree) so the scorer matches the frozen run:
+      scripts/probes/_b6_reread_1207/results.txt. Arm A (names fork B would add): 30 entered (28 settled,
+      2 open), 3 reached +3R (all in the Oct 26-30 earnings week), total -5.64R, mean -0.19R; comparator
+      ALL-HIGH 19 entered, +3R share 12%, total -14.5R. Under the frozen rule the "bring" branch cannot fire
+      (A total R is below zero; A's +3R share 10.7% is under C's 12%) — every reading lands on CLOSE or
+      NOT READABLE, never bring; the pre-judge sensitivity also reads CLOSE (0.100 vs 0.111). The frozen
+      branch printed NOT READABLE because check 4 read 60 of 64 (94%, bar 95%): misses AEHR and PENG
+      (both in the 11-19 run), SNDK 11-11 and ARGX 12-02 — ARGX was a real price_exceeds_cap skip (a sizing
+      gate the replay does not model, like size_too_small, which the check already excludes). Per the 11-19
+      ruling ("then close for good unless it reads bring") the review closes. Recorded deviation: from
+      11-30 prod stores ep_score on #731's 0-100 scale (old shown score - 15); the driver adds 15 back on
+      load — verified on all 157 scored ticks 11-30..12-04, check 1 then 3533 of 3533. The 11-19 run's
+      three winners (CROX, CVNA, CPRI) and two losers (RIOT gap through its stop -1.32R, ACN -1.0R) were
+      hand-walked on raw daily bars 12-07: every exit sits on a level the bars reached.
     resolution_2026_11_19_backtest: >-
       FORK B BACKTESTED 2026-11-19 on his "aligned on backtest" ($0; prereg frozen before the data:
       docs/analysis/b6_forkB_backtest_prereg_2026-11-19.md; result docs/analysis/b6_forkB_backtest_2026-11-19.md;
@@ -11360,7 +11378,7 @@ reviews:
       Also resolve the side finding inherited from the predecessor: scored rows that have no
       mi_ep_alerts record at all (6 of 46 in the old window) — explain that population before
       using it in either direction.
-    status: pending
+    status: done
     added_on: 2026-09-15
   - review_id: gap_alignment_331_accrual
     title: "#331 gap-alignment axis — re-run evidence at larger N (regime/timeframe underpowered)"

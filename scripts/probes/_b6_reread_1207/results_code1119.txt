@@ -1,0 +1,235 @@
+B6 fork-B backtest — run 2026-12-07 | rule-set as_of_2026-12-07 | settle horizon 2026-12-04
+
+══ POPULATION (printed first) ══
+  post DOWNGRADE        alerted   4
+  post DOWNGRADE        no_alert  196
+  post PASS             alerted   29
+  post PASS             no_alert  46
+  pre  DOWNGRADE        alerted   15
+  pre  DOWNGRADE        no_alert  135
+  pre  PASS             alerted   45
+  pre  PASS             no_alert  3
+  from_quality (post composite downgrades): {'strong': 197, 'game_changer': 3}
+  ticker-days with NO scan tick at all: {}
+  ticker-days with no 09:30 minute bar: {('pre', 'DOWN'): 3, ('post', 'DOWN'): 2, ('post', 'PASS'): 1}
+  arms: post DOWNGRADE 200  post PASS 75  pre DOWNGRADE 150  pre PASS 48
+
+══ FIDELITY CHECKS (before any return) ══
+  1 re-scorer: stored breakdown x multiplier reproduces the stored score on 3375 of 3533 scored ticks (95.5%; bar 98%) -> FAIL; misses {('routine', '2026-11'): 1, ('routine', '2026-12'): 150, ('strong', '2026-12'): 7}
+    multiplier vs regime table (prior-day match, same-day match): {(True, True): 3375}
+  2 alert reconstruction (post PASS, n=75): real floor-HIGH alerts rebuilt 29 of 29 (100%; bar 90%); predicted-but-no-alert 0; overall agreement 100% -> PASS
+  4 entered/not-entered vs real trade rows (real post HIGH alerts): 60 of 64 agree (94%; bar 95%) -> FAIL; with today's rules on every date instead 57 of 64; excluded {'not_replayable_skip(infra:no_bar)': 2, 'not_replayable_skip(setup:size_too_small)': 2}
+    era-correct gates (4a from 2026-11-03, 4b from 2026-08-02); pull_6 wired (2067 ticks, 93 events); names with flip events/ticks available: 68 of 68
+    replay entry types among real-HIGH alerts: {None: 32, 'stop_limit': 30, 'limit_fallback': 6}
+      miss AEHR 2026-11-03: real entered vs replay no_trade/gap_below_floor_at_submit
+      miss ARGX 2026-12-02: real not:setup:price_exceeds_cap vs replay open_at_horizon/None
+      miss PENG 2026-10-07: real entered vs replay no_trade/chase_cap_exceeded
+      miss SNDK 2026-11-11: real not:setup:open_below_gap_floor vs replay settled/None
+
+══ COUNTERFACTUAL FUNNEL — post-rescale composite downgrades ══
+  downgraded names 200 -> counterfactual HIGH 73 (of which 2 were HIGH anyway — the downgrade did not act; ADDED 71)
+  methods: {'exact': 59, 'additive_no_breakdown': 4, 'factual': 2, 'exact_unreproduced': 8}; band-straddle abstains: 0
+  why the other 127 never reach HIGH: {'restored grade still under the bar': 107, 'killed by a grade-blind gate: quality_filter': 14, 'killed by a grade-blind gate: gap_floor': 4, 'killed by a grade-blind gate: shortlist_cap': 1, 'grade already restored by the corrector, still under the bar': 1}
+  best counterfactual score of the names that stay under 65: n=107 median 55.0 max 63.0; within 5 points of the bar: 17
+  cooldown_ambiguous (left out of primary): []
+  submit times of the ADDED set: {'09:31': 55, '09:45': 4, '09:35': 8, '09:50': 3, '09:55': 1}
+
+══ RESULTS (post-rescale; R per campaign, one risk unit; rule-set = today's) ══
+
+[A — ADDED by fork B, mechanism B1 (primary)] campaigns walked 71 (of 200 names)
+  ABSTAIN 0 of 71 (0%)  reasons {}
+  funnel: entered 30 (settled 28, open 2), no_entry 9, no_trade 32 {'window_out_of_orb': 8, 'setup:stop_too_wide': 6, 'open_below_gap_floor': 14, 'gap_below_floor_at_submit': 4}
+  TAIL (settled): >=3R 3  >=5R 0  best +4.13R  share>=3R 11%   | incl. open marks: >=3R 3 of 30 (10%)
+  BOTH WAYS (entered, open at mark): losers<=-0.9R 16  negative 22  positive 6  total -5.64R  mean -0.19R  median -1.00R
+  still open: DOCU 2026-12-04 mark -0.22R, NTSK 2026-12-03 mark +0.82R
+  per alert week: 2026-W35: n3 >=3R 0 -1.0R  2026-W40: n1 >=3R 0 -1.0R  2026-W43: n1 >=3R 0 -1.0R  2026-W44: n8 >=3R 3 +8.1R  2026-W45: n11 >=3R 0 -8.4R  2026-W46: n3 >=3R 0 -2.0R  2026-W49: n3 >=3R 0 -0.4R
+  total without best week (2026-W44): -13.74R; >=3R campaigns sit in 1 week(s)
+
+[A with era-correct gates (sensitivity only)] campaigns walked 71
+  ABSTAIN 0 of 71 (0%)  reasons {}
+  funnel: entered 32 (settled 30, open 2), no_entry 9, no_trade 30 {'window_out_of_orb': 8, 'setup:stop_too_wide': 6, 'open_below_gap_floor': 8, 'gap_below_floor_at_submit': 8}
+  TAIL (settled): >=3R 3  >=5R 0  best +4.13R  share>=3R 10%   | incl. open marks: >=3R 3 of 32 (9%)
+  BOTH WAYS (entered, open at mark): losers<=-0.9R 17  negative 23  positive 7  total -6.17R  mean -0.19R  median -1.00R
+  still open: DOCU 2026-12-04 mark -0.22R, NTSK 2026-12-03 mark +0.82R
+
+[A-B2 — rubric gate off, 5% revenue net takes over] campaigns walked 57
+  ABSTAIN 0 of 57 (0%)  reasons {}
+  funnel: entered 20 (settled 18, open 2), no_entry 7, no_trade 30 {'window_out_of_orb': 7, 'setup:stop_too_wide': 5, 'open_below_gap_floor': 14, 'gap_below_floor_at_submit': 4}
+  TAIL (settled): >=3R 1  >=5R 0  best +3.81R  share>=3R 6%   | incl. open marks: >=3R 1 of 20 (5%)
+  BOTH WAYS (entered, open at mark): losers<=-0.9R 11  negative 15  positive 4  total -6.86R  mean -0.34R  median -1.00R
+  still open: DOCU 2026-12-04 mark -0.22R, NTSK 2026-12-03 mark +0.82R
+
+[P-floor — PASS names rebuilt the same way] campaigns walked 29 (of 75 names)
+  ABSTAIN 1 of 29 (3%)  reasons {'no_930_bar_for_orb': 1}
+  funnel: entered 4 (settled 4, open 0), no_entry 3, no_trade 21 {'gap_below_floor_at_submit': 2, 'open_below_gap_floor': 14, 'window_out_of_orb': 4, 'setup:stop_too_wide': 1}
+  TAIL (settled): >=3R 0  >=5R 0  best +1.62R  share>=3R 0%   | incl. open marks: >=3R 0 of 4 (0%)
+  BOTH WAYS (entered, open at mark): losers<=-0.9R 3  negative 3  positive 1  total -2.12R  mean -0.53R  median -1.00R
+  per alert week: 2026-W44: n1 >=3R 0 +1.6R  2026-W45: n1 >=3R 0 -1.0R  2026-W46: n2 >=3R 0 -2.7R
+  total without best week (2026-W44): -3.74R; >=3R campaigns sit in 0 week(s)
+
+[P-actual — PASS names that really alerted HIGH after the judge] campaigns walked 25
+  ABSTAIN 1 of 25 (4%)  reasons {'no_930_bar_for_orb': 1}
+  funnel: entered 4 (settled 4, open 0), no_entry 3, no_trade 17 {'gap_below_floor_at_submit': 2, 'open_below_gap_floor': 12, 'window_out_of_orb': 2, 'setup:stop_too_wide': 1}
+  TAIL (settled): >=3R 0  >=5R 0  best +1.62R  share>=3R 0%   | incl. open marks: >=3R 0 of 4 (0%)
+  BOTH WAYS (entered, open at mark): losers<=-0.9R 3  negative 3  positive 1  total -2.12R  mean -0.53R  median -1.00R
+
+[ALL-HIGH — every real post-rescale HIGH alert] campaigns walked 68
+  ABSTAIN 1 of 68 (1%)  reasons {'no_930_bar_for_orb': 1}
+  funnel: entered 19 (settled 17, open 2), no_entry 7, no_trade 41 {'window_out_of_orb': 14, 'gap_below_floor_at_submit': 5, 'open_below_gap_floor': 19, 'setup:stop_too_wide': 3}
+  TAIL (settled): >=3R 2  >=5R 2  best +6.01R  share>=3R 12%   | incl. open marks: >=3R 3 of 19 (16%)
+  BOTH WAYS (entered, open at mark): losers<=-0.9R 10  negative 11  positive 6  total -14.52R  mean -0.76R  median -1.00R
+  still open: ARGX 2026-12-02 mark +1.96R, KYMR 2026-11-23 mark +3.41R
+  per alert week: 2026-W35: n3 >=3R 0 -1.1R  2026-W37: n2 >=3R 0 -1.0R  2026-W38: n2 >=3R 1 +5.0R  2026-W40: n1 >=3R 1 +5.8R  2026-W41: n1 >=3R 0 -1.0R  2026-W43: n2 >=3R 0 -0.4R  2026-W44: n1 >=3R 0 +1.6R  2026-W45: n1 >=3R 0 -1.0R  2026-W46: n3 >=3R 0 -26.8R  2026-W48: n1 >=3R 1 +3.4R  2026-W49: n2 >=3R 0 +1.0R
+  total without best week (2026-W40): -20.29R; >=3R campaigns sit in 3 week(s)
+
+[UPPER BOUND — every post downgraded name walked as if admitted at 09:31, submission gates off] campaigns walked 200
+  ABSTAIN 12 of 200 (6%)  reasons {'fwd_stop_and_breakeven_same_day': 3, 'no_930_bar_for_orb': 2, 'entry_window_gaps': 6, 'day0_fill_bar_stop_and_target': 1}
+  funnel: entered 124 (settled 113, open 11), no_entry 29, no_trade 34 {'setup:stop_too_wide': 30, 'chase_cap_exceeded': 1, 'setup:zero_range': 3}, near-zero-stop excluded 1
+  TAIL (settled): >=3R 13  >=5R 0  best +4.67R  share>=3R 12%   | incl. open marks: >=3R 14 of 124 (11%)
+  BOTH WAYS (entered, open at mark): losers<=-0.9R 54  negative 70  positive 45  total +24.27R  mean +0.20R  median -0.42R
+  still open: ACM 2026-11-17 mark +0.52R, AMTM 2026-11-24 mark +0.56R, ANF 2026-11-24 mark +1.20R, AXGN 2026-10-28 mark +4.38R, DOCU 2026-12-04 mark -0.22R, KRNT 2026-11-19 mark +2.66R, KSS 2026-11-24 mark +1.91R, NTSK 2026-12-03 mark +0.82R, OKTA 2026-12-03 mark -0.51R, SAIC 2026-12-03 mark +0.98R, VSXY 2026-12-04 mark -0.00R
+  per alert week: 2026-W35: n4 >=3R 0 -2.0R  2026-W36: n3 >=3R 1 +1.8R  2026-W37: n3 >=3R 0 -0.6R  2026-W38: n4 >=3R 2 +7.1R  2026-W40: n1 >=3R 0 -1.0R  2026-W41: n1 >=3R 0 -1.0R  2026-W42: n1 >=3R 0 +1.8R  2026-W43: n3 >=3R 1 +1.8R  2026-W44: n30 >=3R 8 +24.5R  2026-W45: n35 >=3R 2 -4.4R  2026-W46: n18 >=3R 0 -5.9R  2026-W47: n5 >=3R 0 +4.4R  2026-W48: n6 >=3R 0 +1.7R  2026-W49: n10 >=3R 0 -3.9R
+  total without best week (2026-W44): -0.25R; >=3R campaigns sit in 5 week(s)
+
+[PRE-RESCALE upper bound (separate column, never pooled)] campaigns walked 150
+  ABSTAIN 15 of 150 (10%)  reasons {'day0_stop_and_breakeven_same_bar': 2, 'day0_fill_bar_stop_and_target': 1, 'entry_window_gaps': 3, 'no_930_bar_for_orb': 3, 'day0_fill_bar_straddles_stop': 5, 'fwd_stop_and_breakeven_same_day': 1}
+  funnel: entered 96 (settled 96, open 0), no_entry 18, no_trade 20 {'chase_cap_exceeded': 2, 'setup:zero_range': 8, 'setup:stop_too_wide': 10}, near-zero-stop excluded 1
+  TAIL (settled): >=3R 8  >=5R 2  best +8.38R  share>=3R 8%   | incl. open marks: >=3R 8 of 96 (8%)
+  BOTH WAYS (entered, open at mark): losers<=-0.9R 35  negative 48  positive 32  total +19.13R  mean +0.20R  median -0.03R
+
+── the ADDED names, each (operator reviews the list; not classified here) ──
+  ANF    2026-08-26 composite  19.0 strong       gap   11.0 first HIGH 07:40 (additive_no_breakdown) -> settled +1.04R sma_trail_stop
+  AFRM   2026-08-28 composite  20.0 strong       gap  12.79 first HIGH 07:00 (additive_no_breakdown) -> no_trade/setup:stop_too_wide
+  ESTC   2026-08-28 composite  18.0 strong       gap  20.61 first HIGH 07:00 (additive_no_breakdown) -> settled -1.00R stop_hit
+  GAP    2026-08-28 composite   8.0 strong       gap   14.0 first HIGH 07:00 (additive_no_breakdown) -> settled -1.00R stop_hit [B2: still downgraded]
+  DELL   2026-09-02 composite  17.0 game_changer gap    9.0 first HIGH 08:10 (exact) -> no_trade/open_below_gap_floor
+  GTLB   2026-09-02 composite  20.0 strong       gap  18.72 first HIGH 07:00 (exact) -> no_trade/setup:stop_too_wide
+  NTSK   2026-09-03 composite 21.79 strong       gap  11.64 first HIGH 07:00 (exact) -> no_entry/never_crossed_orb_high
+  PCTY   2026-09-08 composite  9.75 strong       gap  11.65 first HIGH 07:05 (exact) -> no_trade/gap_below_floor_at_submit
+  HPE    2026-09-11 composite 21.79 strong       gap   9.94 first HIGH 09:50 (exact) -> no_trade/window_out_of_orb
+  CIEN   2026-09-17 composite 16.06 game_changer gap   9.84 first HIGH 09:50 (exact) -> no_trade/window_out_of_orb
+  ACN    2026-10-01 composite  12.1 strong       gap  15.61 first HIGH 07:10 (exact) -> settled -1.00R stop_hit
+  CCI    2026-10-23 composite   9.0 strong       gap  12.34 first HIGH 08:25 (exact) -> no_entry/never_crossed_orb_high [B2: still downgraded]
+  RNG    2026-10-23 composite  18.0 strong       gap  15.31 first HIGH 07:00 (exact) -> settled -1.00R stop_hit
+  RCL    2026-10-27 composite  11.0 strong       gap   9.08 first HIGH 09:31 (exact) -> no_trade/open_below_gap_floor
+  SOFI   2026-10-27 composite  21.0 strong       gap   9.06 first HIGH 07:35 (exact) -> no_trade/gap_below_floor_at_submit
+  AXGN   2026-10-28 composite  20.0 strong       gap  16.63 first HIGH 09:45 (exact) -> no_trade/window_out_of_orb
+  ENSG   2026-10-28 composite  17.0 strong       gap   9.14 first HIGH 09:45 (exact) -> no_trade/window_out_of_orb
+  EVR    2026-10-28 composite 16.14 strong       gap  10.67 first HIGH 09:35 (exact) -> no_trade/open_below_gap_floor
+  GEHC   2026-10-28 composite  17.0 strong       gap   9.51 first HIGH 08:15 (exact) -> no_trade/open_below_gap_floor
+  BOOT   2026-10-29 composite  10.0 strong       gap  11.52 first HIGH 09:55 (exact) -> no_trade/window_out_of_orb
+  CROX   2026-10-29 composite  15.0 strong       gap  17.39 first HIGH 07:10 (exact) -> settled +3.27R stop_hit [B2: still downgraded]
+  CVNA   2026-10-29 composite  17.0 strong       gap  10.13 first HIGH 08:45 (exact) -> settled +3.81R stop_hit
+  DASH   2026-10-29 composite 14.37 strong       gap   9.15 first HIGH 07:30 (exact) -> no_trade/gap_below_floor_at_submit
+  FCN    2026-10-29 composite  15.0 strong       gap  11.22 first HIGH 09:31 (exact) -> no_trade/open_below_gap_floor
+  HII    2026-10-29 composite  19.0 strong       gap   9.22 first HIGH 09:25 (exact) -> settled -1.00R stop_hit
+  MAX    2026-10-29 composite  18.0 strong       gap  13.48 first HIGH 07:00 (exact) -> settled -1.00R stop_hit
+  NCLH   2026-10-29 composite  15.0 strong       gap   9.28 first HIGH 07:00 (exact) -> settled +0.00R stop_hit [B2: still downgraded]
+  SIMO   2026-10-29 composite  20.0 strong       gap   9.28 first HIGH 08:40 (exact) -> no_trade/open_below_gap_floor
+  AN     2026-10-30 composite  3.25 strong       gap  12.93 first HIGH 09:35 (exact) -> settled -0.44R stop_hit [B2: still downgraded]
+  CDNA   2026-10-30 composite  17.0 strong       gap  14.16 first HIGH 07:00 (exact) -> settled -0.67R stop_hit
+  CPRI   2026-10-30 composite  16.0 strong       gap  13.01 first HIGH 08:55 (exact) -> settled +4.13R stop_hit [B2: still downgraded]
+  OSPN   2026-10-30 composite  20.0 strong       gap  22.03 first HIGH 07:00 (exact) -> no_trade/setup:stop_too_wide
+  EVER   2026-11-03 composite  18.0 strong       gap   9.19 first HIGH 08:50 (exact) -> no_trade/gap_below_floor_at_submit
+  IBTA   2026-11-03 composite  21.0 strong       gap  18.23 first HIGH 07:05 (exact) -> no_trade/setup:stop_too_wide
+  MDGL   2026-11-03 composite 21.52 strong       gap  10.17 first HIGH 07:15 (exact) -> no_trade/open_below_gap_floor
+  RVTY   2026-11-03 composite  19.0 strong       gap   9.56 first HIGH 07:50 (exact) -> no_trade/open_below_gap_floor
+  BRKR   2026-11-04 composite   9.0 strong       gap  15.01 first HIGH 08:50 (exact) -> settled -1.00R stop_hit [B2: still downgraded]
+  DUOL   2026-11-04 composite  12.0 strong       gap  15.59 first HIGH 07:00 (exact) -> settled -1.00R stop_hit
+  OUST   2026-11-04 composite  20.0 strong       gap  13.53 first HIGH 07:05 (exact) -> no_entry/never_crossed_orb_high
+  RIOT   2026-11-04 composite  12.1 strong       gap  15.19 first HIGH 09:10 (exact) -> settled -1.32R stop_hit [B2: still downgraded]
+  TREX   2026-11-04 composite  20.0 strong       gap    9.0 first HIGH 08:05 (exact) -> no_trade/open_below_gap_floor
+  W      2026-11-04 composite 17.48 strong       gap  10.48 first HIGH 09:35 (exact) -> settled -0.79R sma_trail_stop
+  XYZ    2026-11-04 composite  16.0 strong       gap   9.46 first HIGH 07:00 (exact) -> settled -0.75R stop_hit
+  ZBH    2026-11-04 composite  12.0 strong       gap  13.31 first HIGH 09:35 (exact) -> no_trade/setup:stop_too_wide [B2: still downgraded]
+  ACHC   2026-11-05 composite  12.0 strong       gap  15.57 first HIGH 09:45 (exact) -> no_trade/window_out_of_orb
+  APP    2026-11-05 composite 20.65 strong       gap  19.96 first HIGH 07:00 (exact) -> settled +0.89R stop_hit
+  CPAY   2026-11-05 composite  17.0 strong       gap  12.68 first HIGH 09:35 (exact) -> no_trade/open_below_gap_floor
+  EPAM   2026-11-05 composite  14.0 strong       gap  17.21 first HIGH 07:00 (exact) -> settled -0.42R stop_hit [B2: still downgraded]
+  GCT    2026-11-05 composite  21.0 strong       gap  10.49 first HIGH 07:10 (exact) -> settled -1.00R stop_hit
+  SEZL   2026-11-05 composite  20.0 game_changer gap  26.56 first HIGH 07:00 (exact) -> no_entry/never_crossed_orb_high
+  TASK   2026-11-05 composite  14.0 strong       gap  11.01 first HIGH 07:20 (exact) -> no_trade/setup:stop_too_wide
+  TPR    2026-11-05 composite  13.0 strong       gap  11.32 first HIGH 07:25 (exact) -> settled -1.00R stop_hit
+  ABNB   2026-11-06 composite  20.0 strong       gap  12.72 first HIGH 07:00 (exact) -> no_entry/never_crossed_orb_high
+  AMD    2026-11-06 composite 21.12 strong       gap  12.94 first HIGH 09:50 (exact) -> no_trade/window_out_of_orb
+  IREN   2026-11-06 composite  2.69 strong       gap  17.91 first HIGH 07:00 (exact) -> settled -1.00R stop_hit [B2: still downgraded]
+  NET    2026-11-06 composite 20.65 strong       gap  19.43 first HIGH 07:00 (exact) -> no_entry/never_crossed_orb_high
+  SITM   2026-11-06 composite 18.35 strong       gap  10.14 first HIGH 07:00 (exact) -> no_entry/never_crossed_orb_high
+  SNDK   2026-11-06 composite 16.42 strong       gap  12.01 first HIGH 07:25 (exact) -> settled -1.00R stop_hit
+  LITE   2026-11-11 composite  13.0 strong       gap   9.47 first HIGH 07:05 (exact) -> settled +0.00R stop_hit
+  CBRS   2026-11-13 composite 20.17 strong       gap  16.62 first HIGH 07:00 (exact) -> settled -1.00R stop_hit
+  LFTO   2026-11-13 composite  19.5 strong       gap  20.26 first HIGH 07:00 (exact) -> settled -1.00R stop_hit
+  ACM    2026-11-17 composite   6.5 strong       gap   10.6 first HIGH 09:35 (exact) -> no_entry/never_crossed_orb_high [B2: still downgraded]
+  DLTR   2026-11-24 composite 11.47 strong       gap   9.32 first HIGH 09:35 (exact) -> no_trade/open_below_gap_floor
+  GTLB   2026-12-02 composite  20.0 strong       gap  25.94 first HIGH 07:00 (exact_unreproduced) -> no_entry/never_crossed_orb_high
+  FIVE   2026-12-03 composite  17.0 strong       gap   9.17 first HIGH 09:35 (exact_unreproduced) -> no_trade/open_below_gap_floor
+  NTSK   2026-12-03 composite  20.0 strong       gap  15.41 first HIGH 07:05 (exact_unreproduced) -> open_at_horizon +0.82R None
+  OKTA   2026-12-03 composite  15.0 strong       gap  12.32 first HIGH 09:31 (exact_unreproduced) -> no_trade/open_below_gap_floor
+  SAIC   2026-12-03 composite  18.0 strong       gap  13.98 first HIGH 09:45 (exact_unreproduced) -> no_trade/window_out_of_orb [B2: still downgraded]
+  DOCU   2026-12-04 composite  15.0 strong       gap   9.18 first HIGH 08:30 (exact_unreproduced) -> open_at_horizon -0.22R None
+  PD     2026-12-04 composite  16.0 strong       gap  12.93 first HIGH 07:10 (exact_unreproduced) -> settled -1.00R stop_hit [B2: still downgraded]
+  VSXY   2026-12-04 composite  11.0 strong       gap   9.63 first HIGH 09:31 (exact_unreproduced) -> no_trade/open_below_gap_floor
+
+── slot cap / breakers (separate column — never drops a row above) ──
+  ANF    2026-08-26: open positions {'live': 2}; block reasons that day []; real HIGH alerts that day 0, ranked ahead on RS 0 -> room
+  ESTC   2026-08-28: open positions {'live': 4}; block reasons that day []; real HIGH alerts that day 1, ranked ahead on RS 0 -> room
+  GAP    2026-08-28: open positions {'live': 4}; block reasons that day []; real HIGH alerts that day 1, ranked ahead on RS 0 -> room
+  ACN    2026-10-01: open positions {'live': 2}; block reasons that day []; real HIGH alerts that day 2, ranked ahead on RS 0 -> room
+  RNG    2026-10-23: open positions {'live': 1}; block reasons that day []; real HIGH alerts that day 0, ranked ahead on RS 0 -> room
+  CROX   2026-10-29: open positions {'live': 2}; block reasons that day []; real HIGH alerts that day 1, ranked ahead on RS 1 -> room
+  CVNA   2026-10-29: open positions {'live': 2}; block reasons that day []; real HIGH alerts that day 1, ranked ahead on RS 1 -> room
+  HII    2026-10-29: open positions {'live': 2}; block reasons that day []; real HIGH alerts that day 1, ranked ahead on RS 1 -> room
+  MAX    2026-10-29: open positions {'live': 2}; block reasons that day []; real HIGH alerts that day 1, ranked ahead on RS 0 -> room
+  NCLH   2026-10-29: open positions {'live': 2}; block reasons that day []; real HIGH alerts that day 1, ranked ahead on RS 1 -> room
+  AN     2026-10-30: open positions {'live': 1}; block reasons that day []; real HIGH alerts that day 1, ranked ahead on RS 1 -> room
+  CDNA   2026-10-30: open positions {'live': 1}; block reasons that day []; real HIGH alerts that day 1, ranked ahead on RS 0 -> room
+  CPRI   2026-10-30: open positions {'live': 1}; block reasons that day []; real HIGH alerts that day 1, ranked ahead on RS 1 -> room
+  BRKR   2026-11-04: open positions {'live': 1}; block reasons that day []; real HIGH alerts that day 3, ranked ahead on RS 2 -> room
+  DUOL   2026-11-04: open positions {'live': 1}; block reasons that day []; real HIGH alerts that day 3, ranked ahead on RS 2 -> room
+  RIOT   2026-11-04: open positions {'live': 1}; block reasons that day []; real HIGH alerts that day 3, ranked ahead on RS 3 -> room
+  W      2026-11-04: open positions {'live': 1}; block reasons that day []; real HIGH alerts that day 3, ranked ahead on RS 1 -> room
+  XYZ    2026-11-04: open positions {'live': 1}; block reasons that day []; real HIGH alerts that day 3, ranked ahead on RS 2 -> room
+  APP    2026-11-05: open positions {'live': 1}; block reasons that day []; real HIGH alerts that day 3, ranked ahead on RS 3 -> room
+  EPAM   2026-11-05: open positions {'live': 1}; block reasons that day []; real HIGH alerts that day 3, ranked ahead on RS 1 -> room
+  GCT    2026-11-05: open positions {'live': 1}; block reasons that day []; real HIGH alerts that day 3, ranked ahead on RS 1 -> room
+  TPR    2026-11-05: open positions {'live': 1}; block reasons that day []; real HIGH alerts that day 3, ranked ahead on RS 3 -> room
+  IREN   2026-11-06: open positions {}; block reasons that day []; real HIGH alerts that day 1, ranked ahead on RS 1 -> room
+  SNDK   2026-11-06: open positions {}; block reasons that day []; real HIGH alerts that day 1, ranked ahead on RS 1 -> room
+  LITE   2026-11-11: open positions {'paper': 2}; block reasons that day []; real HIGH alerts that day 4, ranked ahead on RS 1 -> room
+  CBRS   2026-11-13: open positions {'paper': 1}; block reasons that day []; real HIGH alerts that day 0, ranked ahead on RS 0 -> room
+  LFTO   2026-11-13: open positions {'paper': 1}; block reasons that day []; real HIGH alerts that day 0, ranked ahead on RS 0 -> room
+  NTSK   2026-12-03: open positions {'paper': 5, 'live': 2}; block reasons that day []; real HIGH alerts that day 0, ranked ahead on RS 0 -> LIKELY BLOCKED
+  DOCU   2026-12-04: open positions {'paper': 5, 'live': 2}; block reasons that day []; real HIGH alerts that day 1, ranked ahead on RS 1 -> LIKELY BLOCKED
+  PD     2026-12-04: open positions {'paper': 5, 'live': 2}; block reasons that day []; real HIGH alerts that day 1, ranked ahead on RS 1 -> LIKELY BLOCKED
+
+── judge bound: of 109 real post-rescale floor-HIGH alerts the judge kept 68 HIGH (62%); A entered x that rate = 18.7 expected post-judge entries
+   earnings PASS names only: judge kept 25 of 29
+
+══ DECISION RULE (frozen 2026-11-19, before the data) ══
+  comparator C = ALL-HIGH (fallback — P-floor under 15 entered): entered 19; A entered 30; counterfactual HIGH added 71
+  checks: 1 FAIL, 2 PASS, 4 FAIL; abstain A 0% C 1% (ceiling 30%)
+  BRANCH FIRED: NOT READABLE at this n — gate stays 22, nothing closes
+  rate: 30 added entries in 14.3 weeks (2026-08-26..2026-12-04) = 27.3 per quarter; counterfactual HIGHs 64.6 per quarter
+
+══ SENSITIVITIES (not part of the frozen rule) ══
+
+[PRE-JUDGE comparator — every real post-rescale alert with floor tier HIGH (judge demotions kept in)] campaigns walked 108
+  ABSTAIN 3 of 108 (3%)  reasons {'no_930_bar_for_orb': 1, 'entry_window_gaps': 2}
+  funnel: entered 27 (settled 24, open 3), no_entry 12, no_trade 66 {'open_below_gap_floor': 33, 'window_out_of_orb': 23, 'gap_below_floor_at_submit': 6, 'setup:stop_too_wide': 4}
+  TAIL (settled): >=3R 2  >=5R 2  best +6.01R  share>=3R 8%   | incl. open marks: >=3R 3 of 27 (11%)
+  BOTH WAYS (entered, open at mark): losers<=-0.9R 14  negative 15  positive 7  total -17.78R  mean -0.66R  median -1.00R
+  still open: ARGX 2026-12-02 mark +1.96R, KYMR 2026-11-23 mark +3.41R, NET 2026-12-03 mark +0.75R
+  per alert week: 2026-W35: n3 >=3R 0 -1.1R  2026-W37: n2 >=3R 0 -1.0R  2026-W38: n2 >=3R 1 +5.0R  2026-W40: n1 >=3R 1 +5.8R  2026-W41: n3 >=3R 0 -2.0R  2026-W43: n2 >=3R 0 -0.4R  2026-W44: n2 >=3R 0 +1.6R  2026-W45: n2 >=3R 0 -2.0R  2026-W46: n3 >=3R 0 -26.8R  2026-W48: n4 >=3R 1 +1.4R  2026-W49: n3 >=3R 0 +1.7R
+  total without best week (2026-W40): -23.55R; >=3R campaigns sit in 3 week(s)
+  missing minute bars among floor-HIGH names: 0 of 108
+  frozen tests against the PRE-JUDGE comparator: A share 0.100 vs 0.111; -> CLOSE
+
+── where the upper bound's R sits (post downgraded names entered with gates off, split by why fork B does NOT add them) ──
+  restored grade still under the bar                             n 61  >=3R  8  total  +19.6R  mean +0.32R
+  ADDED and entered                                              n 30  >=3R  3  total   -5.5R  mean -0.18R
+  would alert, refused at submission: open_below_gap_floor       n 12  >=3R  0  total   -1.7R  mean -0.14R
+  grade-blind gate / other                                       n 10  >=3R  1  total   +3.6R  mean +0.36R
+  would alert, refused at submission: window_out_of_orb          n  6  >=3R  2  total  +10.5R  mean +1.75R
+  alerted anyway                                                 n  2  >=3R  0  total   -2.0R  mean -1.01R
+  would alert, refused at submission: gap_below_floor_at_submit  n  2  >=3R  0  total   -0.8R  mean -0.42R
+  would alert, refused at submission: never_crossed_orb_high     n  1  >=3R  0  total   +0.5R  mean +0.52R
