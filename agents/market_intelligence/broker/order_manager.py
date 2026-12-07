@@ -5821,6 +5821,10 @@ async def _audit_restore_skipped_broker_flat(
 # exactly. The final failure is today's `stop_breach_sale_failed` row, written once.
 _BREACH_SALE_SETTLE_POLLS = 6          # ~3 s of order reads, then `_await_shares_released` (≤5 s)
 _BREACH_SALE_SETTLE_SLEEP_S = 0.5
+# Wall-clock cap across ALL ids and each read's own SDK timeout: `get_order` defaults to a 30 s
+# timeout, and this runs inline in the 16:45 trail loop — slow reads must not stretch the wait.
+_BREACH_SALE_SETTLE_WINDOW_S = 3.5
+_BREACH_SALE_SETTLE_READ_TIMEOUT_S = 2.0
 STOP_BREACH_SALE_RETRIED_EVENT = "stop_breach_sale_retried"
 
 
@@ -5833,11 +5837,15 @@ async def _await_cancelled_orders_settled(
     running out reads as "not yet" and still allows the one retry: a clean rejection places
     nothing, and the wait is an optimisation, never a gate."""
     statuses: dict = {}
+    deadline = time.monotonic() + _BREACH_SALE_SETTLE_WINDOW_S
     for oid in order_ids:
         status = None
         for i in range(_BREACH_SALE_SETTLE_POLLS):
+            if time.monotonic() >= deadline:
+                break
             try:
-                o = await alpaca.get_order(oid, account_mode=account_mode)
+                o = await alpaca.get_order(oid, account_mode=account_mode,
+                                           timeout=_BREACH_SALE_SETTLE_READ_TIMEOUT_S)
             except Exception as e:   # loud-ok: an unreadable order reads as "not yet"
                 logger.warning(f"_await_cancelled_orders_settled: read of {oid} failed — {e}")
                 o = None
@@ -5875,6 +5883,7 @@ async def _sell_free_shares_after_stop_breach(
     a held-shares refusal waited out and the sale retried once (see the block comment above).
     Default () = today's path exactly; ruling (3)'s direct callers pass nothing."""
     settle = tuple(str(i) for i in settle_ids if i)
+    retried = None   # the retry row's detail when a retry PLACED the sale; written after the record
     try:
         try:
             order = await alpaca.close_position(ticker, qty=int(qty), account_mode=account_mode)
@@ -5907,13 +5916,7 @@ async def _sell_free_shares_after_stop_breach(
                                 "retry_error": str(second)[:300]}),
                 )
                 raise
-            await log_audit_event(
-                STOP_BREACH_SALE_RETRIED_EVENT,
-                f"{ticker}: market sale refused (shares held); retried once after the cancelled "
-                f"stop settled — placed",
-                json.dumps({**retry_detail, "outcome": "ok",
-                            "order_id": (order or {}).get("id")}),
-            )
+            retried = retry_detail
     except Exception as e:   # loud-ok: returned None — the caller pages UNPROTECTED
         logger.error(f"{site}: {ticker} stop-breach market sale FAILED — {e}")
         await log_audit_event(
@@ -5927,8 +5930,20 @@ async def _sell_free_shares_after_stop_breach(
         return None
     if not (order or {}).get("id"):
         logger.error(f"{site}: {ticker} stop-breach market sale returned no order id")
+        if retried is not None:
+            await log_audit_event(
+                STOP_BREACH_SALE_RETRIED_EVENT,
+                f"{ticker}: market sale retried once after the cancelled stop settled — the "
+                f"broker returned no order id",
+                json.dumps({**retried, "outcome": "no_order_id"}))
         return None
     await _record_full_exit_order(trade_id, ticker, order, qty, reason)
+    if retried is not None:
+        await log_audit_event(
+            STOP_BREACH_SALE_RETRIED_EVENT,
+            f"{ticker}: market sale refused (shares held); retried once after the cancelled "
+            f"stop settled — placed (order {str(order['id'])[:8]})",
+            json.dumps({**retried, "outcome": "ok", "order_id": order["id"]}))
     await log_audit_event(
         "stop_breach_market_sale",
         f"{ticker}: price already through the stop ${stop_price:.2f} — selling {qty} sh at "

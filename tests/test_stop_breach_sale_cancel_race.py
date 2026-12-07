@@ -68,9 +68,11 @@ def _qlys_world(*, stop_status_reads=("pending_cancel", "canceled")):
     _position(w, "QLYS", 24, 24)    # free per the broker read used for SIZING (excludes stop-1)
     _bstop(w, "stop-1", "QLYS", 24, 100.0, status="pending_cancel")
     reads = list(stop_status_reads)
+    w.settle_reads = []
 
     def _settling_get_order(original):
         async def get_order(order_id, account_mode=None, **k):
+            w.settle_reads.append((order_id, k.get("timeout")))
             if order_id == "stop-1" and reads:
                 w.broker_order("stop-1")["status"] = reads.pop(0)
             return await original(order_id, account_mode=account_mode, **k)
@@ -172,8 +174,8 @@ async def test_unsettled_window_still_retries_once_and_is_bounded():
     w.close_errors = [Exception(HELD)]
     out = await _sell_with(w, wrap)
     assert out and _sales(w) == [24, 24]
-    reads = [c for c in w.calls if c["method"] == "get_order"]
-    assert len(reads) <= om._BREACH_SALE_SETTLE_POLLS
+    # exactly the poll budget, each read with the short SDK timeout (not the 30 s default)
+    assert w.settle_reads == [("stop-1", om._BREACH_SALE_SETTLE_READ_TIMEOUT_S)] * om._BREACH_SALE_SETTLE_POLLS
     [retry] = _audits(w, om.STOP_BREACH_SALE_RETRIED_EVENT)
     assert retry["outcome"] == "ok" and retry["settle_statuses"] == {"stop-1": "pending_cancel"}
 
