@@ -118,10 +118,10 @@ NESTED_KEYS = ("n", "eligible_n", "new_highs", "new_lows", "advances", "declines
 REGIME_KEYS = ("date", "label", "days_in_label", "summary", "spy_vs_50ma", "spy_vs_200ma", "qqq_vs_50ma", "vix",
                "t2108", "history")
 THEME_KEYS = ("idx", "name", "stage", "e_code", "theme_date", "n_members", "members",
-              "ret_1d", "n_1d", "ret_5d", "n_5d", "ret_21d", "n_21d", "ret_ytd", "n_ytd")
+              "ret_1d", "n_1d", "ret_5d", "n_5d", "ret_21d", "n_21d", "ret_63d", "n_63d", "ret_ytd", "n_ytd")
 ECOSYSTEM_KEYS = ("code", "name", "theme_idx", "n_members",
                   "ret_1d", "n_1d", "up_1d", "ret_5d", "n_5d", "up_5d",
-                  "ret_21d", "n_21d", "up_21d", "ret_ytd", "n_ytd", "up_ytd")
+                  "ret_21d", "n_21d", "up_21d", "ret_63d", "n_63d", "up_63d", "ret_ytd", "n_ytd", "up_ytd")
 DEFINITION_KEYS = ("session", "as_of", "universe", "new_highs_lows", "advances_declines", "moves_4pct", "regime",
                    "stage", "themes",
                    "ecosystems", "theme_returns", "theme_membership", "stocks", "not_claimed")
@@ -329,7 +329,7 @@ def test_e_code_uses_the_theme_exports_join():
     assert "LEFT JOIN mi_theme_ecosystems e ON e.theme_name = l.name" in _cte("themes_idx")
 
 
-@pytest.mark.parametrize("window,base", [("1d", "c1"), ("5d", "c5"), ("21d", "c21"), ("ytd", "c_ytd")])
+@pytest.mark.parametrize("window,base", [("1d", "c1"), ("5d", "c5"), ("21d", "c21"), ("63d", "c63"), ("ytd", "c_ytd")])
 def test_theme_returns_are_equal_weighted_with_their_count(window, base):
     tr = _norm(_cte("theme_ret"))
     assert re.search(rf"round\(avg\(\(p\.c0 / p\.{base} *- 1\) \* 100\)::numeric, 2\) AS ret_{window}\b", tr)
@@ -338,7 +338,7 @@ def test_theme_returns_are_equal_weighted_with_their_count(window, base):
 
 def test_return_bases_sit_on_the_pinned_sessions():
     px = _norm(_cte("px"))
-    for n in (0, 1, 5, 21):
+    for n in (0, 1, 5, 21, 63):
         assert f"max(d.close) FILTER (WHERE w.idx = {n}) AS c{n}" in px
     assert "(array_agg(d.close ORDER BY w.idx) FILTER (WHERE w.idx >= k.pye_idx))[1] AS c_ytd" in px
     k = _norm(_cte("k"))
@@ -395,7 +395,7 @@ def test_an_unmapped_theme_files_under_unassigned_in_the_groups_only():
     assert "'e_code', ti.e_code," in _code(), "themes[].e_code must stay the raw (nullable) value"
 
 
-@pytest.mark.parametrize("window,base", [("1d", "c1"), ("5d", "c5"), ("21d", "c21"), ("ytd", "c_ytd")])
+@pytest.mark.parametrize("window,base", [("1d", "c1"), ("5d", "c5"), ("21d", "c21"), ("63d", "c63"), ("ytd", "c_ytd")])
 def test_group_returns_use_the_themes_own_bases_and_count_up_members(window, base):
     er = _norm(_cte("eco_ret"))
     tr = _norm(_cte("theme_ret"))
@@ -415,7 +415,7 @@ def test_group_output_names_and_ordering():
     assert re.search(r"FROM eco_themes et LEFT JOIN eco_names en ON en\.e_code = et\.code "
                      r"LEFT JOIN eco_ret er ON er\.code = et\.code\)", code)
     assert ") ORDER BY et.code), '[]'::json)" in code
-    for w in ("n_members", "n_1d", "up_1d", "n_5d", "up_5d", "n_21d", "up_21d", "n_ytd", "up_ytd"):
+    for w in ("n_members", "n_1d", "up_1d", "n_5d", "up_5d", "n_21d", "up_21d", "n_63d", "up_63d", "n_ytd", "up_ytd"):
         assert re.search(rf"COALESCE\(er\.{w}, 0\)", code), f"{w} must default to 0 for a group with no members"
 
 
@@ -627,3 +627,9 @@ def test_a_failed_breadth_export_never_calls_the_liquidity_block(rig, tmp_path):
     assert published(BREADTH) is None
     log = (tmp_path / "docker.log.liq")
     assert "liquidity:" not in (log.read_text() if log.exists() else "")
+
+
+def test_63_session_base_is_inside_the_price_window():
+    """3M reads the close 63 SESSIONS back (index, never calendar days); the window must reach it."""
+    m = re.search(r"WHERE idx <= (\d+)", _norm(_cte("win")))
+    assert m and int(m.group(1)) >= 63

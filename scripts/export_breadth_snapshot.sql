@@ -120,6 +120,7 @@ px AS (
            max(d.close) FILTER (WHERE w.idx = 1)  AS c1,
            max(d.close) FILTER (WHERE w.idx = 5)  AS c5,
            max(d.close) FILTER (WHERE w.idx = 21) AS c21,
+           max(d.close) FILTER (WHERE w.idx = 63) AS c63,
            (array_agg(d.close ORDER BY w.idx) FILTER (WHERE w.idx >= k.pye_idx))[1] AS c_ytd,
            max(d.high_price) FILTER (WHERE w.idx = 0 AND d.high_price > 0 AND d.high_price <> 'NaN') AS h0,
            max(d.low_price)  FILTER (WHERE w.idx = 0 AND d.low_price > 0 AND d.low_price <> 'NaN')  AS l0,
@@ -177,6 +178,8 @@ theme_ret AS (
            count(p.c0 / p.c5)                                 AS n_5d,
            round(avg((p.c0 / p.c21   - 1) * 100)::numeric, 2) AS ret_21d,
            count(p.c0 / p.c21)                                AS n_21d,
+           round(avg((p.c0 / p.c63   - 1) * 100)::numeric, 2) AS ret_63d,
+           count(p.c0 / p.c63)                                AS n_63d,
            round(avg((p.c0 / p.c_ytd - 1) * 100)::numeric, 2) AS ret_ytd,
            count(p.c0 / p.c_ytd)                              AS n_ytd
       FROM members m
@@ -240,6 +243,9 @@ eco_ret AS (
            round(avg((p.c0 / p.c21   - 1) * 100)::numeric, 2) AS ret_21d,
            count(p.c0 / p.c21)                                AS n_21d,
            count(*) FILTER (WHERE p.c0 > p.c21)               AS up_21d,
+           round(avg((p.c0 / p.c63   - 1) * 100)::numeric, 2) AS ret_63d,
+           count(p.c0 / p.c63)                                AS n_63d,
+           count(*) FILTER (WHERE p.c0 > p.c63)               AS up_63d,
            round(avg((p.c0 / p.c_ytd - 1) * 100)::numeric, 2) AS ret_ytd,
            count(p.c0 / p.c_ytd)                              AS n_ytd,
            count(*) FILTER (WHERE p.c0 > p.c_ytd)             AS up_ytd
@@ -364,6 +370,7 @@ SELECT json_build_object(
                    'ret_1d', tr.ret_1d,   'n_1d', COALESCE(tr.n_1d, 0),
                    'ret_5d', tr.ret_5d,   'n_5d', COALESCE(tr.n_5d, 0),
                    'ret_21d', tr.ret_21d, 'n_21d', COALESCE(tr.n_21d, 0),
+                   'ret_63d', tr.ret_63d, 'n_63d', COALESCE(tr.n_63d, 0),
                    'ret_ytd', tr.ret_ytd, 'n_ytd', COALESCE(tr.n_ytd, 0)
                ) ORDER BY ti.idx), '[]'::json)
           FROM themes_idx ti
@@ -377,6 +384,7 @@ SELECT json_build_object(
                    'ret_1d', er.ret_1d,   'n_1d', COALESCE(er.n_1d, 0),   'up_1d', COALESCE(er.up_1d, 0),
                    'ret_5d', er.ret_5d,   'n_5d', COALESCE(er.n_5d, 0),   'up_5d', COALESCE(er.up_5d, 0),
                    'ret_21d', er.ret_21d, 'n_21d', COALESCE(er.n_21d, 0), 'up_21d', COALESCE(er.up_21d, 0),
+                   'ret_63d', er.ret_63d, 'n_63d', COALESCE(er.n_63d, 0), 'up_63d', COALESCE(er.up_63d, 0),
                    'ret_ytd', er.ret_ytd, 'n_ytd', COALESCE(er.n_ytd, 0), 'up_ytd', COALESCE(er.up_ytd, 0)
                ) ORDER BY et.code), '[]'::json)
           FROM eco_themes et
@@ -412,9 +420,9 @@ SELECT json_build_object(
         'ecosystems',
             'The active themes grouped by ecosystem (the curated group each theme is filed under; a theme with no group is filed under Other). A group counts each stock once, however many of its themes hold it. Its return is the equal-weighted average of those unique stocks'' returns, measured exactly as a theme''s is (see theme_returns); n_ counts the stocks that had both closes and up_ counts those with a positive return. A stock held by themes in two groups counts once in each.',
         'theme_returns',
-            'Equal-weighted average of member returns in percent, from the close 1, 5 or 21 sessions before as_of (Today, 1W, 1M) to the as_of close; YTD is from the last close on or before the prior calendar year''s last session. A member without both closes drops out of that window; n_ counts the members that had them; a window no member could fill is null.',
+            'Equal-weighted average of member returns in percent, from the close 1, 5, 21 or 63 sessions before as_of (Today, 1W, 1M, 3M) to the as_of close; YTD is from the last close on or before the prior calendar year''s last session. A member without both closes drops out of that window; n_ counts the members that had them; a window no member could fill is null.',
         'theme_membership',
-            'Membership is TODAY''s list, applied to every window. Over 1M and YTD this flatters a theme: names often joined it because they had already run.',
+            'Membership is TODAY''s list, applied to every window. Over 1M, 3M and YTD this flatters a theme: names often joined it because they had already run.',
         'stocks',
             'One entry per universe stock and per active-theme member: [stage 1-4 or null, RS rank or null, indexes into themes]. The RS rank is from the newest full nightly RS run (score_date) and ranks only the roughly 2,400 names that run keeps.',
         'not_claimed',
