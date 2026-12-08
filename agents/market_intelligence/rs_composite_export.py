@@ -1,7 +1,7 @@
 """The Telegram HUD's "RS LEADERS — Top N by RS composite" list, for the dashboard's RS Leaders page. Display only.
 
 ``python -m agents.market_intelligence.rs_composite_export --splice`` reads the RS-leaders snapshot JSON on stdin
-and writes the same bytes plus ONE last key, ``composite``. Same pattern as ``liquidity_read --splice`` (the
+and writes the same bytes plus ONE last key, ``composite``. Same pattern as the breadth export's liquidity splice (the
 nightly script's byte-prefix check relies on it).
 
 The list is the HUD's, by construction: ``db.get_rs_leaders(today, limit=30)`` (liquid filter, sector filter,
