@@ -92,6 +92,16 @@ def test_deal_pinned_names_leave_the_board():
 
 # ------------------------------------------------------------------------------------------- the shell: behaviour
 _FAKE_DOCKER = r"""#!/bin/sh
+case "$*" in
+  *rs_composite_export*)
+    echo "composite: $*" >> "$FAKE_DOCKER_LOG"
+    case "${FAKE_COMP:-ok}" in
+      fail)    cat >/dev/null; echo "FAILED (boom)" >&2; exit 1 ;;
+      empty)   cat >/dev/null; exit 0 ;;
+      altered) cat >/dev/null; printf '{"changed": 1, "pad": "%0250d", "composite": {}}\n' 0; exit 0 ;;
+      ok)      body="$(cat)"; body="${body%?}"; printf '%s,"composite":{"rows":[]}}\n' "$body"; exit 0 ;;
+    esac ;;
+esac
 sql="$(cat)"
 case "$sql" in
   *export_rs_leaders*)
@@ -171,5 +181,26 @@ def test_a_truncated_export_is_not_published(rig):
 def test_psql_stops_on_error_and_has_a_timeout(rig):
     run, _, tmp = rig
     assert run(FAKE_NONCE="d").returncode == 0
-    calls = (tmp / "docker.log").read_text().splitlines()
+    calls = [c for c in (tmp / "docker.log").read_text().splitlines() if not c.startswith("composite:")]
     assert calls and all("-v ON_ERROR_STOP=1" in c and "statement_timeout=" in c for c in calls)
+
+
+# ------------------------------------------------------------------------------- the composite splice (2026-12-07)
+def test_composite_is_spliced_as_the_last_key(rig):
+    run, published, tmp = rig
+    r = run(FAKE_NONCE="e")
+    assert r.returncode == 0, r.stderr
+    out = published(RSL)
+    assert '"rsl": "e"' in out and out.rstrip().endswith('"composite":{"rows":[]}}')
+    assert "rs_composite_export --splice" in (tmp / "docker.log").read_text()
+
+
+@pytest.mark.parametrize("mode", ["fail", "empty", "altered"])
+def test_a_failed_composite_publishes_the_rs_file_unchanged(rig, mode):
+    run, published, _ = rig
+    r = run(FAKE_NONCE="f", FAKE_COMP=mode)
+    assert r.returncode == 0, r.stderr
+    assert "RS COMPOSITE block FAILED" in r.stderr
+    out = published(RSL)
+    assert '"rsl": "f"' in out and '"composite"' not in out
+

@@ -124,6 +124,29 @@ fi
 RSL=apollo_rs_leaders_snapshot.json
 if guarded_export "$APOLLO/scripts/export_rs_leaders_snapshot.sql" "$RSL"; then
   SNAPSHOTS+=("$RSL")
+  # 2026-12-07: the HUD's "RS LEADERS — Top N by RS composite" list rides in this file as its LAST key,
+  # `composite` (display only; module agents/market_intelligence/rs_composite_export.py runs in the market-agent
+  # container, reads this JSON on stdin and writes the same bytes plus the key). FAIL-SAFE exactly like the
+  # LIQUIDITY block above: any failure (non-zero exit, hang, short output, changed prefix) is logged and the RS
+  # file is published as the export wrote it, without the key (the page then says the list is not published yet).
+  # SSoT: docs/architecture/rs_leaders_snapshot.md §Composite block.
+  RSC_TMP="$RSL.comp.tmp"
+  RSC_TO=()
+  if command -v timeout >/dev/null 2>&1; then RSC_TO=(timeout "${RS_COMPOSITE_TIMEOUT_S:-150}"); fi
+  R_BYTES="$(wc -c < "$RSL")"
+  R_BODY=$((R_BYTES - 2))      # the export's bytes up to (not including) its closing brace + newline
+  if ${RSC_TO[@]+"${RSC_TO[@]}"} docker exec -i "${MARKET_CONTAINER:-apollo-market}" \
+         python -m agents.market_intelligence.rs_composite_export --splice < "$RSL" > "$RSC_TMP" \
+     && [ "$(wc -c < "$RSC_TMP")" -gt "$R_BYTES" ] \
+     && [ "$(head -c "$R_BODY" "$RSL" | cksum)" = "$(head -c "$R_BODY" "$RSC_TMP" | cksum)" ] \
+     && grep -q '"composite":' "$RSC_TMP" \
+     && [ "$(tail -c 2 "$RSC_TMP" | tr -d '\n')" = "}" ]; then
+    mv -f "$RSC_TMP" "$RSL"
+  else
+    echo "auto-export: RS COMPOSITE block FAILED or malformed ($(wc -c < "$RSC_TMP" 2>/dev/null || echo 0) bytes);" \
+         "publishing $RSL without it — the RS leaders file is unaffected." >&2
+    rm -f "$RSC_TMP"
+  fi
 else
   echo "auto-export: RS leaders export FAILED or truncated (${GUARD_BYTES:-0} bytes);" \
        "keeping the last published $RSL — the other snapshots continue." >&2
