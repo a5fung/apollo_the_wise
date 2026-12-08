@@ -3917,6 +3917,8 @@ reviews:
       doesn't need this strip. Confirmed by grep.
 
   - review_id: trade_stream_stop_placement_without_orders_row
+    resolution_2026_12_07: >-
+      FIRED 2026-12-07 on ONE known row: mi_audit_log 98161, naked_position_detected, trade 2355 QLYS (paper, breakout v1), 2026-12-07 15:45 ET, source update_stop. Cause = a refused breakeven raise fell back to cancel-then-place, the #687(iii) market sale was refused because the cancelling stop still held the shares; the watchdog fallback stop re-covered it ($231.56, 24 sh). Fixed by the settle-then-retry-once sale (0b164dce + 5cd341a9, deployed 2026-12-07 21:16 ET; verify under #730). Row 98161 now excluded by id, so any count is a new row.
     resolution_2026_11_19: >-
       FIRED 2026-11-19 on ONE known row, not a new class: mi_audit_log 79200, naked_position_detected, trade 788 CAKE (paper, breakout v1), 2026-11-18 09:45 ET, source update_stop. Cause = the stop-to-fill-after-the-third cancel-then-place refused by Alpaca (shares held by the cancelling stop); fixed by the price-only replace in 1f0b2286 (deployed 2026-11-18 23:10 ET, verify on the next breakout partial under #717). Row 79200 is now excluded by id, so any count is a new row.
 
@@ -4004,7 +4006,7 @@ reviews:
                             'stop_placement_failed_after_partial',
                             'entry_fill_stop_remediated')
         AND created_at > NOW() - INTERVAL '14 days'
-        AND id <> 79200;  -- 2026-11-19: CAKE 788, read + fixed (1f0b2286); excluded so the next count is new
+        AND id NOT IN (79200, 98161);  -- 79200 CAKE 788 (1f0b2286), 98161 QLYS 2355 (5cd341a9); read + fixed, excluded so the next count is new
     threshold: 1
     earliest_review_date: 2026-05-22
     action_when_ready: |
@@ -9335,6 +9337,8 @@ reviews:
     closed_on: 2026-09-09
 
   - review_id: partial_exit_new_failure_class
+    resolution_2026_12_07: >-
+      FIRED 2026-12-07 on the same single row as trade_stream_stop_placement_without_orders_row: mi_audit_log 98161, naked_position_detected, trade 2355 QLYS (paper, breakout v1), 2026-12-07 15:45 ET, source update_stop. Cause = a refused breakeven raise fell back to cancel-then-place, the #687(iii) market sale was refused because the cancelling stop still held the shares; the watchdog fallback stop re-covered it ($231.56, 24 sh). Fixed by the settle-then-retry-once sale (0b164dce + 5cd341a9, deployed 2026-12-07 21:16 ET; verify under #730). Row 98161 now excluded by id, so any count is a new row.
     resolution_2026_11_19: >-
       FIRED 2026-11-19 on the same single row as trade_stream_stop_placement_without_orders_row: audit 79200, naked_position_detected on trade 788 CAKE (paper) 2026-11-18 09:45 ET, within a day of its partial — the known stop-to-fill-after-the-third refusal fixed in 1f0b2286 (#717 verifies). That row is now excluded by id in the predicate, so the next count is a NEW shape. Nothing else since 2026-09-21 matched.
     title: "Partial exit — a failure shape we have NOT already seen and ruled safe"
@@ -9367,7 +9371,7 @@ reviews:
     predicate_sql: >-
       SELECT COUNT(*) FROM mi_audit_log
        WHERE created_at >= DATE '2026-09-21'
-         AND id <> 79200
+         AND id NOT IN (79200, 98161)
          AND (
               event_type IN ('partial_exit_sell_failed', 'partial_exit_rollback_failed')
            OR (event_type = 'partial_exit_aborted'
@@ -16363,10 +16367,12 @@ reviews:
               OR (event_type = 'telegram_send_failed'
                   AND (detail ILIKE '%Timeout%' OR detail ILIKE '%ConnectError%')))
     threshold: 1
-    zero_verdict: "2026-11-19 WAITING — a tripwire: base rate is 3 lost sends in 30 days (11-16, 11-19 x2); it fires on the next blip."
     discriminates_on: [event_type, attempts]
     earliest_review_date: 2026-11-20
-    status: pending
+    status: done
+    closed_on: 2026-12-07
+    outcome: >-
+      FIRST FIRE read 2026-12-07: mi_audit_log 98155, telegram_send_retried, 15:45 ET, attempts=2, error=ConnectError — the blip was saved on the second try and the message landed (the QLYS stop page). Matches the DONE-WHEN's first arm; no timeout-class telegram_send_failed row since the deploy (scripts/probes/_ready_1207/q.out).
     kind: tripwire
     added_on: 2026-11-19
     can_fire:

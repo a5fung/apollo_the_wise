@@ -1,0 +1,7 @@
+SET
+id|et|event_type|left
+98161|2026-12-07 15:45:23.001309|naked_position_detected|{"trade_id": 2355, "ticker": "QLYS", "stop_price": 231.56, "remaining_shares": 24.0, "source": "update_stop"}
+(1 row)
+id|et|event_type|left
+98155|2026-12-07 15:45:19.714802|telegram_send_retried|attempts=2 | error=ConnectError | chat=-5382801675
+(1 row)
