@@ -6,7 +6,7 @@ nightly script's byte-prefix check relies on it).
 
 The list is the HUD's, by construction: ``db.get_rs_leaders(today, limit=30)`` (liquid filter, sector filter,
 deal-pin exclusion, ties by ticker), sliced to the HUD's top 10 (``briefing.py`` renders ``rs_leaders[:10]`` in the
-delta brief), with the HUD's description (``universe.get_description(ticker) or sector``, after the same
+evening briefing, `_format_evening_briefing`), with the HUD's description (``universe.get_description(ticker) or sector``, after the same
 ticker-override refresh the briefing runs). Any failure = non-zero exit and EMPTY stdout; the caller then publishes
 the RS file unchanged. SSoT: docs/architecture/rs_leaders_snapshot.md §Composite block.
 """
