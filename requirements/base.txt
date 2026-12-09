@@ -33,6 +33,9 @@ Pillow>=10.0.0
 # matplotlib pinned explicitly (not transitive-only): the line-34 tzlocal lesson — a transitive
 # resolution can flake a needed lib out of the market image.
 mplfinance>=0.12.10b0
+# six pinned explicitly (2026-12-08): mplfinance imports it but does not declare it; it came in only via
+# python-dateutil, and dateutil 4.0.0 dropped it, so chart rendering failed to import in CI and the market image.
+six>=1.16.0
 matplotlib>=3.8.0
 tweepy>=4.14.0
 apscheduler>=3.10.0
