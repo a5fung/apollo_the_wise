@@ -1,0 +1,15 @@
+SET
+?column?|id|ticker|account_mode|status|stop_order_id|stop_price|remaining_shares
+trade|3123|ARQT|paper|filled|1dc5bf04-5ef8-4cac-ba9e-e4323a003f36|30.18|270
+trade|3139|TTWO|paper|filled|b2ba83c7-892f-411d-83e7-b188538b5898|237.49|34
+trade|2979|NAVN|live|filled|99b4526a-979d-41dc-b5de-e85b27f9f971|30.840000000000003|8
+(3 rows)
+?column?|to_char|event_type|left
+after|12-09 09:31|trade_lifecycle_telegram_attempted|trade_id=2979 account=live attempt=1 message_len=75
+after|12-09 09:32|order_status_reconciled|order_id=44511c76-1817-4862-a5ab-0ef5c7f57655 trade_id=2979 purpose=None db_was='pending_new' alpaca_now=filled filled_qty=8.0 filled_avg_pr
+after|12-09 16:06|dead_stop_price_preserved|{"trade_id": 2979, "account_mode": "live", "order_id": "650c4487-f0e6-4838-a278-a9e8957a5604", "status": "OrderStatus.EXPIRED", "price": 30.
+after|12-09 16:06|stop_order_id_changed|{"trade_id": 2979, "account_mode": "live", "new_id": null, "reason": "cancel_or_reject_null"}
+after|12-09 16:15|order_status_reconciled|order_id=650c4487-f0e6-4838-a278-a9e8957a5604 trade_id=2979 purpose=stop_loss db_was='new' alpaca_now=expired filled_qty=0.0 filled_avg_pric
+after|12-09 16:20|stop_update_started|{"trade_id": 2979, "ticker": "NAVN", "old_stop_id": null, "old_stop_price": 30.840000000000003, "new_stop_price": 30.840000000000003, "remai
+after|12-09 16:20|stop_updated|{"trade_id": 2979, "ticker": "NAVN", "old_stop_id": null, "old_stop_price": 30.840000000000003, "new_stop_id": "99b4526a-979d-41dc-b5de-e85b
+(7 rows)

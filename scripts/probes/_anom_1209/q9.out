@@ -1,0 +1,28 @@
+SET
+?column?|tk|string_agg
+homed|GPOR|
+homed|CNX|
+homed|LNG|
+homed|EE|
+homed|VET|
+homed|AR|
+homed|TRGP|
+homed|EQT|
+homed|RRC|
+homed|TRP|
+homed|AM|
+homed|KMI|
+homed|NEXT|
+homed|KGS|Gas-Fired Behind-the-Meter & Modular Power Equipment
+homed|WDS|Oil & Gas Midstream Pipeline & LNG Rotation
+homed|OKE|Oil & Gas Midstream Pipeline & LNG Rotation; Oil & Gas Midstream Pipelines & Land/Surface Acreage
+homed|SOBO|Oil & Gas Midstream Pipeline & LNG Rotation; Oil & Gas Midstream Pipelines & Land/Surface Acreage
+(17 rows)
+?column?|name|stage|theme_date
+lng_now|LNG Export Infrastructure & Floating LNG|Retired|2026-04-08
+lng_now|LNG Liquefaction & Export Infrastructure|Retired|2026-12-09
+lng_now|LNG Liquefaction Infrastructure & Marine Export Terminals|Retired|2026-04-16
+(3 rows)
+?column?|min
+next_fomc|
+(1 row)

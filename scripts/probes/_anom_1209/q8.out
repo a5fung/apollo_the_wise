@@ -1,0 +1,25 @@
+SET
+dd|src|adm|alr|judged|rej|case
+11-02|Aerospace & Industrial Motion Components Suppliers|1|0|4|3|FLIP->kept
+11-10|Aerospace & Industrial Engineered Components Suppliers|2|0|7|5|FLIP->kept
+11-11|Defense & Aerospace Contractors, Electronics & Aftermarket Services|1|0|18|17|FLIP->kept
+11-12|Aviation Leasing, Rental & Electric Aircraft Aerospace Suppliers|1|0|3|2|FLIP->kept
+11-12|Aerospace & Rail Engineered Industrial Components|3|0|5|2|same
+11-12|Small Satellite Launch, Lunar & Space Defense Services|1|0|4|3|FLIP->kept
+11-13|Aerospace & Defense Electronics and Engine Aftermarket Components|2|0|11|9|FLIP->kept
+11-13|Electronic Components & Photonic/Timing Devices for Aerospace & Industrial|1|0|3|2|FLIP->kept
+11-16|Aerospace & Industrial Engineered Components Suppliers|3|0|5|2|same
+11-19|Independent Oil Refiners & Marketers (Small/Mid-Cap)|2|0|2|0|same
+12-01|Oil & Gas Mineral, Royalty & Land Surface Owners|1|0|3|2|FLIP->kept
+12-01|Land & Offshore Drilling and Oil & Gas E&P Momentum|4|0|4|0|same
+12-01|Integrated Oil & Gas Majors|6|0|6|0|same
+12-02|LNG Liquefaction & Export Infrastructure|1|0|5|4|FLIP->kept
+12-02|Oilfield Equipment, Drilling & Offshore Services|3|0|19|16|FLIP->kept
+12-02|Permian & Shale Oil & Gas E&P with Gas Services|3|0|5|2|same
+12-03|Natural Gas Compression & Oilfield Equipment Services|2|1|2|0|same
+12-07|Oilfield Services & Land/Surface Resource Rotation|4|0|7|3|same
+12-07|Appalachian Natural Gas E&Ps|6|1|6|0|same
+12-07|Oil & Gas Midstream Pipeline Operators|2|0|2|0|same
+12-09|LNG Liquefaction & Export Infrastructure|1|0|18|17|FLIP->kept
+12-09|Oilfield Services & Drilling Equipment Rotation|2|1|2|0|same
+(22 rows)
