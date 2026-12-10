@@ -1590,7 +1590,7 @@ def setup_words(direction: str, level: str, a: dict) -> str:
 def alert_verdict(a: dict) -> tuple[str, str]:
     """(rank, headline) for one daily alert, verdict FIRST (operator 2026-12-02: "really hard to pick up what the news
     failure is"). rank: 0 = a news failure (the news favoured the crowd, the close went against it), 1 = a correlation
-    failure, 2 = a news-day close with no failure read. Reuses watch_verdict / verdict_words: no new rule."""
+    failure, 2 = a close against the crowd on a news day whose news had no read, 3 = no failure. Reuses watch_verdict / verdict_words: no new rule."""
     d, mk = a["direction"], name_of(a["market"]).title()
     if "news" in a["kinds"]:
         v, _strict = watch_verdict(a.get("z"), d, a.get("news_class") or "UNKNOWN", a.get("first_minute"))
@@ -1604,11 +1604,21 @@ def alert_verdict(a: dict) -> tuple[str, str]:
         pm = asset_move(a["peer_z"], d)
         return "1", f"Correlation failure: closed {_updown(a['z']).upper()} while its peers closed {_updown(pm).upper()}"
     if "news" in a["kinds"]:
-        return "2", verdict_words(v, d, a["market"])
-    return "2", f"{mk}: " + " + ".join(a["kinds"])
+        head = verdict_words(v, d, a["market"])
+        if v != "against_unread":
+            return "3", head
+        fm = a.get("first_minute") or {}
+        if fm.get("status") == "ok" and fm["move"] >= FIRST_MINUTE_BIG:     # display only: the step 5d lead, no rule
+            head += "; the first minute went the other way (big) before the close turned"
+        return "2", head
+    return "3", f"{mk}: " + " + ".join(a["kinds"])
 
 
-_SUMMARY = {"0": "NEWS FAILURE", "1": "CORRELATION FAILURE", "2": "No failure"}
+# 2026-12-09: an unread-news close against the crowd was summarised as "No failure" while its own card said "a failure
+# by the live rule only" (FOMC 12-09, AUD: a trade the newsletter took). It now has its own line; nothing fires differently.
+_SUMMARY = {"0": "NEWS FAILURE", "1": "CORRELATION FAILURE", "2": "News unread, closed the way a failure would",
+            "3": "No failure"}
+_SUMMARY_MARK = {"0": "✅", "1": "✅", "2": "⚠️", "3": "➖"}
 
 
 def format_daily_message(day: date, report_date: date, alerts: list[dict]) -> Optional[str]:
@@ -1619,10 +1629,10 @@ def format_daily_message(day: date, report_date: date, alerts: list[dict]) -> Op
     from agents.market_intelligence.constants import mode_prefix
     judged = sorted(((alert_verdict(a), a) for a in alerts), key=lambda t: (t[0][0], t[1]["market"]))
     summary = []
-    for rank in ("0", "1", "2"):
+    for rank in ("0", "1", "2", "3"):
         names = [f"{name_of(a['market']).title()} {a['direction']}" for (r, _h), a in judged if r == rank]
         if names:
-            summary.append(f"{'✅' if rank != '2' else '➖'} {_SUMMARY[rank]}: {', '.join(names)}")
+            summary.append(f"{_SUMMARY_MARK[rank]} {_SUMMARY[rank]}: {', '.join(names)}")
     lines = []
     for (rank, head), a in judged:
         mk, d = name_of(a["market"]).title(), a["direction"]
