@@ -1,0 +1,25 @@
+SET
+column_name
+event_date
+event_type
+market
+release_et
+direction
+level
+report_date
+read
+crowd_outcome
+series
+forecast_seen_at
+news_class
+surprise_z
+first_minute
+close_z
+close_against
+verdict
+strict
+alerted
+judged_at
+updated_at
+bond_close
+(22 rows)

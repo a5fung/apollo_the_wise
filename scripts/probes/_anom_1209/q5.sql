@@ -1,0 +1,3 @@
+SET default_transaction_read_only = on;
+SELECT 'exp', (created_at AT TIME ZONE 'America/New_York')::date, count(*) FROM mi_audit_log WHERE event_type='order_status_reconciled' AND detail::text LIKE '%stop_loss%alpaca_now=expired%' AND created_at > now()-interval '30 days' GROUP BY 2 ORDER BY 2;
+SELECT 'after', to_char(created_at AT TIME ZONE 'America/New_York','HH24:MI'), event_type, left(detail::text,140) FROM mi_audit_log WHERE created_at > now()-interval '14 hours' AND (detail::text LIKE '%trade_id=3139%' OR detail::text LIKE '%"trade_id": 3139%' OR detail::text LIKE '%trade_id=3123%' OR detail::text LIKE '%"trade_id": 3123%') AND (created_at AT TIME ZONE 'America/New_York')::time > '16:00' ORDER BY created_at;

@@ -1,0 +1,40 @@
+SET
+?column?|theme_name|count
+cd|Offshore Drilling & Oilfield Services Equipment|20
+cd|Cloud Contact Center & Edge/Search Infrastructure Software|2
+cd|Cybersecurity & Digital Identity Small-Cap Software Leaders|1
+cd|Life Insurance & Annuity Providers|1
+cd|Natural/Organic Food Distribution & Warehouse Club Grocery (Intl)|1
+cd|Non-Alcoholic Beverage Brands & Bottlers|1
+cd|Online Consumer Lending & Financial Marketplaces|1
+cd|Quantum Computing & Memory Chip Momentum|1
+cd|Commercial Real Estate & Property Data/Services Platforms|1
+(9 rows)
+?column?|d|count
+cdhist|2026-11-30|9
+cdhist|2026-12-01|15
+cdhist|2026-12-02|24
+cdhist|2026-12-03|6
+cdhist|2026-12-04|20
+cdhist|2026-12-07|13
+cdhist|2026-12-08|6
+cdhist|2026-12-09|29
+(8 rows)
+?column?|event_type|to_char|to_char|count
+ev|ep_rt_declined_not_missed|09:31|09:40|8
+ev|order_status_reconciled|09:00|16:15|14
+ev|theme_move_rejected_by_description|17:06|17:06|20
+(3 rows)
+?column?|max
+fb|2026-11-24 15:55:00.643913+00
+(1 row)
+?column?|max
+htf|2026-11-24 15:55:00.65033+00
+(1 row)
+?column?|stage|max|count
+stage|unqualified|2026-12-09|10681
+stage|TIGHTENING|2026-12-09|4
+stage|WATCH|2026-12-09|40
+stage|TRIGGERED|2026-11-24|1
+stage|INVALIDATED|2026-12-09|83
+(5 rows)

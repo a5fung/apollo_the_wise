@@ -1,0 +1,35 @@
+SET
+?column?|timezone|count
+exp|2026-11-10|2
+exp|2026-11-11|1
+exp|2026-11-17|3
+exp|2026-11-18|3
+exp|2026-11-19|1
+exp|2026-11-20|2
+exp|2026-11-23|5
+exp|2026-11-24|1
+exp|2026-11-25|1
+exp|2026-11-30|1
+exp|2026-12-01|1
+exp|2026-12-03|1
+exp|2026-12-09|3
+(13 rows)
+?column?|to_char|event_type|left
+after|16:00|dead_stop_price_preserved|{"trade_id": 3123, "account_mode": "paper", "order_id": "c19d5878-b1fc-4be6-8eee-c23b62d841aa", "status": "OrderStatus.EXPIRED", "price": 30
+after|16:00|stop_order_id_changed|{"trade_id": 3123, "account_mode": "paper", "new_id": null, "reason": "cancel_or_reject_null"}
+after|16:01|dead_stop_price_preserved|{"trade_id": 3139, "account_mode": "paper", "order_id": "7c157c48-e059-4ef4-abd1-e095cf479962", "status": "OrderStatus.EXPIRED", "price": 23
+after|16:01|stop_order_id_changed|{"trade_id": 3139, "account_mode": "paper", "new_id": null, "reason": "cancel_or_reject_null"}
+after|16:05|stop_breach_sale_deferred_extended_hours|{"trade_id": 3123, "ticker": "ARQT", "account_mode": "paper", "stop_price": 30.18, "site": "order_manager.sync_orphan_remediation", "at_et":
+after|16:05|stop_order_id_changed|{"trade_id": 3139, "account_mode": "paper", "new_id": "b2ba83c7-892f-411d-83e7-b188538b5898", "reason": "sync_remediation"}
+after|16:05|stop_breach_sale_deferred_extended_hours|{"trade_id": 3123, "ticker": "ARQT", "account_mode": "paper", "stop_price": 30.18, "site": "order_manager.ensure_stop_coverage", "at_et": "2
+after|16:15|order_status_reconciled|order_id=7c157c48-e059-4ef4-abd1-e095cf479962 trade_id=3139 purpose=stop_loss db_was='new' alpaca_now=expired filled_qty=0.0 filled_avg_pric
+after|16:15|order_status_reconciled|order_id=c19d5878-b1fc-4be6-8eee-c23b62d841aa trade_id=3123 purpose=stop_loss db_was='new' alpaca_now=expired filled_qty=0.0 filled_avg_pric
+after|16:20|stop_update_started|{"trade_id": 3123, "ticker": "ARQT", "old_stop_id": null, "old_stop_price": 30.18, "new_stop_price": 30.18, "remaining_shares": 270.0, "pend
+after|16:20|stop_update_retry_triggered|{"trade_id": 3123, "ticker": "ARQT", "new_stop_price": 30.18, "attempt": 1, "old_cancel_ok": true, "error": "{\"code\":42210000,\"market_pri
+after|16:20|stop_breach_sale_deferred_extended_hours|{"trade_id": 3123, "ticker": "ARQT", "account_mode": "paper", "stop_price": 30.18, "site": "order_manager.update_stop", "at_et": "2026-12-09
+after|16:20|stop_order_id_changed|{"trade_id": 3123, "account_mode": "paper", "new_id": null, "reason": "stop_update_failed"}
+after|16:20|stop_update_failed|{"trade_id": 3123, "ticker": "ARQT", "new_stop_price": 30.18, "attempt": 2, "old_cancel_ok": true, "stale_stop_id_cleared": null, "error_fir
+after|16:20|naked_position_detected|{"trade_id": 3123, "ticker": "ARQT", "stop_price": 30.18, "remaining_shares": 270.0, "source": "update_stop"}
+after|16:45|breakout_pp_day0_facts|{"trade_id": 3123, "ticker": "ARQT", "fill_minute": 6, "fill": 30.78, "stop": 30.18, "facts": {"v": 1, "stopped": false, "peak": 31.46, "exi
+after|16:45|breakout_pp_day0_facts|{"trade_id": 3139, "ticker": "TTWO", "fill_minute": 54, "fill": 242.29, "stop": 237.49, "facts": {"v": 1, "stopped": false, "peak": 242.53, 
+(17 rows)

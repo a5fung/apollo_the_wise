@@ -1,0 +1,12 @@
+SET
+market|event_date|news_class|verdict|read|bond_close|j|u
+australian_dollar|2026-12-09|INLINE|against_unread|mapped|{"z": 0.2890932982917214, "move": "up", "text": "10-year notes closed up 0.29 of a day's range (yields down)", "close": 106.296875, "market": "notes_10y", "status": "ok", "prev_close": 106.125}|12-09 17:15|12-09 17:15
+copper|2026-12-09|INLINE|against_unread|mapped|{"z": 0.2890932982917214, "move": "up", "text": "10-year notes closed up 0.29 of a day's range (yields down)", "close": 106.296875, "market": "notes_10y", "status": "ok", "prev_close": 106.125}|12-09 17:15|12-09 17:15
+gold|2026-12-09|INLINE|against_unread|mapped|{"z": 0.2890932982917214, "move": "up", "text": "10-year notes closed up 0.29 of a day's range (yields down)", "close": 106.296875, "market": "notes_10y", "status": "ok", "prev_close": 106.125}|12-09 17:15|12-09 17:15
+platinum|2026-12-09|INLINE|against_unread|mapped|{"z": 0.2890932982917214, "move": "up", "text": "10-year notes closed up 0.29 of a day's range (yields down)", "close": 106.296875, "market": "notes_10y", "status": "ok", "prev_close": 106.125}|12-09 17:15|12-09 17:15
+silver|2026-12-09|INLINE|against_unread|mapped|{"z": 0.2890932982917214, "move": "up", "text": "10-year notes closed up 0.29 of a day's range (yields down)", "close": 106.296875, "market": "notes_10y", "status": "ok", "prev_close": 106.125}|12-09 17:15|12-09 17:15
+swiss_franc|2026-12-09|INLINE|no_failure|mapped|{"z": 0.2890932982917214, "move": "up", "text": "10-year notes closed up 0.29 of a day's range (yields down)", "close": 106.296875, "market": "notes_10y", "status": "ok", "prev_close": 106.125}|12-09 17:15|12-09 17:15
+(6 rows)
+?column?|count
+old_text|0
+(1 row)

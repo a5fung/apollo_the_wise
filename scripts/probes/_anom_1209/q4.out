@@ -1,0 +1,17 @@
+SET
+?column?|to_char|left
+osr|09:00|order_id=f13e38de-8799-4f38-85d5-72fa8d35e6ad trade_id=785 purpose=full_exit db_was='accepted' alpaca_now=new filled_qty=0.0 filled_avg_price=None
+osr|09:00|order_id=21ab50be-a67e-4e86-a39c-b320e17b2ffa trade_id=785 purpose=stop_loss db_was='new' alpaca_now=canceled filled_qty=0.0 filled_avg_price=None
+osr|09:32|order_id=44511c76-1817-4862-a5ab-0ef5c7f57655 trade_id=2979 purpose=None db_was='pending_new' alpaca_now=filled filled_qty=8.0 filled_avg_price=33.64
+osr|09:37|order_id=cabd67c9-d254-4a3b-864f-1aeb7f95c44d trade_id=3123 purpose=None db_was='pending_new' alpaca_now=filled filled_qty=270.0 filled_avg_price=30.78
+osr|09:37|order_id=fa27df37-8efb-413d-abfb-70b816a384b3 trade_id=3122 purpose=stop_loss db_was='new' alpaca_now=held filled_qty=0.0 filled_avg_price=None
+osr|09:37|order_id=d54eebb4-e901-4624-ac7e-fd470437cef5 trade_id=3122 purpose=None db_was='pending_new' alpaca_now=new filled_qty=0.0 filled_avg_price=None
+osr|09:45|order_id=fa27df37-8efb-413d-abfb-70b816a384b3 trade_id=3122 purpose=stop_loss db_was='held' alpaca_now=new filled_qty=0.0 filled_avg_price=None
+osr|09:45|order_id=d54eebb4-e901-4624-ac7e-fd470437cef5 trade_id=3122 purpose=None db_was='new' alpaca_now=filled filled_qty=67.0 filled_avg_price=122.92
+osr|09:45|order_id=a09f854f-d0dd-4127-a047-de4a4ffe8c89 trade_id=2037 purpose=stop_loss db_was='new' alpaca_now=filled filled_qty=24.0 filled_avg_price=143.9
+osr|10:30|order_id=9373dab1-b9c0-4a18-a906-c925b17ee75f trade_id=3139 purpose=None db_was='pending_new' alpaca_now=filled filled_qty=34.0 filled_avg_price=242.29
+osr|10:30|order_id=fa27df37-8efb-413d-abfb-70b816a384b3 trade_id=3122 purpose=stop_loss db_was='new' alpaca_now=filled filled_qty=67.0 filled_avg_price=121.45
+osr|16:15|order_id=7c157c48-e059-4ef4-abd1-e095cf479962 trade_id=3139 purpose=stop_loss db_was='new' alpaca_now=expired filled_qty=0.0 filled_avg_price=None
+osr|16:15|order_id=c19d5878-b1fc-4be6-8eee-c23b62d841aa trade_id=3123 purpose=stop_loss db_was='new' alpaca_now=expired filled_qty=0.0 filled_avg_price=None
+osr|16:15|order_id=650c4487-f0e6-4838-a278-a9e8957a5604 trade_id=2979 purpose=stop_loss db_was='new' alpaca_now=expired filled_qty=0.0 filled_avg_price=None
+(14 rows)

@@ -1,0 +1,27 @@
+SET
+?column?|scan_date|ticker|stage
+tight|2026-11-23|KOD|TIGHTENING
+tight|2026-11-23|REPL|TIGHTENING
+tight|2026-11-24|REPL|TIGHTENING
+tight|2026-12-09|FIGS|TIGHTENING
+(4 rows)
+ERROR:  column "reason" does not exist
+LINE 1: SELECT 'cdrow', ticker, reason, to_char(removed_at AT TIME Z...
+                                ^
+?column?|left
+ev|Description: 'Natural gas liquefaction infrastructure, LNG development' — validation (claude-sonnet-5-5) flagged as not matching theme; the move path left it where it was
+ev|Description: 'Energy / Oil & Gas Midstream — Oil & gas pipelines, midstream transportation, marketing' — validation (claude-sonnet-5-5) flagged as not matching theme; the move path left it where it was
+ev|Description: 'Natural gas E&P, Appalachian Basin' — validation (claude-sonnet-5-5) flagged as not matching theme; the move path left it where it was
+(3 rows)
+?column?|name|stage|array_length
+theme|Offshore Drilling Rig Contractors|Nascent|3
+theme|Offshore Drilling Rig Contractors|Retired|
+theme|Offshore Drilling Rig Contractors|Nascent|4
+theme|Offshore Drilling Rig Contractors|Retired|
+theme|Offshore Drilling Rig Contractors|Nascent|4
+theme|Offshore Drilling Rig Contractors|Retired|
+theme|Offshore Drilling Rig Contractors|Nascent|4
+theme|Offshore Drilling Rig Contractors|Retired|
+theme|Offshore Drilling & Oilfield Services Equipment|Nascent|3
+theme|Offshore Drilling & Oilfield Services Equipment|Nascent|7
+(10 rows)

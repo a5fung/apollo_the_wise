@@ -1,0 +1,26 @@
+SET
+ERROR:  column "updated_at" does not exist
+LINE 1: ...stage, array_length(tickers,1), created_at::date, updated_at...
+                                                             ^
+HINT:  Perhaps you meant to reference the column "mi_themes.created_at".
+?column?|string_agg
+cd|AM AR CNX CVI DINO EQT GPOR KMI LNG MPC NEXT OKE PSX RRC SOBO TRGP TRP VET VLO WDS
+(1 row)
+?column?|to_char|event_type|left
+chg|12-08 17:05|theme_discovery_shown_declined|{"shown": {"uncovered": ["ANF", "AXON", "BIIB", "BR", "CELC", "CLBT", "ESTC", "FIVN", "FRHC", "FSLY", "GRAL", "HLF", "IDT", "IRTC", "KOD", "LPG", "LQDA", "MNPR"
+chg|12-08 17:05|shadow_themes_promoted|promoted=['Auto Thermal Management & Connected-Car Components Turnaround', 'Cardiometabolic & Cardiopulmonary Clinical-Stage Biotech', 'Cardiometabolic & Metabo
+chg|12-08 17:05|theme_birth_gate|[{"outcome": "join", "reason": "join", "join_target": "Detroit Auto OEMs & Connected Car Electronics", "join_overlap": 0.6666666666666666, "ledger_overlap": 0.6
+chg|12-08 17:31|theme_correctness_check|{"n_board":134,"g1":{"pass":692,"n":737,"rate_pct":93.9,"bar_pct":90.0,"pass_bar":true},"g2":{"flagged":22,"n":737,"rate_pct":3.0,"bar_pct":5.0,"pass_bar":true,
+chg|12-09 17:03|assignment_llm_proposed|{"advisor_calls": 0, "proposals": [{"ticker": "SITE", "theme": "Residential Outdoor Living Specialty Distribution (Pool & Landscape Supply)"}, {"ticker": "POOL"
+chg|12-09 17:03|rehome_skipped_unjudgeable|{"ticker": "NE", "theme": "Offshore Drilling & Oilfield Services Equipment", "reason": "thin_basket"}
+chg|12-09 17:05|assignment_llm_proposed|{"advisor_calls": 0, "proposals": [{"ticker": "SDRL", "theme": "Offshore Drilling & Oilfield Services Equipment"}, {"ticker": "CNQ", "theme": "Energy Supply Dis
+chg|12-09 17:06|theme_sector_cap_absorbed|{"source": "LNG Liquefaction & Export Infrastructure", "target": "Offshore Drilling & Oilfield Services Equipment", "group": "oil_gas", "bar": 0.35, "context": 
+chg|12-09 17:06|theme_sector_cap_absorbed|{"source": "Oilfield Services & Drilling Equipment Rotation", "target": "Offshore Drilling & Oilfield Services Equipment", "group": "oil_gas", "bar": 0.35, "con
+chg|12-09 17:06|theme_sector_cap_kept_distinct|{"source": "Independent Oil Refiners & Refining Margins", "target": "Offshore Drilling & Oilfield Services Equipment", "group": "oil_gas", "judged": 7, "judged_
+chg|12-09 17:06|theme_score_ties|stage=after_merge_1
+score=77.6: ['Behavioral Health & Transplant/MSK Care Delivery Re-Rating', 'Customer Engagement & Marketing/CX SaaS Platforms']
+score=77.5: 
+chg|12-09 17:06|theme_score_ties|stage=after_cap_1
+score=77.6: ['Behavioral Health & Transplant/MSK Care Delivery Re-Rating', 'Customer Engagement & Marketing/CX SaaS Platforms']
+score=77.5: ['
+(12 rows)
