@@ -385,22 +385,22 @@ async def test_cap_a_mover_the_description_check_refuses_is_not_moved(audit, mon
     target (in the DB and in the run's cooldown set), the roster the model saw was the target's plus
     the movers, and it was ONE call."""
     prompts, cooldowns = _wire_real_validator(monkeypatch, ["YCO", "TNK"])
-    third = ["QA", "QB", "XCO", "YCO"]
+    third = ["QA", "XCO", "YCO", "ZCO"]   # 2 of 4 move: half, so it still merges (his 12-09 ruling)
     changelog: list[dict] = []
     cooldown_set: set = set()
-    out = await _cap(_cap_themes(third), _ctx({"tank": TANKER_MEMBERS + ["XCO", "YCO"]}, noise=["QA", "QB"]),
+    out = await _cap(_cap_themes(third), _ctx({"tank": TANKER_MEMBERS + ["XCO", "YCO", "ZCO"]}, noise=["QA"]),
                      changelog=changelog, cooldown_set=cooldown_set, protected=set())
     tanker = next(t for t in out if t["name"] == TANKER)
-    assert "XCO" in tanker["tickers"] and "YCO" not in tanker["tickers"]
+    assert {"XCO", "ZCO"} <= set(tanker["tickers"]) and "YCO" not in tanker["tickers"]
     assert set(TANKER_MEMBERS) <= set(tanker["tickers"])                   # TNK untouched
     assert UTILITIES not in {t["name"] for t in out}                       # absorbed (XCO moved)
     assert len(prompts) == 1
-    for tk in TANKER_MEMBERS + ["XCO", "YCO"]:
+    for tk in TANKER_MEMBERS + ["XCO", "YCO", "ZCO"]:
         assert f"- {tk}:" in prompts[0]
     assert "- QA:" not in prompts[0]                                       # tape rejects never reach it
     assert cooldowns == [("YCO", TANKER)] and cooldown_set == {("YCO", TANKER)}
     d = _detail(_rows(audit, ABSORBED)[0])
-    assert d["admitted"] == ["XCO"] and d["tape_admitted"] == ["XCO", "YCO"] and d["description_rejected"] == ["YCO"]
+    assert d["admitted"] == ["XCO", "ZCO"] and d["tape_admitted"] == ["XCO", "YCO", "ZCO"] and d["description_rejected"] == ["YCO"]
     assert d["members"]["YCO"] == {**d["members"]["YCO"], "path": "tape", "verdict": "reject", "description": "reject"}
     assert d["members"]["XCO"]["description"] == "admit" and d["members"]["XCO"]["verdict"] == "admit"
     assert "description" not in d["members"]["QA"]

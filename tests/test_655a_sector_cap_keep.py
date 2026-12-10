@@ -4,7 +4,7 @@ theme, and a capped theme is never tested against itself.
 KEEP RULE (operator ruling 2026-10-05, "yes" 2026-10-09; replay `scripts/probes/_655a/replay.py`):
 when the cap would move a theme's members into the group's top theme and AT LEAST 3 of them were
 JUDGED by the co-movement test (path "tape") and NONE reached the 0.35 bar and none already sits in
-the top theme, the theme is kept as its own theme tonight. It does not count against the group's cap;
+the top theme, the theme is kept as its own theme tonight (since his 2026-12-09 "Yes": FEWER THAN HALF of the judged reached the bar, not none). It does not count against the group's cap;
 ONE `theme_sector_cap_kept_distinct` row replaces the `not_absorbed` row. A partly-passing theme keeps
 the absorb path; < 3 judged (or unjudgeable) keeps today's drop.
 
@@ -144,18 +144,30 @@ async def test_guard_members_do_not_block_the_keep(audit):
 
 
 @pytest.mark.asyncio
-async def test_one_passing_member_keeps_todays_absorb_path(audit, _validator_only_sees_tape_admits):
-    """A theme with a member that co-moves with the top theme is NOT kept: the passer is absorbed,
-    the theme is capped away, and no kept row exists. The description check (admit-all here) saw
-    exactly the one tape admit, once."""
+async def test_one_passing_member_of_three_is_now_kept(audit, _validator_only_sees_tape_admits):
+    """His ruling 2026-12-09 ("Yes"): one passer of three judged is under half, so the theme is KEPT
+    with its whole roster and nothing moves (before: the passer was absorbed and the rest dropped)."""
     third = ["QA", "QB", "XCO"]
     out = await _run(_themes(third), _ctx(noise=["QA", "QB"], riders=["XCO"]))
-    names = {t["name"] for t in out}
-    assert names == {TANKER, REFINERS}
-    assert "XCO" in next(t for t in out if t["name"] == TANKER)["tickers"]
+    by_name = {t["name"]: t for t in out}
+    assert set(by_name) == {TANKER, REFINERS, UTILITIES}
+    assert set(by_name[UTILITIES]["tickers"]) == set(third)
+    assert "XCO" not in by_name[TANKER]["tickers"]
+    d = _detail(_rows(audit, KEPT_EVENT)[0])
+    assert d["judged"] == 3 and d["passed"] == 1 and d["not_moved"] == ["XCO"]
+    assert _rows(audit, "theme_sector_cap_absorbed") == []
+
+
+@pytest.mark.asyncio
+async def test_half_or_more_passing_keeps_the_absorb_path(audit, _validator_only_sees_tape_admits):
+    """Two passers of four judged (half) still merge: the passers are absorbed, no kept row."""
+    third = ["QA", "QB", "XCO", "YCO"]
+    out = await _run(_themes(third), _ctx(noise=["QA", "QB"], riders=["XCO", "YCO"]))
+    assert {t["name"] for t in out} == {TANKER, REFINERS}
+    assert {"XCO", "YCO"} <= set(next(t for t in out if t["name"] == TANKER)["tickers"])
     assert _rows(audit, KEPT_EVENT) == []
     assert len(_rows(audit, "theme_sector_cap_absorbed")) == 1
-    assert [c["removable"] for c in _validator_only_sees_tape_admits] == [{"XCO"}]
+    assert [c["removable"] for c in _validator_only_sees_tape_admits] == [{"XCO", "YCO"}]
 
 
 @pytest.mark.asyncio

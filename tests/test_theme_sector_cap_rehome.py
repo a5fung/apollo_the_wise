@@ -44,11 +44,12 @@ def _synthetic_ctx() -> te.ComoveContext:
     excess["XCO"] = factor + 0.3 * rng.normal(size=N_SESSIONS)
     excess["SR"] = rng.normal(size=N_SESSIONS)
     excess["ATO"] = rng.normal(size=N_SESSIONS)
+    excess["YCO"] = factor + 0.3 * rng.normal(size=N_SESSIONS)   # a second rider (drawn last: seeds above unchanged)
     return te.ComoveContext(before_date=date(2026, 9, 24), excess=excess,
                             n_sessions=N_SESSIONS, n_rows=0)
 
 
-def _themes() -> list[dict]:
+def _themes(extra: tuple = ()) -> list[dict]:
     """The 09-24 shape: three oil_gas-keyword themes against a cap of 2. The rosters are
     disjoint (Pass 1 never fires) and each has > 1 unique ticker (Pass 1.5 never fires), so the
     ONLY path that can move SR/ATO/XCO is the Pass-2 absorb-into-top branch."""
@@ -58,7 +59,7 @@ def _themes() -> list[dict]:
     return [
         {"name": TANKER, "tickers": list(TANKER_MEMBERS), "score": 90.0, "stage": "Mainstream"},
         {"name": REFINERS, "tickers": ["VLO", "MPC", "PSX"], "score": 80.0, "stage": "Nascent"},
-        {"name": GAS_UTILITIES, "tickers": ["SR", "ATO", "XCO"], "score": 70.0, "stage": "Nascent"},
+        {"name": GAS_UTILITIES, "tickers": ["SR", "ATO", "XCO", *extra], "score": 70.0, "stage": "Nascent"},
     ]
 
 
@@ -105,7 +106,7 @@ async def test_sector_cap_absorb_passes_the_tape(audit, validator_admits_all):
     gas utilities read below the bar against the tanker basket and are NOT moved; the control that
     co-moves is. The cap itself still holds (two oil_gas themes survive, the third is gone)."""
     out = await te._merge_overlapping_themes(
-        _themes(), {}, protected_names=set(), comove_ctx=_synthetic_ctx(),
+        _themes(("YCO",)), {}, protected_names=set(), comove_ctx=_synthetic_ctx(),
     )
     surviving = {t["name"] for t in out}
     assert surviving == {TANKER, REFINERS}, surviving
@@ -117,7 +118,7 @@ async def test_sector_cap_absorb_passes_the_tape(audit, validator_admits_all):
     # every member the tape could judge was judged by the tape; the validator (the #655 description
     # check, 2026-10-24) then saw ONLY the tape's admit, once, against the target's roster — never
     # the tape-rejected pair
-    assert validator_admits_all == [(TANKER, TANKER_MEMBERS + ["XCO"], {"XCO"})]
+    assert validator_admits_all == [(TANKER, TANKER_MEMBERS + ["XCO", "YCO"], {"XCO", "YCO"})]
 
 
 def _validator_must_not_run(monkeypatch):
@@ -194,7 +195,7 @@ async def test_sector_cap_absorb_is_audited_with_a_successor_pointer(audit, vali
     """The absorb writes ONE audit row whose summary the engine-drop retire path parses for the
     successor pointer (the 09-24 row read parent='(unknown)' because the branch wrote nothing),
     with the per-member verdicts in the detail."""
-    await te._merge_overlapping_themes(_themes(), {}, protected_names=set(), comove_ctx=_synthetic_ctx())
+    await te._merge_overlapping_themes(_themes(("YCO",)), {}, protected_names=set(), comove_ctx=_synthetic_ctx())
     rows = [c for c in audit.await_args_list if c.args and c.args[0] == "theme_sector_cap_absorbed"]
     assert len(rows) == 1, [c.args[0] for c in audit.await_args_list]
     summary = rows[0].kwargs.get("summary") or rows[0].args[1]
@@ -279,3 +280,18 @@ async def test_sector_cap_empty_source_is_not_a_rejection(audit, monkeypatch):
         {"event_type": "theme_sector_cap_absorbed", "summary": summary, "detail": ""},
     ])
     assert successors == {GAS_UTILITIES: TANKER}
+
+
+@pytest.mark.asyncio
+async def test_one_mover_of_three_keeps_the_theme(audit, validator_admits_all):
+    """His ruling 2026-12-09 ("Yes"): the 09-24 shape (SR, ATO below the bar, XCO above) no longer
+    merges — fewer than half of the judged members move, so the gas utilities keep their own theme and
+    nothing moves (the 12-09 prod case: LNG, 1 of 18 moved, 17 left homeless)."""
+    out = await te._merge_overlapping_themes(_themes(), {}, protected_names=set(), comove_ctx=_synthetic_ctx())
+    by = {t["name"]: t for t in out}
+    assert GAS_UTILITIES in by and set(by[GAS_UTILITIES]["tickers"]) == {"SR", "ATO", "XCO"}
+    assert "XCO" not in by[TANKER]["tickers"]
+    kept = [c for c in audit.await_args_list if c.args and c.args[0] == "theme_sector_cap_kept_distinct"]
+    assert len(kept) == 1
+    d = json.loads(kept[0].kwargs.get("detail") or kept[0].args[2])
+    assert d["passed"] == 1 and d["not_moved"] == ["XCO"]

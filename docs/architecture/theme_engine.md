@@ -2243,13 +2243,13 @@ theme); **"yes" 2026-10-09 to build it plus the bug below.**
 replay `scripts/probes/_655a/replay.py`): when the cap would move a theme's members into the group's top
 theme and **≥ 3 members were JUDGED** by the co-movement test (path `tape` — a reject counts; an
 unjudgeable / cooldown / exclusion member does not — **a cooldown from the target COUNTS since the 2026-10-24 review
-fix**, as a refusal on record; the #655 MOVE PATHS bullet at the top says why) **and none reached the 0.35 bar and none already sits
+fix**, as a refusal on record; the #655 MOVE PATHS bullet at the top says why) **and none reached the 0.35 bar** (**since his 2026-12-09 "Yes": FEWER THAN HALF reached it** — `2 * admitted < judged`; then nothing moves, the passers included; the kept row's `passed` = the admitted count and `not_moved` names them. The 12-09 case: 'LNG Liquefaction & Export Infrastructure', 16 tape admits, 15 refused by the description check, ONE admitted — that one mover made it "absorbed", the source retired and 17 members were left with no theme; `cooldowns_per_day` 29 vs median 12) **and none already sits
 in the top theme**, the theme is KEPT as its own theme that night. It takes no slot in the group's count
 (appended after the top theme, so it is never a later capped theme's target), keeps its own roster, and
 nothing is moved into the top theme. ONE audit row `theme_sector_cap_kept_distinct` per merge pass (two on a night a theme split re-runs the merge, so count DISTINCT themes per night, not rows) replaces the
 `not_absorbed` row (`THEME_SECTOR_CAP_KEPT_DISTINCT`; detail: `source`, `group`, `target` (the same keys as the sibling cap rows), `judged`,
-`passed` = 0, per-member verdicts; the summary has no `'a' -> 'b'` arrow, so no retire path reads it as a
-successor). Anything else is unchanged: a theme with a passing member keeps the absorb path, **< 3 judged
+`passed` (0 before 2026-12-09), per-member verdicts; the summary has no `'a' -> 'b'` arrow, so no retire path reads it as a
+successor). Anything else is unchanged: a theme where HALF OR MORE of the judged pass keeps the absorb path (before 2026-12-09: any passing member), **< 3 judged
 or unjudgeable keeps today's drop**, no context fails closed as before, per-family biotech and the cap-0
 drop are untouched, the group's kept themes and the cap order are unchanged.
 

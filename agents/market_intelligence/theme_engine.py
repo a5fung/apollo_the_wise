@@ -9068,7 +9068,11 @@ def _cap_keep_distinct(judged: int, admitted: list[str], already: list[str]) -> 
     tape verdicts alone dropped the kept theme homeless one pass later (the outcome the 10-21 ruling
     "keeps its current home" forbids). Side effect, declared: a cohort whose members all carry
     cooldowns from a PRIOR rescore eviction by the target is now kept distinct instead of dropped."""
-    return judged >= SECTOR_CAP_KEEP_MIN_JUDGED and not admitted and not already
+    # His ruling 2026-12-09 ("Yes"): "none admitted" widened to "fewer than half of the judged admitted".
+    # On 12-09 'LNG Liquefaction & Export Infrastructure' had 16 tape admits, 15 refused by the description
+    # check and ONE admitted: the one mover made it "absorbed", the source retired, and the other 17 members
+    # were left with no theme. A theme most of whose judged members do not move now keeps its home.
+    return judged >= SECTOR_CAP_KEEP_MIN_JUDGED and not already and 2 * len(admitted) < judged
 
 
 # ── #655 DIRECTION (his ruling 2026-10-21, "Ok"): a theme is NEVER absorbed into its own sub-theme ──
@@ -9302,13 +9306,13 @@ async def _admit_rehomed_members(
         await log_audit_event(
             THEME_SECTOR_CAP_KEPT_DISTINCT,
             summary=(f"Pass2: '{source_name}' kept distinct from '{target_name}' — {judged_n} of "
-                     f"{len(candidates)} member(s) judged, none admitted (tape passed "
+                     f"{len(candidates)} member(s) judged, {len(admitted)} admitted, under half (tape passed "
                      f"{len(tape_admitted)}, description check refused {len(desc_rejected)}, "
                      f"on cooldown {judged_cooldown}; sector group '{group}')"),
             detail=json.dumps({
                 "source": source_name, "target": target_name, "group": group,
                 "judged": judged_n, "judged_tape": judged_tape, "judged_cooldown": judged_cooldown,
-                "passed": 0, "bar": ASSIGN_COMOVE_BAR,
+                "passed": len(admitted), "not_moved": admitted, "bar": ASSIGN_COMOVE_BAR,
                 "tape_admitted": tape_admitted, "description_rejected": desc_rejected,
                 "members": verdicts,
             }),

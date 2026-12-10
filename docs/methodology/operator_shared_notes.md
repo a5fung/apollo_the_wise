@@ -3410,3 +3410,7 @@ Recorded: ONT 2026-11-05 added to `docs/methodology/operator_labelled_eps.md` (a
 ## 2026-12-09 — COT family: a news failure needs the news read, not the first minute alone (his ruling, #727)
 - The question: on FOMC 12-09 the newsletter went long AUD on a news failure (the Fed was judged hawkish; AUD and the metals fell first, then closed up). Apollo read the rate only (in line) and could not call it. Count "a big first minute one way, then a close the other way" as a news failure when the news itself has no read?
 - His answer: "no, we need actual news to go with the price action. We need to interpret Fed action in this case". The first-minute shape stays display only; the gap is reading the Fed's decision itself (statement, projections, press conference) as hawkish or dovish.
+
+## 2026-12-09 — theme sector cap: a theme stays separate when most of its stocks fail the merge check (his ruling)
+- The question: on 12-09 one of 18 LNG stocks passed the merge check into 'Offshore Drilling & Oilfield Services Equipment'; that one stock merged the whole LNG theme, which retired and left 17 stocks with no theme. Should a theme stay separate when most of its stocks fail the check?
+- His answer: "Yes". `_cap_keep_distinct` now keeps a theme when fewer than half of its judged stocks pass; nothing moves.
