@@ -3406,3 +3406,7 @@ Recorded: ONT 2026-11-05 added to `docs/methodology/operator_labelled_eps.md` (a
 ## 2026-12-06 — COT family: the bonds-down-on-inflation-news failure is Shapiro's current read, not a rule (his ruling, #727)
 - The question: the 12-06 issue counts a metals / AUD news failure only when bonds sell off on inflation news and metals still rise; adopt it as the detection rule (4 of this week's alerts would not count) or keep the current rule?
 - His answer: "no, that's only the current read". The detection rule stays as is; the 10-year notes' close stays display only (#727 bond_close).
+
+## 2026-12-09 — COT family: a news failure needs the news read, not the first minute alone (his ruling, #727)
+- The question: on FOMC 12-09 the newsletter went long AUD on a news failure (the Fed was judged hawkish; AUD and the metals fell first, then closed up). Apollo read the rate only (in line) and could not call it. Count "a big first minute one way, then a close the other way" as a news failure when the news itself has no read?
+- His answer: "no, we need actual news to go with the price action. We need to interpret Fed action in this case". The first-minute shape stays display only; the gap is reading the Fed's decision itself (statement, projections, press conference) as hawkish or dovish.
