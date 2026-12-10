@@ -1,0 +1,10 @@
+SET
+?column?|ticker|status|daily_n|has_min|to_char
+path|FIGS|open|80|f|12-09 18:06
+(1 row)
+?column?|to_char|event_type|left
+audit|12-09 18:06|htf_variant_recorder_run|{"date": "2026-12-09", "skipped": null, "timed_out": false, "step_errors": [], "live_paths": 1, "new_flags": 1, "truncated_flags": 0, "path_rows": 1, "status": {"open": 1}, "void_split": 0, "ended": 0
+(1 row)
+?column?|scan_date|ticker|stage
+flag|2026-12-09|FIGS|TIGHTENING
+(1 row)

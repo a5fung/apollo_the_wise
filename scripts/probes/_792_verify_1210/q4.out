@@ -1,0 +1,5 @@
+SET
+scan_date|ticker|live_quality_first|live_quality_last|left
+2026-12-04|SWBI|routine|routine|SWBI reported Q2 FY2027 results on Dec 3: net sales of $151.8M (+21.8% YoY), gross margin of 28.0% vs 24.3%, adjusted EPS of $0.15 vs $0.04, and said results far outperformed expectations. It also raised its outlook on strong demand and closed the Savage Arms acquisition (stock plus cash) on Oct 21. The revenue acceleration, margin expansion and outlook raise make this a solid beat-and-raise, but the quarter is small
+2026-09-04|SWBI|strong|strong|SWBI reported Q1 FY2027 results (Sept 3, 2026) with net sales of $112.6M, up 32.3% YoY, gross margin expansion to 28.7% from 25.9%, and a swing from a net loss of $0.08/share to net income of $0.06/share, with adjusted EBITDAS margin nearly doubling to 12.2% from 8.7%. While gross margin included a $2.9M non-recurring tariff refund (~260bps benefit), the core driver is strong double-digit revenue growth plus a loss-t
+(2 rows)

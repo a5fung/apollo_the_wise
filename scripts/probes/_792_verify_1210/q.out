@@ -1,0 +1,48 @@
+SET
+?column?|timezone|v|count
+ver|2026-12-07|v5-2026-12-03-market-moving-named-event|1
+ver|2026-12-09|v5-2026-12-03-market-moving-named-event|1
+(2 rows)
+?column?|event_type|count
+(0 rows)
+?column?|scan_date|ticker|gap_pct_last|live_quality_last|grade|reason
+row|2026-12-07|MGY|9.81|routine||
+row|2026-12-07|PSTL|9.32|routine||
+row|2026-12-07|SHOP|9.68|routine||
+row|2026-12-07|WGS|9.94|routine||
+row|2026-12-07|AD|9.23|strong||
+row|2026-12-07|RBLX|10.6|strong|routine|A sell-side upgrade (target $48 to $80) on a $47.5B company carries no fundamental numbers, so it is a routine catalyst.
+row|2026-12-07|SM|9.49|strong||
+row|2026-12-08|BKV|10.14|routine||
+row|2026-12-08|CHTR|10.23|routine||
+row|2026-12-08|DDOG|10.08|routine||
+row|2026-12-08|FRHC|10.31|routine||
+row|2026-12-08|OKTA|10.58|routine||
+row|2026-12-08|SAIL|11.61|routine||
+row|2026-12-08|UNFI|9.72|routine||
+row|2026-12-08|YEXT|16.24|routine||
+row|2026-12-08|WNC|9.9|strong||
+row|2026-12-09|AVAV|25.27|routine||
+row|2026-12-09|BNED|15.35|routine||
+row|2026-12-09|CBIO|9.34|routine||
+row|2026-12-09|CHWY|27.13|routine||
+row|2026-12-09|COIN|12.01|routine||
+row|2026-12-09|CRCL|9.93|routine||
+row|2026-12-09|GLXY|10.84|routine||
+row|2026-12-09|KRMN|11.51|routine||
+row|2026-12-09|MDGL|9.29|routine||
+row|2026-12-09|NRIX|11.01|routine||
+row|2026-12-09|PURR|13.69|routine||
+row|2026-12-09|TNGX|10.95|routine||
+row|2026-12-09|UMAC|10.08|routine||
+row|2026-12-09|USAR|11.37|routine||
+row|2026-12-09|DNTH|11.43|strong||
+row|2026-12-09|MBX|39.07|strong||
+row|2026-12-09|NAVN|12.35|strong|strong|40% revenue growth on a $7.5B company plus a guidance raise and a first GAAP operating profit is strong; mid-30s% FY28 growth guidance signals deceler
+row|2026-12-09|SIF|15.01|strong||
+row|2026-12-09|VAC|9.32|strong||
+(35 rows)
+?column?|live_quality_last|count
+base|routine|39
+base|strong|10
+(2 rows)

@@ -1,0 +1,19 @@
+SET
+?column?|timezone|v|count
+(0 rows)
+?column?|event_type|count
+(0 rows)
+?column?|scan_date|ticker|gap_pct_last|live_quality_last|grade|reason
+row|2026-12-10|FEIM|28.86|routine||
+row|2026-12-10|GLUE|17.39|routine||
+row|2026-12-10|INN|12.38|routine||
+row|2026-12-10|MATW|18.73|routine||
+row|2026-12-10|FRNM|9.69|strong||
+(5 rows)
+?column?|live_quality_last|count
+base|routine|39
+base|strong|10
+(2 rows)
+?column?|ticker|live_quality_last|left
+why|FRNM|strong|Freenome announced positive topline data on Dec 10 for its investigational pancreatic cancer test (90.8% sensitivity at 97% specificity) and liver cancer test (90.3% sensitivity at 90% specificity), with early-stage sensitivity of 88.1% and 85.8%. Both tests a
+(1 row)

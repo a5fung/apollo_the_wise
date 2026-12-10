@@ -2774,3 +2774,11 @@ EVIDENCE:
 - Row R1: the stop-too-wide refusal refuses 15 of his 169 firing buys, 0 big winners, 6 names a night of 54 eligible (level lifted to the open; minute check on 116 buys agrees on 109); the list-level 42 is shown as an artifact.
 - Blind Opus recount with its own code (77615a7d, committed before reading the first output) matched every weekly cell; wide-stop mismatch traced to the zero-range abstain (2e8186b6).
 - Live switch: brought to him in chat 12-05 with B2/B3/R1; recommendation is no switch (below the bar; the wide-stop refusal costs few of his buys).
+
+## #792 — news grader v5 (market-moving named event + signed-target mna) verified live, no-regression half (2026-12-10)
+BAR: "v5 is the live grader (rows carry the v5 version), no misfire of the target guard, and no unintended lift found on the first live day's gappers"
+EVIDENCE:
+- v5 prompt version `v5-2026-12-03-market-moving-named-event` on every judge row 12-04, 12-07, 12-09 (`scripts/probes/_792_verify_1204/q2.out`, `scripts/probes/_792_verify_1210/q.out`).
+- 0 `mna_grade_restored_signed_target` rows 12-04..12-10 (no misfire; also no firing).
+- Gappers 12-04..12-10 (5 trading days, 54 rows): every strong grade carries a company-specific dated catalyst (AD and SM asset sales, WNC backlog, DNTH/MBX/FRNM trial data, NAVN/SIF earnings, VAC guide raise; `q2.out`, `q5.out`); no sector-momentum or commodity lift (MGY on the 12-07 oil day graded routine). Analyst-upgrade gappers grade strong at the pre-v5 rate (1 of 4 vs 8 of 32, `q3.out`). SWBI 12-04 routine is an earnings call ("quarter is small", acquisition-boosted), not a v5 path.
+- DONE-WHEN's 5-trading-day branch: no named market-moving event occurred 12-04..12-10, so the positive half (a named-event gapper graded strong) is unobserved; re-open on the first named event.
