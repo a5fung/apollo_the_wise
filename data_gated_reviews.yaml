@@ -16949,6 +16949,36 @@ reviews:
         Unit-tested at build (10-14); never seen live.
     action_when_ready: >-
       Read the first row: one exits[] leg at the fill price for the filled shares, remaining_shares unchanged by the booking, P&L for that leg only, no second leg on a duplicate event. Close with the evidence.
+  - review_id: late_stream_bar_entry_712
+    title: "#712 late opening bar — the first stream bar served after a >20 s wait (wakes the closed task)"
+    status: pending
+    kind: tripwire
+    added_on: 2026-12-11
+    earliest_review_date: 2026-12-11
+    question: |
+      #712 (GKOS 10-29: the wait for the opening bar gave up ~1 s early) was CLOSED 2026-12-11 on its
+      DoD's zero branch: retry 6 x poll 1 s live in both containers, GKOS replayed into the defect-miss
+      ledger 11-28, and 0 of 14 stream-served opening bars 11-03..12-11 waited over 20 s (all 0.0 s;
+      scripts/probes/_verify_1211/v712c.out). This tripwire fires on the FIRST stream bar served after
+      a wait over 20 s, the morning the longer wait is actually exercised; read whether an entry
+      decision followed.
+    predicate_sql: |
+      SELECT COUNT(*) FROM mi_audit_log WHERE event_type = 'orb_bar_stream_used'
+        AND created_at >= '2026-12-12' AND substring(summary from 'waited=([0-9.]+)s')::numeric > 20
+    threshold: 1
+    zero_verdict: "2026-12-11 WAITING — a tripwire born on #712's close: 14 stream bars since 11-03, all waited 0.0 s; it fires on the first >20 s wait, by design."
+    discriminates_on: ['mi_audit_log.summary waited=']
+    can_fire:
+      predicate_runs: "2026-12-11: the same filter read on prod (v712d.out) — 0 rows over 20 s, 14 rows parse a waited= value."
+      nonzero_possible: "entry_pipeline.py line ~144 writes waited={waited:.1f}s on every stream-served bar; with BAR_RETRY_MAX 6 and a 10 s retry the wait can reach ~60 s, so a value over 20 s is reachable on a late-bar morning."
+      lane_live: "orb_bar_stream_used last written 2026-12-09 09:31 ET (NAVN); EP mornings write it."
+      threshold_vs_observed: "threshold 1 vs observed 0 today (14 rows, all 0.0 s)."
+      era_scoped: "created_at >= 2026-12-12, after the 6 x 1 s settings verified live in both containers 12-11."
+      population_actionable: "each counted row is one late-bar morning; the action reads exactly that row and the entry decision after it."
+      instrument_trusted: "the summary is written by submit_trade_entry's stream path; 14 real rows parse cleanly."
+    action_when_ready: |
+      Read the row (ticker, waited) and the entry decision that followed (entry placed or a stated skip).
+      A placed entry or a stated skip confirms the fix; a silent stop reopens #712.
   - review_id: lowcap_first_tail_event_624
     title: "#624 low-cap EP shadow lane — the first +3R settlement (wakes the closed task)"
     status: pending
