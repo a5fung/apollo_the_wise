@@ -224,3 +224,9 @@ now worth a pre-registered forward test rather than a footnote.
 ⚠ **Still post hoc on the THRESHOLD.** The median was chosen after seeing the distribution. The
 confound check strengthens the relationship; it does nothing about the threshold, and only the
 forward test can.
+
+## 2026-12-11 — the pre-registered forward test: FAIL
+High half (resilience > 0.005, frozen 09-11) held its top-30 slot 35/63 = 55.6% vs low 51/96 = 53.1%,
+a +2.5 point gap: under both the 60% and the 10-point bar, inside the 50-60% WOULD-FAIL-IF band. Robust
+to the one partial week. Written up as a null like the other three; the measure stays built and wired
+to nothing. `scripts/probes/_644_forward_1211/results.md`.

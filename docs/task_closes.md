@@ -2789,3 +2789,11 @@ EVIDENCE:
 - Both running containers (apollo-market, apollo-execution) read `BAR_RETRY_MAX = 6`, `BAR_CACHE_POLL_SEC = 1` from entry_pipeline.py on 2026-12-11.
 - Stream path: 14 `orb_bar_stream_used` rows 11-03..12-11, every one `waited=0.0s`, 0 over 20 s (`scripts/probes/_verify_1211/v712c.out`, `v712d.out`) — the recorded zero on Fri 2026-12-11, handed to tripwire `late_stream_bar_entry_712` in data_gated_reviews.yaml (fires on the first >20 s wait). The REST path already served AEHR live on 11-03 at +21.8 s after 3 misses with the entry placed.
 - GKOS would-be trade replayed from stored bars 11-28 (+2.65R / +9.2%, closed 11-19 at the 11-18 close below the trail; `scripts/probes/_gkos_1029/replay_20d.out`) and written into the defect-miss ledger in `docs/setups/magna53_ep.md` (2026-11-28 entry).
+
+## #644 — down-day resilience: the pre-registered forward test is a null (2026-12-11)
+BAR: "the measure is NOT the deliverable, the TEST is:** compute resilience as-of each cohort's first board week, then ask whether a week-1 cohort with positive resilience holds its slot at a rate materially above the **55% base rate**. State the split with n. **WOULD-FAIL-IF: it lands inside 50-60% — then it is the fourth idea that reads obviously right and does not survive, and it gets written up as a null exactly like the other three.**"
+EVIDENCE:
+- Resilience computed as-of each cohort's first board week (real `db.get_down_day_resilience`, lookback 20) on 175 entrants since 2026-09-14, 159 scorable (`scripts/probes/_644_forward_1211/results.md`, `scored_fwd.json`).
+- Split with n: high half (> 0.005, frozen 09-11) holds 35/63 = 55.6%, low half 51/96 = 53.1%, gap +2.5 points; all entrants 54.1%, at the 55% base rate. Not materially above it: inside the 50-60% WOULD-FAIL-IF band, and under the frozen 60% / 10-point bar.
+- Robust to the one partial week (week 11-30 excluded: 57.6% vs 54.7%; all 4 open high entrants holding: 60.3% vs 53.1%, gap +7.2 < 10).
+- Written up as a null: `docs/analysis/644_down_day_resilience_2026-09-11.md` 2026-12-11 section; vault lesson `lessons/down-day-resilience-did-not-lead-the-nov-2026-bounce.md`. Correction test A already FAIL (11-28, final by its prereg); B is read for the record after the 12-11 close.
