@@ -3414,3 +3414,7 @@ Recorded: ONT 2026-11-05 added to `docs/methodology/operator_labelled_eps.md` (a
 ## 2026-12-09 — theme sector cap: a theme stays separate when most of its stocks fail the merge check (his ruling)
 - The question: on 12-09 one of 18 LNG stocks passed the merge check into 'Offshore Drilling & Oilfield Services Equipment'; that one stock merged the whole LNG theme, which retired and left 17 stocks with no theme. Should a theme stay separate when most of its stocks fail the check?
 - His answer: "Yes". `_cap_keep_distinct` now keeps a theme when fewer than half of its judged stocks pass; nothing moves.
+
+## 2026-12-10 — COT family: judge on the settlement, approximated in real time (his ruling, #727)
+- The question: the 17:15 ET run reads Yahoo's late last trade, not the settlement (12-10 the 10-year notes read flat but settled up; 12-09 gold read +0.52 of a day's range vs +0.04). Judge on the settlement or the last trade? Then: CME's own settlement page blocks automated reads, so use a free approximation (each market's minute price at its settlement time) or a paid official feed?
+- His answer: "Settlement", then "let's use approximation, then review once delayed settlement is available and keep track if we're within reasonable range". Build: verdicts use the settlement-time minute price; when the delayed official settlement is available, record it beside the approximation and track the gap per market.
