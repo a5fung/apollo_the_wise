@@ -293,3 +293,49 @@ def test_the_export_ships_bond_close_without_needing_the_column():
     sql = (REPO / "scripts" / "export_cot_snapshot.sql").read_text()
     assert "'bond_close', to_jsonb(nw) -> 'bond_close'," in sql and "nw.bond_close" not in sql
     assert "`bond_close`" in (REPO / "docs" / "architecture" / "cot_snapshot.md").read_text()
+
+
+# ── #727 (7), his 12-10 ruling: the notes' close is 5 pm to 5 pm — both closes from 16:59 ET minute bars ──
+TUE = date(2026, 11, 10)
+
+
+def _m(h, mi, c, day=WED):
+    return (datetime(day.year, day.month, day.day, h, mi, tzinfo=cf._ET), c)
+
+
+def test_the_notes_read_is_1659_to_1659_not_last_trade_against_a_settlement():
+    io = _daily_io()
+    io.fx = [_fx("Inflation Rate MoM", "0.4%", "0.2%")]
+    io.bars["ZN=F"] = bars_to(WED, 100.0)       # the 12-10 shape: daily says flat (prior close = another contract)
+    io.minutes["ZN=F"] = [_m(16, 59, 99.5, TUE), _m(16, 58, 99.2), _m(16, 59, 100.5), _m(17, 0, 98.0)]  # 17:00 = next session
+    _run(cf.run_daily(WED, io, AFTER_CLOSE))
+    b = io.watch[(WED, "CPI", "gold")]["bond_close"]
+    assert (b["close"], b["prev_close"], b["z"], b["move"]) == (100.5, 99.5, 0.5, "up")
+    assert b["close_source"] == "16:59 minute"
+
+
+def test_without_both_late_minute_bars_the_daily_read_stands_and_says_so():
+    daily = bars_to(WED, 99.0)
+    feat, src = cf.notes_close_feat(daily, [_m(16, 30, 101.0), _m(16, 59, 100.0, TUE)], WED)  # 16:30 is outside 16:45-16:59
+    assert src == "daily bar" and feat["close"] == 99.0 and feat["prev_close"] == 100.0
+    feat, src = cf.notes_close_feat(daily, [_m(16, 59, 101.0)], WED)                         # no previous-session minute
+    assert src == "daily bar" and feat["close"] == 99.0
+    feat, src = cf.notes_close_feat(daily, [_m(16, 50, 100.0, TUE), _m(16, 47, 101.0)], WED)  # thin minutes stand in
+    assert src == "16:59 minute" and feat["close"] == 101.0 and feat["prev_close"] == 100.0 and feat["z"] == 0.5
+    assert feat["atr"] == cf.features_at(daily, WED)["atr"]                                   # the ATR is the daily one
+
+
+def test_a_failed_notes_minute_pull_keeps_the_daily_close_and_is_recorded():
+    io = _daily_io()
+    io.fx = [_fx("Inflation Rate MoM", "0.4%", "0.2%")]
+    io.bars["ZN=F"] = bars_to(WED, 99.0)
+
+    def boom(t):
+        if t == "ZN=F":
+            raise RuntimeError("yahoo minutes down")
+        return io.minutes.get(t, [])
+    io.minute_bars = boom
+    res = _run(cf.run_daily(WED, io, AFTER_CLOSE))
+    b = io.watch[(WED, "CPI", "gold")]["bond_close"]
+    assert b["close"] == 99.0 and b["close_source"] == "daily bar" and "bond minutes" in res["news_watch"]["errors"]
+    assert res["problems"] == []

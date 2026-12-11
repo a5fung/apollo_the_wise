@@ -315,6 +315,15 @@ serves a market 1-20 bars instead of its ~65 is skipped for that market without 
 
 ## Change log
 
+### 2026-12-11 — the 10-year notes' close is read 5 pm to 5 pm from 16:59 ET minute bars (#727 (7), display only)
+- **Ruling** (operator 2026-12-10, "5 pm close (Recommended)", `docs/methodology/operator_shared_notes.md` 12-10 entry): verdicts stay on the 5 pm last trade; the one fix is the notes' stored close.
+- **Cause (corrected 12-11; the 12-10 "stale daily bar" diagnosis was wrong)**: the stored 12-10 close (106.546875) WAS the 16:59 last trade. Yahoo's ZN=F daily series was still the December contract (ZNZ26) through 12-10 while its 1-minute series was already March (ZNH27); the 12-09 daily close 106.546875 is the December settle (Yahoo rewrites a finished day to its settlement overnight). So 12-10 compared March's 5 pm trade with December's settle and read "flat"; on one contract (March 16:59 to 16:59) the notes rose 106.296875 -> 106.546875. The 12-11 daily bar reads March's price tonight; which contract's settle it becomes is re-checked 12-12. A defect fix (display only), single-case (12-10).
+- **What**: `notes_close_feat` takes BOTH the day's close and the previous session's close from the last 1-minute bar starting 16:45–16:59 ET (the 16:59 bar when present); the ATR stays the daily bars'. Either minute missing, or a failed minute pull (`news_watch.errors["bond minutes"]`), keeps the daily read. `bond_close.close_source` = "16:59 minute" or "daily bar". Nothing reads `bond_close` back; no alert, verdict or Telegram text changes. Replayed on Yahoo 12-11: 12-09 up 0.74, 12-10 up 0.44, 12-11 up 0.19 of a day's range.
+- **Known limit**: the minute series rolls too — on its own roll day the two minute closes are different contracts (once a quarter; display only).
+- **Open for the family (not changed here, verdict-affecting — his call)**: every market's `close_z` compares today's 5 pm trade (the 17:15 daily bar) with the previous day's SETTLEMENT, every day (12-09 gold read +0.52, settled +0.04), and during a Yahoo roll lag with another contract. Measured at the #727 (6) build Sun 12-13.
+- **Expect** (baseline 12-10: "flat" from mixed contracts): on the next CPI / PCE / ISM prices / FOMC day `close_source` is "16:59 minute" and close / prev_close equal that day's and the previous session's 16:59 minute closes. **Would fail if** a stored read is "flat" (close = prev_close) on a day the 16:59 closes differ.
+- **Reversion**: drop the `notes_close_feat` call (one line) to return to the daily bar.
+
 ### 2026-12-06 — heating oil's place on his close list recorded as his discretion (Known limits only, nothing built)
 
 **Trigger**: the 12-06 scoring (`~/cmr_lab/docs/score_week_2026-12-06.md`, gap G3): heating oil is missing from our close
@@ -375,7 +384,7 @@ failure rule (G6) is his call and is NOT built here.
 the 10-Year Note (ZN=F) closed that session — `bond_close` {status, move up / down / flat, z in day-ranges, close,
 prev_close, text "10-year notes closed down 0.45 of a day's range (yields up)"} — on each judged row of those four
 types (new nullable column `mi_cot_news_watch.bond_close`; `ADD COLUMN IF NOT EXISTS` at schema init), and the export
-ships it on the news-watch entry. Source: the same `fetch_daily_bars` the family reads for every market; the alert
+ships it on the news-watch entry. Source (5 pm to 5 pm from 16:59 ET minute bars since 2026-12-11, see that entry): the same `fetch_daily_bars` the family reads for every market; the alert
 path's bars are reused when notes are a set-up or a peer that day, else ONE more Yahoo daily read, inside the news
 watch (after the alerts are stored and sent). A failed read is recorded (`news_watch.errors.bond`, card "not read"),
 never paged. A re-judged pending row keeps the stored value.

@@ -1426,14 +1426,45 @@ def _watch_row(ev: dict, market: str, direction: str, level: str, report_date: d
 
 # ── The bond reaction (2026-12-06, RECORD + DISPLAY ONLY). On a US inflation / Fed day, how the 10-Year Note closed: the
 # check his recent issues name (inflation news with bonds selling off). Read from the same Yahoo daily bars the family
-# reads for every market (ZN=F), stored on the judged news-watch rows of those types and shown on the card. It changes
+# reads for every market (ZN=F) — 5 pm to 5 pm from 16:59 ET minute bars since 2026-12-11 (#727 (7)) — stored
+# on the judged news-watch rows of those types and shown on the card. It changes
 # no alert, label, class or verdict: nothing reads `bond_close` back (a test flips it and compares everything).
 BOND_TYPES = frozenset({"CPI", "PCE", "ISM_PRICES", "FOMC"})
 BOND_MARKET = "notes_10y"
 
 
-def bond_reaction(feat: Optional[dict], error: Optional[str] = None) -> dict:
-    """The 10-year notes' close on the event session: {status, close, prev_close, z, move, text}. `feat` =
+NOTES_CLOSE_MINUTE = time(16, 59)     # #727 (7), his 12-10 ruling: the notes' close = the 16:59 ET minute bar's close
+NOTES_CLOSE_LOOKBACK = time(16, 45)   # a thin minute: the last bar starting 16:45-16:59 stands in for it
+
+
+def _late_minute_close(minutes: list[tuple], day: date) -> Optional[float]:
+    """The close of the last 1-minute bar starting 16:45-16:59 ET on `day` (the 16:59 bar when present), else None."""
+    late = [b for b in minutes or [] if b[0].astimezone(_ET).date() == day
+            and NOTES_CLOSE_LOOKBACK <= b[0].astimezone(_ET).time() <= NOTES_CLOSE_MINUTE]
+    return max(late, key=lambda b: b[0])[1] if late else None
+
+
+def notes_close_feat(daily: list[tuple], minutes: list[tuple], day: date) -> tuple[Optional[dict], str]:
+    """features_at() for the 10-year notes on a 5 pm-to-5 pm basis (#727 (7)): the day's close AND the previous
+    session's close from their 16:59 ET minute bars. Why both: the previous daily bar is a SETTLEMENT (Yahoo rewrites
+    a finished day overnight) and, on 12-10, of another contract (daily still December, minutes already March) — so
+    the 17:15 run read "flat" (March 5 pm 106.546875 vs the December 12-09 settle 106.546875) while the notes rose
+    from 106.296875 at 12-09 16:59. The ATR
+    stays the daily bars'. Returns (feat, source): "16:59 minute" when both minute closes exist, else "daily bar" (the
+    old read, unchanged)."""
+    prior = [b for b in daily if b[0] < day]
+    c = _late_minute_close(minutes, day)
+    pc = _late_minute_close(minutes, prior[-1][0]) if prior else None
+    if c is None or pc is None:
+        return features_at(daily, day), "daily bar"
+    today = next((b for b in daily if b[0] == day), None)
+    o, h, l = (today[1], max(today[2], c), min(today[3], c)) if today else (c, c, c)
+    pd_, po, ph, pl, _ = prior[-1]          # only the previous CLOSE changes; it is not inside the ATR window's reads
+    return features_at(prior[:-1] + [(pd_, po, ph, pl, pc), (day, o, h, l, c)], day), "16:59 minute"
+
+
+def bond_reaction(feat: Optional[dict], error: Optional[str] = None, source: Optional[str] = None) -> dict:
+    """The 10-year notes' close on the event session: {status, close, prev_close, z, move, text, close_source}. `feat` =
     features_at() of the notes' bars for the day (None = no bar today). The note's PRICE: down = yields up."""
     if error:
         return {"market": BOND_MARKET, "status": "not read", "error": error[:160],
@@ -1443,8 +1474,11 @@ def bond_reaction(feat: Optional[dict], error: Optional[str] = None) -> dict:
     z = feat["z"]
     move = "down" if z < 0 else "up" if z > 0 else "flat"
     yields = {"down": " (yields up)", "up": " (yields down)", "flat": ""}[move]
-    return {"market": BOND_MARKET, "status": "ok", "close": feat["close"], "prev_close": feat["prev_close"], "z": z,
-            "move": move, "text": f"10-year notes closed {move} {abs(z):.2f} of a day's range{yields}"}
+    out = {"market": BOND_MARKET, "status": "ok", "close": feat["close"], "prev_close": feat["prev_close"], "z": z,
+           "move": move, "text": f"10-year notes closed {move} {abs(z):.2f} of a day's range{yields}"}
+    if source:
+        out["close_source"] = source
+    return out
 
 
 def upcoming_watch_row(ev: dict, market: str, direction: str, level: str, report_date: date, old: Optional[dict],
@@ -2883,7 +2917,13 @@ async def _watch_judge(io: Io, today: date, now: datetime, nw: dict, ctx: dict, 
                 nb = (ctx.get("bars") or {}).get(BOND_MARKET)
                 if nb is None:
                     nb = await _cached(cache, ("daily", BOND_MARKET), io.daily_bars, ticker_of(BOND_MARKET))
-                bond = bond_reaction(features_at(nb, today))
+                try:                # #727 (7): the close from the 16:59 ET minute bar; a failed pull keeps the daily read
+                    nm = await _cached(cache, ("min", BOND_MARKET), io.minute_bars, ticker_of(BOND_MARKET))
+                except Exception as e:  # loud-ok: recorded; the daily bar's close stands in
+                    nw["errors"]["bond minutes"] = _err_text(e)
+                    nm = []
+                feat_n, src = notes_close_feat(nb, nm, today)
+                bond = bond_reaction(feat_n, source=src)
             except Exception as e:  # loud-ok: recorded; the card says "not read" and nothing else changes
                 nw["errors"]["bond"] = _err_text(e)
                 bond = bond_reaction(None, _err_text(e))

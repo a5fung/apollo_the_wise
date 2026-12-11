@@ -1,0 +1,15 @@
+SET
+event_date|event_type|market|bond_close
+2026-12-09|FOMC|australian_dollar|{"z": 0.2890932982917214, "move": "up", "text": "10-year notes closed up 0.29 of a day's range (yields down)", "close": 106.296875, "market": "notes_10y", "status": "ok", "prev_close": 106.125}
+2026-12-09|FOMC|copper|{"z": 0.2890932982917214, "move": "up", "text": "10-year notes closed up 0.29 of a day's range (yields down)", "close": 106.296875, "market": "notes_10y", "status": "ok", "prev_close": 106.125}
+2026-12-09|FOMC|gold|{"z": 0.2890932982917214, "move": "up", "text": "10-year notes closed up 0.29 of a day's range (yields down)", "close": 106.296875, "market": "notes_10y", "status": "ok", "prev_close": 106.125}
+2026-12-09|FOMC|platinum|{"z": 0.2890932982917214, "move": "up", "text": "10-year notes closed up 0.29 of a day's range (yields down)", "close": 106.296875, "market": "notes_10y", "status": "ok", "prev_close": 106.125}
+2026-12-09|FOMC|silver|{"z": 0.2890932982917214, "move": "up", "text": "10-year notes closed up 0.29 of a day's range (yields down)", "close": 106.296875, "market": "notes_10y", "status": "ok", "prev_close": 106.125}
+2026-12-09|FOMC|swiss_franc|{"z": 0.2890932982917214, "move": "up", "text": "10-year notes closed up 0.29 of a day's range (yields down)", "close": 106.296875, "market": "notes_10y", "status": "ok", "prev_close": 106.125}
+2026-12-10|CPI|australian_dollar|{"z": 0.0, "move": "flat", "text": "10-year notes closed flat 0.00 of a day's range", "close": 106.546875, "market": "notes_10y", "status": "ok", "prev_close": 106.546875}
+2026-12-10|CPI|copper|{"z": 0.0, "move": "flat", "text": "10-year notes closed flat 0.00 of a day's range", "close": 106.546875, "market": "notes_10y", "status": "ok", "prev_close": 106.546875}
+2026-12-10|CPI|gold|{"z": 0.0, "move": "flat", "text": "10-year notes closed flat 0.00 of a day's range", "close": 106.546875, "market": "notes_10y", "status": "ok", "prev_close": 106.546875}
+2026-12-10|CPI|platinum|{"z": 0.0, "move": "flat", "text": "10-year notes closed flat 0.00 of a day's range", "close": 106.546875, "market": "notes_10y", "status": "ok", "prev_close": 106.546875}
+2026-12-10|CPI|silver|{"z": 0.0, "move": "flat", "text": "10-year notes closed flat 0.00 of a day's range", "close": 106.546875, "market": "notes_10y", "status": "ok", "prev_close": 106.546875}
+2026-12-10|CPI|swiss_franc|{"z": 0.0, "move": "flat", "text": "10-year notes closed flat 0.00 of a day's range", "close": 106.546875, "market": "notes_10y", "status": "ok", "prev_close": 106.546875}
+(12 rows)
