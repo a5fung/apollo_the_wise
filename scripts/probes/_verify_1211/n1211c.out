@@ -1,0 +1,33 @@
+SET
+?column?|theme_date|left|stage
+LIVE|2026-12-10|Aircraft MRO, Aftermarket & Aerospace Parts Distribution|Mainstream
+LIVE|2026-12-11|Aircraft MRO, Aftermarket & Aerospace Parts Distribution|Mainstream
+LIVE|2026-12-10|Gas-Fired Behind-the-Meter & Modular Power Equipment|Fading
+LIVE|2026-12-11|Gas-Fired Behind-the-Meter & Modular Power Equipment|Mainstream
+LIVE|2026-12-11|Independent Oil Refiners & Refining Margin Laggards|Nascent
+LIVE|2026-12-10|Independent Oil Refiners & Refining Margins|Fading
+LIVE|2026-12-11|Independent Oil Refiners & Refining Margins|Retired
+LIVE|2026-12-10|Offshore Drilling & Oilfield Services Equipment|Nascent
+LIVE|2026-12-11|Offshore Drilling & Oilfield Services Equipment|Nascent
+LIVE|2026-12-10|Satellite & Network Infrastructure Services (Broadband, CDN,|Fading
+LIVE|2026-12-11|Satellite & Network Infrastructure Services (Broadband, CDN,|Retired
+(11 rows)
+?column?|theme_date|left|stage|tickers
+SEEDBORN|2026-12-08|DevOps, Observability & Data Management Infrastructure Softw|Nascent|{GTLB,DT,AVPT}
+SEEDBORN|2026-12-09|DevOps, Observability & Data Management Infrastructure Softw|Nascent|{AVPT,GTLB,DT,ESTC,CVLT}
+SEEDBORN|2026-12-09|Wearable & Implantable Chronic-Condition Monitoring/Delivery|Nascent|{BBNX,SENS,IRTC}
+SEEDBORN|2026-12-10|DevOps, Observability & Data Management Infrastructure Softw|Nascent|{GTLB,ESTC,DT,AVPT,CVLT}
+SEEDBORN|2026-12-10|Live Entertainment, Cinema & Sports Franchise Operators|Nascent|{AMC,MANU,SKYD,MSGR}
+SEEDBORN|2026-12-10|Protein & Wellness Nutrition Consumer Brands|Nascent|{HLF,BRBR,BYND}
+SEEDBORN|2026-12-10|Wearable & Implantable Chronic-Condition Monitoring/Delivery|Nascent|{BBNX,IRTC,SENS}
+SEEDBORN|2026-12-11|DevOps, Observability & Data Management Infrastructure Softw|Nascent|{GTLB,ESTC,DT,AVPT,CVLT}
+SEEDBORN|2026-12-11|Live Entertainment, Cinema & Sports Franchise Operators|Nascent|{SKYD,MANU,MSGR,AMC}
+SEEDBORN|2026-12-11|Protein & Wellness Nutrition Consumer Brands|Nascent|{BRBR,HLF,BYND}
+SEEDBORN|2026-12-11|Wearable & Implantable Chronic-Condition Monitoring/Delivery|Nascent|{BBNX,IRTC,SENS,MMED}
+(11 rows)
+ERROR:  cannot cast type text[] to jsonb
+LINE 1: ...heme_date, name, jsonb_array_elements_text(tickers::jsonb) t...
+                                                             ^
+?column?|max|count
+MAXDATE|2026-12-11|161
+(1 row)

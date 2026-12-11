@@ -1,0 +1,65 @@
+{
+ "outcome": "B",
+ "window": [
+  "2026-11-27",
+  "2026-12-11"
+ ],
+ "spy_return_pct": -3.16207161687172,
+ "lookback_sessions": 33,
+ "primary_as_of_1120": {
+  "n_themes": 130,
+  "n_third": 43,
+  "top_median_excess_pp": -1.2909617211343982,
+  "mid_median_excess_pp": -0.009396000572068665,
+  "bot_median_excess_pp": 1.9971512514216971,
+  "gap_pp": -3.288112972556095,
+  "p_onesided": 0.9985001499850015,
+  "verdict": "FAIL",
+  "top_score_median": 0.009193065006159129,
+  "bot_score_median": -0.0027379421091958678,
+  "overlap_dropped": {
+   "n_themes": 130,
+   "n_third": 43,
+   "top_median_excess_pp": -1.2909617211343982,
+   "mid_median_excess_pp": -0.009396000572068665,
+   "bot_median_excess_pp": 1.9971512514216971,
+   "gap_pp": -3.288112972556095,
+   "p_onesided": 0.9985001499850015,
+   "verdict": "FAIL",
+   "top_score_median": 0.009193065006159129,
+   "bot_score_median": -0.0027379421091958678
+  },
+  "board_share": {
+   "2026-11-23": {
+    "top": 0.2558139534883721,
+    "mid": 0.06818181818181818,
+    "bottom": 0.2558139534883721
+   },
+   "2026-11-30": null
+  }
+ },
+ "sensitivity_as_of_1123": {
+  "n_themes": 130,
+  "n_third": 43,
+  "top_median_excess_pp": -1.3773786615171035,
+  "mid_median_excess_pp": -0.009396000572068665,
+  "bot_median_excess_pp": 1.9971512514216971,
+  "gap_pp": -3.374529912938801,
+  "p_onesided": 0.9981001899810019,
+  "verdict": "FAIL",
+  "top_score_median": 0.009248342341190041,
+  "bot_score_median": -0.003036354804616448,
+  "overlap_dropped": {
+   "n_themes": 129,
+   "n_third": 43,
+   "top_median_excess_pp": -1.3773786615171035,
+   "mid_median_excess_pp": -0.16948531924079538,
+   "bot_median_excess_pp": 1.9971512514216971,
+   "gap_pp": -3.374529912938801,
+   "p_onesided": 0.998000199980002,
+   "verdict": "FAIL",
+   "top_score_median": 0.009212852384741121,
+   "bot_score_median": -0.003036354804616448
+  }
+ }
+}

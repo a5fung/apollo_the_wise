@@ -1,0 +1,52 @@
+SET
+?column?|t|event_type|left
+SEEDS|12-07 17:03|theme_weekly_seeds_admitted|weekly seeds: 21 admitted (8 under $5, 12 unscored) from 50 tonight / 50 previous-session leaders
+SEEDS|12-07 17:06|theme_weekly_seeds_extra_call|weekly seeds: spread over 4 of 6 discovery calls -> 1 extra call(s) with all 21 seeds together; 0 redundant theme(s) dropped
+SEEDS|12-07 17:06|theme_weekly_seeds_dropped_thin|weekly seeds: 1 seed-holding theme(s) dropped under 3 members (after discovery)
+SEEDS|12-08 17:00|theme_weekly_seeds_admitted|weekly seeds: 12 admitted (4 under $5, 7 unscored) from 50 tonight / 50 previous-session leaders
+SEEDS|12-08 17:03|theme_weekly_seeds_extra_call|weekly seeds: spread over 4 of 5 discovery calls -> 1 extra call(s) with all 12 seeds together; 0 redundant theme(s) dropped
+SEEDS|12-09 17:03|theme_weekly_seeds_admitted|weekly seeds: 9 admitted (2 under $5, 5 unscored) from 50 tonight / 50 previous-session leaders
+SEEDS|12-09 17:06|theme_weekly_seeds_extra_call|weekly seeds: spread over 3 of 5 discovery calls -> 1 extra call(s) with all 9 seeds together; 0 redundant theme(s) dropped
+SEEDS|12-10 17:01|theme_weekly_seeds_admitted|weekly seeds: 6 admitted (3 under $5, 4 unscored) from 50 tonight / 50 previous-session leaders
+SEEDS|12-10 17:04|theme_weekly_seeds_extra_call|weekly seeds: spread over 3 of 6 discovery calls -> 1 extra call(s) with all 6 seeds together; 0 redundant theme(s) dropped
+SEEDS|12-11 17:06|theme_weekly_seeds_admitted|weekly seeds: 7 admitted (1 under $5, 3 unscored) from 50 tonight / 50 previous-session leaders
+SEEDS|12-11 17:09|theme_weekly_seeds_extra_call|weekly seeds: spread over 3 of 5 discovery calls -> 1 extra call(s) with all 7 seeds together; 0 redundant theme(s) dropped
+(11 rows)
+ERROR:  column "is_active" does not exist
+LINE 1: SELECT 'SEEDBORN', id, name, stage, is_active, to_char(creat...
+                                            ^
+HINT:  Perhaps you meant to reference the column "mi_themes.days_active".
+?column?|t|event_type|left
+CAP|12-10 17:04|theme_sector_cap_kept_distinct|{"source": "Aircraft MRO, Aftermarket & Aerospace Parts Distribution", "target": "Defense Prime Contractors & Missile/Space Systems", "group": "satellite", "judged": 8, "judged_tape": 8, "judged_cooldown": 0, "passed": 1, "not_moved": ["HEI"], "bar": 0.35, "tape_admitted": ["TDG", "HEI", "SARO"], "d
+CAP|12-10 17:04|theme_sector_cap_absorbed|{"source": "Oil & Gas Midstream Pipelines & Land/Surface Acreage", "target": "Appalachian & Natural Gas-Weighted E&P Producers", "group": "oil_gas", "bar": 0.35, "context": true, "already_in_target": [], "admitted": ["OKE", "KNTK", "TRP"], "rejected": ["SOBO", "LB", "PBA"], "tape_admitted": ["SOBO",
+CAP|12-10 17:04|theme_sector_cap_kept_distinct|{"source": "Offshore Drilling & Oilfield Services Equipment", "target": "Appalachian & Natural Gas-Weighted E&P Producers", "group": "oil_gas", "judged": 8, "judged_tape": 8, "judged_cooldown": 0, "passed": 1, "not_moved": ["AROC"], "bar": 0.35, "tape_admitted": ["SDRL", "NOV", "NE", "TDW", "RES", "
+CAP|12-10 17:04|theme_sector_cap_kept_distinct|{"source": "Gas-Fired Behind-the-Meter & Modular Power Equipment", "target": "Appalachian & Natural Gas-Weighted E&P Producers", "group": "oil_gas", "judged": 5, "judged_tape": 5, "judged_cooldown": 0, "passed": 1, "not_moved": ["WMB"], "bar": 0.35, "tape_admitted": ["WMB"], "description_rejected": 
+CAP|12-10 17:04|theme_sector_cap_kept_distinct|{"source": "Independent Oil Refiners & Refining Margins", "target": "Appalachian & Natural Gas-Weighted E&P Producers", "group": "oil_gas", "judged": 7, "judged_tape": 7, "judged_cooldown": 0, "passed": 0, "not_moved": [], "bar": 0.35, "tape_admitted": ["PSX", "VLO", "MPC", "DINO", "CVI"], "descript
+CAP|12-10 17:04|theme_sector_cap_kept_distinct|{"source": "Satellite & Network Infrastructure Services (Broadband, CDN, PNT)", "target": "Defense Prime Contractors & Missile/Space Systems", "group": "satellite", "judged": 4, "judged_tape": 4, "judged_cooldown": 0, "passed": 0, "not_moved": [], "bar": 0.35, "tape_admitted": [], "description_rejec
+CAP|12-11 17:09|theme_sector_cap_kept_distinct|{"source": "Defense Prime Contractors & Missile/Space Systems", "target": "Unmanned Systems & Aerospace/Defense Electronics Suppliers", "group": "satellite", "judged": 6, "judged_tape": 6, "judged_cooldown": 0, "passed": 2, "not_moved": ["HII", "LHX"], "bar": 0.35, "tape_admitted": ["HII", "LHX"], "
+CAP|12-11 17:09|theme_sector_cap_absorbed|{"source": "Satellite & Network Infrastructure Services (Broadband, CDN, PNT)", "target": "Unmanned Systems & Aerospace/Defense Electronics Suppliers", "group": "satellite", "bar": 0.35, "context": true, "already_in_target": [], "admitted": ["NN", "VSAT"], "rejected": ["AKAM", "HLIT"], "tape_admitte
+CAP|12-11 17:09|theme_sector_cap_absorbed|{"source": "Defense Electronics, Aerospace Components & Payload Systems", "target": "Unmanned Systems & Aerospace/Defense Electronics Suppliers", "group": "satellite", "bar": 0.35, "context": true, "already_in_target": [], "admitted": ["DRS", "KRMN", "HAWK"], "rejected": ["HONA"], "tape_admitted": [
+CAP|12-11 17:09|theme_sector_cap_kept_distinct|{"source": "Gas-Fired Behind-the-Meter & Modular Power Equipment", "target": "Oil & Gas Midstream Pipeline & LNG Rotation", "group": "oil_gas", "judged": 6, "judged_tape": 6, "judged_cooldown": 0, "passed": 1, "not_moved": ["WMB"], "bar": 0.35, "tape_admitted": ["WMB"], "description_rejected": [], "
+CAP|12-11 17:09|theme_sector_cap_absorbed|{"source": "Appalachian & Natural Gas-Weighted E&P Producers", "target": "Oil & Gas Midstream Pipeline & LNG Rotation", "group": "oil_gas", "bar": 0.35, "context": true, "already_in_target": [], "admitted": ["RRC", "EQT", "AR", "EXE"], "rejected": [], "tape_admitted": ["RRC", "EQT", "AR", "EXE"], "d
+(11 rows)
+?column?|event_type|to_char
+LASTRUN|theme_birth_gate|12-11 17:11
+LASTRUN|theme_renamed_for_continuity|12-11 17:11
+LASTRUN|theme_ecosystem_assigned|12-11 17:11
+LASTRUN|theme_discovery_llm_call|12-11 17:11
+LASTRUN|theme_discovery_shown_declined|12-11 17:11
+LASTRUN|theme_composition_churn|12-11 17:11
+LASTRUN|theme_discovery_shadow_ran|12-11 17:11
+LASTRUN|theme_constituent_churn|12-11 17:10
+LASTRUN|theme_merge_distinct|12-11 17:10
+LASTRUN|theme_parent_pass_distinct|12-11 17:10
+LASTRUN|theme_auto_retired|12-11 17:10
+LASTRUN|theme_small_folded|12-11 17:10
+LASTRUN|theme_parent_pass_ran|12-11 17:10
+LASTRUN|theme_small_fold_ran|12-11 17:10
+LASTRUN|theme_retired|12-11 17:09
+(15 rows)
+ERROR:  column "is_active" does not exist
+LINE 1: SELECT 'KEPT', name, stage, is_active FROM mi_themes WHERE n...
+                                    ^
+HINT:  Perhaps you meant to reference the column "mi_themes.days_active".

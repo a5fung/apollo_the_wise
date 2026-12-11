@@ -23,3 +23,9 @@ Prereg: docs/analysis/644_correction_resilience_prereg_2026-11-28.md (ab77a4d9).
 ## B
 - Reads 2026-12-11: re-pull closes.out (SQL through 12-11), then `python3 score.py B` (window 11-27 -> 12-11, same population and scores).
 - Resilience is called predictive only if B passes and A is not a FAIL. A is a FAIL, so B cannot make it pass by the prereg's rule; B is still reported.
+
+## Verdict B (read 2026-12-11): FAIL (gap < 0, p = 0.999)
+- Window 11-27 -> 12-11 (closes re-pulled through 12-11; `closes_B.sql`, raw `results_B.json`, log `score_B.log`; outcome-A closes kept as `closes_A.out`). Same 130 themes and scores.
+- SPY 11-27 -> 12-11: -3.16% (a down leg, the setting resilience is meant to win in).
+- Top third median excess -1.29 pp, bottom +2.00 pp, gap -3.29 pp, p = 0.999 one-sided. Overlap-dropped: identical (nothing dropped). Sensitivity as_of 11-23: gap -3.37 pp, FAIL.
+- Both outcomes FAIL, so by the prereg resilience is not predictive here; the themes that held up best on the earlier down days did WORSE than the weakest third in both the bounce and the next down leg. Recorded for #644 (closed 12-11 on the forward test); no new task.
