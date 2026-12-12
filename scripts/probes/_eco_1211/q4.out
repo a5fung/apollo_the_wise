@@ -1,0 +1,145 @@
+SET
+coalesce|coalesce|name|array_to_string
+E-AIINFRA|haiku|AI Optical Networking & Datacenter Transceivers|AAOI COHR GLW LASR
+E-AIINFRA|haiku|Electronics Manufacturing & IT Hardware Distribution Supply Chain|CNXN NSIT PLUS CDW
+E-AIINFRA|haiku|Thermal Management & HVAC Cooling Equipment|WSO GNRC MSA AOS AAON
+E-AISEMI|haiku|AI Datacenter Silicon: Custom Accelerators & Memory Interface|AVGO RMBS SWKS
+E-AISEMI|haiku|Data Storage & Memory Hardware Turnaround|MU P MRVL SNDK WDC SKHY
+E-BANKFIN|keyword|Alternative Asset Managers (Private Equity & Credit)|BAM TPG KKR BX APO ARES
+E-BANKFIN|haiku|Bank Stocks: Rising-Rate NIM Expansion|BANF HIFS CBC WABC CNOB QCRH
+E-BANKFIN|haiku|E-Commerce Enablement & Merchant Services Platforms|PTRN GCT SHOP RSKD
+E-BANKFIN|haiku|Exchange, Options Trading & Alternative Consumer Credit Financials|CME MIAX VIRT BGC NDAQ ICE
+E-BANKFIN|keyword|Financial Compliance & Consumer Credit Fintech Software Leaders|UPBD DFIN
+E-BANKFIN|haiku|Fintech & Digital Payments Re-rating on Fed Easing|XYZ PAY BILL EVTC WSE FOUR
+E-BANKFIN|haiku|India Private & Retail Banking ADRs|HDB IBN
+E-BANKFIN|haiku|Insurance Brokerage & Employee Benefits Advisory|MRSH WTW BWIN RYAN AON BRO
+E-BANKFIN|haiku|Online Consumer Lending & Financial Marketplaces|FRHC TREE
+E-BANKFIN|haiku|Private Credit BDCs: Direct Lending Funds|MAIN FSK ARCC OBDC
+E-BANKFIN|haiku|Wealth Management & Retail Brokerage Platforms|BLK SEIC BEN FHI AMG VCTR
+E-BIO|haiku|Clinical-Stage Immunology & Inflammation Biotech|PTGX ARQT DNTH OMER
+E-BIO|haiku|Clinical-Stage Metabolic & Neurodegenerative Biotech Rotation|MBX DNLI AGIO MLTX
+E-BIO|haiku|Clinical-Stage Obesity & Metabolic Biotech|KYMR SLGL LYCA VKTX SMMT
+E-BIO|haiku|Gene Editing & Genetic Medicine Biotech Rebound|BEAM NTLA CRSP
+E-BIO|haiku|Large-Cap Biotech Immunology, Ophthalmology & Vaccine Re-Rating|BIIB MRNA KOD REGN
+E-BIO|haiku|Metabolic & Cardiometabolic Peptide Therapeutics Biotech|NAMS MBX AGIO
+E-BIO|haiku|Neurology & Neuromuscular Therapeutics Biotech|BIIB DYN DFTX
+E-BIO|haiku|Rare Disease & Gene Therapy Commercial-Stage Biotech Momentum|RARE VRTX PRAX RYTM KRYS KNSA
+E-COMM|haiku|Cable & Broadband Telecom Operators|LBTYA LBTYK LILAK CMCSA GLIBK CHTR
+E-COMM|haiku|Digital Media, Gaming & Auto Advertising Platforms|CARS IMAX RBLX
+E-COMM|haiku|Digital Subscription Media & Content Owners|VSNT NYT ECHO
+E-COMM|haiku|International Wireless & Telecom Operators|AMX VIV BCE RCI TIMB TU
+E-COMM|haiku|Online Consumer Marketplaces & Performance Marketing Platforms|QNST CPNG EVER MAX PDD ETSY
+E-COMM|haiku|Programmatic & Mobile Ad-Tech Platforms|APP PUBM MGNI TTD LFTO CRTO
+E-COMM|haiku|Rural & Private Network Telecom Infrastructure|AD ATEX TDS
+E-CONS|haiku|Apparel & Footwear Retail Strength|ASO GIII AEO KSS ANF FIGS
+E-CONS|manual_eco_1211|Auto Aftermarket, Powertrain & Preventive Maintenance Services|DORM ORLY VVV AZO PHIN
+E-CONS|haiku|Auto Dealership Groups (Franchised New & Used Vehicle Retail)|ABG PAG AN
+E-CONS|haiku|Beverage Brands: Beer, Sparkling Water & Wellness Nutrition|SAM STZ DEO
+E-CONS|haiku|Branded Apparel & Footwear Makers|RL PVH VFC COLM WWW LEVI
+E-CONS|haiku|Consumer Discretionary Cyclical Rebound: Apparel & Home Furnishings|SN HELE MHK ARHS MLKN SGI
+E-CONS|haiku|Cruise Lines & Leisure Travel Rebound|CCL RCL OSW VIK NCLH
+E-CONS|haiku|Discount & Warehouse Club Retailers|DLTR BJ TGT OLLI COST WMT
+E-CONS|haiku|Full-Service Casual Dining Restaurant Operators|CBRL TXRH BLMN BJRI DIN DRI
+E-CONS|keyword|Home Improvement Retail & Residential Repair/Remodel Products|SSD GFF CSL IBP HD FBIN
+E-CONS|keyword|Leisure, Hospitality & Travel Cyclical Recovery|YUMC JMKE QSR WING SBUX SHAK
+E-CONS|haiku|Natural/Organic Food Distribution & Warehouse Club Grocery (Intl)|PFGC SYY USFD UNFI PSMT CHEF
+E-CONS|keyword|Non-Alcoholic Beverage Brands & Bottlers|KO KDP KOF COKE CELH PRMB
+E-CONS|haiku|Packaged Food & Protein Processors Defensive Rotation|JBS TSN PPC
+E-CONS|keyword|Protein & Wellness Nutrition Consumer Brands|BRBR HLF BYND
+E-CONS|haiku|RV & Marine Recreational Vehicle Component/OEM Suppliers|WGO PATK LCII
+E-CONS|haiku|Theme Parks, Casino Gaming & Timeshare Leisure Venue Operators|HGV MGM WYNN PENN CHDN VAC
+E-CONS|haiku|Vehicle Suspension, Engine Filtration & Golf/Leisure Equipment Makers|CALY FOXF ATMU
+E-CRYPTO|haiku|Crypto Exchange, Stablecoin & Bitcoin Treasury Proxies|COIN CRCL MSTR ASST
+E-CYBR|haiku|Cybersecurity & Digital Identity Small-Cap Software Leaders|RPD MITK TLS FROG OSPN
+E-CYBR|haiku|Network Security & Zero-Trust Edge|NET QLYS RPD OKTA CHKP RBRK
+E-CYBR|keyword|Security & Public Safety Systems (Home Security, Cameras, Body Armor)|MSI ALLE CDRE ARLO ALRM
+E-DEF|haiku|Aircraft MRO, Aftermarket & Aerospace Parts Distribution|WWD GE ARXS ATI HEI HWM
+E-DEF|haiku|Defense Prime Contractors & Missile/Space Systems|NOC HII RTX GD LHX LMT
+E-DEF|haiku|Nuclear, Unmanned & Defense Technology Suppliers|BWXT AVEX AXON
+E-DEF|haiku|Unmanned Systems & Aerospace/Defense Electronics Suppliers|AVEX ESLT AVAV MRCY LOAR FEIM
+E-ENER|haiku|Advanced Nuclear Reactors & Nuclear Fuel Developers|OKLO LEU
+E-ENER|haiku|Energy Supply Disruption: Middle East Geopolitical Risk|PNRG REPX EOG COP CNQ CVX
+E-ENER|haiku|Independent Oil Refiners & Refining Margin Laggards|PSX VLO MPC DINO PARR PBF
+E-ENER|haiku|Offshore Drilling & Oilfield Services Equipment|SDRL NOV TDW NE HOS RES
+E-ENER|haiku|Oil & Gas Midstream Pipeline & LNG Rotation|EE SOBO MPLX LNG WDS OKE
+E-HLTH|haiku|Hospital & Behavioral Health Facility Procedure Volume Recovery|ACHC UHS THC HCA ARDT
+E-HLTH|haiku|Medicare Advantage & Managed Care Insurers Rebound|MOH HUM AGL
+E-HLTH|keyword|Peripheral Nerve & Neuro-Focused Healthcare Innovators|ANRO AXGN
+E-HLTH|haiku|Post-Acute & Home-Based Healthcare Services|AVAH ADUS ENSG USPH CHE PACS
+E-INDL|haiku|Building Products & HVAC/Industrial Motion Rotation|APOG AOS AWI TGLS MAS
+E-INDL|haiku|Gas-Fired Behind-the-Meter & Modular Power Equipment|KGS WMB GNRC BE MPWR SEI
+E-INDL|haiku|Industrial Flow Control, Pumps & Fluid Power Machinery|EPAC WTS IR NDSN DOV IEX
+E-INDL|haiku|Industrial Motion Control, Welding & Food Equipment Machinery|MIDD MFP ITW ESAB JBTM CMCO
+E-INDL|haiku|Infrastructure Engineering, Construction & Project Management|TPC J STN TTEK ACM FER
+E-INDL|haiku|Metal & Rigid Consumer Packaging|BALL SLGN CCK AMCR
+E-INDL|haiku|Regulated Electric Utilities Defensive Rotation|PCG PNW CMS EVRG PEG OGE
+E-INDL|haiku|Roofing, Insulation & Commercial Property Services Rotation|OC BV PRLB
+E-INDL|haiku|Waste Collection & Environmental Remediation Services|GFL WM RSG CWST WCN
+E-INS|haiku|Life Insurance & Annuity Providers|MFC AFL RGA
+E-INS|haiku|Life Insurance, Retirement & Annuity Providers (Rate-Sensitive Laggards)|EQH CRBG
+E-INS|haiku|Personal Lines P&C Insurers|KMPR SLDE UVE HCI HGTY ERIE
+E-INS|haiku|Property & Casualty Reinsurers|ACGL PLGO EG SPNT HG RNR
+E-INS|haiku|Specialty E&S Commercial P&C Underwriters|PLMR KNSL SKWD RLI
+E-INS|haiku|Specialty P&C Insurance Underwriters Rotation Reversal|TRV CB L ORI MKL THG
+E-MEDTECH|haiku|AI-Driven Diagnostics & Imaging Re-Rating|LH NEO ADPT CSTL HTFL DGX
+E-MEDTECH|haiku|Cardiac Medical Devices|ATRC EW BSX LIVN MDT
+E-MEDTECH|keyword|Companion Animal Healthcare: Diagnostics & Pet Insurance|ELAN ZTS IDXX
+E-MEDTECH|haiku|Genomic Diagnostics & Cancer Screening Re-Rating|WGS GH NTRA
+E-MEDTECH|operator_fix|Life Science Tools & Analytical Instruments|WAT CRL A DHR TXG TMO
+E-MEDTECH|keyword|Medical Device Mean-Reversion & Rotation Recovery|GEHC ALC ABT HAE ICUI MDLN
+E-MEDTECH|haiku|Orthopedic & Spinal Surgery Devices|SNN ZBH SYK SIBN GMED
+E-MEDTECH|haiku|Wearable & Implantable Chronic-Condition Monitoring/Delivery Devices|BBNX IRTC SENS MMED
+E-METAL|keyword|Cement, Aggregates & Heavy Construction Materials|MLM CRH AMRZ VMC USLM EXP
+E-METAL|haiku|Copper & Diversified Base Metals Miners|FCX SCCO TECK HBM TGB BHP
+E-METAL|haiku|Gold Miners Uncovered Producers (Mid-Tier Gold Mining)|HMY AU AGI IAG KGC
+E-METAL|haiku|Gold & Silver Miners (Senior and Mid-Tier Producers)|HL GFI NEM B EQX IAG
+E-METAL|haiku|Gold & Silver Royalty and Streaming Companies|TFPM RGLD FNV OR WPM
+E-METAL|haiku|Junior Gold & Silver Explorers/Developers|HYMC AYA SKE SSMR AUGO
+E-METAL|haiku|Small/Mid-Cap Silver & Gold Producers|FSM SSRM CDE SVM
+E-METAL|haiku|South African & Latin American Precious Metals Producers|GFI SBSW ARIS
+E-METAL|haiku|Steel Producers & Flat-Rolled Steel Processors|NUE PKX RS RYZ WS TX
+E-QUANTUM|haiku|Quantum Computing Hardware Pure-Plays|RGTI ARQQ IONQ INFQ QNT QBTS
+E-REIT|haiku|Agency Mortgage REITs|NLY DX AGNC
+E-REIT|haiku|Commercial Real Estate & Property Data/Services Platforms|CWK JLL CIGI CSGP CBRE
+E-REIT|haiku|Housing-Cycle Rate-Relief Rebound (Builders, Lenders & Home Services)|LOW RKT FBIN PHM WD
+E-REIT|haiku|Industrial Warehouse & Logistics REITs|TRNO LXP COLD EGP STAG
+E-REIT|haiku|Lodging & Hotel REITs|RHP RLJ DRH SHO PK APLE
+E-REIT|haiku|Manhattan & Major-Market Office REITs|SLG KRC VNO BXP
+E-REIT|haiku|Residential Apartment & Single-Family Rental REITs|AMH UDR INVH MAA CPT IRT
+E-REIT|haiku|Retail Shopping Center & Mall REITs|SPG BRX REG PECO KRG FRT
+E-REIT|haiku|Self-Storage REIT Re-Rating|CUBE SMA PSA EXR
+E-REIT|haiku|Senior Housing & Skilled Nursing Healthcare REITs|AHR WELL OHI VTR NHP SBRA
+E-REIT|haiku|U.S. Homebuilders & Manufactured Housing|CVCO SKY PHM DHI TOL
+E-SAAS|haiku|AI-native software platform adoption|PCOR U APPN
+E-SAAS|haiku|AI-Powered Enterprise Analytics & Intelligent Workflow SaaS|PD PAR WK IOT INTA BSY
+E-SAAS|keyword|Application Delivery & Web Security Infrastructure Re-Rating|ATEN AKAM FSLY FFIV
+E-SAAS|haiku|Cloud Application Software Rotation (Oversold Turning Up)|PCOR APPF DUOL
+E-SAAS|haiku|Cloud Content, Nonprofit & SMB Software Re-Rating|BOX DBX BLKB
+E-SAAS|haiku|Customer Engagement & Marketing/CX SaaS Platforms|KVYO FRSH AMPL SPT ZETA
+E-SAAS|keyword|Data Analytics, Verification & Compliance Information Services|VRSK MCO FDS EFX DFIN RELX
+E-SAAS|haiku|DevOps, Observability & Data Management Infrastructure Software|GTLB ESTC DT AVPT CVLT
+E-SAAS|haiku|Enterprise HR & Workforce Management SaaS|PAYC PCTY PAYX ADP ALIT
+E-SAAS|keyword|Frontier AI Model & Conversational AI Software|ANT BNAI NAVN
+E-SAAS|manual_505|IT Consulting & Business Process Outsourcing Services|INFY EXLS ACN EPAM GDYN GLOB
+E-SAAS|haiku|Management & Business Process Consulting Services|IT ICFI EXLS FCN ACN HURN
+E-SAAS|haiku|Software & Data Platforms Re-Rating for the AI Era|IBTA MANH SPSC ADSK DSGX VYX
+E-SAAS|haiku|Vertical Software for Field Services, Restaurants & Retail Operations|PAR ROP AGYS TOST
+E-TRANS|haiku|Airline & Leisure Air Travel Rebound|ULCC CPA LTM RYAAY ALGT
+E-TRANS|haiku|Class I Railroad Freight Carriers|NSC CSX UNP CP CNI
+E-TRANS|haiku|Freight Cycle Recovery: Truckload & Logistics Carriers|GXO ODFL FWRD R JBHT SAIA
+E-TRANS|haiku|Major U.S. Passenger Airlines Laggard Cohort|DAL UAL SKYW ALK AAL
+E-TRANS|haiku|Product Tanker Shipping|HAFN ECO INSW TRMD LPG DHT
+E-TRANS|haiku|Railcar & Transportation Equipment Leasing|AER TRN GATX
+E-TRANS|haiku|U.S. Passenger Airlines Correlated Rebound|UAL DAL ALK AAL
+E-UNASSIGNED|unassigned|Behavioral Health & Transplant/MSK Care Delivery Re-Rating|HNGE LFST CDNA
+E-UNASSIGNED|unassigned|Detroit Auto OEMs & Connected Car Electronics|F GM VC VGNT
+E-UNASSIGNED|unassigned|Forensic, Litigation & Expert Consulting Services|FCN EXPO CRAI
+E-UNASSIGNED|unassigned|Frozen & Ice Cream Packaged Food Manufacturers|SMPL JJSF MICC HSY LW CPB
+E-UNASSIGNED|unassigned|Global Hotel Franchisors & Operators|H HLT CHH IHG WH MAR
+E-UNASSIGNED|unassigned|Government IT & Public-Sector Services Contractors|KBR AMTM VVX PSN CACI LDOS
+E-UNASSIGNED|unassigned|Household & Personal Care Staples Defensive Rotation|CHD UL PG CL CLX
+E-UNASSIGNED|unassigned|Live Entertainment, Cinema & Sports Franchise Operators|SKYD MANU MSGR AMC
+E-UNASSIGNED|unassigned|New York Sports Franchise & Arena Entertainment (MSG Spinoffs)|MSGE MSGR MSGK
+E-UNASSIGNED|unassigned|Residential Outdoor Living Specialty Distribution (Pool & Landscape Supply)|SITE POOL HAYW
+E-UNASSIGNED|unassigned|Specialty Chemicals & Commodity Chemical Strength|APD DD WDFC ASH SHW LIN
+(142 rows)
