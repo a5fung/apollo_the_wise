@@ -1,0 +1,8 @@
+BEGIN
+UPDATE 3
+theme_name|e_code|method
+Agricultural Commodity Processing & Animal Protein/Rendering|E-CONS|manual_eco_1211
+Auto Aftermarket, Powertrain & Preventive Maintenance Services|E-CONS|manual_eco_1211
+Las Vegas & Macau Destination Resort and Live Entertainment Venues|E-CONS|manual_eco_1211
+(3 rows)
+COMMIT
