@@ -1141,6 +1141,20 @@ def test_keyword_stems_match_whole_words_only_2026_12_11():
     assert te._stem_hit("chip", "ai chips") and not te._stem_hit("gas", "las vegas")
 
 
+def test_whole_word_stems_keep_their_real_word_forms_2026_12_11_review():
+    """The strict rule alone dropped 4 live themes from their buckets (review replay on 142 live themes): the yaml
+    lists those word forms now, and a y-stem takes its -ies plural."""
+    from agents.market_intelligence import theme_ecosystems as te
+    ecos = te.get_ecosystems()
+    kf = lambda n: te.keyword_fallback_ecosystem(n, "", [], ecos)[0]  # noqa: E731
+    assert kf("Property & Casualty Reinsurers") == "E-INS"
+    assert kf("Discount & Warehouse Club Retailers") == "E-CONS"
+    assert kf("Railcar & Transportation Equipment Leasing") == "E-TRANS"
+    assert kf("India Private & Retail Banking ADRs") == "E-BANKFIN"
+    assert te._stem_hit("utility", "regulated electric utilities") and te._stem_hit("utility", "a utility")
+    assert not te._stem_hit("utility", "utilityx") and not te._stem_hit("rail", "railroadx")
+
+
 class TestProvisionalRetry796:
     """#796: keyword / unassigned rows are re-asked of the AI classifier each night; others never."""
 

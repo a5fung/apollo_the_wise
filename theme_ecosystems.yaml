@@ -10,7 +10,7 @@
 # multiple themes"): AI-silicon → E-AISEMI, AI-datacenter → E-AIINFRA, AI-software
 # → E-SAAS, AI-native security → E-CYBR. Merging them recreates the cyber-blob.
 #
-# keyword_stems = lowercase substrings for the deterministic fallback classifier
+# keyword_stems = lowercase WHOLE WORDS (plural allowed) for the deterministic fallback classifier
 # (used only when the Haiku assignment abstains). exemplars = anchor tickers.
 # Edit freely — no code change needed; the loader reads this file at runtime.
 # ⚠ A NAME (or a new/removed ecosystem) is also copied into scripts/export_breadth_snapshot.sql (`eco_names`, #722) —
@@ -23,6 +23,8 @@
 # (the triage lane), which is the honest answer when Haiku abstains.
 # ⚠ WHOLE WORDS (2026-12-11): a stem now matches only as a whole word, plural allowed — 'power' had filed
 # 'Auto Aftermarket, Powertrain ...' under AI cloud & datacenter and 'gas' had filed 'Las Vegas ...' resorts under Energy.
+#   So list every word FORM you mean: 'retail' no longer covers 'retailers', nor 'rail' 'railroad' (12-11 review
+#   replay on 142 live themes: 4 themes lost their bucket until banking/retailer/railcar/reinsurer were added).
 
 version: 1
 
@@ -30,7 +32,7 @@ ecosystems:
   - e_code: E-CYBR
     name: Cybersecurity
     description: Security software & platforms — endpoint, network/firewall/SASE, identity/zero-trust, vulnerability & exposure mgmt, data security, AI-native security.
-    keyword_stems: [security, cyber, zero-trust, endpoint, firewall, sase, identity, vulnerability, exposure, threat, cyber-resilience]
+    keyword_stems: [security, cyber, cybersecurity, zero-trust, endpoint, firewall, sase, identity, vulnerability, exposure, threat, cyber-resilience]
     exemplars: [CRWD, PANW, FTNT, TENB, OKTA, ZS, S, NET, CYBR, QLYS, RPD, VRNS]
 
   - e_code: E-AISEMI
@@ -42,7 +44,7 @@ ecosystems:
   - e_code: E-AIINFRA
     name: AI cloud & datacenter
     description: The AI build-out physical/network layer — datacenter, power & cooling, networking/interconnect, servers, hyperscale supply chain.
-    keyword_stems: [datacenter, data center, hyperscale, cloud infrastructure, ai infrastructure, networking, interconnect, cooling, power, server]
+    keyword_stems: [datacenter, data center, hyperscale, hyperscaler, cloud infrastructure, ai infrastructure, networking, interconnect, cooling, power, server]
     exemplars: [VRT, SMCI, ANET, DELL, CIEN, CRDO]
 
   - e_code: E-SAAS
@@ -54,7 +56,7 @@ ecosystems:
   - e_code: E-BIO
     name: Biotech & therapeutics
     description: Drug developers — oncology, gene/cell therapy, genomics, metabolic/peptide, mRNA, protein degradation.
-    keyword_stems: [biotech, therapeutic, drug, oncology, gene, genomic, cell therapy, peptide, mrna, antibody, protein]
+    keyword_stems: [biotech, therapeutic, drug, oncology, gene, genetic, genomic, cell therapy, peptide, mrna, antibody, protein]
     exemplars: [VKTX, CRSP, RXRX]
 
   - e_code: E-MEDTECH
@@ -66,13 +68,13 @@ ecosystems:
   - e_code: E-INS
     name: Insurance
     description: Insurers & insurance platforms — P&C, life, reinsurance, digital insurance marketplaces.
-    keyword_stems: [insurance, insurer, reinsurance, underwriting, "p&c", life insurance, annuity]
+    keyword_stems: [insurance, insurer, reinsurer, reinsurance, underwriting, "p&c", life insurance, annuity]
     exemplars: [ROOT, LMND, HIG]
 
   - e_code: E-BANKFIN
     name: Banks / fintech / brokers
     description: Banks, brokers, payments, lending, consumer fintech & digital credit.
-    keyword_stems: [bank, fintech, lending, credit, broker, brokerage, payment, financial, neobank]
+    keyword_stems: [bank, banking, fintech, lending, credit, broker, brokerage, payment, financial, neobank]
     exemplars: [SOFI, COIN, HOOD, AFRM]
 
   - e_code: E-REIT
@@ -84,7 +86,7 @@ ecosystems:
   - e_code: E-ENER
     name: Energy
     description: Oil & gas (E&P, refining/downstream, LNG, drilling), plus solar/renewables & uranium.
-    keyword_stems: [oil, gas, energy, refining, downstream, drilling, lng, solar, renewable, uranium, petroleum]
+    keyword_stems: [oil, oilfield, gas, energy, refining, downstream, drilling, lng, solar, renewable, uranium, petroleum]
     exemplars: [XOM, FSLR, CCJ]
 
   - e_code: E-METAL
@@ -102,13 +104,13 @@ ecosystems:
   - e_code: E-TRANS
     name: Transport & logistics
     description: Airlines, rail, trucking, shipping, freight & logistics.
-    keyword_stems: [airline, transport, rail, trucking, shipping, freight, logistics, cargo]
+    keyword_stems: [airline, transport, transportation, rail, railroad, railcar, trucking, shipping, freight, logistics, cargo]
     exemplars: [DAL, UNP, ODFL]
 
   - e_code: E-CONS
     name: Consumer / retail / dining
     description: Consumer discretionary — retail, restaurants/dining, apparel, brands, e-commerce.
-    keyword_stems: [retail, consumer, restaurant, dining, apparel, brand, e-commerce, footwear, leisure]
+    keyword_stems: [retail, retailer, consumer, restaurant, dining, apparel, brand, branded, e-commerce, footwear, leisure]
     exemplars: [CMG, DKNG, ELF]
 
   - e_code: E-INDL

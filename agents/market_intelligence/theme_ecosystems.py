@@ -456,8 +456,12 @@ def _stem_hit(stem: str, text: str) -> bool:
     """A stem counts only as a WHOLE word, plural allowed (2026-12-11): substring matching put 'Auto Aftermarket,
     Powertrain ...' in AI cloud & datacenter ('power' in 'powertrain') and 'Las Vegas ...' resorts in Energy ('gas' in
     'vegas'). Replayed on the 92 keyword-assigned themes: those 2 change to unassigned, 1 tie re-orders
-    ('Electronic Components & Photonic/Timing Devices for Aerospace' scored 'space' inside 'aerospace')."""
-    return re.search(r"(?<![a-z0-9])" + re.escape(stem) + r"(?:s|es)?(?![a-z0-9])", text) is not None
+    ('Electronic Components & Photonic/Timing Devices for Aerospace' scored 'space' inside 'aerospace').
+    The yaml must therefore list each word FORM meant (banking, retailer, railcar ...): the same day's review replay
+    on all 142 live themes found 4 that had lost their bucket to the strict rule until those forms were added."""
+    # 'utility' also matches 'utilities' (12-11 review): a y-stem takes its -ies plural
+    root = re.escape(stem[:-1]) + r"(?:ys?|ies)" if stem.endswith("y") else re.escape(stem) + r"(?:s|es)?"
+    return re.search(r"(?<![a-z0-9])" + root + r"(?![a-z0-9])", text) is not None
 
 
 def keyword_fallback_ecosystem(
