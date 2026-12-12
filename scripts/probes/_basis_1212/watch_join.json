@@ -1,0 +1,59 @@
+{
+ "stored_rows": 73,
+ "matched_to_minutes": 73,
+ "stored_vs_recomputed_live_median_absdiff": 0.0,
+ "against_flips_on_5pm_basis": 5,
+ "against_flips_on_settle_basis": 9,
+ "flipped_rows": [
+  {
+   "event_date": "2026-12-03",
+   "market": "russell",
+   "direction": "short",
+   "close_z": -0.043,
+   "pm5": 0.01,
+   "settle": -0.042,
+   "verdict": "failure_full",
+   "mix": false
+  },
+  {
+   "event_date": "2026-12-03",
+   "market": "russell",
+   "direction": "short",
+   "close_z": -0.043,
+   "pm5": 0.01,
+   "settle": -0.042,
+   "verdict": "against_unread",
+   "mix": false
+  },
+  {
+   "event_date": "2026-12-03",
+   "market": "wheat",
+   "direction": "long",
+   "close_z": 1.803,
+   "pm5": -0.379,
+   "settle": -0.216,
+   "verdict": "against_unread",
+   "mix": true
+  },
+  {
+   "event_date": "2026-12-04",
+   "market": "copper",
+   "direction": "long",
+   "close_z": 0.429,
+   "pm5": -0.202,
+   "settle": -0.293,
+   "verdict": "against_unread",
+   "mix": false
+  },
+  {
+   "event_date": "2026-12-04",
+   "market": "swiss_franc",
+   "direction": "short",
+   "close_z": -0.135,
+   "pm5": 0.054,
+   "settle": -0.038,
+   "verdict": "against_unread",
+   "mix": false
+  }
+ ]
+}

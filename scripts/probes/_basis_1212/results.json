@@ -1,0 +1,48 @@
+{
+ "market_days": 792,
+ "markets": 40,
+ "days": "2026-11-13..2026-12-11",
+ "contract_mix_days": 101,
+ "contract_mix_markets": [
+  "cocoa",
+  "coffee",
+  "copper",
+  "corn",
+  "cotton",
+  "japanese_yen",
+  "lean_hogs",
+  "live_cattle",
+  "lumber",
+  "natural_gas",
+  "notes_2y",
+  "palladium",
+  "soybean_meal",
+  "swiss_franc",
+  "wheat"
+ ],
+ "clean": {
+  "n": 691,
+  "sign_differs_live_vs_pm5": 70,
+  "sign_differs_live_vs_settle": 80,
+  "median_abs_live_minus_pm5": 0.074,
+  "p90_abs_live_minus_pm5": 0.523
+ },
+ "all": {
+  "n": 792,
+  "sign_differs_live_vs_pm5": 111,
+  "sign_differs_live_vs_settle": 123,
+  "median_abs_live_minus_pm5": 0.092,
+  "p90_abs_live_minus_pm5": 1.004
+ },
+ "flips_by_group_clean": {
+  "crypto": "0/32",
+  "currencies": "11/158",
+  "energies": "9/75",
+  "equities": "4/80",
+  "fixed_income": "17/77",
+  "grains": "4/62",
+  "livestock": "1/12",
+  "metals": "12/96",
+  "softs": "12/99"
+ }
+}
