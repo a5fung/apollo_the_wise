@@ -1,0 +1,8 @@
+SET
+to_char|left|left
+10-16 17:12|'Auto Aftermarket, Powertrain & Preventive Maintenance Services' → E-AIINFRA (keyword)|members=VVV, DAN, PAG | keyword score 2
+10-09 17:09|'Electronics Manufacturing & IT Hardware Distribution Supply Chain' → E-AIINFRA (haiku)|members=FLEX, CDW, ON | 
+10-09 13:14|'Electronics Manufacturing Services (EMS) Providers' → E-INDL (manual_505)|#505 read 2026-10-09: was E-HLTH via a generic keyword stem (removed from theme_ecosystems.yaml)
+09-21 17:18|'Electronics Manufacturing Services (EMS) Providers' → E-HLTH (keyword)|members=CLS, BHE, SANM | keyword score 4
+08-10 17:20|'Electronics Manufacturing & Semiconductor Packaging Supply Chain' → E-AISEMI (haiku)|members=AMKR, SANM, TTMI, AMSC | 
+(5 rows)

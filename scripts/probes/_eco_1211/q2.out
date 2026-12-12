@@ -1,0 +1,101 @@
+SET
+column_name
+assigned_at
+theme_name
+e_code
+method
+(4 rows)
+theme|code
+Aerospace & Industrial Engineered Components Suppliers|E-DEF
+Aerospace & Industrial Motion Components Suppliers|E-DEF
+Aerospace & Industrial Motion/Control Engineered Components|E-DEF
+Agricultural Commodity Processing & Animal Protein/Rendering|E-BIO
+AI-Augmented Business Process Outsourcing & IT Services|E-HLTH
+Alternative Asset Management & Real Estate Finance Rotation|E-REIT
+Alternative Asset Managers (Private Equity & Credit)|E-BANKFIN
+Application Delivery & Web Security Infrastructure Re-Rating|E-SAAS
+Auto Aftermarket, Powertrain & Preventive Maintenance Services|E-AIINFRA
+Aviation Leasing, Rental & Electric Aircraft Aerospace Suppliers|E-DEF
+Biotech & Specialty Healthcare Drug Delivery/Immunology Leaders|E-BIO
+Bitcoin Miners & AI/HPC Data-Center Pivot|E-CRYPTO
+Bitcoin Miners Pivoting to AI/HPC Data Centers|E-CRYPTO
+Brazil/LatAm Macro Risk-On Rotation|E-BANKFIN
+Brazil & Latin America Equities Rally (Energy, Fintech, E-Commerce)|E-BANKFIN
+Brazil Macro Re-Rating: Energy + Financials + Fintech|E-BANKFIN
+Broadband & Telecom Network Infrastructure Equipment|E-COMM
+Building Products & Home Improvement Materials Makers|E-METAL
+Cement, Aggregates & Heavy Construction Materials|E-METAL
+Coal Mining Producers|E-METAL
+Commercial Real Estate Brokerage & Advisory Services|E-BANKFIN
+Companion Animal Healthcare: Diagnostics & Pet Insurance|E-MEDTECH
+Consumer Credit Bureaus & Credit Risk Data|E-BANKFIN
+Customer Experience, Digital Promotions & Commerce Engagement Software|E-SAAS
+Data & Analytics-as-a-Service Providers|E-HLTH
+Data Analytics, Verification & Compliance Information Services|E-SAAS
+Defensive Consumer Staples Rotation|E-CONS
+Defensive Consumer Staples Rotation (Inflation-Driven)|E-CONS
+Digital Identity, Bill Payment & Mobile Software Small-Cap Leaders|E-SAAS
+Discrete, Passive & Low-Power Programmable Semiconductor Components Recovery|E-AISEMI
+Electronic Components & Photonic/Timing Devices for Aerospace & Industrial|E-DEF
+European & UK Global Banks and Insurers|E-BANKFIN
+Financial Compliance & Consumer Credit Fintech Software Leaders|E-BANKFIN
+Firearms & Ammunition Consumer Defense Products|E-DEF
+For-Profit Education & Career Training Providers|E-HLTH
+Frontier AI Model & Conversational AI Software|E-SAAS
+Global IT Services Outsourcing & Digital Transformation Consulting|E-HLTH
+Government & Commercial Management Consulting Services|E-HLTH
+Government Services Contractors: Defense Engineering & Benefits Administration|E-DEF
+Home Improvement Retail & Residential Repair/Remodel Products|E-CONS
+Home Security & Cyber/Identity Protection Subscription Services|E-CYBR
+Las Vegas & Macau Destination Resort and Live Entertainment Venues|E-ENER
+Latin America Consumer & Infrastructure Equities (Brazil/LatAm Rally)|E-CONS
+Leisure, Hospitality & Travel Cyclical Recovery|E-CONS
+Management Consulting & Research Advisory Services|E-HLTH
+Medical Device Mean-Reversion & Rotation Recovery|E-MEDTECH
+Mobility Technology & Autonomous Perception Platforms|E-ROBOT
+Mortgage Origination & Homeownership Finance Platforms|E-REIT
+Non-Alcoholic Beverage Brands & Bottlers|E-CONS
+Non-Traded Direct Lending BDCs (Private Credit)|E-BANKFIN
+Offshore Energy Services & Engineering Support|E-ENER
+Offshore IT Services & Digital Engineering Outsourcers|E-INDL
+Online Real Estate Listings Marketplaces|E-REIT
+Online Real Estate Marketplaces & Agent Platforms|E-REIT
+Online Real Estate Marketplaces & Local Listings Platforms|E-REIT
+Ophthalmology Therapeutics & Eye Health Devices|E-BIO
+Optical Networking Components & InP Substrates|E-AIINFRA
+Organizational & Management Consulting Services Recovery|E-HLTH
+Packaged Food, Agri-Inputs & Consumer Staples Rotation|E-CONS
+Pawn Lending & Specialty Metals Cyclicals|E-METAL
+Pawn Lending & Specialty Metals Small-Cap Laggards|E-BANKFIN
+Peripheral Nerve & Neuro-Focused Healthcare Innovators|E-HLTH
+Pet Insurance & Companion Animal Care Spending|E-MEDTECH
+Precision Oncology Targeted Therapy & Liquid Biopsy Diagnostics|E-MEDTECH
+Private Equity & Alternative Asset Management Platforms|E-SAAS
+Professional Advisory & Business Services|E-HLTH
+Protein & Wellness Nutrition Consumer Brands|E-CONS
+Quantum Computing & Memory Chip Momentum|E-AISEMI
+Quantum Computing & Memory Chip Momentum Extension|E-AISEMI
+Rail & Aerospace Engineered Components and Alloys|E-DEF
+Rare Earth & Nuclear Energy Materials Supply Chain|E-ENER
+Residential Building Materials & Construction Products Suppliers|E-METAL
+Risk Data, Credit & Underwriting Analytics Information Services|E-SAAS
+Satellite & Network Infrastructure Services (Broadband, CDN, PNT)|E-DEF
+Security & Public Safety Systems (Home Security, Cameras, Body Armor)|E-CYBR
+Semiconductor Design, Test & Assembly Enablement Tools|E-AISEMI
+Semiconductor Test, Yield & Assembly Supply Chain|E-AISEMI
+Specialty Pharma & Long-Term Care Pharmacy Services|E-HLTH
+Specialty Retail Short-Squeeze Momentum Basket|E-CONS
+Staffing & Employment Screening Services|E-HLTH
+Technology Intellectual Property Licensing|E-REIT
+Testing, Inspection, Compliance & Legal Services Platforms|E-MEDTECH
+Timeshare, Casino Gaming & Leisure Venue Operators|E-CONS
+Timeshare, Theme Parks & Casino Gaming Leisure Operators|E-CONS
+Traditional Staffing & Talent Placement Services|E-HLTH
+Travel & Hospitality Lodging Brand Franchisors Rotation|E-CONS
+Uniform & Facility Services Rental Providers|E-HLTH
+US-China Tariff Truce — Consumer Goods & Digital Beneficiaries|E-CONS
+Vehicle Auction, Hardware Merchandising & LTL Freight Services Compounders|E-TRANS
+Vertical Commerce & Tax/Payments Software-Fintech Platforms|E-SAAS
+Vertical Industry Infrastructure & Insurance Software|E-SAAS
+Water Management & Treatment with Freight Logistics Brokers|E-TRANS
+(92 rows)

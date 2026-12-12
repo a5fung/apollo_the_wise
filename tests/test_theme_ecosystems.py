@@ -1123,3 +1123,17 @@ def test_a_generic_word_no_longer_files_a_theme_in_the_wrong_bucket(name, wrong)
 def test_a_real_healthcare_services_name_still_files_as_healthcare():
     assert keyword_fallback_ecosystem("Hospital & Managed Care Operators", "", [])[0] == "E-HLTH"
     assert keyword_fallback_ecosystem("EMS Contract Manufacturing", "", [])[0] == "E-INDL"
+
+
+def test_keyword_stems_match_whole_words_only_2026_12_11():
+    """'power' inside 'Powertrain' put an auto-parts theme in AI cloud & datacenter; 'gas' inside 'Vegas' put casino
+    resorts in Energy. A stem now counts only as a whole word (plural allowed)."""
+    from agents.market_intelligence import theme_ecosystems as te
+    ecos = te.get_ecosystems()
+    code, _ = te.keyword_fallback_ecosystem("Auto Aftermarket, Powertrain & Preventive Maintenance Services", "", [], ecos)
+    assert code != "E-AIINFRA"
+    code, _ = te.keyword_fallback_ecosystem("Las Vegas & Macau Destination Resort and Live Entertainment Venues", "", [], ecos)
+    assert code != "E-ENER"
+    assert te.keyword_fallback_ecosystem("AI Datacenter Power & Cooling", "", [], ecos)[0] == "E-AIINFRA"
+    assert te.keyword_fallback_ecosystem("Natural Gas Producers", "", [], ecos)[0] == "E-ENER"
+    assert te._stem_hit("chip", "ai chips") and not te._stem_hit("gas", "las vegas")

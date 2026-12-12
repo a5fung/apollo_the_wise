@@ -21,6 +21,8 @@
 # IT-services and business-services themes to E-HLTH; "infrastructure" sent data storage to E-INDL; "platform"
 # sent alternative asset managers to E-SAAS. Removed. With no specific stem a theme lands in E-UNASSIGNED
 # (the triage lane), which is the honest answer when Haiku abstains.
+# ⚠ WHOLE WORDS (2026-12-11): a stem now matches only as a whole word, plural allowed — 'power' had filed
+# 'Auto Aftermarket, Powertrain ...' under AI cloud & datacenter and 'gas' had filed 'Las Vegas ...' resorts under Energy.
 
 version: 1
 

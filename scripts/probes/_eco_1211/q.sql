@@ -1,0 +1,2 @@
+SET default_transaction_read_only = on;
+SELECT to_char(created_at AT TIME ZONE 'America/New_York','MM-DD HH24:MI'), left(summary,250), left(detail::text,900) FROM mi_audit_log WHERE event_type='theme_ecosystem_assigned' AND (summary ILIKE '%Auto Aftermarket%' OR detail::text ILIKE '%Auto Aftermarket%' OR summary ILIKE '%Electronics Manufacturing%' OR detail::text ILIKE '%Electronics Manufacturing%') ORDER BY created_at DESC LIMIT 6;

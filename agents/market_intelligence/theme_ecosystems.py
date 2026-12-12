@@ -39,6 +39,7 @@ routes own the writes).
 from __future__ import annotations
 
 import logging
+import re
 from pathlib import Path
 from typing import Any
 
@@ -449,6 +450,14 @@ the single chosen `e_code`."""
     return e_code
 
 
+def _stem_hit(stem: str, text: str) -> bool:
+    """A stem counts only as a WHOLE word, plural allowed (2026-12-11): substring matching put 'Auto Aftermarket,
+    Powertrain ...' in AI cloud & datacenter ('power' in 'powertrain') and 'Las Vegas ...' resorts in Energy ('gas' in
+    'vegas'). Replayed on the 92 keyword-assigned themes: those 2 change to unassigned, 1 tie re-orders
+    ('Electronic Components & Photonic/Timing Devices for Aerospace' scored 'space' inside 'aerospace')."""
+    return re.search(r"(?<![a-z0-9])" + re.escape(stem) + r"(?:s|es)?(?![a-z0-9])", text) is not None
+
+
 def keyword_fallback_ecosystem(
     name: str,
     description: str,
@@ -479,9 +488,9 @@ def keyword_fallback_ecosystem(
             s = str(stem).lower() if stem else ""
             if not s:
                 continue
-            if s in name_l:
+            if _stem_hit(s, name_l):
                 score += _NAME_STEM_WEIGHT
-            elif s in desc_l:
+            elif _stem_hit(s, desc_l):
                 score += _DESC_STEM_WEIGHT
         exemplars = {str(x).upper() for x in (e.get("exemplars") or [])}
         score += _EXEMPLAR_WEIGHT * len(members & exemplars)
