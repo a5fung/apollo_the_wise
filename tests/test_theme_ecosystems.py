@@ -356,6 +356,8 @@ def _mock_db(monkeypatch, existing=None):
     from agents.market_intelligence import db as db_mod
     mocks = {
         "get_all_theme_ecosystems": AsyncMock(return_value=dict(existing or {})),
+        "get_theme_ecosystem_rows": AsyncMock(return_value=[
+            {"theme_name": k, "e_code": v, "method": "haiku"} for k, v in (existing or {}).items()]),
         "get_sectors_batch": AsyncMock(return_value={}),
         "upsert_theme_ecosystem": AsyncMock(),
         "log_audit_event": AsyncMock(),
@@ -1137,3 +1139,48 @@ def test_keyword_stems_match_whole_words_only_2026_12_11():
     assert te.keyword_fallback_ecosystem("AI Datacenter Power & Cooling", "", [], ecos)[0] == "E-AIINFRA"
     assert te.keyword_fallback_ecosystem("Natural Gas Producers", "", [], ecos)[0] == "E-ENER"
     assert te._stem_hit("chip", "ai chips") and not te._stem_hit("gas", "las vegas")
+
+
+class TestProvisionalRetry796:
+    """#796: keyword / unassigned rows are re-asked of the AI classifier each night; others never."""
+
+    def _setup(self, monkeypatch, rows, answer):
+        mocks = _mock_db(monkeypatch, existing={r["theme_name"]: r["e_code"] for r in rows})
+        mocks["get_theme_ecosystem_rows"].return_value = rows
+        haiku = AsyncMock(side_effect=answer)
+        monkeypatch.setattr(te, "_assign_via_haiku", haiku)
+        return mocks, haiku
+
+    @pytest.mark.asyncio
+    async def test_keyword_row_is_replaced_by_haiku_and_audited(self, monkeypatch):
+        rows = [{"theme_name": "Auto Aftermarket, Powertrain", "e_code": "E-AIINFRA", "method": "keyword"},
+                {"theme_name": "Hand Fixed", "e_code": "E-CONS", "method": "manual_eco_1211"},
+                {"theme_name": "Haiku Done", "e_code": "E-CYBR", "method": "haiku"}]
+        themes = [{"name": r["theme_name"], "tickers": ["AZO"], "stage": "Nascent"} for r in rows]
+        mocks, haiku = self._setup(monkeypatch, rows, lambda *a, **k: "E-CONS")
+        res = await te.ensure_theme_ecosystems(themes)
+        assert haiku.await_count == 1                                   # only the keyword row
+        mocks["upsert_theme_ecosystem"].assert_awaited_once_with("Auto Aftermarket, Powertrain", "E-CONS", "haiku")
+        assert "haiku retry, was keyword E-AIINFRA" in mocks["log_audit_event"].await_args.kwargs["summary"]
+        assert [r["theme_name"] for r in res] == ["Auto Aftermarket, Powertrain"]
+
+    @pytest.mark.asyncio
+    async def test_abstain_or_error_leaves_the_row_and_no_llm_means_no_retry(self, monkeypatch):
+        rows = [{"theme_name": "Vague Cohort", "e_code": "E-UNASSIGNED", "method": "unassigned"}]
+        themes = [{"name": "Vague Cohort", "tickers": [], "stage": "Nascent"}]
+        mocks, haiku = self._setup(monkeypatch, rows, lambda *a, **k: None)
+        assert await te.ensure_theme_ecosystems(themes) == []
+        assert mocks["upsert_theme_ecosystem"].await_count == 0
+        mocks, haiku = self._setup(monkeypatch, rows, RuntimeError("api down"))
+        assert await te.ensure_theme_ecosystems(themes) == []
+        mocks, haiku = self._setup(monkeypatch, rows, lambda *a, **k: "E-CONS")
+        assert await te.ensure_theme_ecosystems(themes, use_llm=False) == [] and haiku.await_count == 0
+
+    @pytest.mark.asyncio
+    async def test_births_come_first_inside_the_cap(self, monkeypatch):
+        rows = [{"theme_name": f"Kw {i}", "e_code": "E-INDL", "method": "keyword"} for i in range(3)]
+        themes = [{"name": "Newborn", "tickers": [], "stage": "Nascent"}] + [
+            {"name": r["theme_name"], "tickers": [], "stage": "Nascent"} for r in rows]
+        mocks, haiku = self._setup(monkeypatch, rows, lambda *a, **k: "E-CONS")
+        res = await te.ensure_theme_ecosystems(themes, max_llm_calls=2)
+        assert haiku.await_count == 2 and [r["theme_name"] for r in res] == ["Newborn", "Kw 0"]

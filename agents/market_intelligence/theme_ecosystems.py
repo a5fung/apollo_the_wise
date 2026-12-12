@@ -137,6 +137,8 @@ _KEYWORD_MIN_SCORE = 2.0
 # remainder falls to the deterministic keyword path (and the nightly hook
 # retries unmapped names next run). The backfill script raises this.
 _MAX_HAIKU_PER_RUN = 25
+# #796: rows the nightly hook re-asks the AI classifier about (provisional), births first in the same cap.
+_PROVISIONAL_METHODS = frozenset({"keyword", "unassigned"})
 
 
 # ═════════════════════════════════════════════════════════════════════════
@@ -557,12 +559,14 @@ async def ensure_theme_ecosystems(
     max_llm_calls: int = _MAX_HAIKU_PER_RUN,
 ) -> list[dict]:
     """Assign every UNMAPPED (no mi_theme_ecosystems row) non-Retired theme in
-    `themes` to an ecosystem; upsert + audit each unless dry_run.
+    `themes` to an ecosystem; upsert + audit each unless dry_run. Since #796
+    (2026-12-11) a keyword / unassigned row is provisional: the AI classifier
+    retries it each run (after births, same cap) and a real answer replaces it.
 
     Called from run_theme_engine after _save_themes (births get mapped at
     birth; renames self-heal next run) and from the backfill script. Already
-    mapped names are never re-assigned (the mapping is stable — re-mapping is
-    an operator action via the backfill script / SQL).
+    mapped haiku / manual / operator_fix names are never re-assigned (re-mapping
+    those is an operator action via the backfill script / SQL).
 
     Returns the assignment records (used by the backfill script's report).
     DB errors propagate — the run_theme_engine hook wraps this call.
@@ -587,13 +591,31 @@ async def ensure_theme_ecosystems(
             seen.add(t["name"])
             deduped.append(t)
     todo = deduped
-    if not todo:
+    # #796 (operator 12-11 "ok"): a keyword / unassigned row is PROVISIONAL — every misfiled live theme found on
+    # 12-11 (5 of 142) came from the sticky keyword fallback. Each night the AI classifier retries those rows (after
+    # the births, inside the same call cap); a real answer replaces the row, an abstain or error leaves it as it is.
+    # Manual / operator_fix / haiku rows are never touched.
+    retry: list[dict] = []
+    if use_llm:
+        try:
+            prov = {r["theme_name"]: r for r in await _db.get_theme_ecosystem_rows()
+                    if r.get("method") in _PROVISIONAL_METHODS}
+        except Exception as e:  # loud-ok: the retry is an extra; births still map
+            logger.warning(f"[theme ecosystems] provisional-row read failed — no retry tonight: {e}")
+            prov = {}
+        seen_r: set[str] = set()
+        for t in themes:
+            n = (t.get("name") or "").strip()
+            if n in prov and n not in seen_r and t.get("stage") != "Retired":
+                seen_r.add(n)
+                retry.append({**t, "_prev": prov[n]})
+    if not todo and not retry:
         return []
 
     # Sector context for the Haiku prompt — best-effort, advisory input only.
     sectors: dict[str, str] = {}
     try:
-        all_members = sorted({tk for t in todo for tk in (t.get("tickers") or [])})
+        all_members = sorted({tk for t in todo + retry for tk in (t.get("tickers") or [])})
         if all_members:
             sectors = await _db.get_sectors_batch(all_members)
     except Exception as e:
@@ -617,6 +639,29 @@ async def ensure_theme_ecosystems(
             summary=f"'{t['name']}' → {res['e_code']} ({res['method']})",
             detail=(f"members={', '.join((t.get('tickers') or [])[:20])} | "
                     f"{res.get('detail', '')}"),
+        )
+    for t in retry:
+        if llm_budget <= 0:
+            break
+        llm_budget -= 1
+        prev = t.pop("_prev")
+        try:
+            e_code = await _assign_via_haiku(t, get_ecosystems(), sectors)
+        except Exception as e:  # loud-ok: the row stays as it is; retried next night
+            logger.warning(f"[theme ecosystems] Haiku retry failed for '{t['name']}': {type(e).__name__}: {e}")
+            continue
+        if not e_code:
+            continue
+        record = {"theme_name": t["name"], "e_code": e_code, "method": "haiku", "llm_attempted": True,
+                  "detail": f"retry of {prev.get('method')} {prev.get('e_code')}", "dry_run": dry_run}
+        results.append(record)
+        if dry_run:
+            continue
+        await _db.upsert_theme_ecosystem(t["name"], e_code, "haiku")
+        await _db.log_audit_event(
+            THEME_ECOSYSTEM_ASSIGNED,
+            summary=f"'{t['name']}' → {e_code} (haiku retry, was {prev.get('method')} {prev.get('e_code')})",
+            detail=f"members={', '.join((t.get('tickers') or [])[:20])} | #796 provisional retry",
         )
     n_llm = sum(1 for r in results if r["method"] == "haiku")
     n_un = sum(1 for r in results if r["e_code"] == E_UNASSIGNED)
