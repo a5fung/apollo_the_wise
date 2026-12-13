@@ -3395,6 +3395,13 @@ Recorded: ONT 2026-11-05 added to `docs/methodology/operator_labelled_eps.md` (a
 - Read ("needs tight days" counted as maybe): A+ 3 of 6 ok, B/C 1 of 6 ok. Running (2 sheets): A+ 7 of 12 ok, B/C 1 of 12 ok. (QLYS and OKTA were on both sheets: QLYS ok both times, OKTA ok then maybe.)
 - Recurring reason in his words: the base is not tight yet ("needs tight days", "wide bars") — 3 of the 12, one an A+ (PANW). Feeds #720's monthly review; no rule change from one sheet (CHANGE_PROCESS).
 
+## 2026-12-13 — weekly breakout grade sheet 3 (week of 12-07), his grades (chat, #717 review)
+- Sheet: `scripts/probes/_717_weekly_sheet_1212/sheet_week_1207.png`, drawn blind by the frozen README rule (seed 1212, names from sheets 1-2 excluded); key hash committed before grading (6332f491) and verified at unblind (sha256 7bf5e8b5…).
+- His words, verbatim: "1 no, need to tighten, just came up from bottom / 2. no, same, just came all the way up, need tight days to settle / 3. maybe, last day is a wider red bar, few more days would be better / 4. no, huge gap up then multiple red bars, wide ranges, went back up with no tight ddays / 5 maybe, need more days / 6 no, higher lows still building, very short term down, few more days / 7 no, choppy with lots of big gaps / 8 no, wide and choppy / 9 ok / 10 maybe but needs to tighten first / 11 no / 12 maybe but need few more days first"
+- Unblinded: #1 ERAS A+ no · #2 HLF C no · #3 FROG A+ maybe · #4 SLS A+ no · #5 VOR C maybe · #6 WING B no · #7 MYGN C no · #8 CGON A+ no · #9 LBRX C ok · #10 ZS A+ maybe · #11 ARQQ C no · #12 NTSK A+ maybe.
+- Read: A+ 0 of 6 ok (3 maybe, 3 no), B/C 1 of 6 ok (LBRX; 1 maybe, 4 no). Running (3 sheets): A+ 7 of 18 ok, B/C 2 of 18 ok.
+- Recurring reason in his words: not tight yet / needs more days ("need to tighten", "need tight days to settle", "few more days") — 8 of the 12, all four A+ maybes and two A+ no's among them. Feeds #720's monthly review; no rule change from one sheet (CHANGE_PROCESS).
+
 ## 2026-12-05 — rally-page Add does not pull a name out of another live theme (his ruling, #793)
 - The question: FFIV was listed on the 12-04 cyber rally pages but got no Add because it already sits in another live theme ('Application Delivery & Web Security Infrastructure Re-Rating'). Should Add be able to move a name that sits in another live theme?
 - His answer: "No". The Add checks stay as built; the page keeps showing where such a name sits. The former-member Add build (branch worktree-wf_cccd3407-5e0-1) is not merged.
