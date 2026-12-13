@@ -1,26 +1,14 @@
 [
   {
-    "id": 314,
+    "id": 738,
     "status": "deployed"
-  },
-  {
-    "id": 519,
-    "status": "in_progress"
-  },
-  {
-    "id": 594,
-    "status": "in_progress"
   },
   {
     "id": 710,
     "status": "blocked"
   },
   {
-    "id": 727,
-    "status": "deployed"
-  },
-  {
-    "id": 730,
+    "id": 789,
     "status": "deployed"
   },
   {
@@ -28,7 +16,19 @@
     "status": "deployed"
   },
   {
-    "id": 738,
+    "id": 594,
+    "status": "in_progress"
+  },
+  {
+    "id": 794,
+    "status": "deployed"
+  },
+  {
+    "id": 519,
+    "status": "in_progress"
+  },
+  {
+    "id": 730,
     "status": "deployed"
   },
   {
@@ -36,19 +36,19 @@
     "status": "deployed"
   },
   {
-    "id": 789,
-    "status": "in_progress"
-  },
-  {
-    "id": 794,
-    "status": "pending"
+    "id": 796,
+    "status": "deployed"
   },
   {
     "id": 795,
     "status": "deployed"
   },
   {
-    "id": 796,
-    "status": "pending"
+    "id": 727,
+    "status": "deployed"
+  },
+  {
+    "id": 314,
+    "status": "deployed"
   }
 ]
