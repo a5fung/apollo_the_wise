@@ -1,0 +1,42 @@
+SET
+column_name
+dead_stop_order_id
+dead_stop_price
+dead_stop_recorded_at
+dead_stop_status
+entry_shares
+exit_rule
+exits
+hard_stop
+remaining_shares
+status
+stop_order_id
+stop_price
+(12 rows)
+ERROR:  relation "mi_minute_bars" does not exist
+LINE 1: SELECT min(low), max(high) FROM mi_minute_bars WHERE ticker=...
+                                        ^
+ERROR:  column "order_id" does not exist
+LINE 1: SELECT order_id, purpose, status, stop_price, time_in_force,...
+               ^
+HINT:  Perhaps you meant to reference the column "mi_live_orders.trade_id".
+id|event_type|timezone|left
+100855|breakout_v1_missed_by_slots|2026-12-09 15:55:10.631727|AGIO: broke out at 09:35 ET (#206 by pick model score -7.00; no free slot — held since 09:36 ET) and never got a paper slot today — would have bought $32.60 with the stop at $32.05 (slots_full)
+100880|dead_stop_price_preserved|2026-12-09 16:00:39.825778|trade #3123 [paper]: dead stop c19d5878 (status=OrderStatus.EXPIRED) preserved at $30.18 for the #600 floor
+100881|stop_order_id_changed|2026-12-09 16:00:39.828932|trade #3123 [paper]: stop_order_id=NULL (reason=cancel_or_reject_null)
+100886|stop_breach_sale_deferred_extended_hours|2026-12-09 16:05:06.284111|ARQT: stop $30.18 refused as above the market outside the regular session — no sale queued; the stop is retried at the next pass
+100888|stop_breach_sale_deferred_extended_hours|2026-12-09 16:05:06.482744|ARQT: stop $30.18 refused as above the market outside the regular session — no sale queued; the stop is retried at the next pass
+100901|order_status_reconciled|2026-12-09 16:15:00.126893|ARQT order=c19d5878: new -> expired (paper)
+100914|stop_update_started|2026-12-09 16:20:00.163986|ARQT: $30.18 → $30.18 (270 of 270 after 0 held)
+100915|stop_update_retry_triggered|2026-12-09 16:20:00.199809|ARQT: place_stop_order raised on first attempt — APIError — retrying in 3s
+100916|stop_breach_sale_deferred_extended_hours|2026-12-09 16:20:03.274294|ARQT: stop $30.18 refused as above the market outside the regular session — no sale queued; the stop is retried at the next pass
+100917|stop_order_id_changed|2026-12-09 16:20:03.277451|trade #3123 [paper]: stop_order_id=NULL (reason=stop_update_failed)
+100918|stop_update_failed|2026-12-09 16:20:03.278451|ARQT: retry also failed — position naked, APIError
+100919|naked_position_detected|2026-12-09 16:20:03.27932|ARQT: stop_order_id cleared; sync_positions will remediate
+101046|anomaly_detected|2026-12-09 16:27:00.104954|L1 naked_position
+101053|breakout_pp_day0_facts|2026-12-09 16:45:02.052409|ARQT #3123: breakout-day facts recorded (fill minute 6, open, peak 31.46)
+101417|stop_order_id_changed|2026-12-09 21:00:00.276891|trade #3123 [paper]: stop_order_id=1dc5bf04-5ef8-4cac-ba9e-e4323a003f36 (reason=sync_remediation)
+101425|stop_order_id_changed|2026-12-10 04:00:01.306752|trade #3123 [paper]: stop_order_id=NULL (reason=cancel_or_reject_null)
+101522|stop_order_id_changed|2026-12-10 09:00:00.22147|trade #3123 [paper]: stop_order_id=5d42a720-9a03-4007-8111-d9c02b3b0698 (reason=stop_ack_timeout)
+101523|stop_ack_timeout_remediated|2026-12-10 09:00:00.224204|ARQT #3123: stop-ACK timeout (filled_at 09:36:14 ET, stop_order_id NULL >30s); fallback stop placed at $30.18 order=5d42a720-9a03-4007-8111-d9c02b3b0698
+(18 rows)

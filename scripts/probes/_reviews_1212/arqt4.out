@@ -1,0 +1,4 @@
+SET
+id|event_type|timezone|left|left
+101425|stop_order_id_changed|2026-12-10 04:00:01.306752|trade #3123 [paper]: stop_order_id=NULL (reason=cancel_or_reject_null)|{"trade_id": 3123, "account_mode": "paper", "new_id": null, "reason": "cancel_or_reject_null"}
+(1 row)

@@ -1,0 +1,4 @@
+SET
+id|event_type|et|left|left
+100919|naked_position_detected|2026-12-09 16:20:03.27932|ARQT: stop_order_id cleared; sync_positions will remediate|{"trade_id": 3123, "ticker": "ARQT", "stop_price": 30.18, "remaining_shares": 270.0, "source": "update_stop"}
+(1 row)

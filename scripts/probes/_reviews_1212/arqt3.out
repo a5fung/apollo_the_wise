@@ -1,0 +1,11 @@
+SET
+status|entry_shares|remaining_shares|stop_price|exit_rule|left
+closed|270|0|30.18|breakout_pp|[{"pnl": -164.69999999999985, "time": "2026-12-10T16:28:35.941446+00:00", "price": 30.17, "reason": "stop_hit", "shares": 270, "source": "websocket", "attempt": 1}]
+(1 row)
+id|trade_id|alpaca_order_id|ticker|side|order_type|qty|stop_price|limit_price|status|filled_qty|filled_avg_price|submitted_at|filled_at|cancelled_at|raw_response|purpose|exit_reason
+596|3123|cabd67c9-d254-4a3b-864f-1aeb7f95c44d|ARQT|buy|limit|270||30.87|filled|270|30.78|2026-12-09 14:36:10.791612+00|2026-12-09 14:37:00.059395+00||{"id": "cabd67c9-d254-4a3b-864f-1aeb7f95c44d", "qty": 270.0, "legs": [{"id": "c19d5878-b1fc-4be6-8eee-c23b62d841aa", "qty": 270.0, "legs": [], "side": "sell", "type": "stop", "status": "held", "symbol": "ARQT", "filled_at": null, "created_at": "2026-12-09T14:36:10.773369+00:00", "filled_qty": 0.0, "stop_price": 30.18, "limit_price": null, "order_class": "oto", "client_order_id": "e6c836f0-0d98-4f62-b665-1508bf654198", "filled_avg_price": null}], "side": "buy", "type": "limit", "status": "pending_new", "symbol": "ARQT", "filled_at": null, "created_at": "2026-12-09T14:36:10.773369+00:00", "filled_qty": 0.0, "stop_price": null, "limit_price": 30.87, "order_class": "oto", "client_order_id": "apollo_paper_breakout_v1_ARQT_1796826970755", "filled_avg_price": null}||
+597|3123|c19d5878-b1fc-4be6-8eee-c23b62d841aa|ARQT|sell|stop|270|30.18||expired|0||2026-12-09 14:36:10.792404+00||2026-12-09 21:15:00.125806+00|{"parent_entry_order": "cabd67c9-d254-4a3b-864f-1aeb7f95c44d"}|stop_loss|stop_hit
+(2 rows)
+id|event_type|timezone|left|left
+101417|stop_order_id_changed|2026-12-09 21:00:00.276891|trade #3123 [paper]: stop_order_id=1dc5bf04-5ef8-4cac-ba9e-e4323a003f36 (reason=sync_remediation)|{"trade_id": 3123, "account_mode": "paper", "new_id": "1dc5bf04-5ef8-4cac-ba9e-e4323a003f36", "reason": "sync_remediation"}
+(1 row)
