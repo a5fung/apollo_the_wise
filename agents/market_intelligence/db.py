@@ -21518,6 +21518,7 @@ _COT_FAMILY_DDL = """
         judged_at        TIMESTAMPTZ,
         updated_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
         bond_close       JSONB,                       -- 2026-12-06: 10-year notes' close on a CPI / PCE / ISM prices / FOMC day; display only
+        settle_check     JSONB,                       -- 2026-12-12 (#727): next-day audit of the 5 pm close vs the settlement; record only
         PRIMARY KEY (event_date, event_type, market)
     );
 """
@@ -21525,4 +21526,5 @@ _COT_FAMILY_DDL = """
 # ADD COLUMN IF NOT EXISTS on the family's own table only: idempotent, nothing dropped or rewritten.
 _COT_FAMILY_COLUMNS_DDL = """
     ALTER TABLE mi_cot_news_watch ADD COLUMN IF NOT EXISTS bond_close JSONB;
+    ALTER TABLE mi_cot_news_watch ADD COLUMN IF NOT EXISTS settle_check JSONB;
 """

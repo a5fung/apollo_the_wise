@@ -214,7 +214,8 @@ def test_the_column_is_added_idempotently_to_the_familys_own_table_at_init():
     import re
     from agents.market_intelligence import db
     stmts = [s.strip() for s in db._COT_FAMILY_COLUMNS_DDL.split(";") if s.strip()]
-    assert stmts == ["ALTER TABLE mi_cot_news_watch ADD COLUMN IF NOT EXISTS bond_close JSONB"]
+    assert stmts == ["ALTER TABLE mi_cot_news_watch ADD COLUMN IF NOT EXISTS bond_close JSONB",
+                     "ALTER TABLE mi_cot_news_watch ADD COLUMN IF NOT EXISTS settle_check JSONB"]   # 12-12 (#727)
     assert re.search(r"^\s+bond_close\s+JSONB,", db._COT_FAMILY_DDL, re.M)          # a new install has it too
 
 

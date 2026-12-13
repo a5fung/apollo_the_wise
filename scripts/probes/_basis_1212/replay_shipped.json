@@ -1,0 +1,59 @@
+{
+ "rows_replayed": 73,
+ "minute_source": 73,
+ "flips": [
+  {
+   "event_date": "2026-12-03",
+   "market": "russell",
+   "verdict": "failure_full",
+   "stored_z": -0.043,
+   "shipped_z": 0.01,
+   "source": "5 pm minute",
+   "flips": true
+  },
+  {
+   "event_date": "2026-12-03",
+   "market": "russell",
+   "verdict": "against_unread",
+   "stored_z": -0.043,
+   "shipped_z": 0.01,
+   "source": "5 pm minute",
+   "flips": true
+  },
+  {
+   "event_date": "2026-12-03",
+   "market": "wheat",
+   "verdict": "against_unread",
+   "stored_z": 1.803,
+   "shipped_z": -0.379,
+   "source": "5 pm minute",
+   "flips": true
+  },
+  {
+   "event_date": "2026-12-04",
+   "market": "copper",
+   "verdict": "against_unread",
+   "stored_z": 0.429,
+   "shipped_z": -0.202,
+   "source": "5 pm minute",
+   "flips": true
+  },
+  {
+   "event_date": "2026-12-04",
+   "market": "swiss_franc",
+   "verdict": "against_unread",
+   "stored_z": -0.135,
+   "shipped_z": 0.054,
+   "source": "5 pm minute",
+   "flips": true
+  }
+ ],
+ "audit_pair_pm5_vs_settle": {
+  "market_days": 792,
+  "disagree": 89,
+  "disagree_pct": 11.2,
+  "of_which_contract_mix": 25,
+  "of_which_near_flat_|pm5|<0.2": 60,
+  "clean_and_not_flat": 13
+ }
+}

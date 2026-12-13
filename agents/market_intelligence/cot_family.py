@@ -552,7 +552,8 @@ def detect(market: str, direction: str, feat: Optional[dict], events: list[str],
 
 
 def friday_confirmation(market: str, direction: str, bars: list[tuple], report_date: date, release_day: date,
-                        events_by_day: dict[date, list[str]], z_by_day: dict[date, dict[str, float]]) -> Optional[dict]:
+                        events_by_day: dict[date, list[str]], z_by_day: dict[date, dict[str, float]],
+                        minutes: Optional[list[tuple]] = None) -> Optional[dict]:
     """A set up that COMPLETED in this report: was there a live failure day (N1 or C1) from the Wednesday after the
     report Tuesday through the release day? The LAST such day whose stop has not already been closed through.
     None when there is none (a failure already stopped out is not an alert)."""
@@ -564,7 +565,8 @@ def friday_confirmation(market: str, direction: str, bars: list[tuple], report_d
         day = b[0]
         if not (start <= day <= release_day):
             continue
-        hit = detect(market, direction, features_at(bars, day), events_by_day.get(day, []), z_by_day.get(day, {}))
+        feat = close_feat(bars, minutes, day, market) if minutes else features_at(bars, day)   # #727 12-12: 5 pm to 5 pm
+        hit = detect(market, direction, feat, events_by_day.get(day, []), z_by_day.get(day, {}))
         if hit is None:
             continue
         later = [c for d, c in closes.items() if day < d <= release_day]
@@ -1421,7 +1423,7 @@ def _watch_row(ev: dict, market: str, direction: str, level: str, report_date: d
             "release_et": ev.get("release_et"), "direction": direction, "level": level, "report_date": report_date,
             "read": read, "crowd_outcome": "", "series": [], "forecast_seen_at": None, "news_class": None,
             "surprise_z": None, "first_minute": None, "close_z": None, "close_against": None, "verdict": None,
-            "strict": None, "alerted": None, "judged_at": None, "bond_close": None}
+            "strict": None, "alerted": None, "judged_at": None, "bond_close": None, "settle_check": None}
 
 
 # ── The bond reaction (2026-12-06, RECORD + DISPLAY ONLY). On a US inflation / Fed day, how the 10-Year Note closed: the
@@ -1435,32 +1437,74 @@ BOND_MARKET = "notes_10y"
 
 NOTES_CLOSE_MINUTE = time(16, 59)     # #727 (7), his 12-10 ruling: the notes' close = the 16:59 ET minute bar's close
 NOTES_CLOSE_LOOKBACK = time(16, 45)   # a thin minute: the last bar starting 16:45-16:59 stands in for it
+# #727, his 12-12 ruling ("5pm"): EVERY market's close is read 5 pm to 5 pm — the last 1-minute bar starting at or
+# before 16:59 ET on the day, against the same on the previous session. A market that stops trading earlier (grains and
+# livestock ~14:20 ET, sugar 13:00 ET) takes its own last trade; a day with no bar from 12:30 ET on keeps the daily bar.
+CLOSE_LOOKBACK = time(12, 30)
+SETTLE_AUDIT_FROM = date(2026, 12, 14)   # the first session judged on the 5 pm basis (deployed Sat 12-12): older rows were
+                                         # judged on the old mixed read, so the audit would blame the new read for them
+CLOSE_SOURCE_MINUTE = "5 pm minute"
+CLOSE_SOURCE_DAILY = "daily bar"
 
 
-def _late_minute_close(minutes: list[tuple], day: date) -> Optional[float]:
-    """The close of the last 1-minute bar starting 16:45-16:59 ET on `day` (the 16:59 bar when present), else None."""
+def _lookback(market: Optional[str]) -> time:
+    return NOTES_CLOSE_LOOKBACK if market in (None, BOND_MARKET) else CLOSE_LOOKBACK
+
+
+def _late_minute_close(minutes: list[tuple], day: date, lookback: time = NOTES_CLOSE_LOOKBACK) -> Optional[float]:
+    """The close of the last 1-minute bar starting `lookback`-16:59 ET on `day`, else None."""
     late = [b for b in minutes or [] if b[0].astimezone(_ET).date() == day
-            and NOTES_CLOSE_LOOKBACK <= b[0].astimezone(_ET).time() <= NOTES_CLOSE_MINUTE]
+            and lookback <= b[0].astimezone(_ET).time() <= NOTES_CLOSE_MINUTE]
     return max(late, key=lambda b: b[0])[1] if late else None
 
 
-def notes_close_feat(daily: list[tuple], minutes: list[tuple], day: date) -> tuple[Optional[dict], str]:
-    """features_at() for the 10-year notes on a 5 pm-to-5 pm basis (#727 (7)): the day's close AND the previous
-    session's close from their 16:59 ET minute bars. Why both: the previous daily bar is a SETTLEMENT (Yahoo rewrites
-    a finished day overnight) and, on 12-10, of another contract (daily still December, minutes already March) — so
-    the 17:15 run read "flat" (March 5 pm 106.546875 vs the December 12-09 settle 106.546875) while the notes rose
-    from 106.296875 at 12-09 16:59. The ATR
-    stays the daily bars'. Returns (feat, source): "16:59 minute" when both minute closes exist, else "daily bar" (the
-    old read, unchanged)."""
+def close_feat(daily: list[tuple], minutes: list[tuple], day: date, market: Optional[str] = None) -> Optional[dict]:
+    """features_at() on a 5 pm-to-5 pm basis: the day's close AND the previous session's close from their last minute
+    bars at or before 16:59 ET. Why both: Yahoo rewrites a finished day's bar to the SETTLEMENT overnight, and during a
+    roll the daily series can still be the old contract while the minutes are the new one (ZN 12-10, wheat 12-03) — so
+    "5 pm today vs yesterday's settlement" mixed two prices and sometimes two contracts. The ATR stays the daily bars'
+    (the previous close is not inside its window). `close_source` says which read stood: CLOSE_SOURCE_MINUTE when both
+    minute closes exist, else CLOSE_SOURCE_DAILY (the old read, unchanged)."""
+    lb = _lookback(market)
     prior = [b for b in daily if b[0] < day]
-    c = _late_minute_close(minutes, day)
-    pc = _late_minute_close(minutes, prior[-1][0]) if prior else None
+    c = _late_minute_close(minutes, day, lb)
+    pc = _late_minute_close(minutes, prior[-1][0], lb) if prior else None
     if c is None or pc is None:
-        return features_at(daily, day), "daily bar"
+        f = features_at(daily, day)
+        return None if f is None else {**f, "close_source": CLOSE_SOURCE_DAILY}
     today = next((b for b in daily if b[0] == day), None)
     o, h, l = (today[1], max(today[2], c), min(today[3], c)) if today else (c, c, c)
     pd_, po, ph, pl, _ = prior[-1]          # only the previous CLOSE changes; it is not inside the ATR window's reads
-    return features_at(prior[:-1] + [(pd_, po, ph, pl, pc), (day, o, h, l, c)], day), "16:59 minute"
+    f = features_at(prior[:-1] + [(pd_, po, ph, pl, pc), (day, o, h, l, c)], day)
+    return None if f is None else {**f, "close_source": CLOSE_SOURCE_MINUTE}
+
+
+def notes_close_feat(daily: list[tuple], minutes: list[tuple], day: date) -> tuple[Optional[dict], str]:
+    """The 10-year notes' close (#727 (7)): close_feat() with the notes' 16:45 stand-in window. Returns (feat, source):
+    "16:59 minute" when both minute closes exist, else "daily bar"."""
+    f = close_feat(daily, minutes, day, BOND_MARKET)
+    if f is None:
+        return None, CLOSE_SOURCE_DAILY
+    return f, "16:59 minute" if f["close_source"] == CLOSE_SOURCE_MINUTE else CLOSE_SOURCE_DAILY
+
+
+def settle_check(row: dict, daily: list[tuple], minutes: list[tuple], now: datetime) -> Optional[dict]:
+    """The next-day audit (his 12-12 ask, "audit with settlement to see if we're off"): a judged row's 5 pm close
+    against the settlement-to-settlement move of the same day, read once Yahoo has rewritten the day's bar. Record only:
+    nothing reads it to alert, label or judge. `contract_mix`: the 5 pm close and the settlement are more than a day's
+    range apart (the daily series is another contract), so a disagreement there is the roll, not the read."""
+    if row.get("close_z") is None:
+        return None
+    f = features_at(daily, row["event_date"])
+    if f is None:
+        return None
+    sg = crowd_sign(row["direction"])
+    s_against = f["z"] < 0 if sg == 1 else f["z"] > 0
+    mc = _late_minute_close(minutes, row["event_date"], _lookback(row["market"]))
+    f5 = close_feat(daily, minutes, row["event_date"], row["market"])
+    return {"basis": f5["close_source"] if f5 else None, "settle_close": f["close"], "settle_prev": f["prev_close"], "settle_z": round(f["z"], 4),
+            "close_z": row["close_z"], "agrees": s_against == bool(row.get("close_against")),
+            "contract_mix": mc is not None and abs(mc - f["close"]) > f["atr"], "checked_at": now.isoformat()}
 
 
 def bond_reaction(feat: Optional[dict], error: Optional[str] = None, source: Optional[str] = None) -> dict:
@@ -1896,8 +1940,8 @@ _COT_ALERT_UPSERT_SQL = (
 _COT_ALERTS_SENT_SQL = "UPDATE mi_cot_alerts SET sent_at = NOW() WHERE id = ANY($1::int[])"
 _COT_WATCH_COLS = ("event_date", "event_type", "market", "release_et", "direction", "level", "report_date", "read",
                    "crowd_outcome", "series", "forecast_seen_at", "news_class", "surprise_z", "first_minute", "close_z",
-                   "close_against", "verdict", "strict", "alerted", "judged_at", "bond_close")
-_COT_WATCH_JSON = ("series", "first_minute", "bond_close")
+                   "close_against", "verdict", "strict", "alerted", "judged_at", "bond_close", "settle_check")
+_COT_WATCH_JSON = ("series", "first_minute", "bond_close", "settle_check")
 _COT_WATCH_UPSERT_SQL = (
     f"INSERT INTO mi_cot_news_watch ({', '.join(_COT_WATCH_COLS)}) VALUES ("
     + ", ".join(f"${i + 1}{'::jsonb' if c in _COT_WATCH_JSON else ''}" for i, c in enumerate(_COT_WATCH_COLS))
@@ -2110,6 +2154,23 @@ async def _bars_for(io: Io, markets, errors: dict) -> dict[str, list[tuple]]:
         except Exception as e:  # loud-ok: counted in the run's audit row; an all-fail run raises after it
             logger.warning(f"cot: daily bars for {m} failed: {type(e).__name__}: {e}")
             errors[m] = _err_text(e)
+    return out
+
+
+async def _minutes_for(io: Io, bars: dict, cache: dict, res: dict) -> dict[str, list[tuple]]:
+    """1-minute bars for every market read (the set-up markets and their peers), one pull each, spaced out; cached for
+    the news watch's first minute. A failed pull is recorded in res["minute_errors"] and that market keeps its daily
+    bar's close — the old read — so a minute outage never blinds the alerts."""
+    out: dict[str, list[tuple]] = {}
+    for m in sorted(bars):
+        if m in NO_MINUTE_BARS:
+            continue
+        try:
+            if ("min", m) not in cache:
+                await asyncio.to_thread(io.pause, MINUTE_PULL_PAUSE)
+            out[m] = await _cached(cache, ("min", m), io.minute_bars, ticker_of(m))
+        except Exception as e:  # loud-ok: recorded in the audit row; the daily bar's close stands in
+            res.setdefault("minute_errors", {})[m] = _err_text(e)
     return out
 
 
@@ -2448,6 +2509,7 @@ async def ensure_week(io: Io, today: date, calendar_error=_READ_IT, fx_ok: bool 
     # ── Friday confirmation: a MAIN set up that was not main last week ──
     new_main = [m for m, r in rows.items() if r["setup"] and (prev.get(m) or {}).get("setup") != r["setup"]]
     friday, errors = [], {}
+    mins_res: dict = {}       # a failed minute pull keeps the daily close; recorded, not a price-read failure
     bars: dict[str, list[tuple]] = {}
     backfill: Optional[dict] = None
     check_friday = age <= FRIDAY_CHECK_MAX_AGE_DAYS
@@ -2472,13 +2534,15 @@ async def ensure_week(io: Io, today: date, calendar_error=_READ_IT, fx_ok: bool 
             cal = cal + [r for r in past if (r["event_date"], r["event_type"]) not in have]
             backfill = {"from": start, "to": today, "stored_from": first, "rows": len(past), "failed": failed}
         days = sorted({b[0] for bs in bars.values() for b in bs if start <= b[0] <= today})
-        z_by_day = {d: {m: f["z"] for m, bs in bars.items() if (f := features_at(bs, d))} for d in days}
+        mins = await _minutes_for(io, bars, {}, mins_res)     # #727 12-12: 5 pm closes where the minutes reach back
+        z_by_day = {d: {m: f["z"] for m, bs in bars.items() if (f := close_feat(bs, mins.get(m, []), d, m))}
+                    for d in days}
         for m in sorted(new_main):
             if m not in bars:
                 continue
             try:
                 ev = {d: [r["event_type"] for r in rs] for d, rs in _events_by_day(cal, m).items()}
-                hit = friday_confirmation(m, rows[m]["setup"], bars[m], report, today, ev, z_by_day)
+                hit = friday_confirmation(m, rows[m]["setup"], bars[m], report, today, ev, z_by_day, mins.get(m))
             except Exception as e:  # loud-ok: counted in the audit row and named in the message
                 errors[m] = _err_text(e)
                 continue
@@ -2521,6 +2585,7 @@ async def ensure_week(io: Io, today: date, calendar_error=_READ_IT, fx_ok: bool 
     return {**res, "status": "sent", "setups": sum(1 for r in rows.values() if r["setup"]),
             "close": sum(1 for r in rows.values() if r["close_setup"]), "friday": len(friday),
             "errors": errors, "missing": missing, "calendar_error": cal_err, "no_price_data": dead,
+            "minute_errors": mins_res.get("minute_errors", {}),
             **({"calendar_backfill": backfill} if backfill else {})}
 
 
@@ -2636,7 +2701,13 @@ async def _daily_body(io: Io, today: date, res: dict, problems: list[str], held:
         cal: list[dict] = []
         if setups:
             bars = await _bars_for(io, _with_peers(setups), errors)
-            z = {m: f["z"] for m, bs in bars.items() if (f := features_at(bs, today))}
+            # #727, his 12-12 ruling: every market's close is read 5 pm to 5 pm from its minute bars (close_feat); a
+            # market whose minutes cannot be read keeps the daily bar, recorded in close_sources / minute_errors
+            mins = await _minutes_for(io, bars, cache, res)
+            pm = {m: f for m, bs in bars.items() if (f := close_feat(bs, mins.get(m, []), today, m))}
+            z = {m: f["z"] for m, f in pm.items()}
+            res["close_sources"] = {src: sorted(m for m, f in pm.items() if f["close_source"] == src)
+                                    for src in (CLOSE_SOURCE_MINUTE, CLOSE_SOURCE_DAILY)}
             cal = await io.calendar(today, today)
             no_bar, closes, suspect = [], {}, []
             # a set-up market the price source no longer serves (OJ=F: one bar): recorded, skipped, never paged; the
@@ -2647,13 +2718,14 @@ async def _daily_body(io: Io, today: date, res: dict, problems: list[str], held:
                 if m in errors or m in dead:
                     continue
                 try:
-                    feat = features_at(bars.get(m, []), today)
+                    feat = pm.get(m)
                     if feat is None:
                         no_bar.append(m)
                         continue
                     # Yahoo's newest daily close is the last trade (restated later to a settlement-like value);
                     # tomorrow's prev_close against today's close measures that gap. Recorded, never used to decide.
-                    closes[m] = {"close": feat["close"], "prev_close": feat["prev_close"], "z": feat["z"]}
+                    closes[m] = {"close": feat["close"], "prev_close": feat["prev_close"], "z": feat["z"],
+                                 "source": feat["close_source"]}
                     feats[m] = feat
                     # A bar whose close or open is outside its own high-low is broken data. The research kept such
                     # rows, so it is still judged as it comes, but flagged: the printed stop may already be crossed.
@@ -2745,6 +2817,8 @@ async def run_daily(today: date, io: Optional[Io] = None, now_et: Optional[datet
     res["problems"] = problems
     await io.audit(EVT_DAILY, f"{today}: {res['status']}; week {res.get('report_date')}; set-up markets "
                               f"{res.get('set_up_markets', 0)}; alerts {res['alerts']}; sent {res['sent']}"
+                              + (f"; daily-bar closes {n_daily}" if (n_daily := len((res.get('close_sources') or {})
+                                                                                   .get(CLOSE_SOURCE_DAILY, []))) else "")
                               + (f"; PROBLEMS {len(problems)}" if problems else "") + _watch_errors_text(res),
                    {k: v for k, v in res.items()})
     if problems:
@@ -2951,13 +3025,18 @@ async def _watch_judge(io: Io, today: date, now: datetime, nw: dict, ctx: dict, 
     nw["judged"] = len(rows)
     nw["verdicts"] = {v: sum(1 for r in rows if r["verdict"] == v) for v in sorted({r["verdict"] for r in rows})}
     try:
-        await _watch_rejudge_pending(io, today, now, ctx.get("bars") or {}, nw)
+        await _watch_rejudge_pending(io, today, now, ctx.get("bars") or {}, nw, cache)
     except Exception as e:  # loud-ok: recorded; today's rows above are already written
         nw["errors"]["rejudge"] = _err_text(e)
+    try:
+        await _watch_settle_audit(io, today, now, ctx.get("bars") or {}, nw, cache)
+    except Exception as e:  # loud-ok: recorded; the audit is record-only
+        nw["errors"]["settle_audit"] = _err_text(e)
     return fx_ok
 
 
-async def _watch_rejudge_pending(io: Io, today: date, now: datetime, bars: dict, nw: dict) -> None:
+async def _watch_rejudge_pending(io: Io, today: date, now: datetime, bars: dict, nw: dict,
+                                 cache: Optional[dict] = None) -> None:
     """A row left 'pending' (no bar at the 17:15 run) is judged again by a later run, within the 7-day window the page
     shows, once a bar exists for its day. It keeps what it stored (actuals, first minute, the alert flag); only the
     close, the class (scored on the stored forecast) and the verdict are re-derived."""
@@ -2965,7 +3044,9 @@ async def _watch_rejudge_pending(io: Io, today: date, now: datetime, bars: dict,
     stale = [r for r in rows if r.get("verdict") == "pending"]
     by_day: dict[date, list[dict]] = {}
     for r in stale:
-        if (feat := features_at(bars.get(r["market"], []), r["event_date"])) is not None:
+        mins = cache.get(("min", r["market"])) if cache else None
+        mins = mins if isinstance(mins, list) else []
+        if (feat := close_feat(bars.get(r["market"], []), mins, r["event_date"], r["market"])) is not None:
             by_day.setdefault(r["event_date"], []).append((r, feat))
     n = 0
     for day, items in sorted(by_day.items()):
@@ -2980,6 +3061,39 @@ async def _watch_rejudge_pending(io: Io, today: date, now: datetime, bars: dict,
         await io.replace_watch(day, day, list(keep.values()))
     if n:
         nw["rejudged"] = n
+
+
+async def _watch_settle_audit(io: Io, today: date, now: datetime, bars: dict, nw: dict,
+                              cache: Optional[dict] = None) -> None:
+    """His 12-12 ask: each judged row of the past WATCH_DAYS days, once, against the settlement-to-settlement move of
+    its day (settle_check). Runs the day AFTER (Yahoo has rewritten the bar by then). Record only: the verdict, the
+    alert and the card are untouched. nw["settle_audit"] names every disagreement."""
+    rows = await io.watch_rows(max(today - timedelta(days=WATCH_DAYS), SETTLE_AUDIT_FROM), today - timedelta(days=1))
+    todo = [r for r in rows if r.get("settle_check") is None and r.get("close_z") is not None]
+    by_day: dict[date, int] = {}
+    off = []
+    for r in todo:
+        mk = r["market"]
+        daily = bars.get(mk)
+        if daily is None:           # a market that left the set-up list since: one read of its daily bars
+            try:
+                daily = await _cached(cache, ("daily", mk), io.daily_bars, ticker_of(mk))
+            except Exception as e:  # loud-ok: recorded; the row is checked by a later run
+                nw["errors"][f"settle {mk}"] = _err_text(e)
+                continue
+        mins = (cache or {}).get(("min", mk))
+        chk = settle_check(r, daily, mins if isinstance(mins, list) else [], now)
+        if chk is None:
+            continue
+        r["settle_check"] = chk
+        by_day[r["event_date"]] = by_day.get(r["event_date"], 0) + 1
+        if not chk["agrees"]:
+            off.append(f"{r['event_date']:%m-%d} {r['market']} {r['event_type']}"
+                       f"{' (contract mix)' if chk['contract_mix'] else ''}")
+    for day in sorted(by_day):
+        await io.replace_watch(day, day, [r for r in rows if r["event_date"] == day])
+    if by_day:
+        nw["settle_audit"] = {"checked": sum(by_day.values()), "disagree": off}
 
 
 async def _watch_upcoming(io: Io, today: date, now: datetime, nw: dict, week_events: Optional[list[dict]],

@@ -713,7 +713,7 @@ def test_the_audit_row_carries_each_set_up_markets_close_and_previous_close():
     `close` is the measurement of that gap (finding: the research compared settlement with settlement)."""
     io = _daily_io()
     _run(cf.run_daily(WED, io, AFTER_CLOSE))
-    assert io.audits[0][2]["closes"] == {"gold": {"close": 99.0, "prev_close": 100.0, "z": pytest.approx(-0.5)}}
+    assert io.audits[0][2]["closes"] == {"gold": {"close": 99.0, "prev_close": 100.0, "z": pytest.approx(-0.5), "source": "daily bar"}}
 
 
 def test_a_bar_whose_close_is_outside_its_own_range_is_flagged_not_dropped():
@@ -1903,7 +1903,7 @@ def test_the_real_watch_writer_deletes_then_inserts_in_one_transaction_with_obje
     assert [e[0] for e in log] == ["begin", "execute", "executemany", "commit"]
     assert log[1][1] == cf._COT_WATCH_DELETE_SQL and log[1][2] == (THU, THU)
     sql, binds = log[2][1], log[2][2]
-    assert sql == cf._COT_WATCH_UPSERT_SQL and len(binds) == 1 and len(binds[0]) == len(cf._COT_WATCH_COLS) == 21   # + bond_close (2026-12-06)
+    assert sql == cf._COT_WATCH_UPSERT_SQL and len(binds) == 1 and len(binds[0]) == len(cf._COT_WATCH_COLS) == 22   # + bond_close (2026-12-06), settle_check (2026-12-12)
     b = dict(zip(cf._COT_WATCH_COLS, binds[0]))
     assert isinstance(b["series"], list) and isinstance(b["first_minute"], dict)        # objects: the jsonb codec encodes them
     assert b["forecast_seen_at"] == _t(17, 15) and b["verdict"] is None and b["close_z"] is None
