@@ -3917,6 +3917,8 @@ reviews:
       doesn't need this strip. Confirmed by grep.
 
   - review_id: trade_stream_stop_placement_without_orders_row
+    resolution_2026_12_12: >-
+      FIRED 2026-12-12 on ONE row, behaving as ruled 11-21: mi_audit_log 100919, trade 3123 ARQT (paper, breakout v1), 2026-12-09 16:20 ET. The DAY entry bracket's stop expired at 16:00; the 16:05/16:20 re-place at $30.18 was refused because ARQT traded $29.79 after hours, so per his 11-21 rec no sale was queued (stop_breach_sale_deferred_extended_hours x3). Re-covered 21:00 (sync) and 09:00 (fallback at last stop), stopped out 12-10 11:28 at $30.17 vs the $30.18 stop. No new defect; row 100919 excluded by id (scripts/probes/_reviews_1212/arqt.out).
     resolution_2026_12_07: >-
       FIRED 2026-12-07 on ONE known row: mi_audit_log 98161, naked_position_detected, trade 2355 QLYS (paper, breakout v1), 2026-12-07 15:45 ET, source update_stop. Cause = a refused breakeven raise fell back to cancel-then-place, the #687(iii) market sale was refused because the cancelling stop still held the shares; the watchdog fallback stop re-covered it ($231.56, 24 sh). Fixed by the settle-then-retry-once sale (0b164dce + 5cd341a9, deployed 2026-12-07 21:16 ET; verify under #730). Row 98161 now excluded by id, so any count is a new row.
     resolution_2026_11_19: >-
@@ -4006,7 +4008,7 @@ reviews:
                             'stop_placement_failed_after_partial',
                             'entry_fill_stop_remediated')
         AND created_at > NOW() - INTERVAL '14 days'
-        AND id NOT IN (79200, 98161);  -- 79200 CAKE 788 (1f0b2286), 98161 QLYS 2355 (5cd341a9); read + fixed, excluded so the next count is new
+        AND id NOT IN (79200, 98161, 100919);  -- 79200 CAKE 788 (1f0b2286), 98161 QLYS 2355 (5cd341a9), 100919 ARQT 3123 (11-21 after-hours deferral as ruled); read + fixed, excluded so the next count is new
     threshold: 1
     earliest_review_date: 2026-05-22
     action_when_ready: |
