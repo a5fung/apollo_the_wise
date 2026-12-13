@@ -21519,6 +21519,7 @@ _COT_FAMILY_DDL = """
         updated_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
         bond_close       JSONB,                       -- 2026-12-06: 10-year notes' close on a CPI / PCE / ISM prices / FOMC day; display only
         settle_check     JSONB,                       -- 2026-12-12 (#727): next-day audit of the 5 pm close vs the settlement; record only
+        fed_read         JSONB,                       -- 2026-12-13 (#727 part 6): the Fed statement / projections / minutes read on FOMC + FED_MINUTES rows
         PRIMARY KEY (event_date, event_type, market)
     );
 """
@@ -21527,4 +21528,5 @@ _COT_FAMILY_DDL = """
 _COT_FAMILY_COLUMNS_DDL = """
     ALTER TABLE mi_cot_news_watch ADD COLUMN IF NOT EXISTS bond_close JSONB;
     ALTER TABLE mi_cot_news_watch ADD COLUMN IF NOT EXISTS settle_check JSONB;
+    ALTER TABLE mi_cot_news_watch ADD COLUMN IF NOT EXISTS fed_read JSONB;
 """

@@ -1,7 +1,7 @@
 # COT family — crowded-positioning fades (Jason Shapiro's CMR method)
 
 **Owner of:** the COT family's definition, its setups, their buy and stop, findings and change log.
-**Phase:** alerts only (2026-11-15: two read-only jobs send research alerts; no strategy row, no orders). Futures; Alpaca cannot trade futures yet.
+**Phase:** alerts only (2026-11-15: two read-only jobs send research alerts; no strategy row, no orders). Futures; Alpaca cannot trade futures yet. Since 2026-12-13 the daily job makes ONE paid model call on a Fed decision / Fed minutes day (the Fed read below); everything else is free public data.
 **Operator's framing (2026-11-15):** *"This is part of Apollo, we can't trade futures with it yet, but this is just
 another setup for Apollo. The long term plan is that Apollo trades many strategies with ultimate goal it being about
 to trade several uncorrelated strategies successfully."* — and *"Let's make this the cot setup family."*
@@ -110,7 +110,8 @@ index values and whether the set up is main or close-list, and two LABELS on new
   `release`, `series`, `surprise`, `why`, `text`. A non-US release (Australian CPI, a central bank) prints its figures off
   its own country page with no read. The Friday confirmation names the releases (no figures: it reads none).
   Fed minutes, RBA minutes, Australian jobs (Employment Change) and Australian wages (Wage Price Index QoQ) are
-  watched news days too (2026-11-17) with no consensus read: unknown.
+  watched news days too (2026-11-17) with no consensus read: unknown. (Since 2026-12-13 the Fed decision and the Fed
+  minutes are READ as hawkish / dovish / neutral — "The Fed read" below; the other three still read unknown.)
   Added 2026-11-22: **PCE** carries a consensus read (the four PCE price series, mapped like CPI); **Australian CPI**
   (Inflation Rate MoM on the Australian page), **OPEC+ meetings** and **USDA weekly export sales** have none: unknown.
   An OPEC+ meeting has no release minute, so its first-minute label reads "no release time".
@@ -125,6 +126,45 @@ index values and whether the set up is main or close-list, and two LABELS on new
   Added 2026-12-06: the **USDA monthly fats and oils stocks report** (`USDA_FATS_OILS`, soybean oil only, a dated rule
   like export sales) is a watched day with no consensus read: unknown; released after the grains close, it is the next
   weekday's session.
+
+**The Fed read (2026-12-13, his 12-09 ruling: *"no, we need actual news to go with the price action. We need to interpret
+Fed action in this case"*; his ask *"So it will read Fed minutes and fomc q&a?"*).** On an FOMC decision day and on a
+Fed-minutes release day the 17:15 run reads the Fed's own documents and says **hawkish / dovish / neutral**, and that read
+IS the news class of the day's FOMC / FED_MINUTES items — on the alert (`mi_cot_alerts.news_class`, `detail.news[].fed_read`)
+and on the news-watch rows (`news_class`, `surprise_z`, and the new `mi_cot_news_watch.fed_read`). Code:
+`agents/market_intelligence/cot_fed_read.py` (documents, prompt, parser) + `cot_family.fed_news_class` (the mapping).
+- **What is read** (federalreserve.gov, public): the **statement** released at 14:00 ET
+  (`/newsevents/pressreleases/monetary<YYYYMMDD>a.htm`), **diffed sentence by sentence against the previous meeting's
+  statement** (the previous meeting = the newest earlier statement on `/monetarypolicy/fomccalendars.htm`); the
+  **projections medians against the previous projections** when the meeting published them
+  (`/monetarypolicy/fomcprojtabl<YYYYMMDD>.htm`; its Table 1 carries the previous medians itself; a 404 = "none published
+  for this meeting", so no month list is hard-coded — 2027's projection meetings are Mar / Jun / Sep / Nov); the **rate
+  against its forecast** as the calendar printed it. On a minutes day: the **minutes** released that day
+  (`/monetarypolicy/fomcminutes<MEETING YYYYMMDD>.htm`, found by its "Released" date on the meetings page), cut to the
+  policy discussion, with that meeting's statement as the context the market already had.
+- **The press conference is NOT read.** The only official text is the transcript PDF
+  (`/mediacenter/files/FOMCpresconf<YYYYMMDD>.pdf`), posted 8, 13 and 1 days after the meetings of 2026-09-16, 10-28 and
+  12-09 (Last-Modified, read 2026-12-13); the day itself has video only. No dependable same-day source was found, so every
+  FOMC row says "Press conference not read" (`fed_read.documents.press_conference`).
+- **The model call.** ONE call per run and event type (role `COT_FED_READ_MODEL`, sonnet tier, tracked by the resolver,
+  never a hand-pinned id; ceiling `cot_fed_read`; logged to the spend table). The prompt asks for the verdict FIRST
+  (`VERDICT: HAWKISH | DOVISH | NEUTRAL`) and the reason after; no tool, no forced tool choice. About 16 calls a year
+  (8 decisions + 8 minutes), a few cents each. The alert label and the news watch share the one call; a read already
+  stored OK on the day's rows is reused (a re-run pays nothing and cannot flip a verdict).
+- **Mapping to each market: the one sign table.** Hawkish is the POSITIVE sign — the same convention as a rate above
+  forecast — so `news_sign("FOMC", market)` maps it like every other class (FED_MINUTES takes the same sign): hawkish =
+  bearish gold, silver, copper, platinum, every currency against the dollar (Australian Dollar, Swiss Franc, …), bonds and
+  notes, stock indices and crypto; bullish the Dollar Index; no read for palladium. Stored `surprise_z` = +9 hawkish / −9
+  dovish / 0 neutral (the FOMC convention for "a surprise"); WITH / AGAINST by the crowd as always; **neutral = INLINE**.
+  The read replaces the rate-only class (the model is shown the rate against its forecast).
+- **A read that failed is visible and is never "neutral".** A failed fetch, a model error, a cut-off answer or an answer
+  that does not open with a verdict line gives `fed_read.status = "not read"` with the error, the line "Fed statement not
+  read (…)" in the alert and on the card, `label_errors["fed read FOMC"]` / `news_watch.errors["fed read FOMC"]` in the
+  audit row (counted on the summary line as a news-watch error; it never pages and never blocks the alert), and the class
+  reads **UNKNOWN** — unless the rate itself surprised, which keeps its own WITH / AGAINST. INLINE is only ever a neutral
+  READ.
+- **This is not display-only.** The class decides the alert headline (NEWS FAILURE vs "news unread"), the watch `verdict`
+  and `strict`. The alert SET is unchanged (any event + a close against still alerts). No order, no sizing.
 
 **Friday confirmation:** a market that is a main set up this week and was not last week, with a failure day (N1 or
 C1) between the Wednesday after the report date and the release day, whose stop has not since been closed through.
@@ -165,7 +205,9 @@ and read by nothing that alerts, trades or sizes: `detect()`, the alert rule and
   pins that the sentence and `news_class` agree for every mapped pair. Three kinds of event: **A** forecast + crowd read
   (US macro, Fed decision, EIA, earnings), **B** forecast shown, no crowd read (Australian data, other central banks,
   any pair `news_sign` calls ambiguous — NOT upgraded to a read here: that needs a frozen typical-surprise number and a
-  mapping from the research), **C** no forecast (WASDE, OPEC+, export sales, minutes).
+  mapping from the research), **C** no forecast (WASDE, OPEC+, export sales, RBA minutes). Since 2026-12-13 the Fed
+  decision's sentence reads "a hawkish Fed decision (a rate above the 4.25% forecast, or a statement or projections
+  tighter than expected)" and the Fed minutes carry a crowd read too (no forecast figure: "Fed minutes that read hawkish").
 - **The forecast is frozen at the release:** a read made BEFORE `release_et` that carries a figure refreshes `forecast`
   and stamps `forecast_seen_at` (so the stamp is the LATEST pre-release read, not the first); a blank read never erases;
   a read at or after the release only fills `actual` and keeps the figure then listed apart, as `forecast_after`.
@@ -185,7 +227,8 @@ and read by nothing that alerts, trades or sizes: `detect()`, the alert rule and
   rows for the tickers involved. They run AFTER the alert path, each part in its own try: a failure is recorded in the
   audit row (`news_watch.errors`) and changes no alert, message or outcome.
 
-**Sources (all free, read-only):** CFTC public reporting API (legacy futures-only; the yearly history zip as the
+**Sources (all free and read-only, except the one model call of the Fed read; federalreserve.gov for the Fed's statement,
+projections, minutes and meeting dates since 2026-12-13):** CFTC public reporting API (legacy futures-only; the yearly history zip as the
 fallback); Yahoo continuous futures via yfinance for daily and 1-minute bars; FXEmpire's economic calendar for US
 macro, EIA, Fed minutes, central-bank decisions and the Australian minutes / jobs / wages (this week re-read every day, three more weeks every Monday); USDA's WASDE
 release dates; yfinance earnings dates for NVDA MSFT AAPL AMZN GOOGL META TSLA MU INTC AVGO. Since 2026-11-22 the
@@ -222,7 +265,9 @@ meeting ahead. With only 2026-11-29 in it, it goes red on 2026-12-21 unless the 
 `mi_cot_index_weekly` (report_date, market, comm, lspec, sspec, setup, close_setup), `mi_cot_calendar` (scheduled
 events), `mi_cot_alerts` (one row per alert day / market / direction / kind, with entry, stop and the two labels),
 `mi_cot_news_watch` (the news watch above: one row per session day / event / market; since 2026-12-06 its
-`bond_close` holds the 10-year notes' close on CPI / PCE / ISM prices paid / FOMC rows, display only).
+`bond_close` holds the 10-year notes' close on CPI / PCE / ISM prices paid / FOMC rows, display only; since 2026-12-13 its
+`fed_read` holds the Fed read on FOMC / FED_MINUTES rows: {status ok | not read, stance, reason, error, documents (what
+was read and what was not, per document), sources, model, read_at, text}).
 
 **Failure handling:** one market's error never stops the rest: the readable markets alert and send first. Then any
 of these raises AFTER the audit row, which pages: ANY set-up market with no bar today or a failed read (nothing
@@ -301,11 +346,23 @@ serves a market 1-20 bars instead of its ~65 is skipped for that market without 
   moves them unseen); the 15:00 ET time is a convention, not stated on the release pages. Its session is the next
   weekday (after the grains close, before 17:00), keyed by its own builder. No forecast: no bullish / bearish read; the
   first-minute label reads no bar (the market is shut at release; the reopen gap he describes is not read).
-- **FOMC = the rate only (2026-12-06).** The Fed day is read on the decided rate vs its forecast; nothing reads the
-  statement, the projections or the press conference, and no input in the family could (no model call, no text
-  source). A fully priced move reads "in line", so the row can only read bullish / bearish on a rate surprise. Every
-  surface names it "US Fed rate decision — rate only, statement not read". Reading the statement's tone would be a new
-  paid model call: the operator's call, with its price.
+- **The Fed read (2026-12-13; replaces "FOMC = the rate only", 2026-12-06).** (1) **One labelled day.** The read was
+  checked against ONE day with a stated direction (2026-12-09, hawkish) plus public controls; a single case. (2) **The
+  press conference is not read** — a statement that reads one way and a press conference that turns it is read on the
+  statement. (3) **"Against what was expected" is approximated**: the model sees the rate against its forecast, the
+  statement against the PREVIOUS statement and the medians against the PREVIOUS projections; it has no market pricing of
+  the rate path, so a hawkish shift the market had fully priced still reads hawkish. (4) The model's answer is a
+  judgment: the same documents could read differently after a model release (the role tracks the newest sonnet; the
+  stored read is never re-asked). (5) A read that failed at 17:15 is asked again only if THAT day's job is re-run; a later day's run does not
+  go back (the row keeps "not read"); (6) rows judged before 2026-12-13 keep their rate-only class and carry no `fed_read`. (7) The minutes are cut
+  to the policy discussion (30,000 characters at most); the staff reviews are not read. (8) An unscheduled Fed action is
+  read only if the calendar source lists it as a rate decision.
+- **FOMC days are a hand-kept table too (2026-12-13).** `FOMC_MEETINGS` holds the 2027 decision days from the Fed's
+  meetings page (tentative until confirmed, the page says); FXEmpire's own row lands on the same key. A date the Fed
+  moves is not seen until the table is edited (the old row would stay beside FXEmpire's new one). The page labels
+  Oct 26-27 2027 a "Monetary Policy Strategy Meeting": it is in the table as a watched day, and reads "Fed statement not
+  read" if no statement is posted. Once the last listed day has passed, the Monday refresh pages "add the next year's
+  dates".
 - **Copper / platinum on rates news (2026-12-06).** They read like gold / silver on US inflation releases (CPI, PPI,
   PCE, ISM prices paid) and the Fed rate; that sign is our reading of his grouping, not a research finding. Copper keeps
   the OPPOSITE sign on growth data (stronger = more demand = bullish), so on a day with both (GDP + PCE, ISM headline +
@@ -317,6 +374,20 @@ serves a market 1-20 bars instead of its ~65 is skipped for that market without 
 - A federal-holiday week moves the CFTC release; the daily job picks it up the day it lands.
 
 ## Change log
+
+### 2026-12-13 — the Fed decision and the Fed minutes are READ: hawkish / dovish / neutral is the news class (#727 part 6)
+- **Ruling** (operator 2026-12-09, `docs/methodology/operator_shared_notes.md` 12-09 entry): *"no, we need actual news to go with the price action. We need to interpret Fed action in this case"*; his ask the same day: *"So it will read Fed minutes and fomc q&a?"*
+- **Trigger**: FOMC Wed 12-09. The newsletter took the Australian Dollar long on a news failure (the Fed judged hawkish; AUD and the metals fell first, then closed up). Our rows read the rate only (4.25% vs 4.25% forecast = in line), so all six FOMC rows said "news unread" and could not call it.
+- **Why the old read was wrong (not just incomplete)**: a fully priced rate decision is not the news of a Fed day; the news is what the statement and the projections change. Reading "in line" off the rate called a hawkish decision "no read either way". The 12-06 entry named this and left the fix as his call (a paid model call); he made it 12-09.
+- **What**: "The Fed read" section above — `cot_fed_read.py` (the federalreserve.gov documents, the statement diff, the projections medians vs the previous ones, the minutes; one model call, verdict first, no forced tool choice; role `COT_FED_READ_MODEL`), `cot_family.fed_news_class` (stance → class through `news_sign`; hawkish = the positive FOMC sign), `news_sign` gives FED_MINUTES the Fed decision's sign, the read applied AFTER the frozen rate read in `judged_watch_row` (so a priced-in decision no longer reads INLINE over it) and in the alert label (`_label`), one call per run shared by both (`_fed_read`), a stored OK read reused. New column `mi_cot_news_watch.fed_read` (JSONB, `ADD COLUMN IF NOT EXISTS` at schema init); the export ships it. Words: the release is "US Fed decision" (the 12-06 "rate only, statement not read" name is gone; a failed read says "Fed statement not read (…)" in the line), `WHY_CAUSE` "a more hawkish / dovish Fed than expected", the minutes get their own words and chain; mirrored in `scripts/export_cot_snapshot.sql` (`newsdef`). Calendar: `FOMC_MEETINGS` = the eight 2027 decision days from the Fed's page (01-27, 03-17, 04-28, 06-09, 07-28, 09-15, 10-27, 11-17), written by the Monday refresh; the table held no 2027 FOMC row before.
+- **Press conference**: not read — no dependable same-day text (the transcript PDF landed 8, 13 and 1 days after the last three meetings). Every FOMC row says so.
+- **Evidence** (single labelled case, flagged as such): `scripts/probes/_fed_read_1213/replay.py`, outputs in `~/cmr_lab/fed_read_1213/` (expectations written before the calls). Replaying 2026-12-09 on the public documents reads **HAWKISH on 3 of 3 runs** (the 2027 rate median 4.1 → 4.6 leads every reason); pushed through the row with 12-09's tape (first minute 0.34 of a range the crowd's way, a close up) the Australian Dollar row reads `failure_full` (rate-only: `against_unread`) — `tests/test_cot_fed_read.py`. Days in the Discord file with a stated Fed direction: 1; agreement 1 of 1. Public controls, expectations written first: 2025-09-17 (a cut, employment risks up) reads DOVISH, 2026-09-16 (a hike, medians up) HAWKISH; 2026-10-28 (a hold with two dissents for a hike) and the 2026-11-18 minutes read HAWKISH with no label to score. ⚠ The replay sent the shipped prompt to the role's model through the Claude CLI (no API key on the build machine): the documents, prompt, model id and parser are the shipped ones, the client wrapper was not exercised — the first call through it is the first live Fed day.
+- **Anticipated effect** (BASELINE: every FOMC row reads the rate only — INLINE on a priced decision, so a close against the crowd is "news unread"; Fed-minutes rows read UNKNOWN with no sentence): FOMC and Fed-minutes items read bullish / bearish / neutral from the Fed's own words on about 16 days a year; on those days a close against the crowd after news that favoured it now headlines NEWS FAILURE and `strict` can be true; a close against the crowd after news that went against it reads "followed the news". The alert set is unchanged. One model call and 3-5 federalreserve.gov requests per Fed day; the run is 10-20 s longer on those days.
+- **Reversion-flag**: REFINEMENT of 2026-12-06 ("the FOMC read says rate only", which left the statement read as his call). To revert: make `_fed_read` return None (the rows then keep the rate-only class and carry no read) and restore the 12-06 name in `RELEASE_NAMES` / `newsdef`; the column and the 2027 dates can stay.
+- **Status**: built on branch `cot-fed-read-1213`, not deployed. Deploy scope **both && execution** (`shared/llm_models.py`, `shared/output_ceilings.py`, `shared/llm_call_sites.py` are copied into all three images; `db.py` is on the execution list; the column is added at market-agent boot), plus the server `git pull` for the export SQL. The portfolio-app2 card prints `fed_read.text` only once that repo reads the field.
+- **Expect** (first live day: FOMC Wed 2027-01-27; baseline above): all FOMC rows of the day's set-up markets carry `fed_read.status = "ok"` with one stance and the same `read_at`, `documents.statement = "read"`, `documents.projections = "none published for this meeting"` (January has none), `press_conference` not read; `news_class` is WITH / AGAINST / INLINE by each market's sign, never the rate-only INLINE beside a hawkish or dovish read; the run's audit row has `news_watch.fed_read = {"FOMC": <stance>}` and one `cot_fed_read` row in the spend table. Unintended, watched together: no `label_errors` / news-watch error naming "fed read"; no page; the alert message still sends on a failed read. **Would fail if** a row of that day has `fed_read` null, or `status = "not read"`, or a `news_class` of INLINE while `fed_read.stance` is hawkish or dovish, or two rows of the day carry different stances, or the spend table shows more than one `cot_fed_read` call for the run.
+- **Done when**: the 2027-01-27 rows carry an OK statement read in prod (DoD 6), the first Fed-minutes day after it (about three weeks later) carries an OK minutes read, and his read of the 01-27 decision is compared once with ours.
+- **Limits**: the Known limits entries "The Fed read" and "FOMC days are a hand-kept table" above.
 
 ### 2026-12-12 — every market's close is read 5 pm to 5 pm; next-day audit against the settlement (#727, operator "5pm")
 - **Ruling** (operator 2026-12-12, `docs/methodology/operator_shared_notes.md` 12-12 entry): *"5pm"*, then *"we should audit with settlement to see if we're off"*.
@@ -419,6 +490,8 @@ portfolio-app2 prints the field (`cot_view.watch_lines`, not in this repo). No o
 `scripts/exec_loaded_modules.txt`; the column is added at market-agent boot), plus a server `git pull` for the SQL.
 
 ### 2026-12-06 — the FOMC read says "rate only — statement not read" (display only)
+
+*(Superseded 2026-12-13: the statement and projections are read; the name is "US Fed decision". Kept as history.)*
 
 **Trigger**: the 12-06 news-gap check (gap G8): for FOMC Wed 12-09 a 25 bp hike is priced in and the statement is what
 matters on his reading; our FOMC rows read the rate vs forecast only, so an in-line decision reads "in line" and a

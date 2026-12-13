@@ -32,6 +32,12 @@ def _cls(et, m, direction, day, z):
 def test_the_sign_table_differs_from_main_in_exactly_the_copper_platinum_rates_pairs():
     old = {tuple(k.split("|")): v for k, v in REPLAY["main_news_sign"].items()}
     changed = {p for p, v in old.items() if cf.news_sign(*p) != v}
+    # 2026-12-13 (#727 part 6), on purpose: the Fed minutes are READ now, so they take the Fed decision's sign for every
+    # market (main had no mapping for them at all); nothing else moved
+    minutes = {p for p in changed if p[0] == "FED_MINUTES"}
+    assert minutes == {p for p in old if p[0] == "FED_MINUTES"} and minutes
+    assert all(old[p] is None and cf.news_sign(*p) == cf.news_sign("FOMC", p[1]) for p in minutes)
+    changed -= minutes
     assert changed == {p for p in old if _changed_pair(*p)}
     assert len(changed) == 2 * len(RATES_TYPES) == 10
     for et, m in changed:
@@ -105,8 +111,11 @@ def test_copper_and_platinum_cards_now_carry_the_watch_sentence_for_fomc_and_cpi
     assert cf.why_words("NFP", "platinum", 1.0) == "" and cf.why_words("CPI", "palladium", 1.0) == ""
 
 
-# ── item 2: the FOMC read is the rate only; every surface says the statement is not read ──
-FOMC_LABEL = "US Fed rate decision — rate only, statement not read"
+# ── item 2 (12-06): the FOMC read was the rate only and every surface said "statement not read". REPLACED 2026-12-13
+# (#727 part 6): the statement and projections ARE read, the name is "US Fed decision", and "not read" appears only on a
+# row whose read failed (tests/test_cot_fed_read.py owns the new behaviour). What stays pinned here: the label change is
+# confined to FOMC, and a rate-only item (no read attempted: every alert stored before 12-13) keeps main's classes. ──
+FOMC_LABEL = "US Fed decision"
 FED = date(2026, 12, 9)
 
 
@@ -116,26 +125,25 @@ def test_release_labels_differ_from_main_only_for_fomc():
     assert old["FOMC"] == "US Fed rate decision" and cf.release_label("FOMC") == FOMC_LABEL
 
 
-def test_every_fomc_surface_says_rate_only():
+def test_a_rate_only_fomc_item_keeps_mains_classes_and_no_surface_says_rate_only_any_more():
     def fx(actual):
         return cf.surprises_from_fx([{"date": "2026-12-09T19:00:00.000Z", "name": "Fed Interest Rate Decision",
                                       "actual": actual, "forecast": "4.25%", "previous": "4%"}])
     rate, flat = fx("4.5%"), fx("4.25%")
-    # the Telegram item line, for a surprise and for an in-line (fully priced) decision
     hot = cf.news_item("FOMC", "gold", "long", cf.news_class("FOMC", "gold", "long", FED, rate), {"status": "ok"})
     inl = cf.news_item("FOMC", "gold", "long", cf.news_class("FOMC", "gold", "long", FED, flat), {"status": "ok"})
     assert hot["text"].startswith(FOMC_LABEL + ": the Fed rate 4.5% vs 4.25% forecast")
     assert inl["text"].startswith(FOMC_LABEL + ":")
     assert inl["text"].endswith("in line with forecast: no read either way for Gold")
-    # the headline of a news failure names it the same way
     a = {"market": "gold", "direction": "long", "kinds": ["news"], "z": 0.8, "news_class": "WITH",
          "first_minute": {"status": "ok", "move": 0.3}, "news_detail": [hot]}
     assert cf.alert_verdict(a) == ("0", f"NEWS FAILURE: bearish news ({FOMC_LABEL}), first move down, closed UP")
-    # the news-watch sentence and the export's card head
     assert cf.crowd_outcome_words("FOMC", "gold", "long", []).startswith(FOMC_LABEL + ":")
     sql = (REPO / "scripts" / "export_cot_snapshot.sql").read_text()
-    assert "('FOMC', 'US', 'Fed rate decision — rate only, statement not read', 'fed'," in sql
-    # display only: the classes are the ones main gave
+    assert "('FOMC', 'US', 'Fed decision', 'fed'," in sql
+    for text in (hot["text"], inl["text"], cf.crowd_outcome_words("FOMC", "gold", "long", []), sql,
+                 cf.release_label("FOMC")):
+        assert "rate only" not in text and "statement not read" not in text
     assert hot["class"] == "WITH" and inl["class"] == "INLINE"
 
 
@@ -215,7 +223,8 @@ def test_the_column_is_added_idempotently_to_the_familys_own_table_at_init():
     from agents.market_intelligence import db
     stmts = [s.strip() for s in db._COT_FAMILY_COLUMNS_DDL.split(";") if s.strip()]
     assert stmts == ["ALTER TABLE mi_cot_news_watch ADD COLUMN IF NOT EXISTS bond_close JSONB",
-                     "ALTER TABLE mi_cot_news_watch ADD COLUMN IF NOT EXISTS settle_check JSONB"]   # 12-12 (#727)
+                     "ALTER TABLE mi_cot_news_watch ADD COLUMN IF NOT EXISTS settle_check JSONB",   # 12-12 (#727)
+                     "ALTER TABLE mi_cot_news_watch ADD COLUMN IF NOT EXISTS fed_read JSONB"]       # 12-13 (#727 part 6)
     assert re.search(r"^\s+bond_close\s+JSONB,", db._COT_FAMILY_DDL, re.M)          # a new install has it too
 
 

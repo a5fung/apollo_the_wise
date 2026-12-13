@@ -202,6 +202,12 @@ CEILINGS: dict[str, OutputCeiling] = {
         "2026-09-12 FIRST-RUN ESTIMATE, unsized (#651): forced-tool JSON of <=5 groups x "
         "(name + slug + <=300-char evidence sentence + bool) ~ 60-400 output tokens; "
         "re-size from api_usage after the ~105-alert historical pass."),
+    "cot_fed_read": OutputCeiling(
+        3000, "COT_FED_READ_MODEL", "claude-sonnet-5-5",  # model-ok: provenance only — records which model this ceiling was MEASURED on, never selects one
+        "2026-12-13 FIRST-RUN ESTIMATE (#727 part 6): the answer is a verdict line plus a one- or "
+        "two-sentence reason (~60-120 output tokens); the rest is headroom for the model's always-on "
+        "thinking, which shares max_tokens. A cut-off answer is refused (never read as neutral). "
+        "Re-size from api_usage after the first live FOMC day (2027-01-27)."),
 
     # ── theme engine ──
     # 2026-08-10: the four truncating theme callers were fixed by BOUNDING THE

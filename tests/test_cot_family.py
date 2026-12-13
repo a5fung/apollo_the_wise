@@ -452,6 +452,9 @@ class FakeIo(cf.Io):
         self.cal_first = date(2020, 1, 1)      # the stored calendar reaches far back (a long-running install); None = read off self.cal
         self.watch = {}                        # (event_date, event_type, market) -> the stored news-watch row
         self.watch_fail = None                 # an exception the watch's database writes raise (isolation tests)
+        # the Fed read (2026-12-13): event type -> a stance ("hawkish" / "dovish" / "neutral") or an Exception the model
+        # call raises; a type with no entry = the Fed's page could not be fetched. Never the network.
+        self.fed, self.fed_calls = {}, []
 
     def cftc(self, since, today):
         if self.cftc_exc:
@@ -490,6 +493,19 @@ class FakeIo(cf.Io):
 
     def earnings(self, ticker):
         return list(self.earn.get(ticker, []))
+
+    def fed_documents(self, day, event_type):
+        if event_type not in self.fed:
+            raise cf.CotError("no Fed page in this test")
+        return {"event_type": event_type, "day": day.isoformat(), "sources": ["fixture"],
+                "documents": {"statement": "read", "projections": "read"} if event_type == "FOMC" else {"minutes": "read"}}
+
+    async def fed_classify(self, docs, rate_text):
+        self.fed_calls.append((docs["event_type"], rate_text))
+        v = self.fed[docs["event_type"]]
+        if isinstance(v, Exception):
+            raise v
+        return {"stance": v, "reason": "fixture reason", "model": "fixture"}
 
     def pause(self, seconds):
         pass
@@ -1903,7 +1919,7 @@ def test_the_real_watch_writer_deletes_then_inserts_in_one_transaction_with_obje
     assert [e[0] for e in log] == ["begin", "execute", "executemany", "commit"]
     assert log[1][1] == cf._COT_WATCH_DELETE_SQL and log[1][2] == (THU, THU)
     sql, binds = log[2][1], log[2][2]
-    assert sql == cf._COT_WATCH_UPSERT_SQL and len(binds) == 1 and len(binds[0]) == len(cf._COT_WATCH_COLS) == 22   # + bond_close (2026-12-06), settle_check (2026-12-12)
+    assert sql == cf._COT_WATCH_UPSERT_SQL and len(binds) == 1 and len(binds[0]) == len(cf._COT_WATCH_COLS) == 23   # + bond_close (2026-12-06), settle_check (2026-12-12), fed_read (2026-12-13)
     b = dict(zip(cf._COT_WATCH_COLS, binds[0]))
     assert isinstance(b["series"], list) and isinstance(b["first_minute"], dict)        # objects: the jsonb codec encodes them
     assert b["forecast_seen_at"] == _t(17, 15) and b["verdict"] is None and b["close_z"] is None

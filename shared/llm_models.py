@@ -240,6 +240,7 @@ ROLE_LABELS: dict[str, str] = {
     "COMPRESSION_MODEL": "conversation compression",
     "HEALTHCHECK_MODEL": "health check ping",
     "JUDGE_NAMED_THEMES_MODEL": "judge-named theme capture",
+    "COT_FED_READ_MODEL": "Fed decision read (COT family)",
 }
 
 
@@ -292,6 +293,10 @@ RESOLVED_ROLES: dict[str, str] = {
     # text the judge already wrote (mi_ep_alerts.judge_rationale). Haiku because the task is
     # extraction, not judgment, and the whole historical pass was priced at ~$0.07.
     "JUDGE_NAMED_THEMES_MODEL": "haiku",
+    # #727 part 6 (2026-12-13, operator 12-09 "We need to interpret Fed action"): the COT family's read of the Fed's
+    # own statement / projections / minutes as hawkish, dovish or neutral. Sonnet because it is a judgment on policy
+    # text, and the volume is about 16 calls a YEAR (8 decisions + 8 minutes), a few cents each. Alerts only.
+    "COT_FED_READ_MODEL": "sonnet",
     # JUDGE_DIVERGENCE_MODEL tracks the SONNET tier — deliberately a DIFFERENT
     # tier from JUDGE_MODEL (opus), never a different VINTAGE.
     #
@@ -414,6 +419,8 @@ HEALTHCHECK_MODEL = effective_model("HEALTHCHECK_MODEL")
 # #651 judge-named theme capture (judge_named_themes.py) — nightly extraction over the
 # judge's stored rationale; never inside the judge, never near a grade.
 JUDGE_NAMED_THEMES_MODEL = effective_model("JUDGE_NAMED_THEMES_MODEL")
+# #727 part 6: the COT family's Fed read (cot_fed_read.py) — one call per FOMC decision day and per Fed-minutes day.
+COT_FED_READ_MODEL = effective_model("COT_FED_READ_MODEL")
 
 # ── Pricing ($ per 1M tokens) — ONE copy ─────────────────────────────────────
 # Both spend tables (core/spend.py orchestrator-side, agents/.../spend_tracker.py

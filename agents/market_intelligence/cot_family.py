@@ -12,7 +12,9 @@ WHAT RUNS
               closing the crowd's way) -> mi_cot_alerts, ONE paper-chat message when there is an alert (silence
               otherwise), ONE audit row every run. Mon-Thu it first catches up a holiday-delayed CFTC release.
 
-READ-ONLY DATA. No broker import, no strategy row, no order, no sizing. Free public sources only:
+READ-ONLY DATA. No broker import, no strategy row, no order, no sizing. Free public sources, plus ONE paid model call
+on a Fed decision / Fed minutes day (the Fed read, 2026-12-13: cot_fed_read.py reads the statement, the projections and
+the minutes from federalreserve.gov and says hawkish / dovish / neutral; `fed_news_class` maps it):
   CFTC   publicreporting.cftc.gov legacy futures-only API; fallback www.cftc.gov/files/dea/history/deacot<YEAR>.zip
   Bars   yfinance continuous front futures (`=F`), daily and 1-minute. A Yahoo daily close is the last trade, NOT
          the exchange settlement, so a close within a tick of the previous close can read the other way.
@@ -41,6 +43,7 @@ from datetime import date, datetime, time, timedelta
 from typing import Optional
 from zoneinfo import ZoneInfo
 
+from agents.market_intelligence import cot_fed_read as fedread
 from shared.dates import _ET, recovery_pin
 
 logger = logging.getLogger(__name__)
@@ -313,6 +316,11 @@ _EIA_OF = {"crude_oil": "EIA_CRUDE", "unleaded_gas": "EIA_GASOLINE", "heating_oi
 # surprise_rules.py INFL / GROW (its GROW holds the ISM headline as ISM_MFG / ISM_SERV; prices paid is not in the
 # research: read as inflation on the operator's 2026-12-01 design)
 _INFLATION, _GROWTH = {"CPI", "PPI", "PCE", "ISM_PRICES"}, {"NFP", "RETAIL", "GDP", "ISM"}
+# The Fed read (#727 part 6, his 12-09 ruling): on these two event types the Fed's own documents are read as hawkish /
+# dovish / neutral (cot_fed_read) and that read is the news class. Hawkish = the POSITIVE sign, the same convention as
+# a rate above forecast, so `news_sign("FOMC", market)` maps it to every market; the minutes take the same sign.
+FED_READ_TYPES = frozenset({"FOMC", "FED_MINUTES"})
+FED_STANCE_Z = {"hawkish": 9.0, "dovish": -9.0, "neutral": 0.0}      # +-9 = the FOMC convention for "a surprise"
 CLASS_ORDER = ("WITH", "AGAINST", "INLINE", "AMBIG", "UNKNOWN")
 # The news class is stored in crowd terms (WITH / AGAINST). Operator-facing text states it in ASSET terms instead
 # (`news_read`): bullish / bearish for the market. CLASS_WORDS holds only the classes that need no direction.
@@ -675,7 +683,7 @@ def news_sign(event_type: str, market: str) -> Optional[int]:
         return -1 if market == "natural_gas" else None
     if event_type == "AU_GDP":      # growth, but AUSTRALIA's: stronger growth lifts Australian rates and its currency
         return 1 if market == "australian_dollar" else None
-    if event_type in _INFLATION or event_type == "FOMC" or event_type in _GROWTH:
+    if event_type in _INFLATION or event_type in FED_READ_TYPES or event_type in _GROWTH:
         g = event_type in _GROWTH
         if sec == "equities":
             return 0 if g else -1
@@ -725,6 +733,35 @@ def news_class(event_type: str, market: str, direction: str, day: date, surprise
 
 def overall_class(classes: list[str]) -> str:
     return next((c for c in CLASS_ORDER if c in classes), "UNKNOWN")
+
+
+def fed_news_class(event_type: str, market: str, direction: str, fed: Optional[dict],
+                   rate_nc: Optional[dict] = None) -> dict:
+    """The news class of a Fed day from the Fed read (`fed` = the stored `fed_read`), in news_class()'s shape plus
+    `fed_read`. A read that worked IS the class: hawkish / dovish through `news_sign` and the crowd (WITH / AGAINST),
+    neutral = INLINE; it replaces the rate-only read (`rate_nc`; the model was shown the rate against its forecast).
+    A read that did NOT work is never INLINE: a rate that itself surprised keeps its class, anything else is UNKNOWN
+    (no clear read), and the row carries the failure. `fed` None = no read was attempted (a row from before
+    2026-12-13): `rate_nc` stands as it is."""
+    base = dict(rate_nc or {"cls": "UNKNOWN", "z": None, "text": ""})
+    if fed is None:
+        return base
+    base["fed_read"] = fed
+    if fed.get("status") != "ok" or fed.get("stance") not in FED_STANCE_Z:
+        if base.get("cls") not in ("WITH", "AGAINST"):
+            base["cls"], base["z"] = "UNKNOWN", None
+        return base
+    z, mp = FED_STANCE_Z[fed["stance"]], news_sign(event_type, market)
+    if mp is None:
+        cls, z = "UNKNOWN", None
+    elif mp == 0:
+        cls = "AMBIG"
+    elif z == 0:
+        cls = "INLINE"
+    else:
+        cls = "WITH" if (1 if z * mp > 0 else -1) == crowd_sign(direction) else "AGAINST"
+    base["cls"], base["z"] = cls, z
+    return base
 
 
 # ═══════════════════════════════════════════════════════════════════════════════════════════════
@@ -816,6 +853,31 @@ def calendar_rows_from_opec(meetings=OPEC_MEETINGS, d0: Optional[date] = None, d
             continue
         out.append({"event_date": s, "event_type": "OPEC", "release_et": None, "source": OPEC_SOURCE})
     return out
+
+
+# ── FOMC decision days: a dated table (2026-12-13, #727 part 6) ──
+# FXEmpire lists the Fed decision only a week or two ahead; the Fed publishes the whole year. The DECISION day (the
+# second day of each two-day meeting; statement at 14:00 ET) as listed on federalreserve.gov/monetarypolicy/
+# fomccalendars.htm, read 2026-12-13 ("2027 FOMC Meetings"; the page calls every date tentative until confirmed at the
+# meeting before it). The FXEmpire row for the same day lands on the same key (event_date, event_type) and simply
+# takes the row over. The page marks Mar / Jun / Sep / NOV 2027 as the projections meetings — the read does not rely on
+# that (it asks for the projections page and takes a 404 as "none published"). ⚠ The page labels Oct 26-27 "Monetary
+# Policy Strategy Meeting": it is on the FOMC meeting list, so it is a watched day; if no statement is posted that day
+# the row reads "Fed statement not read". Fed minutes days are NOT listed ahead by the Fed (FXEmpire supplies them).
+FOMC_SOURCE_URL = "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+FOMC_SOURCE = "federalreserve.gov FOMC meeting calendar (dated table)"
+FOMC_MEETINGS: tuple[date, ...] = (
+    date(2027, 1, 27), date(2027, 3, 17), date(2027, 4, 28), date(2027, 6, 9), date(2027, 7, 28), date(2027, 9, 15),
+    date(2027, 10, 27), date(2027, 11, 17),
+)
+
+
+def calendar_rows_from_fomc(d0: date, d1: Optional[date] = None, meetings=FOMC_MEETINGS) -> list[dict]:
+    """FOMC rows for the decision days in d0..d1 (d1 None = every listed day from d0 on), 14:00 ET."""
+    h, mi, tz = RELEASE_CONVENTION["FOMC"]
+    return [{"event_date": d, "event_type": "FOMC",
+             "release_et": datetime(d.year, d.month, d.day, h, mi, tzinfo=ZoneInfo(tz)).astimezone(_ET),
+             "source": FOMC_SOURCE} for d in meetings if d >= d0 and (d1 is None or d <= d1)]
 
 
 # ── USDA weekly export sales: a rule, not a read (www.fas.usda.gov answered a script with 403 on 2026-11-22) ──
@@ -977,7 +1039,8 @@ _NEWS_WORDS = {
     "GDP": ("growth stronger than forecast", "growth weaker than forecast"),
     "AU_GDP": ("growth stronger than forecast", "growth weaker than forecast"),
     "ISM": ("business activity stronger than forecast", "business activity weaker than forecast"),
-    "FOMC": ("a rate above forecast (a hawkish surprise)", "a rate below forecast (a dovish surprise)"),
+    "FOMC": ("a hawkish Fed decision", "a dovish Fed decision"),
+    "FED_MINUTES": ("Fed minutes that read hawkish", "Fed minutes that read dovish"),
     "EIA_PETRO": ("a bigger stock build, or a smaller draw, than forecast",
                   "a smaller build, or a bigger draw, than forecast"),
     "EIA_NATGAS": ("a bigger stock build, or a smaller draw, than forecast",
@@ -1004,9 +1067,9 @@ RELEASE_NAMES: dict[str, tuple[str, str]] = {        # event type -> (whose, whi
     "CPI": ("US", "CPI inflation"), "PPI": ("US", "PPI producer prices"), "PCE": ("US", "PCE inflation"),
     "NFP": ("US", "jobs report"), "RETAIL": ("US", "retail sales"), "GDP": ("US", "GDP"),
     "ISM": ("US", "ISM PMI"), "ISM_PRICES": ("US", "ISM prices paid"),
-    # 2026-12-06: the FOMC read is the RATE vs forecast only; nothing reads the statement or the projections, so the
-    # name says so on every surface (Telegram line, headline, watch sentence, the page's card head via the export)
-    "FOMC": ("US", "Fed rate decision — rate only, statement not read"), "FED_MINUTES": ("US", "Fed meeting minutes"),
+    # 2026-12-13 (#727 part 6): the Fed's statement and projections ARE read now (cot_fed_read), so the 12-06 name
+    # "rate only, statement not read" is gone; a read that failed says so in the line itself (`fed_read.text`)
+    "FOMC": ("US", "Fed decision"), "FED_MINUTES": ("US", "Fed meeting minutes"),
     "EIA_PETRO": ("US", "EIA weekly oil stocks"), "EIA_NATGAS": ("US", "EIA weekly gas storage"),
     "WASDE": ("US", "USDA WASDE crop report"), "USDA_EXPORTS": ("US", "USDA weekly export sales"),
     "USDA_FATS_OILS": ("US", "USDA monthly fats and oils stocks report"),
@@ -1118,6 +1181,7 @@ def series_figures(series, with_why: bool = False) -> str:
 # market's name, '{tk}' = the company ticker. A pair with no entry (news_sign 0 = no clear read, None = no mapping)
 # prints the fact and no reason: never an invented one.
 WHY_FAMILY = {**{t: "inflation" for t in sorted(_INFLATION)}, **{t: "growth" for t in sorted(_GROWTH)}, "FOMC": "fed",
+              "FED_MINUTES": "fed",
               "EIA_PETRO": "oil_stocks", "EIA_NATGAS": "gas_stocks", "EARN": "earnings", "AU_GDP": "au_growth"}
 WHY_CAUSE = {
     "CPI": ("hotter US inflation", "cooler US inflation"),
@@ -1128,7 +1192,8 @@ WHY_CAUSE = {
     "ISM_PRICES": ("hotter US business input prices", "cooler US business input prices"),
     "RETAIL": ("stronger US consumer spending", "weaker US consumer spending"),
     "NFP": ("a stronger US jobs market", "a weaker US jobs market"),
-    "FOMC": ("a higher Fed rate than expected", "a lower Fed rate than expected"),
+    "FOMC": ("a more hawkish Fed than expected", "a more dovish Fed than expected"),
+    "FED_MINUTES": ("Fed minutes more hawkish than expected", "Fed minutes more dovish than expected"),
     "EIA_PETRO": ("a bigger US stock build (or smaller draw) than expected",
                   "a smaller US stock build (or bigger draw) than expected"),
     "EIA_NATGAS": ("a bigger US gas storage build (or smaller draw) than expected",
@@ -1215,8 +1280,14 @@ def news_line(item: dict, market: str, direction: Optional[str] = None) -> str:
     if why and mixed_series(item.get("series")):
         why = "on balance " + why                    # the figures disagreed: the chain is the net read
     figs = series_figures(item.get("series"), with_why=bool(why))
-    tail = why or (f"{read} {name_of(market).title()}" if read in ("bullish", "bearish")
-                   else no_read_words(cls, item.get("event") or "", market))
+    fed = item.get("fed_read") or {}
+    if fed.get("text"):                              # the Fed read (or why there is none) rides with the figures
+        figs = "; ".join(x for x in (figs, fed["text"].rstrip(".")) if x)
+    if fed and fed.get("status") != "ok" and cls == "UNKNOWN":
+        tail = f"no clear read for {name_of(market).title()} (the Fed's own words were not read)"
+    else:
+        tail = why or (f"{read} {name_of(market).title()}" if read in ("bullish", "bearish")
+                       else no_read_words(cls, item.get("event") or "", market))
     return f"{head}: {figs} → {tail}" if figs else f"{head} → {tail}"
 
 
@@ -1231,6 +1302,10 @@ def news_item(event_type: str, market: str, direction: str, nc: dict, fm: dict, 
             "release": release_label(event_type, ser), "series": ser,
             "surprise": fact or ("in line with forecast" if cls == "INLINE" else ""),
             "why": why_words(event_type, market, nc["z"]) if cls in ("WITH", "AGAINST") else ""}
+    if nc.get("fed_read"):
+        item["fed_read"] = nc["fed_read"]
+        if cls == "INLINE" and nc["fed_read"].get("status") == "ok":      # a NEUTRAL read, not a figure on forecast
+            item["surprise"] = "the Fed read neutral"
     item["text"] = news_line(item, market)
     return item
 
@@ -1394,6 +1469,10 @@ def crowd_outcome_words(event_type: str, market: str, direction: str, series: li
         signs = {"EPS": 1}
     figs = [f"{_SERIES_LABEL.get(s['name'], s['name'])} {'above' if fz * signs.get(s['name'], 1) > 0 else 'below'} {s['forecast']}"
             for s in series if s.get("forecast")]
+    if event_type == "FOMC":        # the decision is read whole (2026-12-13): the rate is one part of it, not the test
+        fc = next((s["forecast"] for s in series if s.get("forecast")), None)
+        figs = [f"a rate {'above' if fz > 0 else 'below'} {'the ' + fc + ' forecast' if fc else 'forecast'}, or a statement "
+                f"or projections {'tighter' if fz > 0 else 'easier'} than expected"]
     mk = name_of(market).title()
     # 2026-11-27: whose release and which (with its period), then WHY that news reads the way it does for this market
     why = why_words(event_type, market, fz) or f"{'bullish' if cs > 0 else 'bearish'} {mk}"
@@ -1423,7 +1502,8 @@ def _watch_row(ev: dict, market: str, direction: str, level: str, report_date: d
             "release_et": ev.get("release_et"), "direction": direction, "level": level, "report_date": report_date,
             "read": read, "crowd_outcome": "", "series": [], "forecast_seen_at": None, "news_class": None,
             "surprise_z": None, "first_minute": None, "close_z": None, "close_against": None, "verdict": None,
-            "strict": None, "alerted": None, "judged_at": None, "bond_close": None, "settle_check": None}
+            "strict": None, "alerted": None, "judged_at": None, "bond_close": None, "settle_check": None,
+            "fed_read": None}
 
 
 # ── The bond reaction (2026-12-06, RECORD + DISPLAY ONLY). On a US inflation / Fed day, how the 10-Year Note closed: the
@@ -1576,7 +1656,13 @@ def judged_watch_row(ev: dict, market: str, direction: str, level: str, report_d
     row["forecast_seen_at"] = (old or {}).get("forecast_seen_at")
     row["crowd_outcome"] = crowd_outcome_words(et, market, direction, row["series"])
     # scored on the figure lined up BEFORE the release; only when none was ever stored does the release-day read (`nc`) stand
+    fed = nc.get("fed_read") or (old or {}).get("fed_read") if et in FED_READ_TYPES else None
     nc = frozen_news_class(et, market, direction, ev["event_date"], row["series"]) or nc
+    if et in FED_READ_TYPES:
+        # the Fed read is applied AFTER the frozen rate read (which says INLINE on a priced-in decision) and wins over
+        # it; a re-judge finds it on the stored row. No read attempted (`fed` None, an older row) = the rate read stands.
+        nc = fed_news_class(et, market, direction, fed, nc)
+        row["fed_read"] = fed
     row["news_class"], row["surprise_z"], row["first_minute"] = nc["cls"], nc["z"], fm
     if feat is not None:
         z = feat["z"]
@@ -1940,8 +2026,8 @@ _COT_ALERT_UPSERT_SQL = (
 _COT_ALERTS_SENT_SQL = "UPDATE mi_cot_alerts SET sent_at = NOW() WHERE id = ANY($1::int[])"
 _COT_WATCH_COLS = ("event_date", "event_type", "market", "release_et", "direction", "level", "report_date", "read",
                    "crowd_outcome", "series", "forecast_seen_at", "news_class", "surprise_z", "first_minute", "close_z",
-                   "close_against", "verdict", "strict", "alerted", "judged_at", "bond_close", "settle_check")
-_COT_WATCH_JSON = ("series", "first_minute", "bond_close", "settle_check")
+                   "close_against", "verdict", "strict", "alerted", "judged_at", "bond_close", "settle_check", "fed_read")
+_COT_WATCH_JSON = ("series", "first_minute", "bond_close", "settle_check", "fed_read")
 _COT_WATCH_UPSERT_SQL = (
     f"INSERT INTO mi_cot_news_watch ({', '.join(_COT_WATCH_COLS)}) VALUES ("
     + ", ".join(f"${i + 1}{'::jsonb' if c in _COT_WATCH_JSON else ''}" for i, c in enumerate(_COT_WATCH_COLS))
@@ -1983,6 +2069,14 @@ class Io:
 
     def earnings(self, ticker: str) -> list[dict]:
         return fetch_earnings(ticker)
+
+    def fed_documents(self, day: date, event_type: str) -> dict:
+        """The Fed's own documents for a decision / minutes day, parsed (federalreserve.gov; blocking)."""
+        return fedread.fetch_documents(day, event_type, lambda url: _http_get(url, timeout=40.0), self.pause)
+
+    async def fed_classify(self, docs: dict, rate_text: str) -> dict:
+        """ONE model call: {stance, reason, model, ...}. Raises on any failure."""
+        return await fedread.classify(docs, rate_text)
 
     def pause(self, seconds: float) -> None:
         _time.sleep(seconds)
@@ -2433,6 +2527,9 @@ async def refresh_calendar(io: Io, today: date, fx_ok: bool = True, raw_out: Opt
     if opec_table_age_days(today) > OPEC_STALE_DAYS:       # the CI date-test is not enough: it only runs on a commit
         errors["opec table"] = (f"newest announced meeting is {opec_table_age_days(today)} days old: "
                                 "add the next date")
+    await take("fed fomc meetings", lambda: (calendar_rows_from_fomc(today), True), FOMC_SOURCE, today)
+    if today > max(FOMC_MEETINGS):          # the table has run out: the next year's dates are on the Fed's page
+        errors["fomc table"] = f"no FOMC date after {max(FOMC_MEETINGS)} in the table: add the next year's dates"
     await take("usda export sales", lambda: (calendar_rows_from_usda_exports(today, monday + timedelta(days=41)), True),
                USDA_EXPORTS_SOURCE, today)
     await take("usda fats and oils",
@@ -2893,6 +2990,9 @@ async def _label(io: Io, today: date, alerts: list[dict], res: dict, week_events
         for r in a["event_rows"]:
             fm = first_minute(minutes, r.get("release_et"), a["atr"], a["direction"])
             nc = news_class(r["event_type"], m, a["direction"], today, surprises)
+            if r["event_type"] in FED_READ_TYPES:        # the Fed's own words, read once per run (the watch reuses it)
+                fed = await _fed_read(io, today, r["event_type"], surprises, cache, label_errors)
+                nc = fed_news_class(r["event_type"], m, a["direction"], fed, nc)
             item = news_item(r["event_type"], m, a["direction"], nc, fm, _page_series(page_exp, today, r["event_type"]))
             detail.append(item)
             texts.append(item["text"])
@@ -2926,6 +3026,37 @@ async def _cached(cache: Optional[dict], key: tuple, fn, *args):
     if cache is not None:
         cache[key] = v
     return v
+
+
+async def _fed_read(io: Io, day: date, event_type: str, surprises: dict, cache: Optional[dict], errors: dict) -> dict:
+    """The day's Fed read for one event type (FOMC / FED_MINUTES): `fed_read` as stored on the rows. ONE fetch and ONE
+    model call per run and type (`cache`), shared by the alert label and the news watch so the two cannot disagree. A
+    read already stored OK on the day's rows is reused (a re-run or a recovery sweep pays for nothing and cannot flip
+    a verdict). Never raises: a failed fetch or classify is a `not read` result, named in `errors`."""
+    key = ("fed", day, event_type)
+    if cache is not None and key in cache:
+        fed = cache[key]
+    else:
+        now = datetime.now(_ET)
+        fed, docs = None, None
+        try:
+            fed = next((r["fed_read"] for r in await io.watch_rows(day, day)
+                        if r.get("event_type") == event_type and (r.get("fed_read") or {}).get("status") == "ok"), None)
+        except Exception as e:  # loud-ok: the stored read is a saving only; the documents are read afresh below
+            logger.warning(f"cot: stored Fed read for {day} not read back: {type(e).__name__}: {e}")
+        if fed is None:
+            try:
+                docs = await asyncio.to_thread(io.fed_documents, day, event_type)
+                rate = ((surprises.get((day, "FOMC")) or {}).get("text") or "") if event_type == "FOMC" else ""
+                fed = fedread.read_ok(event_type, docs, await io.fed_classify(docs, rate), now)
+            except Exception as e:  # loud-ok: recorded on the row (`fed_read.status`) and in the audit row; never a stance
+                logger.warning(f"cot: the Fed read ({event_type} {day}) failed: {type(e).__name__}: {e}")
+                fed = fedread.read_failed(event_type, _err_text(e), now, (docs or {}).get("documents"))
+        if cache is not None:
+            cache[key] = fed
+    if fed.get("status") != "ok":
+        errors[f"fed read {event_type}"] = fed.get("error") or fed.get("status") or "not read"
+    return fed
 
 
 def _setups_of(index_rows: dict[str, dict]) -> dict[str, tuple[str, str]]:
@@ -3016,10 +3147,15 @@ async def _watch_judge(io: Io, today: date, now: datetime, nw: dict, ctx: dict, 
             for r in ev_rows:
                 et = r["event_type"]
                 fm = first_minute(minutes, r.get("release_et"), feat["atr"], direction) if feat else {"status": "not read"}
+                nc = news_class(et, m, direction, today, surprises)
+                if et in FED_READ_TYPES:        # the same read the alert label used (one call per run, `cache`)
+                    fed = await _fed_read(io, today, et, surprises, cache, nw["errors"])
+                    nc = {**nc, "fed_read": fed}
+                    nw.setdefault("fed_read", {})[et] = fed.get("stance") or fed.get("status")
                 rows.append(judged_watch_row(
                     {"event_date": today, "event_type": et, "release_et": r.get("release_et")}, m, direction, level,
                     ctx["report"], old.get((et, m)), lookup_expectation(exp, today, et),
-                    news_class(et, m, direction, today, surprises), fm, feat, m in ctx["alerted"], now,
+                    nc, fm, feat, m in ctx["alerted"], now,
                     bond if et in BOND_TYPES else None))
     await io.replace_watch(today, today, rows)
     nw["judged"] = len(rows)

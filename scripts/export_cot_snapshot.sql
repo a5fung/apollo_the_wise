@@ -110,8 +110,8 @@ newsdef(event_type, country, release, family, cause_up, cause_down) AS (
         ('ECB', 'Euro area', 'ECB rate decision', NULL, NULL, NULL),
         ('EIA_NATGAS', 'US', 'EIA weekly gas storage', 'gas_stocks', 'a bigger US gas storage build (or smaller draw) than expected', 'a smaller US gas storage build (or bigger draw) than expected'),
         ('EIA_PETRO', 'US', 'EIA weekly oil stocks', 'oil_stocks', 'a bigger US stock build (or smaller draw) than expected', 'a smaller US stock build (or bigger draw) than expected'),
-        ('FED_MINUTES', 'US', 'Fed meeting minutes', NULL, NULL, NULL),
-        ('FOMC', 'US', 'Fed rate decision — rate only, statement not read', 'fed', 'a higher Fed rate than expected', 'a lower Fed rate than expected'),
+        ('FED_MINUTES', 'US', 'Fed meeting minutes', 'fed', 'Fed minutes more hawkish than expected', 'Fed minutes more dovish than expected'),
+        ('FOMC', 'US', 'Fed decision', 'fed', 'a more hawkish Fed than expected', 'a more dovish Fed than expected'),
         ('GDP', 'US', 'GDP', 'growth', 'stronger US growth', 'weaker US growth'),
         ('ISM', 'US', 'ISM PMI', 'growth', 'stronger US business activity', 'weaker US business activity'),
         ('ISM_PRICES', 'US', 'ISM prices paid', 'inflation', 'hotter US business input prices', 'cooler US business input prices'),
@@ -236,6 +236,9 @@ per_market AS (
                                 -- ({status, move, z, text}; display only). Read through to_jsonb so the export keeps
                                 -- working on a server whose table has not gained the column yet (it reads NULL).
                                 'bond_close', to_jsonb(nw) -> 'bond_close',
+                                -- 2026-12-13 (#727 part 6): the Fed read on an FOMC / Fed-minutes row ({status,
+                                -- stance, reason, documents, text}); NULL on every other row and on older rows
+                                'fed_read', to_jsonb(nw) -> 'fed_read',
                                 -- 2026-11-27: whose release and which (with the period a stored figure carries), and
                                 -- the why chain of a judged bullish / bearish row (NULL when there is none)
                                 'country', wds.country,
