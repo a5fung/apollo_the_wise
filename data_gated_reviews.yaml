@@ -184,7 +184,10 @@ reviews:
       `mi_breakout_variant_path` days and read the 19 variants side by side (no rule change off one month); (b) the narrow
       paper arm vs the ORIGINAL list's `breakout_v1_original_would_buy` rows (his 11-30 ruling "original": the narrow arm is
       judged on its results; the would-buy row is an upper bound, SSoT consolidation_breakout.md known limitations); (c) his
-      open call from 11-25: tightening as a RANKING input needs its own pre-registration before any read.
+      open call from 11-25: tightening as a RANKING input needs its own pre-registration before any read; (d) STOP WIDTH
+      (weekly review 12-13 'needs you'): breakout v1 paper's median stop is 0.52x the stock's own ADR (n=29, 23 of 29 exits
+      stop_hit, peak +0.24R -> -1.03R) vs magna53 live 1.25x — read stop/ADR against stop-out rate and against the day's low
+      Qullamaggie's buys held; the stop level is HIS call (THE LINE), brought as one line on the page, not a fork.
     predicate_sql: >-
       SELECT COUNT(*) FROM mi_live_trades
       WHERE status = 'closed' AND closed_at >= TIMESTAMPTZ '2026-11-21 00:00:00-05'
