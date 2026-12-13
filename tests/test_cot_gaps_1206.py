@@ -141,9 +141,10 @@ def test_a_rate_only_fomc_item_keeps_mains_classes_and_no_surface_says_rate_only
     assert cf.crowd_outcome_words("FOMC", "gold", "long", []).startswith(FOMC_LABEL + ":")
     sql = (REPO / "scripts" / "export_cot_snapshot.sql").read_text()
     assert "('FOMC', 'US', 'Fed decision', 'fed'," in sql
-    for text in (hot["text"], inl["text"], cf.crowd_outcome_words("FOMC", "gold", "long", []), sql,
-                 cf.release_label("FOMC")):
+    for text in (hot["text"], inl["text"], cf.crowd_outcome_words("FOMC", "gold", "long", []), cf.release_label("FOMC")):
         assert "rate only" not in text and "statement not read" not in text
+    # the export keeps the 12-06 caveat ONLY on a judged FOMC row that carries no Fed read (the rows before 12-13)
+    assert sql.count("rate only, statement not read") == 1 and "IS DISTINCT FROM 'object'" in sql
     assert hot["class"] == "WITH" and inl["class"] == "INLINE"
 
 

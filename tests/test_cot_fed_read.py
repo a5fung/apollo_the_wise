@@ -114,6 +114,28 @@ def test_fomc_day_documents_statement_prior_diff_projections_and_no_press_confer
     assert get.calls == [fr.CALENDAR_URL, fr.statement_url(FED_DAY), fr.statement_url(PRIOR), fr.projections_url(FED_DAY)]
 
 
+def test_the_meetings_page_is_a_helper_not_a_gate():
+    """A dead meetings page must not kill the read: the statement's URL needs only the date."""
+    # FOMC, no table of known days: the statement and projections are still read; only the diff is lost, and it says so
+    docs = _docs(broken=(fr.CALENDAR_URL,))
+    assert docs["statement"] and docs["projections"] and "diff" not in docs
+    assert docs["documents"]["meetings_page"].startswith("not read: FedReadError") and "503" in docs["documents"]["meetings_page"]
+    assert docs["documents"]["prior_statement"].startswith("not read") and docs["documents"]["statement"] == "read"
+    # with the table of known decision days the previous meeting is found without the page
+    docs = fr.fetch_documents(FED_DAY, "FOMC", _get(broken=(fr.CALENDAR_URL,)), known_meetings=(PRIOR, date(2026, 9, 16)))
+    assert docs["prior_day"] == "2026-10-28" and docs["diff"]["added"]
+    # minutes: the page down, or not yet showing today's release -> the meeting about three weeks back, by its own URL
+    get = _get(broken=(fr.CALENDAR_URL,))
+    docs = fr.fetch_documents(MINUTES_DAY, "FED_MINUTES", get, known_meetings=(date(2026, 9, 16), PRIOR, FED_DAY))
+    assert docs["meeting_day"] == "2026-10-28" and "found by date, not on the meetings page" in docs["documents"]["minutes"]
+    assert fr.minutes_url(date(2026, 9, 16)) not in get.calls            # 63 days back: outside the three-week window
+    docs = fr.fetch_documents(date(2026, 11, 17), "FED_MINUTES", _get())  # the page read, but lists nothing for that day
+    assert docs["meeting_day"] == "2026-10-28"
+    with pytest.raises(fr.FedReadError, match="no minutes found"):
+        fr.fetch_documents(MINUTES_DAY, "FED_MINUTES", _get(broken=(fr.CALENDAR_URL,)))      # no page and no table
+    assert cf.FED_DECISION_DAYS == (FED_DAY,) + cf.FOMC_MEETINGS
+
+
 def test_a_meeting_without_projections_says_so_and_a_missing_statement_is_a_failure():
     docs = _docs(missing=(fr.projections_url(FED_DAY),))
     assert docs["documents"]["projections"] == "none published for this meeting" and "projections" not in docs
@@ -122,7 +144,7 @@ def test_a_meeting_without_projections_says_so_and_a_missing_statement_is_a_fail
     with pytest.raises(fr.FedReadError, match="no statement is posted"):
         _docs(missing=(fr.statement_url(FED_DAY),))
     with pytest.raises(fr.FedReadError, match="503"):
-        _docs(broken=(fr.CALENDAR_URL,))
+        _docs(broken=(fr.statement_url(FED_DAY),))
 
 
 def test_minutes_day_documents_are_found_by_release_day():
@@ -130,8 +152,10 @@ def test_minutes_day_documents_are_found_by_release_day():
     assert docs["meeting_day"] == "2026-10-28" and docs["minutes"]["text"] and docs["statement"]
     assert docs["documents"]["minutes"].startswith("read (meeting of 2026-10-28")
     assert "press_conference" not in docs["documents"]
-    with pytest.raises(fr.FedReadError, match="no minutes released"):
-        _docs(date(2026, 11, 25), "FED_MINUTES")
+    with pytest.raises(fr.FedReadError, match="no minutes found"):
+        _docs(date(2026, 12, 23), "FED_MINUTES")      # the 12-09 meeting's minutes are not out: its page answers 404
+    with pytest.raises(fr.FedReadError, match="no minutes found"):
+        _docs(date(2026, 11, 5), "FED_MINUTES")       # 8 days after a meeting: too early to be its minutes
     with pytest.raises(fr.FedReadError):
         _docs(FED_DAY, "CPI")
 
@@ -236,6 +260,8 @@ def test_the_stored_read_says_what_was_read_and_what_was_not():
     ok = _ok("hawkish")
     assert ok["status"] == "ok" and ok["stance"] == "hawkish"
     assert ok["text"] == "Fed statement and projections read HAWKISH: the rate path moved up. Press conference not read."
+    assert ok["line"] == "Fed statement and projections read HAWKISH"
+    assert fr.parse_answer("VERDICT: DOVISH\nREASON: the `dots` fell")[1] == "the 'dots' fell"      # code-block safe
     assert fr.read_ok("FED_MINUTES", {"documents": {"minutes": "read"}}, {"stance": "dovish", "reason": "r."}, NOW)["text"] \
         == "Fed minutes read DOVISH: r."
     bad = fr.read_failed("FOMC", "CotError: federalreserve.gov answered 503", NOW)
@@ -294,8 +320,8 @@ def test_the_news_line_carries_the_read_and_the_reason_chain():
                         cf.fed_news_class("FOMC", "australian_dollar", "long", _ok("hawkish"), base), {"status": "ok"})
     assert item["class"] == "WITH" and item["read"] == "bearish" and item["fed_read"]["stance"] == "hawkish"
     assert item["text"] == (
-        "US Fed decision: as forecast: the Fed rate 4.25%; Fed statement and projections read HAWKISH: the rate path "
-        "moved up. Press conference not read → a more hawkish Fed than expected lifts US interest rates and the US "
+        "US Fed decision: as forecast: the Fed rate 4.25%; Fed statement and projections read HAWKISH "
+        "→ a more hawkish Fed than expected lifts US interest rates and the US "
         "dollar against the Australian Dollar → bearish Australian Dollar")
     bad = cf.news_item("FOMC", "gold", "long",
                        cf.fed_news_class("FOMC", "gold", "long", fr.read_failed("FOMC", "CotError: 503", NOW), base),
@@ -305,6 +331,8 @@ def test_the_news_line_carries_the_read_and_the_reason_chain():
     neutral = cf.news_item("FOMC", "gold", "long", cf.fed_news_class("FOMC", "gold", "long", _ok("neutral"), base),
                            {"status": "ok"})
     assert neutral["class"] == "INLINE" and neutral["surprise"] == "the Fed read neutral"
+    assert neutral["text"].endswith("read NEUTRAL → neutral: no read either way for Gold")
+    assert "in line with forecast" not in neutral["text"]
     mins = cf.news_item("FED_MINUTES", "gold", "short",
                         cf.fed_news_class("FED_MINUTES", "gold", "short", _ok("dovish", "FED_MINUTES")), {"status": "ok"})
     assert mins["class"] == "WITH" and mins["text"].endswith(
@@ -349,6 +377,60 @@ def test_the_1209_shape_reads_a_full_news_failure_once_the_fed_is_read_hawkish()
     assert (_row(fed=_ok("neutral"))["news_class"], _row(fed=_ok("neutral"))["verdict"]) == ("INLINE", "against_unread")
 
 
+def test_the_stored_1209_fomc_rows_replayed_with_the_hawkish_read():
+    """Prod's six judged FOMC rows of 2026-12-09 (scripts/probes/_verify_1209/v727b.out: which markets;
+    _basis_1212/watch.out: each one's direction and close). With the read HAWKISH the five long set ups that closed up
+    turn from `against_unread` into a news failure, and the short Swiss Franc row (closed up, the crowd's way) from
+    `no_failure` into "the news pointed one way and the market closed the other way anyway"."""
+    repo = Path(__file__).resolve().parent.parent
+    fomc = [ln.split("|") for ln in (repo / "scripts/probes/_verify_1209/v727b.out").read_text().splitlines()
+            if "|2026-12-09|" in ln]
+    stored = {r[0]: r[3] for r in fomc}
+    assert stored == {"australian_dollar": "against_unread", "copper": "against_unread", "gold": "against_unread",
+                      "platinum": "against_unread", "silver": "against_unread", "swiss_franc": "no_failure"}
+    tape = {r[1]: (r[2], float(r[4])) for r in (ln.split("|") for ln in
+            (repo / "scripts/probes/_basis_1212/watch.out").read_text().splitlines() if ln.startswith("2026-12-09|"))}
+    got = {}
+    for m in stored:
+        direction, z = tape[m]
+        nc = cf.fed_news_class("FOMC", m, direction, _ok("hawkish"), {"cls": "INLINE", "z": 0.0, "text": ""})
+        # the first minute is not in these probe files: judged without it (a `failure`, at least; `failure_full` with it)
+        got[m] = (nc["cls"], cf.watch_verdict(z, direction, nc["cls"], None)[0])
+        assert cf.watch_verdict(z, direction, "INLINE", None)[0] == stored[m]            # the stored verdict re-derives
+    assert got == {**{m: ("WITH", "failure") for m in ("australian_dollar", "copper", "gold", "platinum", "silver")},
+                   "swiss_franc": ("AGAINST", "shrugged")}
+    # the Australian Dollar's own stored first minute (0.34 of a range the crowd's way): the three-step failure
+    assert cf.watch_verdict(tape["australian_dollar"][1], "long", "WITH", {"status": "ok", "move": 0.34}) == ("failure_full", True)
+
+
+def test_six_fomc_alerts_carry_the_full_reason_once_and_a_short_clause_each():
+    reason = ("The Committee hiked 25 bp as forecast, but the projections added tightening: the 2027 funds rate median "
+              "jumped to 4.6 from 4.1, 2028 rose to 4.1 from 3.9 and the longer-run rate rose to 3.4 from 3.2, with growth "
+              "revised up and the statement dropping its wait-for-more-information language.")
+    fed = fr.read_ok("FOMC", {"documents": {"statement": "read", "projections": "read"}},
+                     {"stance": "hawkish", "reason": reason, "model": "m"}, NOW)
+    rate = cf.surprises_from_fx([{"date": "2026-12-09T19:00:00.000Z", "name": "Fed Interest Rate Decision",
+                                  "actual": "4.25%", "forecast": "4.25%", "previous": "4%"}])
+    alerts = []
+    for m in ("australian_dollar", "copper", "gold", "platinum", "silver", "swiss_franc"):
+        nc = cf.fed_news_class("FOMC", m, "long", fed, cf.news_class("FOMC", m, "long", FED_DAY, rate))
+        item = cf.news_item("FOMC", m, "long", nc, {"status": "ok", "move": 0.3, "big": True})
+        alerts.append({"market": m, "direction": "long", "kinds": ["news"], "events": ["FOMC"], "z": 0.5, "close": 1.2345,
+                       "stop_rule": "a daily close below 1.2000", "level": "close", "comm": 100, "lspec": 0, "sspec": 10,
+                       "news_class": nc["cls"], "first_minute": {"status": "ok", "move": 0.3}, "news_detail": [item],
+                       "news_text": [item["text"]]})
+    msg = cf.format_daily_message(FED_DAY, date(2026, 12, 1), alerts)
+    assert msg.count(reason) == 1 and msg.count("Press conference not read.") == 1
+    assert msg.count("read HAWKISH →") == 6 and msg.count("read HAWKISH: ") == 1
+    assert msg.count("✅ NEWS FAILURE:") == 1 and msg.count("NEWS FAILURE: bearish news (US Fed decision)") == 6
+    # six alerts were already past one Telegram message before the read (4,692 characters rate-only, 12-09's shape; the
+    # sender chunks it). The read may add the one full sentence and a short clause per market, not a paragraph each.
+    bare = [dict(a, news_detail=[{k: v for k, v in a["news_detail"][0].items() if k != "fed_read"}],
+                 news_text=[t.replace("; Fed statement and projections read HAWKISH", "") for t in a["news_text"]])
+            for a in alerts]
+    assert 0 < len(msg) - len(cf.format_daily_message(FED_DAY, date(2026, 12, 1), bare)) < 700
+
+
 def test_a_failed_read_is_stored_on_the_row_and_reads_unknown():
     row = _row(fed=fr.read_failed("FOMC", "CotError: federalreserve.gov answered 503", NOW))
     assert row["news_class"] == "UNKNOWN" and row["surprise_z"] is None and row["verdict"] == "against_unread"
@@ -390,7 +472,7 @@ def test_a_dovish_fed_with_gold_closing_down_is_a_news_failure_on_the_alert_and_
     item = alert["detail"]["news"][0]
     assert item["fed_read"]["stance"] == "dovish" and item["read"] == "bullish"
     assert "✅ NEWS FAILURE: Gold short" in io.sent[0]
-    assert "NEWS FAILURE: bullish news (US Fed " in io.sent[0] and "read DOVISH: fixture reason" in io.sent[0]
+    assert "NEWS FAILURE: bullish news (US Fed " in io.sent[0] and io.sent[0].count("read DOVISH: fixture reason") == 1
     row = io.watch[(WED, et, "gold")]
     assert (row["news_class"], row["verdict"], row["strict"], row["alerted"]) == ("WITH", "failure_full", True, True)
     assert row["fed_read"]["status"] == "ok" and row["fed_read"]["stance"] == "dovish"

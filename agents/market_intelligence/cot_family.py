@@ -872,6 +872,12 @@ FOMC_MEETINGS: tuple[date, ...] = (
 )
 
 
+# Decision days the Fed read may fall back on when the meetings page cannot be read (the previous meeting for the
+# statement diff; the meeting whose minutes are due): the table above plus the last 2026 meeting, whose minutes are
+# the first ones released after this went live.
+FED_DECISION_DAYS: tuple[date, ...] = (date(2026, 12, 9),) + FOMC_MEETINGS
+
+
 def calendar_rows_from_fomc(d0: date, d1: Optional[date] = None, meetings=FOMC_MEETINGS) -> list[dict]:
     """FOMC rows for the decision days in d0..d1 (d1 None = every listed day from d0 on), 14:00 ET."""
     h, mi, tz = RELEASE_CONVENTION["FOMC"]
@@ -1281,10 +1287,12 @@ def news_line(item: dict, market: str, direction: Optional[str] = None) -> str:
         why = "on balance " + why                    # the figures disagreed: the chain is the net read
     figs = series_figures(item.get("series"), with_why=bool(why))
     fed = item.get("fed_read") or {}
-    if fed.get("text"):                              # the Fed read (or why there is none) rides with the figures
-        figs = "; ".join(x for x in (figs, fed["text"].rstrip(".")) if x)
+    if fed.get("line") or fed.get("text"):           # the Fed read (or why there is none) rides with the figures; the
+        figs = "; ".join(x for x in (figs, (fed.get("line") or fed["text"]).rstrip(".")) if x)   # full reason is printed once
     if fed and fed.get("status") != "ok" and cls == "UNKNOWN":
         tail = f"no clear read for {name_of(market).title()} (the Fed's own words were not read)"
+    elif fed.get("status") == "ok" and cls == "INLINE":      # a NEUTRAL read: not "in line with forecast"
+        tail = f"neutral: no read either way for {name_of(market).title()}"
     else:
         tail = why or (f"{read} {name_of(market).title()}" if read in ("bullish", "bearish")
                        else no_read_words(cls, item.get("event") or "", market))
@@ -1798,6 +1806,14 @@ def format_daily_message(day: date, report_date: date, alerts: list[dict]) -> Op
         if names:
             summary.append(f"{_SUMMARY_MARK[rank]} {_SUMMARY[rank]}: {', '.join(names)}")
     lines = []
+    # the Fed read, in full, ONCE per message (every market's own line carries only the short form)
+    fed_said = []
+    for a in alerts:
+        for it in a.get("news_detail") or []:
+            t = (it.get("fed_read") or {}).get("text")
+            if t and (it.get("fed_read") or {}).get("status") == "ok" and t not in fed_said:
+                fed_said.append(t)
+    lines += [x for t in fed_said for x in (t, "")]
     for (rank, head), a in judged:
         mk, d = name_of(a["market"]).title(), a["direction"]
         what = " + ".join(a["kinds"]) + (f" ({_event_words(a['events'])})" if a["events"] else "")
@@ -2072,7 +2088,8 @@ class Io:
 
     def fed_documents(self, day: date, event_type: str) -> dict:
         """The Fed's own documents for a decision / minutes day, parsed (federalreserve.gov; blocking)."""
-        return fedread.fetch_documents(day, event_type, lambda url: _http_get(url, timeout=40.0), self.pause)
+        return fedread.fetch_documents(day, event_type, lambda url: _http_get(url, timeout=40.0), self.pause,
+                                       FED_DECISION_DAYS)
 
     async def fed_classify(self, docs: dict, rate_text: str) -> dict:
         """ONE model call: {stance, reason, model, ...}. Raises on any failure."""
@@ -2948,6 +2965,7 @@ async def _label(io: Io, today: date, alerts: list[dict], res: dict, week_events
     (the news watch reuses the minute bars and earnings rows fetched here)."""
     if not alerts:
         return
+    cache = {} if cache is None else cache          # the Fed read must be ONE call per run even with no shared cache
     label_errors = {}
     surprises: dict[tuple, dict] = dict(surprises_from_fx(week_events or []))
     types = {r["event_type"] for a in alerts for r in a["event_rows"]}

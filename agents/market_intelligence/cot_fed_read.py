@@ -40,6 +40,7 @@ STANCES = ("hawkish", "dovish", "neutral")
 PRESS_CONFERENCE_NOT_READ = "not read (the official transcript is posted a day or more after the meeting)"
 REASON_MAX_CHARS = 320                      # the stored reason: it rides on a Telegram line and a card
 MINUTES_MAX_CHARS = 30000                  # the policy discussion of one meeting's minutes runs 15-25k characters
+MINUTES_LAG = (14, 35)                      # minutes come out about three weeks (21 days) after their meeting
 MINUTES_MAX_AGE_DAYS = 3                    # a minutes page released more than this before the day is not "today's"
 
 
@@ -218,15 +219,27 @@ def _page(get: Callable, url: str, what: str, missing_ok: bool = False) -> Optio
     return r.text
 
 
-def fetch_documents(day: date, event_type: str, get: Callable, pause: Callable[[float], None] = lambda s: None) -> dict:
-    """Everything one Fed read needs, parsed. FOMC: the day's statement (required), the previous meeting's statement
-    (for the diff; a failed read is recorded and the read goes on), the projections when the meeting published them.
-    FED_MINUTES: the minutes released on the day (required) and that meeting's statement as context. Raises
-    FedReadError when the required document is missing. `documents` states, per document, read / not read and why."""
-    cal = parse_calendar(_page(get, CALENDAR_URL, "the Fed meetings page"))
-    docs = {"event_type": event_type, "day": day.isoformat(), "sources": [CALENDAR_URL],
+def fetch_documents(day: date, event_type: str, get: Callable, pause: Callable[[float], None] = lambda s: None,
+                    known_meetings: tuple = ()) -> dict:
+    """Everything one Fed read needs, parsed. FOMC: the day's statement (required; its URL needs only the date), the
+    previous meeting's statement (for the diff), the projections when the meeting published them. FED_MINUTES: the
+    minutes released on the day (required) and that meeting's statement as context. Raises FedReadError when the
+    REQUIRED document is missing; everything else that fails is named in `documents` and the read goes on.
+    The meetings page is a helper, never a gate: it names the previous meeting and the minutes' release day. When it
+    cannot be read (or does not show today's minutes yet) `known_meetings` (decision days we hold in a table) stands in:
+    the previous meeting = the newest earlier one; the minutes = those of the meeting MINUTES_LAG days back, taken
+    when their page answers 200."""
+    docs = {"event_type": event_type, "day": day.isoformat(), "sources": [],
             "documents": {"press_conference": PRESS_CONFERENCE_NOT_READ}}
     status = docs["documents"]
+    cal, cal_error = None, ""
+    try:
+        cal = parse_calendar(_page(get, CALENDAR_URL, "the Fed meetings page"))
+        docs["sources"].append(CALENDAR_URL)
+    except Exception as e:  # loud-ok: named on the row (`documents.meetings_page`); the table of known days stands in
+        cal_error = f"{type(e).__name__}: {e}"[:120]
+        status["meetings_page"] = f"not read: {cal_error}"
+    meetings = sorted(set((cal or {}).get("statements") or ()) | set(known_meetings))
     if event_type == "FOMC":
         pause(1.0)
         page = _page(get, statement_url(day), "the statement", missing_ok=True)
@@ -235,11 +248,11 @@ def fetch_documents(day: date, event_type: str, get: Callable, pause: Callable[[
         docs["statement"] = parse_statement(page)
         docs["sources"].append(statement_url(day))
         status["statement"] = "read"
-        prior = max((d for d in cal["statements"] if d < day), default=None)
+        prior = max((d for d in meetings if d < day), default=None)
         docs["prior_day"] = prior.isoformat() if prior else None
         try:
             if prior is None:
-                raise FedReadError("the meetings page lists no earlier statement")
+                raise FedReadError("no earlier meeting is known" + (f" (the meetings page: {cal_error})" if cal_error else ""))
             pause(1.0)
             docs["prior_statement"] = parse_statement(_page(get, statement_url(prior), "the previous statement"))
             docs["diff"] = statement_diff(docs["prior_statement"], docs["statement"])
@@ -259,16 +272,30 @@ def fetch_documents(day: date, event_type: str, get: Callable, pause: Callable[[
         except Exception as e:  # loud-ok: named on the row; the read goes on without the projections
             status["projections"] = f"not read: {type(e).__name__}: {e}"[:160]
     elif event_type == "FED_MINUTES":
-        got = [(rel, mtg) for mtg, rel in cal["minutes"].items() if 0 <= (day - rel).days <= MINUTES_MAX_AGE_DAYS]
-        if not got:
-            raise FedReadError(f"the Fed meetings page lists no minutes released on {day}")
-        _rel, meeting = max(got)
-        pause(1.0)
-        docs["minutes"] = parse_minutes(_page(get, minutes_url(meeting), "the minutes"))
+        del status["press_conference"]
+        listed = [(rel, mtg) for mtg, rel in ((cal or {}).get("minutes") or {}).items()
+                  if 0 <= (day - rel).days <= MINUTES_MAX_AGE_DAYS]
+        page, meeting = None, None
+        if listed:
+            meeting = max(listed)[1]
+            pause(1.0)
+            page = _page(get, minutes_url(meeting), "the minutes")
+        else:       # the page does not list today's release (or was not read): the meeting about three weeks back
+            lo, hi = MINUTES_LAG
+            for cand in sorted((d for d in meetings if lo <= (day - d).days <= hi), reverse=True):
+                pause(1.0)
+                page = _page(get, minutes_url(cand), "the minutes", missing_ok=True)
+                if page is not None:
+                    meeting = cand
+                    break
+        if page is None:
+            raise FedReadError(f"no minutes found for {day}" + (f" (the meetings page: {cal_error})" if cal_error
+                                                                 else " (the meetings page lists none released today)"))
+        docs["minutes"] = parse_minutes(page)
         docs["meeting_day"] = meeting.isoformat()
         docs["sources"].append(minutes_url(meeting))
-        status["minutes"] = f"read (meeting of {meeting}, {docs['minutes']['section']})"
-        del status["press_conference"]
+        status["minutes"] = (f"read (meeting of {meeting}, {docs['minutes']['section']}"
+                             + ("" if listed else "; found by date, not on the meetings page") + ")")
         try:
             pause(1.0)
             docs["statement"] = parse_statement(_page(get, statement_url(meeting), "that meeting's statement"))
@@ -343,10 +370,11 @@ def parse_answer(text: str) -> tuple[str, str]:
         raise FedReadError(f"the model's answer did not open with a verdict line: {lines[0][:80]!r}")
     rest = " ".join(lines[1:])
     reason = re.sub(r"^\**REASON\**\s*:\s*", "", rest, flags=re.I).strip()
+    reason = reason.replace("`", "'")           # it is printed inside a Telegram code block
     if len(reason) > REASON_MAX_CHARS:          # the 12-13 replay's reasons ran 3-5 sentences: keep whole sentences
         cut = reason[:REASON_MAX_CHARS]
         end = max(cut.rfind(". "), cut.rfind("; "))
-        reason = cut[:end + 1].rstrip(";") if end > REASON_MAX_CHARS // 3 else cut.rstrip() + "…"
+        reason = cut[:end + 1].rstrip(";") if end > REASON_MAX_CHARS // 3 else cut[:-1].rstrip() + "…"
     return m.group(1).lower(), reason
 
 
@@ -395,19 +423,22 @@ def _what_was_read(event_type: str, documents: dict) -> str:
 
 def read_ok(event_type: str, docs: dict, answer: dict, now: datetime) -> dict:
     documents = dict(docs.get("documents") or {})
-    text = f"{_what_was_read(event_type, documents)} read {answer['stance'].upper()}: {answer['reason']}".rstrip(": ")
+    head = f"{_what_was_read(event_type, documents)} read {answer['stance'].upper()}"
+    text = f"{head}: {answer['reason']}".rstrip(": ")
     if not text.endswith("."):
         text += "."
     if event_type == "FOMC":
         text += " Press conference not read."
+    # `text` = the full sentence (the card; once per Telegram message); `line` = the short form each market's line carries
     return {"status": "ok", "stance": answer["stance"], "reason": answer["reason"], "documents": documents,
             "sources": list(docs.get("sources") or []), "model": answer.get("model"),
-            "read_at": now.astimezone(_ET).isoformat(), "text": text}
+            "read_at": now.astimezone(_ET).isoformat(), "text": text,
+            "line": head}
 
 
 def read_failed(event_type: str, error: str, now: datetime, documents: Optional[dict] = None) -> dict:
     """A read that did not happen: visible on the row, and never a stance."""
     what = "Fed minutes" if event_type == "FED_MINUTES" else "Fed statement"
+    text = f"{what} not read ({error[:120]})".replace("`", "'")
     return {"status": "not read", "stance": None, "reason": "", "error": error[:200],
-            "documents": dict(documents or {}), "read_at": now.astimezone(_ET).isoformat(),
-            "text": f"{what} not read ({error[:120]})"}
+            "documents": dict(documents or {}), "read_at": now.astimezone(_ET).isoformat(), "text": text, "line": text}

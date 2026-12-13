@@ -243,6 +243,11 @@ per_market AS (
                                 -- the why chain of a judged bullish / bearish row (NULL when there is none)
                                 'country', wds.country,
                                 'release', replace(wds.head, '{tk}', substr(nw.event_type, 6))
+                                           -- a judged FOMC row from before 2026-12-13 carries no Fed read: it was the
+                                           -- rate only, and keeps saying so (a JSON null or a missing column alike)
+                                           || CASE WHEN nw.event_type = 'FOMC' AND nw.judged_at IS NOT NULL
+                                                        AND jsonb_typeof(to_jsonb(nw) -> 'fed_read') IS DISTINCT FROM 'object'
+                                                   THEN ' — rate only, statement not read' ELSE '' END
                                            || COALESCE(' (' || (SELECT x.s ->> 'period'
                                                                   FROM jsonb_array_elements(CASE WHEN jsonb_typeof(nw.series) = 'array'
                                                                                                  THEN nw.series ELSE '[]'::jsonb END)
