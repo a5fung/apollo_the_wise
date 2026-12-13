@@ -1359,6 +1359,7 @@ reviews:
     added_on: 2026-04-29
 
   - review_id: rs_theme_dash_forward_returns
+    resolution_2026_12_13: "RE-CHECKED 2026-12-13, not built: his 2026-09-07 ruling (themes not judged on returns while the engine is mid-repair) still holds - #644's forward read closed 12-11 as a null (no repaired-engine cohort proven), and #795 (theme keep rule) verifies by 12-16. Re-check Sun 12-27."
     resolution_2026_11_29: "RE-CHECKED 2026-11-29, not built: his 2026-09-07 ruling (themes not judged on returns while the engine is mid-repair) still holds - #644's forward read moved to 12-11 (n=55 < 60 on 11-28) and #655 is open. Re-check Sun 12-13, after the 12-11 read."
     resolution_2026_11_22: >-
       RE-CHECKED 2026-11-22, not built: its first gate is his 2026-09-07 ruling (themes not judged on returns while the engine is mid-repair) and it still holds (#644 reads 11-28, #655 open). Re-checked Sun 11-29 with theme_as_ep_signal.
@@ -1377,7 +1378,7 @@ reviews:
     # sat unnamed - #486) would decorate the dashboard with a number the ruling says cannot
     # stand. Parked behind the #486 theme-naming work like its sibling; not closed, because the
     # column is still wanted once the engine is fixed.
-    earliest_review_date: 2026-12-13
+    earliest_review_date: 2026-12-27
     added_on: 2026-04-29
     action_when_ready: |
       FIRST check the 2026-09-07 ruling still holds (themes not judged on returns until the
@@ -1789,6 +1790,7 @@ reviews:
     added_on: 2026-04-30
 
   - review_id: narrative_theme_discovery_promote_gate
+    resolution_2026_12_13: "RE-CHECKED 2026-12-13: neither pull-forward condition holds - the R3 mi_themes canonization merge has not shipped (no canonization commit since 11-28) and he has not asked for the shadow -> canonize ruling; #644 closed 12-11 as a null. Re-parked to Sun 12-27 with the other theme reviews."
     resolution_2026_11_29: "RE-CHECKED 2026-11-29: neither pull-forward condition holds - the R3 mi_themes canonization merge has not shipped and he has not asked for the shadow -> canonize ruling; theme engine still mid-repair (#644 reads 12-11). Re-parked to Sun 12-13."
     resolution_2026_11_22: >-
       RE-CHECKED 2026-11-22: neither pull-forward condition holds - the R3 mi_themes canonization merge has not shipped and he has not asked for the shadow -> canonize ruling; theme engine still mid-repair (#644 reads 11-28). Re-parked to Sun 11-29 with the other theme reviews.
@@ -1821,7 +1823,7 @@ reviews:
     # (#213/#214) and must NOT be rushed in. Until R3, promotion options are: hand-add
     # an EPHEMERAL (~7d) mi_themes row, stated as such; or design R3 properly post-Monday.
     # LOAD-BEARING EP/trade impact stays the SEPARATE ~Q4 North Star bar (#200/#201).
-    earliest_review_date: 2026-12-13
+    earliest_review_date: 2026-12-27
     action_when_ready: |
       Evaluate the accrued narrative_cogap proposals on precision/recall/
       actionability (via the eval-harness if built, else manual): precision =
@@ -1862,7 +1864,7 @@ reviews:
     status: deferred
     deferred_reason: "OFF the EP critical path (operator triage 2026-08-24). Narrative theme discovery is advisory-only and never gates a trade, while EP selection and exit discipline own the bench. It is also unactionable as written - the canonization mechanism (the deferred R3 mi_themes merge) is still unbuilt. PULLS FORWARD when R3 ships, or when the operator asks for the shadow->canonize ruling."
     deferred_on: 2026-08-24
-    deferred_until: 2026-12-13
+    deferred_until: 2026-12-27
     added_on: 2026-06-02
 
   - review_id: dead_zone_telemetry_smoke
@@ -6162,6 +6164,7 @@ reviews:
     added_on: 2026-05-30
 
   - review_id: theme_as_ep_signal
+    resolution_2026_12_13: "RE-CHECKED 2026-12-13, not run: his 2026-09-07 ruling ('premature') still holds - #644 closed 12-11 as a null, so no cohort labelled by a proven repaired engine exists; #795 verifies by 12-16. Predicate 209 >= 40. Re-check Sun 12-27."
     resolution_2026_11_29: "RE-CHECKED 2026-11-29, not run: his 2026-09-07 ruling ('premature') still holds - no cohort labelled by a repaired engine exists (#644 reads 12-11, #655 open). Predicate 202 >= 40. Re-check Sun 12-13."
     resolution_2026_11_22: >-
       RE-CHECKED 2026-11-22, not run: his 2026-09-07 ruling ('we are in middle of theme work, this is premature') still holds - #644 (primary -> sub-theme) reads on 11-28 and #655 is open, so no cohort labelled by the repaired engine exists. Predicate 198 vs 40 is accrual on contaminated labels; a read now would be a baseline only. Re-checked Sun 11-29, after #644's read.
@@ -6201,7 +6204,7 @@ reviews:
         scoring weight is THE LINE either way)."
       instrument_trusted: "The join is trusted; the theme membership it splits on is the instrument still changing."
     status: pending   # ⛔ RE-OPENED 2026-09-07 within the hour — the operator: "we are in middle of theme work, this is premature." He is right and this was my error twice in one day: his 2026-09-07 ruling is *"getting themes right and returns are separate things for now"*, and I ran a RETURNS judgement of themes while the theme engine is mid-repair, then marked the question closed. #486 measured the same day that we name a theme a median 30 sessions after its first signal and that 140 of 398 themes sat unnamed in a correlation cluster — so TODAY'S themed cohort is not the cohort a fixed engine would produce, and no returns verdict taken on it can stand. DO NOT RE-RUN until the theme naming work lands and a themed cohort exists that reflects it. The measurement below is kept as a BASELINE to compare against afterwards, not as an answer.
-    earliest_review_date: 2026-12-13
+    earliest_review_date: 2026-12-27
     regated_on: 2026-08-06
     regate_kind: date
     regate_reason: >-
@@ -10476,6 +10479,7 @@ reviews:
     added_on: 2026-06-29
 
   - review_id: htf_breakout_paper_graduation
+    resolution_2026_12_13: "READ 2026-12-13 (scripts/probes/_reviews_1213/htf/q.out): one more settled loser since 11-29 - takeable settled 15, mean -0.23R, median -1R, 3 winners (2 at the 3R capture); 1 open. Still NO-GO and still held by his 09-15 ruling. Re-read Sun 12-27."
     resolution_2026_11_29: "READ 2026-11-29 (scripts/probes/_reviews_1129/htf_breakout_paper_graduation/q.out): unchanged since 11-22 - takeable settled 14, mean -0.17R, median -1R, 3 winners; 2 open. Still NO-GO and still held by his 09-15 ruling. Re-read Sun 12-13."
     resolution_2026_11_22: >-
       READ 2026-11-22 (scripts/probes/_reviews_1122/htf_breakout_paper_graduation/q.out): still NO-GO. Takeable settled 14 (was 10 on 10-17): mean -0.17R, median -1R, 3 winners, 2 at 3R (CDNA 09-17, QMCO 09-24), 9 stopped; the 7 settled since 10-17 average 0.00R. The #396 management protocol on the same rows: -0.24R, 0 at 3R. Re-gated on #717's breakout-scoring decision (his rulings: setups judged on detection, not returns); the re-open condition is a pre-registered HTF entry/exit grid on #702's engine, not these shadow rows. Re-read Sun 11-29 after #717's Mon verify.
@@ -10501,7 +10505,7 @@ reviews:
       -- over-count, the 7/18-readiness-redteam finding). Gate arms on 5 real signals, not 5 rejects.
       SELECT COUNT(*) FROM mi_htf_breakout_shadow WHERE outcome IS NOT NULL AND would_reject_reason IS NULL;
     threshold: 5
-    earliest_review_date: 2026-12-13
+    earliest_review_date: 2026-12-27
       # settled R, and his standing rulings judge setups on DETECTION (matching Qullamaggie's setups, 11-02
       # 'setups are detection, not trading'; 11-11 'buy his setups period'). Re-read after #717's pick build
       # (Sat 11-14) decides how breakout-family setups are scored; until then a returns graduation is the wrong bar.]
