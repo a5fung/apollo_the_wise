@@ -311,9 +311,10 @@ calendar does not carry (`EVENT_MARKETS` is the list of what it carries), and ad
    Never fit a new number for the label inside this step.
 4. Tests (markets, time, class, the parse from a real answer), a change-log entry here (NEW, trigger = the issue
    date), and the open list below when a source could not be confirmed.
-The dated OPEC+ table is part of this step: a test fails once its newest meeting is more than 21 days past (the seven-country meeting is monthly, so a longer
-wait could let a meeting pass unseen). It is a wall-clock TEST only: nothing in production says the table has no
-meeting ahead. With only 2026-11-29 in it, it goes red on 2026-12-21 unless the next date is added.
+The dated OPEC+ table is part of this step: a test fails (and the weekly refresh records an error) once opec.org's
+press releases were last read for a new date more than 21 days ago — the newer of the last past meeting and
+`OPEC_CHECKED_ON`. A future date in the table never silences it. Since 2026-12-14 the seven-country monthly meeting
+is gone (see the change log), so the stamp, not the next meeting, is what keeps the table read.
 
 **Tables:** `mi_cot_nets_weekly` (CFTC nets cache), `mi_cot_weeks` (report week, known_from, message sent),
 `mi_cot_index_weekly` (report_date, market, comm, lspec, sspec, setup, close_setup), `mi_cot_calendar` (scheduled
@@ -370,6 +371,8 @@ serves a market 1-20 bars instead of its ~65 is skipped for that market without 
 - **OPEC+ meetings are a hand-kept table** (one announced date at a time). An extraordinary meeting, or a date moved
   after the announcement, is not seen until the table is edited. The seven-country monthly meeting and the full
   ministerial meeting are not told apart: every announced date is one OPEC day for crude oil, heating oil, gasoline.
+  Since 2026-11-29 the seven consult through the JMMC (every two months), whose dates were not announced: a JMMC
+  meeting is in the table only once a date is published, so one can be missed between re-reads.
 - **USDA weekly export sales is a rule, not a read.** FAS states: Thursdays 8:30 ET unless a change is announced, and
   Friday when the Monday or the Friday before is a national holiday. INFERRED (not on the FAS page as we read it): a
   holiday on the Tuesday, Wednesday or Thursday also moves it to Friday — Thanksgiving week 2026 gives Fri 11-27, the
@@ -447,6 +450,19 @@ serves a market 1-20 bars instead of its ~65 is skipped for that market without 
 - A federal-holiday week moves the CFTC release; the daily job picks it up the day it lands.
 
 ## Change log
+
+### 2026-12-14 — the OPEC+ monthly meeting ended; the table guard keys off when opec.org was last read
+
+- **What changed:** OPEC's 29 November 2026 releases ended the seven-country monthly meeting (the seven now consult
+  through the JMMC, every two months, next date not given) and set the 43rd ministerial meeting for 6 June 2027.
+  That date is added (a Sunday: Monday 2027-06-07's session). The staleness guard measured days since the newest
+  past meeting, so with no monthly meeting it would go red on 2026-12-21 with nothing to add; it now measures days
+  since the newer of the last past meeting and `OPEC_CHECKED_ON` (2026-12-14), the day the releases were last read.
+- **Type:** bug fix in a calendar guard (detection inputs only; no verdict, alert rule or money path changes).
+- **Evidence:** opec.org refuses scripted reads; read via news wires and search snippets of the opec.org releases
+  628 / 623 of 29 November 2026 (CNBC, Zawya). Single source event, flagged as such.
+- **Known limit:** a JMMC meeting date published between re-reads is missed until the next re-read (at most 21 days).
+
 
 ### 2026-12-13 — the OPEC and IEA monthly oil reports are watched news days for the three oil markets
 - **Trigger**: the 2026-12-13 newsletter issue named the OPEC monthly report (Mon 12-14) as news to watch for crude oil, which sits on the close list LONG (Commercials 99 / Large 0 / Small 7). The calendar had no event type for it, so 12-14 would have been an ordinary day for crude. Operator 12-13: *"that is the point of sharing CMR, to help refine our process"*; his standing 11-22 ruling: *"we should continually expand our news failure sources"*.

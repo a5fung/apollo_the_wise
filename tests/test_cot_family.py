@@ -1405,11 +1405,14 @@ def test_opec_meeting_rows_and_the_table_is_not_stale():
         (date(2026, 12, 7), "OPEC", None),                     # so is a Saturday one
         (date(2026, 12, 9), "OPEC", None)]                     # a weekday meeting is that day's
     assert all(r["source"] == cf.OPEC_SOURCE for r in rows)
-    assert cf.opec_table_age_days(date(2026, 11, 22)) == -7 and cf.opec_table_age_days(date(2026, 12, 21)) == 22
-    # THE GUARD: the newest announced meeting may not lie more than OPEC_STALE_DAYS (21) days back (the meeting is monthly). When this fails, read the latest
-    # opec.org press release ("The next meeting will be held on ...") and add the date to cf.OPEC_MEETINGS.
+    assert cf.opec_table_age_days(date(2027, 1, 4)) == 21 and cf.opec_table_age_days(date(2027, 1, 5)) == 22   # off the read stamp
+    assert cf.opec_table_age_days(date(2027, 6, 6)) == 0 and date(2027, 6, 6) in cf.OPEC_MEETINGS              # a past meeting re-anchors
+    assert cf.OPEC_CHECKED_ON <= datetime.now(_ET).date() and max(cf.OPEC_MEETINGS) > cf.OPEC_CHECKED_ON       # a future date never silences it
+    # THE GUARD: opec.org's press releases must have been read for a new date within OPEC_STALE_DAYS (21) days (the monthly
+    # meeting ended 2026-11-29; the JMMC meets every two months). When this fails, read them, add any announced date to
+    # cf.OPEC_MEETINGS, and move cf.OPEC_CHECKED_ON to that day.
     age = cf.opec_table_age_days(datetime.now(_ET).date())
-    assert age <= cf.OPEC_STALE_DAYS, (f"cot_family.OPEC_MEETINGS is stale: its newest meeting was {age} days ago. "
+    assert age <= cf.OPEC_STALE_DAYS, (f"cot_family.OPEC_MEETINGS is stale: opec.org was last read {age} days ago. "
                                        f"Add the next announced date ({cf.OPEC_SOURCE_URL} names the source).")
 
 
@@ -1525,7 +1528,7 @@ def test_the_weekly_refresh_flags_a_stale_opec_table_at_runtime():
     io = _daily_io()
     late = max(cf.OPEC_MEETINGS) + timedelta(days=cf.OPEC_STALE_DAYS + 1)
     res = _run(cf.refresh_calendar(io, late))
-    assert "newest announced meeting is 22 days old: add the next date" == res["errors"]["opec table"]
+    assert "opec.org last read 22 days ago: add any announced date, then move OPEC_CHECKED_ON" == res["errors"]["opec table"]
     res = _run(cf.refresh_calendar(io, max(cf.OPEC_MEETINGS)))
     assert "opec table" not in res["errors"]
 

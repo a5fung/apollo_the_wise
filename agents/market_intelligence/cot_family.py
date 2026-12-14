@@ -846,18 +846,26 @@ def calendar_rows_from_wasde(dates: list[date]) -> list[dict]:
 # Each date is the meeting day as ANNOUNCED in an opec.org press release; add the next one when it is announced.
 # tests/test_cot_family.py fails once the newest date is more than OPEC_STALE_DAYS in the past (the table was left
 # to rot). Only announced dates go in: an unannounced extraordinary meeting cannot be seen here.
-OPEC_SOURCE_URL = "https://www.opec.org/pr-detail/620-1-november-2026.html"
+OPEC_SOURCE_URL = "https://www.opec.org/pr-detail/628-29-november-2026.html"
 OPEC_SOURCE = "opec.org press releases (announced OPEC+ meeting dates)"
 OPEC_MEETINGS: tuple[date, ...] = (
     date(2026, 11, 29),      # "The next meeting will be held on 29 November 2026." (press release of 1 November 2026)
+    date(2027, 6, 6),        # the 43rd OPEC and non-OPEC Ministerial Meeting (press release of 29 November 2026)
 )
-OPEC_STALE_DAYS = 21     # the seven-country meeting is MONTHLY (opec.org 2026-11-01): under one cycle, so a meeting
-                         # cannot pass unseen. Each meeting's press release names the next date: add it then.
+# 2026-11-29 the seven-country MONTHLY meeting ended: the seven now consult through the JMMC, which meets every two
+# months, and that day's releases named no next JMMC date (2026-12-14 read via news wires; opec.org refuses scripts).
+# So the table can no longer go stale by its own dates: the guard keys off the newer of the last PAST meeting and the
+# day someone last read opec.org's press releases for a newly announced date (OPEC_CHECKED_ON). A future date in the
+# table never silences it. Re-read, add any announced date, then move OPEC_CHECKED_ON to that day.
+OPEC_CHECKED_ON = date(2026, 12, 14)
+OPEC_STALE_DAYS = 21     # under one two-month JMMC cycle by a wide margin, so an announced meeting cannot pass unseen
 
 
 def opec_table_age_days(today: date) -> int:
-    """Days the newest announced meeting lies in the past (negative = it is still ahead)."""
-    return (today - max(OPEC_MEETINGS)).days
+    """Days since the newer of the last past announced meeting and the last read of opec.org (OPEC_CHECKED_ON);
+    negative when even that read is dated after `today` (only in tests)."""
+    anchors = [d for d in OPEC_MEETINGS if d <= today] + [OPEC_CHECKED_ON]
+    return (today - max(anchors)).days
 
 
 def calendar_rows_from_opec(meetings=OPEC_MEETINGS, d0: Optional[date] = None, d1: Optional[date] = None) -> list[dict]:
@@ -2638,8 +2646,8 @@ async def refresh_calendar(io: Io, today: date, fx_ok: bool = True, raw_out: Opt
     await take("yfinance earnings", earn, "yfinance earnings dates", today)
     await take("opec meetings", lambda: (calendar_rows_from_opec(), True), OPEC_SOURCE, today)
     if opec_table_age_days(today) > OPEC_STALE_DAYS:       # the CI date-test is not enough: it only runs on a commit
-        errors["opec table"] = (f"newest announced meeting is {opec_table_age_days(today)} days old: "
-                                "add the next date")
+        errors["opec table"] = (f"opec.org last read {opec_table_age_days(today)} days ago: "
+                                "add any announced date, then move OPEC_CHECKED_ON")
     for et, (_dates, src) in OIL_REPORT_TABLES.items():      # the two monthly oil agency reports (dated tables)
         await take(f"{et.lower()} dates", lambda et=et: (calendar_rows_from_oil_report(et), True), src, today)
         if oil_report_table_age_days(et, today) > OIL_REPORT_STALE_DAYS:
