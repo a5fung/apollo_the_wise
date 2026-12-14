@@ -1205,6 +1205,14 @@ demoting a theme and stripping its tickers' EP bonus is the opposite of a no-op.
   is at most 8 names ≈ $0.09 (the replay pool counts every gapper without a story, not only
   the three reject stages, so both figures are upper bounds).
 - **Tests**: `tests/test_theme_story_fetch.py`. **Reversion-flag**: NEW.
+- **Amended same day (his CSCO read, commit 151a1fad)**: CSCO gapped 7.3% on 12-03 and was cut at
+  the 9% EP floor. The theme floor is now 5% (`THEME_STORY_MIN_GAP_PCT`; the EP floor is
+  unchanged); names under the EP floor rank after the trade rejects, highest RS first, so the
+  60-second budget drops the weakest. Cap 40 a night (own value, no longer `LANE2_ROSTER_MAX`).
+  Replay on the saved scan log (`scripts/probes/_pq_1213/data/`): 9-32 eligible names a night
+  over 12-02..12-11 (upper bound — "already has a story" not applied), so the cap never binds;
+  on 12-03 CSCO ranks 15 of 32, LSCC 2. Spend ~$0.10-0.35 a night, about $5 a month. The
+  amounts in the bullets above describe the first version.
 
 ### 2026-12-13 — story-backed narrative membership (R1 only, tape arm dropped): second replay, NOT shipped
 

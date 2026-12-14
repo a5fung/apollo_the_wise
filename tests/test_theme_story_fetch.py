@@ -1,7 +1,8 @@
 """Theme-only story fetch for gappers the EP trade filters reject (operator 2026-12-13).
 
-Pins: WHO is fetched (the 12-03 case — LSCC on cooldown is, a sub-floor name and a name that
-already has a story are not), that the step spends nothing on a night with no narrative, that a
+Pins: WHO is fetched (the 12-03 case — LSCC on cooldown is, a name under the floor passed in and
+a name that already has a story are not; the CSCO case — a 7.3% gapper under the 9% EP floor is
+fetched at the 5% theme floor, ranked by RS after the trade rejects), that the step spends nothing on a night with no narrative, that a
 provider outage is never stored as a story, and that the module can only WRITE its own table.
 """
 import ast

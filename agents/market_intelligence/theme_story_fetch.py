@@ -8,8 +8,9 @@ and ARQQ likewise (8 of the 25 same-day gappers). Finding + replay:
 docs/analysis/cross_industry_theme_early_2026-12-13.md. SSoT: docs/architecture/theme_engine.md.
 
 WHAT. On a night the narrative lane wrote at least one narrative, fetch the SAME question the
-scan asks ("What caused X stock to gap up?") for today's rejected gappers that have no stored
-story, and keep the answer in `mi_theme_story_fetch`.
+scan asks ("What caused X stock to gap up?") for today's rejected gappers (down to a 5% gap, below the
+9% EP floor — CSCO 7.3% on 12-03) that have no stored story, and keep the answer in
+`mi_theme_story_fetch`.
 
 THEME-ONLY — touches no trading path:
   - READS mi_ep_scan_log / mi_ep_alerts / mi_stock_scores (SELECT only).
@@ -23,7 +24,7 @@ stories. Nothing live changes because a row exists here.
 
 SPEND. One news search per name, ~$0.011 (the 2026-08-27 probe figure in spend_tracker), logged
 by the search function itself under caller `perplexity_news_search`. Capped at
-STORY_FETCH_MAX_PER_NIGHT, so a night costs at most ~$0.22. Set the cap to 0 to switch it off.
+STORY_FETCH_MAX_PER_NIGHT (40), so a night costs at most ~$0.44 (replay: 9-32 names a night). Set the cap to 0 to switch it off.
 """
 from __future__ import annotations
 
