@@ -1664,7 +1664,7 @@ def judged_watch_row(ev: dict, market: str, direction: str, level: str, report_d
     row["forecast_seen_at"] = (old or {}).get("forecast_seen_at")
     row["crowd_outcome"] = crowd_outcome_words(et, market, direction, row["series"])
     # scored on the figure lined up BEFORE the release; only when none was ever stored does the release-day read (`nc`) stand
-    fed = nc.get("fed_read") or (old or {}).get("fed_read") if et in FED_READ_TYPES else None
+    fed = (nc.get("fed_read") or (old or {}).get("fed_read")) if et in FED_READ_TYPES else None
     nc = frozen_news_class(et, market, direction, ev["event_date"], row["series"]) or nc
     if et in FED_READ_TYPES:
         # the Fed read is applied AFTER the frozen rate read (which says INLINE on a priced-in decision) and wins over
@@ -2088,7 +2088,7 @@ class Io:
 
     def fed_documents(self, day: date, event_type: str) -> dict:
         """The Fed's own documents for a decision / minutes day, parsed (federalreserve.gov; blocking)."""
-        return fedread.fetch_documents(day, event_type, lambda url: _http_get(url, timeout=40.0), self.pause,
+        return fedread.fetch_documents(day, event_type, lambda url: _http_get(url, timeout=15.0), self.pause,   # 15 s: up to 5 GETs sit before the 17:15 send
                                        FED_DECISION_DAYS)
 
     async def fed_classify(self, docs: dict, rate_text: str) -> dict:
