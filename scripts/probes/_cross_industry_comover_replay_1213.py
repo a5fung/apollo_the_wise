@@ -134,6 +134,7 @@ def main(data_dir: str, names_tsv: str, out_path: str | None) -> None:
         return mac.correlate(ex[cand], b[0], exclude=cand)
 
     comov: dict[str, list[str]] = defaultdict(list)     # carried per narrative name
+    comov_r1: dict[str, list[str]] = defaultdict(list)  # the R1 subset — R2's basket uses only these
     admissions: list[dict] = []
     nightly: list[dict] = []
     r2_trace: list[dict] = []
@@ -147,6 +148,8 @@ def main(data_dir: str, names_tsv: str, out_path: str | None) -> None:
                                "ticker": tk, "arm": arm, "admitted": False, **detail})
             return
         comov[row["name"]].append(tk)
+        if arm == "R1":
+            comov_r1[row["name"]].append(tk)
         admissions.append({"night": str(on), "pool_day": str(row["date"]), "narrative": row["name"],
                            "ticker": tk, "arm": arm, "admitted": True,
                            "has_story": bool(story.get((row["date"], tk))),
@@ -173,9 +176,10 @@ def main(data_dir: str, names_tsv: str, out_path: str | None) -> None:
         for row in rows:
             if not (row["date"] <= dd <= row["date"] + timedelta(days=PROMOTE_WINDOW_DAYS)):
                 continue
-            members = list(dict.fromkeys(row["tickers"] + comov[row["name"]]))
+            # the pre-registered basket: the lane's members plus R1 names — never R2 names
+            members = list(dict.fromkeys(row["tickers"] + comov_r1[row["name"]]))
             scored = []
-            for tk in sorted(pool_on[row["date"]] - set(members)):
+            for tk in sorted(pool_on[row["date"]] - set(members) - set(comov[row["name"]])):
                 corr, n, used = tape(members, tk, dd)
                 r2_trace.append({"night": str(dd), "pool_day": str(row["date"]), "narrative": row["name"],
                                  "ticker": tk, "corr": None if corr is None else round(corr, 3),
@@ -191,14 +195,17 @@ def main(data_dir: str, names_tsv: str, out_path: str | None) -> None:
                 latest[row["name"]] = row
         for name, row in latest.items():
             base = list(dict.fromkeys(row["tickers"]))
-            wide = list(dict.fromkeys(base + comov[name]))
+            # cap: alert-derived members are never evicted; carried co-movers fill the room left
+            room = max(0, MAX_MEMBERS - len(base))
+            kept = [t for t in comov[name] if t not in base][:room]
+            wide = list(dict.fromkeys(base + kept))
             if wide == base:
                 continue
             live_board = [t for t in board.get(dd, []) if t["name"] != name]
             jt, jov = find_join_target(wide, live_board)
             jt0, jov0 = find_join_target(base, live_board)
             nightly.append({
-                "night": str(dd), "narrative": name, "alert_members": base, "comovers": list(comov[name]),
+                "night": str(dd), "narrative": name, "alert_members": base, "comovers": kept,
                 "n_base": len(base), "n_wide": len(wide),
                 "crosses_floor": len(base) < PROMOTE_MIN_MEMBERS <= len(wide),
                 "on_board_before": name in ever_live and ever_live[name] <= dd,

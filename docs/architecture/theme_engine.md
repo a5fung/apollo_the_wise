@@ -1164,25 +1164,33 @@ pre-registration and replay: `docs/analysis/cross_industry_theme_early_2026-12-1
   and it co-moved (coverage_probe's two families), R2 when it passes the 09-13 tape membership
   test against the cohort — landing in a separate `comover_tickers` list so the judge's
   `active_narratives` feed stays byte-identical.
-- **Result: NOT a pass.** Members were reachable the night of 12-03 (2 → 12: LSCC, RMBS; IONQ,
-  RGTI, QBTS, QNT; NET, FTNT, FFIV, PANW, ZS, OKTA). But (1) **the birth gate holds the cohort as
-  a re-mint**: it measures overlap against the smaller group, and the 5-name Fading quantum theme
-  has 4 names in the cohort (0.80; as a share of the cohort 0.33). Smaller versions fail the same
-  way against the 17-name cybersecurity theme. (2) **The tape arm does not discriminate among one
-  day's gappers** — it passed 13 of 20 for post-quantum and 17–18 of about 20 for the AI
-  data-centre cohort, and with the event day in the window it passed BIIB, SAIC and RSI; 10 of
-  the 14 checkable admissions were wrong by the pre-stated read. R1 alone is narrow (5
-  admissions, 3 right).
-- **What it established about the engine**: a cross-industry cohort's names already sit in
-  single-industry themes, so the birth gate's join test holds it regardless of member count (prod:
-  "AI-era cybersecurity demand surge", 4–7 members since 11-19, never on the board); names a trade
-  filter rejects (cooldown / extension) are never researched, so they carry no story to match
-  (8 of 25 on 12-03, LSCC among them).
+- **Result: NOT a pass on the pre-registered terms.** Members were reachable the night of 12-03
+  (2 → 12: LSCC, RMBS; IONQ, RGTI, QBTS, QNT; NET, FTNT, FFIV, PANW, ZS, OKTA; LSCC at 0.57 on
+  sessions before the event). Two failures, both narrower than "it does not work":
+  (1) **the birth gate held the 12-name cohort** as a re-mint of the 5-name Fading quantum theme
+  (4 of its 5 names, 0.80 against the smaller group; 0.33 of the cohort). The gate does NOT hold
+  every cross-industry cohort — run on the 12-03 board, NET+IONQ+FTNT+FFIV+LSCC and the 6- and
+  9-name balanced versions are born; it holds a small cyber-heavy cohort (half inside the 17-name
+  cybersecurity theme: the lane's own NET+IONQ, and the R1-only 4 names) or one carrying 3+ of the
+  5 quantum names. Filling by correlation pulled four quantum names. (2) **The pre-stated
+  false-positive read failed**: 10 of the 14 checkable admissions read wrong against each name's
+  own stored story — a strict read that also marks QNT (a name he gave) wrong. Post-hoc by
+  industry, the tape on the event night passed 12 cyber / quantum / semi names and 1 unrelated
+  (RSI) and failed six unrelated names; re-run the NEXT night, with the event day inside a
+  34-session window, it also passed BIIB, SAIC, TAC — that re-run is loose. R1 alone is narrow
+  (5 admissions, 3 right).
+- **What it established about the engine**: the lane never looks past the alerts, yet the cohort
+  was findable the same night with existing primitives; names a trade filter rejects (cooldown /
+  extension) are never researched, so they carry no story to match (8 of 25 on 12-03, LSCC among
+  them); and WHICH names fill a cohort decides whether the birth gate lets it through (prod:
+  "AI-era cybersecurity demand surge", 4–7 members since 11-19, held as a join, never on the
+  board — gate mode inferred from that ledger row).
 - **Single case.** No second under-3-member cross-industry cohort exists in 10-15..12-12, and the
   tape arm was judgeable on 3 nights only.
-- **Reversion-flag**: NEW (nothing changed). **Status**: tested and NOT shipped. The birth-gate
-  question, the story fetch for filtered names and a model-read co-mover step are operator
-  decisions, listed in the analysis.
+- **Reversion-flag**: NEW (nothing changed). **Status**: tested and NOT shipped. A next rule
+  (event-night tape only, a fill order that is not highest-correlation-first) must be
+  pre-registered and tested on a NEW case — 12-03 has been seen. The birth-gate questions and the
+  story fetch for filtered names are operator decisions, listed in the analysis.
 
 ### 2026-12-04 — weekly seeds F3: seeds spread across discovery calls also meet in ONE extra call (operator "Go with rec" 12-04; toggle `theme_weekly_seeds`, OFF = unchanged)
 
