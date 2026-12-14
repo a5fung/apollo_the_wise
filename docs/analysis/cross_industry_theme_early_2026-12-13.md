@@ -117,7 +117,7 @@ that the lane left under 3 members crosses the promote floor on WRONG admissions
 
 ---
 
-# RESULTS — replay 10-15..12-12 (added after the pre-registration commit `3a6274bd`)
+# RESULTS — replay 10-15..12-12 (added after the pre-registration commit `c18ec2dd`)
 
 Probe: `scripts/probes/_cross_industry_comover_replay_1213.py` (read-only, $0, no model call; it
 imports the live primitives as-is). A first run built the tape basket from R2 names as well and
@@ -258,3 +258,43 @@ crossing).
 3. **Research the names a trade filter rejects** (cooldown / extension), for themes only. On
    12-03 that is 8 names, one story fetch each.
 4. **The $5 floor** keeps LAES, BTQ and WKEY out of scoring entirely. Not touched here.
+
+---
+
+# SECOND REPLAY — after his rulings (2026-12-13), same pre-registered bar
+
+**What changed before this run**
+- His "no": a Fading theme folds a new cohort only when it holds half of the NEW cohort
+  (shipped, `theme_birth_gate.find_join_target`).
+- A theme-only story fetch for gappers the trade filters reject (shipped,
+  `theme_story_fetch.py`).
+- The tape arm (R2) is dropped; membership is story-backed R1 only.
+
+Run: the same probe with `r1` (read-only, $0).
+
+## Verdict: FAILS the same bar — the membership change is not shipped
+
+| bar | result |
+|---|---|
+| a semi + a quantum + a cyber name by 12-04 | **not met** — NET, IONQ, FTNT, FFIV; no semiconductor name |
+| survives the promote path | **not met** — held as a join to the live cybersecurity theme (2 of 4 = 0.50; that theme is Nascent, so the rule is unchanged) |
+| false-positive load (≤ 1 wrong in 4) | **not met** — 5 admissions, 2 wrong (CRWD and FFIV filed under the neighbouring cybersecurity cohort) |
+
+- Cohorts born besides post-quantum: **0**. Two existing cohorts widened: AI-era cybersecurity
+  6 → 8 (still held, as today), semiconductor equipment 3 → 4 (KLAC, right).
+- **The replay cannot contain the fetched stories.** LSCC, PANW, ZS and ARQQ have no story for
+  12-03 and one cannot be fetched as of that date. So this run tests R1 on the stories that
+  already existed — which is the first replay's R1 — and says nothing about R1 with the new
+  stories. That is untested, not disproven.
+- **The gate ruling on its own works**: the first replay's 12-name cohort is no longer a join
+  (quantum is Fading and holds 0.33 of the cohort; cybersecurity 0.42). That cohort needed the
+  tape arm, which is dropped.
+
+## What is left open
+
+- A small cyber-heavy cohort (the lane's NET + IONQ, or the 4 R1 names) is still held by the LIVE
+  cybersecurity theme. His ruling covers Fading targets only.
+- R1 needs a member company named in the story. Two of the four movers whose story IS the
+  post-quantum warning name no member (CRWD, RGTI).
+- Test R1 again on the next cross-industry night, once `mi_theme_story_fetch` holds real stories
+  for the rejected names.

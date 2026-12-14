@@ -116,6 +116,14 @@ BIRTH_GATE_LEDGER_DAYS = 14     # join-or-new memory incl. quiet candidates
 # join suppression is skipped (merge/Route-A owns it). Strictly-greater-than
 # 0.5 so an exactly-half-covered cohort still gets the full net-new check.
 BIRTH_GATE_REFINEMENT_COVERED_SHARE = 0.5
+# A FADING theme may fold a new cohort only when most of the NEW cohort already sits in
+# it (operator 2026-12-13, "no": a fading theme must not swallow a much larger new cohort).
+# intersection / |new cohort| >= this, ON TOP of the intersection-over-smaller bar. The
+# number is his ruling ("most of the new cohort", >= 50%), not a derived threshold. Case:
+# the 12-name post-quantum cohort of 12-03 held 4 of the 5-name Fading quantum theme —
+# 0.80 of the smaller group, 0.33 of the cohort — and was folded into it. Non-Fading
+# targets keep the intersection-over-smaller rule unchanged.
+BIRTH_GATE_FADING_COHORT_SHARE = 0.5
 
 # ── Which verdicts each mode ACTS on (2026-09-13 split) ──────────────────────
 # The verdict is computed identically in every non-'off' mode (evaluate_birth);
@@ -179,6 +187,10 @@ def find_join_target(
     theme with >= BIRTH_GATE_JOIN_OVERLAP member overlap. Returns
     (target_name, overlap) — (None, None) when no join. The overlap value is
     recorded (observe-review input), not just the verdict.
+    FADING targets (operator 2026-12-13): a Fading theme is a join target only when
+    it ALSO holds >= BIRTH_GATE_FADING_COHORT_SHARE of the candidate's own members —
+    otherwise it is skipped and the candidate goes on to the other themes / the
+    remaining levers. Every other non-Retired stage keeps the bar above, unchanged.
     Refinement carve-out: when the candidate's member-majority is already
     covered (covered_tickers given), return (None, None) — sub-theme proposals
     are the existing merge machinery's job, not a re-mint."""
@@ -193,8 +205,14 @@ def find_join_target(
     for t in live_themes or []:
         if t.get("stage") == "Retired":
             continue
-        ov = cohort_overlap(cand, {tk.upper() for tk in (t.get("tickers") or [])})
-        if ov >= BIRTH_GATE_JOIN_OVERLAP and ov > best_ov:
+        members = {tk.upper() for tk in (t.get("tickers") or [])}
+        ov = cohort_overlap(cand, members)
+        if ov < BIRTH_GATE_JOIN_OVERLAP:
+            continue
+        if (t.get("stage") == "Fading"
+                and len(cand & members) / len(cand) < BIRTH_GATE_FADING_COHORT_SHARE):
+            continue  # a fading theme does not swallow a larger new cohort (2026-12-13)
+        if ov > best_ov:
             best_name, best_ov = t.get("name"), ov
     return best_name, (best_ov if best_name is not None else None)
 

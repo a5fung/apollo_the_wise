@@ -1,12 +1,14 @@
 """Replay of the pre-registered Lane-2 co-mover rule (R1 named-in-story + R2 tape),
-docs/analysis/cross_industry_theme_early_2026-12-13.md (pre-registration commit 3a6274bd).
+docs/analysis/cross_industry_theme_early_2026-12-13.md (pre-registration commit c18ec2dd).
 
 READ-ONLY, $0, no model call, no DB. Reads the 2026-12-13 prod extracts (psv) and extends the
 narrative rows prod actually wrote each night. Imports the live primitives as-is:
 compute_name_attribution / compute_co_movement (theme_axis_shadow), the market-adjusted
 correlation maths, cohort_overlap, the birth gate's find_join_target.
 
-Run:  python scripts/probes/_cross_industry_comover_replay_1213.py <data_dir> <names_tsv> [out.json]
+Run:  python scripts/probes/_cross_industry_comover_replay_1213.py <data_dir> <names_tsv> [out.json] [r1]
+      (`r1` = the second replay: story-backed R1 only, the tape arm dropped. The birth-gate
+      check always uses the live find_join_target, so it carries the 2026-12-13 Fading rule.)
 
 Stated limits (pre-registered): stored text cut to 500 chars; no SPY series (market leg = the
 equal-weight mean return of the scored universe); 41 sessions, not 60; daily move = close to
@@ -50,7 +52,7 @@ def d_(s: str) -> date:
     return date.fromisoformat(s[:10])
 
 
-def main(data_dir: str, names_tsv: str, out_path: str | None) -> None:
+def main(data_dir: str, names_tsv: str, out_path: str | None, r1_only: bool = False) -> None:
     D = data_dir.rstrip("/") + "/"
     scan, scores, alerts = load(D + "scanlog.psv"), load(D + "scores.psv"), load(D + "ep_alerts.psv")
     cands, stories, themes = load(D + "cand_shadow.psv"), load(D + "catalyst.psv"), load(D + "themes.psv")
@@ -174,6 +176,8 @@ def main(data_dir: str, names_tsv: str, out_path: str | None) -> None:
                     admit(row, tk, "R1", dd, {"named_in": fwd, "names": rev})
         # ── R2 on the touch night and while the row is inside the promote window
         for row in rows:
+            if r1_only:      # second replay (operator 2026-12-13): the tape arm is dropped
+                break
             if not (row["date"] <= dd <= row["date"] + timedelta(days=PROMOTE_WINDOW_DAYS)):
                 continue
             # the pre-registered basket: the lane's members plus R1 names — never R2 names
@@ -237,4 +241,5 @@ def main(data_dir: str, names_tsv: str, out_path: str | None) -> None:
 if __name__ == "__main__":
     if len(sys.argv) < 3:
         sys.exit(__doc__)
-    main(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)
+    main(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None,
+         r1_only=(len(sys.argv) > 4 and sys.argv[4] == "r1"))
