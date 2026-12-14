@@ -126,6 +126,12 @@ index values and whether the set up is main or close-list, and two LABELS on new
   Added 2026-12-06: the **USDA monthly fats and oils stocks report** (`USDA_FATS_OILS`, soybean oil only, a dated rule
   like export sales) is a watched day with no consensus read: unknown; released after the grains close, it is the next
   weekday's session.
+  Added 2026-12-13: the two **monthly oil agency reports** — OPEC's Monthly Oil Market Report (`OPEC_MOMR`) and the
+  IEA's Oil Market Report (`IEA_OMR`) — are watched news days for crude oil, heating oil and unleaded gas. Neither has
+  a consensus forecast. The sign is the sign of a READ of the report: bullish oil (demand growth revised up, supply
+  revised down, a tighter balance than last month's) is the positive side for all three markets. The IEA row carries
+  its release time (10:00 Paris, 04:00 ET); the OPEC row carries none (OPEC names the minute on the day and it moves),
+  so its first-minute label reads "no release time". A day with no read of the report is **unknown**, never "in line".
 
 **The Fed read (2026-12-13, his 12-09 ruling: *"no, we need actual news to go with the price action. We need to interpret
 Fed action in this case"*; his ask *"So it will read Fed minutes and fomc q&a?"*).** On an FOMC decision day and on a
@@ -247,6 +253,9 @@ and two sources are NOT read from the network: **OPEC+ meetings** are a dated ta
 (`OPEC_MEETINGS`, each date as announced in an opec.org press release) and **USDA weekly export sales** is a rule
 (Thursday 8:30 ET; Friday in a federal-holiday week). Neither schedule could be read by a script on 2026-11-22
 (opec.org and www.fas.usda.gov answered 403; two guessed apps.fas.usda.gov paths answered 404).
+Since 2026-12-13 the two monthly oil agency reports are dated tables too (`OPEC_MOMR_DATES`, `IEA_OMR_DATES`, each
+under its own source string): opec.org and iea.org both answer a script with 403, so the Monday refresh writes the
+rows from the tables.
 Since 2026-12-01 the FXEmpire US page also gives ISM (`ISM Manufacturing PMI` / `ISM Services PMI` and
 `ISM Manufacturing Prices` / `ISM Services Prices`; re-read every day with the rest of the US page).
 Since 2026-12-02 this week's Australian page is re-read every day too (one request; the alert label and the news watch
@@ -368,6 +377,14 @@ serves a market 1-20 bars instead of its ~65 is skipped for that market without 
   "US Fed decision — rate only, statement not read"). (7) The minutes are cut
   to the policy discussion (30,000 characters at most); the staff reviews are not read. (8) An unscheduled Fed action is
   read only if the calendar source lists it as a rate decision.
+- **The monthly oil reports are hand-kept tables (2026-12-13), and the dates were not read off the agency pages
+  directly.** Both sites refused a direct read (403 / 402), so each date is the agency's own page as a web search of
+  that page returned it on 2026-12-13 (two searches each, the same answer; the IEA weekdays check against the 2027
+  calendar in a test). OPEC: 2026-12-14 only — its page listed no 2027 date, so NONE is in the table and the January
+  report is not on the watch until someone adds it. IEA: 2027-01-20, 02-12, 03-16, 04-14, 05-13, 06-15 (10:00 Paris);
+  July-December 2027 were not listed. A test fails, and the Monday refresh reports a calendar problem, once a table's
+  newest date is more than 21 days past (OPEC: from 2027-01-05). A date an agency moves is not seen until the table is
+  edited. The OPEC report has no release minute, so its first minute is never read.
 - **FOMC days are a hand-kept table too (2026-12-13).** `FOMC_MEETINGS` holds the 2027 decision days from the Fed's
   meetings page (tentative until confirmed, the page says); FXEmpire's own row lands on the same key. A date the Fed
   moves is not seen until the table is edited (the old row would stay beside FXEmpire's new one). The page labels
@@ -385,6 +402,15 @@ serves a market 1-20 bars instead of its ~65 is skipped for that market without 
 - A federal-holiday week moves the CFTC release; the daily job picks it up the day it lands.
 
 ## Change log
+
+### 2026-12-13 — the OPEC and IEA monthly oil reports are watched news days for the three oil markets
+- **Trigger**: the 2026-12-13 newsletter issue named the OPEC monthly report (Mon 12-14) as news to watch for crude oil, which sits on the close list LONG (Commercials 99 / Large 0 / Small 7). The calendar had no event type for it, so 12-14 would have been an ordinary day for crude. Operator 12-13: *"that is the point of sharing CMR, to help refine our process"*; his standing 11-22 ruling: *"we should continually expand our news failure sources"*.
+- **What**: two event types, `OPEC_MOMR` and `IEA_OMR`, mapped to crude oil, heating oil and unleaded gas (`EVENT_MARKETS`), sign +1 for a report that reads bullish for oil (`news_sign`, `OIL_REPORT_TYPES`), no forecast (`NO_FORECAST_TYPES`). Two dated tables written by the Monday refresh, each under its own source string (`OPEC_MOMR_DATES` = 2026-12-14; `IEA_OMR_DATES` = 2027-01-20, 02-12, 03-16, 04-14, 05-13, 06-15), a staleness test and the same check at run time (`OIL_REPORT_STALE_DAYS` = 21). IEA rows carry 10:00 Paris converted for the day; OPEC rows carry no release time. Words: `RELEASE_NAMES`, `_NEWS_WORDS`, `WHY_FAMILY` "oil_report", `WHY_CAUSE`, `WHY[("oil_report", "oil")]`, mirrored in `scripts/export_cot_snapshot.sql` (`newsdef`, `whydef`). A row with no read of the report says "no clear read for Crude Oil (the report was not read)".
+- **Sources**: Known limits, "The monthly oil reports are hand-kept tables". Neither agency page could be read directly; the dates are each agency's page as returned by a web search of it on 2026-12-13. Left out because no primary source gave them: every OPEC report date in 2027, the IEA dates for July-December 2027, a standing OPEC release minute (wire advisories put past reports anywhere from 11:20 to 13:14 GMT).
+- **Evidence**: none from the research — these reports were not N1 triggers there. Single-case, flagged as such: one newsletter mention (12-13). `tests/test_cot_oil_reports.py` runs Monday 12-14 end to end (crude on the close list long, the row written by that run's own refresh, judged the same run).
+- **Anticipated effect** (BASELINE: no oil-report row exists; a crude close against the crowd on a report day alerts only if another event or a peer divergence is there): about one more watched day a month per report for the three oil markets while they are set up or close to it; a close against the crowd on such a day alerts (the live rule: any event + a close against). No order, no sizing.
+- **Reversion-flag**: NEW.
+- **Status**: built on branch `cot-oil-reports-1213`, not deployed.
 
 ### 2026-12-13 — the Fed decision and the Fed minutes are READ: hawkish / dovish / neutral is the news class (#727 part 6)
 - **Ruling** (operator 2026-12-09, `docs/methodology/operator_shared_notes.md` 12-09 entry): *"no, we need actual news to go with the price action. We need to interpret Fed action in this case"*; his ask the same day: *"So it will read Fed minutes and fomc q&a?"*
