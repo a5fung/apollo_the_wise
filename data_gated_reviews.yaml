@@ -17037,7 +17037,20 @@ reviews:
 
   - review_id: delayed_entry_chain_025_794
     title: "#794 0.25xADR retry chain — does up to 3 tight tries beat one try, per campaign, out of sample?"
-    status: pending
+    resolution_2026_12_14: >-
+      READ 2026-12-14, DONE (scripts/probes/_verify_1214/review_794.py -> review_794.out; inputs r_chain/r_trig/r_bars.out,
+      prod 12-14; one recompute by me, not a blind second reader — the margin is 34R). Predicate 53 >= 30; 53 terminal,
+      fully scored campaigns fired 09-09..11-30, ALL replayed (recorded_lag_sessions > 1; live-fire campaigns are not yet
+      terminal). Per campaign, sums: chain -41.11R (gap-adjusted -60.67, $-eq -14.26) vs one try at 0.75xADR -7.28R
+      (gap-adjusted -16.87, $-eq -8.97) vs incumbent -32.94R. 34 re-entered, 23 spent all 3 stops, 32 never got positioned;
+      0 censored. Worst campaign: PBR 10-08 -3.00R convention, -18.51R gap-adjusted (a 0.59%-wide stop opened through by
+      ~18R on 10-26) vs the one-try's worst -6.17R gap-adjusted (also PBR). Drop-best (ONON +13.56): chain -54.66 vs one-try
+      -14.86; drop-top-two -63.72 vs -17.88. Month: Sep +1.17 vs +1.99, Oct -14.72 vs -5.21, Nov -27.56 vs -4.06 (n 13/14/26).
+      VERDICT: FAIL on all three legs of the #545 bar (does not beat the one-try total, worst campaign 12R worse than the
+      allowance, does not survive drop-best). The backfill's +54.4R (2017-21, ex-May) does not hold out of sample in this
+      regime (bear phase Nov 2026 — memory bear-market-regime-nov-2026; tag, not a verdict on the setup). Nothing flips; the
+      recorder keeps writing (shadow). The stop and any live re-buy are the operator's call (THE LINE).
+    status: done
     kind: accrual
     added_on: 2026-12-05
     earliest_review_date: 2026-12-14

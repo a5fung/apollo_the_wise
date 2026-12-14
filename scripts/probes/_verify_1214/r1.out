@@ -1,0 +1,34 @@
+SET
+column_name
+id
+ticker
+rung
+fire_date
+entry_price
+stop_price
+outcome_trail
+realized_r_trail
+reentry_shape
+stop_hit_date
+ep_adr20_dollar
+stop_price_075
+stop_width_pct_075
+outcome_075
+realized_r_075
+outcome_trail_075
+realized_r_trail_075
+mfe_r_075
+mae_r_075
+reached_4r_075
+settle_version_075
+settled_at_075
+(22 rows)
+column_name
+trade_date
+ticker
+close
+volume
+open_price
+high_price
+low_price
+(7 rows)

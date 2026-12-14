@@ -422,6 +422,12 @@ data + the exit layer (the #168 actionability gate).
   CHANGE_PROCESS + sign-off). `replay()` stays frozen (golden test intact). Shadow; gate-free.
   TODO: slot the operator's exact "bar % range" formula (from the 6/15 tweet) into the recorder
   alongside `atr14_pct`/`fresh_2bar_tr_pct` (pluggable placeholder until confirmed).
+- **2026-12-14 — #794 READ: the 0.25×ADR retry chain FAILS out of sample.** 53 terminal campaigns
+  (09-09..11-30, all replayed): chain −41.1R (gap-adjusted −60.7R) vs one try at 0.75×ADR −7.3R
+  (−16.9R) vs incumbent −32.9R; 23 campaigns spent all 3 stops; worst PBR −18.5R gap-adjusted.
+  Fails every leg of the #545 bar (`data_gated_reviews.yaml` `delayed_entry_chain_025_794`
+  resolution_2026_12_14, `scripts/probes/_verify_1214/review_794.out`). No rule changed; the recorder
+  keeps writing (shadow). Reversion-flag: none (a read, not a change).
 - **2026-12-05 — #794 the 0.25×ADR RETRY CHAIN recorder (SHADOW ONLY; operator 'Go' 12-04 after
   the `delayed_entry_adr_stop_variant_025_545` read: a single 0.25×ADR try lost −0.67R trail on
   31 prospective first attempts, matching the backfill; the backfill's +54.4R ex-May came only

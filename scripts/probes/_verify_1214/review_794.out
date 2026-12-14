@@ -1,0 +1,17 @@
+ALL: n=53 | chain -41.11R (gap-adj -60.67, $-eq -14.26) | one-try 0.75 -7.28R (gap-adj -16.87, $-eq -8.97) | incumbent -32.94R
+re-entered 34, capped 23, never positioned 32; censored (unscoreable end) 0
+worst chain: PBR 2026-10-08 conv -3.00 gap-adj -18.51; worst one-try: conv -1.00 gap-adj -6.17 (PBR)
+drop-best: chain -54.66 vs one-try -14.86 (best chain ONON +13.56); drop-top-two: chain -63.72 vs one-try -17.88
+drop-best gap-adj: chain -74.22 vs one-try -24.44
+2026-09: n=13 | chain +1.17R (gap-adj +0.58, $-eq -1.41) | one-try 0.75 +1.99R (gap-adj +1.65, $-eq -1.45) | incumbent -11.36R
+2026-10: n=14 | chain -14.72R (gap-adj -32.24, $-eq -3.74) | one-try 0.75 -5.21R (gap-adj -11.44, $-eq -3.12) | incumbent -12.01R
+2026-11: n=26 | chain -27.56R (gap-adj -29.01, $-eq -9.11) | one-try 0.75 -4.06R (gap-adj -7.07, $-eq -4.39) | incumbent -9.57R
+LIVE (lag<=1): n=0
+REPLAYED: n=53 | chain -41.11R (gap-adj -60.67, $-eq -14.26) | one-try 0.75 -7.28R (gap-adj -16.87, $-eq -8.97) | incumbent -32.94R
+PASS legs: beats one-try conv+gap=False; worst within 2R of one-try worst=False; survives drop-best=False -> NOT PASS
+  IONQ 2026-09-09 3 capped -3.00 one -0.83
+  PHVS 2026-09-09 3 capped -3.00 one -1.00
+  QCOM 2026-09-10 3 capped -3.00 one +1.44
+  ANET 2026-11-09 1 exit +4.93 one +1.64
+  CHYM 2026-11-06 1 exit +9.06 one +3.02
+  ONON 2026-09-28 2 exit +13.56 one +7.58
