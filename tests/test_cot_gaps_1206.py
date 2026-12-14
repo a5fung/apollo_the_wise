@@ -282,7 +282,7 @@ def test_every_existing_type_keeps_main_keying():
     for country in ("united-states", "australia"):
         rows += cf.calendar_rows_from_fx(json.loads((probes / f"{country}.json").read_text()), country)
     rows += cf.calendar_rows_from_usda_exports(date(2023, 8, 1), date(2027, 3, 31))
-    rows += cf.calendar_rows_from_opec()
+    rows += cf.calendar_rows_from_opec((date(2026, 11, 29),))   # the table as recorded in the replay; later dates add rows
     rows += cf.calendar_rows_from_wasde([date(2026, 12, 10), date(2027, 1, 12)])
     got = sorted({(str(r["event_date"]), r["event_type"], r["release_et"].isoformat() if r["release_et"] else None,
                    r["source"]) for r in rows})
