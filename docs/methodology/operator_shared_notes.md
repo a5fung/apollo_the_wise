@@ -3443,3 +3443,8 @@ Recorded: ONT 2026-11-05 added to `docs/methodology/operator_labelled_eps.md` (a
 ## 2026-12-13 — theme birth gate: a fading theme does not swallow a larger new cohort (his ruling)
 - The question: the 12-03 replay (`docs/analysis/cross_industry_theme_early_2026-12-13.md`, branch cross-industry-theme-early-1213) widened the post-quantum cohort to 12 names across cyber, quantum and semis; the birth gate's join arm folded it into the 5-name Fading quantum theme because it held 4 of that theme's names (0.80 of the smaller group, 0.33 of the new cohort). Should a fading theme be allowed to swallow a much larger new cohort? Recommended: no; fold only when most of the new cohort already sits in the old theme.
 - His answer: "no".
+
+## 2026-12-13 — themes: CSCO belongs to the post-quantum theme (his read, chat)
+- His words: "on the post-quantum theme, check out CSCO, i think it's related to the need to upgrade hardware for more secure networks"
+- What the system saw (prod data 12-13, `scripts/probes/_pq_1213/data/`): CSCO's RS rose from ~20 (mid-Nov) to 83 by 12-11; it gapped 7.3% on 12-03, the advisory day, and was cut at the 9% EP gap floor, so it carried no story. The shadow lane proposed "Cisco-led networking" groups on 12-08 and 12-09 (never born); from 12-10 it sits in the live "Network Security & Zero-Trust Edge" theme, not under a post-quantum label.
+- Change: the theme-only story fetch now reaches gappers down to 5% (the EP floor stays 9%), names under 9% ranked by RS after the trade rejects, 40 a night (~$9/month).

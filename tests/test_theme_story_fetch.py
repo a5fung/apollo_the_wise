@@ -176,8 +176,27 @@ def test_module_writes_only_its_own_table_and_imports_no_trading_code():
 
 def test_reject_stages_are_the_trade_entry_rejects_only():
     assert tsf.STORY_FETCH_REJECT_STAGES == ("cooldown", "gap_floor", "extension")
-    from agents.market_intelligence.theme_engine import LANE2_ROSTER_MAX
-    assert tsf.STORY_FETCH_MAX_PER_NIGHT == LANE2_ROSTER_MAX
+    # 40 since the theme floor dropped under the EP floor (CSCO, 2026-12-13): ~$0.44 a night.
+    assert tsf.STORY_FETCH_MAX_PER_NIGHT == 40
+    assert tsf.THEME_STORY_MIN_GAP_PCT == 5.0
+
+
+def test_cisco_case_a_sub_ep_floor_gapper_is_fetched_after_the_trade_rejects_by_rs():
+    """12-03: CSCO gapped 7.3% on the post-quantum advisory and was cut at the 9% EP floor.
+    At the 5% theme floor it is fetched; names under the EP floor rank after the trade rejects,
+    highest RS first, so a timeout or the cap drops the weakest first."""
+    rows = _rows() + [{"ticker": "CSCO", "gap_pct": 7.33, "stages": ["gap_floor"]},
+                      {"ticker": "LOWRS", "gap_pct": 8.9, "stages": ["gap_floor"]}]
+    scored = {"LSCC", "PANW", "ARQQ", "AKAM", "CSCO", "LOWRS"}
+    rs = {"CSCO": 66.1, "AKAM": 80.0, "LOWRS": 12.0}
+    picked = tsf.select_story_fetch_candidates(
+        rows, min_gap_pct=5.0, scored=scored, have_story=set(), alerted=set(),
+        ep_floor_pct=9.0, rs=rs)
+    assert [c["ticker"] for c in picked] == ["ARQQ", "LSCC", "PANW", "AKAM", "CSCO", "LOWRS"]
+    capped = tsf.select_story_fetch_candidates(
+        rows, min_gap_pct=5.0, scored=scored, have_story=set(), alerted=set(),
+        ep_floor_pct=9.0, rs=rs, cap=5)
+    assert "LOWRS" not in [c["ticker"] for c in capped]
 
 
 @pytest.mark.asyncio

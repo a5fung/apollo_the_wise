@@ -40,7 +40,13 @@ logger = logging.getLogger(__name__)
 STORY_FETCH_REJECT_STAGES = ("cooldown", "gap_floor", "extension")
 # Per-night ceiling, largest gap first. Borrowed: theme_engine.LANE2_ROSTER_MAX (20), the
 # lane's own bound on how many lines one night may carry. 0 disables the step.
-STORY_FETCH_MAX_PER_NIGHT = 20
+STORY_FETCH_MAX_PER_NIGHT = 40
+# Theme-only gap floor, BELOW the EP trade floor (operator 2026-12-13, CSCO): on the 12-03
+# post-quantum advisory day CSCO gapped 7.3% and was cut at the 9% EP floor, so it never carried
+# a story. A subtle-theme member rarely gaps like an EP. Names under the EP floor rank AFTER the
+# trade rejects and then by RS, so a timeout drops the weakest first. ~25-40 such names a day
+# (12-03/08/11 at >=5%); cost <= 40 x ~$0.011 = ~$0.44 a night.
+THEME_STORY_MIN_GAP_PCT = 5.0
 STORY_MAX_CHARS = 600          # the scan's own news_summary cap (ep_detector)
 _FETCH_CONCURRENCY = 3         # below the 5-at-once burst that drew 429s on 2026-08-11
 # The step sits in the nightly pull ahead of promotion and the evening themes message, and
@@ -66,14 +72,18 @@ def select_story_fetch_candidates(
     have_story: "set[str]",
     alerted: "set[str]",
     cap: int = STORY_FETCH_MAX_PER_NIGHT,
+    ep_floor_pct: "float | None" = None,
+    rs: "dict[str, float] | None" = None,
 ) -> list[dict]:
     """PURE. `scan_rows` = one dict per ticker for the day: {ticker, gap_pct (the day's max),
     stages (every reject_stage seen)}. Keeps a ticker when ALL hold:
-      - its max recorded gap is >= the EP gap floor;
+      - its max recorded gap is >= `min_gap_pct` (the theme floor, below the EP floor);
       - at least one of its rejects is a trade-entry reject (STORY_FETCH_REJECT_STAGES);
       - it is in the scored universe (so nothing under the $5 floor);
       - it has no stored story today and did not alert (an alert carries its own evidence).
-    Largest gap first, at most `cap`."""
+    Order: names at/over `ep_floor_pct` first (largest gap first), then names under it by RS
+    (highest first, `rs` = {ticker: rs_composite}), at most `cap`. With `ep_floor_pct` None every
+    name counts as over the floor (largest gap first)."""
     out = []
     for r in scan_rows or []:
         tk = str(r.get("ticker") or "").upper()
@@ -87,7 +97,15 @@ def select_story_fetch_candidates(
             continue
         out.append({"ticker": tk, "gap_pct": float(gap),
                     "stages": sorted(stages & set(STORY_FETCH_REJECT_STAGES))})
-    out.sort(key=lambda x: (-x["gap_pct"], x["ticker"]))
+    rs = rs if isinstance(rs, dict) else {}
+
+    def _key(x: dict):
+        under = ep_floor_pct is not None and x["gap_pct"] < float(ep_floor_pct)
+        if under:
+            return (1, -float(rs.get(x["ticker"]) or 0.0), -x["gap_pct"], x["ticker"])
+        return (0, 0.0, -x["gap_pct"], x["ticker"])
+
+    out.sort(key=_key)
     return out[:max(0, int(cap))]
 
 
@@ -112,8 +130,9 @@ async def _ensure_schema() -> None:
     _SCHEMA_ENSURED = True
 
 
-async def _read_day(scan_date: Any) -> tuple[list[dict], set, set, set]:
-    """SELECT-only reads for one day: (scan rows, scored, have_story, alerted)."""
+async def _read_day(scan_date: Any) -> tuple[list[dict], dict, set, set]:
+    """SELECT-only reads for one day: (scan rows, scored {ticker: latest rs_composite},
+    have_story, alerted)."""
     from agents.market_intelligence.db import _to_date, get_pool
     d = _to_date(scan_date)
     pool = await get_pool()
@@ -126,9 +145,10 @@ async def _read_day(scan_date: Any) -> tuple[list[dict], set, set, set]:
         """, d)
         scan_rows = [dict(r) for r in rows]
         tickers = [r["ticker"] for r in scan_rows]
-        scored = {r["ticker"] for r in await conn.fetch("""
-            SELECT DISTINCT ticker FROM mi_stock_scores
+        scored = {r["ticker"]: r["rs"] for r in await conn.fetch("""
+            SELECT DISTINCT ON (ticker) ticker, rs_composite AS rs FROM mi_stock_scores
             WHERE ticker = ANY($1) AND score_date > $2::date - $3::int
+            ORDER BY ticker, score_date DESC
         """, tickers, d, _SCORED_WITHIN_DAYS)}
         # "Already has a story" = the scan GRADED it on some tick today (a grade is only ever
         # produced after the story fetch), or this step already fetched it. Read off the scan
@@ -174,7 +194,8 @@ async def run_theme_story_fetch(scan_date: Any, *, narratives_tonight: int) -> d
         await _ensure_schema()
         scan_rows, scored, have, alerted = await _read_day(scan_date)
         cands = select_story_fetch_candidates(
-            scan_rows, min_gap_pct=MIN_GAP_PCT, scored=scored, have_story=have, alerted=alerted)
+            scan_rows, min_gap_pct=THEME_STORY_MIN_GAP_PCT, scored=set(scored),
+            have_story=have, alerted=alerted, ep_floor_pct=MIN_GAP_PCT, rs=scored)
         out["candidates"] = len(cands)
         sem = asyncio.Semaphore(_FETCH_CONCURRENCY)
 
