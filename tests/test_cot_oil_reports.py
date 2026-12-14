@@ -256,11 +256,14 @@ def test_fetch_is_one_request_and_a_refusal_or_a_thin_feed_is_an_error_not_a_rea
         orr.fetch_headlines(IEA_DAY, "IEA_OMR", _get(status=403), NOW)
     with pytest.raises(orr.OilReadError, match=r"only 0 headline\(s\) about the IEA report dated 2026-12-14"):
         orr.fetch_headlines(date(2026, 12, 14), "IEA_OMR", get, datetime(2026, 12, 14, 17, 15, tzinfo=_ET))
-    two = "<rss><channel>" + "".join(
+    # four on-topic headlines of the day are still too few (the 12-13 replay: a three-headline set gave a verdict
+    # against its own reason twice in three runs)
+    four = "<rss><channel>" + "".join(
         f"<item><title>IEA cuts oil demand forecast {i} - Wire</title><pubDate>Fri, 11 Dec 2026 12:0{i}:00 GMT</pubDate>"
-        "<source>Wire</source></item>" for i in range(2)) + "</channel></rss>"
-    with pytest.raises(orr.OilReadError, match=r"only 2 headline\(s\)"):
-        orr.fetch_headlines(IEA_DAY, "IEA_OMR", _get(text=two), NOW)
+        "<source>Wire</source></item>" for i in range(4)) + "</channel></rss>"
+    with pytest.raises(orr.OilReadError, match=r"only 4 headline\(s\).*5 needed"):
+        orr.fetch_headlines(IEA_DAY, "IEA_OMR", _get(text=four), NOW)
+    assert orr.MIN_HEADLINES == 5
     with pytest.raises(orr.OilReadError, match="no oil report read"):
         orr.fetch_headlines(IEA_DAY, "FOMC", get, NOW)
 
@@ -271,26 +274,43 @@ def test_the_prompt_carries_the_headlines_and_asks_for_the_verdict_first_with_a_
     assert prompt.startswith("IEA monthly oil market report, released 2026-12-11.")
     assert prompt.count("\n- ") == 30 and "- IEA lowers 2027 oil supply forecast by 1.3M bpd (Breakingthenews.net)" in prompt
     assert prompt.endswith("The report itself is not included.")
-    assert orr.SYSTEM.splitlines()[-2] == "VERDICT: BULLISH | BEARISH | NEUTRAL | UNCLEAR"
+    assert orr.SYSTEM.splitlines()[-3] == "VERDICT: BULLISH | BEARISH | NEUTRAL | UNCLEAR"
+    assert orr.SYSTEM.splitlines()[-1].startswith("CONFIRM: ")
     assert "verdict line FIRST" in orr.SYSTEM and "Do not guess" in orr.SYSTEM
 
 
 def test_the_answer_parser_takes_a_verdict_line_first_and_unclear_is_never_a_stance():
-    assert orr.parse_answer("VERDICT: BULLISH\nREASON: Supply forecast cut by 1.3M bpd.") == (
+    assert orr.parse_answer("VERDICT: BULLISH\nREASON: Supply forecast cut by 1.3M bpd.\nCONFIRM: BULLISH") == (
         "bullish", "Supply forecast cut by 1.3M bpd.")
-    assert orr.parse_answer("**VERDICT: bearish**\n\nREASON: Demand growth was cut.")[0] == "bearish"
-    assert orr.parse_answer("VERDICT: NEUTRAL\nREASON: Forecasts unchanged.")[0] == "neutral"
-    with pytest.raises(orr.OilReadError, match="do not say how"):
-        orr.parse_answer("VERDICT: UNCLEAR\nREASON: Only output figures are given.")
-    for bad in ("", "The report looks bullish.\nVERDICT: BULLISH", "VERDICT: MIXED"):
+    assert orr.parse_answer("**VERDICT: bearish**\n\nREASON: Demand growth was cut.\n\n**CONFIRM:** BEARISH")[0] == "bearish"
+    assert orr.parse_answer("VERDICT: NEUTRAL\nREASON: Forecasts unchanged.\nCONFIRM: NEUTRAL.")[0] == "neutral"
+    for unclear in ("VERDICT: UNCLEAR\nREASON: Only output figures are given.\nCONFIRM: UNCLEAR",
+                    "VERDICT: UNCLEAR\nREASON: Only output figures are given.",
+                    "VERDICT: BEARISH\nREASON: On reflection nothing states a revision.\nCONFIRM: UNCLEAR"):
+        with pytest.raises(orr.OilReadError, match="do not say how"):
+            orr.parse_answer(unclear)
+    for bad in ("", "The report looks bullish.\nVERDICT: BULLISH\nCONFIRM: BULLISH", "VERDICT: MIXED\nCONFIRM: MIXED"):
         with pytest.raises(orr.OilReadError):
             orr.parse_answer(bad)
-    long = "VERDICT: BEARISH\nREASON: " + " ".join(f"Sentence number {i} says demand growth was cut." for i in range(12))
+    with pytest.raises(orr.OilReadError, match="confirm line"):
+        orr.parse_answer("VERDICT: BULLISH\nREASON: Supply forecast cut by 1.3M bpd.")
+    long = ("VERDICT: BEARISH\nREASON: " + " ".join(f"Sentence number {i} says demand growth was cut." for i in range(12))
+            + "\nCONFIRM: BEARISH")
     assert len(orr.parse_answer(long)[1]) <= orr.REASON_MAX_CHARS and orr.parse_answer(long)[1].endswith("was cut.")
 
 
+def test_a_verdict_the_models_own_reason_does_not_support_is_discarded():
+    """The 12-13 replay, live IEA set of three headlines, run 1 and run 3 (scripts/probes/_oil_read_1213/replay_1213.out):
+    the answer opened BEARISH and its reason said a smaller surplus is bullish. The confirm line makes that a failed
+    read instead of a false stance."""
+    said = ("VERDICT: BEARISH\n\nREASON: The IEA cut its 2027 surplus forecast to 2.5 million barrels a day, which is a "
+            "smaller surplus and a tighter balance, so on balance this points bullish rather than bearish.\nCONFIRM: BULLISH")
+    with pytest.raises(orr.OilReadError, match=r"verdict \(BEARISH\) and its own reason \(BULLISH\) disagree"):
+        orr.parse_answer(said)
+
+
 class _Client:
-    def __init__(self, text="VERDICT: BULLISH\nREASON: Supply forecast cut.", stop="end_turn"):
+    def __init__(self, text="VERDICT: BULLISH\nREASON: Supply forecast cut.\nCONFIRM: BULLISH", stop="end_turn"):
         self.kw, self._text, self._stop = None, text, stop
         self.messages = self
 
@@ -326,7 +346,9 @@ def test_one_call_no_tool_no_forced_choice_on_a_tracked_role(_no_spend_log):
     with pytest.raises(orr.OilReadError, match="cut off"):
         asyncio.run(orr.classify(docs, client=_Client(stop="max_tokens")))
     with pytest.raises(orr.OilReadError, match="do not say how"):
-        asyncio.run(orr.classify(docs, client=_Client(text="VERDICT: UNCLEAR\nREASON: Output figures only.")))
+        asyncio.run(orr.classify(docs, client=_Client(text="VERDICT: UNCLEAR\nREASON: Output figures only.\nCONFIRM: UNCLEAR")))
+    with pytest.raises(orr.OilReadError, match="disagree"):
+        asyncio.run(orr.classify(docs, client=_Client(text="VERDICT: BEARISH\nREASON: A smaller surplus.\nCONFIRM: BULLISH")))
 
 
 def test_the_stored_read_says_what_was_read_and_a_failed_one_carries_no_stance():

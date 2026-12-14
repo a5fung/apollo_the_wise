@@ -14,9 +14,14 @@ day; one GET, no key). A headline carries the revision itself ("IEA cuts 2027 oi
 "OPEC keeps oil demand growth forecast unchanged"). ⚠ NOT checked from the production server's address: a refusal
 there shows as `status = "not read"` with the HTTP code, never as a stance.
 
-Two guards against a thin or off-topic feed, because a confident NEUTRAL on nothing would break the 12-09 ruling:
-fewer than MIN_HEADLINES same-day headlines that name the agency is a failed read, and the model has a fourth answer,
-UNCLEAR ("the headlines do not say how the forecasts changed"), which is also a failed read. Both read UNKNOWN.
+Three guards, because a confident stance on nothing would break the 12-09 ruling; each one is a failed read (UNKNOWN):
+  1. fewer than MIN_HEADLINES same-day headlines that name the agency;
+  2. the model's fourth answer, UNCLEAR ("the headlines do not say how the forecasts changed");
+  3. a verdict the model's own reason does not support. The answer ends with a CONFIRM line repeating the verdict
+     AFTER the reason; a mismatch discards the answer. Found by the 2026-12-13 replay
+     (scripts/probes/_oil_read_1213/): on a three-headline set two of three answers opened "VERDICT: BEARISH" and
+     then reasoned that a smaller surplus is bullish. Verdict-first is kept (a reasoning-first prompt was refused by
+     the model on 2026-09-29); the confirm line catches the verdict that was written before the thinking.
 
 Pure parsing and the prompt are tested offline on stored feeds (tests/fixtures/cot_oil_read/). The two I/O functions
 (`fetch_headlines`, `classify`) are reached only through `cot_family.Io`.
@@ -39,7 +44,9 @@ NEWS_URL = "https://news.google.com/rss/search"
 CALLER = "cot_oil_read"                     # shared/output_ceilings.py + the spend table
 STANCES = ("bullish", "bearish", "neutral")
 REASON_MAX_CHARS = 320                      # the stored reason: it rides on a Telegram line and a card
-MIN_HEADLINES = 3                           # fewer same-day headlines naming the agency = not read
+MIN_HEADLINES = 5                           # fewer same-day headlines naming the agency = not read (the 12-13 replay:
+                                            # a 3-headline set gave a verdict against its own reason 2 times in 3;
+                                            # the stored report days carry 10 and 30)
 MAX_HEADLINES = 40                          # what one prompt carries (the feed returns up to ~100)
 REPORT_NOT_READ = "not read (the agency's site refuses a scripted read)"
 
@@ -145,7 +152,8 @@ SYSTEM = (
     "or about politics.\n"
     "Answer in exactly this form, the verdict line FIRST and nothing before it:\n"
     "VERDICT: BULLISH | BEARISH | NEUTRAL | UNCLEAR\n"
-    "REASON: one or two plain sentences naming the specific revisions that decide it."
+    "REASON: one or two plain sentences naming the specific revisions that decide it.\n"
+    "CONFIRM: the one verdict word your reason supports (an answer whose two verdict words differ is discarded)."
 )
 
 
@@ -161,17 +169,23 @@ def build_prompt(docs: dict) -> str:
 
 
 def parse_answer(text: str) -> tuple[str, str]:
-    """(stance, reason) from the model's answer. The FIRST non-empty line must be the verdict line; anything else,
-    and the answer UNCLEAR, is an unusable answer (OilReadError), never read as neutral."""
+    """(stance, reason) from the model's answer. The FIRST non-empty line must be the verdict line and the LAST the
+    confirm line carrying the same word; anything else, and the answer UNCLEAR, is an unusable answer (OilReadError),
+    never read as neutral."""
     lines = [ln.strip() for ln in (text or "").strip().splitlines() if ln.strip()]
     if not lines:
         raise OilReadError("the model gave no text answer")
     m = re.fullmatch(r"\**VERDICT\**\s*:\s*\**\s*(BULLISH|BEARISH|NEUTRAL|UNCLEAR)\s*\**\.?", lines[0], re.I)
     if not m:
         raise OilReadError(f"the model's answer did not open with a verdict line: {lines[0][:80]!r}")
-    if m.group(1).upper() == "UNCLEAR":
+    c = re.fullmatch(r"\**CONFIRM\**\s*:\s*\**\s*(BULLISH|BEARISH|NEUTRAL|UNCLEAR)\b.*", lines[-1], re.I) if len(lines) > 1 else None
+    if "UNCLEAR" in (m.group(1).upper(), c.group(1).upper() if c else ""):
         raise OilReadError("the headlines do not say how the report's forecasts changed")
-    rest = " ".join(lines[1:])
+    if not c:
+        raise OilReadError("the model's answer did not end with a confirm line")
+    if c.group(1).upper() != m.group(1).upper():
+        raise OilReadError(f"the model's verdict ({m.group(1).upper()}) and its own reason ({c.group(1).upper()}) disagree")
+    rest = " ".join(lines[1:-1])
     reason = re.sub(r"^\**REASON\**\s*:\s*", "", rest, flags=re.I).strip()
     reason = reason.replace("`", "'")           # it is printed inside a Telegram code block
     if len(reason) > REASON_MAX_CHARS:          # keep whole sentences
