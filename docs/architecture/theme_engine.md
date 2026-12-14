@@ -1148,6 +1148,42 @@ demoting a theme and stripping its tickers' EP bonus is the opposite of a no-op.
 
 ## Change log
 
+### 2026-12-13 — cross-industry narrative co-movers (post-quantum, 12-03): tested on a pre-registered rule, NOT shipped
+
+**No behaviour change.** Recorded so the read is not redone (CHANGE_PROCESS rule 7). Full write-up,
+pre-registration and replay: `docs/analysis/cross_industry_theme_early_2026-12-13.md`; probe
+`scripts/probes/_cross_industry_comover_replay_1213.py` (read-only, $0).
+
+- **The case.** 12-03 NSA post-quantum advisory: ~19 related names gapped; only NET, IONQ, FTNT
+  alerted. The narrative lane reads alerts only, named "Post-quantum cryptography migration push"
+  with NET + IONQ (under the 3-member floor), and nothing re-sighted it. Operator 12-13: this is
+  the nascent cross-industry theme he wants spotted early.
+- **The rule tested** (written and committed before the replay, `3a6274bd`): a zero-model step
+  after the lane's call that adds same-day scan-log gappers (gap ≥ the EP floor, scored universe)
+  to a narrative — R1 when its stored story names a member company or a member's story names it
+  and it co-moved (coverage_probe's two families), R2 when it passes the 09-13 tape membership
+  test against the cohort — landing in a separate `comover_tickers` list so the judge's
+  `active_narratives` feed stays byte-identical.
+- **Result: NOT a pass.** Members were reachable the night of 12-03 (2 → 12: LSCC, RMBS; IONQ,
+  RGTI, QBTS, QNT; NET, FTNT, FFIV, PANW, ZS, OKTA). But (1) **the birth gate holds the cohort as
+  a re-mint**: it measures overlap against the smaller group, and the 5-name Fading quantum theme
+  has 4 names in the cohort (0.80; as a share of the cohort 0.33). Smaller versions fail the same
+  way against the 17-name cybersecurity theme. (2) **The tape arm does not discriminate among one
+  day's gappers** — it passed 13 of 20 for post-quantum and 17–18 of about 20 for the AI
+  data-centre cohort, and with the event day in the window it passed BIIB, SAIC and RSI; 10 of
+  the 14 checkable admissions were wrong by the pre-stated read. R1 alone is narrow (5
+  admissions, 3 right).
+- **What it established about the engine**: a cross-industry cohort's names already sit in
+  single-industry themes, so the birth gate's join test holds it regardless of member count (prod:
+  "AI-era cybersecurity demand surge", 4–7 members since 11-19, never on the board); names a trade
+  filter rejects (cooldown / extension) are never researched, so they carry no story to match
+  (8 of 25 on 12-03, LSCC among them).
+- **Single case.** No second under-3-member cross-industry cohort exists in 10-15..12-12, and the
+  tape arm was judgeable on 3 nights only.
+- **Reversion-flag**: NEW (nothing changed). **Status**: tested and NOT shipped. The birth-gate
+  question, the story fetch for filtered names and a model-read co-mover step are operator
+  decisions, listed in the analysis.
+
 ### 2026-12-04 — weekly seeds F3: seeds spread across discovery calls also meet in ONE extra call (operator "Go with rec" 12-04; toggle `theme_weekly_seeds`, OFF = unchanged)
 
 - **Problem** (prod dry run `scripts/probes/_pqc_seed_dry_run_1204/report_1204.md`, $0.38): production's sector-sorted
