@@ -43,6 +43,10 @@ STORY_FETCH_REJECT_STAGES = ("cooldown", "gap_floor", "extension")
 STORY_FETCH_MAX_PER_NIGHT = 20
 STORY_MAX_CHARS = 600          # the scan's own news_summary cap (ep_detector)
 _FETCH_CONCURRENCY = 3         # below the 5-at-once burst that drew 429s on 2026-08-11
+# The step sits in the nightly pull ahead of promotion and the evening themes message, and
+# nothing reads its rows yet — so it may never hold the pull up. One overall budget; names
+# still pending when it runs out are dropped for the night (counted as `timed_out`).
+STORY_FETCH_TOTAL_TIMEOUT_S = 60.0
 _SCORED_WITHIN_DAYS = 7        # "has an RS score" = a row inside the last week
 
 _SCHEMA_ENSURED = False
@@ -156,7 +160,7 @@ async def run_theme_story_fetch(scan_date: Any, *, narratives_tonight: int) -> d
     wrote >= 1 narrative tonight (no narrative, no story to tie a name to — and no spend).
     Never raises: the nightly pull must not break on a theme-only step."""
     out = {"date": str(scan_date), "candidates": 0, "fetched": 0, "failed": 0, "empty": 0,
-           "skipped": None, "error": None}
+           "timed_out": 0, "skipped": None, "error": None}
     try:
         if STORY_FETCH_MAX_PER_NIGHT <= 0:
             out["skipped"] = "disabled"
@@ -178,7 +182,14 @@ async def run_theme_story_fetch(scan_date: Any, *, narratives_tonight: int) -> d
             async with sem:
                 return c, await search_news_perplexity(story_query(c["ticker"]), recency="week")
 
-        results = await asyncio.gather(*[_one(c) for c in cands], return_exceptions=True)
+        tasks = [asyncio.ensure_future(_one(c)) for c in cands]
+        results: list = []
+        if tasks:
+            done, pending = await asyncio.wait(tasks, timeout=STORY_FETCH_TOTAL_TIMEOUT_S)
+            for t in pending:
+                t.cancel()
+            out["timed_out"] = len(pending)
+            results = [t.exception() or t.result() for t in done]
         d = _to_date(scan_date)
         pool = await get_pool()
         async with pool.acquire() as conn:
@@ -203,7 +214,8 @@ async def run_theme_story_fetch(scan_date: Any, *, narratives_tonight: int) -> d
         await log_audit_event(
             "theme_story_fetch_ran",
             f"{out['date']}: {out['candidates']} rejected gapper(s) without a story -> "
-            f"{out['fetched']} fetched, {out['failed']} no answer, {out['empty']} empty",
+            f"{out['fetched']} fetched, {out['failed']} no answer, {out['empty']} empty, "
+            f"{out['timed_out']} dropped at the {STORY_FETCH_TOTAL_TIMEOUT_S:.0f}s budget",
             detail=json.dumps({**out, "tickers": [c["ticker"] for c in cands]}))
         return out
     except Exception as e:  # noqa: BLE001 — theme-only step; surfaced, never fatal

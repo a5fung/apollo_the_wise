@@ -1170,7 +1170,11 @@ demoting a theme and stripping its tickers' EP bonus is the opposite of a no-op.
   — 0.80 of the smaller group, 0.33 of the cohort — and was folded. Under the new rule it is not a
   join (the live cybersecurity theme holds 5 of its 12, 0.42).
 - **Evidence**: an operator ruling on one case; no N≥10 backtest was run and none is claimed.
-  **Single-case.** How many past `join` verdicts had a Fading target was not measured.
+  **Single-case.** Read against the ledger extract (10-15..12-12, $0): 136 cohorts whose latest
+  verdict was `join`; 33 had a Fading target that night; in 1 the Fading theme held under half
+  the cohort ("AI data-center power buildout", 0.28) and that cohort still joins a live theme —
+  so **no past verdict in the window changes**. Limits: latest verdict per cohort only, and the
+  ledger's tickers are the union across sightings.
 - **Tests**: `tests/test_theme_birth_gate.py` — the 12-03 shape is not a join against a Fading
   target; the same shape against Nascent / Emerging / Accelerating / Mainstream still joins at
   0.80; the half-of-cohort boundary joins; a skipped Fading target leaves other themes in play.
@@ -1186,7 +1190,9 @@ demoting a theme and stripping its tickers' EP bonus is the opposite of a no-op.
   `cooldown` / `gap_floor` / `extension` reject, inside the scored universe, with no stored story
   and no alert: ask the scan's own question (same wording, same news search) and store the answer
   (≤ 600 chars) in `mi_theme_story_fetch`. Largest gap first, at most 20 a night
-  (`STORY_FETCH_MAX_PER_NIGHT`, borrowed from `LANE2_ROSTER_MAX`; 0 switches it off).
+  (`STORY_FETCH_MAX_PER_NIGHT`, borrowed from `LANE2_ROSTER_MAX`; 0 switches it off). One 60-second
+  budget for the whole step (`STORY_FETCH_TOTAL_TIMEOUT_S`) — it sits ahead of promotion and the
+  evening themes message, so names still pending are dropped for the night, never waited for.
 - **Touches no trading path**: SELECT-only on the scan log, alerts and scores ("already has a
   story" = the scan graded it today; the catalyst shadow table's one-reader wall is not crossed);
   writes its own table only (pinned by test); universe-floor and quality-filter rejects are never

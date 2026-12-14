@@ -292,6 +292,12 @@ Run: the same probe with `r1` (read-only, $0).
 
 ## What is left open
 
+- **The bar now turns on one name's story.** On the 12-03 board NET + IONQ + FTNT + FFIV + LSCC is
+  not a join and would be born. LSCC enters only if its fetched story names Cloudflare or IonQ
+  (or theirs names Lattice) — unknown.
+- Add PANW and ZS to that set and it is held again: 4 of 7 inside the live cybersecurity theme
+  (0.57).
+
 - A small cyber-heavy cohort (the lane's NET + IONQ, or the 4 R1 names) is still held by the LIVE
   cybersecurity theme. His ruling covers Fading targets only.
 - R1 needs a member company named in the story. Two of the four movers whose story IS the

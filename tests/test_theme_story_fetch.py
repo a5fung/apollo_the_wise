@@ -178,3 +178,52 @@ def test_reject_stages_are_the_trade_entry_rejects_only():
     assert tsf.STORY_FETCH_REJECT_STAGES == ("cooldown", "gap_floor", "extension")
     from agents.market_intelligence.theme_engine import LANE2_ROSTER_MAX
     assert tsf.STORY_FETCH_MAX_PER_NIGHT == LANE2_ROSTER_MAX
+
+
+@pytest.mark.asyncio
+async def test_the_step_cannot_hold_the_nightly_pull_up(monkeypatch):
+    """It runs ahead of promotion and the evening themes message: a hung provider costs at
+    most the overall budget, and the pending names are dropped, not waited for."""
+    import asyncio
+    from agents.market_intelligence import collector, db
+    writes = []
+
+    class _Conn:
+        async def execute(self, sql, *args):
+            writes.append(args)
+
+    class _Acq:
+        async def __aenter__(self):
+            return _Conn()
+
+        async def __aexit__(self, *a):
+            return False
+
+    class _Pool:
+        def acquire(self):
+            return _Acq()
+
+    async def _pool():
+        return _Pool()
+
+    async def _noop(*a, **k):
+        return None
+
+    async def _day(_d):
+        return (_rows(), {"LSCC", "PANW", "ARQQ"}, set(), set())
+
+    async def _search(query, recency="month", **k):
+        if "LSCC" in query:
+            return collector.NewsAnswer("Lattice story")
+        await asyncio.sleep(30)
+
+    monkeypatch.setattr(db, "get_pool", _pool)
+    monkeypatch.setattr(db, "log_audit_event", _noop)
+    monkeypatch.setattr(collector, "search_news_perplexity", _search)
+    monkeypatch.setattr(tsf, "_ensure_schema", _noop)
+    monkeypatch.setattr(tsf, "_read_day", _day)
+    monkeypatch.setattr(tsf, "STORY_FETCH_TOTAL_TIMEOUT_S", 0.2)
+    out = await asyncio.wait_for(
+        tsf.run_theme_story_fetch("2026-12-03", narratives_tonight=1), timeout=5)
+    assert out["fetched"] == 1 and out["timed_out"] == 2 and out["error"] is None
+    assert [w[1] for w in writes] == ["LSCC"]
