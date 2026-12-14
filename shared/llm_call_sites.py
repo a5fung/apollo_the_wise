@@ -17,6 +17,7 @@ CALL_SITES: dict[str, str] = {
     'agents.market_intelligence.catalyst_type_classifier:classify_catalyst_type': 'CATALYST_TYPE_MODEL',
     'agents.market_intelligence.chart_axis:grade_one': 'JUDGE_MODEL',
     'agents.market_intelligence.cot_fed_read:classify': 'COT_FED_READ_MODEL',
+    'agents.market_intelligence.cot_oil_read:classify': 'COT_OIL_REPORT_READ_MODEL',
     'agents.market_intelligence.ecosystem_discovery:propose_ecosystem_via_llm': 'SYNTHESIS_MODEL',
     'agents.market_intelligence.ep_detector:_classify_catalyst_claude': 'GROUNDED_GRADE_MODEL',
     'agents.market_intelligence.ep_detector:_judge_shadow': 'JUDGE_MODEL',

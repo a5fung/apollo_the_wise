@@ -455,6 +455,7 @@ class FakeIo(cf.Io):
         # the Fed read (2026-12-13): event type -> a stance ("hawkish" / "dovish" / "neutral") or an Exception the model
         # call raises; a type with no entry = the Fed's page could not be fetched. Never the network.
         self.fed, self.fed_calls = {}, []
+        self.oil, self.oil_calls = {}, []           # event type -> a stance, or an Exception the model call raises
 
     def cftc(self, since, today):
         if self.cftc_exc:
@@ -503,6 +504,20 @@ class FakeIo(cf.Io):
     async def fed_classify(self, docs, rate_text):
         self.fed_calls.append((docs["event_type"], rate_text))
         v = self.fed[docs["event_type"]]
+        if isinstance(v, Exception):
+            raise v
+        return {"stance": v, "reason": "fixture reason", "model": "fixture"}
+
+    def oil_headlines(self, day, event_type):
+        if event_type not in self.oil:
+            raise cf.CotError("no news feed in this test")
+        return {"event_type": event_type, "day": day.isoformat(), "sources": ["fixture"],
+                "headlines": [{"title": f"fixture headline {i}", "source": "wire"} for i in range(4)],
+                "documents": {"report": "not read", "headlines": "read (4 news headlines of the day)"}}
+
+    async def oil_classify(self, docs):
+        self.oil_calls.append(docs["event_type"])
+        v = self.oil[docs["event_type"]]
         if isinstance(v, Exception):
             raise v
         return {"stance": v, "reason": "fixture reason", "model": "fixture"}

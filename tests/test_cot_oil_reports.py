@@ -1,13 +1,23 @@
 """COT family — the monthly oil agency reports (2026-12-13): OPEC's Monthly Oil Market Report and the IEA's Oil Market
-Report are watched news days for crude oil, heating oil and unleaded gas.
+Report are watched news days for crude oil, heating oil and unleaded gas, and the report is READ (bullish / bearish /
+neutral for oil) from the day's news headlines about it.
 
-Offline: every network and model call here is a fake.
+Offline: the fixtures under tests/fixtures/cot_oil_read/ are two Google News RSS answers (public), fetched 2026-12-13
+for the OPEC report of 2026-11-11 and the IEA report of 2026-12-11 and trimmed to title / date / publisher; every
+network and model call here is a fake.
 """
+import asyncio
 from datetime import date, datetime, timedelta
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
 
 from agents.market_intelligence import cot_family as cf
+from agents.market_intelligence import cot_oil_read as orr
 from shared.dates import _ET
-from tests.test_cot_family import FakeIo, _ix, _no_real_send, _run, bars_to  # noqa: F401
+from tests.test_cot_family import (AFTER_CLOSE, WED, FakeIo, _daily_io, _ix, _no_real_send, _run,  # noqa: F401
+                                   bars_to)
 
 OIL = ("crude_oil", "heating_oil", "unleaded_gas")
 MON = date(2026, 12, 14)                       # the OPEC report day the 12-13 newsletter named
@@ -116,8 +126,8 @@ def _oil_io(crude_close=101.0):
     return io
 
 
-def test_the_opec_report_day_is_on_the_watch_the_night_it_ships_and_reads_unknown_without_a_read():
-    io = _oil_io()
+def test_the_opec_report_day_is_on_the_watch_the_night_it_ships_and_a_failed_read_is_unknown():
+    io = _oil_io()                                   # no news feed in this test: the read fails
     res = _run(cf.run_daily(MON, io, MON_CLOSE))
     assert (MON, "OPEC_MOMR") in {(r["event_date"], r["event_type"]) for r in io.cal}
     row = io.watch[(MON, "OPEC_MOMR", "crude_oil")]
@@ -125,6 +135,213 @@ def test_the_opec_report_day_is_on_the_watch_the_night_it_ships_and_reads_unknow
     assert row["verdict"] == "against_unread" and row["strict"] is False and row["close_against"] is True
     assert row["release_et"] is None and row["read"] == "mapped" and row["direction"] == "long"
     assert "bearish for oil" in row["crowd_outcome"]
+    assert row["fed_read"]["kind"] == "oil_report" and row["fed_read"]["status"] == "not read"
+    assert row["fed_read"]["stance"] is None and "no news feed in this test" in row["fed_read"]["error"]
     alert = io.alerts[(MON, "crude_oil", "long", "news")]                        # the live rule: an event + a close against
     assert alert["events"] == "OPEC_MOMR" and alert["news_class"] == "UNKNOWN"
-    assert res["alerts"] == 1 and "News unread, closed the way a failure would: Crude Oil long" in io.sent[0]
+    assert res["alerts"] == 1 and res["sent"] is True and res["status"] == "ok"  # a failed read never blocks the alert
+    assert "News unread, closed the way a failure would: Crude Oil long" in io.sent[0]
+    assert "OPEC monthly report not read (" in io.sent[0] and "(the report was not read)" in io.sent[0]
+    assert "no news feed" in res["label_errors"]["oil report read OPEC_MOMR"]
+    assert "no news feed" in res["news_watch"]["errors"]["oil report read OPEC_MOMR"]
+
+
+@pytest.mark.parametrize("stance,cls,verdict,headline", [
+    # crude is a LONG set up (the crowd is short) and closed UP, against the crowd:
+    ("bearish", "WITH", "failure", "✅ NEWS FAILURE: Crude Oil long"),          # bearish news favoured the crowd: it failed
+    ("bullish", "AGAINST", "followed_news", "➖ No failure: Crude Oil long"),   # bullish news, a close up: it followed
+    ("neutral", "INLINE", "against_unread", "News unread, closed the way a failure would: Crude Oil long"),
+])
+def test_the_read_is_the_news_class_on_the_alert_and_the_row(stance, cls, verdict, headline):
+    io = _oil_io()
+    io.oil["OPEC_MOMR"] = stance
+    res = _run(cf.run_daily(MON, io, MON_CLOSE))
+    alert = io.alerts[(MON, "crude_oil", "long", "news")]
+    row = io.watch[(MON, "OPEC_MOMR", "crude_oil")]
+    assert alert["news_class"] == row["news_class"] == cls and row["verdict"] == verdict and headline in io.sent[0]
+    assert row["surprise_z"] == {"bullish": 9.0, "bearish": -9.0, "neutral": 0.0}[stance]
+    assert row["fed_read"]["status"] == "ok" and row["fed_read"]["stance"] == stance
+    item = alert["detail"]["news"][0]
+    assert item["fed_read"]["stance"] == stance
+    assert item["read"] == {"bullish": "bullish", "bearish": "bearish", "neutral": "in line"}[stance]
+    assert io.sent[0].count(f"OPEC monthly report read {stance.upper()} from 4 news headlines: fixture reason.") == 1
+    assert "The report itself was not read." in io.sent[0]
+    if stance == "neutral":
+        assert "neutral: no read either way for Crude Oil" in io.sent[0] and "in line with forecast" not in item["text"]
+        assert item["surprise"] == "the report read neutral"
+    else:
+        assert f"→ {stance} Crude Oil" in item["text"]
+    assert io.oil_calls == ["OPEC_MOMR"] and io.fed_calls == []                  # ONE call, shared by the label and the row
+    assert res["news_watch"]["fed_read"] == {"OPEC_MOMR": stance} and "label_errors" not in res
+    _run(cf.run_daily(MON, io, MON_CLOSE))                                       # a re-run reuses the stored read
+    assert io.oil_calls == ["OPEC_MOMR"] and io.watch[(MON, "OPEC_MOMR", "crude_oil")]["verdict"] == verdict
+
+
+def test_a_model_failure_or_an_unclear_answer_is_not_read_and_never_neutral():
+    io = _oil_io()
+    io.oil["OPEC_MOMR"] = orr.OilReadError("the headlines do not say how the report's forecasts changed")
+    res = _run(cf.run_daily(MON, io, MON_CLOSE))
+    row = io.watch[(MON, "OPEC_MOMR", "crude_oil")]
+    assert row["news_class"] == "UNKNOWN" and row["fed_read"]["status"] == "not read" and row["fed_read"]["stance"] is None
+    assert "do not say how" in row["fed_read"]["error"] and res["alerts"] == 1 and res["status"] == "ok"
+    assert row["fed_read"]["documents"]["headlines"].startswith("read (4")      # what WAS read stays on the row
+
+
+def test_a_day_with_no_oil_report_makes_no_oil_call_and_a_fed_stance_is_no_oil_read():
+    io = _daily_io()                                 # a CPI day for gold: no oil report on the calendar
+    io.oil = {"OPEC_MOMR": "bearish", "IEA_OMR": "bearish"}
+    _run(cf.run_daily(WED, io, AFTER_CLOSE))
+    assert io.oil_calls == [] and io.watch[(WED, "CPI", "gold")]["fed_read"] is None
+    # a hawkish / dovish stance on an oil row (or bullish on a Fed row) is not a read of that kind: UNKNOWN
+    odd = {"status": "ok", "stance": "hawkish", "kind": "oil_report"}
+    assert cf.fed_news_class("OPEC_MOMR", "crude_oil", "long", odd)["cls"] == "UNKNOWN"
+    assert cf.fed_news_class("FOMC", "gold", "long", {"status": "ok", "stance": "bullish"})["cls"] == "UNKNOWN"
+    # heating oil and gasoline take the same sign; a market outside the three has no mapping
+    ok = {"status": "ok", "stance": "bullish", "kind": "oil_report"}
+    assert cf.fed_news_class("IEA_OMR", "heating_oil", "short", ok)["cls"] == "WITH"
+    assert cf.fed_news_class("IEA_OMR", "unleaded_gas", "long", ok)["cls"] == "AGAINST"
+    assert cf.fed_news_class("IEA_OMR", "natural_gas", "long", ok)["cls"] == "UNKNOWN"
+
+
+# ── the read itself: the feed, the headlines picked, the prompt, the answer ──────────────────────
+FIX = Path(__file__).resolve().parent / "fixtures" / "cot_oil_read"
+OPEC_DAY, IEA_DAY = date(2026, 11, 11), date(2026, 12, 11)
+FEEDS = {"OPEC_MOMR": "google_news_opec_20261111.xml", "IEA_OMR": "google_news_iea_20261211.xml"}
+NOW = datetime(2026, 12, 11, 17, 15, tzinfo=_ET)
+
+
+def _get(status=200, text=None):
+    calls = []
+
+    def get(url, params):
+        calls.append((url, params))
+        et = "IEA_OMR" if params["q"].startswith("IEA") else "OPEC_MOMR"
+        return SimpleNamespace(status_code=status, text=(FIX / FEEDS[et]).read_text() if text is None else text)
+    get.calls = calls
+    return get
+
+
+def test_only_the_days_headlines_that_name_the_agency_and_the_balance_are_read():
+    items = orr.parse_feed((FIX / FEEDS["IEA_OMR"]).read_text())
+    assert len(items) == 38 and all(i["published"].tzinfo is not None for i in items)
+    assert items[1]["title"] == "IEA dims hopes for a 2027 oil supply rebound as tanker attacks threaten recovery"
+    assert items[1]["source"] == "CNBC"                              # the publisher is split off the title
+    picked = orr.pick_headlines(items, "IEA_OMR", IEA_DAY)
+    titles = [h["title"] for h in picked]
+    assert len(picked) == 32 and all(h["published"].date() == IEA_DAY for h in picked)
+    assert "IEA cuts 2027 oil supply forecast as disruptions intensify" in titles
+    assert "World oil market to see smaller surplus in 2027, IEA says" in titles
+    assert len(set(titles)) == len(titles)                           # one per distinct title (syndicated copies dropped)
+    assert picked == sorted(picked, key=lambda h: h["published"])
+    # not the day before, not the day after, not the agency's own page title, not a headline that names no agency
+    assert not [t for t in titles if "CEOWORLD" in t or t.startswith("Oil Market Report")]
+    assert orr.pick_headlines(items, "IEA_OMR", date(2026, 12, 9)) == []
+    # nothing published after `now` is read (a clock check: the 17:15 run reads what exists at 17:15)
+    early = orr.pick_headlines(items, "IEA_OMR", IEA_DAY, datetime(2026, 12, 11, 6, 0, tzinfo=_ET))
+    assert 0 < len(early) < len(picked)
+    # the OPEC feed read as the IEA's has no IEA-report headline of 11-11
+    opec = orr.parse_feed((FIX / FEEDS["OPEC_MOMR"]).read_text())
+    assert orr.pick_headlines(opec, "IEA_OMR", OPEC_DAY) == []
+    assert len(orr.pick_headlines(opec, "OPEC_MOMR", OPEC_DAY)) == 10
+
+
+def test_fetch_is_one_request_and_a_refusal_or_a_thin_feed_is_an_error_not_a_read():
+    get = _get()
+    docs = orr.fetch_headlines(IEA_DAY, "IEA_OMR", get, NOW)
+    assert len(get.calls) == 1 and get.calls[0][0] == "https://news.google.com/rss/search"
+    assert get.calls[0][1]["q"] == "IEA oil market report demand supply forecast when:2d"
+    assert docs["event_type"] == "IEA_OMR" and docs["day"] == "2026-12-11" and len(docs["headlines"]) == 30      # two more came out after 17:15 ET
+    assert docs["documents"] == {"report": orr.REPORT_NOT_READ, "headlines": "read (30 news headlines of the day)"}
+    with pytest.raises(orr.OilReadError, match="answered 403"):
+        orr.fetch_headlines(IEA_DAY, "IEA_OMR", _get(status=403), NOW)
+    with pytest.raises(orr.OilReadError, match=r"only 0 headline\(s\) about the IEA report dated 2026-12-14"):
+        orr.fetch_headlines(date(2026, 12, 14), "IEA_OMR", get, datetime(2026, 12, 14, 17, 15, tzinfo=_ET))
+    two = "<rss><channel>" + "".join(
+        f"<item><title>IEA cuts oil demand forecast {i} - Wire</title><pubDate>Fri, 11 Dec 2026 12:0{i}:00 GMT</pubDate>"
+        "<source>Wire</source></item>" for i in range(2)) + "</channel></rss>"
+    with pytest.raises(orr.OilReadError, match=r"only 2 headline\(s\)"):
+        orr.fetch_headlines(IEA_DAY, "IEA_OMR", _get(text=two), NOW)
+    with pytest.raises(orr.OilReadError, match="no oil report read"):
+        orr.fetch_headlines(IEA_DAY, "FOMC", get, NOW)
+
+
+def test_the_prompt_carries_the_headlines_and_asks_for_the_verdict_first_with_a_way_to_say_unclear():
+    docs = orr.fetch_headlines(IEA_DAY, "IEA_OMR", _get(), NOW)
+    prompt = orr.build_prompt(docs)
+    assert prompt.startswith("IEA monthly oil market report, released 2026-12-11.")
+    assert prompt.count("\n- ") == 30 and "- IEA lowers 2027 oil supply forecast by 1.3M bpd (Breakingthenews.net)" in prompt
+    assert prompt.endswith("The report itself is not included.")
+    assert orr.SYSTEM.splitlines()[-2] == "VERDICT: BULLISH | BEARISH | NEUTRAL | UNCLEAR"
+    assert "verdict line FIRST" in orr.SYSTEM and "Do not guess" in orr.SYSTEM
+
+
+def test_the_answer_parser_takes_a_verdict_line_first_and_unclear_is_never_a_stance():
+    assert orr.parse_answer("VERDICT: BULLISH\nREASON: Supply forecast cut by 1.3M bpd.") == (
+        "bullish", "Supply forecast cut by 1.3M bpd.")
+    assert orr.parse_answer("**VERDICT: bearish**\n\nREASON: Demand growth was cut.")[0] == "bearish"
+    assert orr.parse_answer("VERDICT: NEUTRAL\nREASON: Forecasts unchanged.")[0] == "neutral"
+    with pytest.raises(orr.OilReadError, match="do not say how"):
+        orr.parse_answer("VERDICT: UNCLEAR\nREASON: Only output figures are given.")
+    for bad in ("", "The report looks bullish.\nVERDICT: BULLISH", "VERDICT: MIXED"):
+        with pytest.raises(orr.OilReadError):
+            orr.parse_answer(bad)
+    long = "VERDICT: BEARISH\nREASON: " + " ".join(f"Sentence number {i} says demand growth was cut." for i in range(12))
+    assert len(orr.parse_answer(long)[1]) <= orr.REASON_MAX_CHARS and orr.parse_answer(long)[1].endswith("was cut.")
+
+
+class _Client:
+    def __init__(self, text="VERDICT: BULLISH\nREASON: Supply forecast cut.", stop="end_turn"):
+        self.kw, self._text, self._stop = None, text, stop
+        self.messages = self
+
+    async def create(self, **kw):
+        self.kw = kw
+        return SimpleNamespace(content=[SimpleNamespace(type="thinking", thinking="..."),
+                                        SimpleNamespace(type="text", text=self._text)],
+                               stop_reason=self._stop, usage=SimpleNamespace(input_tokens=900, output_tokens=60), model="x")
+
+
+@pytest.fixture
+def _no_spend_log(monkeypatch):
+    from agents.market_intelligence import spend_tracker
+
+    async def noop(**kw):
+        return None
+    monkeypatch.setattr(spend_tracker, "log_anthropic_call_safe", noop)
+
+
+def test_one_call_no_tool_no_forced_choice_on_a_tracked_role(_no_spend_log):
+    from shared import llm_call_sites, llm_models, output_ceilings
+    docs = orr.fetch_headlines(IEA_DAY, "IEA_OMR", _get(), NOW)
+    c = _Client()
+    out = asyncio.run(orr.classify(docs, client=c))
+    assert out["stance"] == "bullish" and out["reason"] == "Supply forecast cut." and out["input_tokens"] == 900
+    assert set(c.kw) == {"model", "max_tokens", "system", "messages"}          # no tools, no tool_choice
+    assert c.kw["model"] == llm_models.COT_OIL_REPORT_READ_MODEL == out["model"]
+    assert c.kw["max_tokens"] == output_ceilings.max_tokens_for("cot_oil_read")
+    assert llm_models.RESOLVED_ROLES["COT_OIL_REPORT_READ_MODEL"] == "sonnet"
+    assert "COT_OIL_REPORT_READ_MODEL" in llm_models.ROLE_LABELS
+    assert output_ceilings.CEILINGS["cot_oil_read"].role == "COT_OIL_REPORT_READ_MODEL"
+    assert llm_call_sites.CALL_SITES["agents.market_intelligence.cot_oil_read:classify"] == "COT_OIL_REPORT_READ_MODEL"
+    with pytest.raises(orr.OilReadError, match="cut off"):
+        asyncio.run(orr.classify(docs, client=_Client(stop="max_tokens")))
+    with pytest.raises(orr.OilReadError, match="do not say how"):
+        asyncio.run(orr.classify(docs, client=_Client(text="VERDICT: UNCLEAR\nREASON: Output figures only.")))
+
+
+def test_the_stored_read_says_what_was_read_and_a_failed_one_carries_no_stance():
+    docs = orr.fetch_headlines(IEA_DAY, "IEA_OMR", _get(), NOW)
+    ok = orr.read_ok("IEA_OMR", docs, {"stance": "bullish", "reason": "The 2027 supply forecast was cut by 1.3M bpd",
+                                       "model": "m"}, NOW)
+    assert ok["kind"] == "oil_report" and ok["status"] == "ok" and ok["stance"] == "bullish"
+    assert ok["line"] == "IEA monthly report read BULLISH from 30 news headlines"
+    assert ok["text"] == ("IEA monthly report read BULLISH from 30 news headlines: The 2027 supply forecast was cut by "
+                          "1.3M bpd. The report itself was not read.")
+    assert len(ok["headlines"]) == 30 and ok["sources"] == [orr.NEWS_URL] and ok["read_at"].startswith("2026-12-11T17:15")
+    bad = orr.read_failed("OPEC_MOMR", "OilReadError: the news feed answered 403", NOW)
+    assert bad["status"] == "not read" and bad["stance"] is None and bad["kind"] == "oil_report"
+    assert bad["text"] == bad["line"] == "OPEC monthly report not read (OilReadError: the news feed answered 403)"
+    # through the mapping: not read is UNKNOWN on every oil market, whichever way it is set up
+    for m in OIL:
+        for d in ("long", "short"):
+            assert cf.fed_news_class("OPEC_MOMR", m, d, bad)["cls"] == "UNKNOWN"

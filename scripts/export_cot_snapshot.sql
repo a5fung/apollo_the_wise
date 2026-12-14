@@ -240,7 +240,9 @@ per_market AS (
                                 -- working on a server whose table has not gained the column yet (it reads NULL).
                                 'bond_close', to_jsonb(nw) -> 'bond_close',
                                 -- 2026-12-13 (#727 part 6): the Fed read on an FOMC / Fed-minutes row ({status,
-                                -- stance, reason, documents, text}); NULL on every other row and on older rows
+                                -- stance, reason, documents, text}); NULL on every other row and on older rows.
+                                -- 2026-12-13: an OPEC / IEA monthly oil report row carries its read in the same
+                                -- column (kind = oil_report; stance bullish / bearish / neutral)
                                 'fed_read', to_jsonb(nw) -> 'fed_read',
                                 -- 2026-11-27: whose release and which (with the period a stored figure carries), and
                                 -- the why chain of a judged bullish / bearish row (NULL when there is none)
