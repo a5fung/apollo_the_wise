@@ -1,0 +1,42 @@
+SET
+=== 789
+et|event_type|left
+2026-12-07 17:35:21.26186|mna_filter_released|WTW: old rule would have blocked (headline_keyword); grader read no grader answer; 2 headline(s) answered no pin
+2026-12-07 17:35:23.271236|mna_filter_released|APP: released for review (a Benzinga-via-Alpaca headline was answered as not pinning; the pre-#692 rule never read that feed); grader read no grader answer; 1 headline(s) answered no pin
+2026-12-07 17:35:26.946559|mna_filter_released|KHC: old rule would have blocked (headline_keyword); grader read no grader answer; 1 headline(s) answered no pin
+2026-12-08 07:00:17.385453|mna_filter_released|BKV: released for review (the grader answered a deal that does not pin); grader read buyer/signed/cash; 1 headline(s) answered no pin
+2026-12-08 09:45:10.40256|mna_filter_released|CHTR: old rule would have blocked (keyword_in_text_0:merger); grader read none/none/none
+2026-12-08 17:35:13.733547|mna_filter_released|SNY: old rule would have blocked (headline_keyword); grader read no grader answer; 4 headline(s) answered no pin
+2026-12-08 17:35:18.370315|mna_filter_released|COMP: old rule would have blocked (headline_keyword); grader read no grader answer; 3 headline(s) answered no pin
+2026-12-08 17:35:20.809999|mna_filter_released|LCII: released for review (a Benzinga-via-Alpaca headline was answered as not pinning; the pre-#692 rule never read that feed); grader read no grader answer; 1 headline(s) answered no pin
+2026-12-08 17:35:23.187437|mna_filter_released|ANF: old rule would have blocked (headline_keyword); grader read no grader answer; 1 headline(s) answered no pin
+2026-12-08 17:35:26.837204|mna_filter_released|PHIN: released for review (a Benzinga-via-Alpaca headline was answered as not pinning; the pre-#692 rule never read that feed); grader read no grader answer; 1 headline(s) answered no pin
+2026-12-09 07:00:19.229229|mna_filter_released|AVAV: old rule would have blocked (headline_keyword); grader read none/none/none; 1 headline(s) answered no pin
+2026-12-09 07:30:14.180077|mna_filter_released|CHWY: old rule would have blocked (headline_keyword); grader read none/none/none; 1 headline(s) answered no pin
+2026-12-09 09:40:46.337663|mna_filter_released|GTE: deal-nominated (target/signed via claude_deal_fields) but the price is FREE — open5m range 6.3542% > 1.0% ceiling; old rule would have blocked (grade_mna); grader read target/signed/unknown
+2026-12-09 09:55:11.867959|mna_filter_released|CRCL: released for review (a deal-wire headline the pre-#692 keyword list did not ask was answered as not pinning); grader read none/none/none; 1 headline(s) answered no pin
+2026-12-09 09:55:20.804024|mna_filter_released|GLXY: released for review (a Benzinga-via-Alpaca headline was answered as not pinning; the pre-#692 rule never read that feed); grader read none/none/none; 1 headline(s) answered no pin
+2026-12-09 17:35:11.271549|mna_filter_released|APG: released for review (a Benzinga-via-Alpaca headline was answered as not pinning; the pre-#692 rule never read that feed); grader read no grader answer; 1 headline(s) answered no pin
+2026-12-09 17:35:13.733096|mna_filter_released|BN: released for review (a Benzinga-via-Alpaca headline was answered as not pinning; the pre-#692 rule never read that feed); grader read no grader answer; 1 headline(s) answered no pin
+2026-12-09 17:35:23.342106|mna_filter_released|SNY: old rule would have blocked (headline_keyword); grader read no grader answer; 4 headline(s) answered no pin
+2026-12-09 17:35:27.90509|mna_filter_released|BEP: released for review (a deal-wire headline the pre-#692 keyword list did not ask was answered as not pinning); grader read no grader answer; 2 headline(s) answered no pin
+2026-12-10 17:00:25.564837|mna_filter_released|VKTX: old rule would have blocked (headline_keyword); grader read no grader answer; 1 headline(s) answered no pin
+2026-12-10 17:35:23.581131|mna_filter_released|LION: released for review (a Benzinga-via-Alpaca headline was answered as not pinning; the pre-#692 rule never read that feed); grader read no grader answer; 1 headline(s) answered no pin
+2026-12-10 17:35:25.90392|mna_filter_released|AMTM: old rule would have blocked (headline_keyword); grader read no grader answer; 1 headline(s) answered no pin
+2026-12-10 17:35:28.496403|mna_filter_released|BIP: released for review (a Benzinga-via-Alpaca headline was answered as not pinning; the pre-#692 rule never read that feed); grader read no grader answer; 1 headline(s) answered no pin
+2026-12-11 07:00:15.338194|mna_filter_released|XRN: old rule would have blocked (keyword_in_text_0:definitive agreement); grader read buyer/signed/none; 1 headline(s) answered no pin
+2026-12-11 09:35:16.950258|mna_filter_released|SUJA: deal-nominated (target/proposed via claude_deal_fields) but the price is FREE — open5m range 6.7797% > 1.0% ceiling; old rule would have blocked (keyword_in_text_1:buyout); grader read target/proposed/unknown
+2026-12-11 17:00:27.521328|mna_filter_released|SHOP: old rule would have blocked (headline_keyword); grader read no grader answer; 1 headline(s) answered no pin
+2026-12-11 17:35:14.281328|mna_filter_released|SMMT: released for review (a deal-wire headline the pre-#692 keyword list did not ask was answered as not pinning); grader read no grader answer; 1 headline(s) answered no pin
+2026-12-11 17:35:19.102879|mna_filter_released|BIP: released for review (a Benzinga-via-Alpaca headline was answered as not pinning; the pre-#692 rule never read that feed); grader read no grader answer; 1 headline(s) answered no pin
+2026-12-11 17:35:20.888337|mna_filter_released|ANF: old rule would have blocked (headline_keyword); grader read no grader answer; 1 headline(s) answered no pin
+2026-12-11 17:35:23.261254|mna_filter_released|BEP: released for review (a deal-wire headline the pre-#692 keyword list did not ask was answered as not pinning); grader read no grader answer; 2 headline(s) answered no pin
+2026-12-11 17:35:25.317787|mna_filter_released|TEX: released for review (a Benzinga-via-Alpaca headline was answered as not pinning; the pre-#692 rule never read that feed); grader read no grader answer; 1 headline(s) answered no pin
+2026-12-11 17:35:26.946031|mna_filter_released|GKOS: released for review (a deal-wire headline the pre-#692 keyword list did not ask was answered as not pinning); grader read no grader answer; 1 headline(s) answered no pin
+2026-12-11 17:35:29.062873|mna_filter_released|BAM: released for review (a Benzinga-via-Alpaca headline was answered as not pinning; the pre-#692 rule never read that feed); grader read no grader answer; 3 headline(s) answered no pin
+2026-12-14 08:55:13.274294|mna_filter_released|XPRO: old rule would have blocked (keyword_in_text_0:definitive agreement); grader read buyer/signed/mixed; 1 headline(s) answered no pin
+(34 rows)
+=== 730
+et|event_type|left
+2026-12-10 09:00:00.224204|stop_ack_timeout_remediated|ARQT #3123: stop-ACK timeout (filled_at 09:36:14 ET, stop_order_id NULL >30s); fallback stop placed at $30.18 order=5d42a720-9a03-4007-8111-d9c02b3b0698
+(1 row)
