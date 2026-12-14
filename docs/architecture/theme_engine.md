@@ -741,7 +741,10 @@ identical in every non-`off` mode; only the caller's act differs:
 - **`dedup_only`** (the 2026-09-13 SPLIT, operator: *"1. Split"*) ⇒ the gate
   acts on the **`join` verdict ONLY**, at both call sites: a first-crossing
   cohort overlapping ≥ 0.5 (intersection-over-smaller) with a live theme is
-  not born — the bet is already on the board under another name. Every other
+  not born — the bet is already on the board under another name. **A FADING
+  target also needs ≥ 0.5 of the NEW cohort's own members inside it**
+  (`BIRTH_GATE_FADING_COHORT_SHARE`, operator 2026-12-13 — a fading theme does
+  not swallow a larger new cohort; change log 2026-12-13). Every other
   verdict (`await_second_sighting` / `held_floor` / `held_no_rs`) is recorded
   exactly as in `observe` and the theme IS born — no theme is delayed a night;
   `shadow_v2` keeps its nightly pass AND its allowlist seat; `coverage_probe`
@@ -1147,6 +1150,117 @@ perplexity doesn't affect live trades, just render as no-op or unavailable input
 demoting a theme and stripping its tickers' EP bonus is the opposite of a no-op.
 
 ## Change log
+
+### 2026-12-13 — birth gate: a FADING theme folds a new cohort only when it holds half of the NEW cohort (operator "no", 12-13)
+
+- **His ruling** (`docs/methodology/operator_shared_notes.md`, 2026-12-13): asked whether a fading
+  theme may swallow a much larger new cohort — *"no"*. Fold only when most of the new cohort
+  (≥ 50% of its members) already sits in the old theme.
+- **Before**: `theme_birth_gate.find_join_target` joined on intersection-over-SMALLER ≥ 0.5
+  against any non-Retired theme. A 5-name Fading theme therefore absorbed any cohort carrying 3 of
+  its names, however large the cohort.
+- **After**: when the target's stage is `Fading`, a `join` ALSO needs
+  intersection / |new cohort| ≥ `BIRTH_GATE_FADING_COHORT_SHARE` (0.5 — his number, not a derived
+  one). A Fading target that fails it is skipped: the cohort is still checked against every other
+  theme, then goes on to the remaining levers (ledger match, two-sighting, floor). Targets in any
+  other stage keep the intersection-over-smaller rule **unchanged**; Retired rows were never
+  targets. One function, so both call sites (Lane-1 Step 3a.5 and the promote path) get it.
+- **The case** (replay, `docs/analysis/cross_industry_theme_early_2026-12-13.md`): the 12-name
+  post-quantum cohort of 12-03 held 4 of the 5-name Fading *Quantum Computing Hardware Pure-Plays*
+  — 0.80 of the smaller group, 0.33 of the cohort — and was folded. Under the new rule it is not a
+  join (the live cybersecurity theme holds 5 of its 12, 0.42).
+- **Evidence**: an operator ruling on one case; no N≥10 backtest was run and none is claimed.
+  **Single-case.** Read against the ledger extract (10-15..12-12, $0): 136 cohorts whose latest
+  verdict was `join`; 33 had a Fading target that night; in 1 the Fading theme held under half
+  the cohort ("AI data-center power buildout", 0.28) and that cohort still joins a live theme —
+  so **no past verdict in the window changes**. Limits: latest verdict per cohort only, and the
+  ledger's tickers are the union across sightings.
+- **Tests**: `tests/test_theme_birth_gate.py` — the 12-03 shape is not a join against a Fading
+  target; the same shape against Nascent / Emerging / Accelerating / Mainstream still joins at
+  0.80; the half-of-cohort boundary joins; a skipped Fading target leaves other themes in play.
+- **Reversion-flag**: NEW. Revert = delete the Fading branch in `find_join_target`.
+
+### 2026-12-13 — theme-only story fetch for gappers the EP trade filters reject (`theme_story_fetch.py`)
+
+- **Why**: the scan researches a name's story only after it clears the trade-entry filters. On
+  12-03 LSCC gapped 19%, was rejected on the 60-day cooldown and carried no story; PANW, ZS, ARQQ
+  likewise — 8 of the 25 same-day gappers — so nothing could tie them to the post-quantum story.
+- **What**: nightly step 5c.1, right after the narrative lane and ONLY on a night the lane wrote
+  ≥ 1 narrative. For today's scan-log names whose max recorded gap is ≥ the EP gap floor, with a
+  `cooldown` / `gap_floor` / `extension` reject, inside the scored universe, with no stored story
+  and no alert: ask the scan's own question (same wording, same news search) and store the answer
+  (≤ 600 chars) in `mi_theme_story_fetch`. Largest gap first, at most 20 a night
+  (`STORY_FETCH_MAX_PER_NIGHT`, borrowed from `LANE2_ROSTER_MAX`; 0 switches it off). One 60-second
+  budget for the whole step (`STORY_FETCH_TOTAL_TIMEOUT_S`) — it sits ahead of promotion and the
+  evening themes message, so names still pending are dropped for the night, never waited for.
+- **Touches no trading path**: SELECT-only on the scan log, alerts and scores ("already has a
+  story" = the scan graded it today; the catalyst shadow table's one-reader wall is not crossed);
+  writes its own table only (pinned by test); universe-floor and quality-filter rejects are never
+  fetched, so the $5 floor is not reached below. No alert, score, grade or cooldown changes.
+- **⚠ No reader yet.** The story-backed membership step failed its replay (entry below) and was
+  not shipped, so these rows change nothing live; they accrue so that step can be tested on real
+  stories. Heartbeat: `theme_story_fetch_ran` audit row on every narrative night.
+- **Spend**: one news search a name, ~$0.011; ≤ ~$0.22 a night at the cap. On the 14 narrative
+  nights of 10-15..12-12 the capped count is at most 147 names ≈ $1.60 (about $0.80 a month); 12-03 alone
+  is at most 8 names ≈ $0.09 (the replay pool counts every gapper without a story, not only
+  the three reject stages, so both figures are upper bounds).
+- **Tests**: `tests/test_theme_story_fetch.py`. **Reversion-flag**: NEW.
+
+### 2026-12-13 — story-backed narrative membership (R1 only, tape arm dropped): second replay, NOT shipped
+
+- After his ruling the tape arm (R2) was dropped (10 of its 14 checkable admissions read wrong)
+  and the replay re-run with R1 only and the new Fading rule, against the SAME pre-registered bar.
+- **Result: fails.** Post-quantum on 12-03 = NET, IONQ, FTNT, FFIV — no semiconductor name, and
+  the 4 names are held as a join to the live (Nascent) cybersecurity theme at exactly 0.50, a rule
+  the ruling leaves unchanged. 5 admissions in the window, 3 right. No cohort born.
+- **What the replay cannot contain**: the stories the new fetch would have stored for LSCC, PANW,
+  ZS, ARQQ. They do not exist for past dates and cannot be fetched as of 12-03. Whether R1 reaches
+  LSCC once it has a story is therefore untested, not disproven.
+- **Status**: membership change NOT shipped (no `comover_tickers`, no lane change).
+
+### 2026-12-13 — cross-industry narrative co-movers (post-quantum, 12-03): tested on a pre-registered rule, NOT shipped
+
+**No behaviour change.** Recorded so the read is not redone (CHANGE_PROCESS rule 7). Full write-up,
+pre-registration and replay: `docs/analysis/cross_industry_theme_early_2026-12-13.md`; probe
+`scripts/probes/_cross_industry_comover_replay_1213.py` (read-only, $0).
+
+- **The case.** 12-03 NSA post-quantum advisory: ~19 related names gapped; only NET, IONQ, FTNT
+  alerted. The narrative lane reads alerts only, named "Post-quantum cryptography migration push"
+  with NET + IONQ (under the 3-member floor), and nothing re-sighted it. Operator 12-13: this is
+  the nascent cross-industry theme he wants spotted early.
+- **The rule tested** (written and committed before the replay, `c18ec2dd`): a zero-model step
+  after the lane's call that adds same-day scan-log gappers (gap ≥ the EP floor, scored universe)
+  to a narrative — R1 when its stored story names a member company or a member's story names it
+  and it co-moved (coverage_probe's two families), R2 when it passes the 09-13 tape membership
+  test against the cohort — landing in a separate `comover_tickers` list so the judge's
+  `active_narratives` feed stays byte-identical.
+- **Result: NOT a pass on the pre-registered terms.** Members were reachable the night of 12-03
+  (2 → 12: LSCC, RMBS; IONQ, RGTI, QBTS, QNT; NET, FTNT, FFIV, PANW, ZS, OKTA; LSCC at 0.57 on
+  sessions before the event). Two failures, both narrower than "it does not work":
+  (1) **the birth gate held the 12-name cohort** as a re-mint of the 5-name Fading quantum theme
+  (4 of its 5 names, 0.80 against the smaller group; 0.33 of the cohort). The gate does NOT hold
+  every cross-industry cohort — run on the 12-03 board, NET+IONQ+FTNT+FFIV+LSCC and the 6- and
+  9-name balanced versions are born; it holds a small cyber-heavy cohort (half inside the 17-name
+  cybersecurity theme: the lane's own NET+IONQ, and the R1-only 4 names) or one carrying 3+ of the
+  5 quantum names. Filling by correlation pulled four quantum names. (2) **The pre-stated
+  false-positive read failed**: 10 of the 14 checkable admissions read wrong against each name's
+  own stored story — a strict read that also marks QNT (a name he gave) wrong. Post-hoc by
+  industry, the tape on the event night passed 12 cyber / quantum / semi names and 1 unrelated
+  (RSI) and failed six unrelated names; re-run the NEXT night, with the event day inside a
+  34-session window, it also passed BIIB, SAIC, TAC — that re-run is loose. R1 alone is narrow
+  (5 admissions, 3 right).
+- **What it established about the engine**: the lane never looks past the alerts, yet the cohort
+  was findable the same night with existing primitives; names a trade filter rejects (cooldown /
+  extension) are never researched, so they carry no story to match (8 of 25 on 12-03, LSCC among
+  them); and WHICH names fill a cohort decides whether the birth gate lets it through (prod:
+  "AI-era cybersecurity demand surge", 4–7 members since 11-19, held as a join, never on the
+  board — gate mode inferred from that ledger row).
+- **Single case.** No second under-3-member cross-industry cohort exists in 10-15..12-12, and the
+  tape arm was judgeable on 3 nights only.
+- **Reversion-flag**: NEW (nothing changed). **Status**: tested and NOT shipped. A next rule
+  (event-night tape only, a fill order that is not highest-correlation-first) must be
+  pre-registered and tested on a NEW case — 12-03 has been seen. The birth-gate questions and the
+  story fetch for filtered names are operator decisions, listed in the analysis.
 
 ### 2026-12-04 — weekly seeds F3: seeds spread across discovery calls also meet in ONE extra call (operator "Go with rec" 12-04; toggle `theme_weekly_seeds`, OFF = unchanged)
 

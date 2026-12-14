@@ -168,7 +168,9 @@ def test_no_call_site_was_left_reading_a_bare_string_by_accident():
                         else fn.attr if isinstance(fn, ast.Attribute) else None)
                 if name == "search_news_perplexity":
                     hits.append(f"{f.relative_to(REPO)}:{node.lineno}")
-    assert len(hits) == 11, (
+    # 12 since 2026-12-13: theme_story_fetch.run_theme_story_fetch reads `.provider_failed` and
+    # stores NOTHING on an outage (tests/test_theme_story_fetch.py).
+    assert len(hits) == 12, (
         f"the production call-site count moved to {len(hits)}: {hits}. That is not a failure — "
         f"read the new one and confirm it treats a provider outage as UNAVAILABLE rather than as "
         f"a factual 'no news', then update this number."

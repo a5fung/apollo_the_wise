@@ -740,6 +740,14 @@ async def _nightly_data_pull():
         narr = await discover_narrative_themes(_today)
         logger.info(f"Narrative-theme discovery (#167): {narr}")
         summary_parts.append(f"narrative:{narr.get('themes', 0)}")
+        # 5c.1 THEME-ONLY story fetch (operator 2026-12-13) — on a night the lane wrote a
+        # narrative, fetch the story for gappers a trade filter rejected before the scan
+        # researched them (LSCC 12-03). Writes mi_theme_story_fetch only; touches no alert,
+        # score, grade or universe. Self-wrapped (never raises); ~$0.011 a name, capped.
+        from agents.market_intelligence.theme_story_fetch import run_theme_story_fetch
+        _sf = await run_theme_story_fetch(_today, narratives_tonight=int(narr.get("themes") or 0))
+        logger.info(f"Theme story fetch: {_sf}")
+        summary_parts.append(f"theme_stories:{_sf.get('fetched', 0)}")
     except Exception as e:
         logger.warning(f"Narrative-theme discovery failed (non-fatal, #167): {e}")
 

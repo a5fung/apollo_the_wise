@@ -145,6 +145,54 @@ def test_join_refinement_carveout_majority_covered_skips_join():
         ("Big Theme", 0.5)
 
 
+_PQ_1203_COHORT = ["NET", "IONQ", "FTNT", "FFIV", "QBTS", "RGTI", "PANW", "OKTA", "QNT", "ZS",
+                   "LSCC", "RMBS"]
+_QUANTUM_1203 = ["INFQ", "RGTI", "IONQ", "QBTS", "QNT"]
+
+
+def test_fading_theme_does_not_swallow_a_larger_new_cohort():
+    """Operator 2026-12-13 ("no"): the 12-name post-quantum cohort held 4 of the 5-name
+    FADING quantum theme — 0.80 of the smaller group but 0.33 of the cohort — and the gate
+    folded it. A Fading target now also needs >= half of the NEW cohort inside it."""
+    fading = [{"name": "Quantum Computing Hardware Pure-Plays", "stage": "Fading",
+               "tickers": _QUANTUM_1203}]
+    assert tbg.cohort_overlap(set(_PQ_1203_COHORT), set(_QUANTUM_1203)) == 0.8
+    assert tbg.find_join_target(_PQ_1203_COHORT, fading) == (None, None)
+    # Most of the new cohort IS the fading theme (3 of 4 = 0.75) → still folded.
+    assert tbg.find_join_target(["IONQ", "RGTI", "QBTS", "NET"], fading) == \
+        ("Quantum Computing Hardware Pure-Plays", 0.75)
+    # Boundary: exactly half of the new cohort (2 of 4; 2 of min(4,5) = 0.5) → folded.
+    assert tbg.find_join_target(["IONQ", "RGTI", "NET", "FTNT"], fading) == \
+        ("Quantum Computing Hardware Pure-Plays", 0.5)
+    # A cohort smaller than the fading theme: the two measures coincide, nothing changes.
+    assert tbg.find_join_target(["IONQ", "RGTI", "NET"], fading)[0] == \
+        "Quantum Computing Hardware Pure-Plays"
+
+
+@pytest.mark.parametrize("stage", ["Nascent", "Emerging", "Accelerating", "Mainstream"])
+def test_non_fading_target_keeps_intersection_over_smaller(stage):
+    """The cohort-share bar is for FADING targets only. The same 12-vs-5 shape against a
+    theme in any other live stage is still a join at 0.80 — today's rule, unchanged."""
+    live = [{"name": "Quantum Computing Hardware Pure-Plays", "stage": stage,
+             "tickers": _QUANTUM_1203}]
+    assert tbg.find_join_target(_PQ_1203_COHORT, live) == \
+        ("Quantum Computing Hardware Pure-Plays", 0.8)
+
+
+def test_skipped_fading_target_leaves_the_other_themes_in_play():
+    """Skipping a Fading target is not a free pass: a non-Fading theme that clears the bar
+    still joins, and with none the cohort goes on to the remaining levers."""
+    board = [
+        {"name": "Fading Quantum", "stage": "Fading", "tickers": _QUANTUM_1203},
+        {"name": "Network Security", "stage": "Nascent",
+         "tickers": ["NET", "FTNT", "PANW", "ZS", "OKTA", "FFIV", "CRWD"]},
+    ]
+    # 6 of the cohort's 12 sit in the live cyber theme: 6 / min(12, 7) = 0.857 → join it.
+    name, ov = tbg.find_join_target(_PQ_1203_COHORT, board)
+    assert name == "Network Security" and round(ov, 3) == 0.857
+    assert tbg.find_join_target(_PQ_1203_COHORT, board[:1]) == (None, None)
+
+
 def test_find_ledger_match_picks_best_overlap():
     ledger = [
         {"id": 1, "name": "Cohort One", "tickers": ["A", "B", "X", "Y"], "sightings": 1},
