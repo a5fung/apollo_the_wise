@@ -208,6 +208,12 @@ CEILINGS: dict[str, OutputCeiling] = {
         "two-sentence reason (~60-120 output tokens); the rest is headroom for the model's always-on "
         "thinking, which shares max_tokens. A cut-off answer is refused (never read as neutral). "
         "Re-size from api_usage after the first live FOMC day (2027-01-27)."),
+    "cot_oil_read": OutputCeiling(
+        3000, "COT_OIL_REPORT_READ_MODEL", "claude-sonnet-5-5",  # model-ok: provenance only — records which model this ceiling was MEASURED on, never selects one
+        "2026-12-13 FIRST-RUN ESTIMATE, unsized: the same answer shape as cot_fed_read (a verdict line "
+        "plus a one- or two-sentence reason, ~60-120 output tokens); the rest is headroom for the "
+        "model's always-on thinking. A cut-off answer is refused (never read as neutral). Re-size "
+        "from api_usage after the first live report day."),
 
     # ── theme engine ──
     # 2026-08-10: the four truncating theme callers were fixed by BOUNDING THE

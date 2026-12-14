@@ -241,6 +241,7 @@ ROLE_LABELS: dict[str, str] = {
     "HEALTHCHECK_MODEL": "health check ping",
     "JUDGE_NAMED_THEMES_MODEL": "judge-named theme capture",
     "COT_FED_READ_MODEL": "Fed decision read (COT family)",
+    "COT_OIL_REPORT_READ_MODEL": "oil report read (COT family)",
 }
 
 
@@ -297,6 +298,10 @@ RESOLVED_ROLES: dict[str, str] = {
     # own statement / projections / minutes as hawkish, dovish or neutral. Sonnet because it is a judgment on policy
     # text, and the volume is about 16 calls a YEAR (8 decisions + 8 minutes), a few cents each. Alerts only.
     "COT_FED_READ_MODEL": "sonnet",
+    # 2026-12-13: the COT family's read of the OPEC / IEA monthly oil report from the day's news headlines as bullish,
+    # bearish or neutral for oil. Sonnet for the same reason as the Fed read (a judgment); about 24 calls a YEAR
+    # (two reports a month), under a cent each (a few dozen headlines in, two sentences out). Alerts only.
+    "COT_OIL_REPORT_READ_MODEL": "sonnet",
     # JUDGE_DIVERGENCE_MODEL tracks the SONNET tier — deliberately a DIFFERENT
     # tier from JUDGE_MODEL (opus), never a different VINTAGE.
     #
@@ -421,6 +426,8 @@ HEALTHCHECK_MODEL = effective_model("HEALTHCHECK_MODEL")
 JUDGE_NAMED_THEMES_MODEL = effective_model("JUDGE_NAMED_THEMES_MODEL")
 # #727 part 6: the COT family's Fed read (cot_fed_read.py) — one call per FOMC decision day and per Fed-minutes day.
 COT_FED_READ_MODEL = effective_model("COT_FED_READ_MODEL")
+# 2026-12-13: the COT family's oil report read (cot_oil_read.py) — one call per OPEC / IEA monthly report day.
+COT_OIL_REPORT_READ_MODEL = effective_model("COT_OIL_REPORT_READ_MODEL")
 
 # ── Pricing ($ per 1M tokens) — ONE copy ─────────────────────────────────────
 # Both spend tables (core/spend.py orchestrator-side, agents/.../spend_tracker.py

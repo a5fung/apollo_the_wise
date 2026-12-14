@@ -1,7 +1,7 @@
 # COT family — crowded-positioning fades (Jason Shapiro's CMR method)
 
 **Owner of:** the COT family's definition, its setups, their buy and stop, findings and change log.
-**Phase:** alerts only (2026-11-15: two read-only jobs send research alerts; no strategy row, no orders). Futures; Alpaca cannot trade futures yet. Since 2026-12-13 the daily job makes ONE paid model call on a Fed decision / Fed minutes day (the Fed read below); everything else is free public data.
+**Phase:** alerts only (2026-11-15: two read-only jobs send research alerts; no strategy row, no orders). Futures; Alpaca cannot trade futures yet. Since 2026-12-13 the daily job makes ONE paid model call on a Fed decision / Fed minutes day (the Fed read below) and ONE on an OPEC / IEA monthly oil report day (the oil report read below); everything else is free public data.
 **Operator's framing (2026-11-15):** *"This is part of Apollo, we can't trade futures with it yet, but this is just
 another setup for Apollo. The long term plan is that Apollo trades many strategies with ultimate goal it being about
 to trade several uncorrelated strategies successfully."* — and *"Let's make this the cot setup family."*
@@ -126,6 +126,13 @@ index values and whether the set up is main or close-list, and two LABELS on new
   Added 2026-12-06: the **USDA monthly fats and oils stocks report** (`USDA_FATS_OILS`, soybean oil only, a dated rule
   like export sales) is a watched day with no consensus read: unknown; released after the grains close, it is the next
   weekday's session.
+  Added 2026-12-13: the two **monthly oil agency reports** — OPEC's Monthly Oil Market Report (`OPEC_MOMR`) and the
+  IEA's Oil Market Report (`IEA_OMR`) — are watched news days for crude oil, heating oil and unleaded gas. Neither has
+  a consensus forecast. The sign is the sign of a READ of the report: bullish oil (demand growth revised up, supply
+  revised down, a tighter balance than last month's) is the positive side for all three markets. The IEA row carries
+  its release time (10:00 Paris, 04:00 ET); the OPEC row carries none (OPEC names the minute on the day and it moves),
+  so its first-minute label reads "no release time". A day with no read of the report is **unknown**, never "in line".
+  The report is READ since the same day — "The oil report read" below.
 
 **The Fed read (2026-12-13, his 12-09 ruling: *"no, we need actual news to go with the price action. We need to interpret
 Fed action in this case"*; his ask *"So it will read Fed minutes and fomc q&a?"*).** On an FOMC decision day and on a
@@ -175,6 +182,40 @@ and on the news-watch rows (`news_class`, `surprise_z`, and the new `mi_cot_news
   READ.
 - **This is not display-only.** The class decides the alert headline (NEWS FAILURE vs "news unread"), the watch `verdict`
   and `strict`. The alert SET is unchanged (any event + a close against still alerts). No order, no sizing.
+
+**The oil report read (2026-12-13; the same 12-09 ruling: a news failure needs the news itself read).** On an
+`OPEC_MOMR` / `IEA_OMR` day the 17:15 run reads what the report changed against last month's and says **bullish / bearish
+/ neutral for oil**, and that read IS the news class of the day's items for crude oil, heating oil and unleaded gas — on
+the alert and on the news-watch rows, exactly as the Fed read is. Code: `agents/market_intelligence/cot_oil_read.py`
+(the feed, the prompt, the parser); the mapping is the Fed read's own (`cot_family.fed_news_class`, `_fed_read`).
+- **What is read: the day's news headlines about the report, NOT the report.** Neither agency lets a script read its
+  site: on 2026-12-13 (from a laptop) opec.org's report page and PDF, publications.opec.org and iea.org's report, schedule
+  and event pages all answered HTTP 403. The reachable public summary is the Google News RSS search
+  (`https://news.google.com/rss/search`, one GET, no key; HTTP 200 the same day), asked for the agency's report over the
+  last two days. A headline is used only if it was published **on the report day (ET) and before the run**, names the
+  agency, and is about the oil balance (demand, supply, forecast, surplus, stocks, output …); one per distinct title,
+  at most 40. Every row says "The report itself was not read" (`fed_read.documents.report`).
+- **Three guards against a confident read of nothing; each is a failed read.** (1) Fewer than 5 usable headlines.
+  (2) The model's fourth answer, `UNCLEAR` ("the headlines do not say how the forecasts changed against last month") —
+  never stored as neutral. (3) A verdict the model's own reason does not support: the answer must END with a `CONFIRM:`
+  line repeating the verdict after the reason, and a mismatch discards it (the 12-13 replay, below, is why).
+- **What counts** (the prompt): world demand growth raised = bullish, cut = bearish; supply (outside the producer group,
+  or world) raised = bearish, cut = bullish; the implied balance (the call on the producers' crude, a surplus or deficit,
+  stocks) tighter = bullish, looser = bearish; forecasts left unchanged, or offsetting = neutral.
+- **The model call.** ONE call per run and report (role `COT_OIL_REPORT_READ_MODEL`, sonnet tier, tracked by the
+  resolver; ceiling `cot_oil_read`; logged to the spend table), verdict line FIRST, then the reason, then the confirm
+  line; no tool, no forced tool choice. About
+  24 calls a year, under a cent each. Shared by the alert label and the news watch; a read stored OK is reused on a re-run.
+- **Mapping.** Bullish is the POSITIVE sign: `news_sign` = +1 on the three oil markets. Stored `surprise_z` = +9 bullish /
+  −9 bearish / 0 neutral; WITH / AGAINST by the crowd; **neutral = INLINE** and reads "neutral: no read either way".
+- **Where it is stored.** The `fed_read` column / key (no new column), with `kind = "oil_report"`: {`status`, `stance`
+  bullish / bearish / neutral, `reason`, `documents`, `sources`, `headlines` (the titles read), `model`, `read_at`,
+  `text`, `line`}. The Telegram message prints the full sentence once ("OPEC monthly report read BEARISH from 14 news
+  headlines: … The report itself was not read."); each market's line carries the short form.
+- **A read that failed is visible and is never "neutral".** `fed_read.status = "not read"` with the error (the feed's
+  HTTP code, "only 1 headline(s) …", the model's failure, UNCLEAR, a verdict and reason that disagree), the line "OPEC monthly report not read (…)",
+  `label_errors["oil report read OPEC_MOMR"]` / `news_watch.errors[…]` in the audit row (it never pages and never
+  blocks the alert), class **UNKNOWN**.
 
 **Friday confirmation:** a market that is a main set up this week and was not last week, with a failure day (N1 or
 C1) between the Wednesday after the report date and the release day, whose stop has not since been closed through.
@@ -247,6 +288,9 @@ and two sources are NOT read from the network: **OPEC+ meetings** are a dated ta
 (`OPEC_MEETINGS`, each date as announced in an opec.org press release) and **USDA weekly export sales** is a rule
 (Thursday 8:30 ET; Friday in a federal-holiday week). Neither schedule could be read by a script on 2026-11-22
 (opec.org and www.fas.usda.gov answered 403; two guessed apps.fas.usda.gov paths answered 404).
+Since 2026-12-13 the two monthly oil agency reports are dated tables too (`OPEC_MOMR_DATES`, `IEA_OMR_DATES`, each
+under its own source string): opec.org and iea.org both answer a script with 403, so the Monday refresh writes the
+rows from the tables.
 Since 2026-12-01 the FXEmpire US page also gives ISM (`ISM Manufacturing PMI` / `ISM Services PMI` and
 `ISM Manufacturing Prices` / `ISM Services Prices`; re-read every day with the rest of the US page).
 Since 2026-12-02 this week's Australian page is re-read every day too (one request; the alert label and the news watch
@@ -368,6 +412,24 @@ serves a market 1-20 bars instead of its ~65 is skipped for that market without 
   "US Fed decision — rate only, statement not read"). (7) The minutes are cut
   to the policy discussion (30,000 characters at most); the staff reviews are not read. (8) An unscheduled Fed action is
   read only if the calendar source lists it as a rate decision.
+- **The monthly oil reports are hand-kept tables (2026-12-13), and the dates were not read off the agency pages
+  directly.** Both sites refused a direct read (403 / 402), so each date is the agency's own page as a web search of
+  that page returned it on 2026-12-13 (two searches each, the same answer; the IEA weekdays check against the 2027
+  calendar in a test). OPEC: 2026-12-14 only — its page listed no 2027 date, so NONE is in the table and the January
+  report is not on the watch until someone adds it. IEA: 2027-01-20, 02-12, 03-16, 04-14, 05-13, 06-15 (10:00 Paris);
+  July-December 2027 were not listed. A test fails, and the Monday refresh reports a calendar problem, once a table's
+  newest date is more than 21 days past (OPEC: from 2027-01-05). A date an agency moves is not seen until the table is
+  edited. The OPEC report has no release minute, so its first minute is never read.
+- **The oil report read rests on headlines (2026-12-13).** (1) The report is not read; a headline writer's choice of
+  angle is the input. (2) On the stored OPEC feed of 2026-11-11 the ten same-day headlines carry output figures and one
+  demand level, no revision against the month before — the right answer there is UNCLEAR, so **an OPEC day will often
+  read "not read"**; the IEA feed of 2026-12-11 states the revisions outright (2027 supply forecast cut, a smaller
+  surplus). (3) The replay is small: three headline sets, three runs each, through the Claude CLI and not the shipped
+  client (change log); a wrong stance that is self-consistent is not caught by anything. (4) The feed was reached from a laptop only; the production server's address was
+  never tested, and a refusal there reads "not read" with the HTTP code. (5) The search engine picks the headlines; a
+  quiet day or a changed feed format gives too few and the read fails rather than guesses. (6) A headline published on
+  the day about LAST month's report would be read as today's. (7) The 17:15 run reads once; a later run that day
+  reuses an OK read and retries a failed one.
 - **FOMC days are a hand-kept table too (2026-12-13).** `FOMC_MEETINGS` holds the 2027 decision days from the Fed's
   meetings page (tentative until confirmed, the page says); FXEmpire's own row lands on the same key. A date the Fed
   moves is not seen until the table is edited (the old row would stay beside FXEmpire's new one). The page labels
@@ -385,6 +447,19 @@ serves a market 1-20 bars instead of its ~65 is skipped for that market without 
 - A federal-holiday week moves the CFTC release; the daily job picks it up the day it lands.
 
 ## Change log
+
+### 2026-12-13 — the OPEC and IEA monthly oil reports are watched news days for the three oil markets
+- **Trigger**: the 2026-12-13 newsletter issue named the OPEC monthly report (Mon 12-14) as news to watch for crude oil, which sits on the close list LONG (Commercials 99 / Large 0 / Small 7). The calendar had no event type for it, so 12-14 would have been an ordinary day for crude. Operator 12-13: *"that is the point of sharing CMR, to help refine our process"*; his standing 11-22 ruling: *"we should continually expand our news failure sources"*.
+- **What**: two event types, `OPEC_MOMR` and `IEA_OMR`, mapped to crude oil, heating oil and unleaded gas (`EVENT_MARKETS`), sign +1 for a report that reads bullish for oil (`news_sign`, `OIL_REPORT_TYPES`), no forecast (`NO_FORECAST_TYPES`). Two dated tables written by the Monday refresh, each under its own source string (`OPEC_MOMR_DATES` = 2026-12-14; `IEA_OMR_DATES` = 2027-01-20, 02-12, 03-16, 04-14, 05-13, 06-15), a staleness test and the same check at run time (`OIL_REPORT_STALE_DAYS` = 21). IEA rows carry 10:00 Paris converted for the day; OPEC rows carry no release time. Words: `RELEASE_NAMES`, `_NEWS_WORDS`, `WHY_FAMILY` "oil_report", `WHY_CAUSE`, `WHY[("oil_report", "oil")]`, mirrored in `scripts/export_cot_snapshot.sql` (`newsdef`, `whydef`). A row with no read of the report says "no clear read for Crude Oil (the report was not read)".
+- **Sources**: Known limits, "The monthly oil reports are hand-kept tables". Neither agency page could be read directly; the dates are each agency's page as returned by a web search of it on 2026-12-13. Left out because no primary source gave them: every OPEC report date in 2027, the IEA dates for July-December 2027, a standing OPEC release minute (wire advisories put past reports anywhere from 11:20 to 13:14 GMT).
+- **Evidence**: none from the research — these reports were not N1 triggers there. Single-case, flagged as such: one newsletter mention (12-13). `tests/test_cot_oil_reports.py` runs Monday 12-14 end to end (crude on the close list long, the row written by that run's own refresh, judged the same run).
+- **Anticipated effect** (BASELINE: no oil-report row exists; a crude close against the crowd on a report day alerts only if another event or a peer divergence is there): about one more watched day a month per report for the three oil markets while they are set up or close to it; a close against the crowd on such a day alerts (the live rule: any event + a close against). No order, no sizing.
+- **Reversion-flag**: NEW.
+- **The read** (second commit, same branch): "The oil report read" above — `cot_oil_read.py` (Google News RSS headlines of the day, one model call, verdict first, a fourth answer UNCLEAR, role `COT_OIL_REPORT_READ_MODEL`, ceiling `cot_oil_read`), the Fed read's own path generalised (`READ_TYPES`, `OIL_STANCE_Z`, `_fed_read` branches on the type, `Io.oil_headlines` / `Io.oil_classify`), stored in the existing `fed_read` column with `kind = "oil_report"` (no schema change). Evidence for the read (`scripts/probes/_oil_read_1213/replay.py` + `replay_1213.out`; expectations written before the calls; the shipped prompt and parser, the role's model through the Claude CLI): the shipped fetch run live 12-13 through `Io.oil_headlines` answered 200 for both searches. Round 1 (a prompt with no confirm line): IEA 2026-12-11 (32 headlines) BULLISH 3 of 3 as expected; OPEC 2026-11-11 (10 headlines, output figures only) UNCLEAR 3 of 3 as expected; a live three-headline IEA set of 12-13 (expected BULLISH) opened **"VERDICT: BEARISH" and then reasoned bullish on 2 of 3 runs**. Fix: the confirm line and the floor raised from 3 to 5 headlines. Round 2 (the shipped prompt): 9 of 9 as expected, the thin set included. Single-case sized (three sets), flagged.
+- **Status**: built on branch `cot-oil-reports-1213`, not deployed. Deploy scope: the first commit (calendar) is **market-agent** only (`cot_family.py` is not on the execution module list; the export SQL needs the server `git pull`); with the read it is **both && execution** (`shared/llm_models.py`, `shared/output_ceilings.py`, `shared/llm_call_sites.py` are copied into all three images). No schema change.
+- **Expect** (first live day: OPEC report Mon 2026-12-14, if deployed before the 17:15 run; then IEA Wed 2027-01-20; BASELINE: no such row exists). *Calendar only (first commit deployed alone):* the 17:15 run's calendar refresh writes the `OPEC_MOMR` row for 12-14 (no release time) and the six `IEA_OMR` rows; every oil market that is a set up or close to one (crude oil long on the 12-08 report) gets one judged `mi_cot_news_watch` row for (12-14, OPEC_MOMR), `news_class` UNKNOWN, `fed_read` null, first minute "no release time" (so an OPEC day can reach `failure`, never `failure_full`). *With the read:* the same rows carry `fed_read.kind = "oil_report"`; with the read OK: `status = "ok"`, one stance shared by the day's oil rows, `news_class` WITH / AGAINST / INLINE by it, `headlines` listing what was read, one `cot_oil_read` row in the spend table, `news_watch.fed_read = {"OPEC_MOMR": <stance>}` in the audit row. On an OPEC day `status = "not read"` with "the headlines do not say how the report's forecasts changed" is an EXPECTED outcome (Known limits), and reads UNKNOWN. Unintended, watched together: no page; the alert message still sends; no other market gains a row.
+- **Would fail if**: no (12-14, OPEC_MOMR) row exists for crude oil after the Monday run (the calendar did not write it) — the one check that applies to a calendar-only deploy. With the read deployed, also: a row has `fed_read` null (the read was never attempted); or `status = "not read"` with an HTTP code or "only N headline(s)" (the server cannot reach the feed, or the filter is too tight — the read is dead, not unlucky); or `news_class` is INLINE while `fed_read.status` is not ok; or two oil rows of the day carry different stances; or more than one `cot_oil_read` call for the run.
+- **Done when**: one OPEC day and one IEA day have each stored a row whose `fed_read` came from a model answer (a stance, or UNCLEAR — not an HTTP or count error), and one stance has been compared once with his own read of that report.
 
 ### 2026-12-13 — the Fed decision and the Fed minutes are READ: hawkish / dovish / neutral is the news class (#727 part 6)
 - **Ruling** (operator 2026-12-09, `docs/methodology/operator_shared_notes.md` 12-09 entry): *"no, we need actual news to go with the price action. We need to interpret Fed action in this case"*; his ask the same day: *"So it will read Fed minutes and fomc q&a?"*

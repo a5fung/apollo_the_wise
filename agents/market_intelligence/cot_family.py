@@ -14,13 +14,15 @@ WHAT RUNS
 
 READ-ONLY DATA. No broker import, no strategy row, no order, no sizing. Free public sources, plus ONE paid model call
 on a Fed decision / Fed minutes day (the Fed read, 2026-12-13: cot_fed_read.py reads the statement, the projections and
-the minutes from federalreserve.gov and says hawkish / dovish / neutral; `fed_news_class` maps it):
+the minutes from federalreserve.gov and says hawkish / dovish / neutral; `fed_news_class` maps it) and ONE on an OPEC /
+IEA monthly oil report day (cot_oil_read.py reads the day's news headlines about the report: bullish / bearish / neutral):
   CFTC   publicreporting.cftc.gov legacy futures-only API; fallback www.cftc.gov/files/dea/history/deacot<YEAR>.zip
   Bars   yfinance continuous front futures (`=F`), daily and 1-minute. A Yahoo daily close is the last trade, NOT
          the exchange settlement, so a close within a tick of the previous close can read the other way.
   Events fxempire.com economic calendar (US macro + EIA, and central-bank decisions per country), usda.gov WASDE
          release dates, yfinance earnings dates for the ten mega-caps, the announced OPEC+ meeting dates (a dated
-         table, opec.org press releases) and the USDA weekly export sales schedule (a rule, fas.usda.gov).
+         table, opec.org press releases), the USDA weekly export sales schedule (a rule, fas.usda.gov) and the
+         release days of the two monthly oil agency reports (OPEC's and the IEA's; two dated tables).
 
 The rules are copied from the research (cot_index.py, detector.py, detector_friday.py, surprise_rules.py,
 first_tick_1min.py) and are FROZEN there; nothing here is tuned. Everything pure is in the first half of this file
@@ -44,6 +46,7 @@ from typing import Optional
 from zoneinfo import ZoneInfo
 
 from agents.market_intelligence import cot_fed_read as fedread
+from agents.market_intelligence import cot_oil_read as oilread
 from shared.dates import _ET, recovery_pin
 
 logger = logging.getLogger(__name__)
@@ -196,6 +199,10 @@ EVENT_MARKETS: dict[str, tuple[str, ...]] = {
     # Shapiro 2026-12-02 (Discord): "up close today on AUD is a news failure" after a weak Q3 GDP print
     "AU_GDP": ("australian_dollar",),
     "OPEC": ("crude_oil", "heating_oil", "unleaded_gas"),
+    # 2026-12-13: the two monthly oil agency reports (operator 12-13: the 12-13 newsletter named the OPEC monthly report
+    # as news to watch for crude). Dated tables below (OPEC_MOMR_DATES / IEA_OMR_DATES); no consensus forecast exists.
+    "OPEC_MOMR": ("crude_oil", "heating_oil", "unleaded_gas"),
+    "IEA_OMR": ("crude_oil", "heating_oil", "unleaded_gas"),
     "USDA_EXPORTS": ("soybean_oil", "soybeans", "soybean_meal", "corn", "wheat"),
     # the 12-06 news-gap check: the after-close USDA report behind his 12-02 soybean oil trade (our inference: the NASS
     # monthly Fats and Oils stocks report, released 12-01). Soybean oil only (the one case); no forecast, no read.
@@ -275,6 +282,9 @@ RELEASE_CONVENTION: dict[str, tuple[int, int, str]] = {
     "USDA_FATS_OILS": (15, 0, "America/New_York"),     # convention (see usda_fats_oils_dates); its session = next weekday
     "ISM": (10, 0, "America/New_York"), "ISM_PRICES": (10, 0, "America/New_York"),
     # OPEC has NO entry on purpose: a meeting has no standing release minute (its row carries no release time).
+    # OPEC_MOMR has NO entry on purpose too: OPEC names the minute on the day and it moves (wire advisories put past
+    # reports at 11:20, 11:30, 12:00, 13:00 and 13:14 GMT), so any standing minute would be a guess.
+    "IEA_OMR": (10, 0, "Europe/Paris"),                # "10:00 Paris time" on the IEA's own schedule (IEA_OMR_SOURCE_URL)
 }
 
 # Actual-vs-consensus components (event_surprises.py COMP): type -> [(FXEmpire series, sign, rms)]. rms = the root
@@ -320,7 +330,13 @@ _INFLATION, _GROWTH = {"CPI", "PPI", "PCE", "ISM_PRICES"}, {"NFP", "RETAIL", "GD
 # dovish / neutral (cot_fed_read) and that read is the news class. Hawkish = the POSITIVE sign, the same convention as
 # a rate above forecast, so `news_sign("FOMC", market)` maps it to every market; the minutes take the same sign.
 FED_READ_TYPES = frozenset({"FOMC", "FED_MINUTES"})
+# The monthly oil agency reports (2026-12-13). No forecast exists for them: the sign below is the sign of a READ of the
+# report (bullish oil = positive: demand growth revised up, supply revised down, a tighter balance than last month's).
+OIL_REPORT_TYPES = frozenset({"OPEC_MOMR", "IEA_OMR"})
+# Every type whose news class is a model's READ of the news itself (stored in the `fed_read` column whatever the type).
+READ_TYPES = FED_READ_TYPES | OIL_REPORT_TYPES
 FED_STANCE_Z = {"hawkish": 9.0, "dovish": -9.0, "neutral": 0.0}      # +-9 = the FOMC convention for "a surprise"
+OIL_STANCE_Z = {"bullish": 9.0, "bearish": -9.0, "neutral": 0.0}     # the same convention; bullish oil = positive
 CLASS_ORDER = ("WITH", "AGAINST", "INLINE", "AMBIG", "UNKNOWN")
 # The news class is stored in crowd terms (WITH / AGAINST). Operator-facing text states it in ASSET terms instead
 # (`news_read`): bullish / bearish for the market. CLASS_WORDS holds only the classes that need no direction.
@@ -681,6 +697,8 @@ def news_sign(event_type: str, market: str) -> Optional[int]:
         return -1 if market in _EIA_OF else None
     if event_type == "EIA_NATGAS":
         return -1 if market == "natural_gas" else None
+    if event_type in OIL_REPORT_TYPES:      # a report that reads bullish for oil is bullish all three oil markets
+        return 1 if market in EVENT_MARKETS[event_type] else None
     if event_type == "AU_GDP":      # growth, but AUSTRALIA's: stronger growth lifts Australian rates and its currency
         return 1 if market == "australian_dollar" else None
     if event_type in _INFLATION or event_type in FED_READ_TYPES or event_type in _GROWTH:
@@ -742,16 +760,18 @@ def fed_news_class(event_type: str, market: str, direction: str, fed: Optional[d
     neutral = INLINE; it replaces the rate-only read (`rate_nc`; the model was shown the rate against its forecast).
     A read that did NOT work is never INLINE: a rate that itself surprised keeps its class, anything else is UNKNOWN
     (no clear read), and the row carries the failure. `fed` None = no read was attempted (a row from before
-    2026-12-13): `rate_nc` stands as it is."""
+    2026-12-13): `rate_nc` stands as it is. The same rule serves the monthly oil reports (OIL_REPORT_TYPES): the read is
+    bullish / bearish / neutral for oil, there is no figure, so a read that did not work is always UNKNOWN."""
     base = dict(rate_nc or {"cls": "UNKNOWN", "z": None, "text": ""})
     if fed is None:
         return base
     base["fed_read"] = fed
-    if fed.get("status") != "ok" or fed.get("stance") not in FED_STANCE_Z:
+    stance_z = OIL_STANCE_Z if event_type in OIL_REPORT_TYPES else FED_STANCE_Z      # a stance of the other kind is no read
+    if fed.get("status") != "ok" or fed.get("stance") not in stance_z:
         if base.get("cls") not in ("WITH", "AGAINST"):
             base["cls"], base["z"] = "UNKNOWN", None
         return base
-    z, mp = FED_STANCE_Z[fed["stance"]], news_sign(event_type, market)
+    z, mp = stance_z[fed["stance"]], news_sign(event_type, market)
     if mp is None:
         cls, z = "UNKNOWN", None
     elif mp == 0:
@@ -852,6 +872,57 @@ def calendar_rows_from_opec(meetings=OPEC_MEETINGS, d0: Optional[date] = None, d
         if (d0 is not None and s < d0) or (d1 is not None and s > d1):
             continue
         out.append({"event_date": s, "event_type": "OPEC", "release_et": None, "source": OPEC_SOURCE})
+    return out
+
+
+# ── The monthly oil agency reports: two dated tables (2026-12-13) ──
+# OPEC's Monthly Oil Market Report and the IEA's Oil Market Report. Both agencies answer a scripted read with HTTP 403
+# (opec.org since 2026-11-22; iea.org 2026-12-13), so the dates are hand-kept like the meetings above. ⚠ Neither page
+# was read directly on 2026-12-13: each date below is the agency's own page AS RETURNED BY A WEB SEARCH of that page
+# on 2026-12-13 (two searches each, same answer), and nothing else. Only dates read that way go in:
+#   OPEC: its report page lists the 2026 release dates only ("Monday, 14 December" is the last); no 2027 date was
+#         published there on 12-13, so none is in the table. Its row has NO release time (see RELEASE_CONVENTION).
+#   IEA:  its OMR page, "Release schedule for 2027 (10:00 Paris time)": Wednesday 20 January, Friday 12 February,
+#         Tuesday 16 March, Wednesday 14 April, Thursday 13 May, Tuesday 15 June. July-December 2027 were not listed.
+#         The December 2026 report came out on 2026-12-11 (before this table existed), so it is not here.
+# Each table has its OWN source string: the weekly refresh deletes a source's future rows before it writes them.
+# tests/test_cot_oil_reports.py fails once a table's newest date is more than OIL_REPORT_STALE_DAYS in the past, and
+# the Monday refresh says so at run time: add the next dates then (each agency publishes them on the same page).
+OPEC_MOMR_SOURCE_URL = "https://www.opec.org/monthly-oil-market-report.html"
+OPEC_MOMR_SOURCE = "opec.org Monthly Oil Market Report release dates (dated table)"
+OPEC_MOMR_DATES: tuple[date, ...] = (
+    date(2026, 12, 14),
+)
+IEA_OMR_SOURCE_URL = "https://www.iea.org/data-and-statistics/data-product/oil-market-report-omr"
+IEA_OMR_SOURCE = "iea.org Oil Market Report release schedule (dated table)"
+IEA_OMR_DATES: tuple[date, ...] = (
+    date(2027, 1, 20), date(2027, 2, 12), date(2027, 3, 16), date(2027, 4, 14), date(2027, 5, 13), date(2027, 6, 15),
+)
+OIL_REPORT_TABLES: dict[str, tuple[tuple[date, ...], str]] = {
+    "OPEC_MOMR": (OPEC_MOMR_DATES, OPEC_MOMR_SOURCE), "IEA_OMR": (IEA_OMR_DATES, IEA_OMR_SOURCE)}
+OIL_REPORT_STALE_DAYS = 21      # both reports are MONTHLY: under one cycle, so the next report cannot pass unseen
+
+
+def oil_report_table_age_days(event_type: str, today: date) -> int:
+    """Days the newest listed release of one report lies in the past (negative = it is still ahead)."""
+    return (today - max(OIL_REPORT_TABLES[event_type][0])).days
+
+
+def calendar_rows_from_oil_report(event_type: str, d0: Optional[date] = None, d1: Optional[date] = None,
+                                  dates: Optional[tuple] = None) -> list[dict]:
+    """One report's rows for the release days in d0..d1 (None = no bound). IEA_OMR carries its release time (10:00
+    Paris, converted for the day: 04:00 ET, 05:00 ET in the weeks the two clocks change apart); OPEC_MOMR carries
+    none. A release day is its own session (both come out in the European morning)."""
+    listed, source = OIL_REPORT_TABLES[event_type]
+    conv = RELEASE_CONVENTION.get(event_type)
+    out = []
+    for d in (listed if dates is None else dates):
+        if (d0 is not None and d < d0) or (d1 is not None and d > d1):
+            continue
+        rel = None
+        if conv:
+            rel = datetime(d.year, d.month, d.day, conv[0], conv[1], tzinfo=ZoneInfo(conv[2])).astimezone(_ET)
+        out.append({"event_date": d, "event_type": event_type, "release_et": rel, "source": source})
     return out
 
 
@@ -1005,7 +1076,8 @@ def calendar_rows_from_earnings(ticker: str, stamps: list[datetime]) -> list[dic
 MINUTE_PULL_PAUSE = 1.0         # seconds between the watch's own per-market 1-minute pulls (the source throttles bursts)
 WATCH_DAYS = 7                  # how far ahead a card lists events (and how far back the page shows them)
 FM_FLAT_BAND = 0.01             # of a day's range: a first minute at or below this is "flat" (the page's flat band)
-NO_FORECAST_TYPES = frozenset({"WASDE", "OPEC", "USDA_EXPORTS", "USDA_FATS_OILS", "FED_MINUTES", "RBA_MINUTES"})   # kind C
+NO_FORECAST_TYPES = frozenset({"WASDE", "OPEC", "USDA_EXPORTS", "USDA_FATS_OILS", "FED_MINUTES", "RBA_MINUTES",
+                               "OPEC_MOMR", "IEA_OMR"})   # kind C
 def _fx_names_of_type() -> dict[str, list[str]]:
     out: dict[str, list[str]] = {}
     for names in FX_COUNTRY_EVENTS.values():
@@ -1051,6 +1123,10 @@ _NEWS_WORDS = {
                   "a smaller build, or a bigger draw, than forecast"),
     "EIA_NATGAS": ("a bigger stock build, or a smaller draw, than forecast",
                    "a smaller build, or a bigger draw, than forecast"),
+    "OPEC_MOMR": ("an OPEC report that reads bullish for oil (demand growth revised up, or a tighter balance)",
+                  "an OPEC report that reads bearish for oil (demand growth revised down, or a looser balance)"),
+    "IEA_OMR": ("an IEA report that reads bullish for oil (demand growth revised up, or a tighter balance)",
+                "an IEA report that reads bearish for oil (demand growth revised down, or a looser balance)"),
     "EARN": ("an EPS beat", "an EPS miss")}
 
 
@@ -1080,6 +1156,7 @@ RELEASE_NAMES: dict[str, tuple[str, str]] = {        # event type -> (whose, whi
     "WASDE": ("US", "USDA WASDE crop report"), "USDA_EXPORTS": ("US", "USDA weekly export sales"),
     "USDA_FATS_OILS": ("US", "USDA monthly fats and oils stocks report"),
     "OPEC": ("OPEC+", "meeting"),
+    "OPEC_MOMR": ("OPEC", "monthly oil market report"), "IEA_OMR": ("IEA", "monthly oil market report"),
     "ECB": ("Euro area", "ECB rate decision"), "BOE": ("UK", "Bank of England rate decision"),
     "BOJ": ("Japan", "Bank of Japan rate decision"), "BOC": ("Canada", "Bank of Canada rate decision"),
     "RBA": ("Australia", "RBA rate decision"), "SNB": ("Switzerland", "SNB rate decision"),
@@ -1188,7 +1265,8 @@ def series_figures(series, with_why: bool = False) -> str:
 # prints the fact and no reason: never an invented one.
 WHY_FAMILY = {**{t: "inflation" for t in sorted(_INFLATION)}, **{t: "growth" for t in sorted(_GROWTH)}, "FOMC": "fed",
               "FED_MINUTES": "fed",
-              "EIA_PETRO": "oil_stocks", "EIA_NATGAS": "gas_stocks", "EARN": "earnings", "AU_GDP": "au_growth"}
+              "EIA_PETRO": "oil_stocks", "EIA_NATGAS": "gas_stocks", "EARN": "earnings", "AU_GDP": "au_growth",
+              "OPEC_MOMR": "oil_report", "IEA_OMR": "oil_report"}
 WHY_CAUSE = {
     "CPI": ("hotter US inflation", "cooler US inflation"),
     "PPI": ("hotter US producer-price inflation", "cooler US producer-price inflation"),
@@ -1204,6 +1282,10 @@ WHY_CAUSE = {
                   "a smaller US stock build (or bigger draw) than expected"),
     "EIA_NATGAS": ("a bigger US gas storage build (or smaller draw) than expected",
                    "a smaller US gas storage build (or bigger draw) than expected"),
+    "OPEC_MOMR": ("an OPEC report with a tighter oil balance than last month's",
+                  "an OPEC report with a looser oil balance than last month's"),
+    "IEA_OMR": ("an IEA report with a tighter oil balance than last month's",
+                "an IEA report with a looser oil balance than last month's"),
     "EARN": ("{tk} earnings beating forecast", "{tk} earnings missing forecast")}
 WHY_GROUP = {**{m: "usd_fx" for m in _CUR}, "dollar_index": "dollar", "gold": "precious", "silver": "precious",
              **{m: "bonds" for m in _FI}, **{m: "equities" for m in EARNINGS_MARKETS}, "russell": "small_caps",
@@ -1237,6 +1319,7 @@ WHY: dict[tuple[str, str], tuple[int, str, str]] = {
     ("au_growth", "usd_fx"): (1, "lifts Australian interest rates and the {mk}",
                               "lowers Australian interest rates and the {mk}"),
     ("oil_stocks", "oil"): (-1, "means more {mk} supply on hand", "means less {mk} supply on hand"),
+    ("oil_report", "oil"): (1, "means less oil supply against demand", "means more oil supply against demand"),
     ("gas_stocks", "natgas"): (-1, "means more gas supply on hand", "means less gas supply on hand"),
     # no index-membership claim: not every one of the ten companies is in the Dow
     ("earnings", "equities"): (1, "lifts large US stocks broadly", "weighs on large US stocks broadly"),
@@ -1269,6 +1352,8 @@ def no_read_words(cls: str, event_type: str, market: str) -> str:
         return f"no clear read for {mk} (the research maps no direction for this release on this market)"
     if news_sign(event_type, market) is None:
         return f"no bullish / bearish read is mapped for this release on {mk}"
+    if event_type in OIL_REPORT_TYPES:       # no forecast exists for these: the report itself was not read
+        return f"no clear read for {mk} (the report was not read)"
     return f"no clear read for {mk} (the figures could not be read against a forecast)"
 
 
@@ -1290,7 +1375,8 @@ def news_line(item: dict, market: str, direction: Optional[str] = None) -> str:
     if fed.get("line") or fed.get("text"):           # the Fed read (or why there is none) rides with the figures; the
         figs = "; ".join(x for x in (figs, (fed.get("line") or fed["text"]).rstrip(".")) if x)   # full reason is printed once
     if fed and fed.get("status") != "ok" and cls == "UNKNOWN":
-        tail = f"no clear read for {name_of(market).title()} (the Fed's own words were not read)"
+        what = "the report was not read" if fed.get("kind") == "oil_report" else "the Fed's own words were not read"
+        tail = f"no clear read for {name_of(market).title()} ({what})"
     elif fed.get("status") == "ok" and cls == "INLINE":      # a NEUTRAL read: not "in line with forecast"
         tail = f"neutral: no read either way for {name_of(market).title()}"
     else:
@@ -1313,7 +1399,8 @@ def news_item(event_type: str, market: str, direction: str, nc: dict, fm: dict, 
     if nc.get("fed_read"):
         item["fed_read"] = nc["fed_read"]
         if cls == "INLINE" and nc["fed_read"].get("status") == "ok":      # a NEUTRAL read, not a figure on forecast
-            item["surprise"] = "the Fed read neutral"
+            item["surprise"] = ("the report read neutral" if nc["fed_read"].get("kind") == "oil_report"
+                                else "the Fed read neutral")
     item["text"] = news_line(item, market)
     return item
 
@@ -1664,9 +1751,9 @@ def judged_watch_row(ev: dict, market: str, direction: str, level: str, report_d
     row["forecast_seen_at"] = (old or {}).get("forecast_seen_at")
     row["crowd_outcome"] = crowd_outcome_words(et, market, direction, row["series"])
     # scored on the figure lined up BEFORE the release; only when none was ever stored does the release-day read (`nc`) stand
-    fed = (nc.get("fed_read") or (old or {}).get("fed_read")) if et in FED_READ_TYPES else None
+    fed = (nc.get("fed_read") or (old or {}).get("fed_read")) if et in READ_TYPES else None
     nc = frozen_news_class(et, market, direction, ev["event_date"], row["series"]) or nc
-    if et in FED_READ_TYPES:
+    if et in READ_TYPES:
         # the Fed read is applied AFTER the frozen rate read (which says INLINE on a priced-in decision) and wins over
         # it; a re-judge finds it on the stored row. No read attempted (`fed` None, an older row) = the rate read stands.
         nc = fed_news_class(et, market, direction, fed, nc)
@@ -2094,6 +2181,15 @@ class Io:
     async def fed_classify(self, docs: dict, rate_text: str) -> dict:
         """ONE model call: {stance, reason, model, ...}. Raises on any failure."""
         return await fedread.classify(docs, rate_text)
+
+    def oil_headlines(self, day: date, event_type: str) -> dict:
+        """The day's news headlines about an OPEC / IEA monthly oil report (Google News RSS, one GET; blocking)."""
+        return oilread.fetch_headlines(day, event_type, lambda url, params: _http_get(url, params, timeout=15.0),
+                                       datetime.now(_ET))
+
+    async def oil_classify(self, docs: dict) -> dict:
+        """ONE model call: {stance, reason, model, ...}. Raises on any failure (UNCLEAR included)."""
+        return await oilread.classify(docs)
 
     def pause(self, seconds: float) -> None:
         _time.sleep(seconds)
@@ -2544,6 +2640,11 @@ async def refresh_calendar(io: Io, today: date, fx_ok: bool = True, raw_out: Opt
     if opec_table_age_days(today) > OPEC_STALE_DAYS:       # the CI date-test is not enough: it only runs on a commit
         errors["opec table"] = (f"newest announced meeting is {opec_table_age_days(today)} days old: "
                                 "add the next date")
+    for et, (_dates, src) in OIL_REPORT_TABLES.items():      # the two monthly oil agency reports (dated tables)
+        await take(f"{et.lower()} dates", lambda et=et: (calendar_rows_from_oil_report(et), True), src, today)
+        if oil_report_table_age_days(et, today) > OIL_REPORT_STALE_DAYS:
+            errors[f"{et.lower()} table"] = (f"newest listed release is {oil_report_table_age_days(et, today)} days old: "
+                                             "add the next dates")
     await take("fed fomc meetings", lambda: (calendar_rows_from_fomc(today), True), FOMC_SOURCE, today)
     if today > max(FOMC_MEETINGS):          # the table has run out: the next year's dates are on the Fed's page
         errors["fomc table"] = f"no FOMC date after {max(FOMC_MEETINGS)} in the table: add the next year's dates"
@@ -3008,7 +3109,7 @@ async def _label(io: Io, today: date, alerts: list[dict], res: dict, week_events
         for r in a["event_rows"]:
             fm = first_minute(minutes, r.get("release_et"), a["atr"], a["direction"])
             nc = news_class(r["event_type"], m, a["direction"], today, surprises)
-            if r["event_type"] in FED_READ_TYPES:        # the Fed's own words, read once per run (the watch reuses it)
+            if r["event_type"] in READ_TYPES:        # the news itself, read once per run (the watch reuses it)
                 fed = await _fed_read(io, today, r["event_type"], surprises, cache, label_errors)
                 nc = fed_news_class(r["event_type"], m, a["direction"], fed, nc)
             item = news_item(r["event_type"], m, a["direction"], nc, fm, _page_series(page_exp, today, r["event_type"]))
@@ -3050,7 +3151,9 @@ async def _fed_read(io: Io, day: date, event_type: str, surprises: dict, cache: 
     """The day's Fed read for one event type (FOMC / FED_MINUTES): `fed_read` as stored on the rows. ONE fetch and ONE
     model call per run and type (`cache`), shared by the alert label and the news watch so the two cannot disagree. A
     read already stored OK on the day's rows is reused (a re-run or a recovery sweep pays for nothing and cannot flip
-    a verdict). Never raises: a failed fetch or classify is a `not read` result, named in `errors`."""
+    a verdict). Never raises: a failed fetch or classify is a `not read` result, named in `errors`.
+    An OIL_REPORT_TYPES day takes the same path with its own documents (the day's news headlines) and its own call."""
+    oil = event_type in OIL_REPORT_TYPES
     key = ("fed", day, event_type)
     if cache is not None and key in cache:
         fed = cache[key]
@@ -3064,16 +3167,20 @@ async def _fed_read(io: Io, day: date, event_type: str, surprises: dict, cache: 
             logger.warning(f"cot: stored Fed read for {day} not read back: {type(e).__name__}: {e}")
         if fed is None:
             try:
-                docs = await asyncio.to_thread(io.fed_documents, day, event_type)
-                rate = ((surprises.get((day, "FOMC")) or {}).get("text") or "") if event_type == "FOMC" else ""
-                fed = fedread.read_ok(event_type, docs, await io.fed_classify(docs, rate), now)
+                if oil:
+                    docs = await asyncio.to_thread(io.oil_headlines, day, event_type)
+                    fed = oilread.read_ok(event_type, docs, await io.oil_classify(docs), now)
+                else:
+                    docs = await asyncio.to_thread(io.fed_documents, day, event_type)
+                    rate = ((surprises.get((day, "FOMC")) or {}).get("text") or "") if event_type == "FOMC" else ""
+                    fed = fedread.read_ok(event_type, docs, await io.fed_classify(docs, rate), now)
             except Exception as e:  # loud-ok: recorded on the row (`fed_read.status`) and in the audit row; never a stance
-                logger.warning(f"cot: the Fed read ({event_type} {day}) failed: {type(e).__name__}: {e}")
-                fed = fedread.read_failed(event_type, _err_text(e), now, (docs or {}).get("documents"))
+                logger.warning(f"cot: the news read ({event_type} {day}) failed: {type(e).__name__}: {e}")
+                fed = (oilread if oil else fedread).read_failed(event_type, _err_text(e), now, (docs or {}).get("documents"))
         if cache is not None:
             cache[key] = fed
     if fed.get("status") != "ok":
-        errors[f"fed read {event_type}"] = fed.get("error") or fed.get("status") or "not read"
+        errors[f"{'oil report' if oil else 'fed'} read {event_type}"] = fed.get("error") or fed.get("status") or "not read"
     return fed
 
 
@@ -3166,7 +3273,7 @@ async def _watch_judge(io: Io, today: date, now: datetime, nw: dict, ctx: dict, 
                 et = r["event_type"]
                 fm = first_minute(minutes, r.get("release_et"), feat["atr"], direction) if feat else {"status": "not read"}
                 nc = news_class(et, m, direction, today, surprises)
-                if et in FED_READ_TYPES:        # the same read the alert label used (one call per run, `cache`)
+                if et in READ_TYPES:        # the same read the alert label used (one call per run, `cache`)
                     fed = await _fed_read(io, today, et, surprises, cache, nw["errors"])
                     nc = {**nc, "fed_read": fed}
                     nw.setdefault("fed_read", {})[et] = fed.get("stance") or fed.get("status")
