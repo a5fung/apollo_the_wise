@@ -1,0 +1,17 @@
+SET
+id|ticker|rung|chain_version|chain_next|resolution
+81|IONQ|ep_low_reclaim|chain025_v1|reentered|minute_5
+166|IONQ|ep_low_reclaim|chain025_v1||minute_5
+168|NAVN|ep_low_reclaim|chain025_v1||minute_5
+165|NAVN|ep_low_reclaim|chain025_v1|reentered|minute_5
+(4 rows)
+chain_next|count
+|16
+capped|27
+reentered|86
+no_reentry|11
+exit|28
+(5 rows)
+unscoreable_touched
+0
+(1 row)

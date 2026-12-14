@@ -1,0 +1,13 @@
+SET
+attempt_no|count|last
+1|82|2026-12-10
+2|50|2026-12-11
+3|36|2026-12-11
+(3 rows)
+ticker|ep_date|a1_fire|a1_lag|a1_out|a1_stop|a2_fire|a2_lag|a2_out|created_at
+IONQ|2026-12-03|2026-12-07|0|stop|2026-12-08|2026-12-10|0|stop|2026-12-10
+NAVN|2026-12-09|2026-12-10|0|stop|2026-12-10|2026-12-11|0|stop|2026-12-11
+(2 rows)
+unscoreable_touched|live_a1
+0|4
+(1 row)

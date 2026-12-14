@@ -1,0 +1,47 @@
+SET
+column_name
+id
+campaign_trigger_id
+ticker
+ep_date
+rung
+chain_version
+stop_mult
+chain_arm
+attempt_no
+reentry_shape
+prior_chain_id
+fire_date
+fire_minute_et
+derived_touch
+resolution
+entry_price
+stop_price
+stop_width_pct
+ep_adr20_dollar
+day_high
+day_low
+day_close
+prior_missing_sessions
+reentry_tie
+recorded_lag_sessions
+outcome
+realized_r
+outcome_trail
+realized_r_trail
+mfe_r
+mae_r
+reached_4r
+stop_hit_date
+day0_minutes_fetched
+settle_version
+settled_at
+chain_next
+chain_next_at
+window_blind
+created_at
+(40 rows)
+ERROR:  column "attempt" does not exist
+LINE 1: SELECT attempt, count(*), max(created_at) FROM mi_delayed_en...
+               ^
+HINT:  Perhaps you meant to reference the column "mi_delayed_entry_chain.attempt_no".

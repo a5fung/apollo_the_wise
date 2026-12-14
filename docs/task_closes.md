@@ -2805,3 +2805,10 @@ EVIDENCE:
 - `mi_themes.seed_born` exists (12-04, and populated: 4 seed-born themes live 12-11). F2: 0 `ep_theme_sub_floor_filter_error` rows; no live member under $5 on 12-03, so no EP input changed.
 - F3 5 nights 12-07..12-11 (`scripts/probes/_verify_1211/n1211.out`, `n1211c.out`, `n1211d.out`): `theme_weekly_seeds_admitted` every night (21, 12, 9, 6, 7 seeds), an `_extra_call` row every night the seeds spanned >1 call (WOULD-FAIL-IF not met), 0 `theme_weekly_seeds_error` rows; 4 seed-born themes in 5 nights (DevOps/observability 12-08, wearable monitoring 12-09, live entertainment + protein brands 12-10), all still Nascent 12-11.
 - Mixing: 1 of the 4 themes' names is also in an older theme (MSGR, in 'New York Sports Franchise & Arena Entertainment' since 11-17, inside the 4-name live-entertainment theme) — under the overlap merge's 3-name bar and in line with the engine base rate (33 of 865 live names sit in two themes 12-11); no seed-born theme is built from already-themed names.
+
+## #794 — 0.25xADR retry chain: live campaigns re-buy off their own stop-out (2026-12-14)
+BAR: "the chained recorder runs on prod and writes its first chain row (attempt 1 stamped on a live ep_low_reclaim fire, attempt 2 armed off the 0.25 variant's own stop-out), with 0 unscoreable 0.25 rows where the stop was touched, and the gated review row filed with `can_fire:`"
+EVIDENCE:
+- Live attempt 1 → attempt 2 off its own 0.25 stop-out (`scripts/probes/_verify_1214/c2.out`, `c3.out`, `c4.out`): IONQ (ep_low_reclaim, chain025_v1) attempt 1 fired 12-07 lag 0, stopped 12-08 at the 0.25 stop, chain_next=reentered; attempt 2 (prior_chain_id 81, same_pattern) fired 12-10 lag 0. NAVN the same: attempt 1 12-10 lag 0 stopped same day, attempt 2 12-11 lag 0.
+- 0 chain rows unscoreable where the stop was touched (168 rows: 82/50/36 attempts 1/2/3; chain_next exit 28, capped 27, no_reentry 11, reentered 86, pending 16).
+- Gated review `delayed_entry_chain_025_794` filed with `can_fire:` and now READY (predicate 53 ≥ 30).

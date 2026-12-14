@@ -1,0 +1,7 @@
+SET
+id|attempt_no|ticker|stop_mult|chain_arm|reentry_shape|prior_chain_id|fire_date|stop_hit_date|outcome|realized_r|day0_minutes_fetched
+81|1|IONQ|0.25|trail|first||2026-12-07|2026-12-08|stop|-1|f
+166|2|IONQ|0.25|trail|same_pattern|81|2026-12-10|2026-12-11|stop|-1|f
+165|1|NAVN|0.25|trail|first||2026-12-10|2026-12-10|stop|-1|t
+168|2|NAVN|0.25|trail|same_pattern|165|2026-12-11|2026-12-11|stop|-1|t
+(4 rows)
