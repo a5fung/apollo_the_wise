@@ -1405,9 +1405,13 @@ def test_opec_meeting_rows_and_the_table_is_not_stale():
         (date(2026, 12, 7), "OPEC", None),                     # so is a Saturday one
         (date(2026, 12, 9), "OPEC", None)]                     # a weekday meeting is that day's
     assert all(r["source"] == cf.OPEC_SOURCE for r in rows)
-    assert cf.opec_table_age_days(date(2027, 1, 4)) == 21 and cf.opec_table_age_days(date(2027, 1, 5)) == 22   # off the read stamp
-    assert cf.opec_table_age_days(date(2027, 6, 6)) == 0 and date(2027, 6, 6) in cf.OPEC_MEETINGS              # a past meeting re-anchors
-    assert cf.OPEC_CHECKED_ON <= datetime.now(_ET).date() and max(cf.OPEC_MEETINGS) > cf.OPEC_CHECKED_ON       # a future date never silences it
+    c = cf.OPEC_CHECKED_ON                                    # relative to the stamp, so moving it on a re-read keeps this green
+    assert c <= datetime.now(_ET).date()
+    assert cf.opec_table_age_days(c + timedelta(days=21)) == 21 or any(c < d <= c + timedelta(days=21) for d in cf.OPEC_MEETINGS)
+    ahead = [d for d in cf.OPEC_MEETINGS if d > c]            # a date still ahead of the read never silences the guard
+    for d in ahead:
+        assert cf.opec_table_age_days(d - timedelta(days=1)) == (d - timedelta(days=1) - c).days
+        assert cf.opec_table_age_days(d) == 0                # once it passes, the meeting re-anchors
     # THE GUARD: opec.org's press releases must have been read for a new date within OPEC_STALE_DAYS (21) days (the monthly
     # meeting ended 2026-11-29; the JMMC meets every two months). When this fails, read them, add any announced date to
     # cf.OPEC_MEETINGS, and move cf.OPEC_CHECKED_ON to that day.

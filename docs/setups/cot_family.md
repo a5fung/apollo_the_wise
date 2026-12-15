@@ -462,6 +462,9 @@ serves a market 1-20 bars instead of its ~65 is skipped for that market without 
 - **Evidence:** opec.org refuses scripted reads; read via news wires and search snippets of the opec.org releases
   628 / 623 of 29 November 2026 (CNBC, Zawya). Single source event, flagged as such.
 - **Known limit:** a JMMC meeting date published between re-reads is missed until the next re-read (at most 21 days).
+- **Reversal note:** on 2026-12-13 the June date was deliberately left out because adding it would have muted the
+  old guard (newest-meeting age) until June. That was the only reason, and the re-key removes it: a future date no
+  longer silences the guard. The date counts as one OPEC day for the three oil markets like every announced meeting.
 
 
 ### 2026-12-13 — the OPEC and IEA monthly oil reports are watched news days for the three oil markets
