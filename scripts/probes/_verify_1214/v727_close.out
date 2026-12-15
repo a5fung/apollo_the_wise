@@ -1,0 +1,4 @@
+SET
+timezone|summary|?column?|?column?
+2026-12-14 17:15:57.460363|2026-12-14: ok; week 2026-12-08; set-up markets 8; alerts 1; sent True|{"daily bar": [], "5 pm minute": ["coffee", "copper", "crude_oil", "gold", "heating_oil", "live_cattle", "orange_juice", "palladium", "platinum", "silver", "soybean_oil", "soybeans", "sp500", "unleaded_gas"]}|
+(1 row)
