@@ -1,0 +1,10 @@
+SET default_transaction_read_only = on;
+SELECT 'COT', to_char(created_at AT TIME ZONE 'America/New_York','MM-DD HH24:MI:SS'), left(summary,200), detail::jsonb->'close_sources' FROM mi_audit_log WHERE event_type='cot_daily' AND created_at > '2026-12-14 12:00-05' ORDER BY created_at;
+SELECT 'SETTLE', to_char(judged_at AT TIME ZONE 'America/New_York','MM-DD') jd, count(*) n, count(settle_check) nonnull FROM mi_cot_news_watch WHERE judged_at >= '2026-12-14 00:00-05' GROUP BY 2 ORDER BY 2;
+SELECT 'SROW', market, event_code, to_char(judged_at AT TIME ZONE 'America/New_York','MM-DD HH24:MI'), left(settle_check::text,300) FROM mi_cot_news_watch WHERE judged_at >= '2026-12-14 00:00-05' AND judged_at < '2026-12-15 00:00-05' ORDER BY market;
+SELECT 'AUDITSETTLE', detail::jsonb->'settle_audit' FROM mi_audit_log WHERE event_type='cot_daily' AND created_at > '2026-12-15 12:00-05';
+SELECT 'STORY', scan_date, ticker, round(gap_pct::numeric,1), reject_stage, length(story) FROM mi_theme_story_fetch WHERE scan_date >= '2026-12-14' ORDER BY scan_date, gap_pct DESC;
+SELECT 'STORYRAN', to_char(created_at AT TIME ZONE 'America/New_York','MM-DD HH24:MI'), left(summary,200), left(detail::text,300) FROM mi_audit_log WHERE event_type='theme_story_fetch_ran' AND created_at > '2026-12-13' ORDER BY created_at;
+SELECT 'ECO', to_char(created_at AT TIME ZONE 'America/New_York','MM-DD HH24:MI'), left(summary,250) FROM mi_audit_log WHERE event_type='theme_ecosystem_assigned' AND created_at > '2026-12-12' ORDER BY created_at;
+SELECT 'ECOCOUNT', method, count(*) FROM mi_theme_ecosystems e JOIN mi_themes t ON t.id=e.theme_id WHERE t.is_active GROUP BY 2;
+SELECT 'CAP', to_char(created_at AT TIME ZONE 'America/New_York','MM-DD HH24:MI') t, event_type, left(detail::text,300) FROM mi_audit_log WHERE event_type IN ('theme_sector_cap_absorbed','theme_sector_cap_kept_distinct') AND created_at > '2026-12-13' ORDER BY created_at;

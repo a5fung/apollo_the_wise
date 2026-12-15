@@ -1,0 +1,20 @@
+SET
+?column?|market|event_type|event_date|to_char|left
+SROW|crude_oil|OPEC_MOMR|2026-12-14|12-14 17:15|{"basis": "5 pm minute", "agrees": true, "close_z": 0.03401906275570925, "settle_z": 0.099, "checked_at": "2026-12-15T17:15:00.028152-05:00", "settle_prev": 77.19999694824219, "contract_mix": false, "settle_close": 77.5199966430664}
+SROW|copper|PPI|2026-12-15|12-15 17:15|
+SROW|platinum|PPI|2026-12-15|12-15 17:15|
+SROW|silver|PPI|2026-12-15|12-15 17:15|
+(4 rows)
+?column?|to_char|event_type|left
+NARR|12-15 17:05|narrative_theme_discovery_ran|2026-12-15: v2reg 0 qualifying today — no evaluation (roster 3 active / 5 seeds)
+(1 row)
+ERROR:  column "is_active" does not exist
+LINE 1: SELECT 'LIVE', name, stage, is_active FROM mi_themes WHERE n...
+                                    ^
+HINT:  Perhaps you meant to reference the column "mi_themes.days_active".
+?column?|column_name
+ECOCOLS|assigned_at
+ECOCOLS|theme_name
+ECOCOLS|e_code
+ECOCOLS|method
+(4 rows)

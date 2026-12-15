@@ -1,0 +1,100 @@
+SET
+?column?|to_char|left|?column?
+COT|12-14 17:15:57|2026-12-14: ok; week 2026-12-08; set-up markets 8; alerts 1; sent True|{"daily bar": [], "5 pm minute": ["coffee", "copper", "crude_oil", "gold", "heating_oil", "live_cattle", "orange_juice", "palladium", "platinum", "silver", "soybean_oil", "soybeans", "sp500", "unleaded_gas"]}
+COT|12-15 17:15:26|2026-12-15: ok; week 2026-12-08; set-up markets 8; alerts 3; sent True|{"daily bar": [], "5 pm minute": ["coffee", "copper", "crude_oil", "gold", "heating_oil", "live_cattle", "orange_juice", "palladium", "platinum", "silver", "soybean_oil", "soybeans", "sp500", "unleaded_gas"]}
+(2 rows)
+?column?|jd|n|nonnull
+SETTLE|12-14|1|1
+SETTLE|12-15|3|0
+(2 rows)
+?column?|?column?
+AUDITSETTLE|
+(1 row)
+ERROR:  column "event_code" does not exist
+LINE 1: SELECT 'SROW', market, event_code, to_char(judged_at AT TIME...
+                               ^
+HINT:  Perhaps you meant to reference the column "mi_cot_news_watch.event_date" or the column "mi_cot_news_watch.event_type".
+?column?|scan_date|ticker|round|reject_stage|length
+STORY|2026-12-14|CRMD|14.7|gap_floor|600
+STORY|2026-12-14|SNDK|9.2|cooldown;gap_floor|600
+STORY|2026-12-14|CTRI|9.0|gap_floor|600
+STORY|2026-12-14|ACCV|8.9|gap_floor|600
+STORY|2026-12-14|ACM|8.3|gap_floor|600
+STORY|2026-12-14|FIGR|8.2|gap_floor|600
+STORY|2026-12-14|DOCN|8.2|gap_floor|600
+STORY|2026-12-14|SKYD|7.9|gap_floor|600
+STORY|2026-12-14|COHR|7.5|gap_floor|600
+STORY|2026-12-14|SMTC|7.5|gap_floor|600
+STORY|2026-12-14|TWST|7.5|gap_floor|600
+STORY|2026-12-14|NET|7.5|gap_floor|600
+STORY|2026-12-14|GWRE|7.4|gap_floor|600
+STORY|2026-12-14|PURR|7.4|gap_floor|600
+STORY|2026-12-14|BKE|7.3|gap_floor|579
+STORY|2026-12-14|SNOW|7.3|gap_floor|600
+STORY|2026-12-14|METC|7.2|gap_floor|600
+STORY|2026-12-14|MRVL|7.2|gap_floor|600
+STORY|2026-12-14|LITE|7.1|gap_floor|600
+STORY|2026-12-14|TLS|7.0|gap_floor|600
+STORY|2026-12-14|WDC|7.0|gap_floor|600
+STORY|2026-12-14|TRIP|6.7|gap_floor|600
+STORY|2026-12-14|AB|6.6|gap_floor|600
+STORY|2026-12-14|KEP|6.6|gap_floor|600
+STORY|2026-12-14|MRVI|6.2|gap_floor|600
+STORY|2026-12-14|FPS|6.1|gap_floor|600
+STORY|2026-12-14|MU|6.0|gap_floor|600
+STORY|2026-12-14|KT|6.0|gap_floor|600
+STORY|2026-12-14|ANET|5.9|gap_floor|600
+STORY|2026-12-14|BE|5.6|gap_floor|600
+STORY|2026-12-14|MLYS|5.6|gap_floor|600
+STORY|2026-12-14|JMKE|5.6|gap_floor|600
+STORY|2026-12-14|CIEN|5.5|gap_floor|600
+STORY|2026-12-14|THC|5.5|gap_floor|545
+STORY|2026-12-14|CRVS|5.4|gap_floor|600
+STORY|2026-12-14|VIAV|5.4|gap_floor|600
+STORY|2026-12-14|MITK|5.4|gap_floor|600
+STORY|2026-12-14|RBLX|5.3|gap_floor|600
+STORY|2026-12-14|ORIC|5.2|gap_floor|578
+STORY|2026-12-14|VIR|5.0|gap_floor|600
+(40 rows)
+?column?|to_char|left|left
+STORYRAN|12-14 17:15|2026-12-14: 40 rejected gapper(s) without a story -> 40 fetched, 0 no answer, 0 empty, 0 dropped at the 60s budget|{"date": "2026-12-14", "candidates": 40, "fetched": 40, "failed": 0, "empty": 0, "timed_out": 0, "skipped": null, "error": null, "tickers": ["CRMD", "SNDK", "CTRI", "TLS", "RBLX", "SKYD", "ACM", "THC", "CRVS", "VIR", "KT", "KEP", "JMKE", "NET", "ANET", "ACCV", "FIGR", "COHR", "MITK", "MU", "TRIP", "
+(1 row)
+?column?|to_char|left
+ECO|12-14 17:13|'Electrical Contracting & Data Center Power Infrastructure' → E-AIINFRA (haiku)
+ECO|12-14 17:13|'Frontier AI Model & Conversational AI Software' → E-SAAS (haiku retry, was keyword E-SAAS)
+ECO|12-14 17:13|'Protein & Wellness Nutrition Consumer Brands' → E-CONS (haiku retry, was keyword E-CONS)
+ECO|12-14 17:13|'Behavioral Health & Transplant/MSK Care Delivery Re-Rating' → E-HLTH (haiku retry, was unassigned E-UNASSIGNED)
+ECO|12-14 17:13|'Government IT & Public-Sector Services Contractors' → E-DEF (haiku retry, was unassigned E-UNASSIGNED)
+ECO|12-14 17:13|'Application Delivery & Web Security Infrastructure Re-Rating' → E-CYBR (haiku retry, was keyword E-SAAS)
+ECO|12-14 17:13|'Leisure, Hospitality & Travel Cyclical Recovery' → E-CONS (haiku retry, was keyword E-CONS)
+ECO|12-14 17:13|'Live Entertainment, Cinema & Sports Franchise Operators' → E-COMM (haiku retry, was unassigned E-UNASSIGNED)
+ECO|12-14 17:13|'Residential Outdoor Living Specialty Distribution (Pool & Landscape Supply)' → E-INDL (haiku retry, was unassigned E-UNASSIGNED)
+ECO|12-14 17:14|'Non-Alcoholic Beverage Brands & Bottlers' → E-CONS (haiku retry, was keyword E-CONS)
+ECO|12-14 17:15|'Clinical-Stage Antibody & Neuro/Immunology Biotech Rotation' → E-BIO (haiku)
+ECO|12-14 17:15|'Clinical-Stage Metabolic & Endocrine Peptide/Small-Molecule Biotech' → E-BIO (haiku)
+ECO|12-14 17:15|'Construction Equipment Rental & Building Products Cyclical Turn' → E-INDL (haiku)
+ECO|12-14 17:15|'Edge Compute Silicon & Embedded Software (FPGA, QNX, Custom Silicon)' → E-AISEMI (haiku)
+ECO|12-14 17:15|'For-Profit Technical & Career Education Providers' → E-UNASSIGNED (unassigned)
+ECO|12-14 17:16|'Medical Technology & Specialty Pharma Momentum Leaders' → E-MEDTECH (keyword)
+ECO|12-14 17:16|'Pet & Consumer Specialty E-Commerce / Apparel Retail Leaders' → E-CONS (haiku)
+ECO|12-14 17:16|'Platinum-Group & Diversified Precious Metals Producers' → E-METAL (haiku)
+ECO|12-15 17:05|'Global Hotel Franchisors & Operators' → E-CONS (haiku retry, was unassigned E-UNASSIGNED)
+ECO|12-15 17:05|'Medical Device Mean-Reversion & Rotation Recovery' → E-MEDTECH (haiku retry, was keyword E-MEDTECH)
+ECO|12-15 17:05|'Clinical-Stage Precision Oncology Biotech' → E-BIO (haiku)
+ECO|12-15 17:06|'Firearms & Specialty Metal Products Makers' → E-METAL (keyword)
+ECO|12-15 17:06|'Life Insurance & Annuity Reinsurers (Laggard Rate-Sensitive Cohort)' → E-INS (haiku)
+ECO|12-15 17:06|'Neurology & Neuromuscular Clinical-Stage Biotech Rally' → E-BIO (haiku)
+ECO|12-15 17:06|'Senior Living Operators Occupancy Recovery' → E-HLTH (haiku)
+ECO|12-15 17:06|'Specialty Pharma: Immunology, Dermatology & CNS Drug Commercial Momentum' → E-BIO (haiku)
+(26 rows)
+ERROR:  column e.theme_id does not exist
+LINE 1: ...OM mi_theme_ecosystems e JOIN mi_themes t ON t.id=e.theme_id...
+                                                             ^
+?column?|t|event_type|left
+CAP|12-14 17:12|theme_sector_cap_kept_distinct|{"source": "Defense Prime Contractors & Missile/Space Systems", "target": "Aircraft MRO, Aftermarket & Aerospace Parts Distribution", "group": "satellite", "judged": 6, "judged_tape": 6, "judged_cooldown": 0, "passed": 0, "not_moved": [], "bar": 0.35, "tape_admitted": ["HII", "LHX"], "description_re
+CAP|12-14 17:12|theme_sector_cap_kept_distinct|{"source": "Gas-Fired Behind-the-Meter & Modular Power Equipment", "target": "Oil & Gas Midstream Pipeline & LNG Rotation", "group": "oil_gas", "judged": 5, "judged_tape": 5, "judged_cooldown": 0, "passed": 1, "not_moved": ["WMB"], "bar": 0.35, "tape_admitted": ["WMB"], "description_rejected": [], "
+CAP|12-14 17:12|theme_sector_cap_kept_distinct|{"source": "Independent Oil Refiners & Refining Margin Laggards", "target": "Oil & Gas Midstream Pipeline & LNG Rotation", "group": "oil_gas", "judged": 4, "judged_tape": 3, "judged_cooldown": 1, "passed": 0, "not_moved": [], "bar": 0.35, "tape_admitted": ["DINO", "PARR", "PBF"], "description_reject
+CAP|12-15 17:03|theme_sector_cap_kept_distinct|{"source": "Defense Prime Contractors & Missile/Space Systems", "target": "Unmanned Systems & Aerospace/Defense Electronics Suppliers", "group": "satellite", "judged": 6, "judged_tape": 6, "judged_cooldown": 0, "passed": 2, "not_moved": ["HII", "LHX"], "bar": 0.35, "tape_admitted": ["HII", "LHX"], "
+CAP|12-15 17:03|theme_sector_cap_kept_distinct|{"source": "Offshore Drilling & Oilfield Services Equipment", "target": "Oil & Gas Midstream Pipeline & LNG Rotation", "group": "oil_gas", "judged": 7, "judged_tape": 7, "judged_cooldown": 0, "passed": 1, "not_moved": ["AROC"], "bar": 0.35, "tape_admitted": ["RES", "AROC", "HOS", "WFRD", "NOV", "SDR
+CAP|12-15 17:03|theme_sector_cap_kept_distinct|{"source": "Independent Oil Refiners & Refining Margin Laggards", "target": "Oil & Gas Midstream Pipeline & LNG Rotation", "group": "oil_gas", "judged": 3, "judged_tape": 0, "judged_cooldown": 3, "passed": 0, "not_moved": [], "bar": 0.35, "tape_admitted": [], "description_rejected": [], "members": {
+(6 rows)

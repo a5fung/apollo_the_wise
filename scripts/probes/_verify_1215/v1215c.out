@@ -1,0 +1,22 @@
+SET
+?column?|name|stage|theme_date
+LIVE|Offshore Drilling & Oilfield Services Equipment|Fading|2026-12-15
+LIVE|Gas-Fired Behind-the-Meter & Modular Power Equipment|Fading|2026-12-15
+LIVE|Defense Prime Contractors & Missile/Space Systems|Nascent|2026-12-15
+LIVE|Defense Prime Contractors & Missile/Space Systems|Nascent|2026-12-14
+LIVE|Offshore Drilling & Oilfield Services Equipment|Fading|2026-12-14
+LIVE|Gas-Fired Behind-the-Meter & Modular Power Equipment|Fading|2026-12-14
+(6 rows)
+?column?|method|count
+ECOCOUNT|keyword|8
+ECOCOUNT|operator_fix|1
+ECOCOUNT|unassigned|7
+ECOCOUNT|manual_505|1
+ECOCOUNT|manual_eco_1211|3
+ECOCOUNT|haiku|129
+(6 rows)
+?column?|method|count|max
+MANUAL|manual_505|4|2026-10-09 17:14:10.396774+00
+MANUAL|manual_eco_1211|5|2026-12-12 03:35:06.216244+00
+MANUAL|operator_fix|2|2026-07-15 03:49:15.203769+00
+(3 rows)
