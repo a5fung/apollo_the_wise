@@ -1,0 +1,6 @@
+SET
+?column?|market|event_type|to_char|left
+SETTLE|copper|PPI|12-15 17:15|{"basis": "5 pm minute", "agrees": true, "close_z": 0.09023088422824513, "settle_z": 0.059, "checked_at": "2026-12-16T17:15:00.003522-05:00", "settle_prev": 5.235000133514404, "contract_mix": false, "settle_close": 5.243500232696533}
+SETTLE|platinum|PPI|12-15 17:15|{"basis": "5 pm minute", "agrees": true, "close_z": 1.003230854216367, "settle_z": 1.2587, "checked_at": "2026-12-16T17:15:00.003522-05:00", "settle_prev": 1264.699951171875, "contract_mix": false, "settle_close": 1305.5999755859375}
+SETTLE|silver|PPI|12-15 17:15|{"basis": "5 pm minute", "agrees": true, "close_z": 0.46539863879669335, "settle_z": 0.6078, "checked_at": "2026-12-16T17:15:00.003522-05:00", "settle_prev": 41.72999954223633, "contract_mix": false, "settle_close": 42.9379997253418}
+(3 rows)

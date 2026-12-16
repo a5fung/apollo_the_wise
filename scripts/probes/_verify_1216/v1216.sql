@@ -1,0 +1,15 @@
+SET default_transaction_read_only = on;
+SELECT 'MAXDATE', max(theme_date) FROM mi_themes;
+SELECT 'KW', e.theme_name, e.method, to_char(e.assigned_at AT TIME ZONE 'America/New_York','MM-DD HH24:MI') FROM mi_theme_ecosystems e WHERE e.method IN ('keyword','unassigned') AND e.theme_name IN (SELECT name FROM mi_themes WHERE theme_date=(SELECT max(theme_date) FROM mi_themes)) ORDER BY 2;
+SELECT 'ECOCOUNT', e.method, count(*) FROM mi_theme_ecosystems e WHERE e.theme_name IN (SELECT name FROM mi_themes WHERE theme_date=(SELECT max(theme_date) FROM mi_themes)) GROUP BY 2;
+SELECT 'MANUAL', method, count(*), max(assigned_at) FROM mi_theme_ecosystems WHERE method NOT IN ('haiku','keyword','unassigned') GROUP BY 2;
+SELECT 'ECO', to_char(created_at AT TIME ZONE 'America/New_York','MM-DD HH24:MI'), left(summary,250) FROM mi_audit_log WHERE event_type='theme_ecosystem_assigned' AND created_at > '2026-12-15 20:00-05' ORDER BY created_at;
+SELECT 'LIVE', name, stage, theme_date FROM mi_themes WHERE name IN ('Offshore Drilling & Oilfield Services Equipment','Defense Prime Contractors & Missile/Space Systems') AND theme_date >= '2026-12-15' ORDER BY theme_date DESC;
+SELECT 'CAP', to_char(created_at AT TIME ZONE 'America/New_York','MM-DD HH24:MI') t, event_type, detail::text FROM mi_audit_log WHERE event_type IN ('theme_sector_cap_absorbed','theme_sector_cap_kept_distinct') AND created_at > '2026-12-15 20:00-05' ORDER BY created_at;
+SELECT 'ABS', to_char(created_at AT TIME ZONE 'America/New_York','MM-DD HH24:MI') t, detail::text FROM mi_audit_log WHERE event_type='theme_sector_cap_absorbed' AND created_at > '2026-12-10 12:00-05' ORDER BY created_at;
+SELECT 'SETTLE', market, event_code, to_char(judged_at AT TIME ZONE 'America/New_York','MM-DD HH24:MI'), left(settle_check::text,300) FROM mi_cot_news_watch WHERE judged_at >= '2026-12-15 00:00-05' AND judged_at < '2026-12-16 00:00-05' ORDER BY market;
+SELECT 'COT', to_char(created_at AT TIME ZONE 'America/New_York','MM-DD HH24:MI'), left(summary,200), detail::jsonb->'news_watch'->'settle_audit', detail::jsonb->'close_sources' FROM mi_audit_log WHERE event_type='cot_daily' AND created_at > '2026-12-16 12:00-05';
+SELECT 'path', ticker, status, daily_n, (minutes IS NOT NULL) has_min, to_char(updated_at AT TIME ZONE 'America/New_York','MM-DD HH24:MI') FROM mi_htf_variant_path ORDER BY updated_at DESC LIMIT 8;
+SELECT 'audit', to_char(created_at AT TIME ZONE 'America/New_York','MM-DD HH24:MI'), event_type, left(detail::text,250) FROM mi_audit_log WHERE event_type LIKE 'htf_variant%' AND created_at > now()-interval '20 hours';
+SELECT 'flag', scan_date, ticker, stage FROM mi_flag_candidates WHERE stage IN ('TIGHTENING','COILED','TRIGGERED') AND scan_date >= '2026-12-09' ORDER BY scan_date;
+SELECT 'fbreak', max(created_at) FROM mi_flag_breaks;

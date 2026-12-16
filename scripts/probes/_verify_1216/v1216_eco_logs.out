@@ -1,0 +1,10 @@
+22:05:16 [agents.market_intelligence.theme_ecosystems] INFO: [theme ecosystems] assigned 2 theme(s) (haiku=2, unassigned=0, dry_run=False)
+22:06:01 [agents.market_intelligence.theme_ecosystems] INFO: [theme ecosystems] Haiku abstained on 'Firearms & Specialty Metal Products Makers' — keyword fallback
+22:06:09 [agents.market_intelligence.theme_ecosystems] INFO: [theme ecosystems] assigned 6 theme(s) (haiku=5, unassigned=0, dry_run=False)
+22:09:05 [agents.market_intelligence.theme_ecosystems] INFO: [theme ecosystems] Haiku abstained on 'Microcontroller & IoT Connectivity Semiconductors' — keyword fallback
+22:09:43 [agents.market_intelligence.theme_ecosystems] INFO: [theme ecosystems] assigned 4 theme(s) (haiku=3, unassigned=0, dry_run=False)
+22:10:57 [agents.market_intelligence.theme_ecosystems] INFO: [theme ecosystems] Haiku abstained on 'RF, Photonics & Network Test Components for AI/Optical Buildout' — keyword fallback
+22:10:59 [agents.market_intelligence.theme_ecosystems] WARNING: [theme ecosystems] Haiku returned unknown e_code '' for 'Silver & Gold Mid-Cap Producers (Americas Silver-Weighted)' — falling back
+22:10:59 [agents.market_intelligence.theme_ecosystems] INFO: [theme ecosystems] Haiku abstained on 'Silver & Gold Mid-Cap Producers (Americas Silver-Weighted)' — keyword fallback
+22:11:01 [agents.market_intelligence.theme_ecosystems] INFO: [theme ecosystems] Haiku abstained on 'Synthetic Biology, DNA Synthesis & Molecular Biology Tools' — keyword fallback
+22:11:04 [agents.market_intelligence.theme_ecosystems] INFO: [theme ecosystems] assigned 13 theme(s) (haiku=10, unassigned=2, dry_run=False)

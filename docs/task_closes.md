@@ -2812,3 +2812,17 @@ EVIDENCE:
 - Live attempt 1 → attempt 2 off its own 0.25 stop-out (`scripts/probes/_verify_1214/c2.out`, `c3.out`, `c4.out`): IONQ (ep_low_reclaim, chain025_v1) attempt 1 fired 12-07 lag 0, stopped 12-08 at the 0.25 stop, chain_next=reentered; attempt 2 (prior_chain_id 81, same_pattern) fired 12-10 lag 0. NAVN the same: attempt 1 12-10 lag 0 stopped same day, attempt 2 12-11 lag 0.
 - 0 chain rows unscoreable where the stop was touched (168 rows: 82/50/36 attempts 1/2/3; chain_next exit 28, capped 27, no_reentry 11, reentered 86, pending 16).
 - Gated review `delayed_entry_chain_025_794` filed with `can_fire:` and now READY (predicate 53 ≥ 30).
+
+## #796 — keyword-filed themes get a Haiku retry: 13 former keyword/unassigned themes re-filed by Haiku, manual rows untouched (2026-12-16)
+BAR: "a former keyword theme re-assigned by Haiku in prod with an audit row, and every manual row unchanged."
+EVIDENCE:
+- Nights 1-2 (12-14/12-15, `scripts/probes/_verify_1215/v1215.out`, `v1215c.out`): 13 `theme_ecosystem_assigned` rows reading "(haiku retry, was keyword/unassigned …)" for live themes.
+- Night 3 12-16 (`scripts/probes/_verify_1216/v1216.out`): manual rows unchanged — manual_505 last assigned 10-09, manual_eco_1211 12-12 03:35 UTC (before the 12-12 09:36 ET deploy), operator_fix 07-15. 0 retry successes tonight; 5 new births abstained (logged, `v1216_logs.out`); the call cap was not reached (births 2/6/4/13 per call, cap 25).
+- Gap found: a RETRY abstain wrote no log, so "no attempt" could not be told from "abstained" for the 13 older provisional themes. Fixed the same night: the retry loop now logs "Haiku abstained on retry of …" (theme_ecosystems.py), riding the 12-16 21:15 ET market-agent deploy.
+
+## #795 — theme sector cap keeps a theme when under half its judged stocks pass: 5 nights, keeps survive, no bad absorb (2026-12-16)
+BAR: "5 engine nights read after the 12-10 deploy with at least one `theme_sector_cap_kept_distinct` row with passed >= 1 whose source theme is still live the next night, and no absorbed row with 2*admitted < judged and nothing already in the target."
+EVIDENCE:
+- Nights 12-10, 12-11, 12-14, 12-15, 12-16 read (`scripts/probes/_verify_1210/v795_n2.out`, `_verify_1211/n1211.out`, `_verify_1215/v1215.out`, `_verify_1216/v1216.out`).
+- Kept with a passer and live next night: Aircraft MRO, Offshore Drilling, Gas-Fired Power (12-10 → live 12-11); Defense Prime (2 of 6) and Offshore Drilling (1 of 7) kept 12-15, both live 12-16 and kept again 12-16.
+- All 4 absorbed rows since the deploy have half or more admitted (3 of 6, 2 of 4, 3 of 4, 4 of 4), none with 2*admitted < judged.

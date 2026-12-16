@@ -1,0 +1,107 @@
+SET
+?column?|max
+MAXDATE|2026-12-16
+(1 row)
+?column?|theme_name|method|to_char
+KW|Alternative Asset Managers (Private Equity & Credit)|keyword|10-30 17:09
+KW|Companion Animal Healthcare: Diagnostics & Pet Insurance|keyword|11-16 17:08
+KW|Data Analytics, Verification & Compliance Information Services|keyword|10-20 17:11
+KW|Detroit Auto OEMs & Connected Car Electronics|unassigned|12-07 17:08
+KW|Firearms & Specialty Metal Products Makers|keyword|12-15 17:06
+KW|Forensic, Litigation & Expert Consulting Services|unassigned|11-17 17:04
+KW|For-Profit Technical & Career Education Providers|unassigned|12-14 17:15
+KW|Frozen & Ice Cream Packaged Food Manufacturers|unassigned|10-19 17:14
+KW|Home Improvement Retail & Residential Repair/Remodel Products|keyword|10-15 17:08
+KW|Household & Personal Care Staples Defensive Rotation|unassigned|12-09 17:07
+KW|Medical Technology & Specialty Pharma Momentum Leaders|keyword|12-14 17:16
+KW|Microcontroller & IoT Connectivity Semiconductors|keyword|12-16 17:09
+KW|New York Sports Franchise & Arena Entertainment (MSG Spinoffs)|unassigned|11-17 17:05
+KW|Peripheral Nerve & Neuro-Focused Healthcare Innovators|keyword|11-13 17:10
+KW|RF, Photonics & Network Test Components for AI/Optical Buildout|unassigned|12-16 17:10
+KW|Silver & Gold Mid-Cap Producers (Americas Silver-Weighted)|keyword|12-16 17:10
+KW|Specialty Chemicals & Commodity Chemical Strength|unassigned|10-27 17:06
+KW|Synthetic Biology, DNA Synthesis & Molecular Biology Tools|unassigned|12-16 17:11
+(18 rows)
+?column?|method|count
+ECOCOUNT|keyword|9
+ECOCOUNT|operator_fix|1
+ECOCOUNT|unassigned|9
+ECOCOUNT|manual_505|1
+ECOCOUNT|manual_eco_1211|3
+ECOCOUNT|haiku|135
+(6 rows)
+?column?|method|count|max
+MANUAL|manual_505|4|2026-10-09 17:14:10.396774+00
+MANUAL|manual_eco_1211|5|2026-12-12 03:35:06.216244+00
+MANUAL|operator_fix|2|2026-07-15 03:49:15.203769+00
+(3 rows)
+?column?|to_char|left
+ECO|12-16 17:09|'Clinical-Stage CNS & Cardiology Biotech Momentum' → E-BIO (haiku)
+ECO|12-16 17:09|'Clinical-Stage Dermatology & Skin Immunology Biotech' → E-BIO (haiku)
+ECO|12-16 17:09|'Microcontroller & IoT Connectivity Semiconductors' → E-AISEMI (keyword)
+ECO|12-16 17:09|'Memory Interface & Flash Controller Silicon' → E-AISEMI (haiku)
+ECO|12-16 17:10|'AI Compute Silicon: GPUs, Wafer-Scale & Semiconductor Materials' → E-AISEMI (haiku)
+ECO|12-16 17:10|'AI Datacenter Optical & Networking Interconnect' → E-AIINFRA (haiku)
+ECO|12-16 17:10|'Analog & Power Management Semiconductors Cycle Recovery' → E-AISEMI (haiku)
+ECO|12-16 17:10|'Analog, Power & Mixed-Signal Semiconductor Recovery' → E-AISEMI (haiku)
+ECO|12-16 17:10|'BNPL, Cross-Border Payments & Travel/Expense Fintech Software' → E-BANKFIN (haiku)
+ECO|12-16 17:10|'Clinical-Stage Neurology & Neurodegeneration Biotech' → E-BIO (haiku)
+ECO|12-16 17:10|'Clinical-Stage Oncology & Targeted Therapy Biotech Rotation' → E-BIO (haiku)
+ECO|12-16 17:10|'Copper, Diversified & PGM Base Metals Miners Breakout' → E-METAL (haiku)
+ECO|12-16 17:10|'Electronics Manufacturing Services & IT Systems Distribution' → E-AIINFRA (haiku)
+ECO|12-16 17:10|'Large-Cap Neurology & Ophthalmology Biotech Leaders' → E-BIO (haiku)
+ECO|12-16 17:10|'RF, Photonics & Network Test Components for AI/Optical Buildout' → E-UNASSIGNED (unassigned)
+ECO|12-16 17:10|'Silver & Gold Mid-Cap Producers (Americas Silver-Weighted)' → E-METAL (keyword)
+ECO|12-16 17:11|'Synthetic Biology, DNA Synthesis & Molecular Biology Tools' → E-UNASSIGNED (unassigned)
+(17 rows)
+?column?|name|stage|theme_date
+LIVE|Offshore Drilling & Oilfield Services Equipment|Fading|2026-12-16
+LIVE|Defense Prime Contractors & Missile/Space Systems|Fading|2026-12-16
+LIVE|Offshore Drilling & Oilfield Services Equipment|Fading|2026-12-15
+LIVE|Defense Prime Contractors & Missile/Space Systems|Nascent|2026-12-15
+(4 rows)
+?column?|t|event_type|detail
+CAP|12-16 17:08|theme_sector_cap_kept_distinct|{"source": "Defense Prime Contractors & Missile/Space Systems", "target": "Unmanned Systems & Aerospace/Defense Electronics Suppliers", "group": "satellite", "judged": 6, "judged_tape": 6, "judged_cooldown": 0, "passed": 2, "not_moved": ["HII", "LHX"], "bar": 0.35, "tape_admitted": ["HII", "LHX"], "description_rejected": [], "members": {"RTX": {"path": "tape", "corr": 0.2572, "overlap": 60, "basket_n": 9, "verdict": "reject"}, "LMT": {"path": "tape", "corr": 0.2975, "overlap": 60, "basket_n": 9, "verdict": "reject"}, "NOC": {"path": "tape", "corr": 0.2337, "overlap": 60, "basket_n": 9, "verdict": "reject"}, "GD": {"path": "tape", "corr": 0.282, "overlap": 60, "basket_n": 9, "verdict": "reject"}, "HII": {"path": "tape", "corr": 0.4134, "overlap": 60, "basket_n": 9, "verdict": "admit", "description": "admit"}, "LHX": {"path": "tape", "corr": 0.464, "overlap": 60, "basket_n": 9, "verdict": "admit", "description": "admit"}}}
+CAP|12-16 17:08|theme_sector_cap_kept_distinct|{"source": "Offshore Drilling & Oilfield Services Equipment", "target": "Oil & Gas Midstream Pipeline & LNG Rotation", "group": "oil_gas", "judged": 6, "judged_tape": 1, "judged_cooldown": 5, "passed": 1, "not_moved": ["AROC"], "bar": 0.35, "tape_admitted": ["AROC"], "description_rejected": [], "members": {"AROC": {"path": "tape", "corr": 0.4516, "overlap": 60, "basket_n": 9, "verdict": "admit", "description": "admit"}, "HOS": {"path": "cooldown", "verdict": "reject"}, "WFRD": {"path": "cooldown", "verdict": "reject"}, "NOV": {"path": "cooldown", "verdict": "reject"}, "SDRL": {"path": "cooldown", "verdict": "reject"}, "NE": {"path": "cooldown", "verdict": "reject"}}}
+CAP|12-16 17:08|theme_sector_cap_kept_distinct|{"source": "Independent Oil Refiners & Refining Margin Laggards", "target": "Oil & Gas Midstream Pipeline & LNG Rotation", "group": "oil_gas", "judged": 3, "judged_tape": 0, "judged_cooldown": 3, "passed": 0, "not_moved": [], "bar": 0.35, "tape_admitted": [], "description_rejected": [], "members": {"PARR": {"path": "cooldown", "verdict": "reject"}, "PBF": {"path": "cooldown", "verdict": "reject"}, "DK": {"path": "cooldown", "verdict": "reject"}}}
+(3 rows)
+?column?|t|detail
+ABS|12-10 17:04|{"source": "Oil & Gas Midstream Pipelines & Land/Surface Acreage", "target": "Appalachian & Natural Gas-Weighted E&P Producers", "group": "oil_gas", "bar": 0.35, "context": true, "already_in_target": [], "admitted": ["OKE", "KNTK", "TRP"], "rejected": ["SOBO", "LB", "PBA"], "tape_admitted": ["SOBO", "LB", "OKE", "KNTK", "PBA", "TRP"], "description_rejected": ["SOBO", "LB", "PBA"], "members": {"SOBO": {"path": "tape", "corr": 0.5735, "overlap": 60, "basket_n": 4, "verdict": "reject", "description": "reject"}, "LB": {"path": "tape", "corr": 0.396, "overlap": 60, "basket_n": 4, "verdict": "reject", "description": "reject"}, "OKE": {"path": "tape", "corr": 0.7194, "overlap": 60, "basket_n": 4, "verdict": "admit", "description": "admit"}, "KNTK": {"path": "tape", "corr": 0.4743, "overlap": 60, "basket_n": 4, "verdict": "admit", "description": "admit"}, "PBA": {"path": "tape", "corr": 0.5831, "overlap": 60, "basket_n": 4, "verdict": "reject", "description": "reject"}, "TRP": {"path": "tape", "corr": 0.5841, "overlap": 60, "basket_n": 4, "verdict": "admit", "description": "admit"}}}
+ABS|12-11 17:09|{"source": "Satellite & Network Infrastructure Services (Broadband, CDN, PNT)", "target": "Unmanned Systems & Aerospace/Defense Electronics Suppliers", "group": "satellite", "bar": 0.35, "context": true, "already_in_target": [], "admitted": ["NN", "VSAT"], "rejected": ["AKAM", "HLIT"], "tape_admitted": ["NN", "VSAT", "HLIT"], "description_rejected": ["HLIT"], "members": {"NN": {"path": "tape", "corr": 0.3745, "overlap": 60, "basket_n": 6, "verdict": "admit", "description": "admit"}, "AKAM": {"path": "tape", "corr": 0.2321, "overlap": 60, "basket_n": 6, "verdict": "reject"}, "VSAT": {"path": "tape", "corr": 0.4415, "overlap": 60, "basket_n": 6, "verdict": "admit", "description": "admit"}, "HLIT": {"path": "tape", "corr": 0.4489, "overlap": 60, "basket_n": 6, "verdict": "reject", "description": "reject"}}}
+ABS|12-11 17:09|{"source": "Defense Electronics, Aerospace Components & Payload Systems", "target": "Unmanned Systems & Aerospace/Defense Electronics Suppliers", "group": "satellite", "bar": 0.35, "context": true, "already_in_target": [], "admitted": ["DRS", "KRMN", "HAWK"], "rejected": ["HONA"], "tape_admitted": ["DRS", "KRMN", "HAWK"], "description_rejected": [], "members": {"DRS": {"path": "tape", "corr": 0.7112, "overlap": 60, "basket_n": 8, "verdict": "admit", "description": "admit"}, "KRMN": {"path": "tape", "corr": 0.6583, "overlap": 60, "basket_n": 8, "verdict": "admit", "description": "admit"}, "HONA": {"path": "tape", "corr": 0.2556, "overlap": 60, "basket_n": 8, "verdict": "reject"}, "HAWK": {"path": "tape", "corr": 0.4605, "overlap": 60, "basket_n": 8, "verdict": "admit", "description": "admit"}}}
+ABS|12-11 17:09|{"source": "Appalachian & Natural Gas-Weighted E&P Producers", "target": "Oil & Gas Midstream Pipeline & LNG Rotation", "group": "oil_gas", "bar": 0.35, "context": true, "already_in_target": [], "admitted": ["RRC", "EQT", "AR", "EXE"], "rejected": [], "tape_admitted": ["RRC", "EQT", "AR", "EXE"], "description_rejected": [], "members": {"RRC": {"path": "tape", "corr": 0.4262, "overlap": 60, "basket_n": 7, "verdict": "admit", "description": "admit"}, "EQT": {"path": "tape", "corr": 0.6489, "overlap": 60, "basket_n": 7, "verdict": "admit", "description": "admit"}, "AR": {"path": "tape", "corr": 0.7726, "overlap": 60, "basket_n": 7, "verdict": "admit", "description": "admit"}, "EXE": {"path": "tape", "corr": 0.6793, "overlap": 60, "basket_n": 7, "verdict": "admit", "description": "admit"}}}
+(4 rows)
+?column?|to_char|left|?column?|?column?
+COT|12-16 17:15|2026-12-16: ok; week 2026-12-08; set-up markets 8; alerts 2; sent True|{"checked": 3, "disagree": []}|{"daily bar": [], "5 pm minute": ["coffee", "copper", "crude_oil", "gold", "heating_oil", "live_cattle", "orange_juice", "palladium", "platinum", "silver", "soybean_oil", "soybeans", "sp500", "unleaded_gas"]}
+(1 row)
+?column?|ticker|status|daily_n|has_min|to_char
+path|FIGS|ended|85|t|12-16 18:06
+path|CBIO|open|71|t|12-16 18:06
+path|LFTO|open|74|t|12-16 18:06
+path|LFTO|open|66|t|12-16 18:06
+path|SMMT|open|70|f|12-16 18:06
+path|VRDN|ended|73|t|12-16 18:06
+(6 rows)
+ERROR:  column "event_code" does not exist
+LINE 1: SELECT 'SETTLE', market, event_code, to_char(judged_at AT TI...
+                                 ^
+HINT:  Perhaps you meant to reference the column "mi_cot_news_watch.event_date" or the column "mi_cot_news_watch.event_type".
+?column?|to_char|event_type|left
+audit|12-16 18:06|htf_variant_recorder_run|{"date": "2026-12-16", "skipped": null, "timed_out": false, "step_errors": [], "live_paths": 6, "new_flags": 1, "truncated_flags": 0, "path_rows": 6, "status": {"open": 4, "ended": 2}, "void_split": 0, "ended": 1, "completed": 0, "split_deferred": 0,
+(1 row)
+?column?|scan_date|ticker|stage
+flag|2026-12-09|FIGS|TIGHTENING
+flag|2026-12-10|VRDN|COILED
+flag|2026-12-10|LFTO|COILED
+flag|2026-12-11|FIGS|TIGHTENING
+flag|2026-12-11|LFTO|COILED
+flag|2026-12-14|LFTO|COILED
+flag|2026-12-14|CBIO|TIGHTENING
+flag|2026-12-15|CBIO|TIGHTENING
+flag|2026-12-15|LFTO|COILED
+flag|2026-12-16|CBIO|COILED
+flag|2026-12-16|SMMT|TIGHTENING
+(11 rows)
+?column?|max
+fbreak|2026-11-24 15:55:00.643913+00
+(1 row)

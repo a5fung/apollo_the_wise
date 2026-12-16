@@ -655,6 +655,8 @@ async def ensure_theme_ecosystems(
             logger.warning(f"[theme ecosystems] Haiku retry failed for '{t['name']}': {type(e).__name__}: {e}")
             continue
         if not e_code:
+            # #796 close 12-16: a retry abstain was silent, so "no Haiku attempt" could not be told from "abstained".
+            logger.info(f"[theme ecosystems] Haiku abstained on retry of '{t['name']}' — row stays {prev.get('method')}")
             continue
         record = {"theme_name": t["name"], "e_code": e_code, "method": "haiku", "llm_attempted": True,
                   "detail": f"retry of {prev.get('method')} {prev.get('e_code')}", "dry_run": dry_run}
