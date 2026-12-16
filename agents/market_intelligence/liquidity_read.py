@@ -124,6 +124,7 @@ RAW_SPEC: dict[str, tuple[str, int, float, float]] = {
     "K1": ("", 4, -1.0, 1.0), "K5": ("", 4, -1.0, 1.0),
 }
 RAW_SESSIONS = 63
+SCORE_SERIES_SESSIONS = 126   # the composite score history the dashboard charts (display only)
 K = len(GROUPS)
 ENTER, EXIT = K / 3, K / 6
 TURN_CONFIRM = 5
@@ -485,6 +486,10 @@ def build_block(inp: Inputs, generated_at: datetime | None = None,
         out["groups_tight"] = {"n": int(nt[-1]), "of": K, "n_20d_ago": None if prev is None else int(prev),
                                "chg_20d": None if prev is None else int(nt[-1] - prev)}
         out["score"] = _r(S[-1], 2)
+        # 2026-12-16 display only: the daily composite the line above ends, for the last SCORE_SERIES_SESSIONS sessions
+        # (the same `S`, nothing re-derived; warm-up NaN dropped). The last element's score IS `score`.
+        out["score_series"] = [{"date": _d(grid, i), "score": _r(S[i], 2)}
+                               for i in range(max(0, n - SCORE_SERIES_SESSIONS), n) if not np.isnan(S[i])]
         # composite trend + turn markers: the same 20-day vs 50-day read, on S (§13.1 primary)
         sg = _side(_ma(S, 20), _ma(S, 50))
         tl, _conf = turns(sg)

@@ -24,9 +24,9 @@
 | Guard | Unlike the other three (all-or-nothing: any one failing aborts the push), the breadth export runs **guarded**: `psql -v ON_ERROR_STOP=1` with a **300 s `statement_timeout`** (`PGOPTIONS`; a hung query ends as a non-zero exit instead of holding up the other three) into `apollo_breadth_snapshot.json.tmp`; if it exits non-zero or the output is under 200 bytes, the script logs to stderr, deletes the temp file, leaves the last published breadth file untouched, and commits the other three without it. The snapshot files live in one bash array (`SNAPSHOTS`; the breadth file is appended only on success); change detection stages them (`git add`) and tests `git diff --cached --quiet`, because the breadth file's first publish is a new, untracked file that a plain `git diff --quiet` does not see |
 | Output | `apollo_breadth_snapshot.json` in the portfolio-app2 repo (pushed with the others) |
 | Consumer | portfolio-app2's Market Breadth page (#719's dashboard half — NOT built in this repo). Four panels: highs vs lows, advances vs declines, the stage 1-4 stacked bar, the theme tracker with a Today / 1W / 1M / 3M / YTD toggle. #722 adds the ecosystem group tiles that lead the theme tracker (the `ecosystems` array; the page half is portfolio-app2's) |
-| Cost | Read-only. Measured on prod 2026-11-04: **15 s** on the first run, **11 s** after the review fixes, **174 KB**. The 300 s `statement_timeout` leaves ~20x headroom over the first run. #722's groups add three small CTEs over the theme members already read (no new table read) and ~5-7 KB of output; on the prod-sized local fixture the run stayed at ~4 s (`scale_output.txt`) |
-| Verified | `scripts/probes/_719_export_breadth_1104/` — the SQL on a real Postgres against a synthetic fixture, every number recomputed independently in Python from the written rules (PASS), plus removal deltas for each hand-made case (`output.txt`), and the prod-sized timing run (`scale_output.txt`, `scale_plan.txt`). #722: the fixture carries ecosystem groups (a stock shared by two themes of one group, an unmapped theme, an explicit E-UNASSIGNED, a code outside the YAML, a group of memberless themes) and the Python recompute re-derives the names from the YAML; `check_722_existing_bytes.py` (`output_722_bytes.txt`) proves the text of every pre-#722 key is unchanged |
-| Static tests | `tests/test_719_export_breadth_sql.py` — one read-only statement, every contract key, each pinned rule, the `eco_names` list == `theme_ecosystems.yaml`, and the shell's guard RUN against a fake `docker` and a real local git remote |
+| Cost | Read-only. Measured on prod 2026-11-04: **15 s** on the first run, **11 s** after the review fixes, **174 KB**. The 300 s `statement_timeout` leaves ~20x headroom over the first run. 2026-12-16 sector CTEs (`sector_stock`, `sector_ret`, `sector_unmapped`, `sector_rows`, the generated `sector_map`): **cost NOT measured at prod scale; negligible by construction** — they are hash joins of the ~4,900 universe tickers to `mi_ticker_overrides` and a 141-row VALUES list, aggregated over the `px` set already built (no new price scan, no new `mi_daily_closes` read). Local fixture (3,050-ticker, ~13 months; `output_sectors_1216.txt`): run time on the order of the pre-change export. Re-measure on the first prod run and record it here. #722's groups add three small CTEs over the theme members already read (no new table read) and ~5-7 KB of output; on the prod-sized local fixture the run stayed at ~4 s (`scale_output.txt`) |
+| Verified | `scripts/probes/_719_export_breadth_1104/` — the SQL on a real Postgres against a synthetic fixture, every number recomputed independently in Python from the written rules (PASS), plus removal deltas for each hand-made case (`output.txt`), and the prod-sized timing run (`scale_output.txt`, `scale_plan.txt`). #722: the fixture carries ecosystem groups (a stock shared by two themes of one group, an unmapped theme, an explicit E-UNASSIGNED, a code outside the YAML, a group of memberless themes) and the Python recompute re-derives the names from the YAML; `check_722_existing_bytes.py` (`output_722_bytes.txt`) proves the text of every pre-#722 key is unchanged. Sectors (2026-12-16): the fixture carries Yahoo industry labels (two industries in one row, a theme member outside the universe, a Shell Companies / blank / NULL / no-override-row stock, an empty row), the recompute derives the rows from `sector_groups.yaml` (`output_sectors_1216.txt`, PASS), and `check_sectors_existing_bytes.py` (`output_sectors_bytes.txt`) proves every pre-`sectors` key is character-identical |
+| Static tests | `tests/test_719_export_breadth_sql.py` — one read-only statement, every contract key, each pinned rule, the `eco_names` list == `theme_ecosystems.yaml`, the sector CTEs (`tests/test_sector_groups.py`: every one of the 142 Yahoo industries but Shell Companies in exactly one row; the generated `sector_map` block == `sector_groups.yaml` in both exports), and the shell's guard RUN against a fake `docker` and a real local git remote |
 
 ## The rules (what each number means)
 
@@ -139,6 +139,14 @@ label the morning brief shows. Display only on the page.
 - **Names** — the curated names live in `theme_ecosystems.yaml` (the SSoT for the E-* axis, deliberately not a DB table). The export is a bare psql file with no Python, so it carries a copy: the `eco_names` VALUES list, copied verbatim. **`tests/test_719_export_breadth_sql.py::test_eco_names_equal_theme_ecosystems_yaml` fails the build if the list and the YAML disagree — a renamed or added ecosystem needs `eco_names` updated in the same commit.** At output time `E-UNASSIGNED` prints as **`Other`** (not the YAML's "Unassigned"), and a code that is in no list (an auto-promoted ecosystem from `mi_theme_ecosystems_dynamic`) prints as its own code.
 - Same guards as everything else: NaN closes never reach it (it reads `px`), the future-date ceiling and the 3,000-row session rule are upstream of it, and the whole thing stays inside the one read-only statement.
 
+**Sector rows** (2026-12-16) — the `sectors` array: the breadth universe grouped by **Yahoo industry** into 36 hand-listed rows (`sector_groups.yaml`, operator-approved 2026-12-16: industries only, Shell Companies excluded; design `docs/design/sector_view_and_dash_menu_2026-12-16.md`), so the page can show "where is strength" by industry beside the theme groups.
+
+- **Which row a stock is in** — its `mi_ticker_overrides.industry` mapped through `sector_groups.yaml` (each of the 141 mapped Yahoo industries is in exactly one row; `tests/test_sector_groups.py` fails the build on an industry in two rows or a known industry in none). **Universe stocks only** (a theme member outside it never enters a sector). A stock with **no industry label, or a label in no row, sits in no row** — `n_members` is the coverage, so a thin row reads as thin.
+- **Returns** — exactly the ecosystem rule on the SAME per-stock returns (same `px`, same session bases): equal-weighted mean in percent, 2 decimals; a member without both closes drops out of that window; `n_<window>` counts those that had them; `up_<window>` those with a positive return; a window none could fill is null. `n_members` counts every member, bars or not.
+- **Order and empty rows** — all 36 rows are always listed in YAML order (the page's order), a row with no labelled members has `n_members` 0 and null returns.
+- **Map copy** — the exports are bare psql files, so the YAML is copied into each as a generated `sector_map` VALUES block between `BEGIN/END GENERATED` markers (`scripts/gen_sector_values.py`; `--check` exits 1 on drift). **A renamed, split or merged row = edit the YAML, run the generator, commit both.** The reference file (below) carries the same block.
+- Same guards as everything else; the whole thing stays inside the one read-only statement. No new table.
+
 **Stocks map** — one entry per universe stock AND per active-theme member (members outside the
 universe — an ETF, a sub-$1 name, a name with no bars — are included so the theme drill-down
 resolves): `[stage, rs_rank, theme_indexes]`.
@@ -173,9 +181,11 @@ One object. Types are JSON types; "date" = a `YYYY-MM-DD` string.
 | `stages` | object | `{ "1": int, "2": int, "3": int, "4": int, "unstaged": int }` — sums to `universe.n` |
 | `themes` | array | one object per active theme, ordered by name (see below) |
 | `ecosystems` | array | #722 — one object per ecosystem group holding an exported theme, ordered by code (see below) |
+| `sectors_unmapped` | object | OPTIONAL (2026-12-16) — `{n, industries}`: `n` = universe stocks whose non-blank industry label no sector row claims (a stock with no label is NOT counted; **Shell Companies is excluded by decision**), `industries` = the up-to-10 commonest such labels, most first (ties alphabetical). Empty list and `n` 0 when every label is mapped. It tells the page (and us) that a new Yahoo industry needs a row |
+| `sectors` | array | OPTIONAL (2026-12-16; an older file lacks it — the page omits the section) — one object per sector row, YAML order (see below) |
 | `stocks` | object | `{ "<TICKER>": [stage int \| null, rs_rank int \| null, [int, ...]] }` |
 | `liquidity` | object | OPTIONAL (#732, 2026-11-22; ALWAYS the last key; absent from an older file and on any night its read fails) — the liquidity block, see §Liquidity block. Not written by the SQL: spliced in by the nightly script |
-| `definitions` | object | the rules above in plain words, keyed `session`, `as_of`, `universe`, `new_highs_lows`, `advances_declines`, `moves_4pct`, `regime`, `stage`, `themes`, `ecosystems`, `theme_returns`, `theme_membership`, `stocks`, `not_claimed` — the page prints them |
+| `definitions` | object | the rules above in plain words, keyed `session`, `as_of`, `universe`, `new_highs_lows`, `advances_declines`, `moves_4pct`, `regime`, `stage`, `themes`, `ecosystems`, `sectors`, `theme_returns`, `theme_membership`, `stocks`, `not_claimed` — the page prints them |
 
 The `regime` object (when not null):
 
@@ -218,7 +228,19 @@ Each `ecosystems[]` object (#722; the contract version stays `1` — the array i
 | `n_1d` / `n_5d` / `n_21d` / `n_63d` / `n_ytd` | int | unique members that had both closes for that window |
 | `up_1d` / `up_5d` / `up_21d` / `up_63d` / `up_ytd` | int | of those, how many had a positive return — the page's "members up / total" is `up_<w>` / `n_<w>` |
 
-Size: no per-day history; the stocks map dominates (~25-30 bytes a ticker). Target < 600 KB. #722's `ecosystems` adds ~5-7 KB.
+Each `sectors[]` object (2026-12-16; additive, `version` stays `1`, every pre-existing key byte-identical):
+
+| field | type | meaning |
+|---|---|---|
+| `code` | string | the row code from `sector_groups.yaml` (`S-SEMI`, ..., `S-REAL`) |
+| `name` | string | the plain row name (`Semiconductors`, `Banks`, ...) |
+| `members` | array of string | the universe tickers in the row, sorted — what the page expands to (join to `stocks` for stage / RS rank) |
+| `n_members` | int | `members.length` — the row's coverage |
+| `ret_1d` / `ret_5d` / `ret_21d` / `ret_63d` / `ret_ytd` | number \| null | equal-weighted member return in percent (Today / 1W / 1M / 3M / YTD), the ecosystems' own bases |
+| `n_1d` / `n_5d` / `n_21d` / `n_63d` / `n_ytd` | int | members that had both closes for that window |
+| `up_1d` / `up_5d` / `up_21d` / `up_63d` / `up_ytd` | int | of those, how many had a positive return |
+
+Size: no per-day history; the stocks map dominates (~25-30 bytes a ticker). Target < 600 KB. #722's `ecosystems` adds ~5-7 KB; `sectors` adds roughly 40-60 KB (36 rows, every labelled member listed).
 
 ## What it does NOT claim
 
@@ -229,6 +251,7 @@ Size: no per-day history; the stocks map dominates (~25-30 bytes a ticker). Targ
 - **Theme returns are not a backtest.** Today's membership over past windows is survivorship-biased
   (above); a 1M / 3M / YTD theme number is a description of today's basket, not of the theme as it stood.
 - **A stage is a mechanical read of one moving average**, not a chart read.
+- **A sector row is a Yahoo industry label, not a chart read.** Labels come from `mi_ticker_overrides` (filled on demand by the RS run), so a stock never labelled sits in no row and a row can be thin — `n_members` shows the coverage. Rows are fixed, hand-listed groups of industries (a Shell Companies label is left out; labels no row claims are counted in `sectors_unmapped`); a row's 1M / 3M / YTD uses today's members (the survivorship caveat applies as to a theme's).
 - **A group is a description of today's baskets, not a signal.** Its members are today's theme lists (the survivorship caveat above applies to a group's 1M / 3M / YTD exactly as to a theme's), and a group filed under `E-UNASSIGNED` / `Other` is a holding lane for unmapped themes, not a coherent sector.
 
 ## Live breadth (#723) — the Today view during the session
@@ -261,7 +284,7 @@ honour** (review 2026-11-10, item 7):
 
 One object: `version` 1, `generated_at`, `as_of` (the nightly session rule — the data, never the clock),
 `universe {n}`, `themes[] {idx, name, e_code}` (the nightly's ordering, by name), `ecosystems[] {code, name,
-theme_idx}` (the nightly's grouping and names: `E-UNASSIGNED` → `Other`), `stocks`, `definitions`.
+theme_idx}` (the nightly's grouping and names: `E-UNASSIGNED` → `Other`), `sectors[] {code, name, members}` (2026-12-16: the nightly's sector rows and member lists, same `sector_map` block; the live job averages the members' 1-day returns), `stocks`, `definitions`.
 
 `stocks` — one entry per universe stock and per active-theme member: **`[prev_close, hi252, lo252, hl_eligible, in_universe, theme indexes]`**.
 
@@ -289,6 +312,7 @@ theme_idx}` (the nightly's grouping and names: `E-UNASSIGNED` → `Other`), `sto
 | `moves_4pct` | `{up, down}` (2026-11-16) — the nightly's rule on the SAME names and the SAME reference `prev_close` as `adv_dec`: up = today's close ≥ 1.04 × `prev_close`, down = ≤ 0.96 × it. A `missing` or `no_prior` name is in neither. The page overlays it on Today when live, as it does `adv_dec` |
 | `ecosystems_1d` | `[{code, name, n_members, ret_1d, n_1d, up_1d}]` — the groups' equal-weighted 1-day return over unique members with both closes, 2 decimals; `n_1d` had the data, `up_1d` were positive |
 | `themes_1d` | `[{idx, name, n_members, ret_1d, n_1d}]` — the themes' 1-day return on the same rule |
+| `sectors_1d` | OPTIONAL (2026-12-16) `[{code, name, n_members, ret_1d, n_1d, up_1d}]` — the sector rows' equal-weighted 1-day return, the `ecosystems_1d` rule over the reference's `sectors[].members` (a member with a bar dated today AND a `prev_close`; `n_members` = list length, missing names still count). **Absent when the reference carries no `sectors`** (an older reference); join to the nightly's `sectors` by `code`, never by position |
 
 The live file carries **no `regime`** — the regime is computed once a day and stays the nightly snapshot's.
 
@@ -427,6 +451,7 @@ group counts, both seed tiles, the spread and net liquidity. Two departures, bot
 | `groups` | array \| null | `{key, name, score, tight}` for the 6 groups |
 | `groups_tight` | object \| null | `{n, of, n_20d_ago, chg_20d}` — groups tight now, of 6, and against 20 sessions ago |
 | `score` | number \| null | the group-score sum |
+| `score_series` | array | OPTIONAL (2026-12-16; absent when `score` is null and in an older file) — `[{date, score}]`, oldest first, the daily composite for the last 126 sessions (`SCORE_SERIES_SESSIONS`; warm-up sessions with no score dropped). It is the SAME series `score` is cut from (`Computed.S`, nothing re-derived), so **the last element is `{date: as_of, score}`** — pinned by `test_score_series_is_the_composites_last_126_sessions_ending_on_score`. Display only, for the page's score-history chart; it feeds no vote, score, turn or caution |
 | `composite_trend` | object \| null | `{direction, since, sessions}` — `tight` / `easy` / `flat`, the legs' own words (the 20- vs 50-session averages of the score) |
 | `composite_turns` | array | `{date, to, sessions}`, `to` = `tight` / `easy`, oldest first, the last 126 sessions |
 | `caution` | object \| null | `{on: false}` or `{on: true, text, since, sessions, history}`; null before the composite has history |
@@ -450,6 +475,8 @@ group counts, both seed tiles, the spread and net liquidity. Two departures, bot
   same numbers). The test fixture holds 74 rows of it (2026-08-10 → 11-19) in this private repo.
 
 ## Change log
+
+- **2026-12-16** — `sectors` (display only; **Reversion-flag: NEW** — nothing reverted, a new additive key): the breadth universe grouped by Yahoo industry into 36 rows from the new hand-edited `sector_groups.yaml` (operator-approved list, industries only, Shell Companies excluded), on the ecosystems' own per-stock returns (Today / 1W / 1M / 3M / YTD, `n_` and `up_` per window) with every row's sorted `members`. The map reaches the bare-psql exports as a generated `sector_map` VALUES block (`scripts/gen_sector_values.py`, drift-tested) — no new table; the reference file carries the rows' members and the live file gains `sectors_1d`. `definitions.sectors` added. Additive: `version` stays 1, every pre-existing key is byte-identical, an older file simply lacks the key. NOT claimed: industry labels are Yahoo's via `mi_ticker_overrides` (about 56% of the universe was labelled on 2026-12-16, before any back-fill), an unlabelled stock sits in no row, `n_members` shows the coverage. Built, NOT deployed (market-agent deploy).
 
 - **2026-11-22** — #732: the optional `liquidity` key (§Liquidity block), always last, spliced in by the
   nightly script after the breadth export succeeds; `version` stays 1 and no existing key or byte moves. New

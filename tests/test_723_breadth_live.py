@@ -84,7 +84,7 @@ def test_reference_returns_no_row_without_a_session():
 
 
 @pytest.mark.parametrize("name", ["latest", "cal", "sess", "universe", "theme_latest", "themes_idx", "members",
-                                  "interest", "member_of", "eco_names", "eco_themes"])
+                                  "interest", "member_of", "eco_names", "eco_themes", "sector_map", "sector_stock"])
 def test_reference_copies_the_nightly_rules_verbatim(name):
     """Session (3,000 rows, the future-date ceiling), universe (CS/ADRC, >= $1, not NaN), active themes (latest row
     first, Retired dropped after), members, groups and the ecosystem names: the same CTE body as the nightly's, so
@@ -342,6 +342,38 @@ def test_compute_live_matches_the_hand_worked_fixture():
     assert groups["E-A"] == {"code": "E-A", "name": "Group A", "n_members": 5, "ret_1d": 8.0, "n_1d": 5, "up_1d": 3}
     assert groups["E-UNASSIGNED"] == {"code": "E-UNASSIGNED", "name": "Other", "n_members": 1,
                                       "ret_1d": -50.0, "n_1d": 1, "up_1d": 0}
+
+
+def test_sectors_1d_is_the_ecosystem_rule_over_the_references_sector_members():
+    """2026-12-16. Reference `sectors[].members` -> `sectors_1d`: equal-weighted 1-day return of members with both
+    closes, n_1d those, up_1d the positive; n_members is the list's length (missing names still count as members)."""
+    ref = _reference()
+    ref["sectors"] = [{"code": "S-X", "name": "Row X", "members": ["AAA", "BBB", "CCC", "GGG"]},     # GGG absent
+                      {"code": "S-Y", "name": "Row Y", "members": ["DDD", "EEE"]},
+                      {"code": "S-Z", "name": "Empty", "members": []}]
+    out = bl.compute_live(ref, _snaps(), TODAY)
+    rows = {r["code"]: r for r in out["sectors_1d"]}
+    assert [r["code"] for r in out["sectors_1d"]] == ["S-X", "S-Y", "S-Z"]                  # reference order
+    assert rows["S-X"] == {"code": "S-X", "name": "Row X", "n_members": 4, "ret_1d": 1.67, "n_1d": 3, "up_1d": 1}
+    assert rows["S-Y"] == {"code": "S-Y", "name": "Row Y", "n_members": 2, "ret_1d": -12.5, "n_1d": 2, "up_1d": 1}
+    assert rows["S-Z"] == {"code": "S-Z", "name": "Empty", "n_members": 0, "ret_1d": None, "n_1d": 0, "up_1d": 0}
+
+
+def test_a_bad_sector_entry_skips_that_entry_never_the_refresh():
+    ref = _reference()
+    ref["sectors"] = [None, "oops", {"code": "S-BAD", "name": "Bad", "members": 7},
+                      {"code": "S-OK", "name": "Ok", "members": ["AAA", None, "BBB"]}]
+    out = bl.compute_live(ref, _snaps(), TODAY)                  # must not raise
+    assert out["universe_n"] == 11 and out["themes_1d"]          # the rest of the file is untouched
+    assert [r["code"] for r in out["sectors_1d"]] == ["S-OK"]
+    assert out["sectors_1d"][0]["n_members"] == 2 and out["sectors_1d"][0]["ret_1d"] == 2.5
+    ref["sectors"] = "not a list"
+    assert bl.compute_live(ref, _snaps(), TODAY)["sectors_1d"] == []
+
+
+def test_a_reference_without_sectors_emits_no_sectors_key():
+    out = bl.compute_live(_reference(), _snaps(), TODAY)
+    assert "sectors_1d" not in out
 
 
 def test_missing_names_are_counted_never_guessed():

@@ -1,0 +1,119 @@
+postgres 16.15 | fixture rows 1134675 | sessions in fixture 368
+export ran in 0.78s inside a READ ONLY transaction | 93,365 bytes
+  version: 1
+  generated_at: 2026-12-16T11:19:19 ET
+  as_of: 2026-11-03
+  prev_session: 2026-11-02
+  prior_year_end: 2025-12-31
+  score_date: 2026-11-03
+  theme_membership: today
+  universe: {'n': 3041}
+  highs_lows: {'eligible_n': 3036, 'new_highs': 230, 'new_lows': 226}
+  adv_dec: {'advances': 1495, 'declines': 1542, 'unchanged': 3, 'no_prior': 1}
+  moves_4pct: {'up': 91, 'down': 50}
+  stages: {'1': 312, '2': 1238, '3': 279, '4': 1209, 'unstaged': 3}
+  regime: {'date': '2026-11-03', 'label': 'Cautious', 'days_in_label': 4, 'summary': 'Net score -1  (3 bullish · 4 bearish · 2 neutral)', 'spy_vs_50ma': 2.3, 'spy_vs_200ma': None, 'qqq_vs_50ma': None, 'vix': None, 't2108': 61.3}
+  regime.history: 60 rows, {'date': '2026-08-12', 'label': 'Correcting'} .. {'date': '2026-11-03', 'label': 'Cautious'}
+  stages sum to universe: True
+  theme {'idx': 0, 'name': 'Alpha', 'stage': 'Accelerating', 'e_code': 'E-AISEMI', 'theme_date': '2026-11-03', 'n_members': 6, 'ret_1d': 0.06, 'n_1d': 5, 'ret_5d': 1.24, 'n_5d': 5, 'ret_21d': 4.68, 'n_21d': 5, 'ret_63d': 12.11, 'n_63d': 5, 'ret_ytd': 12.29, 'n_ytd': 4} members ['ETF1', 'IPO26', 'NOBARS', 'PENNY', 'R0001', 'R0002']
+  theme {'idx': 1, 'name': 'Delta', 'stage': 'Nascent', 'e_code': 'E99', 'theme_date': '2026-11-04', 'n_members': 3, 'ret_1d': 0.6, 'n_1d': 3, 'ret_5d': -1.96, 'n_5d': 3, 'ret_21d': 2.96, 'n_21d': 3, 'ret_63d': 1.5, 'n_63d': 3, 'ret_ytd': 55.18, 'n_ytd': 3} members ['NEWHI', 'R0007', 'R0008']
+  theme {'idx': 2, 'name': 'Epsilon', 'stage': 'Nascent', 'e_code': 'E-CYBR', 'theme_date': '2026-11-03', 'n_members': 0, 'ret_1d': None, 'n_1d': 0, 'ret_5d': None, 'n_5d': 0, 'ret_21d': None, 'n_21d': 0, 'ret_63d': None, 'n_63d': 0, 'ret_ytd': None, 'n_ytd': 0} members []
+  theme {'idx': 3, 'name': 'Eta', 'stage': 'Nascent', 'e_code': None, 'theme_date': '2026-11-03', 'n_members': 2, 'ret_1d': 0.54, 'n_1d': 2, 'ret_5d': 1.86, 'n_5d': 2, 'ret_21d': 11.29, 'n_21d': 2, 'ret_63d': 19.13, 'n_63d': 2, 'ret_ytd': 71.89, 'n_ytd': 2} members ['R0001', 'R0009']
+  theme {'idx': 4, 'name': 'Theta', 'stage': 'Nascent', 'e_code': 'E-UNASSIGNED', 'theme_date': '2026-11-03', 'n_members': 2, 'ret_1d': 1.58, 'n_1d': 2, 'ret_5d': 0.39, 'n_5d': 2, 'ret_21d': 11.17, 'n_21d': 2, 'ret_63d': 24.7, 'n_63d': 2, 'ret_ytd': 158.63, 'n_ytd': 2} members ['R0009', 'R0010']
+  theme {'idx': 5, 'name': 'Zeta', 'stage': 'Mainstream', 'e_code': 'E-AISEMI', 'theme_date': '2026-11-03', 'n_members': 3, 'ret_1d': 0.18, 'n_1d': 3, 'ret_5d': 0.34, 'n_5d': 3, 'ret_21d': 2.7, 'n_21d': 3, 'ret_63d': 6.9, 'n_63d': 3, 'ret_ytd': 20.96, 'n_ytd': 3} members ['R0001', 'S2UP', 'S4DN']
+  ecosystem {'code': 'E-AISEMI', 'name': 'AI silicon & semiconductors', 'theme_idx': [0, 5], 'n_members': 8, 'ret_1d': 0.04, 'n_1d': 7, 'up_1d': 4, 'ret_5d': 0.89, 'n_5d': 7, 'up_5d': 5, 'ret_21d': 3.4, 'n_21d': 7, 'up_21d': 5, 'ret_63d': 9.15, 'n_63d': 7, 'up_63d': 5, 'ret_ytd': 15.61, 'n_ytd': 6, 'up_ytd': 4}
+  ecosystem {'code': 'E-CYBR', 'name': 'Cybersecurity', 'theme_idx': [2], 'n_members': 0, 'ret_1d': None, 'n_1d': 0, 'up_1d': 0, 'ret_5d': None, 'n_5d': 0, 'up_5d': 0, 'ret_21d': None, 'n_21d': 0, 'up_21d': 0, 'ret_63d': None, 'n_63d': 0, 'up_63d': 0, 'ret_ytd': None, 'n_ytd': 0, 'up_ytd': 0}
+  ecosystem {'code': 'E-UNASSIGNED', 'name': 'Other', 'theme_idx': [3, 4], 'n_members': 3, 'ret_1d': 1.23, 'n_1d': 3, 'up_1d': 3, 'ret_5d': 0.6, 'n_5d': 3, 'up_5d': 2, 'ret_21d': 10.02, 'n_21d': 3, 'up_21d': 3, 'ret_63d': 22.2, 'n_63d': 3, 'up_63d': 3, 'ret_ytd': 111.88, 'n_ytd': 3, 'up_ytd': 3}
+  ecosystem {'code': 'E99', 'name': 'E99', 'theme_idx': [1], 'n_members': 3, 'ret_1d': 0.6, 'n_1d': 3, 'up_1d': 3, 'ret_5d': -1.96, 'n_5d': 3, 'up_5d': 2, 'ret_21d': 2.96, 'n_21d': 3, 'up_21d': 3, 'ret_63d': 1.5, 'n_63d': 3, 'up_63d': 2, 'ret_ytd': 55.18, 'n_ytd': 3, 'up_ytd': 2}
+  sector {'code': 'S-SEMI', 'name': 'Semiconductors', 'n_members': 4, 'ret_1d': -0.49, 'n_1d': 4, 'up_1d': 1, 'ret_5d': 1.58, 'n_5d': 4, 'up_5d': 3, 'ret_21d': 4.24, 'n_21d': 4, 'up_21d': 3, 'ret_63d': 6.18, 'n_63d': 4, 'up_63d': 3, 'ret_ytd': 19.96, 'n_ytd': 4, 'up_ytd': 4} members ['R0001', 'R0002', 'R0003', 'UNCH']
+  sector {'code': 'S-SOFT', 'name': 'Software', 'n_members': 2, 'ret_1d': 0.86, 'n_1d': 2, 'up_1d': 1, 'ret_5d': -2.58, 'n_5d': 2, 'up_5d': 0, 'ret_21d': 7.3, 'n_21d': 2, 'up_21d': 2, 'ret_63d': 37.65, 'n_63d': 2, 'up_63d': 2, 'ret_ytd': 244.58, 'n_ytd': 2, 'up_ytd': 2} members ['R0006', 'R0010']
+  sector {'code': 'S-BIOTECH', 'name': 'Biotechnology', 'n_members': 3, 'ret_1d': -0.29, 'n_1d': 2, 'up_1d': 1, 'ret_5d': -0.88, 'n_5d': 3, 'up_5d': 2, 'ret_21d': -3.13, 'n_21d': 3, 'up_21d': 2, 'ret_63d': -6.12, 'n_63d': 3, 'up_63d': 2, 'ret_ytd': 1.88, 'n_ytd': 3, 'up_ytd': 2} members ['NEWHI', 'NEWLO', 'NOPRIOR']
+  sector {'code': 'S-BANKS', 'name': 'Banks', 'n_members': 2, 'ret_1d': -0.9, 'n_1d': 2, 'up_1d': 1, 'ret_5d': 2.68, 'n_5d': 2, 'up_5d': 2, 'ret_21d': -5.21, 'n_21d': 2, 'up_21d': 1, 'ret_63d': -11.61, 'n_63d': 2, 'up_63d': 0, 'ret_ytd': -18.05, 'n_ytd': 2, 'up_ytd': 0} members ['R0004', 'R0005']
+  sector {'code': 'S-INS', 'name': 'Insurance', 'n_members': 1, 'ret_1d': 0.36, 'n_1d': 1, 'up_1d': 1, 'ret_5d': 1.85, 'n_5d': 1, 'up_5d': 1, 'ret_21d': 8.24, 'n_21d': 1, 'up_21d': 1, 'ret_63d': 29.58, 'n_63d': 1, 'up_63d': 1, 'ret_ytd': None, 'n_ytd': 0, 'up_ytd': 0} members ['IPO26']
+  sector {'code': 'S-OILGAS', 'name': 'Oil & gas', 'n_members': 1, 'ret_1d': 0.3, 'n_1d': 1, 'up_1d': 1, 'ret_5d': 1.51, 'n_5d': 1, 'up_5d': 1, 'ret_21d': 6.49, 'n_21d': 1, 'up_21d': 1, 'ret_63d': 20.77, 'n_63d': 1, 'up_63d': 1, 'ret_ytd': 92.71, 'n_ytd': 1, 'up_ytd': 1} members ['S2UP']
+  sector {'code': 'S-REAL', 'name': 'Real estate', 'n_members': 2, 'ret_1d': -0.31, 'n_1d': 2, 'up_1d': 1, 'ret_5d': 1.96, 'n_5d': 2, 'up_5d': 1, 'ret_21d': 10.08, 'n_21d': 2, 'up_21d': 2, 'ret_63d': 4.76, 'n_63d': 2, 'up_63d': 1, 'ret_ytd': 62.73, 'n_ytd': 2, 'up_ytd': 2} members ['R0011', 'R0012']
+  stock NEWHI: [2, 6, [1]]
+  stock NEWLO: [4, 7, []]
+  stock NULLLO: [4, 9, []]
+  stock ZEROLO: [4, None, []]
+  stock ZEROHIST: [4, None, []]
+  stock SHORTH: [None, None, []]
+  stock GAPPY: [None, 4, []]
+  stock NOPRIOR: [3, 8, []]
+  stock UNCH: [3, None, []]
+  stock PENNY: [1, 10, [0]]
+  stock ETF1: [3, 3, [0]]
+  stock IPO26: [None, 5, [0]]
+  stock S2UP: [2, None, [5]]
+  stock S4DN: [4, None, [5]]
+  stock S3TOP: [3, None, []]
+  stock S1BASE: [1, None, []]
+  stock NOBARS: [None, None, [0]]
+  stock NOTYPE: (absent)
+  stock R0001: [1, 12, [0, 3, 5]]
+  definitions keys: ['advances_declines', 'as_of', 'ecosystems', 'moves_4pct', 'new_highs_lows', 'not_claimed', 'regime', 'sectors', 'session', 'stage', 'stocks', 'theme_membership', 'theme_returns', 'themes', 'universe']
+  ok  as_of skips the 2,900-row trailing day
+  ok  score_date skips the one-row stray day
+  ok  Beta not resurrected from its older row
+  ok  Gamma (9 days old) excluded
+  ok  Delta carries its post-as_of membership
+  ok  Alpha dedups R0002, keeps NOBARS as a member
+  ok  Epsilon (no members) has null returns
+  ok  Zeta carries its e_code
+  ok  Eta (no mapping row) keeps a null e_code in themes[]
+  ok  S2UP stage 2
+  ok  S4DN stage 4
+  ok  S3TOP stage 3
+  ok  S1BASE stage 1
+  ok  SHORTH unstaged
+  ok  GAPPY unstaged
+  ok  PENNY / ETF1 in stocks (members) but not the universe
+  ok  NOTYPE absent (not CS/ADRC, not a member)
+  ok  NOBARS present with stage null
+  ok  regime: the newest row at or before today, never the future-dated one
+  ok  regime: 4 Cautious rows in a row (9 Bullish before them are not counted)
+  ok  regime: summary is the net-score line (CRLF, leading blank line, blank line before it; trimmed)
+  ok  regime: readings to 1 decimal; NULL, NaN and Infinity are null
+  ok  regime: history is 60 rows, oldest first, ending on the shown row, no future row
+  ok  regime: history shows the label change (4 Cautious, 9 Bullish, then Correcting)
+  ok  no regime row -> regime is JSON null and every other key is unchanged
+  ok  only a future-dated regime row -> regime is null
+  ok  one label on every row -> the streak is every row (75), history still 60
+  ok  a one-line description -> summary null
+  ok  a NULL description -> summary null
+  ok  moves_4pct: up never exceeds advances, down never exceeds declines
+  ok  no session -> the export returns zero rows
+  ok  removing NEWHI moves exactly {'eligible_n': -1, 'new_highs': -1, 'advances': -1, 'stage_2': -1}
+  ok  removing NEWLO moves exactly {'eligible_n': -1, 'new_lows': -1, 'declines': -1, 'stage_4': -1}
+  ok  removing NULLLO moves exactly {'declines': -1, 'stage_4': -1}
+  ok  removing ZEROLO moves exactly {'declines': -1, 'stage_4': -1}
+  ok  removing ZEROHIST moves exactly {'eligible_n': -1, 'new_lows': -1, 'declines': -1, 'stage_4': -1}
+  ok  removing GAPPY moves exactly {'advances': -1, 'stage_unstaged': -1}
+  ok  removing SHORTH moves exactly {'advances': -1, 'stage_unstaged': -1}
+  ok  removing NOPRIOR moves exactly {'eligible_n': -1, 'new_highs': -1, 'no_prior': -1, 'stage_3': -1}
+  ok  removing UNCH moves exactly {'eligible_n': -1, 'new_highs': -1, 'unchanged': -1, 'stage_3': -1}
+  ok  removing UP4 moves exactly {'eligible_n': -1, 'new_highs': -1, 'advances': -1, 'stage_3': -1, 'up_4pct': -1}
+  ok  removing UP399 moves exactly {'eligible_n': -1, 'new_highs': -1, 'advances': -1, 'stage_3': -1}
+  ok  removing DN4 moves exactly {'eligible_n': -1, 'new_lows': -1, 'declines': -1, 'stage_1': -1, 'down_4pct': -1}
+  ok  removing DN399 moves exactly {'eligible_n': -1, 'new_lows': -1, 'declines': -1, 'stage_1': -1}
+  ok  ecosystems: one entry per e_code present among the themes (+ E-UNASSIGNED for the unmapped one)
+  ok  E-AISEMI counts R0001 ONCE (Alpha 6 + Zeta 3 members overlap on R0001 -> 8, not 9)
+  ok  E-AISEMI lists both its themes by index
+  ok  E-UNASSIGNED collects the unmapped theme AND the explicit one, R0009 once, printed 'Other'
+  ok  a curated code prints its YAML name
+  ok  an unknown code prints itself
+  ok  a group whose only theme has no members: zero members, null returns, still listed
+  ok  sectors: all 36 rows listed in YAML order (S-SEMI first, S-REAL last), even the empty ones
+  ok  Semiconductors row: R0001 R0002 (equipment) R0003 UNCH, NOT PENNY (a sub-$1 theme member, outside the universe)
+  ok  Banks row: R0004 + R0005 only (ETF1 is labelled but outside the universe)
+  ok  Shell Companies / blank / NULL / no-override-row stocks sit in no row
+  ok  a stock is in at most one row
+  ok  an empty row has zero members, null returns, zero counts
+  ok  NOPRIOR is a Biotechnology member with no previous bar: counted, n_1d one short
+  ok  NOBARS (labelled Gold, no bars) is not in the universe, so not in a row
+  ok  sectors_unmapped: Foo Industry x3 then Bar Industry x1 -> n 4; Shell Companies, blank, NULL are not gaps
+  ok  sector up_ never exceeds n_ and n_ never exceeds n_members
+  ok  up_ never exceeds n_ and n_ never exceeds n_members
+  ok  a theme's own numbers are untouched by the grouping (Alpha still has 6 members)
+
+RESULT: PASS — SQL matches the independent recompute on every field

@@ -111,7 +111,7 @@ def test_a_nan_price_never_enters_the_universe_or_a_high_low_test():
 # ----------------------------------------------------------------------------------------------------- the JSON contract
 
 TOP_KEYS = ("version", "generated_at", "as_of", "prev_session", "prior_year_end", "score_date", "theme_membership",
-            "universe", "highs_lows", "adv_dec", "moves_4pct", "regime", "stages", "themes", "ecosystems", "stocks",
+            "universe", "highs_lows", "adv_dec", "moves_4pct", "regime", "stages", "themes", "ecosystems", "sectors", "sectors_unmapped", "stocks",
             "definitions")
 NESTED_KEYS = ("n", "eligible_n", "new_highs", "new_lows", "advances", "declines", "unchanged", "no_prior",
                "up", "down", "1", "2", "3", "4", "unstaged")
@@ -122,17 +122,20 @@ THEME_KEYS = ("idx", "name", "stage", "e_code", "theme_date", "n_members", "memb
 ECOSYSTEM_KEYS = ("code", "name", "theme_idx", "n_members",
                   "ret_1d", "n_1d", "up_1d", "ret_5d", "n_5d", "up_5d",
                   "ret_21d", "n_21d", "up_21d", "ret_63d", "n_63d", "up_63d", "ret_ytd", "n_ytd", "up_ytd")
+SECTOR_KEYS = ("code", "name", "members", "n_members",
+               "ret_1d", "n_1d", "up_1d", "ret_5d", "n_5d", "up_5d",
+               "ret_21d", "n_21d", "up_21d", "ret_63d", "n_63d", "up_63d", "ret_ytd", "n_ytd", "up_ytd")
 DEFINITION_KEYS = ("session", "as_of", "universe", "new_highs_lows", "advances_declines", "moves_4pct", "regime",
                    "stage", "themes",
-                   "ecosystems", "theme_returns", "theme_membership", "stocks", "not_claimed")
+                   "ecosystems", "sectors", "theme_returns", "theme_membership", "stocks", "not_claimed")
 
 
-@pytest.mark.parametrize("key", TOP_KEYS + NESTED_KEYS + REGIME_KEYS + THEME_KEYS + ECOSYSTEM_KEYS + DEFINITION_KEYS)
+@pytest.mark.parametrize("key", TOP_KEYS + NESTED_KEYS + REGIME_KEYS + THEME_KEYS + ECOSYSTEM_KEYS + SECTOR_KEYS + DEFINITION_KEYS)
 def test_emits_every_contract_key(key):
     assert re.search(rf"'{re.escape(key)}',", _code()), f"the export no longer emits `{key}`"
 
 
-@pytest.mark.parametrize("key", TOP_KEYS + REGIME_KEYS + THEME_KEYS + ECOSYSTEM_KEYS + DEFINITION_KEYS)
+@pytest.mark.parametrize("key", TOP_KEYS + REGIME_KEYS + THEME_KEYS + ECOSYSTEM_KEYS + SECTOR_KEYS + DEFINITION_KEYS)
 def test_every_contract_key_is_documented_in_the_ssot(key):
     assert f"`{key}`" in SSOT_PATH.read_text(), f"`{key}` is emitted but not in the SSoT's JSON contract"
 
@@ -424,6 +427,46 @@ def test_the_ecosystems_definition_states_the_once_rule():
     assert m, "definitions.ecosystems missing"
     text = m.group(1)
     assert "once" in text and "positive return" in text and "Other" in text
+
+
+# ------------------------------------------------------------------------------------------------ sector rows (2026-12-16)
+
+def test_a_sector_is_universe_stocks_joined_to_their_industry_label():
+    """Universe only, joined to mi_ticker_overrides.industry through the generated map: a stock with no label, or a
+    label in no row, sits in no row; a theme member outside the universe never enters a sector."""
+    ss = _norm(_cte("sector_stock"))
+    assert ss == ("SELECT sm.code, u.ticker FROM universe u JOIN mi_ticker_overrides o ON o.ticker = u.ticker "
+                  "JOIN sector_map sm ON sm.industry = o.industry")
+
+
+@pytest.mark.parametrize("window,base", [("1d", "c1"), ("5d", "c5"), ("21d", "c21"), ("63d", "c63"), ("ytd", "c_ytd")])
+def test_sector_returns_are_the_ecosystem_rule_on_the_same_bases(window, base):
+    sr = _norm(_cte("sector_ret"))
+    ret = rf"round\(avg\(\(p\.c0 / p\.{base} *- 1\) \* 100\)::numeric, 2\) AS ret_{window}\b"
+    n = rf"count\(p\.c0 / p\.{base}\) *AS n_{window}\b"
+    for pat in (ret, n):
+        assert re.search(pat, sr), f"sector {pat} differs from the ecosystem rule"
+        assert re.search(pat, _norm(_cte("eco_ret")))
+    assert re.search(rf"count\(\*\) FILTER \(WHERE p\.c0 > p\.{base}\) *AS up_{window}\b", sr)
+    assert "FROM sector_stock ss LEFT JOIN px p ON p.ticker = ss.ticker GROUP BY ss.code" in sr
+    assert "array_agg(ss.ticker ORDER BY ss.ticker) AS member_list" in sr
+
+
+def test_sector_output_lists_every_row_in_yaml_order_with_zero_defaults():
+    code = _norm(_code())
+    assert "SELECT DISTINCT code, name, ord FROM sector_map" in code
+    assert ") ORDER BY sr.ord), '[]'::json) FROM sector_rows sr LEFT JOIN sector_ret sx ON sx.code = sr.code)" in code
+    assert "'members', COALESCE(to_json(sx.member_list), '[]'::json)" in code
+    for w in ("n_members", "n_1d", "up_1d", "n_5d", "up_5d", "n_21d", "up_21d", "n_63d", "up_63d", "n_ytd", "up_ytd"):
+        assert re.search(rf"COALESCE\(sx\.{w}, 0\)", code), f"{w} must default to 0 for an empty row"
+
+
+def test_the_sectors_key_sits_between_ecosystems_and_stocks_and_the_sector_definition_says_what_it_is():
+    code = _code()
+    assert code.index("'ecosystems', (") < code.index("'sectors', (") < code.index("'stocks', (")
+    m = re.search(r"'sectors',\s*'((?:[^']|'')*)'", code)
+    assert m, "definitions.sectors missing"
+    assert "Yahoo industry" in m.group(1) and "no label" in m.group(1) and "n_members" in m.group(1)
 
 
 # ------------------------------------------------------------------------------------------- the shell: behaviour
