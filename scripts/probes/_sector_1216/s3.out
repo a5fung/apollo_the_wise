@@ -1,0 +1,145 @@
+SET
+sector|industry|count
+Basic Materials|Specialty Chemicals|39
+Basic Materials|Gold|32
+Basic Materials|Other Industrial Metals & Mining|22
+Basic Materials|Chemicals|13
+Basic Materials|Steel|12
+Basic Materials|Building Materials|10
+Basic Materials|Other Precious Metals & Mining|9
+Basic Materials|Agricultural Inputs|8
+Basic Materials|Copper|7
+Basic Materials|Silver|6
+Basic Materials|Aluminum|4
+Basic Materials|Coking Coal|4
+Basic Materials|Lumber & Wood Production|4
+Basic Materials|Paper & Paper Products|2
+Communication Services|Telecom Services|37
+Communication Services|Internet Content & Information|33
+Communication Services|Entertainment|33
+Communication Services|Advertising Agencies|18
+Communication Services|Broadcasting|10
+Communication Services|Electronic Gaming & Multimedia|8
+Communication Services|Publishing|6
+Consumer Cyclical|Restaurants|31
+Consumer Cyclical|Auto Parts|27
+Consumer Cyclical|Specialty Retail|25
+Consumer Cyclical|Apparel Manufacturing|18
+Consumer Cyclical|Apparel Retail|18
+Consumer Cyclical|Residential Construction|17
+Consumer Cyclical|Auto & Truck Dealerships|16
+Consumer Cyclical|Leisure|16
+Consumer Cyclical|Furnishings, Fixtures & Appliances|16
+Consumer Cyclical|Packaging & Containers|15
+Consumer Cyclical|Internet Retail|15
+Consumer Cyclical|Travel Services|14
+Consumer Cyclical|Auto Manufacturers|13
+Consumer Cyclical|Recreational Vehicles|10
+Consumer Cyclical|Lodging|9
+Consumer Cyclical|Resorts & Casinos|8
+Consumer Cyclical|Footwear & Accessories|8
+Consumer Cyclical|Luxury Goods|6
+Consumer Cyclical|Gambling|5
+Consumer Cyclical|Personal Services|4
+Consumer Cyclical|Department Stores|3
+Consumer Cyclical|Home Improvement Retail|3
+Consumer Cyclical|Textile Manufacturing|2
+Consumer Defensive|Packaged Foods|32
+Consumer Defensive|Household & Personal Products|17
+Consumer Defensive|Education & Training Services|16
+Consumer Defensive|Beverages - Non-Alcoholic|11
+Consumer Defensive|Farm Products|9
+Consumer Defensive|Discount Stores|9
+Consumer Defensive|Food Distribution|7
+Consumer Defensive|Grocery Stores|5
+Consumer Defensive|Beverages - Brewers|5
+Consumer Defensive|Tobacco|4
+Consumer Defensive|Beverages - Wineries & Distilleries|2
+Consumer Defensive|Confectioners|2
+Energy|Oil & Gas E&P|44
+Energy|Oil & Gas Midstream|40
+Energy|Oil & Gas Equipment & Services|34
+Energy|Oil & Gas Integrated|16
+Energy|Oil & Gas Refining & Marketing|11
+Energy|Oil & Gas Drilling|10
+Energy|Uranium|7
+Energy|Thermal Coal|2
+Financial Services|Banks - Regional|121
+Financial Services|Capital Markets|53
+Financial Services|Asset Management|50
+Financial Services|Insurance - Property & Casualty|36
+Financial Services|Credit Services|21
+Financial Services|Banks - Diversified|18
+Financial Services|Shell Companies|15
+Financial Services|Insurance - Life|12
+Financial Services|Insurance Brokers|12
+Financial Services|Financial Data & Stock Exchanges|12
+Financial Services|Insurance - Specialty|11
+Financial Services|Insurance - Reinsurance|7
+Financial Services|Insurance - Diversified|6
+Financial Services|Financial Conglomerates|6
+Financial Services|Mortgage Finance|3
+Healthcare|Biotechnology|262
+Healthcare|Medical Devices|62
+Healthcare|Drug Manufacturers - Specialty & Generic|36
+Healthcare|Medical Instruments & Supplies|36
+Healthcare|Medical Care Facilities|35
+Healthcare|Diagnostics & Research|34
+Healthcare|Health Information Services|23
+Healthcare|Drug Manufacturers - General|13
+Healthcare|Healthcare Plans|11
+Healthcare|Medical Distribution|3
+Industrials|Aerospace & Defense|68
+Industrials|Specialty Industrial Machinery|52
+Industrials|Engineering & Construction|37
+Industrials|Specialty Business Services|30
+Industrials|Electrical Equipment & Parts|27
+Industrials|Building Products & Equipment|25
+Industrials|Rental & Leasing Services|18
+Industrials|Marine Shipping|18
+Industrials|Industrial Distribution|16
+Industrials|Integrated Freight & Logistics|16
+Industrials|Farm & Heavy Construction Machinery|16
+Industrials|Trucking|14
+Industrials|Airlines|13
+Industrials|Metal Fabrication|12
+Industrials|Security & Protection Services|12
+Industrials|Consulting Services|11
+Industrials|Conglomerates|11
+Industrials|Staffing & Employment Services|9
+Industrials|Waste Management|8
+Industrials|Railroads|8
+Industrials|Pollution & Treatment Controls|5
+Industrials|Tools & Accessories|5
+Industrials|Airports & Air Services|3
+Real Estate|REIT - Retail|18
+Real Estate|REIT - Industrial|14
+Real Estate|REIT - Residential|13
+Real Estate|Real Estate Services|13
+Real Estate|REIT - Office|12
+Real Estate|REIT - Healthcare Facilities|12
+Real Estate|REIT - Hotel & Motel|11
+Real Estate|REIT - Specialty|9
+Real Estate|REIT - Mortgage|6
+Real Estate|REIT - Diversified|5
+Real Estate|Real Estate - Development|2
+Real Estate|Real Estate - Diversified|1
+Technology|Software - Application|123
+Technology|Software - Infrastructure|109
+Technology|Semiconductors|61
+Technology|Information Technology Services|45
+Technology|Electronic Components|32
+Technology|Communication Equipment|32
+Technology|Semiconductor Equipment & Materials|28
+Technology|Computer Hardware|23
+Technology|Scientific & Technical Instruments|19
+Technology|Solar|10
+Technology|Electronics & Computer Distribution|6
+Technology|Consumer Electronics|6
+Utilities|Utilities - Regulated Electric|35
+Utilities|Utilities - Renewable|12
+Utilities|Utilities - Regulated Gas|11
+Utilities|Utilities - Independent Power Producers|7
+Utilities|Utilities - Regulated Water|5
+Utilities|Utilities - Diversified|4
+(142 rows)

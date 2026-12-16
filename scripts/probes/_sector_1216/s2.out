@@ -1,0 +1,31 @@
+SET
+total|with_ind|n_ind|n_sec
+3232|2915|142|11
+(1 row)
+industry|count
+Biotechnology|262
+Software - Application|123
+Banks - Regional|121
+Software - Infrastructure|109
+Aerospace & Defense|68
+Medical Devices|62
+Semiconductors|61
+Capital Markets|53
+Specialty Industrial Machinery|52
+Asset Management|50
+Information Technology Services|45
+Oil & Gas E&P|44
+Oil & Gas Midstream|40
+Specialty Chemicals|39
+Telecom Services|37
+Engineering & Construction|37
+Drug Manufacturers - Specialty & Generic|36
+Medical Instruments & Supplies|36
+Insurance - Property & Casualty|36
+Utilities - Regulated Electric|35
+Medical Care Facilities|35
+Diagnostics & Research|34
+Oil & Gas Equipment & Services|34
+Internet Content & Information|33
+Entertainment|33
+(25 rows)

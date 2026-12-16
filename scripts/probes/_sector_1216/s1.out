@@ -1,0 +1,8 @@
+SET
+table_name|column_name
+mi_catalyst_tier_shadow|sector
+mi_flag_candidates|sector
+mi_stock_scores|sector
+mi_ticker_overrides|sector
+mi_ticker_overrides|industry
+(5 rows)
