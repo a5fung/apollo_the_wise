@@ -149,6 +149,7 @@ KEPT_AT_ROOT = {
     "evaluate_kill_scale_bands.py": "code-ref:test+imported-or-code-ref+yaml-cited",
     "fetch_ep_fundamentals.py": "code-ref:test+imported-or-code-ref+yaml-cited",
     "gate_provenance_registry.py": "code-ref:test+imported-or-code-ref",
+    "gen_sector_values.py": "code-ref:test+imported-or-code-ref",   # Sectors map -> export SQL VALUES generator, run by tests/test_sector_groups.py --check
     "gen_llm_call_sites.py": "code-ref:test+imported-or-code-ref",   # #690 call-site map generator, imported by tests/test_llm_call_sites.py
     "gdrive_backup.py": "code-ref:deploy",
     "integration_test_partial_exit.py": "imported-or-code-ref",
