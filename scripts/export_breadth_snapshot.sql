@@ -20,7 +20,8 @@
 --
 -- 2026-12-16 added the OPTIONAL top-level `sectors` array (version stays 1; an older file lacks it): the breadth universe
 -- grouped by Yahoo industry into the rows of sector_groups.yaml, on the same per-stock returns the ecosystems use.
--- No existing CTE or key moved.
+-- No existing CTE or key moved. `sectors_unmapped` {n, industries} (also optional) counts the universe stocks whose
+-- non-blank industry no row claims (Shell Companies excluded) and names the 10 commonest such labels.
 --
 -- 2026-11-16 added two OPTIONAL top-level keys (version stays 1; an older file simply lacks them): `moves_4pct`
 -- (universe stocks that closed up / down 4% or more vs the previous session, two more counts over `uni`) and
@@ -272,6 +273,7 @@ sector_map AS (
         ('Building Products & Equipment', 'S-CONSTR', 'Construction & building', 23),
         ('Building Materials', 'S-CONSTR', 'Construction & building', 23),
         ('Residential Construction', 'S-CONSTR', 'Construction & building', 23),
+        ('Infrastructure Operations', 'S-CONSTR', 'Construction & building', 23),
         ('Trucking', 'S-TRANS', 'Transports', 24),
         ('Railroads', 'S-TRANS', 'Transports', 24),
         ('Integrated Freight & Logistics', 'S-TRANS', 'Transports', 24),
@@ -286,6 +288,7 @@ sector_map AS (
         ('Waste Management', 'S-BIZSVC', 'Business services', 25),
         ('Pollution & Treatment Controls', 'S-BIZSVC', 'Business services', 25),
         ('Industrial Distribution', 'S-BIZSVC', 'Business services', 25),
+        ('Business Equipment & Supplies', 'S-BIZSVC', 'Business services', 25),
         ('Gold', 'S-GOLD', 'Gold & silver miners', 26),
         ('Silver', 'S-GOLD', 'Gold & silver miners', 26),
         ('Other Precious Metals & Mining', 'S-GOLD', 'Gold & silver miners', 26),
@@ -309,6 +312,7 @@ sector_map AS (
         ('Discount Stores', 'S-RETAIL', 'Retail', 30),
         ('Home Improvement Retail', 'S-RETAIL', 'Retail', 30),
         ('Grocery Stores', 'S-RETAIL', 'Retail', 30),
+        ('Pharmaceutical Retailers', 'S-RETAIL', 'Retail', 30),
         ('Restaurants', 'S-LEISURE', 'Restaurants, travel & leisure', 31),
         ('Travel Services', 'S-LEISURE', 'Restaurants, travel & leisure', 31),
         ('Lodging', 'S-LEISURE', 'Restaurants, travel & leisure', 31),
@@ -378,6 +382,17 @@ sector_ret AS (
       FROM sector_stock ss
       LEFT JOIN px p ON p.ticker = ss.ticker
      GROUP BY ss.code
+),
+-- Coverage of the map itself: universe stocks with a NON-BLANK industry label that no row claims (Shell Companies is left
+-- out by decision, and is not a gap). The dashboard shows the count and the top labels, so a new Yahoo industry that
+-- needs a row is seen the night it appears.
+sector_unmapped AS (
+    SELECT o.industry, count(*) AS n
+      FROM universe u
+      JOIN mi_ticker_overrides o ON o.ticker = u.ticker
+      LEFT JOIN sector_map sm ON sm.industry = o.industry
+     WHERE sm.industry IS NULL AND btrim(o.industry) <> '' AND o.industry <> 'Shell Companies'
+     GROUP BY o.industry
 ),
 -- Every row of the map is listed, in YAML order, even one with no members (then 0 members and null returns).
 sector_rows AS (
@@ -596,6 +611,10 @@ SELECT json_build_object(
                ) ORDER BY sr.ord), '[]'::json)
           FROM sector_rows sr
           LEFT JOIN sector_ret sx ON sx.code = sr.code),
+    'sectors_unmapped', json_build_object(
+        'n', (SELECT COALESCE(sum(n), 0)::int FROM sector_unmapped),
+        'industries', (SELECT COALESCE(json_agg(t.industry ORDER BY t.n DESC, t.industry), '[]'::json)
+                         FROM (SELECT industry, n FROM sector_unmapped ORDER BY n DESC, industry LIMIT 10) t)),
     'stocks', (
         SELECT COALESCE(json_object_agg(i.ticker, json_build_array(
                    s.stage, r.rs_rank, COALESCE(to_json(mo.idxs), '[]'::json)

@@ -284,12 +284,17 @@ def compute_live(ref: dict, snaps: dict[str, dict], today: date) -> dict:
     # return the ecosystems use, equal-weighted. A reference without `sectors` (an older file) -> no key at all.
     if ref.get("sectors") is not None:
         sectors_1d = []
-        for s in ref["sectors"]:
-            members = list(s.get("members") or [])
-            rets = [ticker_ret[tk] for tk in members if tk in ticker_ret]
-            sectors_1d.append({"code": s.get("code"), "name": s.get("name"), "n_members": len(members),
-                               "ret_1d": _mean(rets), "n_1d": len(rets),
-                               "up_1d": sum(1 for r in rets if r > 0)})
+        for s in ref["sectors"] if isinstance(ref["sectors"], list) else []:
+            if not isinstance(s, dict):                      # a bad entry skips Sectors only, never the live refresh
+                continue
+            try:
+                members = [tk for tk in (s.get("members") or []) if isinstance(tk, str)]
+                rets = [ticker_ret[tk] for tk in members if tk in ticker_ret]
+                sectors_1d.append({"code": s.get("code"), "name": s.get("name"), "n_members": len(members),
+                                   "ret_1d": _mean(rets), "n_1d": len(rets),
+                                   "up_1d": sum(1 for r in rets if r > 0)})
+            except TypeError:                                # members not iterable etc.
+                continue
         out["sectors_1d"] = sectors_1d
     return out
 

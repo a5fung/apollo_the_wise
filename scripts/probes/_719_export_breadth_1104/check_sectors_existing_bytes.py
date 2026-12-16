@@ -2,7 +2,7 @@
 
 Runs the export as it stood before `sectors` (git rev 5de25711, the last main commit without it) and the current
 file on the SAME synthetic fixture and the SAME embedded Postgres, renders each result to text, cuts the two new
-fragments out of the new one (the top-level `sectors` array and the `definitions.sectors` string) and requires the
+fragments out of the new one (the top-level `sectors` array, `sectors_unmapped` and the `definitions.sectors` string) and requires the
 rest to be identical, character for character (`generated_at` aside: it carries the run minute).
 
     python check_sectors_existing_bytes.py      # needs the same venv as run_export_sql.py
@@ -43,7 +43,7 @@ def text_of(sql: str) -> str:
 
 
 tb, tn = text_of(base), text_of(new)
-m1 = re.search(r', "sectors" : \[.*?\], "stocks" : ', tn, re.S)
+m1 = re.search(r', "sectors" : \[.*?, "sectors_unmapped" : \{.*?\}, "stocks" : ', tn, re.S)
 assert m1, "top-level sectors array not found"
 tn = tn[:m1.start()] + ', "stocks" : ' + tn[m1.end():]
 m2 = re.search(r', "sectors" : "(?:[^"\\]|\\.)*", "theme_returns" : ', tn)

@@ -359,6 +359,18 @@ def test_sectors_1d_is_the_ecosystem_rule_over_the_references_sector_members():
     assert rows["S-Z"] == {"code": "S-Z", "name": "Empty", "n_members": 0, "ret_1d": None, "n_1d": 0, "up_1d": 0}
 
 
+def test_a_bad_sector_entry_skips_that_entry_never_the_refresh():
+    ref = _reference()
+    ref["sectors"] = [None, "oops", {"code": "S-BAD", "name": "Bad", "members": 7},
+                      {"code": "S-OK", "name": "Ok", "members": ["AAA", None, "BBB"]}]
+    out = bl.compute_live(ref, _snaps(), TODAY)                  # must not raise
+    assert out["universe_n"] == 11 and out["themes_1d"]          # the rest of the file is untouched
+    assert [r["code"] for r in out["sectors_1d"]] == ["S-OK"]
+    assert out["sectors_1d"][0]["n_members"] == 2 and out["sectors_1d"][0]["ret_1d"] == 2.5
+    ref["sectors"] = "not a list"
+    assert bl.compute_live(ref, _snaps(), TODAY)["sectors_1d"] == []
+
+
 def test_a_reference_without_sectors_emits_no_sectors_key():
     out = bl.compute_live(_reference(), _snaps(), TODAY)
     assert "sectors_1d" not in out

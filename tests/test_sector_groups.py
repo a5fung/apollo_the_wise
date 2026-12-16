@@ -55,9 +55,17 @@ def test_every_known_industry_maps_to_exactly_one_row_except_shell_companies():
     mapped = [i for r in _sectors() for i in r["industries"]]
     assert len(mapped) == len(set(mapped)), f"an industry sits in two rows: {sorted(i for i in set(mapped) if mapped.count(i) > 1)}"
     known = _known_industries()
-    assert set(mapped) == known - EXCLUDED, (
-        f"unmapped: {sorted(known - EXCLUDED - set(mapped))}; not a known industry: {sorted(set(mapped) - known)}")
+    # mapped ⊇ known − excluded: a newly seen Yahoo industry (the 12-16 back-fill added three) may be mapped before the
+    # probe list is refreshed, so extra mapped strings are allowed; a known industry with no row is not.
+    assert set(mapped) >= known - EXCLUDED, f"unmapped: {sorted(known - EXCLUDED - set(mapped))}"
     assert not EXCLUDED & set(mapped)
+
+
+def test_the_three_backfill_industries_are_mapped_to_their_rows():
+    rows = {i: r["code"] for r in _sectors() for i in r["industries"]}
+    assert rows["Business Equipment & Supplies"] == "S-BIZSVC"
+    assert rows["Pharmaceutical Retailers"] == "S-RETAIL"
+    assert rows["Infrastructure Operations"] == "S-CONSTR"
 
 
 def test_every_row_has_industries_and_no_blank_strings():
@@ -87,6 +95,18 @@ def test_the_sql_values_rows_are_exactly_the_yaml_industries_with_row_order():
     rows = re.findall(r"\(\s*'((?:[^']|'')*)'\s*,\s*'((?:[^']|'')*)'\s*,\s*'((?:[^']|'')*)'\s*,\s*(\d+)\s*\)", m.group(1))
     want = [(i, r["code"], r["name"], str(n)) for n, r in enumerate(_sectors()) for i in r["industries"]]
     assert [(a.replace("''", "'"), b, c.replace("''", "'"), d) for a, b, c, d in rows] == want
+
+
+def test_sectors_unmapped_counts_nonblank_unclaimed_labels_and_leaves_shell_companies_out():
+    code = " ".join(strip_comments(NIGHTLY.read_text()).split())
+    assert ("sector_unmapped AS ( SELECT o.industry, count(*) AS n FROM universe u JOIN mi_ticker_overrides o ON "
+            "o.ticker = u.ticker LEFT JOIN sector_map sm ON sm.industry = o.industry WHERE sm.industry IS NULL AND "
+            "btrim(o.industry) <> '' AND o.industry <> 'Shell Companies' GROUP BY o.industry )") in code
+    assert "o.industry <> '%s'" % next(iter(EXCLUDED)) in code
+    assert ("'sectors_unmapped', json_build_object( 'n', (SELECT COALESCE(sum(n), 0)::int FROM sector_unmapped), "
+            "'industries', (SELECT COALESCE(json_agg(t.industry ORDER BY t.n DESC, t.industry), '[]'::json) "
+            "FROM (SELECT industry, n FROM sector_unmapped ORDER BY n DESC, industry LIMIT 10) t)),") in code
+    assert code.index("'sectors', (") < code.index("'sectors_unmapped'") < code.index("'stocks', (")
 
 
 def test_the_generator_check_mode_passes():

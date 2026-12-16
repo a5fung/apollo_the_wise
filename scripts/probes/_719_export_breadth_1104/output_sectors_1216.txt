@@ -1,7 +1,7 @@
 postgres 16.15 | fixture rows 1134675 | sessions in fixture 368
-export ran in 0.81s inside a READ ONLY transaction | 93,287 bytes
+export ran in 0.78s inside a READ ONLY transaction | 93,365 bytes
   version: 1
-  generated_at: 2026-12-16T10:58:02 ET
+  generated_at: 2026-12-16T11:19:19 ET
   as_of: 2026-11-03
   prev_session: 2026-11-02
   prior_year_end: 2025-12-31
@@ -111,6 +111,7 @@ export ran in 0.81s inside a READ ONLY transaction | 93,287 bytes
   ok  an empty row has zero members, null returns, zero counts
   ok  NOPRIOR is a Biotechnology member with no previous bar: counted, n_1d one short
   ok  NOBARS (labelled Gold, no bars) is not in the universe, so not in a row
+  ok  sectors_unmapped: Foo Industry x3 then Bar Industry x1 -> n 4; Shell Companies, blank, NULL are not gaps
   ok  sector up_ never exceeds n_ and n_ never exceeds n_members
   ok  up_ never exceeds n_ and n_ never exceeds n_members
   ok  a theme's own numbers are untouched by the grouping (Alpha still has 6 members)

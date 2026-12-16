@@ -239,6 +239,9 @@ SECTOR_LABELS = {
     "NEWHI": "Biotechnology", "NEWLO": "Biotechnology", "NOPRIOR": "Biotechnology", "UNCH": "Semiconductors",
     "IPO26": "Insurance - Life", "S2UP": "Oil & Gas E&P", "NOBARS": "Gold",
     "PENNY": "Semiconductors", "ETF1": "Banks - Regional",
+    # labels no row claims: Foo x3 / Bar x1 count as unmapped; a 'Foo' on a non-universe name (PENNY2 -> not in table) is
+    # absent; Shell Companies (R0007) and blanks are NOT gaps.
+    "R0014": "Foo Industry", "R0015": "Foo Industry", "R0016": "Foo Industry", "R0017": "Bar Industry",
 }
 SECTORS_YAML = yaml.safe_load((REPO / "sector_groups.yaml").read_text())["sectors"]
 
@@ -396,12 +399,20 @@ def recompute(rows, types, ranks):
             row[f"n_{key}"] = len(vals)
             row[f"up_{key}"] = sum(1 for v in vals if v > 0)
         sectors.append(row)
+    unmapped = {}
+    for t in universe:
+        lab = SECTOR_LABELS.get(t)
+        if lab and lab.strip() and lab != "Shell Companies" and lab not in ind_to_row:
+            unmapped[lab] = unmapped.get(lab, 0) + 1
+    sectors_unmapped = {"n": sum(unmapped.values()),
+                        "industries": [k for k, _ in sorted(unmapped.items(), key=lambda kv: (-kv[1], kv[0]))][:10]}
     stocks = {t: [stage_of(t), ranks.get(t), sorted(member_of.get(t, []))]
               for t in sorted(set(universe) | set(member_of))}
     return {"as_of": str(as_of), "prev_session": str(prev), "prior_year_end": str(pye),
             "universe": {"n": len(universe)}, "highs_lows": hl, "adv_dec": ad, "moves_4pct": mv, "stages": stg,
             "regime": recompute_regime(REGIME, dt.date.today()),
-            "themes": themes, "ecosystems": ecosystems, "sectors": sectors, "stocks": stocks}
+            "themes": themes, "ecosystems": ecosystems, "sectors": sectors,
+            "sectors_unmapped": sectors_unmapped, "stocks": stocks}
 
 
 def recompute_regime(regime_rows, today):
@@ -432,7 +443,7 @@ def recompute_regime(regime_rows, today):
 def compare(got, want) -> list[str]:
     bad = []
     for k in ("as_of", "prev_session", "prior_year_end", "universe", "highs_lows", "adv_dec", "moves_4pct", "stages",
-              "regime"):
+              "regime", "sectors_unmapped"):
         if got.get(k) != want[k]:
             bad.append(f"{k}: sql={got.get(k)} python={want[k]}")
     if len(got["themes"]) != len(want["themes"]):
@@ -663,6 +674,8 @@ def run_correctness():
         "NOPRIOR is a Biotechnology member with no previous bar: counted, n_1d one short":
             "NOPRIOR" in sec["S-BIOTECH"]["members"] and sec["S-BIOTECH"]["n_1d"] == sec["S-BIOTECH"]["n_members"] - 1,
         "NOBARS (labelled Gold, no bars) is not in the universe, so not in a row": "NOBARS" not in sec["S-GOLD"]["members"],
+        "sectors_unmapped: Foo Industry x3 then Bar Industry x1 -> n 4; Shell Companies, blank, NULL are not gaps":
+            got["sectors_unmapped"] == {"n": 4, "industries": ["Foo Industry", "Bar Industry"]},
         "sector up_ never exceeds n_ and n_ never exceeds n_members": all(
             r[f"up_{w}"] <= r[f"n_{w}"] <= r["n_members"] for r in got["sectors"]
             for w in ("1d", "5d", "21d", "63d", "ytd")),

@@ -99,6 +99,19 @@ def test_group_count_and_score_match_the_reference(ref_text, ref_block):
     assert sum(g["tight"] for g in ref_block["groups"]) == int(m.group(1))
 
 
+def test_score_series_is_the_composites_last_126_sessions_ending_on_score(ref_block, ref_series):
+    """Display-only history for the dashboard chart: the SAME composite `S` the scalar `score` is cut from, nothing
+    re-derived. The last element is `score`; every element is that session's S."""
+    ss = ref_block["score_series"]
+    assert len(ss) == L.SCORE_SERIES_SESSIONS == 126
+    assert ss[-1] == {"date": ref_block["as_of"], "score": ref_block["score"]}
+    dates = [x["date"] for x in ss]
+    assert dates == sorted(dates) and len(set(dates)) == 126
+    S = ref_series.S
+    for x in (ss[0], ss[60], ss[-1]):
+        assert x["score"] == round(float(S.loc[x["date"]]), 2)
+
+
 def test_caution_and_composite_trend_match_the_reference(ref_text, ref_block):
     m = re.search(r"composite state .*: (\w+) since (\d{4}-\d\d-\d\d)", ref_text)
     assert m.group(1) == "Draining"
@@ -221,7 +234,7 @@ def test_the_block_is_labelled_and_carries_no_state_word(prod_block):
     assert prod_block["caution"]["history"] == L.CAUTION_HISTORY and "33% of 730" in L.CAUTION_HISTORY
     assert prod_block["generated_at"] == "2026-11-20T18:30:00 ET"
     json.dumps(prod_block, allow_nan=False)
-    assert len(text) < 20_000      # was 12_000 (6.0k before per-leg raw; raw series add ~9.8k)
+    assert len(text) < 25_000      # was 12_000 (6.0k before per-leg raw; raw series add ~9.8k); 20_000 before score_series (+~4.4k, 2026-12-16)
 
 
 def test_no_caution_when_the_composite_is_not_draining():

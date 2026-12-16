@@ -35,14 +35,14 @@ sectors:
   - {code: S-SOLAR, name: Solar, industries: [Solar]}
   - {code: S-AERO, name: Aerospace & defense, industries: [Aerospace & Defense]}
   - {code: S-MACH, name: Machinery & electrical, industries: [Specialty Industrial Machinery, Electrical Equipment & Parts, Farm & Heavy Construction Machinery, Tools & Accessories, Metal Fabrication, Conglomerates]}
-  - {code: S-CONSTR, name: Construction & building, industries: [Engineering & Construction, Building Products & Equipment, Building Materials, Residential Construction]}
+  - {code: S-CONSTR, name: Construction & building, industries: [Engineering & Construction, Building Products & Equipment, Building Materials, Residential Construction, Infrastructure Operations]}
   - {code: S-TRANS, name: Transports, industries: [Trucking, Railroads, Integrated Freight & Logistics, Marine Shipping, Airlines, Airports & Air Services]}
-  - {code: S-BIZSVC, name: Business services, industries: [Specialty Business Services, Consulting Services, Staffing & Employment Services, Security & Protection Services, Rental & Leasing Services, Waste Management, Pollution & Treatment Controls, Industrial Distribution]}
+  - {code: S-BIZSVC, name: Business services, industries: [Specialty Business Services, Consulting Services, Staffing & Employment Services, Security & Protection Services, Rental & Leasing Services, Waste Management, Pollution & Treatment Controls, Industrial Distribution, Business Equipment & Supplies]}
   - {code: S-GOLD, name: Gold & silver miners, industries: [Gold, Silver, Other Precious Metals & Mining]}
   - {code: S-METALS, name: Metals & steel, industries: [Copper, Aluminum, Steel, Other Industrial Metals & Mining]}
   - {code: S-CHEM, name: Chemicals, industries: [Specialty Chemicals, Chemicals, Agricultural Inputs, Lumber & Wood Production, Paper & Paper Products, Packaging & Containers]}
   - {code: S-AUTO, name: Autos, industries: [Auto Manufacturers, Auto Parts, Auto & Truck Dealerships, Recreational Vehicles]}
-  - {code: S-RETAIL, name: Retail, industries: [Specialty Retail, Apparel Retail, Department Stores, Discount Stores, Home Improvement Retail, Grocery Stores]}
+  - {code: S-RETAIL, name: Retail, industries: [Specialty Retail, Apparel Retail, Department Stores, Discount Stores, Home Improvement Retail, Grocery Stores, Pharmaceutical Retailers]}
   - {code: S-LEISURE, name: "Restaurants, travel & leisure", industries: [Restaurants, Travel Services, Lodging, Resorts & Casinos, Gambling, Leisure, Personal Services]}
   - {code: S-APPAREL, name: Apparel & home goods, industries: [Apparel Manufacturing, Footwear & Accessories, Luxury Goods, Textile Manufacturing, "Furnishings, Fixtures & Appliances"]}
   - {code: S-STAPLES, name: Consumer staples, industries: [Packaged Foods, Beverages - Non-Alcoholic, Beverages - Brewers, Beverages - Wineries & Distilleries, Household & Personal Products, Tobacco, Confectioners, Farm Products, Food Distribution]}

@@ -111,7 +111,7 @@ def test_a_nan_price_never_enters_the_universe_or_a_high_low_test():
 # ----------------------------------------------------------------------------------------------------- the JSON contract
 
 TOP_KEYS = ("version", "generated_at", "as_of", "prev_session", "prior_year_end", "score_date", "theme_membership",
-            "universe", "highs_lows", "adv_dec", "moves_4pct", "regime", "stages", "themes", "ecosystems", "sectors", "stocks",
+            "universe", "highs_lows", "adv_dec", "moves_4pct", "regime", "stages", "themes", "ecosystems", "sectors", "sectors_unmapped", "stocks",
             "definitions")
 NESTED_KEYS = ("n", "eligible_n", "new_highs", "new_lows", "advances", "declines", "unchanged", "no_prior",
                "up", "down", "1", "2", "3", "4", "unstaged")
