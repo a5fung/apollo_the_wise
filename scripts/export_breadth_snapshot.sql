@@ -18,6 +18,10 @@
 -- group's UNIQUE members (a stock in three of its themes counts once) returned on the same bases the
 -- themes use. Nothing else in the file moved.
 --
+-- 2026-12-16 added the OPTIONAL top-level `sectors` array (version stays 1; an older file lacks it): the breadth universe
+-- grouped by Yahoo industry into the rows of sector_groups.yaml, on the same per-stock returns the ecosystems use.
+-- No existing CTE or key moved.
+--
 -- 2026-11-16 added two OPTIONAL top-level keys (version stays 1; an older file simply lacks them): `moves_4pct`
 -- (universe stocks that closed up / down 4% or more vs the previous session, two more counts over `uni`) and
 -- `regime` (Apollo's market regime label, how long it has held, its net-score line and five readings, plus the
@@ -190,6 +194,194 @@ member_of AS (
     SELECT ticker, array_agg(idx ORDER BY idx) AS idxs
       FROM members
      GROUP BY ticker
+),
+-- 2026-12-16 — SECTOR ROWS. The industry -> row map is copied from sector_groups.yaml by scripts/gen_sector_values.py
+-- (the marked block; tests/test_sector_groups.py fails the build if it drifts). A universe stock sits in the row its
+-- Yahoo industry (mi_ticker_overrides.industry) maps to; a stock with no label, or a label in no row, sits in none.
+-- BEGIN GENERATED sector_map (scripts/gen_sector_values.py from sector_groups.yaml — do not hand-edit)
+sector_map AS (
+    SELECT v.industry, v.code, v.name, v.ord
+      FROM (VALUES
+        ('Semiconductors', 'S-SEMI', 'Semiconductors', 0),
+        ('Semiconductor Equipment & Materials', 'S-SEMI', 'Semiconductors', 0),
+        ('Software - Application', 'S-SOFT', 'Software', 1),
+        ('Software - Infrastructure', 'S-SOFT', 'Software', 1),
+        ('Information Technology Services', 'S-ITSVC', 'IT services', 2),
+        ('Computer Hardware', 'S-HW', 'Hardware & networking', 3),
+        ('Communication Equipment', 'S-HW', 'Hardware & networking', 3),
+        ('Electronic Components', 'S-HW', 'Hardware & networking', 3),
+        ('Scientific & Technical Instruments', 'S-HW', 'Hardware & networking', 3),
+        ('Electronics & Computer Distribution', 'S-HW', 'Hardware & networking', 3),
+        ('Consumer Electronics', 'S-HW', 'Hardware & networking', 3),
+        ('Internet Content & Information', 'S-INET', 'Internet', 4),
+        ('Internet Retail', 'S-INET', 'Internet', 4),
+        ('Telecom Services', 'S-TELE', 'Telecom', 5),
+        ('Entertainment', 'S-MEDIA', 'Media & gaming', 6),
+        ('Broadcasting', 'S-MEDIA', 'Media & gaming', 6),
+        ('Publishing', 'S-MEDIA', 'Media & gaming', 6),
+        ('Advertising Agencies', 'S-MEDIA', 'Media & gaming', 6),
+        ('Electronic Gaming & Multimedia', 'S-MEDIA', 'Media & gaming', 6),
+        ('Biotechnology', 'S-BIOTECH', 'Biotechnology', 7),
+        ('Drug Manufacturers - General', 'S-PHARMA', 'Pharma', 8),
+        ('Drug Manufacturers - Specialty & Generic', 'S-PHARMA', 'Pharma', 8),
+        ('Medical Devices', 'S-MEDDEV', 'Medical devices & diagnostics', 9),
+        ('Medical Instruments & Supplies', 'S-MEDDEV', 'Medical devices & diagnostics', 9),
+        ('Diagnostics & Research', 'S-MEDDEV', 'Medical devices & diagnostics', 9),
+        ('Medical Care Facilities', 'S-HCSVC', 'Healthcare services', 10),
+        ('Healthcare Plans', 'S-HCSVC', 'Healthcare services', 10),
+        ('Health Information Services', 'S-HCSVC', 'Healthcare services', 10),
+        ('Medical Distribution', 'S-HCSVC', 'Healthcare services', 10),
+        ('Banks - Regional', 'S-BANKS', 'Banks', 11),
+        ('Banks - Diversified', 'S-BANKS', 'Banks', 11),
+        ('Mortgage Finance', 'S-BANKS', 'Banks', 11),
+        ('Capital Markets', 'S-BROKER', 'Brokers, exchanges & asset managers', 12),
+        ('Asset Management', 'S-BROKER', 'Brokers, exchanges & asset managers', 12),
+        ('Financial Data & Stock Exchanges', 'S-BROKER', 'Brokers, exchanges & asset managers', 12),
+        ('Financial Conglomerates', 'S-BROKER', 'Brokers, exchanges & asset managers', 12),
+        ('Credit Services', 'S-CONSFIN', 'Consumer finance', 13),
+        ('Insurance - Property & Casualty', 'S-INS', 'Insurance', 14),
+        ('Insurance - Life', 'S-INS', 'Insurance', 14),
+        ('Insurance Brokers', 'S-INS', 'Insurance', 14),
+        ('Insurance - Specialty', 'S-INS', 'Insurance', 14),
+        ('Insurance - Reinsurance', 'S-INS', 'Insurance', 14),
+        ('Insurance - Diversified', 'S-INS', 'Insurance', 14),
+        ('Oil & Gas E&P', 'S-OILGAS', 'Oil & gas', 15),
+        ('Oil & Gas Integrated', 'S-OILGAS', 'Oil & gas', 15),
+        ('Oil & Gas Drilling', 'S-OILGAS', 'Oil & gas', 15),
+        ('Oil & Gas Refining & Marketing', 'S-OILGAS', 'Oil & gas', 15),
+        ('Oil & Gas Equipment & Services', 'S-OILSVC', 'Oilfield services', 16),
+        ('Oil & Gas Midstream', 'S-MIDSTR', 'Midstream', 17),
+        ('Uranium', 'S-URCOAL', 'Uranium & coal', 18),
+        ('Thermal Coal', 'S-URCOAL', 'Uranium & coal', 18),
+        ('Coking Coal', 'S-URCOAL', 'Uranium & coal', 18),
+        ('Utilities - Regulated Electric', 'S-UTIL', 'Utilities', 19),
+        ('Utilities - Renewable', 'S-UTIL', 'Utilities', 19),
+        ('Utilities - Regulated Gas', 'S-UTIL', 'Utilities', 19),
+        ('Utilities - Independent Power Producers', 'S-UTIL', 'Utilities', 19),
+        ('Utilities - Regulated Water', 'S-UTIL', 'Utilities', 19),
+        ('Utilities - Diversified', 'S-UTIL', 'Utilities', 19),
+        ('Solar', 'S-SOLAR', 'Solar', 20),
+        ('Aerospace & Defense', 'S-AERO', 'Aerospace & defense', 21),
+        ('Specialty Industrial Machinery', 'S-MACH', 'Machinery & electrical', 22),
+        ('Electrical Equipment & Parts', 'S-MACH', 'Machinery & electrical', 22),
+        ('Farm & Heavy Construction Machinery', 'S-MACH', 'Machinery & electrical', 22),
+        ('Tools & Accessories', 'S-MACH', 'Machinery & electrical', 22),
+        ('Metal Fabrication', 'S-MACH', 'Machinery & electrical', 22),
+        ('Conglomerates', 'S-MACH', 'Machinery & electrical', 22),
+        ('Engineering & Construction', 'S-CONSTR', 'Construction & building', 23),
+        ('Building Products & Equipment', 'S-CONSTR', 'Construction & building', 23),
+        ('Building Materials', 'S-CONSTR', 'Construction & building', 23),
+        ('Residential Construction', 'S-CONSTR', 'Construction & building', 23),
+        ('Trucking', 'S-TRANS', 'Transports', 24),
+        ('Railroads', 'S-TRANS', 'Transports', 24),
+        ('Integrated Freight & Logistics', 'S-TRANS', 'Transports', 24),
+        ('Marine Shipping', 'S-TRANS', 'Transports', 24),
+        ('Airlines', 'S-TRANS', 'Transports', 24),
+        ('Airports & Air Services', 'S-TRANS', 'Transports', 24),
+        ('Specialty Business Services', 'S-BIZSVC', 'Business services', 25),
+        ('Consulting Services', 'S-BIZSVC', 'Business services', 25),
+        ('Staffing & Employment Services', 'S-BIZSVC', 'Business services', 25),
+        ('Security & Protection Services', 'S-BIZSVC', 'Business services', 25),
+        ('Rental & Leasing Services', 'S-BIZSVC', 'Business services', 25),
+        ('Waste Management', 'S-BIZSVC', 'Business services', 25),
+        ('Pollution & Treatment Controls', 'S-BIZSVC', 'Business services', 25),
+        ('Industrial Distribution', 'S-BIZSVC', 'Business services', 25),
+        ('Gold', 'S-GOLD', 'Gold & silver miners', 26),
+        ('Silver', 'S-GOLD', 'Gold & silver miners', 26),
+        ('Other Precious Metals & Mining', 'S-GOLD', 'Gold & silver miners', 26),
+        ('Copper', 'S-METALS', 'Metals & steel', 27),
+        ('Aluminum', 'S-METALS', 'Metals & steel', 27),
+        ('Steel', 'S-METALS', 'Metals & steel', 27),
+        ('Other Industrial Metals & Mining', 'S-METALS', 'Metals & steel', 27),
+        ('Specialty Chemicals', 'S-CHEM', 'Chemicals', 28),
+        ('Chemicals', 'S-CHEM', 'Chemicals', 28),
+        ('Agricultural Inputs', 'S-CHEM', 'Chemicals', 28),
+        ('Lumber & Wood Production', 'S-CHEM', 'Chemicals', 28),
+        ('Paper & Paper Products', 'S-CHEM', 'Chemicals', 28),
+        ('Packaging & Containers', 'S-CHEM', 'Chemicals', 28),
+        ('Auto Manufacturers', 'S-AUTO', 'Autos', 29),
+        ('Auto Parts', 'S-AUTO', 'Autos', 29),
+        ('Auto & Truck Dealerships', 'S-AUTO', 'Autos', 29),
+        ('Recreational Vehicles', 'S-AUTO', 'Autos', 29),
+        ('Specialty Retail', 'S-RETAIL', 'Retail', 30),
+        ('Apparel Retail', 'S-RETAIL', 'Retail', 30),
+        ('Department Stores', 'S-RETAIL', 'Retail', 30),
+        ('Discount Stores', 'S-RETAIL', 'Retail', 30),
+        ('Home Improvement Retail', 'S-RETAIL', 'Retail', 30),
+        ('Grocery Stores', 'S-RETAIL', 'Retail', 30),
+        ('Restaurants', 'S-LEISURE', 'Restaurants, travel & leisure', 31),
+        ('Travel Services', 'S-LEISURE', 'Restaurants, travel & leisure', 31),
+        ('Lodging', 'S-LEISURE', 'Restaurants, travel & leisure', 31),
+        ('Resorts & Casinos', 'S-LEISURE', 'Restaurants, travel & leisure', 31),
+        ('Gambling', 'S-LEISURE', 'Restaurants, travel & leisure', 31),
+        ('Leisure', 'S-LEISURE', 'Restaurants, travel & leisure', 31),
+        ('Personal Services', 'S-LEISURE', 'Restaurants, travel & leisure', 31),
+        ('Apparel Manufacturing', 'S-APPAREL', 'Apparel & home goods', 32),
+        ('Footwear & Accessories', 'S-APPAREL', 'Apparel & home goods', 32),
+        ('Luxury Goods', 'S-APPAREL', 'Apparel & home goods', 32),
+        ('Textile Manufacturing', 'S-APPAREL', 'Apparel & home goods', 32),
+        ('Furnishings, Fixtures & Appliances', 'S-APPAREL', 'Apparel & home goods', 32),
+        ('Packaged Foods', 'S-STAPLES', 'Consumer staples', 33),
+        ('Beverages - Non-Alcoholic', 'S-STAPLES', 'Consumer staples', 33),
+        ('Beverages - Brewers', 'S-STAPLES', 'Consumer staples', 33),
+        ('Beverages - Wineries & Distilleries', 'S-STAPLES', 'Consumer staples', 33),
+        ('Household & Personal Products', 'S-STAPLES', 'Consumer staples', 33),
+        ('Tobacco', 'S-STAPLES', 'Consumer staples', 33),
+        ('Confectioners', 'S-STAPLES', 'Consumer staples', 33),
+        ('Farm Products', 'S-STAPLES', 'Consumer staples', 33),
+        ('Food Distribution', 'S-STAPLES', 'Consumer staples', 33),
+        ('Education & Training Services', 'S-EDU', 'Education', 34),
+        ('REIT - Retail', 'S-REAL', 'Real estate', 35),
+        ('REIT - Industrial', 'S-REAL', 'Real estate', 35),
+        ('REIT - Residential', 'S-REAL', 'Real estate', 35),
+        ('REIT - Office', 'S-REAL', 'Real estate', 35),
+        ('REIT - Healthcare Facilities', 'S-REAL', 'Real estate', 35),
+        ('REIT - Hotel & Motel', 'S-REAL', 'Real estate', 35),
+        ('REIT - Specialty', 'S-REAL', 'Real estate', 35),
+        ('REIT - Mortgage', 'S-REAL', 'Real estate', 35),
+        ('REIT - Diversified', 'S-REAL', 'Real estate', 35),
+        ('Real Estate Services', 'S-REAL', 'Real estate', 35),
+        ('Real Estate - Development', 'S-REAL', 'Real estate', 35),
+        ('Real Estate - Diversified', 'S-REAL', 'Real estate', 35)
+      ) AS v(industry, code, name, ord)
+),
+-- END GENERATED sector_map
+-- One row per (sector, universe ticker). Universe only (never a theme member outside it): a sector describes the
+-- breadth universe, so the rows and the adv/dec counts speak about the same stocks.
+sector_stock AS (
+    SELECT sm.code, u.ticker
+      FROM universe u
+      JOIN mi_ticker_overrides o ON o.ticker = u.ticker
+      JOIN sector_map sm ON sm.industry = o.industry
+),
+-- The eco_ret rule over those members: equal-weighted mean of the SAME per-stock returns (same px, same session
+-- bases), a member without both closes drops out of that window, n_ counts the ones that had them, up_ the positive.
+sector_ret AS (
+    SELECT ss.code,
+           count(*) AS n_members,
+           array_agg(ss.ticker ORDER BY ss.ticker) AS member_list,
+           round(avg((p.c0 / p.c1    - 1) * 100)::numeric, 2) AS ret_1d,
+           count(p.c0 / p.c1)                                 AS n_1d,
+           count(*) FILTER (WHERE p.c0 > p.c1)                AS up_1d,
+           round(avg((p.c0 / p.c5    - 1) * 100)::numeric, 2) AS ret_5d,
+           count(p.c0 / p.c5)                                 AS n_5d,
+           count(*) FILTER (WHERE p.c0 > p.c5)                AS up_5d,
+           round(avg((p.c0 / p.c21   - 1) * 100)::numeric, 2) AS ret_21d,
+           count(p.c0 / p.c21)                                AS n_21d,
+           count(*) FILTER (WHERE p.c0 > p.c21)               AS up_21d,
+           round(avg((p.c0 / p.c63   - 1) * 100)::numeric, 2) AS ret_63d,
+           count(p.c0 / p.c63)                                AS n_63d,
+           count(*) FILTER (WHERE p.c0 > p.c63)               AS up_63d,
+           round(avg((p.c0 / p.c_ytd - 1) * 100)::numeric, 2) AS ret_ytd,
+           count(p.c0 / p.c_ytd)                              AS n_ytd,
+           count(*) FILTER (WHERE p.c0 > p.c_ytd)             AS up_ytd
+      FROM sector_stock ss
+      LEFT JOIN px p ON p.ticker = ss.ticker
+     GROUP BY ss.code
+),
+-- Every row of the map is listed, in YAML order, even one with no members (then 0 members and null returns).
+sector_rows AS (
+    SELECT DISTINCT code, name, ord FROM sector_map
 ),
 -- #722 — ECOSYSTEM GROUPS. The curated names, copied VERBATIM from theme_ecosystems.yaml (the SSoT for the E-*
 -- axis); tests/test_719_export_breadth_sql.py fails the build if this list and the YAML disagree, so a renamed
@@ -390,6 +582,20 @@ SELECT json_build_object(
           FROM eco_themes et
           LEFT JOIN eco_names en ON en.e_code = et.code
           LEFT JOIN eco_ret er   ON er.code = et.code),
+    'sectors', (
+        SELECT COALESCE(json_agg(json_build_object(
+                   'code', sr.code,
+                   'name', sr.name,
+                   'members', COALESCE(to_json(sx.member_list), '[]'::json),
+                   'n_members', COALESCE(sx.n_members, 0),
+                   'ret_1d', sx.ret_1d,   'n_1d', COALESCE(sx.n_1d, 0),   'up_1d', COALESCE(sx.up_1d, 0),
+                   'ret_5d', sx.ret_5d,   'n_5d', COALESCE(sx.n_5d, 0),   'up_5d', COALESCE(sx.up_5d, 0),
+                   'ret_21d', sx.ret_21d, 'n_21d', COALESCE(sx.n_21d, 0), 'up_21d', COALESCE(sx.up_21d, 0),
+                   'ret_63d', sx.ret_63d, 'n_63d', COALESCE(sx.n_63d, 0), 'up_63d', COALESCE(sx.up_63d, 0),
+                   'ret_ytd', sx.ret_ytd, 'n_ytd', COALESCE(sx.n_ytd, 0), 'up_ytd', COALESCE(sx.up_ytd, 0)
+               ) ORDER BY sr.ord), '[]'::json)
+          FROM sector_rows sr
+          LEFT JOIN sector_ret sx ON sx.code = sr.code),
     'stocks', (
         SELECT COALESCE(json_object_agg(i.ticker, json_build_array(
                    s.stage, r.rs_rank, COALESCE(to_json(mo.idxs), '[]'::json)
@@ -419,6 +625,8 @@ SELECT json_build_object(
             'The active themes: each name''s newest theme row dated no earlier than 7 days before as_of (a row dated after as_of counts), dropped if that newest row is Retired.',
         'ecosystems',
             'The active themes grouped by ecosystem (the curated group each theme is filed under; a theme with no group is filed under Other). A group counts each stock once, however many of its themes hold it. Its return is the equal-weighted average of those unique stocks'' returns, measured exactly as a theme''s is (see theme_returns); n_ counts the stocks that had both closes and up_ counts those with a positive return. A stock held by themes in two groups counts once in each.',
+        'sectors',
+            'Sector rows: the breadth universe grouped by Yahoo industry into about 36 hand-listed rows (sector_groups.yaml). A stock sits in the row its industry label maps to; a stock with no label sits in no row, so n_members shows how much of a row is covered. Its return is the equal-weighted average of its stocks'' returns, measured exactly as a theme''s is (see theme_returns); n_ counts the stocks that had both closes and up_ counts those with a positive return. Shell companies are left out.',
         'theme_returns',
             'Equal-weighted average of member returns in percent, from the close 1, 5, 21 or 63 sessions before as_of (Today, 1W, 1M, 3M) to the as_of close; YTD is from the last close on or before the prior calendar year''s last session. A member without both closes drops out of that window; n_ counts the members that had them; a window no member could fill is null.',
         'theme_membership',

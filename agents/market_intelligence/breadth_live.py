@@ -269,7 +269,7 @@ def compute_live(ref: dict, snaps: dict[str, dict], today: date) -> dict:
                               "ret_1d": _mean(rets), "n_1d": len(rets),
                               "up_1d": sum(1 for r in rets if r > 0)})
 
-    return {
+    out = {
         "universe_n": universe_n,
         "read_n": read_n,
         "missing_n": universe_n - read_n,
@@ -280,6 +280,18 @@ def compute_live(ref: dict, snaps: dict[str, dict], today: date) -> dict:
         "ecosystems_1d": ecosystems_1d,
         "themes_1d": themes_1d,
     }
+    # Sector rows (2026-12-16): the reference lists each row's members; the 1-day return is the same per-stock
+    # return the ecosystems use, equal-weighted. A reference without `sectors` (an older file) -> no key at all.
+    if ref.get("sectors") is not None:
+        sectors_1d = []
+        for s in ref["sectors"]:
+            members = list(s.get("members") or [])
+            rets = [ticker_ret[tk] for tk in members if tk in ticker_ret]
+            sectors_1d.append({"code": s.get("code"), "name": s.get("name"), "n_members": len(members),
+                               "ret_1d": _mean(rets), "n_1d": len(rets),
+                               "up_1d": sum(1 for r in rets if r > 0)})
+        out["sectors_1d"] = sectors_1d
+    return out
 
 
 # ── the live file + the push status ──────────────────────────────────────────────────────────────

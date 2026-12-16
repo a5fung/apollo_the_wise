@@ -84,6 +84,7 @@ CREATE TABLE mi_theme_ecosystems (theme_name TEXT PRIMARY KEY, e_code TEXT NOT N
 CREATE TABLE mi_market_regime (regime_date DATE PRIMARY KEY, regime TEXT NOT NULL, spy_vs_50ma FLOAT,
   spy_vs_200ma FLOAT, qqq_vs_50ma FLOAT, vix FLOAT, breadth_pct_above_40ma FLOAT, t2108 FLOAT, description TEXT,
   created_at TIMESTAMPTZ DEFAULT NOW());
+CREATE TABLE mi_ticker_overrides (ticker TEXT PRIMARY KEY, sector TEXT, industry TEXT, description TEXT);
 CREATE TABLE mi_stock_scores (ticker TEXT NOT NULL, score_date DATE NOT NULL, rs_composite FLOAT, rs_rank INT,
   sector TEXT, close FLOAT, sma_50 FLOAT, PRIMARY KEY (ticker, score_date));
 """
@@ -225,6 +226,23 @@ YAML_NAMES = {e["e_code"]: e["name"] for e in
               yaml.safe_load((REPO / "theme_ecosystems.yaml").read_text())["ecosystems"]}
 
 
+# 2026-12-16 — sector rows. ticker -> Yahoo industry label as mi_ticker_overrides would hold it. Chosen to hit every rule:
+# two tickers share a row (Semiconductors + Semiconductor Equipment & Materials), two Banks, a theme member OUTSIDE the
+# universe (PENNY, ETF1: labelled but never in a sector), a label in no row (Shell Companies, excluded by decision),
+# a blank and a NULL label, a ticker with no override row at all (R0013), a label whose row ends with no member with
+# a prior bar (NOPRIOR: Biotechnology, n_1d 0 against n_members 1), and every other row empty.
+SECTOR_LABELS = {
+    "R0001": "Semiconductors", "R0002": "Semiconductor Equipment & Materials", "R0003": "Semiconductors",
+    "R0004": "Banks - Regional", "R0005": "Banks - Diversified", "R0006": "Software - Application",
+    "R0007": "Shell Companies", "R0008": "", "R0009": None, "R0010": "Software - Application",
+    "R0011": "REIT - Retail", "R0012": "REIT - Diversified",
+    "NEWHI": "Biotechnology", "NEWLO": "Biotechnology", "NOPRIOR": "Biotechnology", "UNCH": "Semiconductors",
+    "IPO26": "Insurance - Life", "S2UP": "Oil & Gas E&P", "NOBARS": "Gold",
+    "PENNY": "Semiconductors", "ETF1": "Banks - Regional",
+}
+SECTORS_YAML = yaml.safe_load((REPO / "sector_groups.yaml").read_text())["sectors"]
+
+
 def load(cur, rows, types, *, copy_rows=True):
     cur.execute(DDL)
     if copy_rows:
@@ -249,6 +267,8 @@ def load(cur, rows, types, *, copy_rows=True):
     cur.execute("INSERT INTO mi_stock_scores (ticker, score_date, rs_rank) VALUES ('NEWHI', %s, 1)", (PARTIAL_TAIL,))
     cur.executemany("INSERT INTO mi_market_regime (regime_date, regime, spy_vs_50ma, spy_vs_200ma, qqq_vs_50ma, vix, "
                     "t2108, description) VALUES (%s,%s,%s,%s,%s,%s,%s,%s)", REGIME)
+    for tk, ind in SECTOR_LABELS.items():
+        cur.execute("INSERT INTO mi_ticker_overrides (ticker, industry) VALUES (%s, %s)", (tk, ind))
     cur.execute("ANALYZE")
     return {t: i + 1 for i, t in enumerate(scored)}
 
@@ -334,7 +354,7 @@ def recompute(rows, types, ranks):
         th = {"idx": idx, "name": name, "stage": stage, "e_code": ECO_OF.get(name),
               "theme_date": str(td), "n_members": len(mem), "members": mem}
         for key, base in (("1d", lambda t: close_at(t, 1)), ("5d", lambda t: close_at(t, 5)),
-                          ("21d", lambda t: close_at(t, 21)), ("ytd", ytd_base)):
+                          ("21d", lambda t: close_at(t, 21)), ("63d", lambda t: close_at(t, 63)), ("ytd", ytd_base)):
             vals = [(close_at(m, 0) / base(m) - 1) * 100 for m in mem
                     if close_at(m, 0) is not None and base(m) is not None]
             th[f"ret_{key}"] = round(sum(vals) / len(vals), 2) if vals else None
@@ -354,19 +374,34 @@ def recompute(rows, types, ranks):
                "name": "Other" if code == "E-UNASSIGNED" else YAML_NAMES.get(code, code),
                "theme_idx": sorted(g["theme_idx"]), "n_members": len(g["members"])}
         for key, base in (("1d", lambda t: close_at(t, 1)), ("5d", lambda t: close_at(t, 5)),
-                          ("21d", lambda t: close_at(t, 21)), ("ytd", ytd_base)):
+                          ("21d", lambda t: close_at(t, 21)), ("63d", lambda t: close_at(t, 63)), ("ytd", ytd_base)):
             vals = [(close_at(m, 0) / base(m) - 1) * 100 for m in sorted(g["members"])
                     if close_at(m, 0) is not None and base(m) is not None]
             eco[f"ret_{key}"] = round(sum(vals) / len(vals), 2) if vals else None
             eco[f"n_{key}"] = len(vals)
             eco[f"up_{key}"] = sum(1 for v in vals if v > 0)
         ecosystems.append(eco)
+    # 2026-12-16 — sector rows, from the written rule: a UNIVERSE stock sits in the row its industry label maps to (the
+    # YAML, not the SQL's copy); no label / a label in no row = no row; returns on the ecosystems' bases.
+    ind_to_row = {i: s["code"] for s in SECTORS_YAML for i in s["industries"]}
+    sectors = []
+    for s in SECTORS_YAML:
+        mem = sorted(t for t in universe if ind_to_row.get(SECTOR_LABELS.get(t)) == s["code"])
+        row = {"code": s["code"], "name": s["name"], "members": mem, "n_members": len(mem)}
+        for key, base in (("1d", lambda t: close_at(t, 1)), ("5d", lambda t: close_at(t, 5)),
+                          ("21d", lambda t: close_at(t, 21)), ("63d", lambda t: close_at(t, 63)), ("ytd", ytd_base)):
+            vals = [(close_at(m, 0) / base(m) - 1) * 100 for m in mem
+                    if close_at(m, 0) is not None and base(m) is not None]
+            row[f"ret_{key}"] = round(sum(vals) / len(vals), 2) if vals else None
+            row[f"n_{key}"] = len(vals)
+            row[f"up_{key}"] = sum(1 for v in vals if v > 0)
+        sectors.append(row)
     stocks = {t: [stage_of(t), ranks.get(t), sorted(member_of.get(t, []))]
               for t in sorted(set(universe) | set(member_of))}
     return {"as_of": str(as_of), "prev_session": str(prev), "prior_year_end": str(pye),
             "universe": {"n": len(universe)}, "highs_lows": hl, "adv_dec": ad, "moves_4pct": mv, "stages": stg,
             "regime": recompute_regime(REGIME, dt.date.today()),
-            "themes": themes, "ecosystems": ecosystems, "stocks": stocks}
+            "themes": themes, "ecosystems": ecosystems, "sectors": sectors, "stocks": stocks}
 
 
 def recompute_regime(regime_rows, today):
@@ -420,6 +455,17 @@ def compare(got, want) -> list[str]:
                 bad.append(f"ecosystem {w['code']}.{k}: sql={gv} python={v}")
         if set(g) != set(w):
             bad.append(f"ecosystem {w['code']} keys: sql {sorted(g)} python {sorted(w)}")
+    if [r["code"] for r in got["sectors"]] != [r["code"] for r in want["sectors"]]:
+        bad.append("sectors: the rows or their order differ from sector_groups.yaml")
+    for g, w in zip(got["sectors"], want["sectors"]):
+        for k, v in w.items():
+            gv = g.get(k)
+            if isinstance(v, float) and gv is not None and abs(float(gv) - v) <= 0.011:
+                continue
+            if gv != v:
+                bad.append(f"sector {w['code']}.{k}: sql={gv} python={v}")
+        if set(g) != set(w):
+            bad.append(f"sector {w['code']} keys: sql {sorted(g)} python {sorted(w)}")
     if set(got["stocks"]) != set(want["stocks"]):
         bad.append(f"stocks keys differ: sql-only {sorted(set(got['stocks']) - set(want['stocks']))[:5]} "
                    f"python-only {sorted(set(want['stocks']) - set(got['stocks']))[:5]}")
@@ -460,6 +506,9 @@ def run_correctness():
         print("  theme", {k: th[k] for k in th if k != "members"}, "members", th["members"])
     for eco in got["ecosystems"]:
         print("  ecosystem", eco)
+    for sec in got["sectors"]:
+        if sec["n_members"]:
+            print("  sector", {k: v for k, v in sec.items() if k != "members"}, "members", sec["members"])
     for t in ("NEWHI", "NEWLO", "NULLLO", "ZEROLO", "ZEROHIST", "SHORTH", "GAPPY", "NOPRIOR", "UNCH", "PENNY", "ETF1",
               "IPO26", "S2UP", "S4DN", "S3TOP", "S1BASE", "NOBARS", "NOTYPE", "R0001"):
         print(f"  stock {t}: {got['stocks'].get(t, '(absent)')}")
@@ -579,6 +628,7 @@ def run_correctness():
             print(f"    {t}: got delta {d}")
     # #722 — the group rules, stated directly (not via the recompute) so a shared misreading cannot hide.
     eco = {e["code"]: e for e in got["ecosystems"]}
+    sec = {r["code"]: r for r in got["sectors"]}
     names = {t["name"]: t for t in got["themes"]}
     ai = eco.get("E-AISEMI", {})
     hand.update({
@@ -596,6 +646,26 @@ def run_correctness():
         "a group whose only theme has no members: zero members, null returns, still listed":
             eco["E-CYBR"]["n_members"] == 0 and eco["E-CYBR"]["ret_1d"] is None and eco["E-CYBR"]["n_1d"] == 0
             and eco["E-CYBR"]["up_1d"] == 0,
+        # 2026-12-16 — sector rows, stated directly.
+        "sectors: all 36 rows listed in YAML order (S-SEMI first, S-REAL last), even the empty ones":
+            len(sec) == 36 and list(sec)[0] == "S-SEMI" and list(sec)[-1] == "S-REAL",
+        "Semiconductors row: R0001 R0002 (equipment) R0003 UNCH, NOT PENNY (a sub-$1 theme member, outside the universe)":
+            sec["S-SEMI"]["members"] == ["R0001", "R0002", "R0003", "UNCH"] and "PENNY" not in sec["S-SEMI"]["members"],
+        "Banks row: R0004 + R0005 only (ETF1 is labelled but outside the universe)":
+            sec["S-BANKS"]["members"] == ["R0004", "R0005"],
+        "Shell Companies / blank / NULL / no-override-row stocks sit in no row": not (
+            {"R0007", "R0008", "R0009", "R0013"} & {m for r in got["sectors"] for m in r["members"]}),
+        "a stock is in at most one row": (lambda ms: len(ms) == len(set(ms)))(
+            [m for r in got["sectors"] for m in r["members"]]),
+        "an empty row has zero members, null returns, zero counts": (
+            sec["S-UTIL"]["n_members"] == 0 and sec["S-UTIL"]["members"] == [] and sec["S-UTIL"]["ret_1d"] is None
+            and sec["S-UTIL"]["n_1d"] == 0 and sec["S-UTIL"]["up_1d"] == 0),
+        "NOPRIOR is a Biotechnology member with no previous bar: counted, n_1d one short":
+            "NOPRIOR" in sec["S-BIOTECH"]["members"] and sec["S-BIOTECH"]["n_1d"] == sec["S-BIOTECH"]["n_members"] - 1,
+        "NOBARS (labelled Gold, no bars) is not in the universe, so not in a row": "NOBARS" not in sec["S-GOLD"]["members"],
+        "sector up_ never exceeds n_ and n_ never exceeds n_members": all(
+            r[f"up_{w}"] <= r[f"n_{w}"] <= r["n_members"] for r in got["sectors"]
+            for w in ("1d", "5d", "21d", "63d", "ytd")),
         "up_ never exceeds n_ and n_ never exceeds n_members": all(
             e[f"up_{w}"] <= e[f"n_{w}"] <= e["n_members"] for e in got["ecosystems"] for w in ("1d", "5d", "21d", "ytd")),
         "a theme's own numbers are untouched by the grouping (Alpha still has 6 members)":

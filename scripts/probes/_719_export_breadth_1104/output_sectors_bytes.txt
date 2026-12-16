@@ -1,0 +1,2 @@
+base rev 5de25711: 85,817 chars | new, minus the two sectors fragments: 85,817 chars
+RESULT: PASS — every pre-sectors key is character-identical

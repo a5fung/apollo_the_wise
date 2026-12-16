@@ -1,0 +1,50 @@
+# Sector rows for the Market Breadth page's "Sectors" section (2026-12-16, operator-approved list:
+# industries only, 36 rows, Shell Companies excluded). Design: docs/design/sector_view_and_dash_menu_2026-12-16.md.
+# SSoT for the rules: docs/architecture/market_breadth_snapshot.md (the `sectors` key).
+#
+# HAND-EDITED: rename, split or merge a row freely, then run `python scripts/gen_sector_values.py` — it rewrites the
+# marked VALUES block in scripts/export_breadth_snapshot.sql and scripts/export_breadth_reference.sql (the exports are
+# bare psql files with no Python). tests/test_sector_groups.py fails the build if the YAML and the SQL blocks drift,
+# if an industry sits in two rows, or if a known industry maps to no row.
+# Industry strings are Yahoo's, EXACT (mi_ticker_overrides.industry). A stock with no label sits in no row.
+# Order here = order in the file (and on the page).
+
+version: 1
+
+sectors:
+  - {code: S-SEMI, name: Semiconductors, industries: [Semiconductors, Semiconductor Equipment & Materials]}
+  - {code: S-SOFT, name: Software, industries: [Software - Application, Software - Infrastructure]}
+  - {code: S-ITSVC, name: IT services, industries: [Information Technology Services]}
+  - {code: S-HW, name: Hardware & networking, industries: [Computer Hardware, Communication Equipment, Electronic Components, Scientific & Technical Instruments, Electronics & Computer Distribution, Consumer Electronics]}
+  - {code: S-INET, name: Internet, industries: [Internet Content & Information, Internet Retail]}
+  - {code: S-TELE, name: Telecom, industries: [Telecom Services]}
+  - {code: S-MEDIA, name: Media & gaming, industries: [Entertainment, Broadcasting, Publishing, Advertising Agencies, Electronic Gaming & Multimedia]}
+  - {code: S-BIOTECH, name: Biotechnology, industries: [Biotechnology]}
+  - {code: S-PHARMA, name: Pharma, industries: [Drug Manufacturers - General, Drug Manufacturers - Specialty & Generic]}
+  - {code: S-MEDDEV, name: Medical devices & diagnostics, industries: [Medical Devices, Medical Instruments & Supplies, Diagnostics & Research]}
+  - {code: S-HCSVC, name: Healthcare services, industries: [Medical Care Facilities, Healthcare Plans, Health Information Services, Medical Distribution]}
+  - {code: S-BANKS, name: Banks, industries: [Banks - Regional, Banks - Diversified, Mortgage Finance]}
+  - {code: S-BROKER, name: "Brokers, exchanges & asset managers", industries: [Capital Markets, Asset Management, Financial Data & Stock Exchanges, Financial Conglomerates]}
+  - {code: S-CONSFIN, name: Consumer finance, industries: [Credit Services]}
+  - {code: S-INS, name: Insurance, industries: [Insurance - Property & Casualty, Insurance - Life, Insurance Brokers, Insurance - Specialty, Insurance - Reinsurance, Insurance - Diversified]}
+  - {code: S-OILGAS, name: Oil & gas, industries: [Oil & Gas E&P, Oil & Gas Integrated, Oil & Gas Drilling, Oil & Gas Refining & Marketing]}
+  - {code: S-OILSVC, name: Oilfield services, industries: [Oil & Gas Equipment & Services]}
+  - {code: S-MIDSTR, name: Midstream, industries: [Oil & Gas Midstream]}
+  - {code: S-URCOAL, name: Uranium & coal, industries: [Uranium, Thermal Coal, Coking Coal]}
+  - {code: S-UTIL, name: Utilities, industries: [Utilities - Regulated Electric, Utilities - Renewable, Utilities - Regulated Gas, Utilities - Independent Power Producers, Utilities - Regulated Water, Utilities - Diversified]}
+  - {code: S-SOLAR, name: Solar, industries: [Solar]}
+  - {code: S-AERO, name: Aerospace & defense, industries: [Aerospace & Defense]}
+  - {code: S-MACH, name: Machinery & electrical, industries: [Specialty Industrial Machinery, Electrical Equipment & Parts, Farm & Heavy Construction Machinery, Tools & Accessories, Metal Fabrication, Conglomerates]}
+  - {code: S-CONSTR, name: Construction & building, industries: [Engineering & Construction, Building Products & Equipment, Building Materials, Residential Construction]}
+  - {code: S-TRANS, name: Transports, industries: [Trucking, Railroads, Integrated Freight & Logistics, Marine Shipping, Airlines, Airports & Air Services]}
+  - {code: S-BIZSVC, name: Business services, industries: [Specialty Business Services, Consulting Services, Staffing & Employment Services, Security & Protection Services, Rental & Leasing Services, Waste Management, Pollution & Treatment Controls, Industrial Distribution]}
+  - {code: S-GOLD, name: Gold & silver miners, industries: [Gold, Silver, Other Precious Metals & Mining]}
+  - {code: S-METALS, name: Metals & steel, industries: [Copper, Aluminum, Steel, Other Industrial Metals & Mining]}
+  - {code: S-CHEM, name: Chemicals, industries: [Specialty Chemicals, Chemicals, Agricultural Inputs, Lumber & Wood Production, Paper & Paper Products, Packaging & Containers]}
+  - {code: S-AUTO, name: Autos, industries: [Auto Manufacturers, Auto Parts, Auto & Truck Dealerships, Recreational Vehicles]}
+  - {code: S-RETAIL, name: Retail, industries: [Specialty Retail, Apparel Retail, Department Stores, Discount Stores, Home Improvement Retail, Grocery Stores]}
+  - {code: S-LEISURE, name: "Restaurants, travel & leisure", industries: [Restaurants, Travel Services, Lodging, Resorts & Casinos, Gambling, Leisure, Personal Services]}
+  - {code: S-APPAREL, name: Apparel & home goods, industries: [Apparel Manufacturing, Footwear & Accessories, Luxury Goods, Textile Manufacturing, "Furnishings, Fixtures & Appliances"]}
+  - {code: S-STAPLES, name: Consumer staples, industries: [Packaged Foods, Beverages - Non-Alcoholic, Beverages - Brewers, Beverages - Wineries & Distilleries, Household & Personal Products, Tobacco, Confectioners, Farm Products, Food Distribution]}
+  - {code: S-EDU, name: Education, industries: [Education & Training Services]}
+  - {code: S-REAL, name: Real estate, industries: [REIT - Retail, REIT - Industrial, REIT - Residential, REIT - Office, REIT - Healthcare Facilities, REIT - Hotel & Motel, REIT - Specialty, REIT - Mortgage, REIT - Diversified, Real Estate Services, Real Estate - Development, Real Estate - Diversified]}
