@@ -7715,6 +7715,10 @@ def start_scheduler() -> AsyncIOScheduler:
         CronTrigger(minute="*/2", timezone="America/New_York"),
         id="telegram_poll_watchdog",
         replace_existing=True,
+        # A 2-minute liveness check self-heals at its next tick, so a slot skipped while the
+        # ~17:05 engine run holds the loop is not a gap. The 1-second APScheduler default
+        # paged "never ran" on 11-27, 12-07 and 12-17. 100 s stays below the 120 s period.
+        misfire_grace_time=100,
     )
 
     # Evening briefing: 6:00 PM ET (3:00 PM PT), Mon-Fri

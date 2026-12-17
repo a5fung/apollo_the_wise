@@ -235,3 +235,25 @@ def test_shadow_job_is_registered_at_0928_ET_before_the_orb_submits(monkeypatch)
     # Execution-owned: it reads the live book, and the #672 recovery sweep excludes this set,
     # so a missed 09:28 run is never re-run after the fills.
     assert "unified_allocator_shadow" in sched.EXECUTION_OWNED_JOB_IDS
+
+
+def test_telegram_poll_watchdog_tolerates_a_busy_loop_without_paging(monkeypatch):
+    """12-17: the 2-minute watchdog had the 1 s default grace, so a slot the 17:05 engine run
+    delayed paged "never ran" (11-27, 12-07, 12-17). MUTATION: drop misfire_grace_time → None/1
+    fails; a grace >= 120 s would overlap the next tick and fails the bound."""
+    from agents.market_intelligence import scheduler as sched
+    from tests.test_job_partition import _CapturingScheduler
+    captured = {}
+
+    class _Spy(_CapturingScheduler):
+        def start(self):
+            captured["jobs"] = {j.id: j for j in self.get_jobs()}
+
+    monkeypatch.setattr(sched, "AsyncIOScheduler", _Spy)
+
+    async def _start():
+        sched.start_scheduler()
+    asyncio.run(_start())
+
+    job = captured["jobs"]["telegram_poll_watchdog"]
+    assert job.misfire_grace_time is not None and 60 <= job.misfire_grace_time < 120
