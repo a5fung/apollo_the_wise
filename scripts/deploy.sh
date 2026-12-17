@@ -260,6 +260,9 @@ if [ "$BEFORE_PULL" != "$AFTER_PULL" ]; then
       # NEED_ORCH — data_gated_reviews.yaml changes near-every session, so the deploy
       # friction is real, not theoretical).
       data_gated_reviews.yaml|theme_ecosystems.yaml) NEED_MARKET=1 ;;
+      # 2026-12-16: sector_groups.yaml is read only by the OFFLINE generator scripts/gen_sector_values.py (it writes
+      # the VALUES block into the export SQL, which is what runs); no service reads it, so it must not force orchestrator.
+      sector_groups.yaml)                     NEED_MARKET=1 ;;
       # NESTED yamls (any subdir): keep the catch-all's FULL-scope guarantee incl.
       # NEED_EXEC — shell case `*` matches `/`, so without this arm a future shared/
       # or docker/ yaml would silently skip the execution container (the LZB
