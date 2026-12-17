@@ -302,3 +302,31 @@ def test_live_side_column_is_declared_with_llm_backfill(monkeypatch):
         "TEXT DEFAULT 'llm';" in sql
         for sql in sink
     ), "boot-time DDL must add live_side with the 'llm' backfill default"
+
+
+def test_prose_downgrade_telegram_sends_once_per_ticker_per_day():
+    """WOLF 2026-12-17: a lattice-reversed downgrade re-opened the gate every tick and sent
+    7 copies. The dedup reads today's audit rows (written before the send): the first row
+    sends, a second means an earlier tick already sent, and a failed read still sends."""
+    import asyncio
+    from unittest.mock import AsyncMock, MagicMock, patch
+    from agents.market_intelligence import ep_detector as ed
+
+    def _pool(n=None, exc=None):
+        conn = MagicMock()
+        conn.fetchval = AsyncMock(return_value=n, side_effect=exc)
+        cm = MagicMock()
+        cm.__aenter__ = AsyncMock(return_value=conn)
+        cm.__aexit__ = AsyncMock(return_value=False)
+        pool = MagicMock()
+        pool.acquire = MagicMock(return_value=cm)
+        return pool, conn
+
+    for n, expected in ((1, False), (2, True), (7, True), (0, False)):
+        pool, conn = _pool(n)
+        with patch.object(ed, "get_pool", AsyncMock(return_value=pool)):
+            assert asyncio.run(ed._prose_downgrade_telegram_already_sent("WOLF")) is expected
+        assert conn.fetchval.await_args.args[1] == "WOLF:%"
+    pool, _ = _pool(exc=RuntimeError("db down"))
+    with patch.object(ed, "get_pool", AsyncMock(return_value=pool)):
+        assert asyncio.run(ed._prose_downgrade_telegram_already_sent("WOLF")) is False

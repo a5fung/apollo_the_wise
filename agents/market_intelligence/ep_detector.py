@@ -592,6 +592,35 @@ async def _revenue_weak_downgrade_logged_today(ticker: str) -> bool:
         return False
 
 
+async def _prose_downgrade_telegram_already_sent(ticker: str) -> bool:
+    """True iff today's #72 prose-downgrade Telegram for `ticker` has already gone out.
+
+    WOLF 2026-12-17: the lattice reversed the downgrade every tick (raw routine, acting
+    strong), which re-opened the `catalyst_quality == "strong"` gate, so the same message
+    went out 7 times (09:10..09:35 ET). The audit row is written BEFORE the send, so more
+    than one row for the ticker today means an earlier tick already sent it. DB-backed so a
+    restart does not resend. Fail-open (False → send): a missed dedup costs one duplicate,
+    a wrong True would hide the only notice.
+    """
+    try:
+        pool = await get_pool()
+        async with pool.acquire() as conn:
+            n = await conn.fetchval(
+                """
+                SELECT COUNT(*) FROM mi_audit_log
+                WHERE event_type = 'catalyst_prose_mismatch_downgrade'
+                  AND summary LIKE $1
+                  AND (created_at AT TIME ZONE 'America/New_York')::date
+                      = (NOW() AT TIME ZONE 'America/New_York')::date
+                """,
+                f"{ticker}:%",
+            )
+            return (n or 0) > 1
+    except Exception as e:  # loud-ok: fail-open by design, the send still happens
+        logger.warning(f"{ticker}: prose-downgrade send dedup read failed ({e}) — sending")
+        return False
+
+
 async def _should_log_catalyst_earnings_event_today(event_type: str, ticker: str) -> bool:
     """DB-backed dedup for catalyst_earnings_* family. Returns True iff no
     prior row exists for (event_type, ticker) on the current ET trading day.
@@ -6578,14 +6607,12 @@ async def run_ep_scan(prev_close_date: str | None = None) -> list[dict]:
         # inside the downgrade branch above, unchanged from the pre-Finding-5 gating.
         # UNREVERSED case: the cache holds the downgraded RAW "routine" grade, so
         # `catalyst_quality == "strong"` (the downgrade's own gate) is false on every
-        # later tick — one send per (ticker, date), same as before this fix. REVERSED
-        # case (known, pre-existing, NOT introduced by this fix): the lattice re-derives
-        # "strong" from that same cached raw grade + prose on the settle-resolve, so the
-        # gate re-opens and this can re-fire every tick the reversal holds — the SAME
-        # re-fire the pre-Finding-5 send would already have hit (it ran on the same
-        # per-tick condition); moving the send did not change this cadence, only its
-        # accuracy.
-        if lane is None and _prose_downgrade_marker:
+        # later tick. REVERSED case: the lattice re-derives "strong" from that same cached
+        # raw grade + prose on the settle-resolve, so the gate re-opens every tick the
+        # reversal holds — WOLF 12-17 sent 7 copies. `_prose_downgrade_telegram_already_sent`
+        # now caps it at one send per (ticker, ET day); the audit row still writes each tick.
+        if (lane is None and _prose_downgrade_marker
+                and not await _prose_downgrade_telegram_already_sent(ticker)):
             try:
                 from agents.market_intelligence.briefing import send_telegram_message
                 from agents.market_intelligence.constants import strategy_mode_prefix
