@@ -2813,13 +2813,6 @@ EVIDENCE:
 - 0 chain rows unscoreable where the stop was touched (168 rows: 82/50/36 attempts 1/2/3; chain_next exit 28, capped 27, no_reentry 11, reentered 86, pending 16).
 - Gated review `delayed_entry_chain_025_794` filed with `can_fire:` and now READY (predicate 53 ≥ 30).
 
-## #796 — keyword-filed themes get a Haiku retry: 13 former keyword/unassigned themes re-filed by Haiku, manual rows untouched (2026-12-16)
-BAR: "a former keyword theme re-assigned by Haiku in prod with an audit row, and every manual row unchanged."
-EVIDENCE:
-- Nights 1-2 (12-14/12-15, `scripts/probes/_verify_1215/v1215.out`, `v1215c.out`): 13 `theme_ecosystem_assigned` rows reading "(haiku retry, was keyword/unassigned …)" for live themes.
-- Night 3 12-16 (`scripts/probes/_verify_1216/v1216.out`): manual rows unchanged — manual_505 last assigned 10-09, manual_eco_1211 12-12 03:35 UTC (before the 12-12 09:36 ET deploy), operator_fix 07-15. 0 retry successes tonight; 5 new births abstained (logged, `v1216_logs.out`); the call cap was not reached (births 2/6/4/13 per call, cap 25).
-- Gap found: a RETRY abstain wrote no log, so "no attempt" could not be told from "abstained" for the 13 older provisional themes. Fixed the same night: the retry loop now logs "Haiku abstained on retry of …" (theme_ecosystems.py), riding the 12-16 21:15 ET market-agent deploy.
-
 ## #795 — theme sector cap keeps a theme when under half its judged stocks pass: 5 nights, keeps survive, no bad absorb (2026-12-16)
 BAR: "5 engine nights read after the 12-10 deploy with at least one `theme_sector_cap_kept_distinct` row with passed >= 1 whose source theme is still live the next night, and no absorbed row with 2*admitted < judged and nothing already in the target."
 EVIDENCE:

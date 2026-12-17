@@ -289,6 +289,9 @@ if [ "$BEFORE_PULL" != "$AFTER_PULL" ]; then
     echo "stale code (the 2026-05-28 /partialnow silent gap). Changed files:"
     echo "$CHANGED" | sed 's/^/  /'
     echo "Re-run with a scope that covers it, e.g.: bash scripts/deploy.sh both"
+    # 2026-12-16: rewind the pull. Without this the checkout stayed at AFTER_PULL, so a plain re-run saw an
+    # empty delta and passed the guard it had just failed (the 12-16 market-agent retry did exactly that).
+    git reset --keep "$BEFORE_PULL" && echo "(checkout rewound to ${BEFORE_PULL:0:8} — a re-run judges the same files)"
     exit 11
   fi
   # #324: execution-runtime DRIFT — broker/ or execution_routes changed, but this scope

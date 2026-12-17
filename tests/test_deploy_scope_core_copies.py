@@ -216,3 +216,4 @@ def test_ci_config_needs_no_service_deploy():
     assert _classify([".github/workflows/tests.yml"]) == {"ORCH": "0", "MARKET": "0", "EXEC": "0"}
     assert _classify([".github/workflows/tests.yml", "channels/telegram.py"])["ORCH"] == "1"
 
+

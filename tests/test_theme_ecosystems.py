@@ -20,7 +20,7 @@ No DB, no network — db + anthropic surfaces are monkeypatched.
 """
 from __future__ import annotations
 
-from unittest.mock import AsyncMock
+from unittest.mock import patch, AsyncMock
 
 import pytest
 
@@ -1183,8 +1183,11 @@ class TestProvisionalRetry796:
         rows = [{"theme_name": "Vague Cohort", "e_code": "E-UNASSIGNED", "method": "unassigned"}]
         themes = [{"name": "Vague Cohort", "tickers": [], "stage": "Nascent"}]
         mocks, haiku = self._setup(monkeypatch, rows, lambda *a, **k: None)
-        assert await te.ensure_theme_ecosystems(themes) == []
+        with patch.object(te.logger, "info") as info:
+            assert await te.ensure_theme_ecosystems(themes) == []
         assert mocks["upsert_theme_ecosystem"].await_count == 0
+        # 12-16: a retry abstain is logged, so a missed attempt can be told from an abstain
+        assert any("Haiku abstained on retry of 'Vague Cohort'" in str(c.args[0]) for c in info.call_args_list)
         mocks, haiku = self._setup(monkeypatch, rows, RuntimeError("api down"))
         assert await te.ensure_theme_ecosystems(themes) == []
         mocks, haiku = self._setup(monkeypatch, rows, lambda *a, **k: "E-CONS")
