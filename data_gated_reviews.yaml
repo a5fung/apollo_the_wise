@@ -17164,3 +17164,42 @@ reviews:
       live re-buys and any stop change are his sign-off only (THE LINE); nothing flips on this evidence by itself.
     cross_refs: ["docs/analysis/545_retry_test_2026-09-02.md", "docs/setups/delayed_ep_reentry.md",
                  "review delayed_entry_adr_stop_variant_025_545", "task #794", "task #545"]
+
+  - review_id: stockbee_momentum_list_revisit
+    kind: cadence
+    title: "REVISIT — Stockbee short-horizon momentum list (close / 10-40 day average) as a breakout watchlist feed"
+    question: |
+      Operator 12-18 shared Stockbee's "How to setup and use momentum ranking" and asked what is useful; on his
+      "let's do it" a pre-registered one-run test (`scripts/probes/_mom_rank_1218/PREREG.md`, `run.out`) asked whether
+      a top-50 list ranked by close / mean close of the last 10 / 20 / 40 sessions (universe price > $3, min 3-day
+      volume >= 100k) held Qullamaggie's 259 dated breakout buys (2016-22 bars) better than our RS composite on the same
+      universe. Result: no — at matched watchlist size RS held more (RS top-100, 364 names, 57% vs close/20-day top-50,
+      345 names, 48%); the 10-day list's 54% came with a 486-name watchlist (2.5x RS, the 1.5x cap failed); on the night
+      before the buy RS held 2x more. Operator 12-18: "file this for revisit". Untested and worth the revisit:
+      (1) the 120-day arm he uses for leaders in a second base; (2) [TESTED 12-18, FAILED: RS top-50 + close/10-day top-50 union, 546 names, 62.5% vs RS top-160 at the same size 67.6%]; (3) the 2022-24 buys, once a non-sealed bar store covers them;
+      (4) the same ratio applied to SECTOR / group ranking on Market Breadth (display only, no money).
+    predicate_sql: null
+    threshold: 0
+    earliest_review_date: 2027-03-18
+    discriminates_on: [tests/fixtures/qm_breakout_scorecard/buys.tsv, apollo_data/cb702_pre_v2/daily_closes_all.csv.gz]
+    action_when_ready: |
+      Re-run `scripts/probes/_mom_rank_1218/run.py` with arm (1) added under a fresh pre-registration, same
+      population and decision rule (beat RS on the 30-session watchlist by >= 10 points of his buys at <= 1.5x RS's
+      watchlist size). Report to him in one table; a build (a watchlist feed into the HTF / breakout detection, no
+      money) only on a pass and his go.
+    can_fire:
+      predicate_runs: "N/A by design - `kind: cadence`. The revisit is a re-test the operator asked to keep on file,
+        not a data threshold; the date is the honest gate."
+      nonzero_possible: "A cadence review becomes due on its date; the answer may be 'still no', which is a verdict."
+      lane_live: "The inputs are fixed files (the scorecard fixture and the era-A bar store), so the re-test can run
+        any day; nothing has to accrue."
+      threshold_vs_observed: "0 - a cadence entry, the threshold is inert by construction."
+      era_scoped: "2016-22 (era A bars, nothing sealed, nothing from apollo_data/cb702)."
+      population_actionable: "Qullamaggie's 259 dated breakout buys (the #717 scorecard anchor) plus the 488
+        undated-widened positions as a secondary read."
+      instrument_trusted: "Same loader as the #717 replays (`scripts/probes/_cb_backtest/runner.load_daily`); the
+        RS arm reproduces the live 40/30/30 composite of 21/63/126-session returns on the same universe."
+    status: pending
+    added_on: 2026-12-18
+    cross_refs: ["scripts/probes/_mom_rank_1218/PREREG.md", "task #717",
+                 "~/trading_vault/sources/web/2026-12-18_stockbee_momentum_ranking.md"]

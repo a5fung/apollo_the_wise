@@ -25,3 +25,9 @@ same nights, same list size.
 ## RESULT (run once, `run.out`, below the marker)
 - P1 (259 scored): best Stockbee arm S10 watchlist-50 54.4% vs RS 42.5% (+11.9 points) but its watchlist holds 486 names vs RS 196 (2.5x > the 1.5x cap) → rule FAILS. At matched watchlist size RS wins: RS top-100 (364 names) 57.1% vs S20 top-50 (345) 47.5%; RS top-50 (196) 42.5% vs S40 top-50 (244) 40.5%. On the night itself RS holds 2x more of his buys (top-50 10.8% vs <=5.4%). P2 the same shape.
 - Verdict: our RS ranking already finds his buys at least as well per name watched; the Stockbee list buys its extra hits with a bigger list. Report and stop (no build).
+
+## ADDENDUM 2026-12-18 (operator: "is there a portion we can borrow") — union arm, stated before its run
+From the saved P1 rows: 33 of his buys were on the close/10-day top-50 watchlist but on NO RS top-100 night (early movers RS misses).
+Arm U = RS top-50 plus S10 top-50 names (the union, each night). Compare U's 30-session watchlist hit rate with RS top-K where K is
+chosen so RS's watchlist is the SAME average size as U's. Same pass rule: U beats size-matched RS by >= 10 points of P1. One run (`run2.out`).
+- RESULT: union watchlist 546 names holds 62.5% of his 259 buys; RS top-160 at the same size (549) holds 67.6% → union FAILS. Widening RS beats adding the momentum list's names.

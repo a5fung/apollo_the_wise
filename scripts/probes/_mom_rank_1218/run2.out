@@ -1,0 +1,4 @@
+bars: 12,005,007 rows / 12,532 tickers / 1635 sessions 2016-01-04..2022-06-30 (5s); 5,007 tickers have a missing session inside their span (211,391 holes)
+union watchlist size 546
+RS top-160 watchlist size 549
+P1 259: union 62.5%  RS top-160 67.6%
