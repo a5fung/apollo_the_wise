@@ -1,0 +1,19 @@
+22:10:02 [agents.market_intelligence.theme_ecosystems] INFO: [theme ecosystems] Haiku abstained on retry of 'Peripheral Nerve & Neuro-Focused Healthcare Innovators' — row stays keyword
+22:10:05 [agents.market_intelligence.theme_ecosystems] INFO: [theme ecosystems] Haiku abstained on retry of 'Firearms & Specialty Metal Products Makers' — row stays keyword
+22:10:07 [agents.market_intelligence.theme_ecosystems] INFO: [theme ecosystems] Haiku abstained on retry of 'Forensic, Litigation & Expert Consulting Services' — row stays unassigned
+22:10:10 [agents.market_intelligence.theme_ecosystems] INFO: [theme ecosystems] Haiku abstained on retry of 'Companion Animal Healthcare: Diagnostics & Pet Insurance' — row stays keyword
+22:10:12 [agents.market_intelligence.theme_ecosystems] INFO: [theme ecosystems] Haiku abstained on retry of 'For-Profit Technical & Career Education Providers' — row stays unassigned
+22:10:15 [agents.market_intelligence.theme_ecosystems] INFO: [theme ecosystems] Haiku abstained on retry of 'Synthetic Biology, DNA Synthesis & Molecular Biology Tools' — row stays unassigned
+22:10:17 [agents.market_intelligence.theme_ecosystems] INFO: [theme ecosystems] Haiku abstained on retry of 'New York Sports Franchise & Arena Entertainment (MSG Spinoffs)' — row stays unassigned
+22:10:23 [agents.market_intelligence.theme_ecosystems] INFO: [theme ecosystems] Haiku abstained on retry of 'Data Analytics, Verification & Compliance Information Services' — row stays keyword
+22:10:26 [agents.market_intelligence.theme_ecosystems] INFO: [theme ecosystems] Haiku abstained on retry of 'Household & Personal Care Staples Defensive Rotation' — row stays unassigned
+22:10:28 [agents.market_intelligence.theme_ecosystems] INFO: [theme ecosystems] Haiku abstained on retry of 'Specialty Chemicals & Commodity Chemical Strength' — row stays unassigned
+22:10:34 [agents.market_intelligence.theme_ecosystems] INFO: [theme ecosystems] Haiku abstained on retry of 'Home Improvement Retail & Residential Repair/Remodel Products' — row stays keyword
+22:10:37 [agents.market_intelligence.theme_ecosystems] INFO: [theme ecosystems] Haiku abstained on retry of 'Detroit Auto OEMs & Connected Car Electronics' — row stays unassigned
+22:10:40 [agents.market_intelligence.theme_ecosystems] INFO: [theme ecosystems] Haiku abstained on retry of 'Alternative Asset Managers (Private Equity & Credit)' — row stays keyword
+22:10:42 [agents.market_intelligence.theme_ecosystems] INFO: [theme ecosystems] assigned 5 theme(s) (haiku=5, unassigned=0, dry_run=False)
+22:11:27 [agents.market_intelligence.theme_ecosystems] INFO: [theme ecosystems] Haiku abstained on 'Data Storage & Cloud Backup Software/Hardware Re-Rating' — keyword fallback
+22:11:39 [agents.market_intelligence.theme_ecosystems] INFO: [theme ecosystems] assigned 7 theme(s) (haiku=6, unassigned=0, dry_run=False)
+23:05:28 [agents.market_intelligence.theme_ecosystems] WARNING: [theme ecosystems] Haiku returned unknown e_code '' for 'Physical AI: Humanoid Robots, LiDAR & Autonomy Sensing' — falling back
+23:05:28 [agents.market_intelligence.theme_ecosystems] INFO: [theme ecosystems] Haiku abstained on 'Physical AI: Humanoid Robots, LiDAR & Autonomy Sensing' — keyword fallback
+23:05:28 [agents.market_intelligence.theme_ecosystems] INFO: [theme ecosystems] assigned 1 theme(s) (haiku=0, unassigned=0, dry_run=False)

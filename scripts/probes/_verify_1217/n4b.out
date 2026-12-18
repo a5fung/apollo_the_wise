@@ -1,0 +1,16 @@
+SET
+timezone|left
+17:09:57.242296|'Crude & Product Oil Tanker Shipping' → E-TRANS (haiku)
+17:09:59.365234|'U.S. Natural Gas Exploration & Production' → E-ENER (haiku)
+17:10:20.465431|'RF, Photonics & Network Test Components for AI/Optical Buildout' → E-AISEMI (haiku retry, was unassigned E-UNASSIGNED)
+17:10:31.553863|'Frozen & Ice Cream Packaged Food Manufacturers' → E-CONS (haiku retry, was unassigned E-UNASSIGNED)
+17:10:42.145182|'Silver & Gold Mid-Cap Producers (Americas Silver-Weighted)' → E-METAL (haiku retry, was keyword E-METAL)
+17:11:25.229774|'Clinical-Stage Biotech Pipeline Breakouts (Retinal, Metabolic, Rare Disease & GI Peptides)' → E-BIO (haiku)
+17:11:28.022232|'Data Storage & Cloud Backup Software/Hardware Re-Rating' → E-SAAS (keyword)
+17:11:30.00397|'Life Insurance & Annuity Carriers' → E-INS (haiku)
+17:11:32.871928|'Power Semiconductor & Semiconductor Materials Recovery' → E-AISEMI (haiku)
+17:11:35.01576|'Semiconductor Packaging, Memory Interface & Connectivity Chips' → E-AISEMI (haiku)
+17:11:36.945116|'South African & Americas Precious Metals Miners (Gold/Silver/PGM Breadth)' → E-METAL (haiku)
+17:11:39.105651|'Specialty Retail: Footwear & Optical Stores' → E-CONS (haiku)
+18:05:28.992653|'Physical AI: Humanoid Robots, LiDAR & Autonomy Sensing' → E-ROBOT (keyword)
+(13 rows)

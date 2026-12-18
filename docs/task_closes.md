@@ -2831,5 +2831,6 @@ EVIDENCE:
 BAR: "the published nightly snapshot carries ~36 `sectors` rows covering >= 90% of the universe that match the recompute, `score_series` renders a score line on Market Liquidity, and Today's Sectors moves with the live file during a session."
 EVIDENCE:
 - 12-17 nightly file (generated 18:30 ET, as_of 12-17): 36 sectors, 4,595 of 4,920 universe stocks (93%), `sectors_unmapped` n=0 (the rest carry no industry label or are Shell Companies, left out by decision).
+- Membership (advisor 12-17): the file's 4,920 universe stocks split 4,595 in a row, 160 Shell Companies, 165 with no industry label = 4,920; the only 3 labelled stocks in no row (LXP, NWE, BKH) are theme members outside the universe (stage null in `stocks`), so no universe stock with a mapped label sits outside its row (`scripts/probes/_verify_1217/mb.out`).
 - Recompute from `mi_daily_closes` (equal-weight 1-day return over each row's members, 12-17 vs 12-16): all 36 rows equal the file on ret_1d, n_1d and up_1d, 0 differences (`scripts/probes/_verify_1217/rc.sql`, `rc.out`).
 - `score_series` 126 points (last 12-17 score +4.0) and the score line rendered on Market Liquidity on the laptop 12-16; Today's Sectors moved with the live file in the 12-17 session (12:30 render Semis +6.2%, 12:45 file 6.48 → re-render +6.5); logged out, Positions asks for the password (PLAN #797 session read).

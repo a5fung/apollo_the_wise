@@ -1,0 +1,4926 @@
+SET
+t|coalesce
+FABC|Auto Manufacturers
+WYHG|Packaged Foods
+NGEN|Biotechnology
+GMRS|Medical Care Facilities
+QXL|Information Technology Services
+AVEX|Aerospace & Defense
+AQST|Drug Manufacturers - Specialty & Generic
+ARQ|Pollution & Treatment Controls
+KRNT|Specialty Industrial Machinery
+VRTS|Asset Management
+FDUS|Asset Management
+ACIU|Biotechnology
+AWX|Waste Management
+NTNX|Software - Infrastructure
+CSPI|Information Technology Services
+MEVO|Shell Companies
+UNTY|Banks - Regional
+AMC|Entertainment
+MSA|Security & Protection Services
+QUBT|Computer Hardware
+BSVN|Banks - Regional
+IMSR|Utilities - Regulated Electric
+YUM|Restaurants
+EGHT|Software - Application
+HIMS|Drug Manufacturers - Specialty & Generic
+DGII|Communication Equipment
+BIO|Medical Devices
+LTRX|Communication Equipment
+F|Auto Manufacturers
+BYFC|Banks - Regional
+ACHR|Aerospace & Defense
+CPK|Utilities - Regulated Gas
+STN|Engineering & Construction
+DOC|REIT - Healthcare Facilities
+ATEC|Medical Devices
+BLSH|Software - Infrastructure
+FCBM|Banks - Regional
+TNMG|Publishing
+MG|Security & Protection Services
+INVH|REIT - Residential
+ERIC|Communication Equipment
+GOVX|Biotechnology
+ROMA|Consulting Services
+MTB|Banks - Regional
+CCEL|Medical Care Facilities
+PRAA|Credit Services
+ERIE|Insurance Brokers
+BNTX|Biotechnology
+WRN|Other Industrial Metals & Mining
+HMY|Gold
+CRWS|Furnishings, Fixtures & Appliances
+GLSI|Biotechnology
+GRML|Other Precious Metals & Mining
+PTCT|Biotechnology
+SIF|Aerospace & Defense
+SO|Utilities - Regulated Electric
+BPYPO|Real Estate Services
+CCTG|Electrical Equipment & Parts
+COMP|Real Estate Services
+AVR|Medical Instruments & Supplies
+DMC|Farm Products
+BCO|Security & Protection Services
+TASK|Information Technology Services
+NSC|Railroads
+CERT|Health Information Services
+MLGO|Software - Infrastructure
+IVZ|Asset Management
+HPAI|Software - Infrastructure
+ZOOZ|Specialty Retail
+SENEB|Packaged Foods
+HROW|Drug Manufacturers - Specialty & Generic
+COPL|Shell Companies
+SHLS|Solar
+STLD|Steel
+IMNM|Biotechnology
+IBM|Information Technology Services
+CHWY|Internet Retail
+TEAM|Software - Application
+XYZ|Software - Infrastructure
+ADGM|Medical Devices
+BNED|Specialty Retail
+GEF|Packaging & Containers
+REPL|Biotechnology
+PFS|Banks - Regional
+NCEL|Biotechnology
+ROIV|Biotechnology
+ATRO|Aerospace & Defense
+DYOR|
+NP|Insurance Brokers
+VLTO|Pollution & Treatment Controls
+AXTI|Semiconductor Equipment & Materials
+KHC|Packaged Foods
+BOF|Packaged Foods
+SMRT|Software - Application
+MGNI|Advertising Agencies
+OBE|Oil & Gas E&P
+NVGS|Oil & Gas Midstream
+LINE|REIT - Industrial
+CPIX|Drug Manufacturers - Specialty & Generic
+POWI|Semiconductors
+GD|Aerospace & Defense
+PSO|Publishing
+TRVG|Internet Content & Information
+WGO|Recreational Vehicles
+LYV|Entertainment
+NODK|Insurance - Property & Casualty
+INSM|Biotechnology
+VIAV|Communication Equipment
+CXAI|Software - Application
+TWLO|Software - Infrastructure
+LBGJ|Specialty Industrial Machinery
+TRIB|Medical Devices
+FINV|Credit Services
+VLY|Banks - Regional
+ANNA|Oil & Gas E&P
+MYSZ|Apparel Retail
+KRRO|Biotechnology
+IVF|Medical Devices
+FTRA|Shell Companies
+PDM|REIT - Office
+DUOL|Software - Application
+CAPR|Biotechnology
+DOCS|Health Information Services
+XELLL|
+INR|Oil & Gas E&P
+NGS|Oil & Gas Equipment & Services
+FXHO|Consumer Electronics
+AVY|Packaging & Containers
+EVR|Capital Markets
+DXR|Medical Instruments & Supplies
+AGCC|Beverages - Wineries & Distilleries
+DH|Health Information Services
+PAII|Shell Companies
+LOW|Home Improvement Retail
+PORT|Shell Companies
+REPX|Oil & Gas E&P
+DRTS|Biotechnology
+ATTT|Household & Personal Products
+ONTO|Semiconductor Equipment & Materials
+FLG|Banks - Regional
+OHI|REIT - Healthcare Facilities
+BTI|Tobacco
+FDVS|Restaurants
+MTX|Specialty Chemicals
+FBGL|Engineering & Construction
+CNSP|Biotechnology
+ECO|Marine Shipping
+LFWD|Medical Devices
+EBAY|Internet Retail
+BHM|REIT - Residential
+ARIS|Gold
+WYFI|Information Technology Services
+NLOP|REIT - Office
+LUCK|Leisure
+PLTR|Software - Infrastructure
+SPFI|Banks - Regional
+BEAM|Biotechnology
+BRO|Insurance Brokers
+CVR|Tools & Accessories
+OXY|Oil & Gas E&P
+NFG|Oil & Gas Integrated
+INFU|Medical Devices
+GENI|Internet Content & Information
+BPYPM|Asset Management
+CNQ|Oil & Gas E&P
+ASIX|Chemicals
+AER|Rental & Leasing Services
+ATRC|Medical Instruments & Supplies
+AIIA|Shell Companies
+TFPM|Other Precious Metals & Mining
+MB|Restaurants
+WLFC|Rental & Leasing Services
+RTAC|Shell Companies
+DOCN|Software - Infrastructure
+VVV|Auto & Truck Dealerships
+ADUS|Medical Care Facilities
+CBNK|Banks - Regional
+WAFD|Banks - Regional
+CODA|Aerospace & Defense
+AYA|Silver
+GECC|Asset Management
+PCG|Utilities - Regulated Electric
+RNGT|Shell Companies
+AROC|Oil & Gas Equipment & Services
+NINE|Oil & Gas Equipment & Services
+AXP|Credit Services
+GRMN|Scientific & Technical Instruments
+LXEO|Biotechnology
+ITT|Specialty Industrial Machinery
+JCAP|Credit Services
+MLYS|Biotechnology
+FUSB|Banks - Regional
+BCSS|Shell Companies
+AEM|Gold
+CIM|REIT - Mortgage
+CLNE|Oil & Gas Refining & Marketing
+OPRT|Credit Services
+AGO|Insurance - Specialty
+BRX|REIT - Retail
+GLAS|Drug Manufacturers - Specialty & Generic
+PACK|Packaging & Containers
+UBSI|Banks - Regional
+IAG|Gold
+ADAMI|
+KGEI|Oil & Gas E&P
+GAINI|
+PULM|Biotechnology
+EXTR|Communication Equipment
+MATV|Specialty Chemicals
+NBRG|Shell Companies
+CARR|Building Products & Equipment
+CNOBP|Banks - Regional
+LAD|Auto & Truck Dealerships
+PEP|Beverages - Non-Alcoholic
+TREX|Building Products & Equipment
+ANRO|Biotechnology
+GEGGL|
+NPCE|Medical Devices
+KRSA|Biotechnology
+MYPS|Electronic Gaming & Multimedia
+OFAL|Engineering & Construction
+IMO|Oil & Gas Integrated
+NVNO|Medical Devices
+W|Internet Retail
+GKOS|Medical Devices
+CECO|Pollution & Treatment Controls
+MTRN|Other Industrial Metals & Mining
+QNC|Software - Infrastructure
+OBDC|Asset Management
+VHI|Chemicals
+CCII|Shell Companies
+ARCB|Trucking
+CRCL|Capital Markets
+QRED|Shell Companies
+AERO|Airlines
+ELVR|Other Industrial Metals & Mining
+TIGR|Capital Markets
+CTKB|Medical Devices
+TRTX|REIT - Mortgage
+FE|Utilities - Regulated Electric
+SDOT|Farm Products
+THCH|Restaurants
+INDB|Banks - Regional
+TMTS|Shell Companies
+INGM|Information Technology Services
+MORN|Financial Data & Stock Exchanges
+RWAYI|
+THEO|Shell Companies
+MYFW|Banks - Regional
+HTLM|Specialty Retail
+KWY|Asset Management
+DAC|Marine Shipping
+NEXT|Oil & Gas Equipment & Services
+CREX|Software - Application
+HBAN|Banks - Regional
+HCMA|Shell Companies
+NEWP|Silver
+XNET|Software - Infrastructure
+STUB|Internet Content & Information
+AMPH|Drug Manufacturers - Specialty & Generic
+AKAN|Drug Manufacturers - Specialty & Generic
+USLM|Building Materials
+CWK|Real Estate Services
+PNR|Specialty Industrial Machinery
+LAUR|Education & Training Services
+YUMC|Restaurants
+IBKR|Capital Markets
+SCCO|Copper
+APRE|Biotechnology
+IDA|Utilities - Regulated Electric
+ENTA|Biotechnology
+IMA|Biotechnology
+DMAA|Shell Companies
+BCYC|Biotechnology
+HOPE|Banks - Regional
+FATN|Software - Infrastructure
+ANDE|Food Distribution
+PDCC|Asset Management
+PHOE|Engineering & Construction
+CEPS|Shell Companies
+TDUP|Internet Retail
+EOG|Oil & Gas E&P
+QS|Auto Parts
+MIND|Scientific & Technical Instruments
+CNA|Insurance - Property & Casualty
+CARS|Internet Content & Information
+KELYA|Staffing & Employment Services
+LFT|REIT - Mortgage
+LYG|Banks - Regional
+PSN|Information Technology Services
+IREN|Capital Markets
+AM|Oil & Gas Midstream
+KLRA|Biotechnology
+FLGT|Diagnostics & Research
+NRIM|Banks - Regional
+SVIA|Capital Markets
+FORM|Semiconductor Equipment & Materials
+SABS|Biotechnology
+HLP|Steel
+LCU|Copper
+SFD|Packaged Foods
+CACI|Information Technology Services
+ASTC|Scientific & Technical Instruments
+RBC|Tools & Accessories
+UVV|Tobacco
+HERZ|Asset Management
+INVE|Building Products & Equipment
+WDC|Computer Hardware
+BLZR|
+NDLS|Restaurants
+CTGG|
+PRI|Insurance - Life
+PAYC|Software - Application
+OLP|REIT - Diversified
+CIGL|Security & Protection Services
+OSS|Computer Hardware
+SPWH|Specialty Retail
+KODK|Specialty Business Services
+LINK|Electronic Components
+KEQU|Furnishings, Fixtures & Appliances
+ZM|Software - Application
+EXLS|Information Technology Services
+MICC|Packaged Foods
+SIND|Other Precious Metals & Mining
+NTSK|Software - Infrastructure
+FNB|Banks - Regional
+ANGO|Medical Instruments & Supplies
+INVA|Biotechnology
+CNXU|Biotechnology
+HELE|Household & Personal Products
+VTEX|Software - Application
+SCTX|Biotechnology
+PAAC|Shell Companies
+XGN|Diagnostics & Research
+NBTB|Banks - Regional
+ELAN|Drug Manufacturers - Specialty & Generic
+NNI|Credit Services
+FPS|Electrical Equipment & Parts
+LCUT|Furnishings, Fixtures & Appliances
+HTCR|Software - Application
+VSEC|Aerospace & Defense
+HONA|Aerospace & Defense
+RREV|Shell Companies
+GIBO|Internet Content & Information
+CIA|Insurance - Life
+SBGI|Broadcasting
+CAH|Medical Distribution
+SGRX|Information Technology Services
+UPC|Drug Manufacturers - Specialty & Generic
+KNSL|Insurance - Property & Casualty
+GPRK|Oil & Gas E&P
+SAFT|Insurance - Property & Casualty
+AMPX|Electrical Equipment & Parts
+FTH|Biotechnology
+PPHC|Consulting Services
+OFLX|Specialty Industrial Machinery
+KOD|Biotechnology
+AXNX|Engineering & Construction
+EMPD|Auto Manufacturers
+NMFCZ|
+APPS|Software - Application
+JOBY|Airports & Air Services
+MEDP|Diagnostics & Research
+NRIX|Biotechnology
+PRPO|Diagnostics & Research
+BXMT|REIT - Mortgage
+LPA|Real Estate - Development
+SMID|Building Materials
+ESS|REIT - Residential
+PENG|Information Technology Services
+SE|Internet Retail
+TENB|Software - Infrastructure
+FNKO|Leisure
+IMOS|Semiconductors
+LCNB|Banks - Regional
+PCT|Pollution & Treatment Controls
+PWP|Capital Markets
+DIOD|Semiconductors
+AZUL|Airlines
+CVX|Oil & Gas Integrated
+PAYS|Software - Infrastructure
+SYPR|Auto Parts
+CNXC|Information Technology Services
+SNPS|Software - Infrastructure
+KEYS|Scientific & Technical Instruments
+BUD|Beverages - Brewers
+EVC|Advertising Agencies
+ABLV|Specialty Retail
+E|Oil & Gas Integrated
+MANE|Biotechnology
+IONR|Other Industrial Metals & Mining
+FIP|Conglomerates
+MOBI|Medical Devices
+VLN|Semiconductors
+LPLA|Capital Markets
+KR|Grocery Stores
+EWTX|Biotechnology
+SLS|Biotechnology
+WMG|Entertainment
+MTDR|Oil & Gas E&P
+EPRX|Biotechnology
+DPC|Aerospace & Defense
+ANIK|Drug Manufacturers - Specialty & Generic
+COCH|Medical Devices
+DOW|Chemicals
+ODFL|Trucking
+STNE|Software - Infrastructure
+TDOC|Health Information Services
+STX|Computer Hardware
+CMCM|Internet Content & Information
+USEA|Marine Shipping
+SEER|Biotechnology
+BNC|Farm & Heavy Construction Machinery
+MWG|Rental & Leasing Services
+ADAG|Biotechnology
+DSAC|Shell Companies
+JMIA|Internet Retail
+LIMN|Biotechnology
+GHC|Conglomerates
+IEAG|Shell Companies
+ENTX|Biotechnology
+VERX|Software - Application
+ADT|Security & Protection Services
+RVSN|Railroads
+CAPL|Oil & Gas Refining & Marketing
+WVE|Biotechnology
+ADAMG|
+HURN|Consulting Services
+MSLE|Biotechnology
+RPT|REIT - Mortgage
+BTDR|Software - Application
+CRE|Specialty Business Services
+ODTX|Biotechnology
+AB|Asset Management
+CMC|Metal Fabrication
+SENS|Medical Devices
+CTO|REIT - Diversified
+NMRK|Real Estate Services
+GAUZ|Electronic Components
+BHC|Drug Manufacturers - Specialty & Generic
+HTO|Utilities - Regulated Water
+FC|Education & Training Services
+WHR|
+DGAC|
+CSGP|Real Estate Services
+ROST|Apparel Retail
+ENIC|Utilities - Renewable
+TGEN|Electrical Equipment & Parts
+VNO|REIT - Office
+TPET|Oil & Gas E&P
+LYCA|Biotechnology
+FISV|
+SNEX|Capital Markets
+ATLCZ|
+HUN|Chemicals
+CRT|Oil & Gas E&P
+VEEA|Information Technology Services
+SAM|Beverages - Brewers
+TGS|Oil & Gas Integrated
+MATW|Conglomerates
+IRWD|Drug Manufacturers - Specialty & Generic
+SQNS|Semiconductors
+ARTC|Shell Companies
+GASS|Marine Shipping
+COHU|Semiconductor Equipment & Materials
+NEWTI|
+SGML|Other Industrial Metals & Mining
+AIV|REIT - Residential
+DGX|Diagnostics & Research
+JAZZ|Biotechnology
+BAM|Asset Management
+SRI|Auto Parts
+KYTX|Biotechnology
+LNC|Insurance - Life
+JD|Internet Retail
+CNEY|Specialty Chemicals
+AIRT|Conglomerates
+WLKP|Chemicals
+TANH|Household & Personal Products
+BKV|Oil & Gas E&P
+GNLX|Biotechnology
+COLB|Banks - Regional
+RDNW|Auto & Truck Dealerships
+RXO|Trucking
+PM|Tobacco
+LQDA|Drug Manufacturers - Specialty & Generic
+MTC|Software - Application
+CTNM|Biotechnology
+RXRX|Biotechnology
+CMTG|REIT - Mortgage
+INTT|Semiconductor Equipment & Materials
+CYD|Auto Manufacturers
+AIRI|Aerospace & Defense
+AEMD|Medical Devices
+ZDAI|Trucking
+SFNC|Banks - Regional
+PFIS|Banks - Regional
+PEB|REIT - Hotel & Motel
+CTRI|Utilities - Regulated Gas
+HLMN|Tools & Accessories
+SEV|
+ENB|Oil & Gas Midstream
+BGS|Packaged Foods
+NAGE|Packaged Foods
+EDU|Education & Training Services
+WDH|Insurance Brokers
+APT|Building Products & Equipment
+MDXG|Biotechnology
+BLUW|
+HTT|Credit Services
+FMX|Beverages - Brewers
+BMY|Drug Manufacturers - General
+FIEE|Communication Equipment
+FDMM|Shell Companies
+CTRM|Marine Shipping
+A|Diagnostics & Research
+DCH|Auto Parts
+CLH|Waste Management
+FNV|Gold
+GTIM|Restaurants
+INN|REIT - Hotel & Motel
+MLKN|Furnishings, Fixtures & Appliances
+BOLD|Biotechnology
+PPG|Specialty Chemicals
+DIT|
+FRPT|Packaged Foods
+CYH|Medical Care Facilities
+LFVN|Packaged Foods
+TWLV|
+SENEA|Packaged Foods
+CPF|Banks - Regional
+CRM|Software - Application
+EYE|Specialty Retail
+FVN|Shell Companies
+CBK|Banks - Regional
+AIG|Insurance - Diversified
+ADM|Farm Products
+SPRB|Biotechnology
+UEIC|Consumer Electronics
+FF|Specialty Chemicals
+ZYBT|Drug Manufacturers - Specialty & Generic
+PB|Banks - Regional
+CVLG|Trucking
+AMT|REIT - Specialty
+KMI|Oil & Gas Midstream
+OI|Packaging & Containers
+SCL|Specialty Chemicals
+RHI|Staffing & Employment Services
+ABG|Auto & Truck Dealerships
+LSAK|Software - Infrastructure
+VIR|Biotechnology
+KMB|Household & Personal Products
+TFX|Medical Instruments & Supplies
+TSSI|Information Technology Services
+VIOT|Furnishings, Fixtures & Appliances
+MQ|Software - Infrastructure
+XYL|Specialty Industrial Machinery
+ARE|REIT - Office
+FGC|Asset Management
+AEBI|Farm & Heavy Construction Machinery
+WDFC|Specialty Chemicals
+RMCO|Asset Management
+NG|Gold
+BWB|Banks - Regional
+GAME|Electronic Gaming & Multimedia
+MPC|Oil & Gas Refining & Marketing
+ZIP|Internet Content & Information
+MWC|Auto Parts
+CL|Household & Personal Products
+ABCB|Banks - Regional
+EVAX|Biotechnology
+ATR|Medical Instruments & Supplies
+KC|Software - Application
+SOUL|
+EGAN|Software - Application
+HIG|Insurance - Diversified
+RNAC|Biotechnology
+KEYY|Shell Companies
+ORMP|Biotechnology
+CBU|Banks - Regional
+QNST|Advertising Agencies
+RRR|Resorts & Casinos
+OSCR|Healthcare Plans
+LSE|Oil & Gas Equipment & Services
+DEI|REIT - Office
+HHS|Conglomerates
+AFYA|Education & Training Services
+VIPS|Internet Retail
+CLYD|Biotechnology
+AMAT|Semiconductor Equipment & Materials
+CMBT|Oil & Gas Midstream
+CENT|Packaged Foods
+CTOS|Rental & Leasing Services
+SFWL|Integrated Freight & Logistics
+CNNE|Restaurants
+LKQ|Auto Parts
+INEO|Auto Parts
+UMC|Semiconductors
+INIO|Specialty Industrial Machinery
+BSBK|Banks - Regional
+VOXR|Other Precious Metals & Mining
+VRNS|Software - Infrastructure
+ALMS|Biotechnology
+BRT|REIT - Residential
+LH|Diagnostics & Research
+PPL|Utilities - Regulated Electric
+TRGP|Oil & Gas Midstream
+CORT|Biotechnology
+CHCI|Real Estate Services
+PHVS|Biotechnology
+QNBC|Banks - Regional
+Q|Semiconductor Equipment & Materials
+IBEX|Information Technology Services
+PTON|Leisure
+AZZ|Specialty Business Services
+NVT|Electrical Equipment & Parts
+VMAR|Recreational Vehicles
+CADL|Biotechnology
+STLN|Medical Care Facilities
+LBRT|Oil & Gas Equipment & Services
+SBET|Capital Markets
+KYIV|Telecom Services
+AHR|REIT - Healthcare Facilities
+FOXA|Entertainment
+LFTO|Advertising Agencies
+NGNE|Biotechnology
+AVNT|Specialty Chemicals
+BWLP|Oil & Gas Midstream
+GAIA|Entertainment
+MTR|Oil & Gas E&P
+LSPD|Software - Application
+TLK|Telecom Services
+GIL|Apparel Manufacturing
+RGA|Insurance - Reinsurance
+OLN|Chemicals
+NWS|Entertainment
+SSYS|Computer Hardware
+NJR|Utilities - Regulated Gas
+TXG|Health Information Services
+GRDN|Medical Care Facilities
+APXT|Shell Companies
+EZGO|Recreational Vehicles
+PESI|Waste Management
+MTCH|Internet Content & Information
+ILMN|Diagnostics & Research
+TXT|Aerospace & Defense
+CHKP|Software - Infrastructure
+CFFI|Banks - Regional
+VICR|Electronic Components
+LPBB|
+CCLD|Health Information Services
+FAC|Electrical Equipment & Parts
+EQIX|REIT - Specialty
+LPTH|Electronic Components
+MATH|
+NICE|Software - Application
+VALU|Financial Data & Stock Exchanges
+MDBH|Capital Markets
+NVO|Drug Manufacturers - General
+CRWV|Software - Infrastructure
+CLRO|Communication Equipment
+ULS|Specialty Business Services
+UZX|Internet Retail
+TW|Capital Markets
+FBRT|REIT - Mortgage
+PK|REIT - Hotel & Motel
+CCS|Real Estate - Development
+ORRF|Banks - Regional
+OPRA|Internet Content & Information
+AUUD|Software - Application
+BHFAL|
+RILYT|
+FDS|Financial Data & Stock Exchanges
+ECHO|Telecom Services
+LUNR|Aerospace & Defense
+LYFT|Software - Application
+BTSG|Health Information Services
+NTH|Other Industrial Metals & Mining
+XPEL|Auto Parts
+AIT|Industrial Distribution
+GNLN|Tobacco
+MLM|Building Materials
+AMRX|Drug Manufacturers - Specialty & Generic
+MDGL|Biotechnology
+HGTY|Insurance - Property & Casualty
+EXPE|Travel Services
+LCID|Auto Manufacturers
+AIZ|Insurance - Property & Casualty
+GRVY|Electronic Gaming & Multimedia
+KRC|REIT - Office
+TRDA|Biotechnology
+XHLD|Broadcasting
+RS|Steel
+AMTM|Specialty Business Services
+ASO|Specialty Retail
+KFFB|Banks - Regional
+SWAG|Advertising Agencies
+LSTA|Biotechnology
+IMAX|Entertainment
+BSM|Oil & Gas E&P
+TJX|Apparel Retail
+HUBS|Software - Application
+SBFM|Drug Manufacturers - Specialty & Generic
+FSLY|Software - Application
+FLEX|Electronic Components
+SATL|Aerospace & Defense
+TFIN|Banks - Regional
+SUZ|Paper & Paper Products
+HKPD|Medical Distribution
+DSGN|Biotechnology
+HRL|Packaged Foods
+NVS|Drug Manufacturers - General
+BHFAO|Insurance - Life
+MAT|Leisure
+ZSTK|Asset Management
+B|Gold
+CPSH|Electronic Components
+PFSI|Mortgage Finance
+AMRC|Engineering & Construction
+IDYA|Biotechnology
+PCTY|Software - Application
+GAIN|Asset Management
+ATEX|Telecom Services
+VZ|Telecom Services
+BLNK|Engineering & Construction
+HSCS|Medical Devices
+PXS|Oil & Gas Midstream
+GILT|Communication Equipment
+ALMU|Semiconductors
+STLA|Auto Manufacturers
+APLE|REIT - Hotel & Motel
+OVV|Oil & Gas E&P
+TLS|Software - Infrastructure
+LGL|Scientific & Technical Instruments
+TME|Internet Content & Information
+NPB|Banks - Regional
+NIC|Banks - Regional
+GFS|Semiconductors
+MESH|Shell Companies
+CHY|Asset Management
+MTRI|Biotechnology
+STTK|Biotechnology
+MPAA|Auto Parts
+FUL|Specialty Chemicals
+PACH|Shell Companies
+RMTX|Biotechnology
+SUNC|Oil & Gas Midstream
+ELMD|Medical Devices
+CMCO|Farm & Heavy Construction Machinery
+DEA|REIT - Office
+PONO|Shell Companies
+LPX|Building Products & Equipment
+LTGO|Biotechnology
+APD|Specialty Chemicals
+PZZA|Restaurants
+TRUP|Insurance - Property & Casualty
+CMND|Biotechnology
+CVBF|Banks - Regional
+SAC|
+RCKT|Biotechnology
+EXPD|Integrated Freight & Logistics
+YPF|Oil & Gas Integrated
+AGBK|Banks - Regional
+SY|Health Information Services
+ARTV|Biotechnology
+LITB|Internet Retail
+ARCT|Biotechnology
+MAKO|Gold
+OFIX|Medical Devices
+SANA|Biotechnology
+PFG|Asset Management
+UP|Airports & Air Services
+XZO|Insurance - Diversified
+SPIR|Specialty Business Services
+OXLC|Asset Management
+HII|Aerospace & Defense
+AVGO|Semiconductors
+BGSF|Staffing & Employment Services
+KMTS|Medical Instruments & Supplies
+RIVN|Auto Manufacturers
+WBX|Electrical Equipment & Parts
+HBIO|Medical Instruments & Supplies
+RYOJ|Consulting Services
+FVRR|Internet Content & Information
+IIIV|Software - Infrastructure
+CWT|Utilities - Regulated Water
+MTEX|Food Distribution
+CHE|Medical Care Facilities
+LOB|Banks - Regional
+CYPH|Asset Management
+CTEV|Health Information Services
+TLN|Utilities - Independent Power Producers
+BKNG|Travel Services
+MNSBP|Banks - Regional
+CHSN|Restaurants
+KMPR|Insurance - Property & Casualty
+HUBG|Integrated Freight & Logistics
+LKFN|Banks - Regional
+SEI|Oil & Gas Equipment & Services
+CTSO|Medical Devices
+DLR|REIT - Specialty
+LFUS|Electronic Components
+KYMR|Biotechnology
+ARTNA|Utilities - Regulated Water
+OIM|
+FRST|Banks - Regional
+NRC|Health Information Services
+WNC|Farm & Heavy Construction Machinery
+PLGO|Insurance - Diversified
+ELPC|Utilities - Regulated Electric
+ROP|Software - Application
+TRT|Semiconductor Equipment & Materials
+NTGR|Communication Equipment
+PDS|Oil & Gas Drilling
+LNN|Farm & Heavy Construction Machinery
+LRN|Education & Training Services
+MCBS|Banks - Regional
+AAON|Building Products & Equipment
+RVMD|Biotechnology
+APUR|Shell Companies
+WABC|Banks - Regional
+CACC|Credit Services
+ENVA|Credit Services
+DKL|Oil & Gas Refining & Marketing
+AVBH|Banks - Regional
+TTEC|Information Technology Services
+BATRK|Entertainment
+GSM|Other Industrial Metals & Mining
+TMS|Financial Conglomerates
+ALK|Airlines
+PHAT|Biotechnology
+USCB|Banks - Regional
+IMMX|Biotechnology
+TKR|Tools & Accessories
+INBX|Biotechnology
+FEDU|
+NGVT|Specialty Chemicals
+TVA|Shell Companies
+GOOD|REIT - Diversified
+COHN|Capital Markets
+ARDT|Medical Care Facilities
+CRDO|Semiconductors
+NXTS|Agricultural Inputs
+WPC|REIT - Diversified
+BWIV|Shell Companies
+MARA|Capital Markets
+INVX|Oil & Gas Equipment & Services
+COIN|Financial Data & Stock Exchanges
+BLBD|Farm & Heavy Construction Machinery
+EARN|Asset Management
+RTSN|Biotechnology
+MLI|Metal Fabrication
+COLL|Drug Manufacturers - Specialty & Generic
+ARHS|Specialty Retail
+SJT|Oil & Gas E&P
+BCSF|Asset Management
+NPT|Specialty Retail
+CBLL|Medical Devices
+CHOW|Software - Infrastructure
+TTRX|Biotechnology
+FTI|Oil & Gas Equipment & Services
+AMRN|Drug Manufacturers - General
+CCK|Packaging & Containers
+CURX|Biotechnology
+APO|Asset Management
+VMC|Building Materials
+FCAP|Banks - Regional
+AMCR|Packaging & Containers
+SHC|Diagnostics & Research
+TRMK|Banks - Regional
+AEAQ|Shell Companies
+CCEC|Marine Shipping
+FHI|Asset Management
+BESS|Utilities - Renewable
+PAL|Integrated Freight & Logistics
+FIVN|Software - Infrastructure
+CNL|Gold
+WTI|Oil & Gas E&P
+FA|Specialty Business Services
+RY|Banks - Diversified
+IP|Packaging & Containers
+LANV|Luxury Goods
+CNOB|Banks - Regional
+GSBD|Asset Management
+WAL|Banks - Regional
+TRC|Conglomerates
+SERA|Medical Devices
+GRNQ|Consulting Services
+QNT|Software - Application
+TPVG|Asset Management
+JEF|Capital Markets
+TTD|Advertising Agencies
+FRSH|Software - Application
+CHMI|REIT - Mortgage
+TNC|Specialty Industrial Machinery
+JCSE|Specialty Industrial Machinery
+NIKI|Biotechnology
+PAR|Software - Application
+FRPH|Real Estate Services
+EDIT|Biotechnology
+RJF|Asset Management
+EE|Oil & Gas Midstream
+GBDC|Asset Management
+VSA|Education & Training Services
+BPYPN|Real Estate Services
+SLQT|Insurance Brokers
+SYF|Credit Services
+MBINN|Banks - Regional
+CORZ|Software - Infrastructure
+IOND|Capital Markets
+PTGX|Biotechnology
+FULTP|Banks - Regional
+SGLD|Gold
+ETN|Specialty Industrial Machinery
+GPC|Auto Parts
+FTNT|Software - Infrastructure
+ONCH|Shell Companies
+ZTS|Drug Manufacturers - Specialty & Generic
+KTCC|Computer Hardware
+METCI|
+HRI|Rental & Leasing Services
+TPG|Asset Management
+PALI|Biotechnology
+BUR|Asset Management
+MATX|Marine Shipping
+BVN|Other Precious Metals & Mining
+FSI|Specialty Chemicals
+TACO|Shell Companies
+LGIH|Residential Construction
+MEI|Electronic Components
+APEI|Education & Training Services
+NREF|REIT - Mortgage
+VSXY|Apparel Retail
+ADAMO|
+DAVE|Software - Application
+PEG|Utilities - Regulated Electric
+GME|Specialty Retail
+MGLD|Asset Management
+ACM|Engineering & Construction
+BRBI|Capital Markets
+SCWO|Pollution & Treatment Controls
+CAKE|Restaurants
+PVH|Apparel Manufacturing
+MRVI|Biotechnology
+TSN|Farm Products
+NOW|Software - Application
+MSFT|Software - Infrastructure
+HSAI|Auto Parts
+NB|Other Industrial Metals & Mining
+NC|Thermal Coal
+BBY|Specialty Retail
+VCRE|Biotechnology
+SGP|Biotechnology
+LTM|Airlines
+OPFI|Credit Services
+AOS|Specialty Industrial Machinery
+NWG|Banks - Regional
+REAX|Real Estate Services
+FCUV|Scientific & Technical Instruments
+UPS|Integrated Freight & Logistics
+BYRN|Aerospace & Defense
+ENTG|Semiconductor Equipment & Materials
+SBFG|Banks - Regional
+ACOG|Biotechnology
+PD|Software - Application
+TER|Semiconductor Equipment & Materials
+GNL|REIT - Diversified
+BRBS|Banks - Regional
+PRCT|Medical Devices
+CXDO|Telecom Services
+ALPS|
+BCPC|Specialty Chemicals
+O|REIT - Retail
+UAN|Agricultural Inputs
+TS|Oil & Gas Equipment & Services
+AGYS|Software - Application
+SONM|Software - Infrastructure
+ALHC|Healthcare Plans
+PDYN|Software - Infrastructure
+TNON|Medical Devices
+WSTN|
+ITG|Engineering & Construction
+NRG|Utilities - Independent Power Producers
+IPAR|Household & Personal Products
+MPLX|Oil & Gas Midstream
+BBSI|Staffing & Employment Services
+ACNB|Banks - Regional
+BANC|Banks - Regional
+AGIO|Biotechnology
+SMP|Auto Parts
+PAYX|Software - Application
+CHYM|Software - Application
+DGNX|Software - Application
+UPBD|Software - Application
+TP|Software - Infrastructure
+TAYD|Specialty Industrial Machinery
+GIC|Industrial Distribution
+JILL|Apparel Retail
+NWGL|Lumber & Wood Production
+RSI|Gambling
+GOW|Oil & Gas Equipment & Services
+XBIT|Biotechnology
+GT|Auto Parts
+BCH|Banks - Regional
+ISOU|Uranium
+ALAB|Semiconductors
+UTHR|Drug Manufacturers - Specialty & Generic
+HCM|Drug Manufacturers - Specialty & Generic
+KFRC|Staffing & Employment Services
+WEST|Packaged Foods
+TLRY|Drug Manufacturers - Specialty & Generic
+LEN|Residential Construction
+ACR|REIT - Mortgage
+JWEL|Internet Retail
+ADAC|Shell Companies
+HITI|Pharmaceutical Retailers
+MESO|Biotechnology
+VHCP|Shell Companies
+PLD|REIT - Industrial
+MRCY|Aerospace & Defense
+TU|Telecom Services
+DK|Oil & Gas Refining & Marketing
+ARLO|Building Products & Equipment
+PAA|Oil & Gas Midstream
+TCMD|Medical Devices
+SPTX|Biotechnology
+PECE|Shell Companies
+OBIO|Biotechnology
+SRZN|Biotechnology
+TIL|Biotechnology
+GTLB|Software - Infrastructure
+FVR|REIT - Diversified
+PBA|Oil & Gas Midstream
+AMD|Semiconductors
+NX|Building Products & Equipment
+CGNX|Scientific & Technical Instruments
+CMCT|REIT - Office
+SPHL|Residential Construction
+SHBI|Banks - Regional
+XPO|Trucking
+RECT|Specialty Retail
+ASH|Specialty Chemicals
+MRT|Software - Application
+VRCA|Biotechnology
+NSRX|Drug Manufacturers - General
+XCUR|Biotechnology
+CAAS|Auto Parts
+JRVR|Insurance - Specialty
+GOOGL|Internet Content & Information
+BGSI|Auto & Truck Dealerships
+FTFT|Software - Application
+CALX|Software - Infrastructure
+AEXA|Shell Companies
+JBI|Building Products & Equipment
+ORCL|Software - Infrastructure
+GTEN|Shell Companies
+SIFY|Telecom Services
+RRC|Oil & Gas E&P
+RSKD|Software - Application
+CMG|Restaurants
+FAST|Industrial Distribution
+CW|Aerospace & Defense
+BALY|Resorts & Casinos
+GABC|Banks - Regional
+CSV|Personal Services
+BVS|Medical Devices
+NOC|Aerospace & Defense
+ELAB|Biotechnology
+SORA|Luxury Goods
+IBN|Banks - Regional
+JDZG|Education & Training Services
+EVLV|Security & Protection Services
+ZIM|Marine Shipping
+STRR|Staffing & Employment Services
+TMCI|Medical Devices
+COYA|Biotechnology
+IOR|
+ITIC|Insurance - Specialty
+BOSC|Communication Equipment
+GFR|Oil & Gas E&P
+IRTC|Medical Devices
+AMBP|Packaging & Containers
+BDSX|Diagnostics & Research
+ESP|Electrical Equipment & Parts
+BILI|Internet Content & Information
+NKTX|
+CIVB|Banks - Regional
+BKR|Oil & Gas Equipment & Services
+FTDR|Personal Services
+VECO|Semiconductor Equipment & Materials
+PFSA|Medical Devices
+BKTI|Communication Equipment
+RYZ|Metal Fabrication
+DOV|Specialty Industrial Machinery
+NXGL|Medical Instruments & Supplies
+SNN|Medical Devices
+AAC|Shell Companies
+KYNB|Biotechnology
+ELOX|Biotechnology
+APAM|Asset Management
+HAVA|
+BLMN|Restaurants
+VITL|Farm Products
+TTC|Tools & Accessories
+BLTE|Biotechnology
+TDAC|Shell Companies
+GL|Insurance - Life
+CHRN|Information Technology Services
+CNXN|Electronics & Computer Distribution
+FDSB|Banks - Regional
+STIM|Medical Devices
+WULF|Capital Markets
+SEDG|Solar
+OXLCG|
+SMA|REIT - Industrial
+OKUR|Biotechnology
+ALRS|Banks - Regional
+BIAF|Diagnostics & Research
+CCEP|Beverages - Non-Alcoholic
+AGX|Engineering & Construction
+DTIL|Biotechnology
+ACGC|Shell Companies
+FANG|Oil & Gas E&P
+SER|Biotechnology
+DBX|Software - Infrastructure
+STAA|Medical Instruments & Supplies
+BWEN|Specialty Industrial Machinery
+PTRN|Software - Application
+ICHR|Semiconductor Equipment & Materials
+ALLY|Credit Services
+UVSP|Banks - Regional
+DNN|Uranium
+BH|Restaurants
+ESQ|Banks - Regional
+CWBC|Banks - Regional
+JYNT|Medical Care Facilities
+GIII|Apparel Manufacturing
+NSSC|Security & Protection Services
+DC|Gold
+PJT|Capital Markets
+OHAC|Shell Companies
+CPRI|Luxury Goods
+FWRG|Restaurants
+GURE|Chemicals
+MCO|Financial Data & Stock Exchanges
+KT|Telecom Services
+NHI|REIT - Healthcare Facilities
+MRAM|Semiconductors
+LTBR|Electrical Equipment & Parts
+CUVL|Biotechnology
+JOE|Real Estate - Diversified
+MDT|Medical Devices
+CMCL|Gold
+SMBC|Banks - Regional
+BARK|Specialty Retail
+GSRF|
+ATCX|
+CGO|Asset Management
+TSLX|Asset Management
+COFS|Banks - Regional
+CLBK|Banks - Regional
+MFC|Insurance - Life
+AEI|Real Estate - Development
+GTN|Broadcasting
+VLRS|Airlines
+AUGO|Gold
+SNWV|Medical Devices
+SMXT|Solar
+USAR|Other Industrial Metals & Mining
+COP|Oil & Gas E&P
+GRPN|Internet Content & Information
+HQ|Software - Infrastructure
+BLSM|Biotechnology
+IA|Aerospace & Defense
+PROK|Biotechnology
+JCTC|Lumber & Wood Production
+BURL|Apparel Retail
+REVB|Biotechnology
+BNAI|Software - Infrastructure
+JFIN|Credit Services
+XPRO|Oil & Gas Equipment & Services
+ASTH|Medical Care Facilities
+TT|Building Products & Equipment
+INVZ|Auto Parts
+NXRT|REIT - Residential
+MDLZ|Confectioners
+SIM|Steel
+AKAM|Software - Infrastructure
+WWB|Biotechnology
+BRLT|Luxury Goods
+FBP|Banks - Regional
+ASB|Banks - Regional
+MTAK|Shell Companies
+CHPT|Specialty Retail
+BLK|Asset Management
+RCBC|Banks - Regional
+ENHA|Packaged Foods
+VRA|Footwear & Accessories
+SPRY|Biotechnology
+PLSM|
+OIO|Waste Management
+WPP|Advertising Agencies
+RRBI|Banks - Regional
+LEU|Uranium
+LI|Auto Manufacturers
+CSCO|Communication Equipment
+GEL|Oil & Gas Midstream
+ALMR|Medical Devices
+PAC|Airports & Air Services
+FTV|Scientific & Technical Instruments
+BXSL|Asset Management
+BULL|Software - Application
+PLAY|Leisure
+GENB|Biotechnology
+PEPG|Biotechnology
+LBTYA|Telecom Services
+ASYS|Semiconductor Equipment & Materials
+OPNW|Information Technology Services
+CSTL|Diagnostics & Research
+PLTK|Electronic Gaming & Multimedia
+GROY|Gold
+RMR|Real Estate Services
+ICLR|Diagnostics & Research
+XRN|REIT - Healthcare Facilities
+BLZE|Software - Infrastructure
+CRK|Oil & Gas E&P
+MSDL|Asset Management
+DLB|Specialty Business Services
+WHF|
+AMIX|Medical Devices
+TZOO|Internet Content & Information
+CRVS|Biotechnology
+ESRT|REIT - Diversified
+OBTC|
+UIS|Information Technology Services
+SOLS|Specialty Chemicals
+SCOR|Software - Application
+TTI|Oil & Gas Equipment & Services
+SIEB|Capital Markets
+SSL|Specialty Chemicals
+RGS|Personal Services
+ANET|Computer Hardware
+AAUC|Gold
+TIGO|Telecom Services
+VOD|Telecom Services
+GTE|Oil & Gas E&P
+DHCNI|
+FWRD|Integrated Freight & Logistics
+LGN|Engineering & Construction
+HUDI|Steel
+NXDR|Internet Content & Information
+IEX|Specialty Industrial Machinery
+DRUG|Biotechnology
+PAVM|Medical Devices
+LU|Credit Services
+AVZO|Biotechnology
+MYX|Shell Companies
+EGY|Oil & Gas E&P
+AUDC|Communication Equipment
+EQ|Biotechnology
+VERU|Biotechnology
+CROX|Footwear & Accessories
+CGABL|
+SWIM|Building Products & Equipment
+PCOR|Software - Application
+ASTL|Steel
+KTB|Apparel Manufacturing
+DGICA|Insurance - Property & Casualty
+SRPT|Biotechnology
+EPSN|Oil & Gas E&P
+RIOT|Capital Markets
+RH|Specialty Retail
+DTSS|Software - Infrastructure
+VOGX|Biotechnology
+GEMI|Capital Markets
+APXC|Other Industrial Metals & Mining
+NNBR|Conglomerates
+WDS|Oil & Gas E&P
+AMG|Asset Management
+CBRS|Semiconductors
+ZKIN|Steel
+FIRY|Electronic Gaming & Multimedia
+GAP|Apparel Retail
+WD|Mortgage Finance
+BLDP|Electrical Equipment & Parts
+MAMA|Packaged Foods
+BTU|Thermal Coal
+AUNA|Medical Care Facilities
+WNEB|Banks - Regional
+CXT|Specialty Industrial Machinery
+GRAB|Software - Application
+LMB|Building Products & Equipment
+RDN|Insurance - Specialty
+CBT|Specialty Chemicals
+KLC|Education & Training Services
+MNOV|Biotechnology
+XCH|Electrical Equipment & Parts
+CGON|Biotechnology
+SHW|Specialty Chemicals
+BP|Oil & Gas Integrated
+ENPH|Solar
+FULT|Banks - Regional
+ANIP|Drug Manufacturers - Specialty & Generic
+NPK|Aerospace & Defense
+CCBG|Banks - Regional
+GTM|Software - Application
+XFOR|Biotechnology
+SSII|Medical Devices
+LAKE|Apparel Manufacturing
+REAL|Luxury Goods
+SYY|Food Distribution
+LYB|Specialty Chemicals
+ALVO|Drug Manufacturers - Specialty & Generic
+HBM|Copper
+ABVC|Biotechnology
+AESI|Oil & Gas Equipment & Services
+KFY|Staffing & Employment Services
+BHVN|Biotechnology
+SNX|Electronics & Computer Distribution
+ACB|Drug Manufacturers - Specialty & Generic
+AVAH|Medical Care Facilities
+PBH|Drug Manufacturers - Specialty & Generic
+RHLD|Specialty Business Services
+TTEK|Engineering & Construction
+INTR|Banks - Regional
+TCBS|Banks - Regional
+SKYE|
+GGG|Specialty Industrial Machinery
+MOLN|Biotechnology
+ALAR|Software - Infrastructure
+BRCC|Packaged Foods
+MTA|Other Precious Metals & Mining
+WH|Lodging
+BWBBP|Banks - Regional
+TSAT|Communication Equipment
+GLP|Oil & Gas Midstream
+DTM|Oil & Gas Midstream
+MAC|REIT - Retail
+ALL|Insurance - Property & Casualty
+CASY|Specialty Retail
+SF|Capital Markets
+EDN|Utilities - Regulated Electric
+USNA|Packaged Foods
+IVR|REIT - Mortgage
+STE|Medical Devices
+CEVA|Semiconductors
+ENR|Electrical Equipment & Parts
+CYAB|Software - Infrastructure
+NEN|Real Estate Services
+YAAS|Software - Application
+CSIQ|Solar
+ADVB|Diagnostics & Research
+ALEC|Biotechnology
+MRTN|Trucking
+PPC|Packaged Foods
+ZSQR|Software - Infrastructure
+CITR|Specialty Chemicals
+FOIL|Electrical Equipment & Parts
+NOMD|Packaged Foods
+PACB|Medical Devices
+MNRO|Auto Parts
+SSD|Lumber & Wood Production
+MNST|Beverages - Non-Alcoholic
+EG|Insurance - Reinsurance
+MUFG|Banks - Diversified
+PAMT|Trucking
+CNF|Mortgage Finance
+ATS|Specialty Industrial Machinery
+LINC|Education & Training Services
+CNR|Thermal Coal
+COSO|Banks - Regional
+MCRI|Resorts & Casinos
+QNRX|Biotechnology
+SLI|
+REED|Beverages - Non-Alcoholic
+ASR|Airports & Air Services
+REG|REIT - Retail
+UFPT|Medical Devices
+CF|Agricultural Inputs
+RYM|Tobacco
+NAVI|Credit Services
+VECA|
+CRBP|Biotechnology
+BBCI|Software - Infrastructure
+IVT|REIT - Retail
+STNG|Oil & Gas Midstream
+BIOA|Drug Manufacturers - Specialty & Generic
+WMS|Building Products & Equipment
+HXL|Aerospace & Defense
+HSHP|Marine Shipping
+WLTH|Software - Application
+CAL|Apparel Retail
+OPI|REIT - Office
+OGS|Utilities - Regulated Gas
+ADEA|Software - Application
+AMTD|Asset Management
+FOA|Credit Services
+MS|Capital Markets
+RAND|Asset Management
+WY|REIT - Specialty
+SGMT|Biotechnology
+TXN|Semiconductors
+BSIN|Oil & Gas E&P
+WSM|Specialty Retail
+EXP|Building Materials
+APH|Electronic Components
+BANR|Banks - Regional
+CDLR|Engineering & Construction
+SIMA|Shell Companies
+TEO|Telecom Services
+GBCI|Banks - Regional
+INTU|Software - Application
+ONL|REIT - Office
+ILAG|Building Products & Equipment
+IVAI|Asset Management
+XIFR|Utilities - Renewable
+XRAY|Medical Instruments & Supplies
+PECO|REIT - Retail
+MAGN|Household & Personal Products
+WLY|Publishing
+SKWD|Insurance - Property & Casualty
+BRC|Security & Protection Services
+DAO|Education & Training Services
+ABBV|Drug Manufacturers - General
+HWC|Banks - Regional
+KTOS|Aerospace & Defense
+LCII|Recreational Vehicles
+ONB|Banks - Regional
+MIDD|Specialty Industrial Machinery
+MLP|Real Estate Services
+RCKY|Footwear & Accessories
+FRO|Oil & Gas Midstream
+SMCI|Computer Hardware
+OMC|Advertising Agencies
+SPH|Utilities - Regulated Gas
+ITRG|Gold
+OPEN|
+AGL|Medical Care Facilities
+ALM|Other Industrial Metals & Mining
+FENC|Biotechnology
+SMX|Specialty Business Services
+CCJ|Uranium
+BFH|Credit Services
+DPRO|Aerospace & Defense
+DXCM|Medical Devices
+RDCM|Telecom Services
+III|Information Technology Services
+LUV|Airlines
+PBI|Integrated Freight & Logistics
+ECL|Specialty Chemicals
+RPM|Specialty Chemicals
+NBIS|Internet Content & Information
+ULCC|Airlines
+OM|Medical Devices
+GIXI|Software - Infrastructure
+MSAI|Electronic Components
+ARVN|Biotechnology
+KRMN|Aerospace & Defense
+DHT|Oil & Gas Midstream
+FN|Electronic Components
+CIB|Banks - Regional
+ACCO|Business Equipment & Supplies
+PINE|REIT - Retail
+NFE|Oil & Gas Midstream
+DPZ|Restaurants
+ESTC|Software - Application
+BHFAN|Insurance - Life
+INSP|Medical Devices
+YSWY|Grocery Stores
+PRKS|Leisure
+PRIM|Engineering & Construction
+EEIQ|Education & Training Services
+LANDO|REIT - Specialty
+LNZA|Waste Management
+CGEM|Biotechnology
+CX|Building Materials
+SMG|Agricultural Inputs
+DMLP|Oil & Gas E&P
+BID|Shell Companies
+RNST|Banks - Regional
+IZEA|Advertising Agencies
+WRLD|Credit Services
+DQ|Semiconductor Equipment & Materials
+FSBC|Banks - Regional
+HAFN|Marine Shipping
+BRAI|Computer Hardware
+BW|Specialty Industrial Machinery
+ROLR|Gambling
+INBKZ|
+SLGN|Packaging & Containers
+CSTM|Aluminum
+PXED|Education & Training Services
+CR|Specialty Industrial Machinery
+VYGR|Biotechnology
+TSM|Semiconductors
+SGHT|Medical Devices
+RICK|Restaurants
+SIBN|Medical Devices
+COOK|Furnishings, Fixtures & Appliances
+RDW|Aerospace & Defense
+RHP|REIT - Hotel & Motel
+RSSS|Software - Application
+ALH|Furnishings, Fixtures & Appliances
+ESNT|Insurance - Specialty
+GDDY|Software - Infrastructure
+MGNX|Biotechnology
+TEL|Electronic Components
+JBS|Packaged Foods
+YCY|Shell Companies
+USPH|Medical Care Facilities
+NBTX|Biotechnology
+VPG|Scientific & Technical Instruments
+FCBC|Banks - Regional
+XLO|Biotechnology
+SSMR|Other Industrial Metals & Mining
+AN|Auto & Truck Dealerships
+FUNC|Banks - Regional
+HTLD|Trucking
+BIXI|Shell Companies
+FLYW|Software - Infrastructure
+ZTO|Integrated Freight & Logistics
+TREO|Other Industrial Metals & Mining
+HON|Conglomerates
+OLED|Electronic Components
+OTAI|Shell Companies
+HOWL|
+RIGL|Biotechnology
+TDWD|
+ODYS|Scientific & Technical Instruments
+VFF|Farm Products
+SYNA|Semiconductors
+SWVL|Railroads
+LYEL|Biotechnology
+CAG|Packaged Foods
+TLX|Biotechnology
+MAR|Lodging
+VELO|Computer Hardware
+GO|Grocery Stores
+GOGO|Telecom Services
+BTQ|Software - Infrastructure
+RTB|Software - Application
+APUS|Drug Manufacturers - Specialty & Generic
+RLMD|Biotechnology
+TTMI|Electronic Components
+NPAC|Shell Companies
+LONA|Biotechnology
+CRH|Building Materials
+STRT|Auto Parts
+PDEX|Medical Instruments & Supplies
+SUI|REIT - Residential
+EVH|Health Information Services
+MOS|Agricultural Inputs
+NABL|Information Technology Services
+ATAT|Lodging
+WMK|Grocery Stores
+AEO|Apparel Retail
+MCHPP|Semiconductors
+SONO|Consumer Electronics
+BMNR|Capital Markets
+SKHY|Semiconductors
+PSNY|Auto Manufacturers
+RPC|Asset Management
+MET|Insurance - Life
+COLM|Apparel Manufacturing
+DOO|Recreational Vehicles
+PEBO|Banks - Regional
+CGBD|Asset Management
+NVRI|Waste Management
+CLB|Oil & Gas Equipment & Services
+SWRD|Credit Services
+SUN|Oil & Gas Refining & Marketing
+FKWL|Communication Equipment
+ASTS|Communication Equipment
+YB|Software - Application
+TPB|Tobacco
+RACV|Shell Companies
+DDC|Packaged Foods
+QSI|Medical Devices
+PRK|Banks - Regional
+BDC|Communication Equipment
+LITE|Communication Equipment
+BSP|Software - Application
+ANGX|Entertainment
+TRXB|Biotechnology
+NVEC|Semiconductors
+AXS|Insurance - Specialty
+PRMB|Beverages - Non-Alcoholic
+SGC|Apparel Manufacturing
+TLSI|Medical Devices
+ANGI|Internet Content & Information
+IDR|Gold
+AMN|Medical Care Facilities
+KWR|Specialty Chemicals
+TXR|Gold
+SXI|Specialty Industrial Machinery
+SMTI|Medical Instruments & Supplies
+FISN|Specialty Industrial Machinery
+RMIX|Building Materials
+CHWM|Other Industrial Metals & Mining
+BFST|Banks - Regional
+QTRX|Medical Devices
+VIVS|Biotechnology
+KMDA|Drug Manufacturers - Specialty & Generic
+ACIC|Insurance - Property & Casualty
+ZCMD|Health Information Services
+QTTB|Biotechnology
+DCOM|Banks - Regional
+ACRE|REIT - Mortgage
+MMED|Medical Instruments & Supplies
+CRAQ|Shell Companies
+FLOC|Oil & Gas Equipment & Services
+ALGN|Medical Instruments & Supplies
+ATHR|Software - Application
+DTE|Utilities - Regulated Electric
+HLT|Lodging
+WTW|Insurance Brokers
+CNI|Railroads
+SBSI|Banks - Regional
+PSIX|Specialty Industrial Machinery
+SHOP|Software - Application
+VISN|Communication Equipment
+HTB|Banks - Regional
+PHUN|Software - Application
+SAGU|Shell Companies
+MRP|REIT - Residential
+OWL|Asset Management
+CIGI|Real Estate Services
+NTRA|Diagnostics & Research
+FOCL|Medical Distribution
+PGC|Banks - Regional
+NOA|Oil & Gas Equipment & Services
+KRYS|Biotechnology
+OCS|Biotechnology
+FND|Home Improvement Retail
+ICFI|Consulting Services
+RPRX|Biotechnology
+LW|Packaged Foods
+WERN|Trucking
+GOLF|Leisure
+ENSG|Medical Care Facilities
+FERG|Industrial Distribution
+PDD|Internet Retail
+GH|Diagnostics & Research
+PFE|Drug Manufacturers - General
+VIRC|Furnishings, Fixtures & Appliances
+THC|Medical Care Facilities
+WAFDP|Banks - Regional
+BKKT|Software - Infrastructure
+PSX|Oil & Gas Refining & Marketing
+AEVA|Software - Infrastructure
+SYRE|Biotechnology
+AKA|Apparel Retail
+STHO|Real Estate Services
+FIZZ|Beverages - Non-Alcoholic
+ELWT|Telecom Services
+CHGA|Real Estate Services
+ACAD|Biotechnology
+HSTM|Health Information Services
+LSBK|Banks - Regional
+DAIO|Electronic Components
+IX|Financial Conglomerates
+PFBC|Banks - Regional
+HRB|Personal Services
+MNDO|Software - Application
+T|Telecom Services
+ALXO|Biotechnology
+HIVE|Capital Markets
+IDXX|Diagnostics & Research
+LXU|Chemicals
+CTRE|REIT - Healthcare Facilities
+AEE|Utilities - Regulated Electric
+ALOV|Shell Companies
+MMYT|Travel Services
+SNDX|Biotechnology
+CCB|Banks - Regional
+FENG|Internet Content & Information
+ARTL|Biotechnology
+RNGR|Oil & Gas Equipment & Services
+EPRT|REIT - Retail
+REFI|REIT - Mortgage
+CPSS|Credit Services
+NWBI|Banks - Regional
+SEAT|Internet Content & Information
+PEN|Medical Devices
+PXLW|Software - Application
+RTO|Specialty Business Services
+VALN|Biotechnology
+ASUR|Software - Application
+CUBI|Banks - Regional
+CAR|
+PINS|Internet Content & Information
+FRME|Banks - Regional
+ATLC|Credit Services
+RNTZ|Computer Hardware
+MDCX|Drug Manufacturers - General
+FOSL|Footwear & Accessories
+SOHU|Electronic Gaming & Multimedia
+LOCO|Restaurants
+REA|Other Industrial Metals & Mining
+SPCE|Aerospace & Defense
+RCL|Travel Services
+KRMD|Medical Instruments & Supplies
+TBLD|Asset Management
+NXST|Broadcasting
+PTC|Software - Application
+DAAQ|
+FUTU|Capital Markets
+CHRW|Integrated Freight & Logistics
+NIO|Auto Manufacturers
+POAS|Medical Devices
+NVDA|Semiconductors
+MNPR|Biotechnology
+GITS|Internet Content & Information
+BHP|Other Industrial Metals & Mining
+AMBO|Education & Training Services
+YI|Medical Distribution
+PBM|Biotechnology
+DBI|Footwear & Accessories
+EMIS|
+CAT|Farm & Heavy Construction Machinery
+BBDO|Banks - Regional
+SLDB|Biotechnology
+SAN|Banks - Diversified
+FOX|Entertainment
+ADRX|Biotechnology
+TBN|Oil & Gas E&P
+HAWK|Aerospace & Defense
+SFL|Marine Shipping
+BSRR|Banks - Regional
+GWW|Industrial Distribution
+CBNA|Banks - Regional
+MTZ|Engineering & Construction
+YARW|Biotechnology
+ROOT|Insurance - Property & Casualty
+CRL|Diagnostics & Research
+BYND|Packaged Foods
+IT|Information Technology Services
+MFIC|Asset Management
+ORN|Engineering & Construction
+VUZI|Consumer Electronics
+CANF|Biotechnology
+NICM|Other Industrial Metals & Mining
+NXPI|Semiconductors
+UCTT|Semiconductor Equipment & Materials
+PAYO|Software - Infrastructure
+ORIO|Software - Infrastructure
+COSM|Medical Distribution
+ARBK|
+DVN|Oil & Gas E&P
+CRCT|Computer Hardware
+BV|Specialty Business Services
+BPRE|Asset Management
+ORA|Utilities - Renewable
+NEWT|Banks - Regional
+BG|Farm Products
+HURC|Specialty Industrial Machinery
+FEIM|Communication Equipment
+EIX|Utilities - Regulated Electric
+RYAAY|Airlines
+SFM|Grocery Stores
+MGM|Resorts & Casinos
+SLXN|Biotechnology
+ACI|Grocery Stores
+CMS|Utilities - Regulated Electric
+IOVA|Biotechnology
+LIND|Travel Services
+ETR|Utilities - Regulated Electric
+RCT|Software - Application
+DMII|Shell Companies
+SW|Packaging & Containers
+AZO|Auto Parts
+SIRI|Entertainment
+GFUZ|Specialty Industrial Machinery
+FCCO|Banks - Regional
+ACCL|Consulting Services
+CPNG|Internet Retail
+GPAC|Shell Companies
+MTH|Residential Construction
+SPCB|Security & Protection Services
+WLCO|Shell Companies
+HRMY|Biotechnology
+NEGG|Internet Retail
+EAT|Restaurants
+ADTN|Communication Equipment
+SD|Oil & Gas E&P
+WINA|Specialty Retail
+DHX|Software - Application
+DFIN|Software - Application
+PANW|Software - Infrastructure
+BAP|Banks - Regional
+BRBR|Packaged Foods
+BON|Specialty Chemicals
+GFL|Waste Management
+SNY|Drug Manufacturers - General
+HSDT|Asset Management
+BEPC|Utilities - Renewable
+SVAQ|Shell Companies
+GEN|Software - Infrastructure
+HSY|Confectioners
+RILYG|
+CHR|Advertising Agencies
+AMH|REIT - Residential
+ROCK|Building Products & Equipment
+ULH|Trucking
+KEEL|Information Technology Services
+EFXT|Oil & Gas Equipment & Services
+DLNG|Oil & Gas Midstream
+PRU|Insurance - Life
+XPER|Software - Application
+BGIN|Computer Hardware
+LIVN|Medical Devices
+DLTR|Discount Stores
+EVAC|Shell Companies
+INTJ|Consulting Services
+AIOK|Oil & Gas Refining & Marketing
+AMBQ|Semiconductors
+EPD|Oil & Gas Midstream
+ARCL|Shell Companies
+ESLT|Aerospace & Defense
+OSUR|Medical Instruments & Supplies
+PROV|Banks - Regional
+AIRO|Aerospace & Defense
+ASND|Biotechnology
+FUN|Leisure
+RWAYM|
+LGVN|Biotechnology
+MLAB|Scientific & Technical Instruments
+PSNYW|Auto Manufacturers
+ZS|Software - Infrastructure
+MU|Semiconductors
+FSSL|Asset Management
+SCNX|Pharmaceutical Retailers
+KIDS|Medical Devices
+EDHL|Advertising Agencies
+GCGR|Shell Companies
+HYNE|Banks - Regional
+KMX|Auto & Truck Dealerships
+ACCS|Advertising Agencies
+MPB|Banks - Regional
+DB|Banks - Regional
+WYY|Information Technology Services
+ASX|Semiconductors
+RDVT|Software - Application
+ROL|Personal Services
+ASLE|Airports & Air Services
+ALNY|Biotechnology
+RWAYL|
+FCDH|Advertising Agencies
+LTH|Leisure
+BKYI|Security & Protection Services
+ACEL|Gambling
+CUBE|REIT - Industrial
+APAC|
+TDW|Oil & Gas Equipment & Services
+MSIF|Asset Management
+PNRG|Oil & Gas E&P
+BVC|Software - Application
+AMPG|Communication Equipment
+FIG|Software - Application
+NAAS|Specialty Retail
+RNAQ|Shell Companies
+TMQ|Other Industrial Metals & Mining
+LMRI|Medical Devices
+VCEL|Biotechnology
+MDRN|Waste Management
+FG|Insurance - Life
+RPD|Software - Infrastructure
+CVLT|Software - Application
+UTL|Utilities - Diversified
+WHD|Oil & Gas Equipment & Services
+COKE|Beverages - Non-Alcoholic
+CWCO|Utilities - Regulated Water
+EMA|Utilities - Regulated Electric
+BBW|Specialty Retail
+AD|Telecom Services
+AOSL|Semiconductors
+MTD|Diagnostics & Research
+NEUP|Biotechnology
+WASH|Banks - Regional
+NVMI|Semiconductor Equipment & Materials
+ESEA|Marine Shipping
+PGY|Software - Infrastructure
+WEC|Utilities - Regulated Electric
+PYPD|Biotechnology
+TCBK|Banks - Regional
+SILO|Biotechnology
+PTAC|Shell Companies
+DD|Specialty Chemicals
+CASS|Specialty Business Services
+NOG|Oil & Gas E&P
+OBMT|Banks - Regional
+UTMD|Medical Instruments & Supplies
+SBH|Specialty Retail
+PLBL|Department Stores
+AXGN|Medical Devices
+JENA|
+EOCN|Biotechnology
+CNC|Healthcare Plans
+DAVA|Software - Infrastructure
+HELP|Biotechnology
+MHO|Residential Construction
+CLPT|Medical Devices
+CRNC|Software - Application
+CP|Railroads
+SZZL|Shell Companies
+CNVS|Entertainment
+ADMA|Biotechnology
+ITW|Specialty Industrial Machinery
+WBI|Oil & Gas Equipment & Services
+RRGB|Restaurants
+DOYU|Internet Content & Information
+HNVR|Banks - Regional
+AGEN|Biotechnology
+SCM|Asset Management
+SOUN|Software - Application
+SNAL|Electronic Gaming & Multimedia
+FTAI|Aerospace & Defense
+KEY|Banks - Regional
+QNTM|Biotechnology
+GLAD|Asset Management
+EPR|REIT - Specialty
+CPZ|Asset Management
+PAVS|Footwear & Accessories
+ANVS|Biotechnology
+WT|Asset Management
+CMTV|Banks - Regional
+EXPO|Engineering & Construction
+KLTR|Software - Application
+MNTS|Aerospace & Defense
+VGAS|Utilities - Renewable
+WING|Restaurants
+MNKD|Biotechnology
+LNSR|Medical Devices
+JFU|
+ROK|Specialty Industrial Machinery
+NI|Utilities - Regulated Gas
+RMBI|Banks - Regional
+KLIC|Semiconductor Equipment & Materials
+LUMN|Telecom Services
+ARRY|Solar
+WHLRL|
+DHR|Diagnostics & Research
+PCVX|Biotechnology
+MWA|Specialty Industrial Machinery
+TEVA|Drug Manufacturers - Specialty & Generic
+AVIR|Biotechnology
+CURI|Broadcasting
+MPTI|Electronic Components
+TNGX|Biotechnology
+CRTO|Advertising Agencies
+CEPO|Shell Companies
+WAB|Railroads
+ETON|Drug Manufacturers - Specialty & Generic
+TDY|Scientific & Technical Instruments
+LSF|Packaged Foods
+RJET|Airlines
+CTNT|Integrated Freight & Logistics
+GECCI|
+CV|Medical Devices
+IPSC|Biotechnology
+CSX|Railroads
+CMRE|Marine Shipping
+REX|Chemicals
+ARAY|Medical Devices
+DT|Software - Application
+CWEN|Utilities - Renewable
+AEG|Insurance - Diversified
+SBXE|Shell Companies
+OPBK|Banks - Regional
+WRAP|
+PARK|Medical Care Facilities
+ITOC|Medical Devices
+LZM|Other Industrial Metals & Mining
+INFY|Information Technology Services
+LILA|Telecom Services
+ELOG|Integrated Freight & Logistics
+DRH|REIT - Hotel & Motel
+DAKT|Electronic Components
+INCR|Drug Manufacturers - Specialty & Generic
+CLX|Household & Personal Products
+BVFL|Banks - Regional
+CEG|Utilities - Independent Power Producers
+ENOV|Medical Devices
+ENVX|Electrical Equipment & Parts
+TFSL|Banks - Regional
+CHI|Asset Management
+LVLU|Apparel Retail
+LADR|REIT - Mortgage
+SCSC|Electronics & Computer Distribution
+GLBS|Marine Shipping
+XBIO|Biotechnology
+NOMA|Leisure
+MBX|Biotechnology
+GOOG|Internet Content & Information
+RGP|Consulting Services
+AIXI|Software - Application
+MHK|Furnishings, Fixtures & Appliances
+JHX|Building Materials
+LVS|Resorts & Casinos
+SRL|Capital Markets
+XMTR|Industrial Distribution
+INCY|Biotechnology
+TRNO|REIT - Industrial
+WTS|Specialty Industrial Machinery
+VEEE|Recreational Vehicles
+PRCH|Insurance - Property & Casualty
+CLW|Paper & Paper Products
+NL|Security & Protection Services
+APA|Oil & Gas E&P
+AVO|Food Distribution
+MAN|Staffing & Employment Services
+BWAY|Medical Devices
+NDSN|Specialty Industrial Machinery
+FHB|Banks - Regional
+QFIN|Credit Services
+MPU|Entertainment
+AESP|
+XAIR|Medical Devices
+DRD|Gold
+BBAR|Banks - Regional
+CMCSA|Telecom Services
+NHC|Medical Care Facilities
+RACC|Shell Companies
+LAMR|REIT - Specialty
+OII|Oil & Gas Equipment & Services
+DLTH|Apparel Retail
+NIXX|Telecom Services
+PRTH|Software - Infrastructure
+BPRN|Banks - Regional
+CCD|Asset Management
+PL|Aerospace & Defense
+TDIC|Advertising Agencies
+SEZL|Credit Services
+VRM|Credit Services
+SAIA|Trucking
+MBBC|Banks - Regional
+AXON|Aerospace & Defense
+WENN|Shell Companies
+ZNTL|Biotechnology
+CHT|Telecom Services
+ATLX|Other Industrial Metals & Mining
+MSGM|Electronic Gaming & Multimedia
+PAY|Software - Infrastructure
+VIVO|Software - Infrastructure
+HLIO|Specialty Industrial Machinery
+BUDA|Beverages - Non-Alcoholic
+PRZO|Aerospace & Defense
+SRTS|Medical Devices
+INSG|Communication Equipment
+PAXG|Shell Companies
+GLW|Electronic Components
+MRCO|
+PUMP|Oil & Gas Equipment & Services
+EH|Aerospace & Defense
+RVII|Asset Management
+BJ|Discount Stores
+CON|Medical Care Facilities
+WEYS|
+PTN|Biotechnology
+CYTK|Biotechnology
+SNDA|Medical Care Facilities
+AAME|Insurance - Life
+ARQQ|Software - Infrastructure
+CFG|Banks - Regional
+MRBK|Banks - Regional
+JUNS|
+HIFS|Banks - Regional
+ASMB|Biotechnology
+VRRM|Information Technology Services
+ZEPP|Consumer Electronics
+JXG|Apparel Manufacturing
+NCDL|Asset Management
+VRDN|Biotechnology
+GUAC|Shell Companies
+DNTH|Biotechnology
+UHAL|Rental & Leasing Services
+AMWL|Health Information Services
+DECK|Footwear & Accessories
+EQX|Gold
+NTES|Electronic Gaming & Multimedia
+CAMP|Biotechnology
+CMT|Specialty Chemicals
+JBGS|REIT - Diversified
+ANGH|Entertainment
+ABM|Specialty Business Services
+PBR|Oil & Gas Integrated
+MCY|Insurance - Property & Casualty
+UMBF|Banks - Regional
+WQEY|Software - Application
+RTX|Aerospace & Defense
+COAG|Biotechnology
+ELE|Gold
+ACTG|Business Equipment & Supplies
+TLWR|Biotechnology
+HLN|Drug Manufacturers - Specialty & Generic
+ARDX|Biotechnology
+CCG|Internet Content & Information
+PRTS|Auto Parts
+NOV|Oil & Gas Equipment & Services
+RMBS|Semiconductors
+FIGX|Shell Companies
+EVO|Drug Manufacturers - Specialty & Generic
+WSFS|Banks - Regional
+DCBO|Software - Application
+UUUU|Uranium
+EL|Household & Personal Products
+ELRY|Aerospace & Defense
+NGL|Oil & Gas Midstream
+VC|Auto Parts
+VMD|Medical Devices
+PSFE|Software - Infrastructure
+LTC|REIT - Healthcare Facilities
+PRDO|Education & Training Services
+OCFC|Banks - Regional
+IRT|REIT - Residential
+CHD|Household & Personal Products
+ASPI|Chemicals
+J|Engineering & Construction
+FRBT|Banks - Diversified
+CENTA|Packaged Foods
+SOTK|Scientific & Technical Instruments
+TBBK|Banks - Regional
+MFI|Software - Application
+SVV|Specialty Retail
+CVGI|Auto Parts
+XHR|REIT - Hotel & Motel
+NSLR|Asset Management
+INBK|Banks - Regional
+TRST|Banks - Regional
+OFSSO|
+XLAB|Software - Infrastructure
+ACNT|Specialty Chemicals
+HCAC|Shell Companies
+PIPR|Capital Markets
+QGEN|Diagnostics & Research
+AOMR|REIT - Mortgage
+APYX|Medical Devices
+LEXX|Biotechnology
+KRSP|Shell Companies
+PNW|Utilities - Regulated Electric
+MF|Advertising Agencies
+MCGA|Shell Companies
+GGAL|Banks - Regional
+FUFU|
+RYN|REIT - Specialty
+SPCX|Aerospace & Defense
+IRD|Biotechnology
+HLIT|Communication Equipment
+ALC|Medical Instruments & Supplies
+BTOC|Integrated Freight & Logistics
+USIO|Software - Infrastructure
+EVER|Internet Content & Information
+NNE|Specialty Industrial Machinery
+PHI|Telecom Services
+LDOS|Information Technology Services
+ALNT|Electronic Components
+BBNX|Medical Devices
+BFC|Banks - Regional
+XEL|Utilities - Regulated Electric
+GRDX|Biotechnology
+FUND|Asset Management
+NTIC|Specialty Chemicals
+VMI|Conglomerates
+CULP|Textile Manufacturing
+MMSI|Medical Instruments & Supplies
+OFSSH|
+ROG|Electronic Components
+OPTH|Drug Manufacturers - Specialty & Generic
+OMER|Biotechnology
+UWMC|Mortgage Finance
+LOMA|Building Materials
+NEXA|Other Industrial Metals & Mining
+CPB|Packaged Foods
+NUS|Household & Personal Products
+FBIO|Biotechnology
+NCLH|Travel Services
+HAYW|Electrical Equipment & Parts
+SKE|Other Industrial Metals & Mining
+NEWTH|
+OMAB|Airports & Air Services
+VII|Shell Companies
+MCHX|
+NMIH|Insurance - Specialty
+BLRK|Shell Companies
+VSAT|Communication Equipment
+LPG|Oil & Gas Midstream
+TPL|Oil & Gas E&P
+EPM|Oil & Gas E&P
+MP|Other Industrial Metals & Mining
+AGM|Credit Services
+MCRB|Biotechnology
+CRIS|Biotechnology
+GUNN|Copper
+METCB|Coking Coal
+AIRJ|Building Products & Equipment
+XP|Capital Markets
+ZUMZ|Apparel Retail
+IPGP|Semiconductor Equipment & Materials
+PMCB|Biotechnology
+WSBCO|Banks - Regional
+IPST|
+BL|Software - Application
+PODD|Medical Devices
+MZYX|
+ZYME|Biotechnology
+LVO|Internet Content & Information
+ACT|Insurance - Specialty
+EBF|Specialty Business Services
+ANIX|Biotechnology
+PLUS|Software - Application
+EBC|Banks - Regional
+TMUSZ|
+BMRA|Medical Devices
+WLII|
+INGR|Packaged Foods
+VICI|REIT - Diversified
+GSL|Marine Shipping
+VRSN|Software - Infrastructure
+HDSN|Specialty Chemicals
+ASML|Semiconductor Equipment & Materials
+WSBF|Banks - Regional
+AMS|Medical Care Facilities
+GIB|Information Technology Services
+HOG|Recreational Vehicles
+AREC|Waste Management
+CAC|Banks - Regional
+ILLU|
+VOYA|Financial Conglomerates
+TM|Auto Manufacturers
+CTSH|Information Technology Services
+DFLI|Electrical Equipment & Parts
+THRM|Auto Parts
+ZDGE|Internet Content & Information
+SMFG|Banks - Diversified
+CPT|REIT - Residential
+TSLA|Auto Manufacturers
+TGT|Discount Stores
+ATPC|Packaged Foods
+CDRO|Gambling
+NVCT|Biotechnology
+VNCE|Apparel Manufacturing
+ZOAR|Drug Manufacturers - Specialty & Generic
+BNS|Banks - Diversified
+NVAX|Biotechnology
+BOLT|Biotechnology
+EGO|Gold
+BSBR|Banks - Regional
+BCRX|Drug Manufacturers - Specialty & Generic
+PRGS|Software - Infrastructure
+EFSI|Banks - Regional
+DPU|
+NWFL|Banks - Regional
+MGIH|Packaging & Containers
+JLHL|Building Products & Equipment
+RMNI|Software - Application
+CCCT|Shell Companies
+CQP|Oil & Gas Midstream
+AMLX|Drug Manufacturers - Specialty & Generic
+LZ|Specialty Business Services
+SDRL|Oil & Gas Drilling
+NECB|Banks - Regional
+UFI|Textile Manufacturing
+GPN|Specialty Business Services
+TLF|Specialty Retail
+OIMAU|Shell Companies
+GBX|Railroads
+KREF|REIT - Mortgage
+MAX|Internet Content & Information
+CPS|Auto Parts
+HWKN|Specialty Chemicals
+ALLE|Security & Protection Services
+TTAM|Building Materials
+ITRI|Scientific & Technical Instruments
+ARBB|Information Technology Services
+NRP|Thermal Coal
+SPOT|Internet Content & Information
+ATLQ|Shell Companies
+AIRG|Communication Equipment
+PSTL|REIT - Office
+RELY|Software - Infrastructure
+PBF|Oil & Gas Refining & Marketing
+LULU|Apparel Retail
+SHIP|Marine Shipping
+QRHC|Waste Management
+PRG|Rental & Leasing Services
+LPL|Consumer Electronics
+APP|Advertising Agencies
+INLF|Specialty Industrial Machinery
+CRC|Oil & Gas E&P
+HNI|Furnishings, Fixtures & Appliances
+WIX|Software - Infrastructure
+AMAN|Shell Companies
+IOT|Software - Infrastructure
+AISP|Software - Infrastructure
+CDP|REIT - Office
+VATE|Engineering & Construction
+TPGXL|
+VYX|Information Technology Services
+ONMD|Health Information Services
+WFC|Banks - Diversified
+SBSW|Other Precious Metals & Mining
+SII|Asset Management
+WCN|Waste Management
+FER|Engineering & Construction
+GNRC|Specialty Industrial Machinery
+JONE|Shell Companies
+AORT|Medical Devices
+NSAI|
+CBIO|Biotechnology
+CTRN|Apparel Retail
+VIK|Travel Services
+TULP|Farm Products
+ADI|Semiconductors
+COR|Medical Distribution
+IFRX|Biotechnology
+WRB|Insurance - Property & Casualty
+GE|Aerospace & Defense
+ZJYL|Medical Instruments & Supplies
+SJM|Packaged Foods
+SR|Utilities - Regulated Gas
+PSA|REIT - Industrial
+LUNG|Medical Devices
+SSTK|Internet Content & Information
+LGND|Biotechnology
+VKTX|Biotechnology
+PVL|Oil & Gas E&P
+GEHC|Medical Devices
+TNK|Oil & Gas Midstream
+GLED|Shell Companies
+GLIBK|Telecom Services
+EWAV|Shell Companies
+ROAD|Engineering & Construction
+NWCL|Specialty Industrial Machinery
+PNTG|Medical Care Facilities
+MUX|Other Precious Metals & Mining
+UVE|Insurance - Property & Casualty
+AACO|
+STZ|Beverages - Brewers
+OMCL|Health Information Services
+IRM|REIT - Specialty
+ECVT|Specialty Chemicals
+ADBE|Software - Application
+COUR|Education & Training Services
+FLWS|Specialty Retail
+GENC|Farm & Heavy Construction Machinery
+REYN|Packaging & Containers
+ALOY|Other Industrial Metals & Mining
+BBWI|Specialty Retail
+GLOO|Software - Application
+PACS|Medical Care Facilities
+DINO|Oil & Gas Refining & Marketing
+SIGI|Insurance - Property & Casualty
+LFMD|Health Information Services
+CLF|Steel
+TCI|Real Estate Services
+HCIC|Shell Companies
+NSYS|Medical Devices
+SGLY|Integrated Freight & Logistics
+FBK|Banks - Regional
+ADAMH|
+CDZI|Pollution & Treatment Controls
+IMPP|Oil & Gas Midstream
+OBT|Banks - Regional
+DVA|Medical Care Facilities
+FNWB|Banks - Regional
+KNDI|Recreational Vehicles
+ABX|Insurance - Life
+WU|Credit Services
+PRE|Packaged Foods
+ACN|Information Technology Services
+MKTX|Capital Markets
+NNVC|
+JBTM|Specialty Industrial Machinery
+WFG|Lumber & Wood Production
+SKYW|Airlines
+RDDT|Internet Content & Information
+AXIN|Shell Companies
+AVAV|Aerospace & Defense
+CFBK|Banks - Regional
+TOP|Capital Markets
+VMRK|REIT - Residential
+IOTR|Telecom Services
+LII|Building Products & Equipment
+VSH|Semiconductors
+PGEN|Biotechnology
+MAIN|Asset Management
+BSAC|Banks - Regional
+LXEH|Education & Training Services
+SAFE|REIT - Diversified
+ASBH|Banks - Regional
+VIV|Telecom Services
+SPOK|Health Information Services
+VERA|Biotechnology
+BOOT|Apparel Retail
+KALU|Aluminum
+DNOW|Industrial Distribution
+EXK|Silver
+TKNO|Drug Manufacturers - Specialty & Generic
+FTLF|Packaged Foods
+MDWD|Biotechnology
+OSIS|Electronic Components
+CBL|REIT - Retail
+GSIT|Semiconductors
+ALGM|Semiconductors
+VVVV|Medical Instruments & Supplies
+BR|Information Technology Services
+TMO|Diagnostics & Research
+WOK|Medical Devices
+SLVM|Paper & Paper Products
+KGC|Gold
+GXO|Integrated Freight & Logistics
+DOCU|Software - Application
+SSP|Broadcasting
+VST|Utilities - Independent Power Producers
+TORO|Oil & Gas Midstream
+THM|Gold
+FLNC|Utilities - Renewable
+TARA|Biotechnology
+AON|Insurance Brokers
+AFRM|Credit Services
+FRAF|Banks - Regional
+BBUC|Conglomerates
+RDIB|
+URI|Rental & Leasing Services
+ACRS|Biotechnology
+HTGC|Asset Management
+CART|Internet Retail
+OPLN|Auto & Truck Dealerships
+BB|Software - Infrastructure
+BIRK|Footwear & Accessories
+SMHI|Marine Shipping
+STFS|Advertising Agencies
+MRK|Drug Manufacturers - General
+LOGI|Computer Hardware
+STKH|Packaged Foods
+BRID|Packaged Foods
+BZUN|Internet Retail
+DYN|Biotechnology
+EME|Engineering & Construction
+CDE|Gold
+ARLP|Thermal Coal
+SBAC|REIT - Specialty
+SAMG|Asset Management
+PMN|Biotechnology
+VEL|Mortgage Finance
+HIMX|Semiconductors
+LBTYK|Telecom Services
+PCLA|Telecom Services
+ORC|REIT - Mortgage
+BKU|Banks - Regional
+KTWO|Shell Companies
+OKE|Oil & Gas Midstream
+AMTB|Banks - Regional
+MWH|Utilities - Renewable
+AJG|Insurance Brokers
+ARW|Electronics & Computer Distribution
+MC|Capital Markets
+EQPT|Rental & Leasing Services
+AMP|Asset Management
+ORKA|Biotechnology
+AMRZ|Building Materials
+ARXS|Aerospace & Defense
+FITB|Banks - Regional
+BOT|Asset Management
+VIRT|Capital Markets
+SOPH|Health Information Services
+TACT|Computer Hardware
+WK|Software - Application
+PFLT|Asset Management
+GDS|Information Technology Services
+MBRX|Biotechnology
+GLBE|Internet Retail
+TVTX|Biotechnology
+ATLO|Banks - Regional
+OIS|Oil & Gas Equipment & Services
+GLXY|Capital Markets
+BGM|
+BALL|Packaging & Containers
+RBNE|Oil & Gas Midstream
+BLX|Banks - Regional
+ATNI|Telecom Services
+WW|Medical Care Facilities
+PLXS|Electronic Components
+IPM|Software - Application
+ISBA|Banks - Regional
+NRXS|Biotechnology
+WSBC|Banks - Regional
+M|Department Stores
+SFHG|Specialty Business Services
+CWST|Waste Management
+IDAI|Software - Application
+SIGA|Drug Manufacturers - Specialty & Generic
+FSK|Asset Management
+MAS|Building Products & Equipment
+ENGN|Biotechnology
+MOV|Luxury Goods
+BILL|Software - Application
+BRTM|Shell Companies
+TK|Oil & Gas Midstream
+NGG|Utilities - Regulated Electric
+LXP|REIT - Industrial
+INFQ|Software - Infrastructure
+STRW|REIT - Healthcare Facilities
+ALV|Auto Parts
+AFL|Insurance - Life
+HST|REIT - Hotel & Motel
+STRL|Engineering & Construction
+SWMR|Software - Infrastructure
+ALG|Farm & Heavy Construction Machinery
+COO|Medical Instruments & Supplies
+COGT|Biotechnology
+RGC|Drug Manufacturers - Specialty & Generic
+TPCS|Metal Fabrication
+HESM|Oil & Gas Midstream
+DRVN|Auto & Truck Dealerships
+TTE|Oil & Gas Integrated
+FLNG|Oil & Gas Midstream
+HY|Farm & Heavy Construction Machinery
+CBRE|Real Estate Services
+NCMI|Advertising Agencies
+GTY|REIT - Retail
+GS|Capital Markets
+SMBK|Banks - Regional
+CEPU|Utilities - Regulated Electric
+HLI|Capital Markets
+TRSG|Metal Fabrication
+HQY|Health Information Services
+UNFI|Food Distribution
+JRSH|Apparel Manufacturing
+CZR|Resorts & Casinos
+MED|Personal Services
+AHRT|REIT - Diversified
+VTS|Oil & Gas E&P
+ODD|Household & Personal Products
+ATMU|Auto Parts
+RZLT|Biotechnology
+GYRO|Real Estate Services
+FLNT|Advertising Agencies
+DELL|Computer Hardware
+PATK|Recreational Vehicles
+EC|Oil & Gas Integrated
+POM|Pharmaceutical Retailers
+XOM|Oil & Gas Integrated
+BTLN|Software - Infrastructure
+MEC|Metal Fabrication
+SBC|Consulting Services
+ABUS|Biotechnology
+DLX|Conglomerates
+KXIN|Auto & Truck Dealerships
+GWRS|Utilities - Regulated Water
+RF|Banks - Regional
+BDTX|Biotechnology
+MLCO|Resorts & Casinos
+IIIN|Metal Fabrication
+XPON|Electrical Equipment & Parts
+BBVA|Banks - Diversified
+OWLT|Medical Devices
+BCG|Asset Management
+FORR|Consulting Services
+TONX|Software - Application
+ISTR|Banks - Regional
+NBN|Banks - Regional
+RNAZ|
+DCTH|Medical Devices
+NTWK|Software - Application
+EML|Tools & Accessories
+IH|Education & Training Services
+TILE|Furnishings, Fixtures & Appliances
+WFRD|Oil & Gas Equipment & Services
+ARES|Asset Management
+WSE|Information Technology Services
+CCC|Software - Application
+CDRE|Aerospace & Defense
+FOR|Real Estate - Development
+EPOW|Electrical Equipment & Parts
+OUT|REIT - Specialty
+JBLU|Airlines
+TRAK|Software - Application
+NRDS|Internet Content & Information
+DFDV|Asset Management
+MBI|Insurance - Specialty
+MPT|REIT - Healthcare Facilities
+ELVA|Electrical Equipment & Parts
+NCTY|Capital Markets
+EMP|
+MAIA|Biotechnology
+TV|Telecom Services
+GEVO|Specialty Chemicals
+CSW|Specialty Industrial Machinery
+ELTK|Electronic Components
+LOVE|Furnishings, Fixtures & Appliances
+WLYB|
+FTW|Oil & Gas E&P
+YSG|Household & Personal Products
+CHH|Lodging
+CSWC|Asset Management
+DSC|Software - Application
+QDEL|Medical Devices
+GBFH|Banks - Regional
+BRIA|Apparel Retail
+CLDX|Biotechnology
+CATO|Apparel Retail
+CUB|Shell Companies
+TEX|Farm & Heavy Construction Machinery
+AWK|Utilities - Regulated Water
+UCAR|Auto & Truck Dealerships
+CVV|Specialty Industrial Machinery
+NMAX|Broadcasting
+HACQ|Shell Companies
+TGE|Asset Management
+FEBO|Consumer Electronics
+EW|Medical Devices
+DEO|Beverages - Wineries & Distilleries
+CABO|Telecom Services
+CCL|Travel Services
+SPGI|Financial Data & Stock Exchanges
+IBTA|Software - Application
+HUT|Capital Markets
+NMP|Shell Companies
+RIG|Oil & Gas Drilling
+VIA|Software - Application
+MBGL|Software - Infrastructure
+MH|Education & Training Services
+NTLA|Biotechnology
+SCZM|Other Industrial Metals & Mining
+EEFT|Software - Infrastructure
+SGU|Oil & Gas Refining & Marketing
+NYAX|Software - Infrastructure
+BHFAM|Insurance - Life
+TSEM|Semiconductors
+AKR|REIT - Retail
+ST|Scientific & Technical Instruments
+TPC|Engineering & Construction
+IPX|Other Industrial Metals & Mining
+IRMD|Medical Devices
+IBCP|Banks - Regional
+PRTA|Biotechnology
+SAIC|Information Technology Services
+OBK|Banks - Regional
+SEB|Conglomerates
+EVRG|Utilities - Regulated Electric
+AOUT|Leisure
+CION|Asset Management
+UI|Communication Equipment
+ARCC|Asset Management
+ACGLN|Insurance - Diversified
+HL|Other Precious Metals & Mining
+EROC|Specialty Industrial Machinery
+FSCO|Asset Management
+ELVN|Biotechnology
+PPTA|Other Precious Metals & Mining
+TWFG|Insurance Brokers
+CGTL|Specialty Retail
+ATOS|Biotechnology
+PLPC|Electrical Equipment & Parts
+ASRV|Banks - Regional
+AROW|Banks - Regional
+NCNO|Software - Application
+MZTI|Packaged Foods
+MCFT|Recreational Vehicles
+TEM|Health Information Services
+MCK|Medical Distribution
+ARCI|
+NANO|Semiconductor Equipment & Materials
+ASAN|Software - Application
+LAES|Semiconductors
+NKTR|Biotechnology
+TARS|Biotechnology
+GECCH|
+NXL|Medical Devices
+NLY|REIT - Mortgage
+YEXT|Software - Application
+WMT|Discount Stores
+CNTN|Biotechnology
+CLVT|Information Technology Services
+CGEN|Biotechnology
+FLX|Integrated Freight & Logistics
+MITT|REIT - Mortgage
+MSM|Industrial Distribution
+CAE|Aerospace & Defense
+CVCO|Residential Construction
+RDNT|Diagnostics & Research
+PROF|Medical Devices
+SKIN|Household & Personal Products
+PMT|REIT - Mortgage
+XIII|
+MBLY|Auto Parts
+HE|Utilities - Regulated Electric
+KBDC|Asset Management
+SPNT|Insurance - Reinsurance
+KRT|Packaging & Containers
+HBB|Furnishings, Fixtures & Appliances
+SMC|Oil & Gas Midstream
+SWX|Utilities - Regulated Gas
+BCCQ|Shell Companies
+KNTK|Oil & Gas Midstream
+XNDU|Software - Infrastructure
+CSL|Building Products & Equipment
+QXO|Industrial Distribution
+TYL|Software - Application
+RSG|Waste Management
+ANL|Biotechnology
+VRTX|Biotechnology
+EXC|Utilities - Regulated Electric
+SOS|Capital Markets
+ALIT|Software - Application
+KSS|Department Stores
+FIVE|Specialty Retail
+FMS|Medical Care Facilities
+BDX|Medical Instruments & Supplies
+UGP|Oil & Gas Refining & Marketing
+OTLY|Packaged Foods
+CZFS|Banks - Regional
+GRCE|Biotechnology
+SLSR|Other Precious Metals & Mining
+FGBI|Banks - Regional
+PHIN|Auto Parts
+MXL|Semiconductors
+ZETA|Software - Infrastructure
+IOSP|Specialty Chemicals
+CPOP|Entertainment
+APLD|Information Technology Services
+AVX|Software - Infrastructure
+CMP|Other Industrial Metals & Mining
+RUN|Solar
+FTEK|Pollution & Treatment Controls
+KDP|Beverages - Non-Alcoholic
+POWL|Electrical Equipment & Parts
+TBI|Staffing & Employment Services
+TRU|Financial Data & Stock Exchanges
+GEV|Specialty Industrial Machinery
+RYAM|Chemicals
+NACB|Banks - Regional
+CSBR|Biotechnology
+IEP|Oil & Gas Refining & Marketing
+LBRX|Biotechnology
+ANTX|Biotechnology
+TNDM|Medical Devices
+INAC|
+HFFG|Food Distribution
+INTC|Semiconductors
+GATX|Rental & Leasing Services
+MCHB|Banks - Regional
+LIF|Software - Application
+FWDI|Footwear & Accessories
+TCRT|Biotechnology
+BRSP|REIT - Mortgage
+CRON|Drug Manufacturers - Specialty & Generic
+ACIW|Software - Infrastructure
+ASTE|Farm & Heavy Construction Machinery
+NWE|Utilities - Regulated Electric
+HZN|Utilities - Regulated Gas
+AVTX|Biotechnology
+BBOT|Biotechnology
+ZD|Advertising Agencies
+FHN|Banks - Regional
+SPWR|Solar
+ADAMZ|REIT - Mortgage
+AX|Banks - Regional
+TREE|Financial Conglomerates
+BXDC|REIT - Specialty
+SAAQ|Shell Companies
+FCFS|Credit Services
+ADV|Advertising Agencies
+BHRB|Banks - Regional
+SBRA|REIT - Healthcare Facilities
+CRML|Other Industrial Metals & Mining
+P|Computer Hardware
+RNW|Utilities - Renewable
+EXOZ|Biotechnology
+GBLI|Insurance - Property & Casualty
+GOTU|Education & Training Services
+CG|Asset Management
+HPE|Communication Equipment
+VTOL|Oil & Gas Equipment & Services
+PRM|Specialty Chemicals
+RITR|Engineering & Construction
+ESTA|Medical Devices
+SHMD|Specialty Industrial Machinery
+WSBK|Banks - Regional
+UNP|Railroads
+ZGN|Apparel Manufacturing
+IIPR|REIT - Industrial
+SITE|Industrial Distribution
+DWSN|Oil & Gas Equipment & Services
+HCKT|Information Technology Services
+AMRO|Aerospace & Defense
+LIFE|Insurance Brokers
+AEP|Utilities - Regulated Electric
+USGO|Other Industrial Metals & Mining
+NIU|Auto Manufacturers
+LECO|Tools & Accessories
+AMCX|Entertainment
+PRAX|Biotechnology
+WTRG|Utilities - Regulated Water
+PHR|Health Information Services
+IMVT|Biotechnology
+FCNCA|Banks - Regional
+CCAP|Asset Management
+LENZ|Biotechnology
+SFBS|Banks - Regional
+BBTX|Biotechnology
+CRGY|Oil & Gas E&P
+SOGP|Internet Content & Information
+FICO|Software - Application
+TTWO|Electronic Gaming & Multimedia
+BHR|REIT - Hotel & Motel
+LNT|Utilities - Regulated Electric
+JJSF|Packaged Foods
+OGG|Gold
+RILYL|Financial Conglomerates
+SLM|Credit Services
+WOLF|Semiconductors
+PG|Household & Personal Products
+CALY|Leisure
+CMMB|Biotechnology
+HOUR|Internet Retail
+COLD|REIT - Industrial
+CINF|Insurance - Property & Casualty
+DRDB|Shell Companies
+RIO|Other Industrial Metals & Mining
+RGCO|Utilities - Regulated Gas
+GM|Auto Manufacturers
+CENX|Aluminum
+RYTM|Biotechnology
+BSET|Furnishings, Fixtures & Appliances
+CB|Insurance - Property & Casualty
+SNDK|Computer Hardware
+RGTI|Computer Hardware
+RDAG|
+LRCX|Semiconductor Equipment & Materials
+NGVC|Grocery Stores
+IFS|Banks - Regional
+BOKF|Banks - Regional
+ADSE|Electrical Equipment & Parts
+MLCIL|
+GAING|
+DDD|Computer Hardware
+DGXX|Utilities - Independent Power Producers
+GEO|Security & Protection Services
+AEYE|Software - Application
+POCI|Medical Instruments & Supplies
+IDT|Telecom Services
+KPLT|Software - Infrastructure
+ABEV|Beverages - Brewers
+ITUB|Banks - Regional
+AMBA|Semiconductor Equipment & Materials
+NKE|Footwear & Accessories
+QURE|Biotechnology
+MGRC|Rental & Leasing Services
+MSGK|Entertainment
+NRDY|Software - Application
+ADPT|Diagnostics & Research
+VCTR|Asset Management
+AVA|Utilities - Diversified
+PLUG|Electrical Equipment & Parts
+PTEN|Oil & Gas Drilling
+EGHA|
+MTSI|Semiconductors
+CRI|Apparel Retail
+BIIB|Drug Manufacturers - General
+HCSG|Medical Care Facilities
+MASK|Software - Application
+AYI|Electrical Equipment & Parts
+CLDT|REIT - Hotel & Motel
+ON|Semiconductors
+EVMN|Biotechnology
+ESOA|Engineering & Construction
+GSBC|Banks - Regional
+AOMC|Other Industrial Metals & Mining
+TRVI|Biotechnology
+DTST|Information Technology Services
+CALM|Farm Products
+POET|Semiconductors
+JKHY|Information Technology Services
+POWB|Engineering & Construction
+NMAD|Electrical Equipment & Parts
+DRS|Aerospace & Defense
+AAL|Airlines
+EPC|Household & Personal Products
+WRBY|Medical Instruments & Supplies
+XNCR|Biotechnology
+CVEO|Lodging
+PWRL|Asset Management
+GLRE|Insurance - Reinsurance
+INSE|Gambling
+CMPS|Medical Care Facilities
+FROG|Software - Application
+TWI|Farm & Heavy Construction Machinery
+UNB|Banks - Regional
+EUDA|Real Estate Services
+MSBI|Banks - Regional
+LNTH|Drug Manufacturers - Specialty & Generic
+KUST|Entertainment
+ELLO|
+UPST|Credit Services
+DDS|Department Stores
+HWBK|Banks - Regional
+WWD|Aerospace & Defense
+TNXP|Biotechnology
+AZ|Software - Application
+OMSE|Oil & Gas Equipment & Services
+FOXF|Auto Parts
+TOVX|Biotechnology
+SAP|Software - Application
+KLAC|Semiconductor Equipment & Materials
+MYRG|Engineering & Construction
+GLE|Information Technology Services
+NXT|Solar
+RNA|Biotechnology
+FCN|Consulting Services
+PANL|Marine Shipping
+CCCC|Biotechnology
+HEPS|Internet Retail
+VZLA|Other Industrial Metals & Mining
+HAPN|Banks - Regional
+RYAN|Insurance - Specialty
+TRLV|Drug Manufacturers - Specialty & Generic
+RLAY|Biotechnology
+OXM|Apparel Manufacturing
+BODI|Internet Content & Information
+CPA|Airlines
+INO|Biotechnology
+QLEP|Shell Companies
+STWD|REIT - Mortgage
+MBINM|Banks - Regional
+PCYO|Utilities - Regulated Water
+NFLX|Entertainment
+MSB|Steel
+KMT|Tools & Accessories
+MDB|Software - Infrastructure
+TSGB|Software - Application
+GPK|Packaging & Containers
+OLMA|Biotechnology
+MIAX|Capital Markets
+BC|Recreational Vehicles
+OTEX|Software - Application
+MDLN|Medical Instruments & Supplies
+QUMS|Shell Companies
+TRON|Leisure
+FFTT|Engineering & Construction
+UGI|Utilities - Regulated Gas
+GPRE|Chemicals
+MGY|Oil & Gas E&P
+STM|Semiconductors
+INDO|Oil & Gas E&P
+BCBP|Banks - Regional
+SLF|Insurance - Diversified
+GSHD|Insurance Brokers
+ITP|Paper & Paper Products
+NBR|Oil & Gas Drilling
+VCYT|Diagnostics & Research
+EVCM|Software - Application
+MKC|Packaged Foods
+TROX|Chemicals
+CTHH|
+LEGH|Residential Construction
+FLO|Packaged Foods
+QCOM|Semiconductors
+SNDL|Beverages - Wineries & Distilleries
+TH|Specialty Business Services
+EVI|Industrial Distribution
+LOAN|REIT - Mortgage
+EVTC|Software - Infrastructure
+VEEV|Health Information Services
+ERAS|Biotechnology
+TKC|Telecom Services
+MELI|Internet Retail
+EDTK|
+KBR|Engineering & Construction
+BLLN|Diagnostics & Research
+NBBK|Banks - Regional
+SBS|Utilities - Regulated Water
+CBOE|Financial Data & Stock Exchanges
+KARD|Biotechnology
+PAYP|Software - Infrastructure
+GTX|Auto Parts
+AXSM|Biotechnology
+EFX|Consulting Services
+XRPN|Shell Companies
+SCNI|Biotechnology
+PNNT|Asset Management
+ABT|Medical Devices
+SVM|Silver
+PMAX|
+PHM|Residential Construction
+AXR|Real Estate - Development
+AHCO|Medical Devices
+MSTR|Software - Application
+CMPR|Specialty Business Services
+TFII|Trucking
+CTBI|Banks - Regional
+FISI|Banks - Regional
+TSCO|Specialty Retail
+MT|Steel
+NYC|Real Estate Services
+WAT|Diagnostics & Research
+APPN|Software - Infrastructure
+RPAY|Software - Infrastructure
+ONEG|Engineering & Construction
+RNR|Insurance - Reinsurance
+HYPD|Biotechnology
+EXFY|Software - Application
+HGV|Resorts & Casinos
+AII|Insurance - Property & Casualty
+CHCT|REIT - Healthcare Facilities
+NBIX|Drug Manufacturers - Specialty & Generic
+KB|Banks - Regional
+TLAC|Shell Companies
+TACH|Shell Companies
+CSQ|Asset Management
+NBHC|Banks - Regional
+FIBK|Banks - Regional
+MMS|Specialty Business Services
+MVBF|Banks - Regional
+OBA|
+PATH|Software - Infrastructure
+CTGO|Gold
+FCPT|REIT - Retail
+JMKE|Restaurants
+DOUG|Real Estate Services
+GOSS|Biotechnology
+IMRX|Biotechnology
+NMFC|Asset Management
+PMVP|Biotechnology
+ARWR|Biotechnology
+SLDP|Auto Parts
+FCEL|Electrical Equipment & Parts
+NRGV|Utilities - Renewable
+SRRK|Biotechnology
+OPK|Diagnostics & Research
+CAMT|Semiconductor Equipment & Materials
+WEN|Restaurants
+CAAP|Airports & Air Services
+MIRM|Biotechnology
+ORLY|Auto Parts
+ZWS|Pollution & Treatment Controls
+RKT|Mortgage Finance
+JNJ|Drug Manufacturers - General
+SPB|Household & Personal Products
+STGW|Advertising Agencies
+NXTT|Software - Application
+PAX|Asset Management
+CARG|Auto & Truck Dealerships
+QBTS|Computer Hardware
+LSTR|Integrated Freight & Logistics
+ALCO|Farm Products
+ED|Utilities - Regulated Electric
+PAHC|Drug Manufacturers - Specialty & Generic
+UMH|REIT - Residential
+WKHS|Auto Manufacturers
+RC|REIT - Mortgage
+HFBL|Banks - Regional
+AENT|Entertainment
+CFFN|Banks - Regional
+QTWO|Software - Application
+SLRC|Asset Management
+CATL|Shell Companies
+DMAC|Biotechnology
+ATXG|Integrated Freight & Logistics
+AGLT|Computer Hardware
+VHC|Software - Infrastructure
+STBA|Banks - Regional
+CVNA|Auto & Truck Dealerships
+DJT|Internet Content & Information
+NWSA|Entertainment
+WM|Waste Management
+OSK|Farm & Heavy Construction Machinery
+BKD|Medical Care Facilities
+INSW|Oil & Gas Midstream
+VET|Oil & Gas E&P
+QH|Software - Application
+OC|Building Products & Equipment
+PSQL|Computer Hardware
+TMUSL|
+BPOP|Banks - Regional
+STI|Electrical Equipment & Parts
+BCAL|Banks - Regional
+WRD|Software - Application
+BLCO|Medical Instruments & Supplies
+CLST|Banks - Regional
+TOYO|Solar
+EHC|Medical Care Facilities
+MGYR|Banks - Regional
+NIQ|
+COF|Credit Services
+AGRO|Farm Products
+SUPA|Financial Data & Stock Exchanges
+FBIZ|Banks - Regional
+CING|Biotechnology
+NOVT|Scientific & Technical Instruments
+LMNR|Farm Products
+GPOR|Oil & Gas E&P
+CNK|Entertainment
+SHIM|Engineering & Construction
+S|Software - Infrastructure
+SN|Furnishings, Fixtures & Appliances
+CNO|Insurance - Life
+MKL|Insurance - Property & Casualty
+ELA|Luxury Goods
+VTR|REIT - Healthcare Facilities
+PSBD|Asset Management
+AIBZ|Software - Infrastructure
+JZ|Information Technology Services
+LEA|Auto Parts
+KEP|Utilities - Regulated Electric
+PRVA|Health Information Services
+TAC|Utilities - Independent Power Producers
+PALO|Shell Companies
+THO|Recreational Vehicles
+BAH|Consulting Services
+SUPX|Software - Infrastructure
+TEN|Oil & Gas Midstream
+VCX|Asset Management
+MEOH|Chemicals
+IR|Specialty Industrial Machinery
+RBCAA|Banks - Regional
+BMA|Banks - Regional
+ONDS|Communication Equipment
+PONY|Information Technology Services
+EMR|Specialty Industrial Machinery
+TOMZ|Pollution & Treatment Controls
+PNC|Banks - Regional
+MIR|Specialty Industrial Machinery
+SLMT|Entertainment
+AUXX|Gold
+ALP|Asset Management
+MFG|Banks - Regional
+RELX|Specialty Business Services
+DRI|Restaurants
+BETA|Aerospace & Defense
+NTST|REIT - Retail
+PDFS|Software - Application
+DKNG|Gambling
+TR|Confectioners
+DFSC|Aerospace & Defense
+TVAI|
+LAW|Software - Application
+TAL|Education & Training Services
+ARKO|Specialty Retail
+ALT|Biotechnology
+CRMD|Biotechnology
+DLHC|Specialty Business Services
+MO|Tobacco
+GTBP|Biotechnology
+RL|Apparel Manufacturing
+IMXI|Software - Infrastructure
+FBYD|Conglomerates
+GFAI|Security & Protection Services
+SELF|REIT - Specialty
+SCHW|Capital Markets
+BIII|Shell Companies
+CE|Chemicals
+GLNG|Oil & Gas Midstream
+STDN|Specialty Chemicals
+BIYA|Software - Application
+BRKH|Shell Companies
+POOL|Industrial Distribution
+NUAI|Software - Infrastructure
+SB|Marine Shipping
+TAOX|Software - Infrastructure
+PRGO|Drug Manufacturers - Specialty & Generic
+PR|Oil & Gas E&P
+KEX|Marine Shipping
+IFBD|Software - Application
+XPOF|Leisure
+HSBC|Banks - Diversified
+BOX|Software - Infrastructure
+U|Software - Application
+SLGL|Biotechnology
+CRS|Metal Fabrication
+ISRG|Medical Instruments & Supplies
+AMKR|Semiconductor Equipment & Materials
+DDI|Electronic Gaming & Multimedia
+BCAX|Biotechnology
+AGXI|Electrical Equipment & Parts
+TBBB|Discount Stores
+AZR|Biotechnology
+WLDN|Engineering & Construction
+LAC|Other Industrial Metals & Mining
+ARQT|Biotechnology
+BOH|Banks - Regional
+DXC|Information Technology Services
+EAF|Electrical Equipment & Parts
+ECOR|Medical Devices
+FUBO|Broadcasting
+SHOT|
+ICG|Computer Hardware
+PRHI|Insurance - Property & Casualty
+MAA|REIT - Residential
+GIW|Shell Companies
+MFA|REIT - Mortgage
+RAPP|Biotechnology
+HFWA|Banks - Regional
+USAC|Oil & Gas Equipment & Services
+LNG|Oil & Gas Midstream
+HNST|Household & Personal Products
+LYTS|Electronic Components
+OKTA|Software - Infrastructure
+SDHY|Asset Management
+NEPH|Pollution & Treatment Controls
+WIT|Information Technology Services
+MLAA|Shell Companies
+CTMX|Biotechnology
+MDXH|Diagnostics & Research
+LICN|Specialty Business Services
+ATYR|Biotechnology
+EDBL|Farm Products
+LUXE|Luxury Goods
+INBS|Medical Devices
+HASI|Asset Management
+JG|Software - Application
+ATGL|Software - Infrastructure
+ING|Banks - Diversified
+ANPA|Specialty Business Services
+LASR|Semiconductors
+UNIT|REIT - Specialty
+HPP|REIT - Office
+APMC|Shell Companies
+AMR|Coking Coal
+HMN|Insurance - Property & Casualty
+DAL|Airlines
+RDI|Entertainment
+QVCG|Specialty Retail
+CPHC|Resorts & Casinos
+GORO|Gold
+GMM|
+EBS|Drug Manufacturers - Specialty & Generic
+SUPN|Drug Manufacturers - Specialty & Generic
+RLJ|REIT - Hotel & Motel
+CXII|Shell Companies
+CAVA|Restaurants
+FEMY|Medical Instruments & Supplies
+DOLE|Farm Products
+CPBI|Banks - Regional
+CHDN|Gambling
+VLGEA|Grocery Stores
+QTI|Medical Devices
+WELL|REIT - Healthcare Facilities
+LYNX|Aerospace & Defense
+CERS|Medical Devices
+LQDT|Internet Retail
+SLNG|Oil & Gas Integrated
+SPG|REIT - Retail
+AQN|Utilities - Diversified
+WTFC|Banks - Regional
+NHIV|
+ETRA|Biotechnology
+LGCY|Education & Training Services
+CHPG|Shell Companies
+MSGE|Entertainment
+VAI|Rental & Leasing Services
+FCF|Banks - Regional
+FGII|Shell Companies
+TWIN|Specialty Industrial Machinery
+APLM|Biotechnology
+EDSA|Biotechnology
+ONIT|Mortgage Finance
+FBNC|Banks - Regional
+WDAY|Software - Application
+IHS|Real Estate Services
+CUPR|Medical Instruments & Supplies
+KROS|Biotechnology
+EFC|REIT - Mortgage
+ADNT|Auto Parts
+ZION|Banks - Regional
+JVA|Packaged Foods
+AGI|Gold
+RUM|Internet Content & Information
+EMN|Specialty Chemicals
+MMM|Conglomerates
+KOPN|Electronic Components
+AVAL|Banks - Regional
+PHAR|Biotechnology
+SXTP|Biotechnology
+LION|
+STOK|Biotechnology
+HAL|Oil & Gas Equipment & Services
+DBD|Software - Application
+CRSP|Biotechnology
+AZTA|Medical Instruments & Supplies
+CTS|Electronic Components
+JOYY|Internet Content & Information
+SPAI|Aerospace & Defense
+VBIO|Biotechnology
+TD|Banks - Diversified
+ASST|Asset Management
+CZNC|Banks - Regional
+LSCC|Semiconductors
+ALGT|Airlines
+PWR|Engineering & Construction
+DHI|Residential Construction
+COE|Education & Training Services
+DLXY|Oil & Gas Refining & Marketing
+TATT|Aerospace & Defense
+MODD|Medical Devices
+GMAB|Biotechnology
+PNAQ|
+DNMX|Shell Companies
+HIW|REIT - Office
+FIX|Engineering & Construction
+MCS|Entertainment
+SBR|Oil & Gas Midstream
+BMM|Other Industrial Metals & Mining
+PYPL|Credit Services
+DKS|Specialty Retail
+RBA|Specialty Business Services
+UAMY|Other Industrial Metals & Mining
+OBX|Biotechnology
+R|Rental & Leasing Services
+BCE|Telecom Services
+INMD|Medical Devices
+OCSL|Asset Management
+FRBA|Banks - Regional
+AUB|Banks - Regional
+CVU|Aerospace & Defense
+BRKR|Medical Devices
+XTLB|Biotechnology
+IRON|Biotechnology
+VOR|Biotechnology
+FRMI|REIT - Specialty
+TOST|Software - Infrastructure
+BCTX|Biotechnology
+SMPL|Packaged Foods
+SWKS|Semiconductors
+MLR|Auto Parts
+MAAS|Asset Management
+SHEL|Oil & Gas Integrated
+PARR|Oil & Gas Refining & Marketing
+BEKE|Real Estate Services
+NNN|REIT - Retail
+KARO|Software - Application
+BSX|Medical Devices
+KOS|Oil & Gas E&P
+EQT|Oil & Gas E&P
+SOFI|Credit Services
+CXW|Security & Protection Services
+GMED|Medical Devices
+GNSS|Scientific & Technical Instruments
+NSP|Staffing & Employment Services
+CIX|Security & Protection Services
+BATRA|Entertainment
+SHG|Banks - Regional
+ATO|Utilities - Regulated Gas
+EP|Oil & Gas E&P
+SKT|REIT - Retail
+INKT|Biotechnology
+PUK|Insurance - Life
+ALTI|Asset Management
+APC|Oil & Gas Refining & Marketing
+CZZL|Packaged Foods
+AGRZ|Farm Products
+CEPL|Specialty Industrial Machinery
+BEN|Asset Management
+ESE|Scientific & Technical Instruments
+WAVE|Utilities - Renewable
+ADXN|Biotechnology
+AGNT|Real Estate Services
+FCX|Copper
+OSG|Insurance - Specialty
+ARX|Insurance Brokers
+ALLT|Software - Infrastructure
+HCA|Medical Care Facilities
+AMPY|Oil & Gas E&P
+SMDS|Packaging & Containers
+BX|Asset Management
+CM|Banks - Diversified
+ASC|Marine Shipping
+CMRC|Software - Application
+IPI|Agricultural Inputs
+RVLV|Internet Retail
+UBS|Banks - Diversified
+GRNT|Oil & Gas E&P
+WPAC|
+BORR|Oil & Gas Drilling
+CHA|Restaurants
+AEHL|Building Products & Equipment
+WLK|Specialty Chemicals
+ELMT|Aerospace & Defense
+USDE|Capital Markets
+CRAI|Consulting Services
+FNLC|Banks - Regional
+NWPX|Steel
+VTSI|Software - Application
+HD|Home Improvement Retail
+TOWN|Banks - Regional
+AXIL|Consumer Electronics
+ELS|REIT - Residential
+SNOA|Drug Manufacturers - Specialty & Generic
+CAN|Computer Hardware
+WST|Medical Instruments & Supplies
+ADAMK|
+ACET|Biotechnology
+XENE|Biotechnology
+UAL|Airlines
+TX|Steel
+CBSH|Banks - Regional
+SWK|Tools & Accessories
+AUR|Information Technology Services
+IRHO|
+KRNY|Banks - Regional
+SVRA|Biotechnology
+VVX|Aerospace & Defense
+FSTR|Railroads
+PERI|Advertising Agencies
+BAC|Banks - Diversified
+BELFB|Electronic Components
+TUYA|Software - Infrastructure
+CETX|Software - Infrastructure
+OPXS|Aerospace & Defense
+VSNT|Entertainment
+MGTX|Biotechnology
+ONEW|Specialty Retail
+WCT|Software - Application
+GOOS|Apparel Manufacturing
+MINE|Gold
+CASH|Banks - Regional
+BGDE|Capital Markets
+FR|REIT - Industrial
+TAP|Beverages - Brewers
+ERNA|Biotechnology
+CBFV|Banks - Regional
+BA|Aerospace & Defense
+MANU|Entertainment
+PRLD|Biotechnology
+CUE|Biotechnology
+BABA|Internet Retail
+FTRE|Biotechnology
+UMAC|Computer Hardware
+NCO|Shell Companies
+MBINL|Banks - Regional
+DNA|Biotechnology
+CTVA|Agricultural Inputs
+RCI|Telecom Services
+HOOD|Capital Markets
+BNKK|
+PUSA|Leisure
+LZMH|Information Technology Services
+HYLN|Auto Parts
+SMTC|Semiconductors
+NMR|Capital Markets
+KRKR|
+AMGN|Drug Manufacturers - General
+CLIR|Pollution & Treatment Controls
+OTIS|Specialty Industrial Machinery
+RML|Other Industrial Metals & Mining
+FLR|Engineering & Construction
+BRSL|Gambling
+GNTX|Auto Parts
+OSPN|Software - Infrastructure
+AUPH|Biotechnology
+IFF|Specialty Chemicals
+HOFT|Furnishings, Fixtures & Appliances
+MFP|Specialty Industrial Machinery
+STRA|Education & Training Services
+AHG|Medical Distribution
+PGR|Insurance - Property & Casualty
+FLSC|Shell Companies
+OCC|Communication Equipment
+CLBT|Software - Infrastructure
+ISNR|
+WHG|
+ESYN|Restaurants
+HSIC|Medical Distribution
+SYK|Medical Devices
+TBCH|Consumer Electronics
+CDNA|Diagnostics & Research
+HOST|Software - Infrastructure
+HOLO|
+HBANL|Banks - Regional
+SABR|Software - Infrastructure
+IAM|Biotechnology
+FRHC|Financial Conglomerates
+PEBK|Banks - Regional
+RNG|Software - Application
+D|Utilities - Regulated Electric
+NAT|Oil & Gas Midstream
+GTES|Specialty Industrial Machinery
+KSPI|Software - Infrastructure
+KNX|Trucking
+HNRG|Utilities - Independent Power Producers
+HERE|Leisure
+DNLI|Biotechnology
+XPEV|Auto Manufacturers
+DMRC|Software - Application
+NTB|Banks - Diversified
+ARMP|Biotechnology
+RAIL|Railroads
+DFTX|Biotechnology
+KLAR|Credit Services
+COCO|Beverages - Non-Alcoholic
+HLNE|Asset Management
+ASPE|Biotechnology
+AXTA|Specialty Chemicals
+MRSH|Insurance Brokers
+SANM|Electronic Components
+FSUN|Banks - Regional
+RKLB|Aerospace & Defense
+ETOR|Capital Markets
+WCC|Industrial Distribution
+VGNT|Auto Parts
+MYGN|Diagnostics & Research
+GNPX|Biotechnology
+XTND|Computer Hardware
+CRUS|Semiconductors
+QSPC|Aerospace & Defense
+TBLA|Internet Content & Information
+SGA|Broadcasting
+AAP|Auto Parts
+SEIC|Asset Management
+VEON|Telecom Services
+VSTS|Rental & Leasing Services
+OVLY|Banks - Regional
+NRXP|Biotechnology
+MNTN|Software - Application
+AMPL|Software - Application
+MNDY|Software - Application
+SOLV|Medical Instruments & Supplies
+IMTX|Biotechnology
+LILAK|Telecom Services
+WPM|Gold
+AP|Metal Fabrication
+RDWR|Software - Infrastructure
+FIS|Information Technology Services
+SONY|Consumer Electronics
+HSLV|Silver
+SCAG|Farm & Heavy Construction Machinery
+LKFT|Biotechnology
+FVCB|Banks - Regional
+PLUN|Shell Companies
+DUOT|Software - Application
+ELDN|Biotechnology
+ESCA|Leisure
+LEGN|Biotechnology
+VCIG|Consulting Services
+NSLRL|
+AIOT|Software - Application
+PLNT|Leisure
+CLMT|Specialty Chemicals
+CNX|Oil & Gas E&P
+EVGO|Specialty Retail
+KIM|REIT - Retail
+NDAQ|Financial Data & Stock Exchanges
+RWT|REIT - Mortgage
+COTY|Household & Personal Products
+CWH|Auto & Truck Dealerships
+BYAH|Household & Personal Products
+DSX|Marine Shipping
+RILY|Financial Conglomerates
+MDA|Aerospace & Defense
+DASH|Internet Retail
+ABCL|Biotechnology
+UG|Household & Personal Products
+INTG|Lodging
+H|Lodging
+GLIBA|Telecom Services
+MNSB|Banks - Regional
+RFAI|Shell Companies
+AMSF|Insurance - Specialty
+NEWTG|
+OFG|Banks - Regional
+EVOX|
+GALT|Biotechnology
+SNT|Security & Protection Services
+SHOE|Apparel Retail
+TSHA|Biotechnology
+CGCF|Shell Companies
+CTAS|Specialty Business Services
+TTGT|Information Technology Services
+SCQC|Shell Companies
+CHAR|Shell Companies
+IBOC|Banks - Regional
+NUTX|Medical Care Facilities
+MHH|Staffing & Employment Services
+MKLY|Shell Companies
+BSY|Software - Application
+BNR|Diagnostics & Research
+AA|Aluminum
+MMTX|Shell Companies
+HURA|Biotechnology
+DJCO|Software - Application
+BHE|Electronic Components
+BKE|Apparel Retail
+AGPU|Software - Infrastructure
+BREZ|
+OPCH|Medical Care Facilities
+TECX|Biotechnology
+APTV|Auto Parts
+ONCO|Biotechnology
+ATOM|Semiconductor Equipment & Materials
+IRS|Real Estate Services
+PBAM|Banks - Regional
+CLWT|Pollution & Treatment Controls
+ACDC|Oil & Gas Equipment & Services
+INTS|Biotechnology
+DSGX|Software - Application
+FEAM|Specialty Chemicals
+SM|Oil & Gas E&P
+SNAP|Internet Content & Information
+DMRA|Biotechnology
+GHM|Specialty Industrial Machinery
+FMNB|Banks - Regional
+MITK|Software - Application
+GLOB|Information Technology Services
+TPR|Luxury Goods
+NKSH|Banks - Regional
+VAC|Resorts & Casinos
+CISS|Marine Shipping
+ALTO|Specialty Chemicals
+AADX|Aerospace & Defense
+UNCY|Biotechnology
+OSBC|Banks - Regional
+ICUI|Medical Instruments & Supplies
+DLO|Software - Infrastructure
+SRTA|Medical Care Facilities
+BNY|Banks - Diversified
+NARA|Banks - Regional
+NEXR|Internet Retail
+RES|Oil & Gas Equipment & Services
+TITN|Industrial Distribution
+VOC|Oil & Gas E&P
+IPWR|Semiconductors
+LCLN|Capital Markets
+WSO|Industrial Distribution
+DX|REIT - Mortgage
+AACI|Shell Companies
+DAN|Auto Parts
+AVNW|Communication Equipment
+BEAG|Shell Companies
+PBT|Oil & Gas Midstream
+BOBS|Specialty Retail
+CLMB|Electronics & Computer Distribution
+MKTW|Financial Data & Stock Exchanges
+CODI|Conglomerates
+FMBM|Banks - Regional
+BUSE|Banks - Regional
+HUCK|Software - Application
+EZPW|Credit Services
+AU|Gold
+KVHI|Telecom Services
+SND|Oil & Gas Equipment & Services
+TWST|Diagnostics & Research
+UPWK|Internet Content & Information
+SPHR|Entertainment
+POWW|Aerospace & Defense
+SBUX|Restaurants
+NTCL|Software - Application
+ENLT|Utilities - Renewable
+TFC|Banks - Regional
+TG|Metal Fabrication
+SBMT|Other Industrial Metals & Mining
+AFG|Insurance - Property & Casualty
+HHH|Real Estate - Development
+WLDS|Consumer Electronics
+ARCO|Restaurants
+BTG|Gold
+SCYX|Drug Manufacturers - Specialty & Generic
+SRCE|Banks - Regional
+TXNM|Utilities - Regulated Electric
+SCI|Personal Services
+IESC|Engineering & Construction
+LBTYB|Telecom Services
+DCI|Specialty Industrial Machinery
+BRZE|Software - Application
+RYDE|Software - Application
+TMCR|Other Industrial Metals & Mining
+FTK|Oil & Gas Equipment & Services
+KNOP|Oil & Gas Midstream
+NNDM|Computer Hardware
+TXRH|Restaurants
+ATER|Furnishings, Fixtures & Appliances
+MMI|Real Estate Services
+CLOV|Healthcare Plans
+SFIX|Apparel Retail
+COCP|
+LWAY|Packaged Foods
+SITM|Semiconductors
+DIBS|Internet Content & Information
+GLPI|REIT - Specialty
+HTFL|Health Information Services
+WAY|Health Information Services
+BEP|Utilities - Renewable
+FSLR|Solar
+CGNT|Software - Infrastructure
+NNNN|Medical Instruments & Supplies
+ULBI|Electrical Equipment & Parts
+JBIO|Biotechnology
+BFLY|Medical Devices
+CNH|Farm & Heavy Construction Machinery
+PSMT|Discount Stores
+ACGL|Insurance - Diversified
+BCML|Banks - Regional
+FIGR|Capital Markets
+SPEG|Shell Companies
+JLL|Real Estate Services
+SECZ|Software - Application
+AGCO|Farm & Heavy Construction Machinery
+ABSI|Biotechnology
+AKTX|Biotechnology
+TKLF|Specialty Retail
+MANH|Software - Application
+SXT|Specialty Chemicals
+PBYI|Biotechnology
+RFAM|Shell Companies
+BETR|Mortgage Finance
+OTTR|Conglomerates
+CIFR|Information Technology Services
+ICCC|Biotechnology
+CBRL|Restaurants
+CRBG|Asset Management
+SNTG|Credit Services
+LPCN|Biotechnology
+SIG|Luxury Goods
+PKBK|Banks - Regional
+GAU|Gold
+OVID|Biotechnology
+ANF|Apparel Retail
+BXP|REIT - Office
+PS|Asset Management
+TLIH|
+GGR|Auto Manufacturers
+LOAR|Aerospace & Defense
+BCC|Lumber & Wood Production
+KINS|Insurance - Property & Casualty
+FRD|Steel
+SLDE|Insurance - Property & Casualty
+REZI|Industrial Distribution
+WTTR|Oil & Gas Equipment & Services
+WTBA|Banks - Regional
+VLO|Oil & Gas Refining & Marketing
+WES|Oil & Gas Midstream
+JANX|Biotechnology
+RVSB|Banks - Regional
+OZK|Banks - Regional
+CMI|Specialty Industrial Machinery
+ORI|Insurance - Property & Casualty
+AIFA|Software - Infrastructure
+FELE|Specialty Industrial Machinery
+ABVX|Biotechnology
+MRNA|Biotechnology
+GCTS|Semiconductors
+NCRA|Packaged Foods
+RZLV|Software - Infrastructure
+AR|Oil & Gas E&P
+TAK|Drug Manufacturers - Specialty & Generic
+BRRK|Shell Companies
+LEDR|Shell Companies
+OKYO|Biotechnology
+TMUS|Telecom Services
+BDN|REIT - Office
+GYRE|Biotechnology
+PII|Recreational Vehicles
+GOLD|Capital Markets
+IACO|Shell Companies
+SPT|Software - Application
+BROS|Restaurants
+ADSK|Software - Application
+BOOM|Conglomerates
+FBLA|Banks - Regional
+EVEX|Aerospace & Defense
+FINW|Banks - Regional
+MTRX|Engineering & Construction
+CHW|Asset Management
+RBBN|Software - Application
+RWAY|Asset Management
+MSCI|Financial Data & Stock Exchanges
+GNE|Utilities - Regulated Electric
+HAFC|Banks - Regional
+FDMT|Biotechnology
+NWL|Household & Personal Products
+ANTA|Credit Services
+LOPE|Education & Training Services
+BLIV|Software - Application
+ALX|REIT - Retail
+OXLCL|
+TCGX|Shell Companies
+CVE|Oil & Gas Integrated
+RMD|Medical Instruments & Supplies
+SU|Oil & Gas Integrated
+PEW|Aerospace & Defense
+SNDR|Trucking
+FLXS|Furnishings, Fixtures & Appliances
+EFSC|Banks - Regional
+MTW|Farm & Heavy Construction Machinery
+SCII|
+ODC|Specialty Chemicals
+KRP|Oil & Gas E&P
+RCUS|Biotechnology
+MTN|Resorts & Casinos
+DDT|
+UTI|Education & Training Services
+RCMT|Conglomerates
+EHLD|Marine Shipping
+APOG|Building Products & Equipment
+FOUR|Software - Infrastructure
+IMC|Other Industrial Metals & Mining
+AIP|Semiconductors
+GRAL|Diagnostics & Research
+ATTO|Biotechnology
+FET|Oil & Gas Equipment & Services
+LAND|REIT - Specialty
+PLAB|Semiconductor Equipment & Materials
+YDES|Biotechnology
+SARO|Aerospace & Defense
+TCX|Software - Infrastructure
+SGRY|Medical Care Facilities
+ADC|REIT - Retail
+TXMD|Drug Manufacturers - Specialty & Generic
+PFAI|Farm Products
+FDXF|Integrated Freight & Logistics
+EQNR|Oil & Gas Integrated
+GUER|Semiconductors
+TENX|Biotechnology
+ASIC|Insurance - Property & Casualty
+INDP|Biotechnology
+PICS|Software - Infrastructure
+CLNN|Packaged Foods
+GVAI|Software - Infrastructure
+YHGJ|Packaging & Containers
+KNSA|Drug Manufacturers - Specialty & Generic
+NUE|Steel
+RARE|Biotechnology
+JPM|Banks - Diversified
+QMLS|Software - Infrastructure
+ARGX|Biotechnology
+HUYA|Entertainment
+CPRT|Specialty Business Services
+SION|Biotechnology
+DUK|Utilities - Regulated Electric
+HVT|Home Improvement Retail
+VTRS|Drug Manufacturers - Specialty & Generic
+PAG|Auto & Truck Dealerships
+EQBK|Banks - Regional
+SJ|Internet Content & Information
+UFG|
+HP|Oil & Gas Drilling
+DDOG|Software - Application
+NUVB|Biotechnology
+CDW|Information Technology Services
+THFF|Banks - Regional
+TCPC|Asset Management
+Z|Internet Content & Information
+STG|Education & Training Services
+PLMR|Insurance - Property & Casualty
+WOOF|Specialty Retail
+ABNB|Travel Services
+APG|Engineering & Construction
+LABT|Biotechnology
+CPAY|Software - Infrastructure
+AGNC|REIT - Mortgage
+SEPN|Biotechnology
+YETI|Leisure
+OMDA|Health Information Services
+XERS|Drug Manufacturers - Specialty & Generic
+COHR|Scientific & Technical Instruments
+EXE|Oil & Gas E&P
+BMI|Scientific & Technical Instruments
+OVBC|Banks - Regional
+INOD|Information Technology Services
+OCTV|Software - Application
+ALKS|Drug Manufacturers - Specialty & Generic
+AVLN|Biotechnology
+FMAO|Banks - Regional
+KE|Electrical Equipment & Parts
+USAU|Gold
+BMRN|Biotechnology
+HYMC|Gold
+ARR|REIT - Mortgage
+RAL|Electronic Components
+KO|Beverages - Non-Alcoholic
+SSRM|Gold
+APPF|Software - Application
+SHAK|Restaurants
+TECK|Copper
+CRNT|Communication Equipment
+SPSC|Software - Application
+KBH|Residential Construction
+VOYG|Aerospace & Defense
+BJDX|Medical Devices
+HCAI|Farm & Heavy Construction Machinery
+RVTY|Diagnostics & Research
+NTHI|Biotechnology
+BIP|Utilities - Diversified
+AEIS|Electrical Equipment & Parts
+PLBC|Banks - Regional
+FAF|Insurance - Specialty
+CCOI|Telecom Services
+TDG|Aerospace & Defense
+BWA|Auto Parts
+TBCV|Shell Companies
+HPQ|Computer Hardware
+CZWI|Banks - Regional
+CANG|Capital Markets
+EDRY|Marine Shipping
+PENN|Resorts & Casinos
+WIMI|
+BBCP|Engineering & Construction
+UEC|Uranium
+CHMG|Banks - Regional
+BCIC|Asset Management
+OPHC|Banks - Regional
+HCAT|Health Information Services
+ARM|Semiconductors
+FLUT|Gambling
+BWIN|Insurance Brokers
+KD|Information Technology Services
+PPIH|Building Products & Equipment
+BE|Electrical Equipment & Parts
+FRVO|Utilities - Renewable
+YOU|Software - Application
+BHAV|
+SQM|Specialty Chemicals
+CCU|Beverages - Brewers
+KULR|Electronic Components
+SI|
+UCB|Banks - Regional
+GMHS|Electronic Gaming & Multimedia
+RM|Credit Services
+NN|Software - Infrastructure
+RBKB|Banks - Regional
+GSRV|Shell Companies
+IDN|Software - Application
+NAVN|Software - Application
+CVKD|Biotechnology
+BTE|Oil & Gas E&P
+HNNA|Asset Management
+ICE|Financial Data & Stock Exchanges
+INLX|Software - Application
+BBGI|Broadcasting
+ARAI|Scientific & Technical Instruments
+BTBD|Restaurants
+SMR|Specialty Industrial Machinery
+FWONK|Entertainment
+MOBX|Semiconductors
+OR|Gold
+MLTX|Biotechnology
+HPK|Oil & Gas E&P
+COST|Discount Stores
+KG|Insurance - Reinsurance
+CURV|Apparel Retail
+NVTS|Semiconductors
+NCI|Apparel Manufacturing
+HBANZ|Banks - Regional
+NLST|Electronics & Computer Distribution
+SSEA|
+NVA|Other Industrial Metals & Mining
+ANDG|Personal Services
+ONC|Biotechnology
+GVA|Engineering & Construction
+SHAZ|Information Technology Services
+SAH|Auto & Truck Dealerships
+EFOR|Information Technology Services
+BRVE|Biotechnology
+BFS|REIT - Retail
+GPI|Auto & Truck Dealerships
+PI|Semiconductors
+NRT|Oil & Gas E&P
+IRLA|Biotechnology
+BJRI|Restaurants
+CIG|Utilities - Regulated Electric
+CHEF|Food Distribution
+KBSX|Leisure
+AMZN|Internet Retail
+HUIZ|Insurance Brokers
+FFIN|Banks - Regional
+RGNX|Biotechnology
+MIAC|
+PPLI|Internet Content & Information
+CCI|REIT - Specialty
+GFI|Gold
+NWN|Utilities - Regulated Gas
+TY|Asset Management
+ZLAB|Biotechnology
+CLAR|Leisure
+FPH|Real Estate - Development
+PIII|Medical Care Facilities
+TUSK|Conglomerates
+ET|Oil & Gas Midstream
+OXLCI|
+GDRX|Health Information Services
+IACQ|Shell Companies
+TRBG|Specialty Industrial Machinery
+ADUR|Pollution & Treatment Controls
+FCRS|
+KRO|Specialty Chemicals
+BWMX|Specialty Retail
+SSNC|Software - Application
+MCD|Restaurants
+IART|Medical Devices
+SYBT|Banks - Regional
+OSW|Leisure
+BKH|Utilities - Regulated Gas
+STC|Insurance - Property & Casualty
+AVTR|Medical Instruments & Supplies
+TMP|Banks - Regional
+ALGS|Biotechnology
+VRSA|Banks - Regional
+PSEC|Asset Management
+SLG|REIT - Office
+ZH|Internet Content & Information
+FIGS|Apparel Manufacturing
+VINP|Asset Management
+WMB|Oil & Gas Midstream
+BANX|Asset Management
+BXC|Industrial Distribution
+IGC|Biotechnology
+CRVL|Insurance Brokers
+IMDX|Diagnostics & Research
+XMAX|Software - Infrastructure
+MMLP|Oil & Gas Midstream
+WAFU|Education & Training Services
+FGI|Furnishings, Fixtures & Appliances
+FRT|REIT - Retail
+IBRX|Biotechnology
+OMF|Credit Services
+NEOV|Electrical Equipment & Parts
+BKSY|Specialty Business Services
+ULTA|Specialty Retail
+ESAB|Metal Fabrication
+VG|Oil & Gas Midstream
+TOL|Residential Construction
+BIDU|Internet Content & Information
+AVBC|Banks - Regional
+GILD|Drug Manufacturers - General
+NVR|Residential Construction
+LKSP|
+SUNS|REIT - Mortgage
+YMM|Software - Application
+BSRT|REIT - Residential
+META|Internet Content & Information
+UFCS|Insurance - Property & Casualty
+VTMX|Real Estate - Diversified
+NUWE|Medical Devices
+CRESY|Conglomerates
+VNT|Scientific & Technical Instruments
+JSPR|Biotechnology
+OUST|Electronic Components
+RGEN|Medical Instruments & Supplies
+PMI|Medical Devices
+FHTX|Biotechnology
+MKSI|Scientific & Technical Instruments
+FNUC|Other Industrial Metals & Mining
+DEC|Oil & Gas Integrated
+OPRX|Health Information Services
+SEVN|REIT - Mortgage
+ABEO|Biotechnology
+PRSU|Travel Services
+UHS|Medical Care Facilities
+HCI|Insurance - Property & Casualty
+WTM|Insurance - Property & Casualty
+ADP|Software - Application
+BFAM|Personal Services
+UPB|Biotechnology
+OCCI|Asset Management
+UAA|Apparel Manufacturing
+LAZ|Capital Markets
+ADAML|REIT - Mortgage
+BTGO|Capital Markets
+DRIO|Health Information Services
+AURA|Biotechnology
+SMMT|Biotechnology
+ZBH|Medical Devices
+EGBN|Banks - Regional
+AAT|REIT - Diversified
+NUCL|Uranium
+RERE|Internet Retail
+CVI|Oil & Gas Refining & Marketing
+CHTR|Telecom Services
+NKLR|Utilities - Regulated Electric
+DAR|Packaged Foods
+NCT|Marine Shipping
+MYE|Packaging & Containers
+JKS|Solar
+MAYS|Real Estate Services
+OKLO|Utilities - Independent Power Producers
+GDYN|Information Technology Services
+SSAC|Shell Companies
+TMUSI|
+GROW|Asset Management
+SGI|Furnishings, Fixtures & Appliances
+HWCPZ|
+VREX|Medical Devices
+OLLI|Discount Stores
+FLY|Aerospace & Defense
+PBHC|Banks - Regional
+CENN|Auto Manufacturers
+GRC|Specialty Industrial Machinery
+INNV|Medical Care Facilities
+ZKP|Shell Companies
+MASS|Medical Devices
+CELH|Beverages - Non-Alcoholic
+DG|Discount Stores
+GLXG|Staffing & Employment Services
+ONBPO|Banks - Regional
+LUD|
+GNW|Insurance - Life
+MOGU|Internet Retail
+TRAX|Biotechnology
+URBN|Apparel Retail
+HTHT|Lodging
+TTAN|Software - Application
+TISI|Specialty Business Services
+NA|Semiconductors
+SON|Packaging & Containers
+USB|Banks - Regional
+FMBH|Banks - Regional
+ARKR|Restaurants
+TLNC|Shell Companies
+NXPL|Software - Application
+ATRA|Biotechnology
+METC|Coking Coal
+CD|Capital Markets
+BAX|Medical Instruments & Supplies
+GMTL|Other Precious Metals & Mining
+AIR|Aerospace & Defense
+ELV|Healthcare Plans
+PFX|
+OFRM|Packaged Foods
+PMTS|Credit Services
+TRAD|Shell Companies
+FNRN|Banks - Regional
+BWFG|Banks - Regional
+PGNY|Healthcare Plans
+VRT|Electrical Equipment & Parts
+DERM|Drug Manufacturers - Specialty & Generic
+JBSS|Packaged Foods
+GRBK|Residential Construction
+SHO|REIT - Hotel & Motel
+LIME|Rental & Leasing Services
+BZ|Internet Content & Information
+AWI|Building Products & Equipment
+GHRS|Biotechnology
+FPI|REIT - Specialty
+XYF|Credit Services
+L|Insurance - Property & Casualty
+SSBI|Banks - Regional
+PNFP|Banks - Regional
+RAVE|Restaurants
+OGE|Utilities - Regulated Electric
+AKTS|Biotechnology
+KRG|REIT - Retail
+EMBJ|Aerospace & Defense
+JAN|REIT - Residential
+ALUB|Shell Companies
+KNF|Building Materials
+LZB|Furnishings, Fixtures & Appliances
+SOBO|Oil & Gas Midstream
+SCAT|
+UDR|REIT - Residential
+JSM|
+WKC|Oil & Gas Refining & Marketing
+ENS|Electrical Equipment & Parts
+BOC|Conglomerates
+VFC|Apparel Manufacturing
+DGICB|Insurance - Property & Casualty
+FXNC|Banks - Regional
+PKOH|Specialty Industrial Machinery
+KMRK|Leisure
+QUIT|Biotechnology
+BOTJ|Banks - Regional
+SPXC|Building Products & Equipment
+CUZ|REIT - Office
+PODC|Internet Content & Information
+CRWD|Software - Infrastructure
+MA|Credit Services
+SLN|Biotechnology
+HMR|Marine Shipping
+EROK|Oil & Gas Equipment & Services
+RAYA|Electrical Equipment & Parts
+NTR|Agricultural Inputs
+RFIL|Electrical Equipment & Parts
+CFND|Asset Management
+LAFA|Shell Companies
+JOB|Staffing & Employment Services
+YELP|Internet Content & Information
+MUSA|Specialty Retail
+EXOD|Software - Infrastructure
+FSS|Farm & Heavy Construction Machinery
+SVIV|Shell Companies
+CLSK|Capital Markets
+WYNN|Resorts & Casinos
+CRSR|Computer Hardware
+VTVT|Biotechnology
+ZBIO|Biotechnology
+VSTM|Biotechnology
+DOX|Software - Infrastructure
+WS|Steel
+VIST|Oil & Gas E&P
+NEXN|Advertising Agencies
+SVRN|Asset Management
+ACU|Household & Personal Products
+PTHS|Biotechnology
+BBT|Banks - Regional
+CELC|Biotechnology
+CVM|Biotechnology
+REGN|Biotechnology
+HALO|Biotechnology
+HUM|Healthcare Plans
+YICC|Shell Companies
+ECBK|Banks - Regional
+ATEN|Software - Infrastructure
+FSM|Gold
+KZIA|Biotechnology
+CNP|Utilities - Regulated Electric
+BY|Banks - Regional
+RMTI|Drug Manufacturers - Specialty & Generic
+RACD|Shell Companies
+PLX|Biotechnology
+FORTY|Information Technology Services
+TDAY|Publishing
+INHD|Steel
+PPCB|Biotechnology
+KRUS|Restaurants
+FDX|Integrated Freight & Logistics
+AGNCO|REIT - Mortgage
+PRFX|Drug Manufacturers - Specialty & Generic
+AFCG|Asset Management
+OTF|Asset Management
+HXHX|Integrated Freight & Logistics
+IE|Copper
+EOLS|Drug Manufacturers - Specialty & Generic
+OPY|Capital Markets
+CNMD|Medical Devices
+HDL|Restaurants
+API|Software - Application
+CSR|REIT - Residential
+DHCNL|
+AME|Specialty Industrial Machinery
+JL|Apparel Manufacturing
+CAI|Biotechnology
+ANNX|Biotechnology
+PCSA|Biotechnology
+ALTG|Rental & Leasing Services
+CXM|Software - Application
+ATHM|Internet Content & Information
+FMC|Agricultural Inputs
+HRTG|Insurance - Property & Casualty
+BLDR|Building Products & Equipment
+CHCO|Banks - Regional
+VALE|Other Industrial Metals & Mining
+MBUU|Recreational Vehicles
+SIMO|Semiconductors
+PVLA|Biotechnology
+HBNC|Banks - Regional
+PRME|Biotechnology
+MRX|Capital Markets
+WCCB|Banks - Regional
+ASBP|Biotechnology
+XOS|Farm & Heavy Construction Machinery
+FBIN|Building Products & Equipment
+ORIC|Biotechnology
+FRNM|Diagnostics & Research
+TIPT|Asset Management
+OXSQG|
+GGB|Steel
+MOVE|Software - Infrastructure
+PCAR|Farm & Heavy Construction Machinery
+ZYMX|Specialty Retail
+RGLD|Gold
+NTAP|Software - Infrastructure
+UHT|REIT - Healthcare Facilities
+IZM|Electronics & Computer Distribution
+DTI|Oil & Gas Equipment & Services
+RXT|Software - Infrastructure
+ATI|Metal Fabrication
+GOOGN|Internet Content & Information
+LFS|Education & Training Services
+BBD|Banks - Regional
+MBC|Furnishings, Fixtures & Appliances
+POST|Packaged Foods
+IMCR|Biotechnology
+MTNB|Biotechnology
+URGN|Biotechnology
+PKX|Steel
+VYLR|Shell Companies
+IPW|Internet Retail
+GRFS|Drug Manufacturers - General
+IMMP|Biotechnology
+TRIP|Travel Services
+TDS|Telecom Services
+NTCT|Software - Infrastructure
+KOF|Beverages - Non-Alcoholic
+ELF|Household & Personal Products
+ALDX|Biotechnology
+NORD|Biotechnology
+CGAU|Gold
+MTG|Insurance - Specialty
+NTIP|Specialty Business Services
+HEI|Aerospace & Defense
+SMTK|
+YORW|Utilities - Regulated Water
+ATHE|Biotechnology
+QUAD|Specialty Business Services
+AACP|
+ARTW|Farm & Heavy Construction Machinery
+CKX|Oil & Gas E&P
+RBB|Banks - Regional
+AI|Software - Infrastructure
+MAIR|Building Products & Equipment
+PCAP|
+PRLB|Metal Fabrication
+WEX|Software - Infrastructure
+BWXT|Aerospace & Defense
+ADCT|Drug Manufacturers - Specialty & Generic
+PUBM|Software - Application
+ITRN|Scientific & Technical Instruments
+MXCT|Medical Devices
+HCWB|Biotechnology
+MOMO|Internet Content & Information
+FOXX|Consumer Electronics
+SKYH|Real Estate - Development
+STRZ|Entertainment
+MGEE|Utilities - Regulated Electric
+YALA|Software - Application
+GIS|Packaged Foods
+GRAN|Capital Markets
+WWW|Footwear & Accessories
+GRRR|Software - Infrastructure
+NAKA|Capital Markets
+ACMR|Semiconductor Equipment & Materials
+KEN|Utilities - Independent Power Producers
+SLAB|Semiconductors
+EGG|Consulting Services
+NTRB|Biotechnology
+DORM|Auto Parts
+XGPU|Insurance Brokers
+IHG|Lodging
+VFS|Auto Manufacturers
+TROO|Credit Services
+MPWR|Semiconductors
+MRDN|Electronic Gaming & Multimedia
+CHAI|Internet Content & Information
+FFIV|Software - Infrastructure
+JAKK|Leisure
+STVN|Medical Instruments & Supplies
+CC|Specialty Chemicals
+ADIG|Computer Hardware
+FRSX|Auto Parts
+PMTR|Shell Companies
+FFBC|Banks - Regional
+TYRA|Biotechnology
+UBER|Software - Application
+LB|Oil & Gas Equipment & Services
+UTSI|Communication Equipment
+FSV|Real Estate Services
+UA|Apparel Manufacturing
+FATE|Biotechnology
+SA|Gold
+SLB|Oil & Gas Equipment & Services
+TCOM|Travel Services
+JOUT|Leisure
+TDC|Software - Infrastructure
+BLKB|Software - Application
+IMRN|Biotechnology
+HOV|Residential Construction
+UONE|Broadcasting
+KDK|Software - Infrastructure
+EXEL|Biotechnology
+BEEP|Infrastructure Operations
+LLYVK|Entertainment
+LMND|Insurance - Property & Casualty
+OEC|Specialty Chemicals
+RUSHB|Auto & Truck Dealerships
+SNA|Tools & Accessories
+LLYVA|Entertainment
+PAGP|Oil & Gas Midstream
+SUJA|Beverages - Non-Alcoholic
+NET|Software - Infrastructure
+ESI|Specialty Chemicals
+TRV|Insurance - Property & Casualty
+OPHI|Biotechnology
+RGR|Aerospace & Defense
+MOD|Auto Parts
+OABI|Biotechnology
+ORIQ|
+QUIK|Semiconductors
+SVC|REIT - Hotel & Motel
+RUSHA|Auto & Truck Dealerships
+CNM|Industrial Distribution
+RITM|REIT - Mortgage
+OIG|Insurance - Property & Casualty
+GCO|Apparel Retail
+ACLS|Semiconductor Equipment & Materials
+VNOM|Oil & Gas Midstream
+RELL|Electronic Components
+LAR|Other Industrial Metals & Mining
+GEG|Asset Management
+ECPG|Credit Services
+TIMB|Telecom Services
+VANI|Biotechnology
+HIND|Biotechnology
+TRLN|Biotechnology
+PAGS|Software - Infrastructure
+BMRC|Banks - Regional
+PED|Oil & Gas E&P
+ETSY|Internet Retail
+CDNL|Engineering & Construction
+CCM|Medical Care Facilities
+V|Credit Services
+IQMX|Computer Hardware
+JCI|Building Products & Equipment
+SBCF|Banks - Regional
+BBDC|Asset Management
+WATT|Communication Equipment
+CTY|Biotechnology
+DUKR|Aerospace & Defense
+AIN|Textile Manufacturing
+AZN|Drug Manufacturers - General
+UNM|Insurance - Life
+DSWL|Electronic Components
+NVCR|Medical Devices
+CBAN|Banks - Regional
+ZVRA|Biotechnology
+MUR|Oil & Gas E&P
+TGLS|Building Materials
+FNF|Insurance - Specialty
+CYRX|Integrated Freight & Logistics
+YSS|Aerospace & Defense
+CIIT|Integrated Freight & Logistics
+JMSB|Banks - Regional
+RSVR|Entertainment
+UFPI|Lumber & Wood Production
+PARA|Software - Application
+LFST|Medical Care Facilities
+IKT|Biotechnology
+NVX|Electrical Equipment & Parts
+TRGS|Shell Companies
+CDNS|Software - Application
+RXST|Medical Devices
+OCUL|Biotechnology
+MTUS|Steel
+PAAS|Gold
+USFD|Food Distribution
+ETD|Furnishings, Fixtures & Appliances
+MBWM|Banks - Regional
+CSHR|Capital Markets
+AS|Leisure
+VMET|Other Precious Metals & Mining
+KOSS|Consumer Electronics
+ALF|Shell Companies
+BRCB|Restaurants
+BNTC|Biotechnology
+NYT|Publishing
+CHRD|Oil & Gas E&P
+YHC|Beverages - Wineries & Distilleries
+RCEL|Medical Devices
+PAM|Conglomerates
+OXSQH|
+NEU|Specialty Chemicals
+NWAX|Shell Companies
+ZG|Internet Content & Information
+HMC|Auto Manufacturers
+HMH|Oil & Gas Equipment & Services
+SHOO|Footwear & Accessories
+NEWTO|
+SNOW|Software - Application
+GTERA|Shell Companies
+HIPO|Insurance - Property & Casualty
+DRK|
+GNK|Marine Shipping
+IQV|Diagnostics & Research
+SANG|Software - Infrastructure
+SKYD|Entertainment
+VNDA|Biotechnology
+MXC|Oil & Gas E&P
+BMO|Banks - Diversified
+LCCC|Shell Companies
+AEC|Uranium
+HAS|Leisure
+NOK|Communication Equipment
+LLY|Drug Manufacturers - General
+TMDX|Medical Devices
+HRZN|Asset Management
+SFST|Banks - Regional
+MX|Semiconductors
+VABK|Banks - Regional
+TRMD|Oil & Gas Midstream
+BCS|Banks - Diversified
+APMD|Biotechnology
+EFOI|Furnishings, Fixtures & Appliances
+BYD|Resorts & Casinos
+DFH|Residential Construction
+HBCP|Banks - Regional
+SAR|Asset Management
+WVVI|Beverages - Wineries & Distilleries
+PPSI|Electrical Equipment & Parts
+SKM|Telecom Services
+ITHA|Shell Companies
+AWR|Utilities - Regulated Water
+TRIN|Asset Management
+PSHG|Marine Shipping
+SXC|Coking Coal
+CLS|Electronic Components
+BFRG|Health Information Services
+ONT|Waste Management
+LARK|Banks - Regional
+PCB|Banks - Regional
+GRO|Other Industrial Metals & Mining
+JBHT|Integrated Freight & Logistics
+RBLX|Electronic Gaming & Multimedia
+XBP|Software - Infrastructure
+EIG|Insurance - Specialty
+BDAI|Information Technology Services
+AVBP|Biotechnology
+WSC|Rental & Leasing Services
+GWRE|Software - Application
+NIPG|Entertainment
+AMX|Telecom Services
+NHP|REIT - Healthcare Facilities
+MBIN|Banks - Regional
+METCZ|
+FXAC|Shell Companies
+ALKT|Software - Application
+YMAT|Specialty Chemicals
+RPGL|Software - Application
+MOB|Aerospace & Defense
+NEE|Utilities - Regulated Electric
+CME|Financial Data & Stock Exchanges
+RACE|Auto Manufacturers
+FWONA|Entertainment
+HBANM|Banks - Regional
+PLOW|Auto Parts
+BELFA|Electronic Components
+CAQ|Shell Companies
+PBLS|Biotechnology
+CASK|Beverages - Wineries & Distilleries
+BHB|Banks - Regional
+LMT|Aerospace & Defense
+SCHL|Publishing
+HTH|Financial Conglomerates
+SRBK|Banks - Regional
+AAMI|Asset Management
+SAIH|Information Technology Services
+SBLK|Marine Shipping
+CDXS|Biotechnology
+RRX|Specialty Industrial Machinery
+SPPL|Specialty Industrial Machinery
+TIC|Specialty Business Services
+BAFN|Banks - Regional
+TNL|Travel Services
+GFF|Building Products & Equipment
+TII|Other Industrial Metals & Mining
+UL|Household & Personal Products
+EGP|REIT - Industrial
+NEO|Diagnostics & Research
+PW|REIT - Specialty
+EHGO|Business Equipment & Supplies
+MSGR|Entertainment
+WFCF|Specialty Business Services
+ONON|Footwear & Accessories
+HNGE|Health Information Services
+JACK|Restaurants
+LEVI|Apparel Manufacturing
+KKR|Asset Management
+QMCO|Computer Hardware
+PDLB|Banks - Regional
+KBON|Shell Companies
+HBT|Banks - Regional
+NTRS|Asset Management
+ARL|Real Estate Services
+GLND|Oil & Gas E&P
+CVSA|Education & Training Services
+SKIL|Education & Training Services
+STRO|Biotechnology
+LMAT|Medical Instruments & Supplies
+VGZ|Gold
+KALA|Biotechnology
+ANT|Software - Application
+MSC|Resorts & Casinos
+DDL|Grocery Stores
+G|Information Technology Services
+TGB|Copper
+TRN|Railroads
+NOAH|Asset Management
+RBRK|Software - Infrastructure
+NEM|Gold
+GSAT|Telecom Services
+CLFD|Communication Equipment
+HDB|Banks - Regional
+SRG|Real Estate Services
+SNTI|
+AIIR|Tobacco
+ASPN|Building Products & Equipment
+EPAC|Specialty Industrial Machinery
+IONS|Biotechnology
+TOUR|Travel Services
+GCL|Electronic Gaming & Multimedia
+DIS|Entertainment
+MGRT|Information Technology Services
+VRXA|Biotechnology
+LEE|Publishing
+SPMC|Asset Management
+WB|Internet Content & Information
+WGS|Diagnostics & Research
+CNS|Asset Management
+OESX|Electrical Equipment & Parts
+IDCC|Software - Application
+SAIQ|Aerospace & Defense
+ALRM|Software - Application
+REXR|REIT - Industrial
+PLSE|Medical Instruments & Supplies
+CCSI|Software - Infrastructure
+ACON|Health Information Services
+CARL|Health Information Services
+GWAV|Waste Management
+BANF|Banks - Regional
+XXI|Education & Training Services
+PURR|Capital Markets
+KVYO|Software - Application
+DSY|Household & Personal Products
+PKG|Packaging & Containers
+NAMS|Biotechnology
+ERO|Copper
+CDIO|Biotechnology
+QLYS|Software - Infrastructure
+POR|Utilities - Regulated Electric
+BBIO|Biotechnology
+GCT|Software - Infrastructure
+BDL|Restaurants
+PKE|Aerospace & Defense
+ERII|Pollution & Treatment Controls
+VNET|Information Technology Services
+ADAM|REIT - Mortgage
+MBVI|Shell Companies
+AIFU|Insurance Brokers
+WF|
+ISPR|Tobacco
+LHSW|Software - Infrastructure
+MLCI|Asset Management
+AIIO|Auto Manufacturers
+NATL|Software - Application
+GRND|Software - Application
+MDRR|Real Estate Services
+ZKH|Internet Retail
+NTWO|Shell Companies
+MSI|Communication Equipment
+SDHC|Real Estate - Development
+PYXS|Biotechnology
+TALO|Oil & Gas E&P
+TWG|Food Distribution
+ACCV|Electrical Equipment & Parts
+BN|Asset Management
+INTA|Software - Application
+ASPS|Real Estate Services
+NXH|Internet Retail
+AVT|Electronics & Computer Distribution
+TMC|Other Industrial Metals & Mining
+SGHC|Gambling
+MD|Medical Care Facilities
+MDU|Utilities - Regulated Gas
+INGN|Medical Devices
+DBVT|Biotechnology
+MTLS|Software - Application
+SOWG|Confectioners
+GAINZ|
+MEGL|
+GPGI|Metal Fabrication
+OOMA|Software - Application
+IMKTA|Grocery Stores
+NSIT|Electronics & Computer Distribution
+SG|Restaurants
+PH|Specialty Industrial Machinery
+UROY|Uranium
+LND|Farm Products
+GLUE|Biotechnology
+MGA|Auto Parts
+BUUU|Specialty Business Services
+MOH|Healthcare Plans
+PTLO|Restaurants
+CURB|REIT - Retail
+ICL|Agricultural Inputs
+DE|Farm & Heavy Construction Machinery
+LRMR|Biotechnology
+IAUX|Gold
+SDGR|Health Information Services
+AIOS|Information Technology Services
+LWLG|Specialty Chemicals
+VRSK|Consulting Services
+AMAL|Banks - Regional
+NXE|Uranium
+IGIC|Insurance - Diversified
+BNL|REIT - Diversified
+HOVR|Aerospace & Defense
+ELUT|
+SVCO|Software - Application
+HUBB|Electrical Equipment & Parts
+CSQR|Information Technology Services
+NEOG|Medical Devices
+SWBI|Aerospace & Defense
+FSBW|Banks - Regional
+YTRA|Travel Services
+RLI|Insurance - Property & Casualty
+EIKN|Biotechnology
+FERA|Shell Companies
+UBCP|Banks - Regional
+OPTX|Electronic Components
+NE|Oil & Gas Drilling
+TNET|Staffing & Employment Services
+NMM|Marine Shipping
+RENT|Apparel Retail
+QSR|Restaurants
+DCO|Aerospace & Defense
+ALSN|Auto Parts
+GCBC|Banks - Regional
+GCMG|Asset Management
+DXPE|Industrial Distribution
+SSB|Banks - Regional
+AMSC|Specialty Industrial Machinery
+IGAC|Shell Companies
+OXLCO|Asset Management
+PHOS|Other Industrial Metals & Mining
+OCG|Internet Retail
+TCBX|Banks - Regional
+MRVL|Semiconductors
+NFGC|Gold
+CCNE|Banks - Regional
+AIFC|Software - Infrastructure
+INDI|Semiconductors
+ASM|Other Precious Metals & Mining
+MFIN|Credit Services
+DY|Engineering & Construction
+ACHC|Medical Care Facilities
+MNSO|Specialty Retail
+AGMB|Biotechnology
+RDY|Drug Manufacturers - Specialty & Generic
+WOR|Metal Fabrication
+LXRX|Biotechnology
+GIGM|Electronic Gaming & Multimedia
+CINT|Software - Infrastructure
+CVS|Healthcare Plans
+TKO|Entertainment
+KN|Electronic Components
+AUBN|Banks - Regional
+QCRH|Banks - Regional
+SRE|Utilities - Diversified
+MFICL|
+DBCA|Shell Companies
+SHEN|Telecom Services
+EWBC|Banks - Regional
+BMBL|Internet Content & Information
+DSP|Software - Application
+ALB|Specialty Chemicals
+GDEV|Electronic Gaming & Multimedia
+FTS|Utilities - Regulated Electric
+SILC|Communication Equipment
+UNH|Healthcare Plans
+KURA|Biotechnology
+AGNCL|REIT - Mortgage
+OFS|Asset Management
+FNWD|Banks - Regional
+ROC|
+WHWK|Biotechnology
+THG|Insurance - Property & Casualty
+STAG|REIT - Industrial
+NDRA|Diagnostics & Research
+DIN|Restaurants
+IONQ|Computer Hardware
+PRHIZ|
+HLF|Packaged Foods
+LIEN|Asset Management
+HAO|Advertising Agencies
+MPLT|Biotechnology
+NU|Banks - Regional
+EQH|Asset Management
+HAE|Medical Devices
+HTCO|Marine Shipping
+GSK|Drug Manufacturers - General
+ARMK|Specialty Business Services
+EOSE|Electrical Equipment & Parts
+SYM|Specialty Industrial Machinery
+LEGO|Shell Companies
+HLLY|Auto Parts
+SFBC|Banks - Regional
+SINT|Medical Devices
+ZONE|Information Technology Services
+LHX|Aerospace & Defense
+XRTX|Biotechnology
+SEG|Real Estate Services
+RCAT|Aerospace & Defense
+GOOGM|Internet Content & Information
+LE|Apparel Retail
+CIEN|Communication Equipment
+ABTC|Capital Markets
+FLYE|Auto Manufacturers
+MENS|Biotechnology
+WHK|
+UNF|Specialty Business Services
+CARE|Banks - Regional
+CATY|Banks - Regional
+LODE|Other Precious Metals & Mining
+RLGT|Integrated Freight & Logistics
+CI|Healthcare Plans
+YQ|Education & Training Services
+BRUN|Software - Infrastructure
+OGC|Gold
+CMDB|Marine Shipping
+AUC|Capital Markets
+PFGC|Food Distribution
+NESR|Oil & Gas Equipment & Services
+CLPR|REIT - Residential
+BGC|Capital Markets
+SHPH|Drug Manufacturers - Specialty & Generic
+VWAV|Aerospace & Defense
+EPAM|Information Technology Services
+HQI|Staffing & Employment Services
+SUNB|Rental & Leasing Services
+GPCR|Biotechnology
+PEGA|Software - Application
+AAPL|Consumer Electronics
+KAI|Specialty Industrial Machinery
+CLYM|Biotechnology
+AERT|Consulting Services
+GDOT|Credit Services
+TROW|Asset Management
+MCHP|Semiconductors
+SMWB|Software - Application
+AVPT|Software - Infrastructure
+IBP|Residential Construction
+AFRI|Farm Products
+SLSN|Household & Personal Products
+MEDS|
+AAPG|Biotechnology
+EMBC|Medical Instruments & Supplies
+PMA|Engineering & Construction
+ISPC|Diagnostics & Research
+PBFS|Banks - Regional
+GECCG|
+BANL|Oil & Gas Midstream
+HR|REIT - Healthcare Facilities
+GDHG|Leisure
+UE|REIT - Retail
+MSEX|Utilities - Regulated Water
+SMSI|Software - Application
+EXR|REIT - Industrial
+FLS|Specialty Industrial Machinery
+NPO|Specialty Industrial Machinery
+TRP|Oil & Gas Midstream
+JAGX|Biotechnology
+ECG|Engineering & Construction
+XE|Specialty Industrial Machinery
+NSTR|Aerospace & Defense
+TVGN|Biotechnology
+REF|Apparel Retail
+NAUT|Biotechnology
+TRS|Packaging & Containers
+FCNCN|
+FDBC|Banks - Regional
+PLCI|
+CFR|Banks - Regional
+HOMB|Banks - Regional
+RLX|Tobacco
+TXCP|Banks - Regional
+JXN|Insurance - Life
+LFCR|Drug Manufacturers - Specialty & Generic
+WBTN|Internet Content & Information
+QADR|
+SKY|Residential Construction
+BHF|Insurance - Life
+NPKI|Building Products & Equipment
+JBL|Electronic Components
+STEP|Asset Management
+ES|Utilities - Regulated Electric
+NVST|Medical Instruments & Supplies
+IMMR|Software - Application
+LIN|Specialty Chemicals
+PHG|Medical Devices
+LOVI|Shell Companies
+POLE|Shell Companies
+TRI|Specialty Business Services
+AAOI|Communication Equipment
+GEOS|Oil & Gas Equipment & Services
+TRMB|Scientific & Technical Instruments
+NERV|Biotechnology
+TLYS|Apparel Retail
+GBC|Banks - Regional
+HG|Insurance - Reinsurance
+STT|Asset Management
+TSBK|Banks - Regional
+TRNS|Specialty Business Services
+AEHR|Semiconductor Equipment & Materials
+SERV|Integrated Freight & Logistics
+USAS|Other Industrial Metals & Mining
+HWM|Aerospace & Defense
+MCB|Banks - Regional
+BBAI|Information Technology Services
+BAND|Software - Infrastructure
+CPAC|Building Materials
+STAK|Oil & Gas Equipment & Services
+ACFN|Scientific & Technical Instruments
+HBNB|Real Estate Services
+CBC|Banks - Regional
+MAZE|Biotechnology
+ANAB|Biotechnology
+KOP|Specialty Chemicals
+SNFCA|Insurance - Life
+PTOR|Shell Companies
+ETS|Trucking
+ZBRA|Communication Equipment
+GSIW|Capital Markets
+HCC|Coking Coal
+AETR|Auto Parts
+AG|Silver
+SUPV|Banks - Regional
+SAIL|Software - Infrastructure
+BMMX|Other Industrial Metals & Mining
+HOS|Marine Shipping
+PLYX|Biotechnology
+FRMM|Software - Application
+IXHL|Drug Manufacturers - Specialty & Generic
+DCM|Information Technology Services
+SRAD|Software - Application
+PN|Solar
+DNUT|Grocery Stores
+TGTX|Biotechnology
+TOPS|Oil & Gas Midstream
+C|Banks - Diversified
+JF|Credit Services
+NATR|Packaged Foods
+LEDS|Semiconductors
+RILYZ|
+KGS|Oil & Gas Equipment & Services
+CRVO|Biotechnology
+THH|Specialty Business Services
+(4923 rows)

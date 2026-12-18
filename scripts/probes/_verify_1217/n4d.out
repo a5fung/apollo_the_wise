@@ -1,0 +1,32 @@
+SET
+theme_date|stage|coalesce|name|timezone
+2026-12-17|Nascent|haiku|Clinical-Stage Biotech Pipeline Breakouts (Retinal, Metabolic, Rare Disease & GI Peptides)|2026-12-17 17:11:25
+2026-12-17|Nascent|haiku|Crude & Product Oil Tanker Shipping|2026-12-17 17:09:57
+2026-12-17|Fading|haiku|Frozen & Ice Cream Packaged Food Manufacturers|2026-12-17 17:10:32
+2026-12-17|Nascent|haiku|Life Insurance & Annuity Carriers|2026-12-17 17:11:30
+2026-12-17|Nascent|haiku|Power Semiconductor & Semiconductor Materials Recovery|2026-12-17 17:11:33
+2026-12-17|Nascent|haiku|RF, Photonics & Network Test Components for AI/Optical Buildout|2026-12-17 17:10:20
+2026-12-17|Nascent|haiku|Semiconductor Packaging, Memory Interface & Connectivity Chips|2026-12-17 17:11:35
+2026-12-17|Fading|haiku|Silver & Gold Mid-Cap Producers (Americas Silver-Weighted)|2026-12-17 17:10:42
+2026-12-17|Nascent|haiku|South African & Americas Precious Metals Miners (Gold/Silver/PGM Breadth)|2026-12-17 17:11:37
+2026-12-17|Nascent|haiku|Specialty Retail: Footwear & Optical Stores|2026-12-17 17:11:39
+2026-12-17|Nascent|haiku|U.S. Natural Gas Exploration & Production|2026-12-17 17:09:59
+2026-12-17|Fading|keyword|Alternative Asset Managers (Private Equity & Credit)|2026-10-30 17:09:26
+2026-12-17|Fading|keyword|Companion Animal Healthcare: Diagnostics & Pet Insurance|2026-11-16 17:09:00
+2026-12-17|Fading|keyword|Data Analytics, Verification & Compliance Information Services|2026-10-20 17:11:24
+2026-12-17|Nascent|keyword|Data Storage & Cloud Backup Software/Hardware Re-Rating|2026-12-17 17:11:28
+2026-12-17|Nascent|keyword|Firearms & Specialty Metal Products Makers|2026-12-15 17:06:01
+2026-12-17|Fading|keyword|Home Improvement Retail & Residential Repair/Remodel Products|2026-10-15 17:08:02
+2026-12-17|Mainstream|keyword|Peripheral Nerve & Neuro-Focused Healthcare Innovators|2026-11-13 17:10:40
+2026-12-17|Nascent|keyword|Physical AI: Humanoid Robots, LiDAR & Autonomy Sensing|2026-12-17 18:05:29
+2026-12-17|Fading|unassigned|Detroit Auto OEMs & Connected Car Electronics|2026-12-07 17:08:56
+2026-12-17|Mainstream|unassigned|Forensic, Litigation & Expert Consulting Services|2026-11-17 17:05:00
+2026-12-17|Nascent|unassigned|For-Profit Technical & Career Education Providers|2026-12-14 17:15:57
+2026-12-17|Fading|unassigned|Household & Personal Care Staples Defensive Rotation|2026-12-09 17:07:44
+2026-12-17|Mainstream|unassigned|New York Sports Franchise & Arena Entertainment (MSG Spinoffs)|2026-11-17 17:05:06
+2026-12-17|Fading|unassigned|Specialty Chemicals & Commodity Chemical Strength|2026-10-27 17:06:55
+2026-12-17|Nascent|unassigned|Synthetic Biology, DNA Synthesis & Molecular Biology Tools|2026-12-16 17:11:02
+(26 rows)
+max|count
+2026-12-17|145
+(1 row)
