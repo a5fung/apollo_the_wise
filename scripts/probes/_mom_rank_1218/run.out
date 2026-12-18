@@ -1,0 +1,32 @@
+bars: 12,005,007 rows / 12,532 tickers / 1635 sessions 2016-01-04..2022-06-30 (4s); 5,007 tickers have a missing session inside their span (211,391 holes)
+
+watchlist size (distinct names over 30 sessions), mean over sampled nights:
+  S10 top50: 486
+  S10 top100: 860
+  S20 top50: 345
+  S20 top100: 620
+  S40 top50: 244
+  S40 top100: 443
+  P20 top50: 255
+  P20 top100: 481
+  RS top50: 196
+  RS top100: 364
+
+== P1 dated buys (night D): 259 buys scored; dropped {'no_ticker': 1, 'past_bars': 9, 'short_history': 0, 'no_bar_on_night': 0}; in universe on the night 249
+arm    on50  on100   wl50  wl100  median rank
+S10    5.4%   6.6%  54.4%  71.8%  1268
+S20    3.1%   4.6%  47.5%  62.2%  1240
+S40    5.4%  10.4%  40.5%  55.6%  646
+P20    5.4%  10.4%  40.5%  56.4%  993
+RS    10.8%  19.3%  42.5%  57.1%  480
+
+P2 columns: ['eid', 'sym', 'ticker', 'lo', 'hi', 'window_len', 'n_sightings', 'on_current_list_any_night', 'on_amendment2_any_night', 'failed_best_night']
+
+== P2 undated widened (night lo-1): 488 buys scored; dropped {'no_ticker': 0, 'past_bars': 0, 'short_history': 0, 'no_bar_on_night': 0}; in universe on the night 442
+arm    on50  on100   wl50  wl100  median rank
+S10    9.6%  13.1%  46.9%  62.9%  1416
+S20   10.2%  14.8%  37.7%  50.6%  1174
+S40   12.5%  18.2%  33.4%  44.3%  822
+P20   11.5%  17.8%  32.8%  45.3%  848
+RS    12.7%  19.1%  32.2%  44.7%  669
+EXIT=0
