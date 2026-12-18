@@ -2819,3 +2819,17 @@ EVIDENCE:
 - Nights 12-10, 12-11, 12-14, 12-15, 12-16 read (`scripts/probes/_verify_1210/v795_n2.out`, `_verify_1211/n1211.out`, `_verify_1215/v1215.out`, `_verify_1216/v1216.out`).
 - Kept with a passer and live next night: Aircraft MRO, Offshore Drilling, Gas-Fired Power (12-10 → live 12-11); Defense Prime (2 of 6) and Offshore Drilling (1 of 7) kept 12-15, both live 12-16 and kept again 12-16.
 - All 4 absorbed rows since the deploy have half or more admitted (3 of 6, 2 of 4, 3 of 4, 4 of 4), none with 2*admitted < judged.
+
+## #796 — keyword-fallback theme buckets are retried by the AI classifier each night: retried, abstains logged, manual rows untouched (2026-12-17)
+BAR: "a former keyword theme re-assigned by Haiku in prod with an audit row, and every manual row unchanged."
+EVIDENCE:
+- Former keyword theme re-assigned with an audit row: 'Silver & Gold Mid-Cap Producers (Americas Silver-Weighted)' → E-METAL "(haiku retry, was keyword E-METAL)" 12-17 17:10 ET; nights 1-2 wrote 13 such rows (`scripts/probes/_verify_1215/v1215.out`). 12-17 also re-assigned two unassigned themes (RF/Photonics → E-AISEMI, Frozen Food → E-CONS) (`scripts/probes/_verify_1217/n4b.out`).
+- WOULD-FAIL-IF read: all 16 provisional live themes before the 17:09 run were attempted — 3 retry rows plus 13 "Haiku abstained on retry of" log lines, one per remaining keyword/unassigned live theme of 12-17 (`n4log.out` vs `n4d.out`; the two keyword rows assigned 17:11 / 18:05 are tonight's births).
+- Manual rows unchanged: manual_505 (4, last 10-09), manual_eco_1211 (5, last 12-11), operator_fix (2, last 07-14) (`n4c.out` tail).
+
+## #797 — Sectors on Market Breadth, Market Liquidity page, grouped menu: nightly file matches the recompute (2026-12-17)
+BAR: "the published nightly snapshot carries ~36 `sectors` rows covering >= 90% of the universe that match the recompute, `score_series` renders a score line on Market Liquidity, and Today's Sectors moves with the live file during a session."
+EVIDENCE:
+- 12-17 nightly file (generated 18:30 ET, as_of 12-17): 36 sectors, 4,595 of 4,920 universe stocks (93%), `sectors_unmapped` n=0 (the rest carry no industry label or are Shell Companies, left out by decision).
+- Recompute from `mi_daily_closes` (equal-weight 1-day return over each row's members, 12-17 vs 12-16): all 36 rows equal the file on ret_1d, n_1d and up_1d, 0 differences (`scripts/probes/_verify_1217/rc.sql`, `rc.out`).
+- `score_series` 126 points (last 12-17 score +4.0) and the score line rendered on Market Liquidity on the laptop 12-16; Today's Sectors moved with the live file in the 12-17 session (12:30 render Semis +6.2%, 12:45 file 6.48 → re-render +6.5); logged out, Positions asks for the password (PLAN #797 session read).
