@@ -2834,3 +2834,10 @@ EVIDENCE:
 - Membership (advisor 12-17): the file's 4,920 universe stocks split 4,595 in a row, 160 Shell Companies, 165 with no industry label = 4,920; the only 3 labelled stocks in no row (LXP, NWE, BKH) are theme members outside the universe (stage null in `stocks`), so no universe stock with a mapped label sits outside its row (`scripts/probes/_verify_1217/mb.out`).
 - Recompute from `mi_daily_closes` (equal-weight 1-day return over each row's members, 12-17 vs 12-16): all 36 rows equal the file on ret_1d, n_1d and up_1d, 0 differences (`scripts/probes/_verify_1217/rc.sql`, `rc.out`).
 - `score_series` 126 points (last 12-17 score +4.0) and the score line rendered on Market Liquidity on the laptop 12-16; Today's Sectors moved with the live file in the 12-17 session (12:30 render Semis +6.2%, 12:45 file 6.48 → re-render +6.5); logged out, Positions asks for the password (PLAN #797 session read).
+
+## #738 — HTF buy-point variants recorded side by side: every flag gets a path with minute bars, all 14 variants score (2026-12-18)
+BAR: "the first market night after deploy writes one `mi_htf_variant_path` row per TIGHTENING/COILED flag with minute bars for its open sessions, and `scripts/htf_variant_scores.py` prints every registry variant off the recorded days."
+EVIDENCE:
+- One path row per TIGHTENING/COILED flag from the first flag night on: FIGS (12-09, minutes 12-10), then LFTO x2, VRDN, CBIO, SMMT, XNCR — 7 rows, 3 ended, 4 open (`scripts/probes/_verify_1218/v738.out`; earlier nights `_verify_1210/v738_n2.out`, `_verify_1216/v1216.out`).
+- Minute bars: 6 of 7 rows carry minutes, SMMT (new 12-16) now filled; XNCR (new 12-17) fills at its next night, the same one-night lag SMMT showed.
+- Scorer run in prod 12-18 (operator's go): prints all 14 REGISTRY variants (14 `Variant(` entries in `htf_variant_scorer.py`) off 7 recorded flags, 12-09..12-17 (`scripts/probes/_verify_1218/htf_scores.out`). No settled trades yet: flag-high breaks have not happened (7 no_break), one no-volume-test buy open at +1.78R.

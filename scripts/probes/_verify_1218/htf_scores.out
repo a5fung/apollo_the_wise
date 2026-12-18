@@ -1,0 +1,47 @@
+HTF buy-point variants - 7 recorded flag(s), first open night 2026-12-09 .. 2026-12-17, rows {'ended': 3, 'open': 4}
+(settled trades only; managed trades run up to 120 sessions; 3R+ = trades of 3R or more; day0 = stopped on the entry day)
+
+variant                            trades R/trade  %/trd total R  win 3R+ day0 open
+ours: flag high, our stop, +3R/-1R      0       -      -   +0.00    -   0    0    0
+ours: flag high, our stop, managed      0       -      -   +0.00    -   0    0    0
+flag high, no volume test               0       -      -   +0.00    -   0    0    1
+flag high, 5-session low stop           0       -      -   +0.00    -   0    0    0
+flag high, flat 5% stop                 0       -      -   +0.00    -   0    0    0
+flag high, flag-low stop                0       -      -   +0.00    -   0    0    0
+inside day, its low, managed            0       -      -   +0.00    -   0    0    0
+inside day, its low, +3R/-1R            0       -      -   +0.00    -   0    0    0
+inside day, 5-session low stop          0       -      -   +0.00    -   0    0    0
+inside day, flat 5% stop                0       -      -   +0.00    -   0    0    0
+inside day, flag-low stop               0       -      -   +0.00    -   0    0    0
+double inside day, its low              0       -      -   +0.00    -   0    0    0
+depth hybrid (15%)                      0       -      -   +0.00    -   0    0    0
+depth hybrid, 5-session low stop        0       -      -   +0.00    -   0    0    0
+
+a_live: the live shadow's rule (#356 phase 3) as an order: bought when the 5-minute scan's volume test first passes, at or under the limit; our stop, +3R / -1R in 12 sessions
+    best None | open marks 0 (+0.00R) | stopped on the entry day 0 | buyout-pinned 0 | {'no_entry:no_break': 7, 'volume_test:minute_pace': 1, 'break_without_volume': 1}
+b_live_mgmt: the same buy and stop under the #396 management (sell 40% day 3-5, breakeven, 10/20 EMA close)
+    best None | open marks 0 (+0.00R) | stopped on the entry day 0 | buyout-pinned 0 | {'no_entry:no_break': 7, 'volume_test:minute_pace': 1, 'break_without_volume': 1}
+c_fh_novol: the plain buy stop resting at the flag high from the open: no volume test, so it fills at the first cross
+    best None | open marks 1 (+1.78R) | stopped on the entry day 0 | buyout-pinned 0 | {'no_entry:no_break': 6, 'leg:flag_high': 1}
+d_fh_s5: (b) with the stop study's 5-session low (the 5 sessions ending on the parent day; under 3% wide -> 5%, over 8% -> 8%)
+    best None | open marks 0 (+0.00R) | stopped on the entry day 0 | buyout-pinned 0 | {'no_entry:no_break': 7, 'volume_test:minute_pace': 1, 'break_without_volume': 1}
+e_fh_s5b: (b) with a flat 5% stop
+    best None | open marks 0 (+0.00R) | stopped on the entry day 0 | buyout-pinned 0 | {'no_entry:no_break': 7, 'volume_test:minute_pace': 1, 'break_without_volume': 1}
+f_fh_sf: (b) with the stop at the flag low (8% at most)
+    best None | open marks 0 (+0.00R) | stopped on the entry day 0 | buyout-pinned 0 | {'no_entry:no_break': 7, 'volume_test:minute_pace': 1, 'break_without_volume': 1}
+g_inside: Soreide's early buy: break of a dead-volume inside day, stop at its low, #396 management (the prereg's Arm S)
+    best None | open marks 0 (+0.00R) | stopped on the entry day 0 | buyout-pinned 0 | {'no_entry:no_signal': 7}
+h_inside_e1: (g) as the +3R / -1R bet
+    best None | open marks 0 (+0.00R) | stopped on the entry day 0 | buyout-pinned 0 | {'no_entry:no_signal': 7}
+i_inside_s5: (g) with the stop study's 5-session low (the 5 sessions ending on the inside day; under 3% wide -> 5%, over 8% -> 8%)
+    best None | open marks 0 (+0.00R) | stopped on the entry day 0 | buyout-pinned 0 | {'no_entry:no_signal': 7}
+j_inside_s5b: (g) with a flat 5% stop - his guide's 'about 5%'
+    best None | open marks 0 (+0.00R) | stopped on the entry day 0 | buyout-pinned 0 | {'no_entry:no_signal': 7}
+k_inside_sf: (g) with the stop at the flag low (8% at most)
+    best None | open marks 0 (+0.00R) | stopped on the entry day 0 | buyout-pinned 0 | {'no_entry:no_signal': 7}
+l_double: (g) only when the day before the inside day was an inside day too
+    best None | open marks 0 (+0.00R) | stopped on the entry day 0 | buyout-pinned 0 | {'no_entry:no_signal': 7}
+m_hybrid: flags 15% deep or less take the live flag-high buy (our stop), deeper ones the inside day (its low); the earlier fill
+    best None | open marks 0 (+0.00R) | stopped on the entry day 0 | buyout-pinned 0 | {'no_entry:no_break': 7, 'no_entry:no_signal': 7, 'volume_test:minute_pace': 1, 'break_without_volume': 1}
+n_hybrid_s5: (m) with the 5-session-low stop on both legs
+    best None | open marks 0 (+0.00R) | stopped on the entry day 0 | buyout-pinned 0 | {'no_entry:no_break': 7, 'no_entry:no_signal': 7, 'volume_test:minute_pace': 1, 'break_without_volume': 1}
