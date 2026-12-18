@@ -17177,7 +17177,7 @@ reviews:
       345 names, 48%); the 10-day list's 54% came with a 486-name watchlist (2.5x RS, the 1.5x cap failed); on the night
       before the buy RS held 2x more. Operator 12-18: "file this for revisit". Untested and worth the revisit:
       (1) the 120-day arm he uses for leaders in a second base; (2) [TESTED 12-18, FAILED: RS top-50 + close/10-day top-50 union, 546 names, 62.5% vs RS top-160 at the same size 67.6%]; (3) the 2022-24 buys, once a non-sealed bar store covers them;
-      (4) the same ratio applied to SECTOR / group ranking on Market Breadth (display only, no money).
+      (4) [TESTED 12-18, FAILED: sector rows ranked by close / 21-day average whipsaw more than the plain 21-day return (77% vs 74%) for a noise-level gain; `SECTOR_PREREG.md`].
     predicate_sql: null
     threshold: 0
     earliest_review_date: 2027-03-18

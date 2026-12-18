@@ -1,0 +1,11 @@
+bars: 12,005,007 rows / 12,532 tickers / 1635 sessions 2016-01-04..2022-06-30 (5s); 5,007 tickers have a missing session inside their span (211,391 holes)
+tickers with a row: 3929
+-- N=21
+P21    excess   0.27 pts (n=297, hit 53.5%)  whipsaw  74.4% of 1470 entries  turnover 2.09/5
+A21    excess   0.40 pts (n=297, hit 53.5%)  whipsaw  77.4% of 1797 entries  turnover 2.45/5
+-- N=5
+P5     excess   0.18 pts (n=297, hit 53.2%)  whipsaw  91.3% of 2918 entries  turnover 3.98/5
+A5     excess   0.38 pts (n=297, hit 58.2%)  whipsaw  96.6% of 3693 entries  turnover 4.07/5
+-- N=63
+P63    excess   0.92 pts (n=297, hit 55.6%)  whipsaw  74.0% of 924 entries  turnover 1.29/5
+A63    excess   0.55 pts (n=297, hit 54.2%)  whipsaw  72.2% of 1097 entries  turnover 1.47/5
