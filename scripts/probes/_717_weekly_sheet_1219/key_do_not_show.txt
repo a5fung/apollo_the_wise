@@ -1,0 +1,12 @@
+#1 ONT list night 2026-12-14 grade C bars 156 last 2026-12-14
+#2 GTN list night 2026-12-16 grade C bars 189 last 2026-12-16
+#3 TXG list night 2026-12-17 grade A+ bars 189 last 2026-12-17
+#4 APP list night 2026-12-17 grade A+ bars 189 last 2026-12-17
+#5 OABI list night 2026-12-14 grade C bars 189 last 2026-12-14
+#6 TSLA list night 2026-12-15 grade C bars 189 last 2026-12-15
+#7 BHVN list night 2026-12-15 grade C bars 189 last 2026-12-15
+#8 NET list night 2026-12-17 grade A+ bars 189 last 2026-12-17
+#9 LSCC list night 2026-12-17 grade A+ bars 189 last 2026-12-17
+#10 FTNT list night 2026-12-17 grade A+ bars 189 last 2026-12-17
+#11 PTLO list night 2026-12-18 grade C bars 189 last 2026-12-18
+#12 KYMR list night 2026-12-14 grade A+ bars 189 last 2026-12-14
