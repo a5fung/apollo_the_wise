@@ -1,0 +1,3 @@
+SET default_transaction_read_only = on;
+SELECT 'COT', to_char(created_at AT TIME ZONE 'America/New_York','MM-DD HH24:MI'), left(summary,160), detail::jsonb->'news_watch'->'settle_audit', (SELECT jsonb_object_agg(k, jsonb_array_length(v)) FROM jsonb_each(detail::jsonb->'close_sources') t(k,v) WHERE jsonb_typeof(v)='array'), detail::jsonb->'minute_errors' FROM mi_audit_log WHERE event_type='cot_daily' AND created_at >= '2026-12-14 00:00-05' ORDER BY created_at;
+SELECT 'JUDGED', to_char(judged_at AT TIME ZONE 'America/New_York','MM-DD'), market, event_code, news_class, (settle_check IS NOT NULL) has_settle, left(settle_check::text,160) FROM mi_cot_news_watch WHERE judged_at >= '2026-12-14 00:00-05' ORDER BY judged_at, market;

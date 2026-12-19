@@ -1,0 +1,12 @@
+SET
+?column?|to_char|left|?column?|jsonb_object_agg|?column?
+COT|12-14 17:15|2026-12-14: ok; week 2026-12-08; set-up markets 8; alerts 1; sent True||{"daily bar": 0, "5 pm minute": 14}|
+COT|12-15 17:15|2026-12-15: ok; week 2026-12-08; set-up markets 8; alerts 3; sent True|{"checked": 1, "disagree": []}|{"daily bar": 0, "5 pm minute": 14}|
+COT|12-16 17:15|2026-12-16: ok; week 2026-12-08; set-up markets 8; alerts 2; sent True|{"checked": 3, "disagree": []}|{"daily bar": 0, "5 pm minute": 14}|
+COT|12-17 17:15|2026-12-17: ok; week 2026-12-14; set-up markets 8; alerts 1; sent True|{"checked": 4, "disagree": ["12-16 copper RETAIL"]}|{"daily bar": 0, "5 pm minute": 16}|
+COT|12-18 17:15|2026-12-18: ok; week 2026-12-14; set-up markets 8; alerts 1; sent True|{"checked": 1, "disagree": []}|{"daily bar": 0, "5 pm minute": 16}|
+(5 rows)
+ERROR:  column "event_code" does not exist
+LINE 1: ...AT TIME ZONE 'America/New_York','MM-DD'), market, event_code...
+                                                             ^
+HINT:  Perhaps you meant to reference the column "mi_cot_news_watch.event_date" or the column "mi_cot_news_watch.event_type".
