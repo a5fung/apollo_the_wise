@@ -3401,6 +3401,7 @@ Recorded: ONT 2026-11-05 added to `docs/methodology/operator_labelled_eps.md` (a
 - Unblinded: #1 ONT C no · #2 GTN C maybe · #3 TXG A+ no · #4 APP A+ maybe · #5 OABI C maybe · #6 TSLA C no · #7 BHVN C no · #8 NET A+ maybe · #9 LSCC A+ no · #10 FTNT A+ ok · #11 PTLO C no · #12 KYMR A+ (no grade word; his reason reads as not ready — not ok either way).
 - Read: A+ 1 of 6 ok (FTNT; 2 maybe, 3 not ready), B/C 0 of 6 ok (2 maybe, 4 no). Running (4 sheets): A+ 8 of 24 ok, B/C 2 of 24 ok.
 - Recurring reason in his words: not tight yet / needs more days ("tighten", "more tight days", "need more days") — 6 of the 12; plus wide and loose (2) and already extended (2). Feeds #720's monthly review; no rule change from one sheet (CHANGE_PROCESS).
+- His follow-up, verbatim: "Yes, those may still try turn out to be ready and I may grade them well later". So a not-ready grade is timing, not a rejection. From sheet 5, earlier names he graded maybe / not ready that return to the list are re-shown on a separate re-check strip (max 6, not in the blind tally); the share he later grades ok measures how early the list flags names.
 
 ## 2026-12-13 — weekly breakout grade sheet 3 (week of 12-07), his grades (chat, #717 review)
 - Sheet: `scripts/probes/_717_weekly_sheet_1212/sheet_week_1207.png`, drawn blind by the frozen README rule (seed 1212, names from sheets 1-2 excluded); key hash committed before grading (6332f491) and verified at unblind (sha256 7bf5e8b5…).

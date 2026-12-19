@@ -238,6 +238,12 @@ reviews:
       era_scoped: "Each sheet carries the setup version of its list nights (gates.setup_version); a version change mid-week is named on the sheet."
       population_actionable: "The sheet draws from exactly the rows the predicate counts (grade A+ vs B/C)."
       instrument_trusted: "Grade written on every row of every list night since 11-16 (0 nulls in 2,913 rows)."
+    rule_change_2026_12_19: >-
+      His words 12-19: "those may still turn out to be ready and I may grade them well later". A "not ready / needs
+      more days" grade is timing, not a rejection. From sheet 5: earlier-sheet names he graded maybe or not-ready that
+      are back on last week's list go on a separate RE-CHECK strip (max 6, earliest sheet first, our grade hidden),
+      scored apart from the blind A+ vs B/C tally. Read: how many he later grades ok = how often the list flags early.
+      Stated before the 12-26 draw.
     resolution_2026_12_19: >-
       Sheet 4 (week of 12-14, `scripts/probes/_717_weekly_sheet_1219/`, sheets 1-3 names excluded) graded by him in
       chat 12-19: A+ 1 of 6 ok (FTNT; APP/NET maybe; TXG/LSCC no, KYMR reason only - not ready), B/C 0 of 6 ok
