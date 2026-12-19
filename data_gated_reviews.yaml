@@ -222,9 +222,9 @@ reviews:
       on its own (CHANGE_PROCESS).
     predicate_sql: >-
       SELECT COUNT(DISTINCT scan_date) FROM mi_breakout_v1_list
-      WHERE scan_date > DATE '2026-12-11' AND grade IS NOT NULL
+      WHERE scan_date > DATE '2026-12-18' AND grade IS NOT NULL
     threshold: 4
-    earliest_review_date: 2026-12-19
+    earliest_review_date: 2026-12-26
     discriminates_on: [mi_breakout_v1_list.scan_date, mi_breakout_v1_list.grade]
     action_when_ready: |
       Draw the next sheet from the list nights since the last sheet's week (README rule, new folder
@@ -238,6 +238,12 @@ reviews:
       era_scoped: "Each sheet carries the setup version of its list nights (gates.setup_version); a version change mid-week is named on the sheet."
       population_actionable: "The sheet draws from exactly the rows the predicate counts (grade A+ vs B/C)."
       instrument_trusted: "Grade written on every row of every list night since 11-16 (0 nulls in 2,913 rows)."
+    resolution_2026_12_19: >-
+      Sheet 4 (week of 12-14, `scripts/probes/_717_weekly_sheet_1219/`, sheets 1-3 names excluded) graded by him in
+      chat 12-19: A+ 1 of 6 ok (FTNT; APP/NET maybe; TXG/LSCC no, KYMR reason only - not ready), B/C 0 of 6 ok
+      (GTN/OABI maybe; ONT/TSLA/BHVN/PTLO no). Running 4 sheets: A+ 8/24 ok vs B/C 2/24. His reason on 6 of 12:
+      not tight yet / needs more days. Key hash verified. Words in docs/methodology/operator_shared_notes.md
+      2026-12-19; vault tests/717_weekly_grade_sheets.md. Re-armed: list nights after 12-18, next Sat 12-26.
     resolution_2026_12_13: >-
       Sheet 3 (week of 12-07, `scripts/probes/_717_weekly_sheet_1212/`, sheets 1-2 names excluded) graded by him in chat
       12-13: A+ 0 of 6 ok (FROG/ZS/NTSK maybe; ERAS/SLS/CGON no), B/C 1 of 6 ok (LBRX; VOR maybe; HLF/WING/MYGN/ARQQ no).
