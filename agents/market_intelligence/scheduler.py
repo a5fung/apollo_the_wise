@@ -2207,6 +2207,7 @@ async def _stop_ack_timeout_watchdog_job():
     from agents.market_intelligence.briefing import send_telegram_message
     from agents.market_intelligence.constants import mode_prefix
     from agents.market_intelligence.broker import alpaca_client as alpaca  # exec-boundary-ok: moves-with-job (W2)
+    from agents.market_intelligence.broker.stop_anchor import fallback_stop_target  # exec-boundary-ok: moves-with-job (W2)
     from agents.market_intelligence.broker.order_manager import (  # exec-boundary-ok: moves-with-job (W2)
         STOP_BREACH_SALE_DEFERRED,
         _apply_reprotect_floor,
@@ -2292,13 +2293,8 @@ async def _stop_ack_timeout_watchdog_job():
                 # stop, not `orb_low` (which sits ABOVE a MAGNA53 entry − 2R stop, and below a
                 # trailed one). `orb_low` only when the row carries no stop price. The floor is
                 # applied just before the placement below.
-                _last_stop = row.get("stop_price")
-                if _last_stop is not None and float(_last_stop) > 0:
-                    stop_target, stop_target_source = float(_last_stop), "last_stop"
-                elif row["orb_low"] is not None:
-                    stop_target, stop_target_source = float(row["orb_low"]), "orb_low_no_last_stop"
-                else:
-                    stop_target, stop_target_source = None, "none"
+                # ONE rule, shared with the two entry-fill sites in `trade_stream` (2026-12-20).
+                stop_target, stop_target_source = fallback_stop_target(row)
 
                 # Broker-side coverage check (#128, 2026-05-27): DB stop_order_id
                 # being NULL is a flawed proxy for "naked". After partial-exit
@@ -8421,7 +8417,8 @@ def start_scheduler() -> AsyncIOScheduler:
     # entry-fill UPDATE exception path). MRAM #120 2026-05-11 is the
     # canonical case: stop_order_id persisted as NULL, position closed
     # via WS-only path with phantom double-exit logged. Fallback stop
-    # at trade['orb_low'] mirrors Gate 5 A pattern.
+    # at the trade's LAST stop (`stop_price`; `orb_low` only when the row has
+    # none — #728, `broker/stop_anchor.py`), the same rule Gate 5 A uses.
     _scheduler.add_job(
         audit_wrap(_stop_ack_timeout_watchdog_job, "stop_ack_timeout_watchdog"),
         CronTrigger(

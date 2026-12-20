@@ -39,6 +39,7 @@ from agents.market_intelligence.broker.stream_models import (
 )
 from agents.market_intelligence.broker import alpaca_client as alpaca
 from agents.market_intelligence.broker.skip_reasons import humanize
+from agents.market_intelligence.broker.stop_anchor import describe_source, fallback_stop_target
 from agents.market_intelligence.briefing import send_telegram_message
 from agents.market_intelligence.constants import mode_prefix
 from agents.market_intelligence.db import BREAKOUT_V1_STRATEGY_ID, get_pool, log_audit_event, _jsonb_param
@@ -908,8 +909,13 @@ async def _process_entry_fill(
     # Fill-path stop remediation — fire immediately instead of waiting for 4:05 PM sync
     # if no stop leg came back (bracket order_class validation in alpaca_client should
     # prevent this, but defensive).
+    # ⚖ Operator ruling 2026-12-20 ("Fix"), enforcing his 2026-11-20 ruling (#728) here too: the
+    # stop goes at the trade's own stop — the row's `stop_price`, written at INSERT from the
+    # setup's signed stop rule (MAGNA53: entry − 2R) — NOT at `orb_low`, which sits at HALF that
+    # distance. `orb_low` only when the row carries no stop price. One rule, shared with the
+    # stop-ACK watchdog: `stop_anchor.fallback_stop_target`.
     if not stop_order_id:
-        stop_target = float(trade["orb_low"]) if trade.get("orb_low") else None
+        stop_target, stop_target_source = fallback_stop_target(trade)
         ticker_name = trade["ticker"]
         if stop_target:
             try:
@@ -936,7 +942,8 @@ async def _process_entry_fill(
                         _jsonb_param(new_stop))  # #216: codec single-encodes; do NOT pre-dumps
                 logger.warning(
                     f"Fill-path stop remediation [{account_mode}]: {ticker_name} "
-                    f"qty={filled_qty} stop=${stop_target:.2f} order_id={stop_order_id}"
+                    f"qty={filled_qty} stop=${stop_target:.2f} ({stop_target_source}) "
+                    f"order_id={stop_order_id}"
                 )
                 # Explicit audit event for the
                 # trade_stream_stop_placement_without_orders_row review's
@@ -949,13 +956,15 @@ async def _process_entry_fill(
                         "ticker": ticker_name,
                         "account_mode": account_mode,
                         "stop_price": stop_target,
+                        "stop_target_source": stop_target_source,
                         "stop_order_id": stop_order_id,
                         "site": "trade_stream.py:367_entry_fill_remediation",
                     }),
                 )
                 await send_telegram_message(
                     f"{mode_prefix(account_mode)}🛡 *Protective stop placed:* {ticker_name}\n"
-                    f"Bracket leg missing — standalone stop at ${stop_target:.2f}"
+                    f"Bracket leg missing — standalone stop at ${stop_target:.2f} "
+                    f"({describe_source(stop_target_source)})"
                 )
             except Exception as e:
                 logger.error(f"Fill-path stop remediation FAILED for {ticker_name}: {e}")
@@ -965,10 +974,13 @@ async def _process_entry_fill(
                     f"Manual intervention required."
                 )
         else:
-            logger.error(f"Fill-path stop remediation impossible for {ticker_name}: no orb_low")
+            logger.error(
+                f"Fill-path stop remediation impossible for {ticker_name}: "
+                f"no stop price or opening-range low on the trade row")
             await send_telegram_message(
                 f"{mode_prefix(account_mode)}🚨 *UNPROTECTED POSITION:* {ticker_name}\n"
-                f"Entry filled, no stop order, no orb_low in DB. Manual intervention required."
+                f"Entry filled, no stop order, and no stop price or opening-range low on record. "
+                f"Manual intervention required."
             )
 
     # CRMD-class naked-position remediation (Gate 5 deliverable A, 2026-05-14):
@@ -1018,11 +1030,14 @@ async def _process_entry_fill(
             """, trade["id"], filled_price, filled_qty,
                  stop_order_id, filled_price)
     except Exception as db_err:
-        # Submit fallback stop IMMEDIATELY at intended orb_low — do not
+        # Submit fallback stop IMMEDIATELY at the trade's own stop — do not
         # depend on later sync_positions, do not re-raise yet. Cover the
         # naked position first; surface the underlying error after.
+        # ⚖ Operator ruling 2026-12-20 ("Fix", enforcing 2026-11-20 #728): the row's
+        # `stop_price` (the setup's signed stop), NOT `orb_low`; `orb_low` only when the
+        # row carries no stop price — `stop_anchor.fallback_stop_target`, as site A above.
         ticker = trade["ticker"]
-        stop_target = float(trade["orb_low"]) if trade.get("orb_low") else None
+        stop_target, stop_target_source = fallback_stop_target(trade)
         if stop_target:
             try:
                 fallback = await alpaca.place_stop_order(
@@ -1034,7 +1049,8 @@ async def _process_entry_fill(
                 await log_audit_event(
                     "naked_position_remediation_fired",
                     f"{ticker}: entry-fill UPDATE failed ({type(db_err).__name__}); "
-                    f"fallback stop placed at ${stop_target:.2f} order={fallback['id']}",
+                    f"fallback stop placed at ${stop_target:.2f} ({stop_target_source}) "
+                    f"order={fallback['id']}",
                     detail=json.dumps({
                         "trade_id": trade["id"],
                         "ticker": ticker,
@@ -1042,13 +1058,15 @@ async def _process_entry_fill(
                         "db_error": f"{type(db_err).__name__}: {str(db_err)[:200]}",
                         "filled_qty": float(filled_qty),
                         "fallback_stop_price": stop_target,
+                        "stop_target_source": stop_target_source,
                         "fallback_order_id": fallback["id"],
                     }),
                 )
                 await send_telegram_message(
                     f"{mode_prefix(account_mode)}🛡 *NAKED POSITION REMEDIATED:* {ticker}\n"
                     f"Entry-fill UPDATE failed ({type(db_err).__name__}); "
-                    f"fallback stop placed at ${stop_target:.2f}.\n"
+                    f"fallback stop placed at ${stop_target:.2f} "
+                    f"({describe_source(stop_target_source)}).\n"
                     f"DB row remains in inconsistent state — operator should reconcile."
                 )
             except Exception as stop_err:
@@ -1071,7 +1089,8 @@ async def _process_entry_fill(
         else:
             await log_audit_event(
                 "naked_position_remediation_failed",
-                f"{ticker}: UPDATE failed and no orb_low for fallback stop",
+                f"{ticker}: UPDATE failed and no stop price or opening-range low "
+                f"on record for a fallback stop",
                 detail=json.dumps({
                     "trade_id": trade["id"],
                     "ticker": ticker,
@@ -1080,7 +1099,8 @@ async def _process_entry_fill(
             )
             await send_telegram_message(
                 f"{mode_prefix(account_mode)}🚨🚨 *CRITICAL: NAKED + NO STOP ANCHOR* {ticker}\n"
-                f"UPDATE failed: {db_err}\nNo orb_low. MANUAL INTERVENTION REQUIRED."
+                f"UPDATE failed: {db_err}\nNo stop price or opening-range low on record. "
+                f"MANUAL INTERVENTION REQUIRED."
             )
         # Re-raise so the outer handler logs / Telegram-escalates the original
         # error class. Remediation is best-effort; the failure is still loud.

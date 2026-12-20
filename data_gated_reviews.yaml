@@ -17007,6 +17007,35 @@ reviews:
         Unit-tested at build (10-14); never seen live.
     action_when_ready: >-
       Read the first row: one exits[] leg at the fill price for the filled shares, remaining_shares unchanged by the booking, P&L for that leg only, no second leg on a duplicate event. Close with the evidence.
+  - review_id: entry_fill_backup_stop_first_fire_1220
+    title: "Entry-fill backup stop - the first one placed after the 12-20 fix goes at the trade's own stop, not orb_low"
+    status: pending
+    kind: tripwire
+    added_on: 2026-12-20
+    earliest_review_date: 2026-12-21
+    question: |
+      His 12-20 "Fix": the two entry-fill backup stops in trade_stream._process_entry_fill (a buy filled with no
+      stop leg back -> entry_fill_stop_remediated; the fill's DB UPDATE raised -> naked_position_remediation_fired)
+      now place at the row's stop_price (the setup's own stop) via broker/stop_anchor.fallback_stop_target, orb_low
+      only when the row has none (docs/setups/safeguards.md 2026-12-20). Both paths are rare (0 seen 11-28..12-12,
+      scripts/probes/_reviews_1212/naked.out). On the first firing: read the audit row - stop_target_source must be
+      'last_stop' and stop_price must equal the trade row's stop_price; then check the broker order sat at that price.
+      A firing whose detail has NO stop_target_source means the old code ran (deploy missed the execution step).
+    predicate_sql: |
+      SELECT COUNT(*) FROM mi_audit_log
+       WHERE event_type IN ('entry_fill_stop_remediated', 'naked_position_remediation_fired')
+         AND created_at >= '2026-12-20'
+    threshold: 1
+    zero_verdict: "2026-12-20 WAITING — a tripwire born with the fix: both backup paths are rare by design (0 firings 11-28..12-12); it fires on the first real one."
+    discriminates_on: ['mi_audit_log.detail stop_target_source']
+    can_fire:
+      predicate_runs: "2026-12-20: written against the two event_type values trade_stream.py writes at sites A and B (tests/test_entry_fill_fallback_stop_anchor_1220.py asserts both rows and their stop_target_source); not yet run on prod."
+      nonzero_possible: "Each path writes its audit row on every placement attempt; a missing bracket leg or a raised entry-fill UPDATE produces one."
+      lane_live: "Every live and paper bracket entry fill runs _process_entry_fill (MAGNA53 live, breakout_v1 paper)."
+      threshold_vs_observed: "threshold 1 vs observed 0 in 11-28..12-12."
+      era_scoped: "created_at >= 2026-12-20, the fix's build date; a row with no stop_target_source is the pre-fix code and is itself the finding."
+      population_actionable: "each counted row is one backup stop; the action reads exactly that row against its trade."
+      instrument_trusted: "The action reads the audit row's detail JSON (stop_price, stop_target_source, trade_id) written in the same try-block as the placement, and the mi_live_orders mirror row inserted with the placed price at site A; both are asserted by tests/test_entry_fill_fallback_stop_anchor_1220.py, and mi_audit_log is the table every other tripwire here reads."
   - review_id: late_stream_bar_entry_712
     title: "#712 late opening bar — the first stream bar served after a >20 s wait (wakes the closed task)"
     status: pending

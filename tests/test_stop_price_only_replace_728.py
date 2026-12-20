@@ -563,3 +563,53 @@ async def test_watchdog_last_stop_refused_through_the_price_still_reaches_ruling
     assert [c["qty"] for c in _calls(w, "close_position")] == [10]
     row = _audits(w, "stop_ack_breach_sold_at_market")[0]
     assert row["stop_target"] == 70.5 and row["stop_target_source"] == "last_stop"
+
+
+# ── 2026-12-20: the watchdog reads the ONE shared rule (`broker/stop_anchor.py`) that the two
+#    entry-fill sites in `trade_stream` now use too (operator ruling "Fix") ────────────────────
+
+@pytest.mark.asyncio
+async def test_watchdog_places_where_the_shared_fallback_rule_says(monkeypatch):
+    """The watchdog has no private copy of the rule: whatever `fallback_stop_target` returns for
+    the row is the price placed and the source recorded."""
+    from agents.market_intelligence.broker import stop_anchor
+    monkeypatch.setenv("STOP_ACK_TIMEOUT_GATE_ENABLED", "true")
+    seen = []
+
+    def _rule(row):
+        seen.append((row["id"], row["stop_price"], row["orb_low"]))
+        return 61.25, "sentinel_source"
+    monkeypatch.setattr(stop_anchor, "fallback_stop_target", _rule)
+    w = _no_stop_world(stop_price=58.0)
+    await _drive(w, _watchdog())
+    assert seen == [(401, 58.0, 57.5)]
+    assert [c["stop_price"] for c in _calls(w, "place_stop_order")] == [61.25]
+    row = _audits(w, "stop_ack_timeout_remediated")[0]
+    assert row["stop_target"] == 61.25 and row["stop_target_source"] == "sentinel_source"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("stop_price,orb_low,want_price,want_source", [
+    (58.0, 57.5, 58.0, "last_stop"),
+    (54.0, 57.5, 54.0, "last_stop"),
+    (70.5, None, 70.5, "last_stop"),
+    (None, 57.5, 57.5, "orb_low_no_last_stop"),
+    (0, 57.5, 57.5, "orb_low_no_last_stop"),
+    (None, None, None, "none"),
+])
+async def test_watchdog_target_is_unchanged_by_the_move_to_the_shared_rule(
+        monkeypatch, stop_price, orb_low, want_price, want_source):
+    """PARITY: the literal targets the watchdog picked before 2026-12-20, row by row — and the
+    shared rule agrees with each."""
+    from agents.market_intelligence.broker import stop_anchor
+    monkeypatch.setenv("STOP_ACK_TIMEOUT_GATE_ENABLED", "true")
+    assert stop_anchor.fallback_stop_target(
+        {"stop_price": stop_price, "orb_low": orb_low}) == (want_price, want_source)
+    w = _no_stop_world(stop_price=stop_price, orb_low=orb_low)
+    await _drive(w, _watchdog())
+    if want_price is None:
+        assert _calls(w, "place_stop_order") == []
+        assert _audits(w, "stop_ack_remediation_failed")[0]["reason"] == "missing_qty_or_stop"
+        return
+    assert [c["stop_price"] for c in _calls(w, "place_stop_order")] == [want_price]
+    assert _audits(w, "stop_ack_timeout_remediated")[0]["stop_target_source"] == want_source

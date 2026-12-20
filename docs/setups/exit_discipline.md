@@ -2348,7 +2348,8 @@ stop-ack watchdog has re-synced them to the live successor. **It CANNOT act in t
 path:** a WS `canceled`/`expired`/`rejected` for the stop the pointer names reaches
 `_handle_cancel_or_reject` section 2, which NULLs `stop_order_id` unconditionally
 (`cancel_or_reject_null`, the signed T1.5a fail-safe — assume naked, Path C remediates) and never
-re-places; the 30-second stop-ack watchdog then re-arms at `orb_low`, or the 5-minute retry /
+re-places; the 30-second stop-ack watchdog then re-arms at `orb_low` (at the trade's `stop_price`
+since 2026-11-21, #728), or the 5-minute retry /
 16:05 sync at the DB price — and by then there is no pointer to floor against. That WS handler
 holds the cancelled stop's `stop_price` in hand when it nulls. **Preserving that level (or the
 successor id from the `partial_exit_breakeven_unverified` audit row) so a later re-protect can
@@ -2357,7 +2358,10 @@ PLAN.md, not built here. ✅ **OPERATOR APPROVED 2026-09-03 — BUILD IT FRIDAY 
 the same class of follow-up. The full-exit restore path is covered only when the sell's reject
 event beats the stop's cancel event (rare — the stop is cancelled first). Out of class, unchanged:
 `trade_stream` entry-fill remediation and the stop-ack watchdog place at `orb_low` (first
-placement / a documented lower fallback the EOD trail corrects); `_replace_stop_leg_via_cancel_new`
+placement / a documented lower fallback the EOD trail corrects) — *no longer true: the watchdog
+moved to the trade's `stop_price` on 2026-11-21 (#728) and the entry-fill remediation + DB-failure
+fallback on 2026-12-20, `orb_low` only for a row with no stop price; owner `safeguards.md`
+2026-12-20*; `_replace_stop_leg_via_cancel_new`
 places the caller's price and a second partial per trade is not reachable unattended. Direction:
 every site here is sell-side (`place_stop_order` defaults to sell, `_live_sell_stops` filters sell
 stops), so raise-only is the right direction everywhere the floor runs.

@@ -984,7 +984,9 @@ async def submit_entry(trade_id: int) -> dict | None:
             """,
                 trade_id, stop_order_id, ticker,
                 float(trade["entry_shares"]),
-                float(trade["orb_low"]),
+                # 2026-12-20: record the stop leg at the price it is PLACED at (trade["stop_price"], the setup's
+                # own stop - see the bracket above), not orb_low; orb_low only for a legacy row with no stop price.
+                float(trade.get("stop_price") or trade["orb_low"]),
                 _jsonb_param({"parent_entry_order": entry_order_id}),  # #216: codec single-encodes; do NOT pre-dumps
             )
 
@@ -1629,7 +1631,7 @@ async def attempt_day1_reentry(
     await send_telegram_message(
         f"{mode_prefix(account_mode)}🔄 *Re-entry:* {ticker} (attempt {attempt}/{MAX_ENTRY_ATTEMPTS})\n"
         f"Stopped @${stop_fill_price:.2f} (${pnl:+,.2f})\n"
-        f"New order: {entry_desc} stop ${orb_low:.2f}\n"
+        f"New order: {entry_desc} stop ${stop_loss_price:.2f}\n"  # 2026-12-20: the bracket's real stop, not orb_low
         f"_[{source}]_"
     )
     logger.info(f"Re-entry order placed: {ticker} attempt={attempt} type={order_type} order_id={new_entry_order_id}")

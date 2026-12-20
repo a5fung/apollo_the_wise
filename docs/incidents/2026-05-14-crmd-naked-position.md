@@ -114,7 +114,7 @@ A schema change shipped 2026-05-10 (`35c1f6c` — add `lowest_price_seen` / `hig
 The following MUST ship before any strategy is promoted to `phase='live'` + `live_real_enabled=True`. The composite live cutover gate (`live_cutover_decision` in `data_gated_reviews.yaml`) must be updated to require all of these:
 
 ### A. Naked-position remediation in `_process_entry_fill` (P0)
-- When the entry-fill UPDATE raises ANY exception, IMMEDIATELY submit a stop-market SELL at `trade["orb_low"]` (the intended stop) BEFORE any other action. Do NOT trust the OTO bracket to remain intact when the WS callback throws.
+- When the entry-fill UPDATE raises ANY exception, IMMEDIATELY submit a stop-market SELL at `trade["orb_low"]` (the intended stop) BEFORE any other action. *(Superseded 2026-12-20: the fallback now goes at the trade's own `stop_price`, `orb_low` only for a row with none — `docs/setups/safeguards.md` 2026-12-20.)* Do NOT trust the OTO bracket to remain intact when the WS callback throws.
 - Emit `naked_position_remediation_fired` audit event with full diagnostic context.
 - Telegram: 🚨 NAKED POSITION REMEDIATED with order ID of the fallback stop.
 - Reference implementation: this is what the manual `_emergency_close_crmd.py` did today, but should run automatically inside the exception handler.

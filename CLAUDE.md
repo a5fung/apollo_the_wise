@@ -230,6 +230,10 @@ The preflight walks every enabled non-shadow strategy through `_check_safeguards
 
 ## Changes Made — Recent
 
+### 2026-12-20 — entry-fill backup stops go at the trade's own stop, not the opening-range low
+
+- His "Fix": the two backup stops in `trade_stream._process_entry_fill` (no stop leg back; the fill's DB write raised) now place at the row's `stop_price` via ONE helper, `broker/stop_anchor.fallback_stop_target` (`orb_low` only when the row has none) - the same rule the stop-ACK watchdog has used since 11-21, which now calls the helper too. Audit rows carry `stop_target_source`; `submit_entry`'s mirror row and the day-1 re-entry Telegram show the real stop. Bug fix enforcing his 11-20 ruling (safeguards.md 2026-12-20). Deploy = `market-agent && execution`; first real firing = tripwire `entry_fill_backup_stop_first_fire_1220`.
+
 ### 2026-11-21 — after-hours stop refusals no longer sell; live stop moves are one price-only replace
 
 - A stop refused as "above the market" OUTSIDE the regular session (an after-hours print, e.g. EVER 1427 at $27.50 vs a $28.68 stop) no longer triggers the #687(iii) market sale; it defers (`stop_breach_sale_deferred_extended_hours`) and the 16:20 / 21:00 / 09:00 / 09:35 passes retry — in session a refusal still sells. His recs: a dead queued sale's refused restore after hours queues no new sale; an after-hours refused raise leaves the OLD stop resting and is retried at 09:35. #728: every price-only live stop move is one `alpaca.replace_order` (`move_stop_price_only`; cancel-then-place only on a proven refusal); the stop-ACK watchdog fallback goes at the trade's LAST stop, not `orb_low`. Session clock = `order_manager._regular_session_open_now` (half days honoured; `is_market_hours_now_et` is NOT safe here). Deployed `fac3518d`+ (market-agent && execution, his "ok and deploy"); EVER's queued sale cancelled by him, deferral row verified.
