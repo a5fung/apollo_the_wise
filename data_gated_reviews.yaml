@@ -172,7 +172,7 @@ reviews:
       His ruling 2026-11-06: buy point / stop / partial / exit questions are answered in ONE periodic
       comprehensive review of every closed live + paper trade, never as one-off forks. First run 2026-11-21
       (`scripts/probes/_720_monthly/runs/2026-11-21/`, #720 closed against its DoD). Runs the last weekend of
-      each month: capture (read-only), `run_review.py --report ... --prev-capture 2026-11-21`, write the
+      each month: capture (read-only), `run_review.py --report ... --prev-capture <previous run date>` (12-20 run: --prev-capture 2026-11-21; January: --prev-capture 2026-12-20), write the
       per-trade forensic column, one page to him. Read every returns number against the regime (his
       2026-11-21 note: bear market, momentum expected not to work).
       AGENDA (his "go with rec" 2026-11-29): the entry-fill stop remediation (trade_stream ~916) and the
@@ -190,9 +190,9 @@ reviews:
       Qullamaggie's buys held; the stop level is HIS call (THE LINE), brought as one line on the page, not a fork.
     predicate_sql: >-
       SELECT COUNT(*) FROM mi_live_trades
-      WHERE status = 'closed' AND closed_at >= TIMESTAMPTZ '2026-11-21 00:00:00-05'
+      WHERE status = 'closed' AND closed_at >= TIMESTAMPTZ '2026-12-20 00:00:00-05'
     threshold: 1
-    earliest_review_date: 2026-12-26
+    earliest_review_date: 2027-01-30
     discriminates_on: [mi_live_trades.status, mi_live_trades.closed_at]
     action_when_ready: |
       scripts/probes/_720_monthly/README.md run-day steps 0-3 with --prev-capture = the last run's date;

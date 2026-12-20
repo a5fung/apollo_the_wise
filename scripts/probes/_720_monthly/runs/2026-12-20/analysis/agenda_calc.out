@@ -1,0 +1,247 @@
+last daily bar in capture: 2026-12-18
+
+== D. breakout v1 paper, closed, excluded list removed: n 35
+all (carried + window): n 35 | sum R -23.04 | mean -0.66 | median stop/ADR 0.52 | full-loss stop-outs 26 (13 same day) | median peak R +0.41 | >= +2R peak 7 | best R +1.96 | best peak +6.23
+  version v1.4 (all): n 22 | sum R -12.89 | mean -0.59 | median stop/ADR 0.61 | full-loss stop-outs 17 (8 same day) | median peak R +0.28 | >= +2R peak 4 | best R +1.96 | best peak +6.23
+  version v1.5-narrow (all): n 13 | sum R -10.15 | mean -0.78 | median stop/ADR 0.45 | full-loss stop-outs 9 (5 same day) | median peak R +1.09 | >= +2R peak 3 | best R +0.52 | best peak +4.49
+window only (closed 11-22..12-20): n 23 | sum R -11.62 | mean -0.51 | median stop/ADR 0.50 | full-loss stop-outs 15 (7 same day) | median peak R +1.12 | >= +2R peak 6 | best R +1.96 | best peak +6.23
+  version v1.4 (window): n 10 | sum R -1.47 | mean -0.15 | median stop/ADR 0.53 | full-loss stop-outs 6 (2 same day) | median peak R +1.37 | >= +2R peak 3 | best R +1.96 | best peak +6.23
+  version v1.5-narrow (window): n 13 | sum R -10.15 | mean -0.78 | median stop/ADR 0.45 | full-loss stop-outs 9 (5 same day) | median peak R +1.09 | >= +2R peak 3 | best R +0.52 | best peak +4.49
+exit reasons (final leg), all: Counter({'stop_hit': 32, 'sma_trail_stop': 2, 'breakout_stall_cut': 1}) | window: Counter({'stop_hit': 20, 'sma_trail_stop': 2, 'breakout_stall_cut': 1})
+
+stop/ADR thirds (all closed, by version NOT pooled below):
+  v1.4 stop/ADR [0,0.45): n 5 | full-loss stop-outs 5 | same-day 4 | sum R -6.20 | median peak +0.02 | peak>=2R 0 | ARDT ACHC KNSA EVER GKOS
+  v1.4 stop/ADR [0.45,0.55): n 5 | full-loss stop-outs 2 | same-day 1 | sum R +1.99 | median peak +4.00 | peak>=2R 3 | CBRL CAKE CTKB VOR MRNA
+  v1.4 stop/ADR [0.55,9): n 12 | full-loss stop-outs 10 | same-day 3 | sum R -8.69 | median peak +0.28 | peak>=2R 1 | ANDG PPC GSHD LYFT BRKR LTH RZLT ENR AAP BSP TENB KSS
+  v1.5-narrow stop/ADR [0,0.45): n 6 | full-loss stop-outs 6 | same-day 4 | sum R -7.73 | median peak +0.18 | peak>=2R 0 | SN ARQT RYTM TTWO ECHO SGMT
+  v1.5-narrow stop/ADR [0.45,0.55): n 5 | full-loss stop-outs 2 | same-day 1 | sum R -0.98 | median peak +2.00 | peak>=2R 2 | ENTG APP AMC PEPG APEI
+  v1.5-narrow stop/ADR [0.55,9): n 2 | full-loss stop-outs 1 | same-day 0 | sum R -1.44 | median peak +1.99 | peak>=2R 1 | QLYS SHOP
+  both (context only) stop/ADR [0,0.45): n 11 | full-loss stop-outs 11 | same-day 8 | sum R -13.92 | median peak +0.05 | peak>=2R 0 | ARDT ACHC KNSA EVER GKOS SN ARQT RYTM TTWO ECHO SGMT
+  both (context only) stop/ADR [0.45,0.55): n 10 | full-loss stop-outs 4 | same-day 2 | sum R +1.01 | median peak +2.30 | peak>=2R 5 | CBRL CAKE CTKB VOR MRNA ENTG APP AMC PEPG APEI
+  both (context only) stop/ADR [0.55,9): n 14 | full-loss stop-outs 11 | same-day 3 | sum R -10.12 | median peak +0.44 | peak>=2R 2 | ANDG PPC GSHD LYFT BRKR LTH RZLT ENR AAP BSP TENB KSS QLYS SHOP
+
+full-loss stop-outs: deepest low in the 11 sessions from the fill day, in ADR below the fill; and a 1.0-ADR stop walked on DAILY bars (proxy)
+  2026-11-17 ANDG  v1.4        stop 0.80 ADR  R -1.00  deepest low 4.38 ADR below fill (bars 11)  1.0-ADR stop: STOPPED  max high after +0.00 ADR above fill
+  2026-11-17 ARDT  v1.4        stop 0.43 ADR  R -1.27  deepest low 5.74 ADR below fill (bars 11)  1.0-ADR stop: STOPPED  max high after +0.00 ADR above fill
+  2026-11-17 ACHC  v1.4        stop 0.38 ADR  R -1.06  deepest low 2.53 ADR below fill (bars 11)  1.0-ADR stop: STOPPED  max high after +0.09 ADR above fill
+  2026-11-17 PPC   v1.4        stop 0.76 ADR  R -1.00  deepest low 2.27 ADR below fill (bars 11)  1.0-ADR stop: STOPPED  max high after +0.02 ADR above fill
+  2026-11-17 GSHD  v1.4        stop 0.65 ADR  R -1.12  deepest low 2.91 ADR below fill (bars 11)  1.0-ADR stop: STOPPED  max high after +0.37 ADR above fill
+  2026-11-18 LYFT  v1.4        stop 0.79 ADR  R -1.00  deepest low 2.17 ADR below fill (bars 11)  1.0-ADR stop: STOPPED  max high after +1.42 ADR above fill
+  2026-11-18 KNSA  v1.4        stop 0.44 ADR  R -1.12  deepest low 0.85 ADR below fill (bars 11)  1.0-ADR stop: held  max high after +1.83 ADR above fill
+  2026-11-18 BRKR  v1.4        stop 0.88 ADR  R -1.44  deepest low 2.66 ADR below fill (bars 11)  1.0-ADR stop: STOPPED  max high after +0.48 ADR above fill
+  2026-11-18 LTH   v1.4        stop 0.82 ADR  R -1.03  deepest low 1.30 ADR below fill (bars 11)  1.0-ADR stop: STOPPED  max high after +0.22 ADR above fill
+  2026-11-19 RZLT  v1.4        stop 0.99 ADR  R -1.00  deepest low 1.24 ADR below fill (bars 11)  1.0-ADR stop: STOPPED  max high after +0.30 ADR above fill
+  2026-11-20 ENR   v1.4        stop 0.62 ADR  R -1.04  deepest low 1.60 ADR below fill (bars 11)  1.0-ADR stop: STOPPED  max high after +0.30 ADR above fill
+  2026-11-20 EVER  v1.4        stop 0.41 ADR  R -1.50  deepest low 1.68 ADR below fill (bars 11)  1.0-ADR stop: STOPPED  max high after +0.46 ADR above fill
+  2026-11-20 AAP   v1.4        stop 0.96 ADR  R -1.03  deepest low 2.54 ADR below fill (bars 11)  1.0-ADR stop: STOPPED  max high after +0.00 ADR above fill
+  2026-11-23 BSP   v1.4        stop 0.63 ADR  R -1.03  deepest low 1.64 ADR below fill (bars 11)  1.0-ADR stop: STOPPED  max high after +1.02 ADR above fill
+  2026-11-23 CTKB  v1.4        stop 0.52 ADR  R -1.03  deepest low 1.10 ADR below fill (bars 11)  1.0-ADR stop: STOPPED  max high after +0.64 ADR above fill
+  2026-11-23 GKOS  v1.4        stop 0.25 ADR  R -1.24  deepest low 0.32 ADR below fill (bars 11)  1.0-ADR stop: held  max high after +2.07 ADR above fill
+  2026-11-23 VOR   v1.4        stop 0.50 ADR  R -1.11  deepest low 0.70 ADR below fill (bars 11)  1.0-ADR stop: held  max high after +3.41 ADR above fill
+  2026-11-30 SN    v1.5-narrow stop 0.28 ADR  R -1.18  deepest low 0.53 ADR below fill (bars 11)  1.0-ADR stop: held  max high after +3.10 ADR above fill
+  2026-12-09 ARQT  v1.5-narrow stop 0.44 ADR  R -1.02  deepest low 1.28 ADR below fill (bars 8)  1.0-ADR stop: STOPPED  max high after +0.50 ADR above fill
+  2026-12-09 RYTM  v1.5-narrow stop 0.23 ADR  R -1.16  deepest low 0.54 ADR below fill (bars 8)  1.0-ADR stop: held  max high after +1.10 ADR above fill
+  2026-12-09 TTWO  v1.5-narrow stop 0.36 ADR  R -2.22  deepest low 3.34 ADR below fill (bars 8)  1.0-ADR stop: STOPPED  max high after +0.19 ADR above fill
+  2026-12-10 ECHO  v1.5-narrow stop 0.43 ADR  R -1.04  deepest low 1.23 ADR below fill (bars 7)  1.0-ADR stop: STOPPED  max high after +0.03 ADR above fill
+  2026-12-10 APP   v1.5-narrow stop 0.49 ADR  R -1.04  deepest low 0.70 ADR below fill (bars 7)  1.0-ADR stop: held  max high after +1.94 ADR above fill
+  2026-12-10 PEPG  v1.5-narrow stop 0.45 ADR  R -1.10  deepest low 0.58 ADR below fill (bars 7)  1.0-ADR stop: held  max high after +1.46 ADR above fill
+  2026-12-14 SHOP  v1.5-narrow stop 0.56 ADR  R -1.42  deepest low 1.03 ADR below fill (bars 5)  1.0-ADR stop: STOPPED  max high after +0.73 ADR above fill
+  2026-12-15 SGMT  v1.5-narrow stop 0.28 ADR  R -1.12  deepest low 1.35 ADR below fill (bars 4)  1.0-ADR stop: STOPPED  max high after +0.41 ADR above fill
+  v1.4: full-loss stop-outs 17; a 1.0-ADR stop (daily proxy) still stopped 14, held 3 (of the held: max high >= +1 ADR above fill on 3, >= +2 ADR on 2; with all 11 sessions of bars 3)
+  v1.5-narrow: full-loss stop-outs 9; a 1.0-ADR stop (daily proxy) still stopped 5, held 4 (of the held: max high >= +1 ADR above fill on 4, >= +2 ADR on 1; with all 11 sessions of bars 1)
+
+== A. MAGNA53 live fills in the capture: orb_low vs the signed stop (hard_stop = entry - 2R)
+n 26; (entry - orb_low) / (entry - signed stop): median 0.52, min 0.48, max 0.65; orb_low above the signed stop on 26 of 26
+   ('AMLX', '2026-08-18', 'closed', 0.52, True, False, '2026-08-18', 'None', '1.2599', '3.5014') <- low went through orb_low on an EARLIER session than the signed stop (or the signed stop never traded)
+   ('MRVL', '2026-08-19', 'closed', 0.5, True, True, '2026-08-19', '2026-08-19', '-0.9533', '0.3515') 
+   ('MRNA', '2026-08-19', 'closed', 0.53, True, False, '2026-08-19', 'None', '2.0824', '5.1294') <- low went through orb_low on an EARLIER session than the signed stop (or the signed stop never traded)
+   ('CRWD', '2026-08-27', 'closed', 0.6, True, False, '2026-08-27', 'None', '0.3992', '1.3117') <- low went through orb_low on an EARLIER session than the signed stop (or the signed stop never traded)
+   ('OKTA', '2026-08-27', 'closed', 0.5, True, False, '2026-08-27', 'None', '1.3607', '2.5705') <- low went through orb_low on an EARLIER session than the signed stop (or the signed stop never traded)
+   ('SOLS', '2026-08-28', 'closed', 0.5, True, True, '2026-08-28', '2026-08-31', '-1.0049', '0.1789') <- low went through orb_low on an EARLIER session than the signed stop (or the signed stop never traded)
+   ('HOOD', '2026-09-03', 'closed', 0.65, True, True, '2026-09-03', '2026-09-15', '-0.8364', '0.84') <- low went through orb_low on an EARLIER session than the signed stop (or the signed stop never traded)
+   ('PHVS', '2026-09-08', 'closed', 0.52, True, True, '2026-09-08', '2026-09-08', '-1.0229', '0.3571') 
+   ('SEI', '2026-09-08', 'closed', 0.5, True, False, '2026-09-08', 'None', '0.4114', '1.7226') <- low went through orb_low on an EARLIER session than the signed stop (or the signed stop never traded)
+   ('DFTX', '2026-09-14', 'closed', 0.52, True, True, '2026-09-14', '2026-09-14', '-1.0119', '0') 
+   ('VICR', '2026-09-17', 'closed', 0.48, True, False, '2026-09-17', 'None', '7.3029', '11.5237') <- low went through orb_low on an EARLIER session than the signed stop (or the signed stop never traded)
+   ('KOD', '2026-09-28', 'closed', 0.52, True, False, '2026-09-28', 'None', '5.8721', '8.0601') <- low went through orb_low on an EARLIER session than the signed stop (or the signed stop never traded)
+   ('CEG', '2026-10-06', 'closed', 0.51, True, True, '2026-10-06', '2026-10-08', '-1', '0.4509') <- low went through orb_low on an EARLIER session than the signed stop (or the signed stop never traded)
+   ('PENG', '2026-10-07', 'closed', 0.65, True, True, '2026-10-07', '2026-10-15', '-0.8152', '0.8252') <- low went through orb_low on an EARLIER session than the signed stop (or the signed stop never traded)
+   ('HUM', '2026-10-09', 'closed', 0.52, True, True, '2026-10-09', '2026-10-13', '-1.0064', '0.1319') <- low went through orb_low on an EARLIER session than the signed stop (or the signed stop never traded)
+   ('IRON', '2026-10-19', 'closed', 0.5, True, False, '2026-10-19', 'None', '0.6965', '1.4043') <- low went through orb_low on an EARLIER session than the signed stop (or the signed stop never traded)
+   ('SMCI', '2026-10-21', 'closed', 0.51, True, True, '2026-10-21', '2026-10-21', '-1.0064', '0.724') 
+   ('CLS', '2026-10-27', 'closed', 0.48, True, False, '2026-10-27', 'None', '-0.2929', '1.665') <- low went through orb_low on an EARLIER session than the signed stop (or the signed stop never traded)
+   ('AEHR', '2026-11-03', 'closed', 0.52, True, True, '2026-11-03', '2026-11-05', '-0.982', '1.3073') <- low went through orb_low on an EARLIER session than the signed stop (or the signed stop never traded)
+   ('APPN', '2026-11-05', 'closed', 0.53, True, True, '2026-11-05', '2026-11-05', '-0.9299', '0.0246') 
+   ('CRWV', '2026-11-11', 'closed', 0.52, True, True, '2026-11-11', '2026-11-12', '-1.5983', '1.4259') <- low went through orb_low on an EARLIER session than the signed stop (or the signed stop never traded)
+   ('RSKD', '2026-11-11', 'closed', 0.56, True, True, '2026-11-11', '2026-11-11', '-0.9995', '0.7961') 
+   ('KYMR', '2026-11-23', 'closed', 0.5, True, False, '2026-11-23', 'None', '2.5527', '4.1034') <- low went through orb_low on an EARLIER session than the signed stop (or the signed stop never traded)
+   ('CBRS', '2026-12-01', 'closed', 0.5, True, True, '2026-12-01', '2026-12-04', '-1.0027', '1.1512') <- low went through orb_low on an EARLIER session than the signed stop (or the signed stop never traded)
+   ('NAVN', '2026-12-09', 'closed', 0.53, True, True, '2026-12-09', '2026-12-17', '-1.0321', '0.4607') <- low went through orb_low on an EARLIER session than the signed stop (or the signed stop never traded)
+   ('XENE', '2026-12-16', 'filled', 0.49, True, False, '2026-12-16', 'None', None, None) <- low went through orb_low on an EARLIER session than the signed stop (or the signed stop never traded)
+fills whose daily low went through orb_low on an earlier session than the signed stop (or with the signed stop never touched): 20 of 26
+breakout paper rows: orb_low vs stop on the row at close (stop moves to the fill after a third):
+  n 45; orb_low == hard_stop within 1 cent on 39; orb_low above hard_stop on 6: [('ACHC', 38.18, 38.13), ('PPC', 28.5, 28.45), ('GSHD', 47.84, 47.53), ('RZLT', 4.17, 3.95), ('PEPG', 4.39, 4.36), ('FIGS', 21.74, 21.61)]
+
+== C. narrow vs original-only breaks, from the 15:55 entry_day rows (counts only; the per-name would-buy rows are NOT in this capture)
+  2026-11-27: narrow list 194, not narrow 158; broke: narrow 125, original-only 80; paper bought 0 []
+  2026-11-30: narrow list 208, not narrow 175; broke: narrow 104, original-only 76; paper bought 2 ['SN', 'ENTG']
+  2026-12-01: narrow list 192, not narrow 181; broke: narrow 77, original-only 94; paper bought 0 []
+  2026-12-02: narrow list 200, not narrow 177; broke: narrow 93, original-only 97; paper bought 0 []
+  2026-12-03: narrow list 194, not narrow 183; broke: narrow 57, original-only 78; paper bought 1 ['QLYS']
+  2026-12-04: narrow list 185, not narrow 176; broke: narrow 87, original-only 64; paper bought 0 []
+  2026-12-07: narrow list 179, not narrow 179; broke: narrow 42, original-only 40; paper bought 0 []
+  2026-12-08: narrow list 176, not narrow 170; broke: narrow 34, original-only 26; paper bought 0 []
+  2026-12-09: narrow list 161, not narrow 173; broke: narrow 51, original-only 33; paper bought 3 ['ARQT', 'RYTM', 'TTWO']
+  2026-12-10: narrow list 170, not narrow 176; broke: narrow 14, original-only 9; paper bought 5 ['ECHO', 'APP', 'AMC', 'PEPG', 'APEI']
+  2026-12-11: narrow list 133, not narrow 139; broke: narrow 27, original-only 17; paper bought 0 []
+  2026-12-14: narrow list 155, not narrow 138; broke: narrow 53, original-only 25; paper bought 1 ['SHOP']
+  2026-12-15: narrow list 145, not narrow 132; broke: narrow 23, original-only 19; paper bought 2 ['SGMT', 'ETON']
+  2026-12-16: narrow list 124, not narrow 117; broke: narrow 16, original-only 25; paper bought 2 ['FFIV', 'FIGS']
+  2026-12-17: narrow list 155, not narrow 122; broke: narrow 89, original-only 61; paper bought 1 ['NET']
+  2026-12-18: narrow list 176, not narrow 150; broke: narrow 99, original-only 77; paper bought 0 []
+  sessions 11-30..12-18 with the split: 15; name-days that broke: narrow 866, original-only 741 (46% of all breaks were names paper may not buy)
+
+== LENS. missed by slots vs seated - the runner's proxy, then with the BREAK DAY's own low counted
+missed records (width rule applied) 1303, distinct names 426, days 23; seated same days 40
+RUNNER PROXY (walk starts the session AFTER the break day)
+  missed, all: mature n 870 | +2R before stop 278 (32%) | median MFE +0.60R | MFE >= 4R 139 (16%) | median stop/ADR 0.49 | median break minute 28
+  seated, all: mature n 26 | +2R before stop 8 (31%) | median MFE +0.27R | MFE >= 4R 6 (23%) | median stop/ADR 0.57 | median break minute 16
+  missed v1.4: mature n 455 | +2R before stop 157 (35%) | median MFE +0.70R | MFE >= 4R 79 (17%) | median stop/ADR 0.52 | median break minute 31
+  seated v1.4: mature n 23 | +2R before stop 6 (26%) | median MFE +0.00R | MFE >= 4R 5 (22%) | median stop/ADR 0.61 | median break minute 16
+  missed v1.5-narrow: mature n 415 | +2R before stop 121 (29%) | median MFE +0.50R | MFE >= 4R 60 (14%) | median stop/ADR 0.46 | median break minute 26
+  seated v1.5-narrow: mature n 3 | +2R before stop 2 (67%) | median MFE +2.67R | MFE >= 4R 1 (33%) | median stop/ADR 0.50 | median break minute 9
+  missed, break in the first 30 minutes: mature n 446 | +2R before stop 139 (31%) | median MFE +0.00R | MFE >= 4R 80 (18%) | median stop/ADR 0.39 | median break minute 10
+  missed, break after the first 30 minutes: mature n 424 | +2R before stop 139 (33%) | median MFE +0.99R | MFE >= 4R 59 (14%) | median stop/ADR 0.59 | median break minute 114
+  missed, list rank <= 20: mature n 51 | +2R before stop 21 (41%) | median MFE +1.36R | MFE >= 4R 15 (29%) | median stop/ADR 0.46 | median break minute 13
+BREAK DAY COUNTED (a lower low on the break day = stopped)
+  missed, all: mature n 870 | +2R before stop 265 (30%) | median MFE +0.80R | MFE >= 4R 126 (14%) | stopped on the break day 215 (25%) | median stop/ADR 0.49 | median break minute 28
+  seated, all: mature n 26 | +2R before stop 7 (27%) | median MFE +0.56R | MFE >= 4R 5 (19%) | stopped on the break day 8 (31%) | median stop/ADR 0.57 | median break minute 16
+  missed v1.4: mature n 455 | +2R before stop 153 (34%) | median MFE +0.93R | MFE >= 4R 74 (16%) | stopped on the break day 100 (22%) | median stop/ADR 0.52 | median break minute 31
+  seated v1.4: mature n 23 | +2R before stop 5 (22%) | median MFE +0.54R | MFE >= 4R 4 (17%) | stopped on the break day 7 (30%) | median stop/ADR 0.61 | median break minute 16
+  missed v1.5-narrow: mature n 415 | +2R before stop 112 (27%) | median MFE +0.63R | MFE >= 4R 52 (13%) | stopped on the break day 115 (28%) | median stop/ADR 0.46 | median break minute 26
+  seated v1.5-narrow: mature n 3 | +2R before stop 2 (67%) | median MFE +2.67R | MFE >= 4R 1 (33%) | stopped on the break day 1 (33%) | median stop/ADR 0.50 | median break minute 9
+  missed, break in the first 30 minutes: mature n 446 | +2R before stop 128 (29%) | median MFE +0.53R | MFE >= 4R 69 (15%) | stopped on the break day 176 (39%) | median stop/ADR 0.39 | median break minute 10
+  missed, break after the first 30 minutes: mature n 424 | +2R before stop 137 (32%) | median MFE +1.02R | MFE >= 4R 57 (13%) | stopped on the break day 39 (9%) | median stop/ADR 0.59 | median break minute 114
+  missed, list rank <= 20: mature n 51 | +2R before stop 20 (39%) | median MFE +1.36R | MFE >= 4R 14 (27%) | stopped on the break day 12 (24%) | median stop/ADR 0.46 | median break minute 13
+seated real R on the same days: n 35 sum -23.04
+missed records per day: median 48
+
+== D2. missed-by-slots records by stop width in ADR (break day counted; would-have rows, not trades)
+  v1.4 stop/ADR [0,0.3): mature n 67 | +2R before stop 23 (34%) | median MFE +0.41R | MFE >= 4R 12 (18%) | stopped on the break day 30 (45%) | median stop/ADR 0.24 | median break minute 11
+  v1.4 stop/ADR [0.3,0.45): mature n 113 | +2R before stop 46 (41%) | median MFE +1.21R | MFE >= 4R 32 (28%) | stopped on the break day 33 (29%) | median stop/ADR 0.37 | median break minute 15
+  v1.4 stop/ADR [0.45,0.6): mature n 98 | +2R before stop 29 (30%) | median MFE +0.70R | MFE >= 4R 15 (15%) | stopped on the break day 19 (19%) | median stop/ADR 0.52 | median break minute 36
+  v1.4 stop/ADR [0.6,1.01): mature n 177 | +2R before stop 55 (31%) | median MFE +1.08R | MFE >= 4R 15 (8%) | stopped on the break day 18 (10%) | median stop/ADR 0.76 | median break minute 100
+  v1.5-narrow stop/ADR [0,0.3): mature n 88 | +2R before stop 23 (26%) | median MFE +0.00R | MFE >= 4R 15 (17%) | stopped on the break day 48 (55%) | median stop/ADR 0.25 | median break minute 11
+  v1.5-narrow stop/ADR [0.3,0.45): mature n 112 | +2R before stop 29 (26%) | median MFE +0.51R | MFE >= 4R 14 (12%) | stopped on the break day 45 (40%) | median stop/ADR 0.38 | median break minute 19
+  v1.5-narrow stop/ADR [0.45,0.6): mature n 101 | +2R before stop 29 (29%) | median MFE +0.86R | MFE >= 4R 15 (15%) | stopped on the break day 15 (15%) | median stop/ADR 0.51 | median break minute 62
+  v1.5-narrow stop/ADR [0.6,1.01): mature n 114 | +2R before stop 31 (27%) | median MFE +0.86R | MFE >= 4R 8 (7%) | stopped on the break day 7 (6%) | median stop/ADR 0.71 | median break minute 103
+the same rows, best price before the stop in ADR above the break (one unit for every width):
+  both versions stop/ADR [0,0.3): n 155 | median best +0.00 ADR | mean +0.53 ADR | >= +2 ADR 13 (8%)
+  both versions stop/ADR [0.3,0.45): n 225 | median best +0.26 ADR | mean +0.78 ADR | >= +2 ADR 28 (12%)
+  both versions stop/ADR [0.45,0.6): n 199 | median best +0.38 ADR | mean +0.87 ADR | >= +2 ADR 32 (16%)
+  both versions stop/ADR [0.6,1.01): n 291 | median best +0.76 ADR | mean +1.13 ADR | >= +2 ADR 57 (20%)
+
+== A2. MAGNA53 live fills: fill-day low strictly below orb_low while above the signed stop (a stop at orb_low sells that day, the signed stop holds)
+  8 of 26: [('AMLX', '2026-08-18', '1.2599'), ('MRNA', '2026-08-19', '2.0824'), ('OKTA', '2026-08-27', '1.3607'), ('SOLS', '2026-08-28', '-1.0049'), ('HUM', '2026-10-09', '-1.0064'), ('IRON', '2026-10-19', '0.6965'), ('CRWV', '2026-11-11', '-1.5983'), ('XENE', '2026-12-16', None)]
+  (daily bars: a low under orb_low BEFORE the fill minute cannot be told apart; fills were 09:31-09:36 on all but one, see review.md 'fill minutes')
+
+== F. window trades: fill vs level, stop sale vs stop, minutes held when same-day
+    785 CBRL  breakout fill 68.84 vs level/trigger 68.59 = +0.36% = +0.17R | stop in force 68.84 sale 71.62 -> sma_trail_stop | held 22 cal days | exit clock ET 12-09 09:30
+   1428 ENR   breakout fill 28.90 vs level/trigger 28.75 = +0.52% = +0.20R | stop in force 28.15 sale 28.12 -> +0.04R through | held 3 cal days | exit clock ET 11-23 09:41
+   1427 EVER  breakout fill 29.30 vs level/trigger 29.45 = -0.51% = -0.24R | stop in force 28.68 sale 28.37 -> +0.50R through | held 3 cal days | exit clock ET 11-23 09:34
+   1467 KYMR  magna53 fill 140.98 vs level/trigger 140.98 = +0.00% = +0.00R | stop in force 153.94 sale 166.66 -> sma_trail_stop | held 15 cal days | exit clock ET 12-08 09:30
+   1564 BSP   breakout fill 44.99 vs level/trigger 45.40 = -0.91% = -0.21R | stop in force 43.05 sale 42.98 -> +0.03R through | held 1 cal days | exit clock ET 11-24 09:44
+   1565 CTKB  breakout fill 6.45 vs level/trigger 6.48 = -0.47% = -0.15R | stop in force 6.25 sale 6.24 -> +0.03R through | held 33 min | exit clock ET 11-23 10:12
+   1566 GKOS  breakout fill 247.87 vs level/trigger 247.22 = +0.26% = +0.19R | stop in force 244.44 sale 243.62 -> +0.24R through | held 0 min | exit clock ET 11-23 09:41
+   1579 TENB  breakout fill 45.54 vs level/trigger 45.25 = +0.64% = +0.13R | stop in force 43.26 sale 48.74 -> breakout_stall_cut | held 7 cal days | exit clock ET 11-30 09:37
+   1570 VOR   breakout fill 20.15 vs level/trigger 20.04 = +0.55% = +0.17R | stop in force 19.50 sale 19.43 -> +0.11R through | held 2 cal days | exit clock ET 11-25 09:39
+   1693 MRNA  breakout fill 220.28 vs level/trigger 219.32 = +0.44% = +0.12R | stop in force 220.28 sale 229.27 -> sma_trail_stop | held 21 cal days | exit clock ET 12-15 09:33
+   1878 KSS   breakout fill 26.18 vs level/trigger 26.14 = +0.15% = +0.05R | stop in force 26.18 sale 26.06 -> +0.13R through | held 8 cal days | exit clock ET 12-03 09:35
+   1996 SN    breakout fill 237.97 vs level/trigger 237.69 = +0.12% = +0.10R | stop in force 235.13 sale 234.63 -> +0.18R through | held 80 min | exit clock ET 11-30 11:00
+   2037 ENTG  breakout fill 144.89 vs level/trigger 144.77 = +0.08% = +0.02R | stop in force 144.89 sale 143.90 -> +0.16R through | held 9 cal days | exit clock ET 12-09 09:32
+   2057 CBRS  magna53 fill 117.99 vs level/trigger 118.00 = -0.01% = -0.00R | stop in force 106.42 sale 106.39 -> +0.00R through | held 3 cal days | exit clock ET 12-04 10:28
+   2355 QLYS  breakout fill 231.56 vs level/trigger 230.34 = +0.53% = +0.13R | stop in force 231.56 sale 231.40 -> +0.02R through | held 7 cal days | exit clock ET 12-10 10:31
+   2979 NAVN  magna53 fill 33.64 vs level/trigger 33.50 = +0.42% = +0.05R | stop in force 30.84 sale 30.75 -> +0.03R through | held 8 cal days | exit clock ET 12-17 09:30
+   3123 ARQT  breakout fill 30.78 vs level/trigger 30.79 = -0.02% = -0.01R | stop in force 30.18 sale 30.17 -> +0.02R through | held 1 cal days | exit clock ET 12-10 11:28
+   3122 RYTM  breakout fill 122.92 vs level/trigger 122.64 = +0.23% = +0.22R | stop in force 121.65 sale 121.45 -> +0.16R through | held 41 min | exit clock ET 12-09 10:23
+   3139 TTWO  breakout fill 242.29 vs level/trigger 241.80 = +0.20% = +0.10R | stop in force 237.49 sale 231.65 -> +1.22R through | held 1 cal days | exit clock ET 12-10 09:31
+   3410 ECHO  breakout fill 97.55 vs level/trigger 97.40 = +0.16% = +0.08R | stop in force 95.60 sale 95.52 -> +0.04R through | held 49 min | exit clock ET 12-10 10:25
+   3456 APP   breakout fill 444.71 vs level/trigger 444.53 = +0.04% = +0.01R | stop in force 431.50 sale 431.03 -> +0.04R through | held 4 cal days | exit clock ET 12-14 10:49
+   3458 AMC   breakout fill 3.66 vs level/trigger 3.63 = +0.83% = +0.23R | stop in force 3.66 sale 3.66 -> +0.00R through | held 6 cal days | exit clock ET 12-16 09:42
+   3469 PEPG  breakout fill 4.58 vs level/trigger 4.56 = +0.44% = +0.09R | stop in force 4.36 sale 4.34 -> +0.10R through | held 207 min | exit clock ET 12-10 14:57
+   3488 APEI  breakout fill 44.90 vs level/trigger 44.55 = +0.79% = +0.31R | stop in force 44.90 sale 44.66 -> +0.21R through | held 6 cal days | exit clock ET 12-16 15:45
+   3836 SHOP  breakout fill 165.34 vs level/trigger 163.75 = +0.97% = +0.31R | stop in force 160.19 sale 158.02 -> +0.42R through | held 3 cal days | exit clock ET 12-17 09:34
+   4005 SGMT  breakout fill 10.75 vs level/trigger 10.75 = +0.00% = +0.00R | stop in force 10.58 sale 10.56 -> +0.12R through | held 56 min | exit clock ET 12-15 10:33
+fill-stop decisions in window (summaries):
+    2026-11-20 14:37 ENR #1428: true low $28.15 is not under the placed stop — the stop is kept
+    2026-11-20 14:59 EVER #1427: true low $28.68 is not under the placed stop — the stop is kept
+    2026-11-20 15:26 AAP #1443: true low $44.98 is not under the placed stop — the stop is kept
+    2026-11-23 14:40 BSP #1564: true low $43.05 is not under the placed stop — the stop is kept
+    2026-11-23 14:40 CTKB #1565: true low $6.25 is not under the placed stop — the stop is kept
+    2026-11-23 14:41 GKOS #1566: true low $244.44 is not under the placed stop — the stop is kept
+    2026-11-23 14:43 AXGN #1569: true low $56.02 is not under the placed stop — the stop is kept
+    2026-11-23 15:14 TENB #1579: true low $43.26 is not under the placed stop — the stop is kept
+    2026-11-23 19:46 VOR #1570: true low $19.50 is not under the placed stop — the stop is kept
+    2026-11-24 14:46 MRNA #1693: true low $212.08 is not under the placed stop — the stop is kept
+    2026-11-25 14:47 KSS #1878: true low $25.30 is not under the placed stop — the stop is kept
+    2026-11-30 14:40 SN #1996: true low $235.13 is not under the placed stop — the stop is kept
+    2026-11-30 16:02 ENTG #2037: true low $138.87 is not under the placed stop — the stop is kept
+    2026-12-03 14:38 QLYS #2355: true low $222.41 is not under the placed stop — the stop is kept
+    2026-12-09 14:37 ARQT #3123: true low $30.18 is not under the placed stop — the stop is kept
+    2026-12-09 14:43 RYTM #3122: true low $121.65 is not under the placed stop — the stop is kept
+    2026-12-09 15:25 TTWO #3139: true low $237.49 is not under the placed stop — the stop is kept
+    2026-12-10 14:37 ECHO #3410: true low $95.60 is not under the placed stop — the stop is kept
+    2026-12-10 15:27 APP #3456: true low $431.50 is not under the placed stop — the stop is kept
+    2026-12-10 15:33 AMC #3458: true low $3.53 is not under the placed stop — the stop is kept
+    2026-12-10 16:30 PEPG #3469: true low $4.37 is not under the placed stop — the stop is kept
+    2026-12-10 20:05 APEI #3488: true low $43.76 is not under the placed stop — the stop is kept
+    2026-12-14 15:51 SHOP #3836: true low $160.19 is not under the placed stop — the stop is kept
+    2026-12-15 14:37 SGMT #4005: true low $10.58 is not under the placed stop — the stop is kept
+    2026-12-15 15:38 ETON #4032: true low $63.33 is not under the placed stop — the stop is kept
+    2026-12-16 14:44 FFIV #4184: true low $417.01 is not under the placed stop — the stop is kept
+    2026-12-16 20:51 FIGS #4223: true low $21.61 is not under the placed stop — the stop is kept
+    2026-12-17 14:46 NET #4281: true low $353.85 is not under the placed stop — the stop is kept
+
+== C2. narrow vs original-only breakers, same sessions (names from entry_day.narrow_list; NO break price or stop is recorded there)
+stand-in: buy at the list level (the lower bound of the real buy price), a stop half a daily range (0.5 x ADR20) under it, walked on DAILY bars from the session after the break; +1 ADR = +2R at that stop
+horizon 10 sessions; break days with all bars in: 2026-11-30 .. 2026-12-04 (5 days); not readable (immature / no list row / no bar): {'original-only': 503, 'narrow': 448}
+  narrow: name-days 418 | closed the break day above the level 247 (59%) | +1 ADR before the half-ADR stop 152 (36%) | stopped first 265 (63%) | median best high +1.15 ADR | best high >= +2 ADR 99 (24%) | >= +4 ADR 11 (2.6%)
+  original-only: name-days 238 | closed the break day above the level 134 (56%) | +1 ADR before the half-ADR stop 71 (30%) | stopped first 166 (70%) | median best high +0.98 ADR | best high >= +2 ADR 43 (18%) | >= +4 ADR 6 (2.5%)
+horizon 5 sessions; break days with all bars in: 2026-11-30 .. 2026-12-11 (10 days); not readable (immature / no list row / no bar): {'original-only': 428, 'narrow': 280}
+  narrow: name-days 586 | closed the break day above the level 323 (55%) | +1 ADR before the half-ADR stop 194 (33%) | stopped first 376 (64%) | median best high +0.85 ADR | best high >= +2 ADR 87 (15%) | >= +4 ADR 8 (1.4%)
+  original-only: name-days 313 | closed the break day above the level 161 (51%) | +1 ADR before the half-ADR stop 75 (24%) | stopped first 219 (70%) | median best high +0.63 ADR | best high >= +2 ADR 26 (8%) | >= +4 ADR 3 (1.0%)
+
+== F2. window breakout trades: fill vs the prior night's list level (breakout_list.csv), and vs max(list level, row orb_high)
+    785 CBRL  2026-11-17 fill 68.84 | list level 68.59 (+0.36%, +0.17R) | row orb_high 68.59 | vs max(level, orb_high) +0.36% = +0.17R
+   1428 ENR   2026-11-20 fill 28.90 | list level 28.70 (+0.70%, +0.27R) | row orb_high 28.75 | vs max(level, orb_high) +0.52% = +0.20R
+   1427 EVER  2026-11-20 fill 29.30 | list level 29.37 (-0.24%, -0.11R) | row orb_high 29.45 | vs max(level, orb_high) -0.51% = -0.24R
+   1564 BSP   2026-11-23 fill 44.99 | list level 45.16 (-0.38%, -0.09R) | row orb_high 45.40 | vs max(level, orb_high) -0.91% = -0.21R
+   1565 CTKB  2026-11-23 fill 6.45 | list level 6.38 (+1.01%, +0.32R) | row orb_high 6.48 | vs max(level, orb_high) -0.47% = -0.15R
+   1566 GKOS  2026-11-23 fill 247.87 | list level 247.12 (+0.30%, +0.22R) | row orb_high 247.22 | vs max(level, orb_high) +0.26% = +0.19R
+   1579 TENB  2026-11-23 fill 45.54 | list level 45.25 (+0.64%, +0.13R) | row orb_high 45.25 | vs max(level, orb_high) +0.64% = +0.13R
+   1570 VOR   2026-11-23 fill 20.15 | list level 19.93 (+1.10%, +0.34R) | row orb_high 20.04 | vs max(level, orb_high) +0.55% = +0.17R
+   1693 MRNA  2026-11-24 fill 220.28 | list level 212.66 (+3.58%, +0.93R) | row orb_high 219.32 | vs max(level, orb_high) +0.44% = +0.12R
+   1878 KSS   2026-11-25 fill 26.18 | list level 25.44 (+2.92%, +0.84R) | row orb_high 26.14 | vs max(level, orb_high) +0.15% = +0.05R
+   1996 SN    2026-11-30 fill 237.97 | list level 237.69 (+0.12%, +0.10R) | row orb_high 237.69 | vs max(level, orb_high) +0.12% = +0.10R
+   2037 ENTG  2026-11-30 fill 144.89 | list level 144.77 (+0.08%, +0.02R) | row orb_high 144.77 | vs max(level, orb_high) +0.08% = +0.02R
+   2355 QLYS  2026-12-03 fill 231.56 | list level 214.67 (+7.87%, +1.85R) | row orb_high 230.34 | vs max(level, orb_high) +0.53% = +0.13R
+   3123 ARQT  2026-12-09 fill 30.78 | list level 30.30 (+1.58%, +0.80R) | row orb_high 30.79 | vs max(level, orb_high) -0.02% = -0.01R
+   3122 RYTM  2026-12-09 fill 122.92 | list level 122.00 (+0.75%, +0.72R) | row orb_high 122.64 | vs max(level, orb_high) +0.23% = +0.22R
+   3139 TTWO  2026-12-09 fill 242.29 | list level 239.03 (+1.36%, +0.68R) | row orb_high 241.80 | vs max(level, orb_high) +0.20% = +0.10R
+   3410 ECHO  2026-12-10 fill 97.55 | list level 97.40 (+0.16%, +0.08R) | row orb_high 97.40 | vs max(level, orb_high) +0.16% = +0.08R
+   3456 APP   2026-12-10 fill 444.71 | list level 444.53 (+0.04%, +0.01R) | row orb_high 444.53 | vs max(level, orb_high) +0.04% = +0.01R
+   3458 AMC   2026-12-10 fill 3.66 | list level 3.63 (+0.83%, +0.23R) | row orb_high 3.63 | vs max(level, orb_high) +0.83% = +0.23R
+   3469 PEPG  2026-12-10 fill 4.58 | list level 4.51 (+1.55%, +0.32R) | row orb_high 4.56 | vs max(level, orb_high) +0.44% = +0.09R
+   3488 APEI  2026-12-10 fill 44.90 | list level 44.55 (+0.79%, +0.31R) | row orb_high 44.55 | vs max(level, orb_high) +0.79% = +0.31R
+   3836 SHOP  2026-12-14 fill 165.34 | list level 163.00 (+1.44%, +0.45R) | row orb_high 163.75 | vs max(level, orb_high) +0.97% = +0.31R
+   4005 SGMT  2026-12-15 fill 10.75 | list level 10.62 (+1.22%, +0.76R) | row orb_high 10.75 | vs max(level, orb_high) +0.00% = +0.00R
+all breakout fills, fill vs list level: n 45 median +0.64% max (7.867890250151399, 'QLYS', '2026-12-03')
+
+== P. page sums, window trades (closed 11-22..12-20)
+window trades 26 | regime at alert {'Crisis': 25, 'Correcting': 1}
+  MAGNA53 live: n 3 | sum R +0.52 | sum $ -20.63 | shares [1, 2, 8]..8 | kept >= +4R 0 | <= -1.5R [] | kept >= +1R ['KYMR']
+  breakout v1.4 (fill before 11-30): n 10 | sum R -1.47 | sum $ -189.31 | shares [28, 33, 86]..886 | kept >= +4R 0 | <= -1.5R ['EVER'] | kept >= +1R ['CBRL', 'TENB', 'MRNA']
+  breakout v1.5-narrow (fill from 11-30): n 13 | sum R -10.15 | sum $ -1614.06 | shares [15, 34, 35]..2032 | kept >= +4R 0 | <= -1.5R ['TTWO'] | kept >= +1R []
+  breakout window trades that peaked >= +2R: [('CBRL', 5.6376, 1.9612), ('MRNA', 6.2329, 1.5099), ('KSS', 2.9545, 0.6044), ('ENTG', 4.4917, 0.5158), ('QLYS', 2.6689, -0.0138), ('APEI', 2.5965, 0.3245)] | sum kept +4.90
+  breakout window trades with a stop under 0.30 ADR (ticker, stop/ADR, out the same day): [('GKOS', 0.25, True), ('SN', 0.2808, True), ('RYTM', 0.2288, True), ('SGMT', 0.2807, True)]
+  narrow breaks + original-only breaks 11-30..12-18: 866 + 741 = 1607

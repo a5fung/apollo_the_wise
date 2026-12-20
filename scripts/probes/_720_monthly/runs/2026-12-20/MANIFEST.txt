@@ -1,0 +1,18 @@
+captured_at: 2026-12-20T11:25:30.315966-05:00
+admitted_magna53.csv: rows 38 md5 5b4cde98d172b03dab1dce88535572e5
+audit_breakout.csv: rows 5303 md5 c220dca5d56976e6c7de0b189545bb33
+audit_recorder.csv: rows 76 md5 c44114897f708840b829db8ccb09e062
+breakout_list.csv: rows 9226 md5 bcf66a732bf5a63c3a08eca447ddf1b7
+cf_arms.csv: rows 403 md5 3d7d486548df22e6a2343e8562db958f
+daily_bars.csv: rows 88775 md5 78eceec91ed98a2781fda2a56321b10a
+ep_alerts.csv: rows 210 md5 6629c5e8cd58f44eed06839c44153428
+legacy_paper_count.csv: rows 1 md5 b4deed4cf16972ec888aac5a338a6e89
+pre_window_closes.csv: rows 1 md5 b871bd2cfb1ed31973f8da9942c4950c
+predicates.csv: rows 5 md5 71a196c6dee3a233fb20ab1094591af1
+safeguard_transitions.csv: rows 19 md5 c64f7148f52a157c7f3b05d886ccb2dd
+sell_discipline.csv: rows 65 md5 bea73bb2ff62e5ac4469a0d69b88b642
+skips_stop_too_wide.csv: rows 13 md5 3c5e347c85d40cccbb105707458bbdb6
+skips_window.csv: rows 3944 md5 f4d7a14aed678c4029af02fd5700cc7b
+strategies.csv: rows 10 md5 72eb01f0a1215f7320b925d86ec21073
+strategy_toggles.csv: rows 3 md5 2ff08685c4480274b4d062bf552ff1d3
+trades.csv: rows 71 md5 9c99b0eb46de22aa44c190ab016c8437

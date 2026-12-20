@@ -466,6 +466,9 @@ class TestMissedBySlots:
         both = rr.missed_proxy_walk(50, 48, day, self._bars("2026-11-10", [(55, 47)] + [(55, 50)] * 9))
         assert both["plus2r_before_stop"] is False
         assert not rr.missed_proxy_walk(50, 48, day, self._bars("2026-11-10", [(51, 49)] * 4))["mature"]
+        # MFE is the best high before the stop over all 10 sessions, not the high of the first +2R session (12-20 verify)
+        later = rr.missed_proxy_walk(50, 48, day, self._bars("2026-11-10", [(55, 50), (60, 50), (50, 47)] + [(70, 50)] * 7))
+        assert later["plus2r_before_stop"] is True and later["mfe_r"] == pytest.approx(5.0)
 
     def test_missed_vs_seated_and_absence(self):
         w_hit = {"mature": True, "plus2r_before_stop": True, "mfe_r": 3.0}

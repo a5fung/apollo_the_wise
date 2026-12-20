@@ -1003,7 +1003,8 @@ def width_ok(rec: dict) -> Optional[bool]:
 def missed_proxy_walk(entry: float, stop: float, day: date, bars: list[dict],
                       sessions: int = MISSED_WALK_SESSIONS) -> dict:
     """Daily-bar PROXY for the pp walk over the `sessions` sessions after `day`: +2R before the stop (a session
-    with both counts as stopped), MFE in R, maturity."""
+    with both counts as stopped), MFE in R = the best high BEFORE the stop over all `sessions` (the plan's MFE_10 -
+    not capped at the first +2R session; fixed 2026-12-20 after the monthly verify), maturity."""
     width = entry - stop
     if width <= 0:
         return {"mature": False, "plus2r_before_stop": None, "mfe_r": None, "reason": "no_width"}
@@ -1016,14 +1017,13 @@ def missed_proxy_walk(entry: float, stop: float, day: date, bars: list[dict],
         hi, lo = f(b.get("high_price")), f(b.get("low_price"))
         if hi is None or lo is None:
             return {"mature": False, "plus2r_before_stop": None, "mfe_r": None, "reason": "bar_missing_high_low"}
-        max_high = max(max_high, hi)
         if lo <= stop:
             stopped = True
             break
+        max_high = max(max_high, hi)
         if hi >= target:
             plus2r = True
-            break
-    return {"mature": True, "plus2r_before_stop": plus2r and not stopped, "mfe_r": (max_high - entry) / width,
+    return {"mature": True, "plus2r_before_stop": plus2r, "mfe_r": (max_high - entry) / width,
             "reason": None}
 
 
