@@ -101,6 +101,7 @@ moves `cb`'s numbers). Since the 2026-11-02 rebuild (change log below; spec
 >   name whose row reads narrow; a not-narrow name that breaks its level gets ONE `breakout_v1_original_would_buy`
 >   audit row that day and no order, slot or hold. A row with no reading is treated as NOT narrow (no buy). Change
 >   log 2026-11-25 below.
+>   **2026-12-20 status (supersedes "NOT merged, NOT deployed" above)**: ✅ MERGED and DEPLOYED — list stamped from 11-25 (market-agent), execution restarted 11-27 21:37 ET; first narrow paper session 11-30 (SN, ENTG bought; 76 not-narrow breaks written as would-buy rows, 0 orders on them). Commits `41d77857`, `2789c3cc` are in the prod checkout `da919e84`; evidence `docs/task_closes.md` #717.
 > - **⚠ 2026-11-14: SLOTS ON AN ACTUAL BREAK** — a name takes a paper slot and gets its order only in a minute where
 >   it has broken its level — traded THROUGH it (a touch is no break), read from the last 2 completed minutes; no buy
 >   rests ahead of a break (change log 2026-11-14 below). The slot count (5), the
@@ -290,7 +291,7 @@ commit.** Exits, labels (grades), bug fixes and plumbing are not versions.
 | `breakout_v1.2` price break only | 11-11 initial rule set (+ the wick rule); 11-11 volume no longer a buy condition | 2026-11-12 | 0 (paper off) | RECONSTRUCTED |
 | `breakout_v1.3` 4% daily range | 11-12 ADR floor 2.1% → 4% | 2026-11-13 | 0 (paper off) | RECONSTRUCTED |
 | `breakout_v1.4` context checks | 11-14 three context gates; 11-14 slots on an actual break; 11-14 the pick model orders the list | 2026-11-17 | 18 (11-17 .. 11-23) | RECONSTRUCTED |
-| `breakout_v1.5-narrow` narrow only | 11-25 paper buys narrow-list names only | none yet — not deployed; reached by its stamp | 0 | stamped from its first row |
+| `breakout_v1.5-narrow` narrow only | 11-25 paper buys narrow-list names only | 2026-11-30 (deployed 11-25 list / 11-27 execution; `setup_versions.py` `first_session`) — also reached by its stamp | 0 | stamped from its first row |
 
 - **Stamped at creation (from this build):** every nightly list row carries `gates.setup_version` (inside the existing
   `gates` jsonb, no new list column); every breakout v1 trade row carries `mi_live_trades.setup_version` (a NEW
@@ -751,6 +752,7 @@ multiplier** to ≤ 1% of the account at the article's sizing (position = min(20
 **Open for him (not decided here)**: which exit is "closest to Qullamaggie" for `e_qm_rules` / `e2_qm_original`. They use his article's rule (`p33_s3_t10`); two later notes read the first sale differently — 2026-10-18 (a third at +2R, or a mix: `c3_p33_t10` / `r2_p33_t10`) and 2026-11-22 (a third "at profit" 3–5 days in: `p33_s3_t10_ifprofit`). All three arms exist; each can be a registry line.
 
 **Status**: built, not deployed.
+**2026-12-20 status (supersedes "built, not deployed" above)**: ✅ DEPLOYED 2026-11-29 23:20 ET (market-agent then execution; PLAN #717 `a00ddfa7`); the recorder was read in prod on the 11-30 evening verify (`119b5103`). Commit `88607f3f` is in the prod checkout `da919e84`.
 
 ### 2026-11-25 — breakout v1: every list row and paper trade carries a SETUP VERSION; `/trades` splits the strategy by it (OPERATOR "Go" 2026-11-25; a stamp and a display — NO buy rule, exit, size or safeguard changed; built on branch `narrow-list-717`, not merged, not deployed)
 
@@ -763,6 +765,7 @@ multiplier** to ≤ 1% of the account at the article's sizing (position = min(20
 **Anticipated effect**: no order, list membership or exit differs. New list rows and new breakout trade rows carry the stamp; the strategy page gains up to one line per version.
 
 **Reversion-flag**: NEW. **Status**: built, not deployed. Deploy = market-agent FIRST (it adds the column and stamps the list; the `/trades` page lives there), then execution (the funnel's stamp) — an execution deploy ahead of the column reports DEPLOY FAILED at its DB-prepare gate (`preflight_db_updates.py` prepares the stamp statement against the real schema), and until the column exists a breakout paper buy would fail at its insert (MAGNA53 issues no stamp statement and is unaffected).
+**2026-12-20 status (supersedes "built, not deployed" above)**: ✅ DEPLOYED, market-agent first then execution as written — list rows stamped `breakout_v1.5-narrow` every night from 11-25 (352 of 352; 373 of 373 on 11-30), execution restarted 11-27 21:37 ET, first stamped paper trades SN and ENTG on 11-30, `/trades` version page rendered in prod (`119b5103`; `docs/task_closes.md` #717). Commit `e3371816` is in the prod checkout `da919e84`.
 
 **Not done**: the monthly review (#720) and `system_review` do not split by version yet — they should read `setup_version_for_row`; `first_session` of the narrow version is filled at its verify-live, and it is the first session AFTER the execution deploy (never the deploy day).
 
@@ -796,6 +799,7 @@ multiplier** to ≤ 1% of the account at the article's sizing (position = min(20
 **Tests**: `tests/test_breakout_v2_stage1.py` (+7): the constants; the bridge (VOR 0.701 not narrow on four nights, SKLZ 0.397 / QS 0.395 narrow); 203 of 269 by era 19 / 171 / 13, 4 unscored, the 4 big winners named; parity with the frozen reference on all 269; the ORIGINAL list identical on all 269 with the reading forced each way (and 43 listed buys not narrow, still listed); unscored / broken-window cases; the list row carries it inside `gates`. `tests/test_breakout_v1_entry.py` §12 (+15): `narrow_of`'s fail-safe; a not-narrow breaking name writes one would-buy row and no order / slot / hold / trade row (and the same bars on a narrow row buy as before); it never takes a slot from a narrow name; no-reading rows are never bought and the day is audited + paged once; once a day across a restart, a swallowed write retried; an unfilled buy / unsubmitted row / dead planned cancel on a not-narrow row is cancelled and never re-placed; a filled position untouched; `_enter` refuses; the 15:55 counts; the SQL pin and the real reader. 12 of the 15 fail when `narrow_of` is made to pass everything.
 
 **Status**: built 2026-11-25 on branch `narrow-list-717`; NOT merged, NOT deployed. Deploy = `market-agent` (the list) THEN `execution` (the entry) — both needed; the order matters only for which night first carries readings. Field validation per the EXPECT in PLAN #717.
+**2026-12-20 status (supersedes "NOT merged, NOT deployed" above)**: ✅ MERGED and DEPLOYED (market-agent 11-25, execution restart 11-27 21:37 ET); the first live narrow session was 11-30 — SN and ENTG (both narrow) bought, 76 not-narrow breaks written as `not_narrow` would-buy rows, 0 orders on them (`119b5103`; `docs/task_closes.md` #717). Commit `41d77857` is in the prod checkout `da919e84`.
 
 ### 2026-11-18 — breakout v1 PAPER: after a third sells, the stop on the rest moves to the fill by a PRICE-ONLY REPLACE on the live stop, not cancel-then-place (BUG FIX — no price, share count, target, trigger or eligibility changed; built, not deployed)
 

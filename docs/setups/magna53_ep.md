@@ -748,6 +748,7 @@ Source rows: `scripts/probes/_gkos_1029/q5_missed_ledger.out` (the four earlier 
 **Reversion-flag**: NEW. Revert: make `_load_ep_theme_board` skip the helper call (git revert); nothing persisted.
 
 **Status**: merged 2026-12-03, NOT deployed. Deploy: market-agent, then execution (`ep_detector.py`, `ep_theme_belonging.py` and `audit_events.py` are exec-loaded). Verify live (after deploy): EXPECT the 07:00 ET scan's "tickers in active themes" count equals the count before the deploy on the same board, and no `ep_theme_sub_floor_filter_error` row; once a sub-$5 member exists (seeds ON), the "left out of the theme board" log line names it and `mi_ep_alerts.in_active_theme` is never TRUE for it. WOULD-FAIL-IF: a sub-$5 theme member appears in a basket (the `mi_ep_theme_belonging_shadow` shortlist rationale) or the listed count drops on a board with no member under $5. Tests: `tests/test_weekly_seed_f2_ep_floor.py` (7).
+**2026-12-20 status (supersedes "merged, NOT deployed" above)**: ✅ DEPLOYED with #793 (market-agent + execution, 12-04, `a5da5744`, which contains the F2 commit `911826e0`); #793 closed 12-11 (`docs/task_closes.md` #793). The prod checkout `da919e84` contains both. The deployment is recorded; a separate record of the per-name verify lines above was not found.
 
 ### 2026-12-03 — the news grader counts a market-moving NAMED EVENT as a real catalyst (prompt v4 → v5), and a signed price-fixed merger TARGET keeps `mna` in code (OPERATOR-SIGNED "ship"; a GRADING change; MERGED, NOT DEPLOYED — the deploy waits on the paid judge-eval rerun, see Status)
 
@@ -775,6 +776,7 @@ Source rows: `scripts/probes/_gkos_1029/q5_missed_ledger.out` (the four earlier 
 **Reversion-flag**: REFINEMENT of the 2026-06-04 rule 4 (an exception to it, not a reversal — plain sector momentum stays `routine`). The guard is NEW. Revert: delete the MARKET-MOVING NAMED EVENT block from the prompt and set the version back to `v4-2026-10-03-deal-fields-merit-if-no-deal` (the pass record then matches again); the guard can stay — it is inert on the v4 prompt (0 of 612 replayed calls).
 
 **Status**: merged 2026-12-03 on his "ship", NOT deployed. Deploy gate [5m/7] (ADR 0030) fails until `scripts/evals/run_judge_robustness_eval.py` is re-run on prod (paid, 36 judge calls, about $1.50–$3.49) and the pass record regenerated with `scripts/evals/write_judge_pass_record.py`. Then market-agent, then execution (`ep_detector.py` is exec-loaded). Tests: `tests/test_named_event_rule_1203.py`.
+**2026-12-20 status (supersedes "NOT deployed" above)**: ✅ DEPLOYED 2026-12-03 evening: the judge eval passed 36 of 36 on prod and the pass record was regenerated (`51b2d2b6`), so gate [5m/7] cleared; v5 was live on the 12-04 scan and #792 closed 12-10 (`3b3d73dd`; `docs/task_closes.md` #792). `339bf937` is in the prod checkout `da919e84`.
 
 ### 2026-12-03 — the earnings scorecard reads a blank Yahoo Finance quarter as missing, not as "low growth" (BUG FIX — no axis band, weight, floor or label changed; found by the NTSK backtest, `scripts/probes/_ntsk_1203/bt/`; MERGED, not deployed)
 - What: `catalyst_rubric_runtime._augment_with_yfinance_historical` read a blank (NaN) quarter as a number. NaN is truthy, so growth and acceleration came out NaN and `score_axis_1_revenue` fell to its last branch: revenue 1 of 5 at +25% to +257% (FLEX 10-28, CVCO 10-30, SITM / MKSI / MTSI 11-06, CECO 11-11).
@@ -817,6 +819,7 @@ Source rows: `scripts/probes/_gkos_1029/q5_missed_ledger.out` (the four earlier 
 **Reversion-flag**: NEW. Tests: `tests/test_736_prev_close_fallback.py`.
 
 **Status**: built, not deployed (needs market-agent then execution — `ep_detector.py` and `collector.py` are exec-loaded). Verify-live: the INFO line `prev_close filled N (...)` on the next post-holiday morning (drops then sit under the audit threshold, so no `ep_candidate_parse_error` row is the expected outcome, not evidence).
+**2026-12-20 status (supersedes "built, not deployed" above)**: ✅ DEPLOYED 11-27 (market-agent 21:16 ET, execution 21:35 ET, `28223c84`) and the 11-29 review fixes 00:05 ET (`b15dfa69`); both are in the prod checkout `da919e84`. The post-holiday-morning verify-live line above is still event-gated (next post-holiday morning 12-28, per the PLAN record `119b5103`).
 
 ### 2026-11-22 — EP scores on a 0-100 scale: shown = 1.25 × internal (the "+15" dropped), bar reads 50 — OPERATOR-SIGNED 2026-11-22 ("Go for both": mapping D, every fork on its recommendation). PRESENTATION ONLY — what alerts and what trades does not change. Built on branch `ep-score-0-100`; deploy planned Sat 2026-11-28 (a market-shut day)
 

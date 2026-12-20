@@ -1200,6 +1200,7 @@ demoting a theme and stripping its tickers' EP bonus is the opposite of a no-op.
 - **⚠ No reader yet.** The story-backed membership step failed its replay (entry below) and was
   not shipped, so these rows change nothing live; they accrue so that step can be tested on real
   stories. Heartbeat: `theme_story_fetch_ran` audit row on every narrative night.
+- **2026-12-20 status**: ✅ the story FETCH itself is LIVE — merged 12-13 (`672e47b2`, 5% floor `151a1fad`, both in the prod checkout `da919e84`) and storing: 40 stories on the 12-14 narrative night (commit `c8cdfcf7`). Only the membership step the paragraph above calls "not shipped" is still NOT shipped: `comover_tickers` appears nowhere in the code at `da919e84`, and both 12-13 replays failed the pre-registered bar (entries below).
 - **Spend**: one news search a name, ~$0.011; ≤ ~$0.22 a night at the cap. On the 14 narrative
   nights of 10-15..12-12 the capped count is at most 147 names ≈ $1.60 (about $0.80 a month); 12-03 alone
   is at most 8 names ≈ $0.09 (the replay pool counts every gapper without a story, not only

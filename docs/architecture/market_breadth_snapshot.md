@@ -477,12 +477,14 @@ group counts, both seed tiles, the spread and net liquidity. Two departures, bot
 ## Change log
 
 - **2026-12-16** — `sectors` (display only; **Reversion-flag: NEW** — nothing reverted, a new additive key): the breadth universe grouped by Yahoo industry into 36 rows from the new hand-edited `sector_groups.yaml` (operator-approved list, industries only, Shell Companies excluded), on the ecosystems' own per-stock returns (Today / 1W / 1M / 3M / YTD, `n_` and `up_` per window) with every row's sorted `members`. The map reaches the bare-psql exports as a generated `sector_map` VALUES block (`scripts/gen_sector_values.py`, drift-tested) — no new table; the reference file carries the rows' members and the live file gains `sectors_1d`. `definitions.sectors` added. Additive: `version` stays 1, every pre-existing key is byte-identical, an older file simply lacks the key. NOT claimed: industry labels are Yahoo's via `mi_ticker_overrides` (about 56% of the universe was labelled on 2026-12-16, before any back-fill), an unlabelled stock sits in no row, `n_members` shows the coverage. Built, NOT deployed (market-agent deploy).
+  **2026-12-20 status (supersedes "Built, NOT deployed" above)**: ✅ DEPLOYED 2026-12-16 21:20 ET (market-agent `e94d49f5`, #797): the 12-17 nightly file carried 36 sectors / 4,604 members and all 36 1-day returns equalled the `mi_daily_closes` recompute (`docs/task_closes.md` #797); the prod checkout `da919e84` contains the commit.
 
 - **2026-11-22** — #732: the optional `liquidity` key (§Liquidity block), always last, spliced in by the
   nightly script after the breadth export succeeds; `version` stays 1 and no existing key or byte moves. New
   module `agents/market_intelligence/liquidity_read.py` (it carries its own SIP daily-close reader; `collector.py`
   is untouched so the deploy is market-agent only). Display only, labelled "context, not validated"; one caution label by
   his §14 ruling, no state word. A failed block never blocks the breadth file. Built, NOT deployed.
+  **2026-12-20 status (supersedes "Built, NOT deployed" above)**: ✅ DEPLOYED 2026-11-23 12:07 ET (market-agent, #732; raw-numbers add `8ab9ed03` deployed 11-24 12:07 ET): the 11-24 nightly export carried the `liquidity` block (status ok, 0 unavailable) and the page rendered (`docs/task_closes.md` #732); the prod checkout `da919e84` contains both commits.
 
 - **2026-11-16** — two OPTIONAL display-only keys, `version` stays 1 (an older file lacks them; the page omits the
   section). `moves_4pct` `{up, down}` — universe stocks that closed up / down 4% or more vs the previous session

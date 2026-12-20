@@ -526,6 +526,7 @@ pages once (both deduped to one an hour) and tries again on the next 30-second t
 `stop_ack_remediation_failed`, which is in its once-per-day dedup set — so the first tick inside the regular session
 still places the stop or, still refused, sells (2026-10-03 entry below, unchanged in-session). No stop price, share
 count or threshold changed.
+**2026-12-20 status (history words only)**: ✅ DEPLOYED 2026-11-21 (market-agent && execution, `fac3518d`+; CLAUDE.md "Changes Made" 2026-11-21; EVER's deferral row verified). `fac3518d` is in the prod checkout `da919e84`.
 
 **Reversion-flag**: REFINEMENT of the 2026-10-03 entry below. **Tests**: `tests/test_stop_breach_extended_hours_1121.py`.
 
