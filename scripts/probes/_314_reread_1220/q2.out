@@ -1,0 +1,10 @@
+SET
+ticker|scan_date|stage|excluded_reason|market_cap|cap_tier|created_et
+SMX|2026-11-10|climax|other: SMX rose 89.73% on November 9 after issuing five press releases; reports attribute the move to the releases, not a buyout or other single deal.|17187498|small|2026-11-10 17:15:04.871308
+MOD|2026-12-09|climax|buyout: Samsung agreed to acquire Modexus (MOD) for $267.35 per share in cash, triggering a sharp rally.|13352426496|large|2026-12-09 17:15:03.663716
+(2 rows)
+run_et|left
+2026-12-09 17:15:06.090536|{"trade_date": "2026-12-09", "armed": [], "rejected": [], "triggered": [], "settled": [], "closed": [], "deferred": [], "stale": 0, "errors": [], "disabled": false}
+2026-12-10 17:15:03.039014|{"trade_date": "2026-12-10", "armed": [], "rejected": [], "triggered": [], "settled": [], "closed": [], "deferred": [], "stale": 0, "errors": [], "disabled": false}
+2026-12-11 17:15:03.245914|{"trade_date": "2026-12-11", "armed": [], "rejected": [], "triggered": [], "settled": [], "closed": [], "deferred": [], "stale": 0, "errors": [], "disabled": false}
+(3 rows)

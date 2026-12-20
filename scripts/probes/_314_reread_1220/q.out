@@ -1,0 +1,58 @@
+SET
+d|event_type|left
+2026-11-30|parabolic_short_shadow_run|{"trade_date": "2026-11-30", "armed": [], "rejected": [], "triggered": [], "settled": [], "closed": [], "deferred": [], "stale": 0, "errors": [], "disabled": fa
+2026-12-01|parabolic_short_shadow_run|{"trade_date": "2026-12-01", "armed": [], "rejected": [], "triggered": [], "settled": [], "closed": [], "deferred": [], "stale": 0, "errors": [], "disabled": fa
+2026-12-02|parabolic_short_shadow_run|{"trade_date": "2026-12-02", "armed": [], "rejected": [], "triggered": [], "settled": [], "closed": [], "deferred": [], "stale": 0, "errors": [], "disabled": fa
+2026-12-03|parabolic_short_shadow_run|{"trade_date": "2026-12-03", "armed": [], "rejected": [], "triggered": [], "settled": [], "closed": [], "deferred": [], "stale": 0, "errors": [], "disabled": fa
+2026-12-04|parabolic_short_shadow_run|{"trade_date": "2026-12-04", "armed": [], "rejected": [], "triggered": [], "settled": [], "closed": [], "deferred": [], "stale": 0, "errors": [], "disabled": fa
+2026-12-07|parabolic_short_shadow_run|{"trade_date": "2026-12-07", "armed": [], "rejected": [], "triggered": [], "settled": [], "closed": [], "deferred": [], "stale": 0, "errors": [], "disabled": fa
+2026-12-08|parabolic_short_shadow_run|{"trade_date": "2026-12-08", "armed": [], "rejected": [], "triggered": [], "settled": [], "closed": [], "deferred": [], "stale": 0, "errors": [], "disabled": fa
+2026-12-09|parabolic_short_shadow_run|{"trade_date": "2026-12-09", "armed": [], "rejected": [], "triggered": [], "settled": [], "closed": [], "deferred": [], "stale": 0, "errors": [], "disabled": fa
+2026-12-10|parabolic_short_shadow_run|{"trade_date": "2026-12-10", "armed": [], "rejected": [], "triggered": [], "settled": [], "closed": [], "deferred": [], "stale": 0, "errors": [], "disabled": fa
+2026-12-11|parabolic_short_shadow_run|{"trade_date": "2026-12-11", "armed": [], "rejected": [], "triggered": [], "settled": [], "closed": [], "deferred": [], "stale": 0, "errors": [], "disabled": fa
+2026-12-14|parabolic_short_shadow_run|{"trade_date": "2026-12-14", "armed": [], "rejected": [], "triggered": [], "settled": [], "closed": [], "deferred": [], "stale": 0, "errors": [], "disabled": fa
+2026-12-15|parabolic_short_shadow_run|{"trade_date": "2026-12-15", "armed": [], "rejected": [], "triggered": [], "settled": [], "closed": [], "deferred": [], "stale": 0, "errors": [], "disabled": fa
+2026-12-16|parabolic_short_shadow_run|{"trade_date": "2026-12-16", "armed": [], "rejected": [], "triggered": [], "settled": [], "closed": [], "deferred": [], "stale": 0, "errors": [], "disabled": fa
+2026-12-17|parabolic_short_shadow_run|{"trade_date": "2026-12-17", "armed": [], "rejected": [], "triggered": [], "settled": [], "closed": [], "deferred": [], "stale": 0, "errors": [], "disabled": fa
+2026-12-18|parabolic_short_shadow_run|{"trade_date": "2026-12-18", "armed": [], "rejected": [], "triggered": [], "settled": [], "closed": [], "deferred": [], "stale": 0, "errors": [], "disabled": fa
+(15 rows)
+scan_date|stage|count
+2026-11-30|anticipation|2
+2026-11-30|unqualified|3
+2026-12-01|anticipation|3
+2026-12-01|unqualified|5
+2026-12-01|watch|2
+2026-12-02|anticipation|3
+2026-12-02|unqualified|4
+2026-12-02|watch|3
+2026-12-03|anticipation|3
+2026-12-03|unqualified|5
+2026-12-03|watch|4
+2026-12-04|anticipation|1
+2026-12-04|unqualified|6
+2026-12-04|watch|5
+2026-12-07|unqualified|8
+2026-12-07|watch|2
+2026-12-08|unqualified|6
+2026-12-08|watch|1
+2026-12-09|climax|1
+2026-12-09|unqualified|7
+2026-12-10|unqualified|3
+2026-12-10|watch|2
+2026-12-11|unqualified|4
+2026-12-11|watch|1
+2026-12-14|unqualified|3
+2026-12-14|watch|1
+2026-12-15|unqualified|5
+2026-12-15|watch|1
+2026-12-16|unqualified|6
+2026-12-17|anticipation|1
+2026-12-17|unqualified|6
+2026-12-17|watch|2
+2026-12-18|anticipation|2
+2026-12-18|unqualified|6
+2026-12-18|watch|3
+(35 rows)
+shadow_rows
+0
+(1 row)
