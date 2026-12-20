@@ -28,11 +28,25 @@ def operator_now() -> datetime:
     return datetime.now(OPERATOR_TZ)
 
 
+# Travel windows (his words 2026-12-20): his wall clock while away. Planning ETAs and the gates STAY on
+# OPERATOR_TZ (the US-market day); this only adds the local clock so times said to him are in it.
+TRAVEL = [("2026-12-22", "2027-01-02", "Asia/Seoul", "Seoul")]
+
+
+def travel_clock(now: datetime) -> str:
+    for start, end, tz, name in TRAVEL:
+        local = now.astimezone(ZoneInfo(tz))
+        if start <= local.date().isoformat() <= end:
+            return (f" HE IS IN {name.upper()}: his clock = {local.strftime('%Y-%m-%d %H:%M %Z (%A)')} "
+                    f"- say times to him in {name} time; ETAs/gates stay Pacific.")
+    return ""
+
+
 def main() -> int:
     now = operator_now()
     stamp = now.strftime("%Y-%m-%d %H:%M %Z (%A)")
     line = (f"Operator's current date/time = {stamp} (Pacific). This is THE frame for every "
-            f"operator-facing date/time and every PLAN.md planning ETA.")
+            f"operator-facing date/time and every PLAN.md planning ETA.") + travel_clock(now)
     if "--hook" in sys.argv:
         ctx = (line + " The harness 'Today's date' is UTC and is NOT the operator's day — never use it "
                "for operator-facing dates, tallies, or 'how late it is'. The codebase 'ALWAYS ET' rule "
