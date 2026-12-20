@@ -727,6 +727,14 @@ multiplier** to ≤ 1% of the account at the article's sizing (position = min(20
 
 ## Change log
 
+### 2026-12-20 — breakout v1 stays in PAPER: a standing operator hold on paper → live (OPERATOR RULING 2026-12-20; NO gate, threshold, buy rule, exit, size or safeguard changed; built on branch `breakout-v1-hold-1220`, NOT deployed)
+- **Trigger:** the weekly review (12-20) printed "strategy breakout_v1 is ready to move paper → live — your sign-off" because the ladder's only paper → live gate is `min_closed` 30 (`min_median_r` null, `unpaired_r`) and paper has 35 closed. He answered, verbatim: *"yes, keep it in paper"*. Left alone, the review re-asks it every Sunday.
+- **Evidence:** operator ruling (nothing to backtest — no criterion moves). For the record, in paper: 35 closed, 8 winners, -$7,034, average realised about -1.03R (weekly review 12-20).
+- **Built:** `promotion.OPERATOR_HOLDS[("breakout_v1", "paper_to_live")]` adds its reason to the verdict's blocking list after the model evaluator runs (metrics kept, `eligible` False); `promotion.is_operator_hold()` replaces the literal `MANUAL_REVIEW_HOLD_REASON` comparisons in `system_review.py`, so a held row reads "held ... by operator ruling", counts as held (not accruing, not ready) and never prints the Needs-you line. `/strategy` prints the hold text under Blocking. parabolic_short's `MANUAL_REVIEW_HOLD_REASON` behaviour is unchanged.
+- **Anticipated effect:** no "ready to move paper → live" line for breakout_v1 from the next Sunday review after deploy; it shows as held by ruling.
+- **Reversion-flag:** NEW. **To revert:** delete the `OPERATOR_HOLDS` entry; the hold releases only on his word.
+- **Status:** built, NOT deployed. **Deploy scope:** `market-agent` (`promotion.py` and `system_review.py` run in the intelligence service; `/strategy` rendering in `strategies/telegram.py` is unchanged, so no orchestrator step).
+
 ### 2026-11-30 — the 26-of-26 big-winner bar stays on the ORIGINAL list only (OPERATOR RULING 2026-11-30: "original"; a scoring rule — NO list gate, buy rule, exit, size or safeguard changed)
 - Asked at #717's close whether the scorecard bar (never below 445 / 362 / 26 of 26 big winners) also binds the narrow list the paper account buys from (22 of 26 today: misses BLDP, CODX, JMIA, APHA). His answer: the original list only. The narrow arm is compared against the original list's tracked would-buys and judged on its results.
 

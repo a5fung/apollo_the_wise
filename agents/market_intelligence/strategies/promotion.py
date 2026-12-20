@@ -39,6 +39,20 @@ WINDOW_DAYS = 90  # promotion check window — wide enough to accumulate 30+ clo
 # every Sunday. Text unchanged: `/strategy` and the verdict payload read exactly as before.
 MANUAL_REVIEW_HOLD_REASON = "manual review fields not yet captured — eligibility deferred"
 
+# Standing operator holds recorded in code: (strategy_id, gate) -> the reason printed. A held gate is
+# never eligible whatever its metrics say, so the weekly review stops asking a question he has answered.
+# No gate or threshold changes - the hold is added to the verdict AFTER the model evaluator runs. It
+# releases only on his word (delete the entry).
+OPERATOR_HOLDS: dict[tuple[str, str], str] = {
+    ("breakout_v1", "paper_to_live"): (
+        'held by operator ruling 2026-12-20: keep in paper ("yes, keep it in paper")'),
+}
+
+
+def is_operator_hold(reason: str) -> bool:
+    """True for a blocking reason that is a standing operator hold - no data can clear it."""
+    return reason == MANUAL_REVIEW_HOLD_REASON or reason in OPERATOR_HOLDS.values()
+
 
 @dataclass
 class PromotionVerdict:
@@ -306,6 +320,10 @@ async def check_promotion_eligibility(
         metrics, blocking = _eval_telemetry_review(rows, thresholds)
     else:
         metrics, blocking = {}, [f"unknown promotion_model: {strategy.promotion_model}"]
+
+    hold = OPERATOR_HOLDS.get((strategy_id, gate))
+    if hold and hold not in blocking:
+        blocking = [*blocking, hold]
 
     return PromotionVerdict(
         strategy_id=strategy_id,

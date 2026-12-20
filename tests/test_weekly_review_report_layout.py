@@ -910,3 +910,17 @@ def test_an_undated_row_stays_live_and_never_borrows_another_rows_age(monkeypatc
     out = _run_errors(monkeypatch, rows, [])
     disp = sorted(d["disposition"] for d in out["top_types"][0]["rows"])
     assert disp == ["live", "quiet"]
+
+
+def test_breakout_v1_operator_hold_is_held_and_never_a_needs_you_line(monkeypatch):
+    """Operator ruling 2026-12-20: a ruling-held strategy is counted held, not ready, and produces no ready line."""
+    from agents.market_intelligence.strategies.promotion import OPERATOR_HOLDS
+    hold = OPERATOR_HOLDS[("breakout_v1", "paper_to_live")]
+    sp = {"checks": [{"strategy_id": "breakout_v1", "current_phase": "paper", "next_phase": "live",
+                      "eligible": False, "metrics": {"n_closed": 35}, "blocking_reasons": [hold]}]}
+    head, fold, _meta = _assemble(monkeypatch, strategy_promotions=sp)
+    assert "ready to move" not in head
+    assert "breakout_v1" not in head
+    text, held = sr._format_promotion_section(sp)
+    assert held == ["breakout_v1"]
+    assert "held in paper by operator ruling" in text

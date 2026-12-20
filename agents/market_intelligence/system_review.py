@@ -1406,8 +1406,8 @@ def _promotion_row(c: dict) -> tuple[str, bool]:
     """One ladder row's text (see `_promotion_line` for its lead) and whether it is a hold-by-ruling. The
     single renderer both the full text and the #700 message use, so a row can never read differently in
     the two."""
-    from agents.market_intelligence.strategies.promotion import MANUAL_REVIEW_HOLD_REASON
-    reasons = [r for r in c.get("blocking_reasons") or [] if r != MANUAL_REVIEW_HOLD_REASON]
+    from agents.market_intelligence.strategies.promotion import is_operator_hold
+    reasons = [r for r in c.get("blocking_reasons") or [] if not is_operator_hold(r)]
     if c.get("eligible"):
         return f"✓ ready for {c.get('next_phase')} (see above)", False
     if reasons:
@@ -1418,7 +1418,7 @@ def _promotion_row(c: dict) -> tuple[str, bool]:
         if n_closed is not None and "have" not in reason:
             reason += f" (have {n_closed} closed)"
         return reason, False
-    if MANUAL_REVIEW_HOLD_REASON in (c.get("blocking_reasons") or []):
+    if any(is_operator_hold(r) for r in c.get("blocking_reasons") or []):
         return (f"held in {c.get('current_phase')} by operator ruling — "
                 f"the metrics clear, and no data can promote it"), True
     return "not eligible (no reason recorded)", False
@@ -1431,7 +1431,7 @@ def _promotion_header(checks: list[dict]) -> str:
 
 def _format_promotion_section(sp: dict) -> tuple[str, list[str]]:
     """Fold: one line per strategy still on the ladder. A blocker that no data can change
-    (`MANUAL_REVIEW_HOLD_REASON`, a standing operator hold) is printed as the hold it is -
+    (`is_operator_hold`, a standing operator hold) is printed as the hold it is -
     never as 'deferred', which reads as data pending. Returns (text, held_strategy_ids).
     The FULL form (stored as `report.full_md`); the message prints `_promotion_message`."""
     checks = [c for c in sp.get("checks") or [] if c.get("next_phase")]
