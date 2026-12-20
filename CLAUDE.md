@@ -232,7 +232,7 @@ The preflight walks every enabled non-shadow strategy through `_check_safeguards
 
 ### 2026-12-20 — entry-fill backup stops go at the trade's own stop, not the opening-range low
 
-- His "Fix": the two backup stops in `trade_stream._process_entry_fill` (no stop leg back; the fill's DB write raised) now place at the row's `stop_price` via ONE helper, `broker/stop_anchor.fallback_stop_target` (`orb_low` only when the row has none) - the same rule the stop-ACK watchdog has used since 11-21, which now calls the helper too. Audit rows carry `stop_target_source`; `submit_entry`'s mirror row and the day-1 re-entry Telegram show the real stop. Bug fix enforcing his 11-20 ruling (safeguards.md 2026-12-20). Deploy = `market-agent && execution`; first real firing = tripwire `entry_fill_backup_stop_first_fire_1220`.
+- His "Fix": the two backup stops in `trade_stream._process_entry_fill` (no stop leg back; the fill's DB write raised) now place at the row's `stop_price` via ONE helper, `broker/stop_anchor.fallback_stop_target` (`orb_low` only when the row has none) - the same rule the stop-ACK watchdog has used since 11-21, which now calls the helper too. Audit rows carry `stop_target_source`; `submit_entry`'s mirror row and the day-1 re-entry Telegram show the real stop. Bug fix enforcing his 11-20 ruling (safeguards.md 2026-12-20). Deployed 2026-12-20 (market-agent && execution, prod at `1955f8ca`, preflights OK); first real firing = tripwire `entry_fill_backup_stop_first_fire_1220`.
 
 ### 2026-11-21 — after-hours stop refusals no longer sell; live stop moves are one price-only replace
 
