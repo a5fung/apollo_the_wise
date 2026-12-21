@@ -391,6 +391,90 @@ def test_collect_inputs_records_each_failed_source_and_never_raises(monkeypatch)
     assert b["status"] == "partial" and len(b["unavailable"]) == 10 and b["caution"] is None
 
 
+FAKE_KEY = "fakekey0123456789abcdef"
+
+
+def _json_resp(url, obs, status=200):
+    import httpx
+    return httpx.Response(status, json={"observations": obs}, request=httpx.Request("GET", url))
+
+
+def test_fred_api_path_with_key_parses_values_and_dot_gaps(monkeypatch):
+    monkeypatch.setenv("FRED_API_KEY", f"  {FAKE_KEY} ")
+    seen = {}
+
+    class C:
+        async def get(self, url, params=None):
+            seen["url"], seen["params"] = url, params
+            return _json_resp(url, [{"date": "2026-11-20", "value": "3.9"}, {"date": "2026-11-19", "value": "."},
+                                    {"date": "2026-11-18", "value": "3.8"}])
+    s = asyncio.run(L._fetch_fred(C(), "DFF", date(2025, 1, 1), date(2026, 11, 20)))
+    assert seen["url"] == "https://api.stlouisfed.org/fred/series/observations"
+    assert seen["params"] == {"series_id": "DFF", "observation_start": "2025-01-01",
+                              "observation_end": "2026-11-20", "file_type": "json", "api_key": FAKE_KEY}
+    assert list(s.values) == [3.8, 3.9] and s.index.is_monotonic_increasing
+    assert s.index[0] == pd.Timestamp("2026-11-18")
+
+
+def test_fred_api_error_redacts_the_key(monkeypatch):
+    import httpx
+    monkeypatch.setenv("FRED_API_KEY", FAKE_KEY)
+
+    class C:
+        async def get(self, url, params=None):
+            full = f"{url}?series_id=DFF&api_key={FAKE_KEY}"
+            return httpx.Response(403, text="no", request=httpx.Request("GET", full))
+    with pytest.raises(Exception) as ei:
+        asyncio.run(L._fetch_fred(C(), "DFF", date(2025, 1, 1), date(2026, 11, 20)))
+    msg = str(ei.value)
+    assert FAKE_KEY not in msg and "***" in msg and "403" in msg
+    assert ei.value.__cause__ is None and ei.value.__suppress_context__
+
+
+def test_fred_without_key_still_uses_the_csv_path(monkeypatch):
+    import httpx
+    monkeypatch.delenv("FRED_API_KEY", raising=False)
+    seen = {}
+
+    class C:
+        async def get(self, url, params=None):
+            seen["url"], seen["params"] = url, params
+            return httpx.Response(200, text="observation_date,DFF\n2026-11-19,3.88\n",
+                                  request=httpx.Request("GET", url))
+    s = asyncio.run(L._fetch_fred(C(), "DFF", date(2025, 1, 1), date(2026, 11, 20)))
+    assert seen["url"].endswith("fredgraph.csv") and seen["params"]["id"] == "DFF" and "api_key" not in seen["params"]
+    assert list(s.values) == [3.88]
+
+
+def test_collect_inputs_errors_entry_carries_no_key(monkeypatch):
+    import httpx
+    monkeypatch.setenv("FRED_API_KEY", FAKE_KEY)
+
+    async def bars(tickers, start, end, adjustment="all", **_):
+        return {}
+
+    class FakeClient:
+        def __init__(self, *a, **k): pass
+        async def __aenter__(self): return self
+        async def __aexit__(self, *a): return False
+        async def get(self, url, params=None):
+            if params["series_id"] == "DFF":
+                return _json_resp(url, [{"date": "2026-11-19", "value": "3.88"}])
+            if params["series_id"] == "DGS2":     # a raw (unredacted) exception carrying the key, as a transport error does
+                raise httpx.ConnectError(f"cannot reach {url}?api_key={FAKE_KEY}")
+            return httpx.Response(403, text="x", request=httpx.Request("GET", f"{url}?api_key={FAKE_KEY}"))
+
+    monkeypatch.setattr(L, "fetch_daily_closes", bars)
+    monkeypatch.setattr(httpx, "AsyncClient", FakeClient)
+    inp = asyncio.run(L.collect_inputs(datetime(2026, 11, 20, 18, 30, tzinfo=ET)))
+    assert list(inp.fred) == ["DFF"]
+    blob = json.dumps(inp.errors)
+    assert FAKE_KEY not in blob and "***" in blob and "403" in inp.errors["fred_BAA10Y"]
+    # backstop: the errors-dict site redacts even an exception whose text carries the key
+    assert FAKE_KEY not in L.redact_secret(f"ConnectError: x?api_key={FAKE_KEY}&y=1")
+    assert FAKE_KEY not in L.redact_secret(f"bare {FAKE_KEY} here")
+
+
 def test_the_command_fails_closed_with_empty_stdout():
     async def boom(now_et):
         raise RuntimeError("alpaca down")

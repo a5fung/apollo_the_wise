@@ -16,7 +16,7 @@ Rules (SSoT: ``docs/architecture/market_breadth_snapshot.md`` §Liquidity block;
   - §13.1 turn rule: a new sign held 5 consecutive sessions, dated at the 5th; ties and gaps carry.
 
 Shape: pure functions over frames (``compute`` / ``build_block``) and one I/O seam (``collect_inputs``: Alpaca daily
-bars, FRED's keyless CSV). The Alpaca reader lives HERE, in the collector's own idiom and credentials, and not in
+bars; FRED's observations API when FRED_API_KEY is set, else the keyless CSV). The Alpaca reader lives HERE, in the collector's own idiom and credentials, and not in
 ``collector.py``: that file is loaded by the execution service (``scripts/exec_loaded_modules.txt``), so editing it
 would put a display-only panel behind a deploy of the service that holds the money path. The nightly export calls ``python -m
 agents.market_intelligence.liquidity_read --splice`` with the breadth JSON on stdin (``scripts/
@@ -30,6 +30,7 @@ import json
 import logging
 import math
 import os
+import re
 import sys
 import threading
 from dataclasses import dataclass, field
@@ -638,11 +639,57 @@ async def fetch_daily_closes(tickers: list[str], start_et: datetime, end_et: dat
     return out
 
 
+FRED_API_URL = "https://api.stlouisfed.org/fred/series/observations"
+FRED_CSV_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv"
+_KEY_IN_TEXT = re.compile(r"(api_key=)[^&\s'\"]+", re.IGNORECASE)
+
+
+def _fred_key() -> str:
+    return os.environ.get("FRED_API_KEY", "").strip()
+
+
+def redact_secret(text: object, key: str | None = None) -> str:
+    """``text`` with the FRED key (and any ``api_key=<value>`` query fragment) replaced by ``***``. The errors dict is
+    PUBLISHED in the nightly snapshot JSON and httpx error text carries the full request URL, so this is load-bearing."""
+    out = _KEY_IN_TEXT.sub(r"\1***", str(text))
+    key = _fred_key() if key is None else key
+    return out.replace(key, "***") if key else out
+
+
+def parse_fred_json(payload: dict) -> pd.Series:
+    """FRED ``series/observations`` JSON ({"observations": [{"date", "value"}]}; '.' = no value) -> the same
+    date-indexed numeric Series ``parse_fred_csv`` returns."""
+    obs = payload.get("observations") if isinstance(payload, dict) else None
+    if not obs:
+        raise ValueError("FRED json has no observations")
+    idx = pd.to_datetime([o.get("date") for o in obs], errors="coerce")
+    vals = pd.to_numeric([o.get("value") for o in obs], errors="coerce")
+    s = pd.Series(np.asarray(vals, dtype=float), index=idx)
+    s = s[s.index.notna()].dropna()
+    if s.empty:
+        raise ValueError("FRED json holds no numeric observation")
+    return s.sort_index()
+
+
 async def _fetch_fred(client, sid: str, start: date, end: date) -> pd.Series:
-    r = await client.get("https://fred.stlouisfed.org/graph/fredgraph.csv",
-                         params={"id": sid, "cosd": start.isoformat(), "coed": end.isoformat()})
-    r.raise_for_status()
-    return parse_fred_csv(r.text)
+    """One FRED series. With FRED_API_KEY: the keyed observations API (FRED 403s the keyless CSV since 2026-12-18);
+    without: the keyless CSV. Any failure is re-raised with the key redacted (never the raw httpx text)."""
+    key = _fred_key()
+    try:
+        if key:
+            r = await client.get(FRED_API_URL, params={
+                "series_id": sid, "observation_start": start.isoformat(), "observation_end": end.isoformat(),
+                "file_type": "json", "api_key": key})
+            r.raise_for_status()
+            return parse_fred_json(r.json())
+        r = await client.get(FRED_CSV_URL,
+                             params={"id": sid, "cosd": start.isoformat(), "coed": end.isoformat()})
+        r.raise_for_status()
+        return parse_fred_csv(r.text)
+    except Exception as exc:  # noqa: BLE001 - re-raised below with the secret removed
+        if not key:
+            raise
+        raise RuntimeError(f"FRED {sid}: {type(exc).__name__}: {redact_secret(exc, key)}") from None
 
 
 async def collect_inputs(now_et: datetime | None = None) -> Inputs:
@@ -678,7 +725,7 @@ async def collect_inputs(now_et: datetime | None = None) -> Inputs:
             raise bar_res
     for sid, r in zip(fred_ids, res):
         if isinstance(r, BaseException):
-            errors[f"fred_{sid}"] = f"{type(r).__name__}: {r}"[:200]
+            errors[f"fred_{sid}"] = redact_secret(f"{type(r).__name__}: {r}")[:200]
         else:
             fred[sid] = r
     return Inputs(adj=adj, raw=raw, fred=fred, errors=errors)

@@ -152,6 +152,9 @@ TELEGRAM_PAPER_CHAT_ID      # OPTIONAL (#699, 2026-10-11). The "Apollo Paper" gr
                             # main chat, exactly as before. All three prod containers read ../.env via env_file, so
                             # no compose edit - but env_file is read at container CREATE: set it, then recreate.
 ANTHROPIC_API_KEY, POLYGON_API_KEY, FMP_API_KEY, PERPLEXITY_API_KEY
+FRED_API_KEY                # free St. Louis Fed key. Required since 2026-12-18 (FRED 403s the keyless fredgraph.csv):
+                            # the Market Liquidity legs C3/F1/F2/R1/R2, HY spread and copper read it. Unset = the
+                            # keyless CSV path (dead). Redacted from liquidity_read errors (published in the snapshot).
 COINGECKO_API_KEY           # free Demo key (100/min, 10k/month; we use ~4.6k). Required since
                             # 2026-09-29: CoinGecko refuses keyless data calls (403) — crypto ingest died on it.
 
