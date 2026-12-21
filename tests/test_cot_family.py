@@ -56,7 +56,7 @@ def _nets_by_code(markets=NETS):
 def test_index_reproduces_the_known_values(market):
     _n, codes, look, _t, _s = cf.MARKETS[market]
     ser = cf.build_series(_nets_by_code(), codes)
-    assert cf.index_at(ser, REPORT, look) == KNOWN[market]
+    assert cf.index_at(ser, REPORT, look, sorted(ser)) == KNOWN[market]
 
 
 def test_the_window_is_the_current_report_plus_L_back_and_no_wider():
@@ -65,28 +65,33 @@ def test_the_window_is_the_current_report_plus_L_back_and_no_wider():
     d = [date(2026, 1, 6) + timedelta(days=7 * i) for i in range(6)]
     nets = [0, -1000, 0, 60, 100, 50]                    # d[1] is 4 back from d[5]; d[2] is 3 back
     ser = {x: (n, n, n, x) for x, n in zip(d, nets)}
-    assert cf.index_at(ser, d[5], 3) == (50, 50, 50)     # window d[2..5]: min 0, max 100
-    assert cf.index_at(ser, d[5], 4)[0] == 95            # one week wider takes in the -1000
-    assert cf.index_at(ser, d[5], 2)[0] == 0             # one week narrower loses the 0: min 50 = the current
+    assert cf.index_at(ser, d[5], 3, sorted(ser)) == (50, 50, 50)     # window d[2..5]: min 0, max 100
+    assert cf.index_at(ser, d[5], 4, sorted(ser))[0] == 95            # one week wider takes in the -1000
+    assert cf.index_at(ser, d[5], 2, sorted(ser))[0] == 0             # one week narrower loses the 0: min 50 = the current
     # a release this market has no row for does not pull an older report in: the window is counted on the RELEASES
     # (every date the CFTC published), not on this market's own rows
     gap = {k: v for k, v in ser.items() if k != d[3]}
     assert cf.index_at(gap, d[5], 3, releases=d) == (50, 50, 50)
+    # ... and the release axis is a REQUIRED argument: counting the market's own rows is the rule that was not
+    # approved (it reaches one report further back across the gap), so no caller can get it by leaving it out
+    assert cf.index_at(gap, d[5], 3, sorted(gap))[0] == 95
+    with pytest.raises(TypeError):
+        cf.index_at(gap, d[5], 3)
 
 
 def test_round_half_up_and_a_flat_group():
     d = [date(2026, 1, 6) + timedelta(days=7 * i) for i in range(4)]
     ser = {d[0]: (0, 5, 0, d[0]), d[1]: (200, 5, 8, d[1]), d[2]: (100, 5, 8, d[2]), d[3]: (25, 5, 1, d[3])}
     # 25 of 200 = 12.5 -> 13 (half up; Python's round() would give 12); a flat group has no index; 1 of 8 = 12.5 -> 13
-    assert cf.index_at(ser, d[3], 3) == (13, None, 13)
+    assert cf.index_at(ser, d[3], 3, sorted(ser)) == (13, None, 13)
     assert cf._round_half_up(0.5) == 1 and cf._round_half_up(2.5) == 3 and cf._round_half_up(2.4999) == 2
 
 
 def test_history_shorter_than_the_window_gives_no_index():
     ser = cf.build_series(_nets_by_code(), cf.MARKETS["gold"][1])
-    assert cf.index_at(ser, REPORT, 24) == KNOWN["gold"]
-    assert cf.index_at(ser, REPORT, 26) is None            # the data starts 25 reports back
-    assert cf.index_at(ser, date(2026, 11, 10), 24) is None  # a week we do not hold
+    assert cf.index_at(ser, REPORT, 24, sorted(ser)) == KNOWN["gold"]
+    assert cf.index_at(ser, REPORT, 26, sorted(ser)) is None            # the data starts 25 reports back
+    assert cf.index_at(ser, date(2026, 11, 10), 24, sorted(ser)) is None  # a week we do not hold
 
 
 def test_a_holiday_report_dated_monday_is_kept_under_its_own_date_and_counts_as_one_release():
@@ -96,8 +101,8 @@ def test_a_holiday_report_dated_monday_is_kept_under_its_own_date_and_counts_as_
     ser = cf.build_series(rows, ("X",))
     assert list(ser) == [date(2026, 1, 5), date(2026, 1, 13), date(2026, 1, 20)]
     assert ser[date(2026, 1, 5)][3] == date(2026, 1, 5)
-    assert cf.index_at(ser, date(2026, 1, 20), 2) == (100, 100, 0)       # the Monday report is 2 releases back: in
-    assert cf.index_at(ser, date(2026, 1, 20), 3) is None                # ... and there is no third
+    assert cf.index_at(ser, date(2026, 1, 20), 2, sorted(ser)) == (100, 100, 0)       # the Monday report is 2 releases back: in
+    assert cf.index_at(ser, date(2026, 1, 20), 3, sorted(ser)) is None                # ... and there is no third
 
 
 def test_a_replaced_contract_is_spliced_from_its_first_report():
@@ -813,12 +818,38 @@ def test_a_week_older_than_the_research_carry_is_not_used():
     with pytest.raises(cf.CotError, match="newest COT report is 2026-11-03, 20 days old"):
         _run(cf.run_daily(late, io, datetime(2026, 11, 23, 17, 15, tzinfo=_ET)))
     assert "too old" in io.audits[0][2]["status"] and io.sent == [] and io.alerts == {} and len(io.audits) == 1
-    # the page repeats on MONDAYS only (the first stale run is always a Monday: report Tuesday + 18 is a Saturday)
+    # after its first page it repeats on MONDAYS only (a Tuesday report first goes stale on a Saturday: first page Monday)
     io = _daily_io()
     tue = date(2026, 11, 24)
     io.bars = {t: bars_to(tue, 99.0 if t == "GC=F" else 100.0) for t in io.bars}
     res = _run(cf.run_daily(tue, io, datetime(2026, 11, 24, 17, 15, tzinfo=_ET)))
     assert "too old" in res["status"] and res["stale"] is True and io.sent == [] and io.alerts == {}
+
+
+def test_a_stale_report_dated_monday_pages_on_the_friday_the_alerts_go_dark():
+    """Two reports a week (2026-12-20): the newest report can be dated Monday. Monday + 18 days is a FRIDAY: that day
+    the report is too old to use and the alerts stop, so the page must go that day, not three days later."""
+    mon_report = date(2026, 11, 2)
+
+    def io_at(day):
+        io = _daily_io()
+        io.weeks = {mon_report: io.weeks[REPORT]}
+        io.cftc_rows = [("088691", mon_report, 1, 2, 3, 4)]
+        io.bars = {t: bars_to(day, 99.0 if t == "GC=F" else 100.0) for t in io.bars}
+        return io
+
+    assert cf._first_stale_weekday(mon_report) == date(2026, 11, 20)            # a Friday
+    assert cf._first_stale_weekday(REPORT) == date(2026, 11, 23)                # Tuesday report: Monday, as before
+    assert cf._first_stale_weekday(date(2026, 11, 4)) == date(2026, 11, 23)     # Wednesday report: Monday
+    thu, fri, tue = date(2026, 11, 19), date(2026, 11, 20), date(2026, 11, 24)
+    res = _run(cf.run_daily(thu, io_at(thu), datetime(2026, 11, 19, 17, 15, tzinfo=_ET)))
+    assert res["stale"] is False and "too old" not in res["status"]            # day 17: still used
+    io = io_at(fri)
+    with pytest.raises(cf.CotError, match="newest COT report is 2026-11-02, 18 days old"):
+        _run(cf.run_daily(fri, io, datetime(2026, 11, 20, 17, 15, tzinfo=_ET)))
+    assert "too old" in io.audits[0][2]["status"] and io.sent == [] and io.alerts == {}
+    res = _run(cf.run_daily(tue, io_at(tue), datetime(2026, 11, 24, 17, 15, tzinfo=_ET)))
+    assert res["stale"] is True and res["problems"] == []                      # then Mondays only
 
 
 def test_stale_cot_data_pages_even_when_the_cftc_keeps_answering():

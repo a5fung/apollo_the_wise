@@ -98,7 +98,7 @@ n = diff = flips = 0
 for m, (_n, cs, L, _t, _s) in new.MARKETS.items():
     ser = new.build_series(cut, cs)
     for d in ser:
-        a, b = new.index_at(ser, d, L, hist), new.index_at(ser, d, L)
+        a, b = new.index_at(ser, d, L, hist), new.index_at(ser, d, L, sorted(ser))
         if a is None and b is None: continue
         n += 1
         if a != b:

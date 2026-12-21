@@ -342,7 +342,8 @@ of these raises AFTER the audit row, which pages: ANY set-up market with no bar 
 re-reads it; on a weekday the stock market is shut a market with no bar is a quiet no-bar, a failed read still pages), a CFTC fetch that failed,
 a calendar source that failed or refused (news alerts may be blind), an undelivered message, or STALE COT data —
 no report stored, or the newest stored report more than 17 days old (the CFTC source can keep answering with old
-rows; paged on Mondays while it lasts, and the first stale run is always a Monday). A missing peer only drops out
+rows; paged on the first weekday it is too old, then on Mondays while it lasts: a Monday for a report dated Tuesday
+or Wednesday, a Friday for one dated Monday). A missing peer only drops out
 of the correlation median (`peers_unread` in the audit row). An exception anywhere else still leaves the run's one
 audit row (FAILED). An undelivered message is retried on the next run; a re-run never sends the same alert twice.
 
@@ -487,14 +488,23 @@ set ups new again and stored three Friday alerts (ids 58, 59, 60), one of them f
 **What changed** (`agents/market_intelligence/cot_family.py`):
 - `build_series` keys each report by its real as-of date, ascending; `load_nets` reads `ORDER BY code, report_date`.
 - `index_at` window = the current report plus the L releases before it, counted on every date the CFTC released
-  (`release_dates`); L per market unchanged. A market with no row for a release keeps that step empty.
+  (`release_dates`); L per market unchanged. A market with no row for a release keeps that step empty. The release
+  list is a required argument of `index_at`, so no caller can fall back to counting a market's own rows (decision 1).
 - `ensure_week` works on real report dates: the previous report is the one immediately before (the Monday report for a
   Wednesday one), so "new", "left", the close-tier moves and the Friday check all compare with it; a report found
   between the last stored one and the newest is stored under its own date.
 - `recompute_report_index` + `scripts/cot_recompute_index.py`: a one-off, dry-run-by-default rewrite of ONE stored
   report's index rows (for report 12-16; below).
+- Stale-data page (pager timing only): sent on the first weekday the newest report is too old to use, then on
+  Mondays. A report dated Tuesday or Wednesday still gets its first page on a Monday, as before; one dated Monday
+  goes too old on a Friday (date + 18 days) and was otherwise unpaged until the Monday after.
 - Not changed (not approved): the set-up and close thresholds, every lookback length, the failure-day rules, the
-  Friday check's window and age limits, the 17-day carry, the no-look-ahead rule.
+  Friday check's window and age limits, the 17-day carry (still 17 days from the report's own date; decision 7), the
+  no-look-ahead rule.
+- Not touched, so the deploy stays market-agent only: the comments in `db.py` (the DDL still says "a Tuesday; Monday
+  in a holiday week" and `lookback_weeks`) and the `cot_weekly` comment in `scheduler.py` ("ONE paper-chat Telegram
+  per report week"). Both files also run on the execution service, and a comment is not worth an execution deploy;
+  this file is the owner of what those columns mean (§Tables).
 
 **Type**: bug fix in how reports are keyed + one approved rule change (the lookback is counted in releases). With one
 report a week the two are the same window.
@@ -502,7 +512,10 @@ report a week the two are the same window.
 **Evidence** (`scripts/probes/_cot_two_reports_1220/replay.py`, output beside it; old code = `d2ac563d`):
 - History, CFTC files 2015-01-06 .. 2026-12-08: 623 reports (617 dated Tuesday, 6 Monday), 22,075 market-reports.
   Old vs new index, set-up flag, close flag, nets, report date: **0 differ**, with and without the two new reports in
-  the data. 596 runs replayed end to end (previous report, the "new" main list, the exit signals): **0 differ**.
+  the data. 596 runs replayed (previous report, the "new" main list, the exit signals): **0 differ**. The probe
+  re-states those three lines of `ensure_week` itself; it does not call `ensure_week`. For `ensure_week` itself the
+  check is the existing suite: its one-report-a-week cases in `tests/test_cot_family.py` (fixture nets) pass on the
+  new code with their expected values untouched.
 - The pair vs his workbook (`official_index_weekly.csv`, numbers only): report 12-16 vs his 12/18 column — old code
   **99 of 120** cells, new code **117 of 120**; report 12-14 (with 12-16 also held) vs his 12/16 column — **117 of
   120**. The 3 cells left are Dow and Lumber both times (the standing differences; report 12-08 vs his restated 12/11
@@ -516,9 +529,15 @@ report a week the two are the same window.
   12-14, main in 12-16), so **none of 58 / 59 / 60 would have been written** — 58 repeats 52's failure day, 59 is a
   second Dow confirmation two days after 53, 60 is soybean oil as a main set up it no longer is. Whether orange juice
   would have alerted on 12-18 was not replayed (it needs that day's prices; its ticker has no usable price data).
-- Tests: `tests/test_cot_two_reports_1220.py` (16) fail on the old code.
+- Tests: `tests/test_cot_two_reports_1220.py`, 16 cases, run against the old module (`d2ac563d`): 15 fail, 1 passes.
+  7 fail on behaviour (both reports kept, read order, the pair's own index rows, the duplicate alert, both first seen
+  on one day, the exit comparison, the recompute's rows). 8 fail only because the old module lacks a name or an
+  argument (`release_dates` x5: the history-unchanged cases, whose old-vs-new proof is the probe above, not this
+  failure; `index_at`'s release argument; `recompute_report_index`; the script). The 1 that passes pins the
+  known-from rule, which this change leaves alone (a regression guard).
 - Limit: ONE two-report week. It cannot separate "count releases" from "calendar weeks back from the real date" (both
-  117). Flagged as single-week evidence for that choice; the keying fix does not depend on it.
+  117). That choice is marked **single-case-tune** (CHANGE_PROCESS rule 2): later workbooks decide it. The keying fix
+  does not depend on it.
 
 **Anticipated effect**: from the first run after deploy, each report's index holds every earlier report; the Friday
 run compares with the Monday report, so a set up is called new once and a failure day is alerted once. Index cells
@@ -533,7 +552,9 @@ crude oil, Dow, heating oil, silver, soybean oil, S&P 500, unleaded gas), all by
 oil: main long 99/3/4 → close long 99/3/6**. It rewrites those `mi_cot_index_weekly` rows and adds one
 `cot_index_recompute` audit row; it does not touch `mi_cot_weeks`, the alert rows (52 and 58 stay), the news watch or
 Telegram, makes no network request, and a second run changes nothing. Until it is run the daily job reads soybean oil
-as a main set up; the next report replaces it either way. Report 12-14's rows are already right (dry run: 0 changes).
+as a main set up; the next report replaces it either way. Report 12-14's stored rows are expected to be right
+already, but that is a local rebuild (old code on data to 12-14 = new code for 12-14 with 12-16 held, every market),
+NOT a check of prod's rows: run the dry run with `2026-12-14` first; it should print 0 changes.
 
 **Decisions left with the operator** (each kept as it was, or the plainest reading of "count in releases"; none
 changes a threshold):
@@ -552,23 +573,39 @@ changes a threshold):
 6. *Message wording.* One message per report; "none this week" and "completed this week" are unchanged.
 7. *Day-count clocks unchanged*: the Friday check's 10-day age limit and the first run's 7-day rule still count from
    the Tuesday of the report's week; a new install still back-dates the previous report to the Friday of its week.
+   The 17-day carry counts from the report's own date, as it always did: a Monday report is used one day less far
+   into the calendar than a Tuesday one, a Wednesday report one day further.
 8. *Which report a day uses.* Unchanged rule (known before the day): Thursday and Friday use the Monday report;
    Monday to Wednesday use the Wednesday report.
 9. *Alert ids 58, 59 and 60* (the three Friday rows of the 12-18 run; the new code writes none of them) are left in
-   the table; removing or marking them is his call. The recompute does not touch them.
-10. *Both reports first seen on one day* (Wednesday's pick-up failed, Friday's run holds both): the Monday report is
-    stored with no message, as a backlog report always was, and a set up that turned main IN the Monday report is then
-    not called new and gets no confirmation check. Rare, but a quiet miss; the alternative is to message both.
-11. *The exported snapshot* (`scripts/export_cot_snapshot.sql`, display only, not changed): it ranks the stored
+   the table; removing or marking them is his call. The recompute does not touch them. **Alert 60 (soybean oil, "new
+   main set up, enter at the Sunday open", sent 12-18) will never get a LEFT line**: with both reports kept soybean
+   oil was main 11-10 to 12-01 and on the close list in reports 12-08, 12-14 and 12-16, so from the 12-23 message on
+   it shows on the close list only. This holds with or without the recompute (each run rebuilds the trail from the
+   nets). A "back to neutral" line can still come, measured from the 12-01 set up. Anyone who acted on alert 60 gets no
+   exit line from the system; whether to send a one-off correction is his call.
+10. *The Monday report's message can be lost* (behaviour kept from one report a week, where it needed a CFTC outage
+    of days). The Wednesday release has two tries, `cot_daily` Wednesday and Thursday 17:15 (a held recovery run
+    skips it); Friday's `cot_weekly` then moves on to the Wednesday report. Two cases:
+    - the CFTC read failed both days: Friday stores the Monday report with no message, as a backlog report always was;
+    - the read worked but the Telegram send failed both days: the Monday report is stored unsent, and any Friday
+      alert rows it stored stay unsent for good (only the newest report is retried).
+    Either way Friday's message compares with the Monday report, so whatever turned main, LEFT main or reached
+    neutral IN the Monday report is never announced, and a set up that turned main there gets no confirmation check.
+    Not rare any more: two failed evenings are enough. The alternative is to message every unsent report in order.
+11. *The stale-data page* now also goes on a Friday when the newest report is dated Monday (What changed). The other
+    reading is Mondays only, which leaves that Friday's alerts off with no page.
+12. *The exported snapshot* (`scripts/export_cot_snapshot.sql`, display only, not changed): it ranks the stored
     reports by date, so its 13-row history is now 13 reports (about 6.5 weeks) and its "the week before" is the
-    previous report.
+    previous report (`docs/architecture/cot_snapshot.md` says so; the page's own labels are in portfolio-app2).
 
 **Reversion-flag**: NEW (first change to the report key and the window rule). The 2026-11-15 design chose a calendar
 window on Tuesday-normalised dates so that a holiday week's Monday report counted as its week; that reasoning held
 for one report a week and still holds in the new window (a holiday Monday report is one release), so this is not a
 reversal of it.
 
-**Status**: built and tested, NOT deployed (branch `cot-twice-weekly`). Deploy scope: market-agent. Awaiting field
+**Status**: built and tested, NOT deployed (branch `cot-twice-weekly`); becomes "shipped, awaiting field validation"
+at the deploy. Deploy scope: market-agent (no file of this change runs on the execution service). Awaiting field
 validation, by the saved CFTC schedule (December releases 23 and 30; January 04*, 06, 08):
 - Wed 12-23 (report as of Mon 12-21, the only release that week; `cot_daily` pick-up): shows the window holds both
   12-14 and 12-16 (index vs his numbers at about 117 of 120, not 99) and that the previous report is 12-16. It cannot

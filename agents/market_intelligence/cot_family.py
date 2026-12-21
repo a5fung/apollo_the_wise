@@ -391,20 +391,20 @@ def _round_half_up(v: float) -> int:
     return int(math.floor(v + 0.5))
 
 
-def index_at(series: dict[date, tuple], asof: date, lookback: int,
-             releases: Optional[list[date]] = None) -> Optional[tuple]:
+def index_at(series: dict[date, tuple], asof: date, lookback: int, releases: list[date]) -> Optional[tuple]:
     """(comm, lspec, sspec) index 0..100 at the report dated `asof` (its real as-of date), or None.
 
     Window = the current report plus the `lookback` RELEASES before it (operator 2026-12-20: "count its lookback in
     releases"): the last lookback+1 dates of `releases` up to `asof`, whatever their weekdays. `releases` = every date
-    the CFTC released a report for (`release_dates`; left out = this market's own dates). A release this market has no
+    the CFTC released a report for (`release_dates`). It is REQUIRED: counting a market's own rows instead is a different,
+    non-approved rule (it pulls an older report in across a release the market skipped). A release this market has no
     row for is simply absent from its window and does NOT pull an older report in; before 2026-12-14 there is exactly
     one release a week, so this is the old calendar-week window. Index = 100 * (net - min) / (max - min), rounded half
     up. A group whose window is flat is None. A market whose history does not reach the start of the window returns
     None (never a silently narrower window)."""
     if not series or asof not in series:
         return None
-    rel = [d for d in (sorted(releases) if releases is not None else sorted(series)) if d <= asof]
+    rel = [d for d in sorted(releases) if d <= asof]
     if not rel or rel[-1] != asof or len(rel) <= lookback:
         return None
     start = rel[-(lookback + 1)]
@@ -2983,8 +2983,11 @@ async def _daily_body(io: Io, today: date, res: dict, problems: list[str], held:
 
     # 3. stale COT data. Keyed on the NEWEST STORED report (not the week usable today: on the day a fresh report
     #    lands, the week known BEFORE today is still the old one). The CFTC API can keep answering 200 with old rows,
-    #    so every run reads "no new report" and the alerts go dark with a normal-looking audit row. Paged on MONDAYS
-    #    only while it lasts: report Tuesday + 18 days is a Saturday, so the first stale run is always a Monday.
+    #    so every run reads "no new report" and the alerts go dark with a normal-looking audit row. Paged on the FIRST
+    #    weekday it is stale, then on MONDAYS while it lasts. A report dated Tuesday or Wednesday first goes stale on a
+    #    weekend (date + 18 days), so its first page is a Monday, as before two reports a week; one dated Monday goes
+    #    stale on a FRIDAY, the day step 4 stops using it, and is paged that Friday (2026-12-20; pager timing only,
+    #    MAX_WEEK_AGE_DAYS is unchanged).
     latest = await io.latest_week()
     newest = latest["report_date"] if latest else None
     res["newest_report"] = newest
@@ -2993,7 +2996,7 @@ async def _daily_body(io: Io, today: date, res: dict, problems: list[str], held:
         pass        # nothing stored yet on a Friday: cot_weekly stores the first week at 17:40 (and pages if it cannot)
     elif newest is None:
         problems.append("no COT report is stored: the daily alerts cannot run")
-    elif res["stale"] and today.weekday() == 0:
+    elif res["stale"] and (today.weekday() == 0 or today == _first_stale_weekday(newest)):
         problems.append(f"the newest COT report is {newest}, {(today - newest).days} days old: the daily alerts are "
                         "off until a newer report is stored (the CFTC source may be stuck)")
 
@@ -3098,6 +3101,14 @@ async def _daily_body(io: Io, today: date, res: dict, problems: list[str], held:
 def bar_is_final(day: date, now_et: datetime) -> bool:
     """The day's futures bar is final after the 17:00 ET close (5 minutes of margin)."""
     return now_et >= datetime.combine(day, time(17, 5), _ET)
+
+
+def _first_stale_weekday(newest: date) -> date:
+    """The first Monday-to-Friday day on which the report dated `newest` is too old to use."""
+    d = newest + timedelta(days=MAX_WEEK_AGE_DAYS + 1)
+    while d.weekday() > 4:
+        d += timedelta(days=1)
+    return d
 
 
 async def run_daily(today: date, io: Optional[Io] = None, now_et: Optional[datetime] = None) -> dict:

@@ -4,7 +4,9 @@ releases).
 From the 2026-12-16 release the CFTC publishes the futures-only report twice a week: Wednesday (data as of Monday) and
 Friday (data as of Wednesday). The old code keyed every report by the Tuesday of its week, so the pair collapsed into
 one slot: the Monday report fell out of every lookback window, the Friday run compared itself with LAST WEEK's report
-and sent the same "new set up" Friday alert a second time. These tests fail on that code.
+and sent the same "new set up" Friday alert a second time. Against that code (d2ac563d) 15 of the 16 cases fail: 7 on
+behaviour, 8 only because it lacks a name or argument (release_dates, index_at's release list, the recompute). The one
+that passes, the daily known-from case, pins a rule this change leaves alone.
 """
 from __future__ import annotations
 
@@ -48,7 +50,7 @@ def test_the_series_does_not_depend_on_the_order_the_rows_were_read_in():
         rng.shuffle(order)
         got = cf.build_series({"X": dict(order)}, ("X",))
         assert list(got.items()) == list(want.items())
-        assert cf.index_at(got, WED_R, 5) == cf.index_at(want, WED_R, 5)
+        assert cf.index_at(got, WED_R, 5, sorted(got)) == cf.index_at(want, WED_R, 5, sorted(want))
     assert cf._COT_NETS_LOAD_SQL.rstrip().endswith("ORDER BY code, report_date")
     assert cf.release_dates({"A": {WED_R: 0, MON: 0}, "B": {date(2026, 12, 8): 0, MON: 0}}) == [date(2026, 12, 8), MON, WED_R]
 
@@ -61,13 +63,13 @@ def test_the_window_is_L_plus_one_reports_across_a_two_report_week():
     d = [date(2026, 11, 17), date(2026, 11, 24), date(2026, 12, 1), date(2026, 12, 8), MON, WED_R]
     nets = [0, -1000, 0, 60, 100, 50]                     # d[1] is 4 releases back from d[5]; the max is the Monday report
     ser = cf.build_series({"X": {x: (n, n, n) for x, n in zip(d, nets)}}, ("X",))
-    assert cf.index_at(ser, WED_R, 3) == (50, 50, 50)     # window d[2..5]: min 0, max 100 (the Monday report)
-    assert cf.index_at(ser, WED_R, 4)[0] == 95            # one release wider takes in the -1000
-    assert cf.index_at(ser, WED_R, 2)[0] == 0             # one narrower loses the 0: min 50 = the current
-    assert cf.index_at(ser, MON, 3) == (100, 100, 100)    # the Monday report has its own index: window d[1..4]
-    assert cf.index_at(ser, MON, 4) == (100, 100, 100) and cf.index_at(ser, MON, 5) is None
+    assert cf.index_at(ser, WED_R, 3, sorted(ser)) == (50, 50, 50)     # window d[2..5]: min 0, max 100 (the Monday report)
+    assert cf.index_at(ser, WED_R, 4, sorted(ser))[0] == 95            # one release wider takes in the -1000
+    assert cf.index_at(ser, WED_R, 2, sorted(ser))[0] == 0             # one narrower loses the 0: min 50 = the current
+    assert cf.index_at(ser, MON, 3, sorted(ser)) == (100, 100, 100)    # the Monday report has its own index: window d[1..4]
+    assert cf.index_at(ser, MON, 4, sorted(ser)) == (100, 100, 100) and cf.index_at(ser, MON, 5, sorted(ser)) is None
     # the Tuesday both share is not a report
-    assert cf.index_at(ser, cf.tuesday_of(WED_R), 3) is None
+    assert cf.index_at(ser, cf.tuesday_of(WED_R), 3, sorted(ser)) is None
 
 
 def test_index_table_gives_each_report_of_the_pair_its_own_row():
@@ -122,7 +124,7 @@ def test_history_with_one_report_a_week_is_unchanged(market):
 
 
 def test_history_is_unchanged_in_a_holiday_week_and_when_a_market_skips_a_release():
-    """Two shapes the real history holds: a holiday report dated Monday (7 of 625), and a market with no row for a
+    """Two shapes the real history holds: a holiday report dated Monday (6 of the 623 reports before 2026-12-14), and a market with no row for a
     release every other market has (lumber, at its 2023 contract switch). Both keep the old numbers: the Monday report
     is one release, and the skipped release still counts as a step, so no older report is pulled in."""
     d = _weekly(date(2026, 1, 6), 12)
@@ -204,7 +206,8 @@ def test_the_second_report_of_a_week_is_compared_with_the_first_and_sends_no_dup
     codes = cf.MARKETS["coffee"][1]
     ser = cf.build_series(io.nets, codes)
     with_mon = cf.index_at(ser, R_WED, 8, cf.release_dates(io.nets))[0]
-    without = cf.index_at({d: v for d, v in ser.items() if d != R_MON}, R_WED, 8)[0]
+    no_mon = {d: v for d, v in ser.items() if d != R_MON}
+    without = cf.index_at(no_mon, R_WED, 8, sorted(no_mon))[0]
     assert R_MON in ser and io.weeks[R_WED]["rows"]["coffee"]["comm"] == with_mon != without
     # the retry slot stays a no-op
     assert _run(cf.run_weekly(FRI, io))["status"] == "no new report" and len(io.sent) == 2
