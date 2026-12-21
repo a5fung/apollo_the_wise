@@ -42,6 +42,8 @@ import pandas as pd
 from numpy.lib.stride_tricks import sliding_window_view
 
 logger = logging.getLogger(__name__)
+# httpx logs every request URL at INFO; on the keyed path that URL carries api_key.
+logging.getLogger("httpx").setLevel(logging.WARNING)
 _ET = ZoneInfo("America/New_York")
 
 BLOCK_VERSION = 1
@@ -675,12 +677,20 @@ async def _fetch_fred(client, sid: str, start: date, end: date) -> pd.Series:
     """One FRED series. With FRED_API_KEY: the keyed observations API (FRED 403s the keyless CSV since 2026-12-18);
     without: the keyless CSV. Any failure is re-raised with the key redacted (never the raw httpx text)."""
     key = _fred_key()
+    detail = None
     try:
         if key:
             r = await client.get(FRED_API_URL, params={
                 "series_id": sid, "observation_start": start.isoformat(), "observation_end": end.isoformat(),
                 "file_type": "json", "api_key": key})
-            r.raise_for_status()
+            try:
+                r.raise_for_status()
+            except Exception:
+                try:        # FRED's own reason (bad key / rate limit) is what tells the operator what to fix
+                    detail = str(r.json().get("error_message") or "")[:120] or None
+                except Exception:  # noqa: BLE001  # loud-ok: diagnostic only; the HTTP error itself is still raised and recorded
+                    detail = None
+                raise
             return parse_fred_json(r.json())
         r = await client.get(FRED_CSV_URL,
                              params={"id": sid, "cosd": start.isoformat(), "coed": end.isoformat()})
@@ -689,7 +699,11 @@ async def _fetch_fred(client, sid: str, start: date, end: date) -> pd.Series:
     except Exception as exc:  # noqa: BLE001 - re-raised below with the secret removed
         if not key:
             raise
-        raise RuntimeError(f"FRED {sid}: {type(exc).__name__}: {redact_secret(exc, key)}") from None
+        msg = f"FRED {sid}: {type(exc).__name__}: {redact_secret(exc, key)}"
+        if detail:
+            msg += f" [{redact_secret(detail, key)}]"
+    # raised OUTSIDE the except block: no __context__ keeps the raw httpx error (its text and .request.url carry the key)
+    raise RuntimeError(msg)
 
 
 async def collect_inputs(now_et: datetime | None = None) -> Inputs:

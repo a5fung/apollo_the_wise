@@ -428,7 +428,7 @@ def test_fred_api_error_redacts_the_key(monkeypatch):
         asyncio.run(L._fetch_fred(C(), "DFF", date(2025, 1, 1), date(2026, 11, 20)))
     msg = str(ei.value)
     assert FAKE_KEY not in msg and "***" in msg and "403" in msg
-    assert ei.value.__cause__ is None and ei.value.__suppress_context__
+    assert ei.value.__cause__ is None and ei.value.__context__ is None
 
 
 def test_fred_without_key_still_uses_the_csv_path(monkeypatch):
@@ -734,3 +734,46 @@ def test_the_copper_display_changes_no_vote_score_or_side():
     ca, cb = L.compute(_with_copper()), L.compute(_inputs())
     assert ca.X["M2"].equals(cb.X["M2"]) and ca.vote.equals(cb.vote)
     assert -0.5 < ca.X["M2"].dropna().iloc[-1] < 0                  # compute still sees -(CPER/GLD)
+
+
+def test_fetch_error_keeps_no_context_and_surfaces_fred_reason(monkeypatch):
+    import httpx
+    monkeypatch.setenv("FRED_API_KEY", FAKE_KEY)
+
+    class C:
+        async def get(self, url, params=None):
+            return httpx.Response(400, json={"error_message": "The value for variable api_key is not registered."},
+                                  request=httpx.Request("GET", f"{url}?api_key={FAKE_KEY}"))
+    try:
+        asyncio.run(L._fetch_fred(C(), "DFF", date(2025, 1, 1), date(2026, 11, 20)))
+        raise AssertionError("should have raised")
+    except RuntimeError as e:
+        assert FAKE_KEY not in str(e) and "not registered" in str(e) and "400" in str(e)
+        assert e.__context__ is None and e.__cause__ is None
+
+
+def test_collect_inputs_backstop_redacts_an_unredacted_exception(monkeypatch):
+    import httpx
+    monkeypatch.setenv("FRED_API_KEY", FAKE_KEY)
+
+    async def bars(tickers, start, end, adjustment="all", **_):
+        return {}
+
+    async def leaky(client, sid, start, end):
+        raise RuntimeError(f"raw https://x?api_key={FAKE_KEY}&a=1")
+
+    class FakeClient:
+        def __init__(self, *a, **k): pass
+        async def __aenter__(self): return self
+        async def __aexit__(self, *a): return False
+
+    monkeypatch.setattr(L, "fetch_daily_closes", bars)
+    monkeypatch.setattr(L, "_fetch_fred", leaky)
+    monkeypatch.setattr(httpx, "AsyncClient", FakeClient)
+    inp = asyncio.run(L.collect_inputs(datetime(2026, 11, 20, 18, 30, tzinfo=ET)))
+    assert inp.errors and FAKE_KEY not in json.dumps(inp.errors) and "***" in json.dumps(inp.errors)
+
+
+def test_httpx_request_logger_is_not_at_info():
+    import logging
+    assert logging.getLogger("httpx").level >= logging.WARNING
