@@ -6,7 +6,13 @@ gets it on `git pull`. It exists because the machine-local context does NOT tran
 
 ---
 
-## 2026-12-01 (Tue) CLOSE — 🔴 RESUME HERE. Supersedes older closes below.
+## 2026-12-20 (Sun) CLOSE — 🔴 RESUME HERE. Supersedes older closes below.
+
+- Main `877f2bc8` = #801 (COT: both weekly CFTC reports kept, calendar-week lookback) + #802 (FRED API key for the liquidity block). Not deployed; his "ok deploy when ready".
+- Mon 12-21 12:00–13:00 ET: CI green → `bash scripts/deploy.sh market-agent` → `cot_recompute_index` dry runs for 2026-12-14 (expect 0) and 2026-12-16 (expect 12 markets) → his ok for `--write` before the 12-23 release. Then flip #801/#802 to deployed. 18:30 ET export: liquidity legs all available.
+- He is in Seoul 12-22 → 01-02 (speak Seoul time; PLAN stays PT).
+
+## 2026-12-01 (Tue) CLOSE — (superseded by 12-20 above)
 
 - Board 15 → 16 (#789, his 'deploy' carryover). Server `a0605433`; main has #789 merged (not live).
 - Wed 12-02 12:00–13:00 ET: `bash scripts/deploy.sh market-agent && bash scripts/deploy.sh execution` (delta vs server = #789 fix + #94 retirement + ONT label only), then flip #789 to deployed. Same day: #731 / #728 / #730 event-gated verifies, #734, #738.
