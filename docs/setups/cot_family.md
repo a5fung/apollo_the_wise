@@ -531,7 +531,8 @@ report a week the two are the same window.
   would have alerted on 12-18 was not replayed (it needs that day's prices; its ticker has no usable price data).
 - Tests: `tests/test_cot_two_reports_1220.py`, 16 cases, run against the old module (`d2ac563d`): 15 fail, 1 passes.
   7 fail on behaviour (both reports kept, read order, the pair's own index rows, the duplicate alert, both first seen
-  on one day, the exit comparison, the recompute's rows). 8 fail only because the old module lacks a name or an
+  on one day, the exit comparison, and the recompute case, which stops on the old keying before it reaches the
+  function the old module lacks). 8 fail only because the old module lacks a name or an
   argument (`release_dates` x5: the history-unchanged cases, whose old-vs-new proof is the probe above, not this
   failure; `index_at`'s release argument; `recompute_report_index`; the script). The 1 that passes pins the
   known-from rule, which this change leaves alone (a regression guard).
@@ -579,7 +580,7 @@ changes a threshold):
    Monday to Wednesday use the Wednesday report.
 9. *Alert ids 58, 59 and 60* (the three Friday rows of the 12-18 run; the new code writes none of them) are left in
    the table; removing or marking them is his call. The recompute does not touch them. **Alert 60 (soybean oil, "new
-   main set up, enter at the Sunday open", sent 12-18) will never get a LEFT line**: with both reports kept soybean
+   main set up, enter at the Sunday open", sent 12-18) gets no LEFT line for that call**: with both reports kept soybean
    oil was main 11-10 to 12-01 and on the close list in reports 12-08, 12-14 and 12-16, so from the 12-23 message on
    it shows on the close list only. This holds with or without the recompute (each run rebuilds the trail from the
    nets). A "back to neutral" line can still come, measured from the 12-01 set up. Anyone who acted on alert 60 gets no
