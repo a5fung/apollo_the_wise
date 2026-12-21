@@ -217,3 +217,9 @@ def test_ci_config_needs_no_service_deploy():
     assert _classify([".github/workflows/tests.yml", "channels/telegram.py"])["ORCH"] == "1"
 
 
+def test_env_example_needs_no_service_deploy():
+    """2026-12-21: `.env.example` (a key-name template; no image copies it, no code reads it) fell to the
+    catch-all and aborted a market-agent deploy as orchestrator + execution owned. It must flag no service;
+    a real orchestrator file in the same pull still must."""
+    assert _classify([".env.example"]) == {"ORCH": "0", "MARKET": "0", "EXEC": "0"}
+    assert _classify([".env.example", "channels/telegram.py"])["ORCH"] == "1"

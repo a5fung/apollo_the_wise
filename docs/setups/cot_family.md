@@ -660,8 +660,8 @@ here on his ruling, before any live run used it; nothing live is reversed. To re
 drop the `_first_stale_weekday` clause in `_daily_body` (the `elif res["stale"] and ...` line; `run_daily` only
 calls it), which leaves Mondays only.
 
-**Status**: built and tested, NOT deployed (branch `cot-calendar-weeks`); becomes "shipped, awaiting field
-validation" at the deploy. Deploy scope: market-agent (no file of this change runs on the execution service).
+**Status**: shipped, awaiting field validation — deployed Mon 2026-12-21 12:12 ET (prod `ced67d20`, scope
+both because the `.env.example` template tripped the market-only scope guard; no orchestrator code changed). Deploy scope: market-agent (no file of this change runs on the execution service).
 Awaiting field validation, by the saved CFTC schedule (December releases 23 and 30; January 04*, 06, 08):
 - Wed 12-23 (report as of Mon 12-21, the only release that week; `cot_daily` pick-up): shows the window holds both
   12-14 and 12-16 (index vs his numbers at about 117 of 120, not 99) and that the previous report is 12-16. It is
