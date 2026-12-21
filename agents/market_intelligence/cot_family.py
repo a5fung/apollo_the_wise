@@ -67,9 +67,9 @@ EVT_RECOMPUTE = "cot_index_recompute"      # the one-off repair (recompute_repor
 # ═══════════════════════════════════════════════════════════════════════════════════════════════
 # Frozen tables (provenance: ~/cmr_lab, copied 2026-11-15)
 # ═══════════════════════════════════════════════════════════════════════════════════════════════
-# key: (display name, CFTC legacy futures-only contract code(s) spliced oldest..newest, lookback L in weekly reports
-#       BACK from the current one (CALENDAR weeks back from the report's own date, every report in them: two a week
-#       from the 2026-12-16 release; the values are unchanged), yfinance ticker, sector).
+# key: (display name, CFTC legacy futures-only contract code(s) spliced oldest..newest, lookback L in CALENDAR WEEKS
+#       back from the report's own date, every report in them (a length of time, NOT a number of reports: two reports
+#       a week from the 2026-12-16 release; the values are unchanged), yfinance ticker, sector).
 # Codes: scripts/cot_index.py MAP (chosen by name, proven on the 12-month column). Lookbacks: data/lookback_final.csv
 # column L_weeks (fitted so the formula reproduces the unadjusted index sheet; 126 of 129 cells on 2026-11-08).
 # Tickers + sectors: scripts/markets.py. Oats is left out: the CFTC no longer reports it.
@@ -2272,7 +2272,7 @@ class Io:
 
     @staticmethod
     def _index_vals(report_date: date, rows: dict[str, dict]) -> list[tuple]:
-        # lookback_weeks keeps its column name; since 2026-12-20 the number is counted in RELEASES (same values)
+        # lookback_weeks = the lookback in CALENDAR WEEKS (index_at), never a number of reports
         return [(report_date, m, r["comm"], r["lspec"], r["sspec"], r["setup"], r["close_setup"], *r["nets"],
                  r["lookback"]) for m, r in rows.items()]
 

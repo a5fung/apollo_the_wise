@@ -472,13 +472,13 @@ serves a market 1-20 bars instead of its ~65 is skipped for that market without 
   report can tell them apart: a week's total of about 117 may say nothing. The weekly scoring should score his
   column under both rules (the probe's block (d) holds both) and count the cells where they differ. A match that
   falls as the windows fill would mean his workbook counts reports; what to do then is his call, not a defect.
-  **Edge, not handled:** for a report dated Monday or Wednesday the window is exactly "dated on or after the report
-  date − 7N days"; the Monday-counts-as-Tuesday rule only ever adds a report to the window of a report dated
+  **Edge, an open decision (13 in the 2026-12-20 entry):** for a report dated Monday or Wednesday the window is
+  exactly "dated on or after the report date − 7N days"; the Monday-counts-as-Tuesday rule only ever adds a report to the window of a report dated
   TUESDAY (the Monday report 7N + 1 days back). Under the new schedule a Tuesday date can come back in a holiday week
-  (a Wednesday holiday, or a Monday federal holiday if the CFTC then dates that report Tuesday; the first such
-  Monday is 2027-01-18, and how it will be dated is not known). That window would hold one report more than a plain
-  date count. `tuesday_of` still drives four day-count clocks
-  (the Friday-check window, a report's age, the first run's back-dated known_from, the exit trail's 26 weeks); none
+  (a Wednesday holiday, or a Monday federal holiday if the CFTC then dates that report Tuesday; how it will be
+  dated is not known). That window holds one report more than a plain date count wherever a Monday report sits
+  7N + 1 days back: no market for a report dated 2027-01-19, coffee and orange juice first on 2027-02-16.
+  `tuesday_of` still drives four day-count clocks (the Friday-check window, a report's age, the first run's back-dated known_from, the exit trail's 26 weeks); none
   keys a report.
 
 ## Change log
@@ -594,8 +594,8 @@ as a main set up; the next report replaces it either way. Report 12-14's stored 
 already, but that is a local rebuild (old code on data to 12-14 = new code for 12-14 with 12-16 held, every market),
 NOT a check of prod's rows: run the dry run with `2026-12-14` first; it should print 0 changes.
 
-**Decisions** (2 and 11 ruled 2026-12-20; the rest are left with the operator, each kept as it was; none changes a
-threshold):
+**Decisions** (2 and 11 ruled 2026-12-20; the rest are left with the operator, each kept as it was except 13,
+which is new with the two-a-week schedule; none changes a threshold):
 1. *A week a market has no row for* (lumber, two weeks in 2023) is absent from its window and nothing older is
    pulled in, as before. With calendar weeks this needs no choice; it was one only under "count reports".
 2. ✅ **RULED 2026-12-20: "Calendar weeks"** (over "Count reports"). The lookback is L calendar weeks back from the
@@ -636,13 +636,29 @@ threshold):
 12. *The exported snapshot* (`scripts/export_cot_snapshot.sql`, display only, not changed): it ranks the stored
     reports by date, so its 13-row history is now 13 reports (about 6.5 weeks) and its "the week before" is the
     previous report (`docs/architecture/cot_snapshot.md` says so; the page's own labels are in portfolio-app2).
+13. ⚠ **OPEN, not ruled: a report dated TUESDAY under the two-a-week schedule.** His ruling as worded ("L calendar
+    weeks back from the report's real date") is a plain date count. The built rule (a Monday report counts as its
+    Tuesday, `_window_date`) equals that count for every report dated Monday or Wednesday, and is REQUIRED before
+    2026-12-14 (it is what keeps history identical). For a FUTURE Tuesday-dated report it is the builder's choice:
+    where a Monday report exists exactly 7L + 1 days back, the window takes it too, one report more than the plain
+    count. A Tuesday date can come back in a holiday week (a Monday federal holiday if the CFTC then dates that
+    report Tuesday, or a Wednesday holiday; how it will be dated is not known). When it can bite, from the real
+    report dates and each market's L (a Monday report every week from 2026-12-14 assumed): a report dated 2027-01-19
+    (MLK week) differs in NO market, because 7L + 1 days back is before 12-14 for every L (the shortest is 8); the
+    first is 2027-02-16 (Presidents' Day week: coffee and orange juice, L = 8); each market joins L weeks after
+    12-14 (gold, L = 24, from June 2027; the longest, L = 223, in 2031). The fork, for a report dated Tuesday on or after 2026-12-14 (the report being
+    scored, not the old one at the far end): (a) keep the Monday rule (as built: one rule, history and future
+    alike), or (b) use the plain date count for it. Only a cell whose min or max sits on that one extra report
+    differs. (a) is what runs until he rules; a mismatch vs his heat map in such a week is this known choice before
+    it is data drift.
 
 **Reversion-flag**: NEW for the report key (first change to it). The window rule is NOT changed in kind: the
 2026-11-15 design chose a calendar-week window on Tuesday-normalised dates so that a holiday week's Monday report
 counted as its week, and both halves are kept (calendar weeks; a Monday report counts as its Tuesday). The
 release-count window was built earlier the same day (`2ea7650a` .. `f471caf0`, never deployed) and is replaced
 here on his ruling, before any live run used it; nothing live is reversed. To revert the stale-page timing alone:
-drop the `_first_stale_weekday` clause in `run_daily` (Mondays only).
+drop the `_first_stale_weekday` clause in `_daily_body` (the `elif res["stale"] and ...` line; `run_daily` only
+calls it), which leaves Mondays only.
 
 **Status**: built and tested, NOT deployed (branch `cot-calendar-weeks`); becomes "shipped, awaiting field
 validation" at the deploy. Deploy scope: market-agent (no file of this change runs on the execution service).
