@@ -168,8 +168,8 @@ def test_pricing_for_exact_match():
     assert llm_models.pricing_for(llm_models.OPUS_5) == {"input": 5.00, "output": 25.00}   # the previous pin's history
     # SONNET is claude-sonnet-5-5 since 2026-10-29 ($2/$10, its real rate); the previous pin keeps its
     # own explicit row, so an old row or an override on claude-sonnet-4-6 still prices at $3/$15.
-    assert llm_models.pricing_for(llm_models.SONNET) == {"input": 2.00, "output": 10.00}
-    assert llm_models.pricing_for("claude-sonnet-5-5") == {"input": 2.00, "output": 10.00}
+    assert llm_models.pricing_for(llm_models.SONNET) == {"input": 2.00, "output": 10.00, "cache_read_mult": 0.05}
+    assert llm_models.pricing_for("claude-sonnet-5-5") == {"input": 2.00, "output": 10.00, "cache_read_mult": 0.05}
     assert llm_models.pricing_for("claude-sonnet-4-6") == {"input": 3.00, "output": 15.00}
     assert llm_models.pricing_for("sonar-pro") == {"input": 3.00, "output": 15.00}
 
@@ -204,10 +204,23 @@ def test_opus_5_5_prices_at_its_published_rate_with_its_cache_discount():
     from agents.market_intelligence.spend_tracker import _cost_for_call
     p = llm_models.pricing_for("claude-opus-5-5")
     assert (p["input"], p["output"]) == (4.00, 20.00)
-    # 1M cache-read tokens at 0.05x of $4 = $0.20; the other models keep 0.1x. (No uncached input
+    # 1M cache-read tokens at 0.05x of $4 = $0.20; opus-5 keeps 0.1x. (No uncached input
     # here: Anthropic's input_tokens excludes cached tokens, so it is passed as 0.)
     assert abs(_cost_for_call("claude-opus-5-5", 0, 0, 0, 1_000_000) - 0.20) < 1e-9
     assert abs(_cost_for_call(llm_models.OPUS_5, 0, 0, 0, 1_000_000) - 0.50) < 1e-9
+
+
+def test_the_5_6_rows_and_sonnet_5_5_price_cache_reads_at_0_05x(caplog):
+    """Published pricing page, read 2026-12-21: Opus 5.6 $4/$20, Sonnet 5.6 and 5.5 $2/$10, cache
+    reads 0.05x the base input on all three."""
+    with caplog.at_level("WARNING", logger="shared.llm_models"):
+        assert llm_models.pricing_for("claude-opus-5-6") == {"input": 4.00, "output": 20.00, "cache_read_mult": 0.05}
+        assert llm_models.pricing_for("claude-sonnet-5-6") == {"input": 2.00, "output": 10.00, "cache_read_mult": 0.05}
+        assert "not in PRICING_PER_MTOK" not in caplog.text
+        llm_models.pricing_for("claude-opus-9-9")   # control: an unlisted release does log the fallback
+        assert "not in PRICING_PER_MTOK" in caplog.text
+    for model, want in (("claude-opus-5-6", 0.20), ("claude-sonnet-5-6", 0.10), ("claude-sonnet-5-5", 0.10)):
+        assert abs(llm_models.cost_for_call(model, 0, 0, 0, 1_000_000) - want) < 1e-9, model
 
 
 def test_haiku_5_5_prices_at_its_published_rate_and_a_long_prompt_at_the_higher_one():

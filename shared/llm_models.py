@@ -450,9 +450,10 @@ COT_OIL_REPORT_READ_MODEL = effective_model("COT_OIL_REPORT_READ_MODEL")
 # every time it uses the fallback so this doesn't stay silent.
 _HAIKU_5_5_RATE = {"input": 0.10, "output": 0.50,
                    "long_context": {"over_tokens": 100_000, "input": 0.50, "output": 2.50}}
+_SONNET_5_5_RATE = {"input": 2.00, "output": 10.00, "cache_read_mult": 0.05}
 PRICING_PER_MTOK: dict[str, dict[str, float]] = {
-    SONNET:     {"input": 2.00, "output": 10.00},   # = SONNET_PIN
-    SONNET_PIN: {"input": 2.00, "output": 10.00},   # claude-sonnet-5-5 since 2026-10-29 (the explicit row below agrees)
+    SONNET:     _SONNET_5_5_RATE,   # = SONNET_PIN
+    SONNET_PIN: _SONNET_5_5_RATE,   # claude-sonnet-5-5 since 2026-10-29 (one key with the literal row below, so one shared row)
     "claude-sonnet-4-6": {"input": 3.00, "output": 15.00},   # the pre-10-29 pin, kept priced for old rows / an override
     SONNET_4_5: {"input": 3.00, "output": 15.00},
     # claude-haiku-5-5 — verified against https://platform.claude.com/docs/en/about-claude/pricing (fetched
@@ -481,10 +482,14 @@ PRICING_PER_MTOK: dict[str, dict[str, float]] = {
     # the base input, not the usual 0.1x — `cache_read_mult` carries that to the spend tracker.
     "claude-opus-5-5": {"input": 4.00, "output": 20.00, "cache_read_mult": 0.05},
     # claude-sonnet-5-5 — verified against https://platform.claude.com/docs/en/about-claude/models/overview
-    # (fetched 2026-09-28, the day the resolver detected it): $2 in / $10 out, cache reads at the usual
-    # 0.1x. Same rate as sonnet-5's tier fallback, so explicit only to stop the fallback warning and to
-    # pin the rate to a source.
-    "claude-sonnet-5-5": {"input": 2.00, "output": 10.00},
+    # (fetched 2026-09-28, the day the resolver detected it): $2 in / $10 out. Cache reads are 0.05x the
+    # base input ($0.10), per https://platform.claude.com/docs/en/about-claude/pricing (read 2026-12-21).
+    "claude-sonnet-5-5": _SONNET_5_5_RATE,
+    # claude-opus-5-6 / claude-sonnet-5-6 — verified against
+    # https://platform.claude.com/docs/en/about-claude/pricing (read 2026-12-21): $4/$20 and $2/$10, cache
+    # reads 0.05x the base input. 5m cache writes are 1.25x, which cost_for_call already applies.
+    "claude-opus-5-6": {"input": 4.00, "output": 20.00, "cache_read_mult": 0.05},
+    "claude-sonnet-5-6": {"input": 2.00, "output": 10.00, "cache_read_mult": 0.05},
     # ── Perplexity (#377 cost meter) ─────────────────────────────────────────
     # Token rates verified against https://docs.perplexity.ai/guides/pricing
     # (fetched 2026-06-25). Perplexity bills BOTH per-token AND a per-request
