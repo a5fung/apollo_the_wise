@@ -26,11 +26,24 @@ what a recompute of report 12-16 changes vs the old code's rows:
    soybean_oil (99, 3, 4, 'long', None) -> (99, 3, 6, None, 'long')
    sp500 (22, 72, 100, None, None) -> (24, 65, 87, None, None)
    unleaded_gas (42, 78, 16, None, None) -> (42, 78, 21, None, None)
-  alt differs lumber 2023-06-13 (71, 24, 83) (71, 23, 83)
-  alt differs lumber 2023-06-20 (54, 37, 93) (54, 36, 93)
-  alt differs lumber 2023-09-26 (100, 0, 50) (100, 0, 47)
-  alt differs lumber 2023-10-03 (96, 8, 33) (96, 8, 31)
-alternative (count each market's own rows): 4 of 22075 differ, flag changes 0
+what a recompute of report 12-14 changes vs the old code's rows: 0 of 40 markets []
+(d) BUILT: weeks back from the real date, a Monday report counts as its Tuesday: history rows differing from the old code 0 (markets 0, set-up/close flag changes 0); reports in the 12-16 window = L + [1]
+(b)     report 12-16 vs his 12/18 column: 117 of 120 cells equal; differing markets: [('dow', (95, 3, 12), (95, 3, 13)), ('lumber', (72, 28, 51), (68, 33, 51))]
+(b)     report 12-14 vs his 12/16 column: 117 of 120 cells equal; differing markets: [('dow', (100, 19, 5), (100, 0, 5)), ('lumber', (74, 27, 36), (71, 31, 36))]
+     report 12-16 rows equal to the BUILT rule's: 40 of 40 | report 12-14: 40 of 40
+(d) bare dates (date >= report date - 7L days): history rows differing from the old code 39 (markets 21, set-up/close flag changes 1); reports in the 12-16 window = L + [1]
+(b)     report 12-16 vs his 12/18 column: 117 of 120 cells equal; differing markets: [('dow', (95, 3, 12), (95, 3, 13)), ('lumber', (72, 28, 51), (68, 33, 51))]
+(b)     report 12-14 vs his 12/16 column: 117 of 120 cells equal; differing markets: [('dow', (100, 19, 5), (100, 0, 5)), ('lumber', (74, 27, 36), (71, 31, 36))]
+     report 12-16 rows equal to the BUILT rule's: 40 of 40 | report 12-14: 40 of 40
+(d) weeks counted from the Tuesday of the report's week: history rows differing from the old code 0 (markets 0, set-up/close flag changes 0); reports in the 12-16 window = L + [2]
+(b)     report 12-16 vs his 12/18 column: 108 of 120 cells equal; differing markets: [('canadian_dollar', (64, 36, 46), (63, 36, 46)), ('coffee', (94, 6, 7), (92, 8, 7)), ('cotton', (25, 76, 54), (34, 68, 54)), ('crude_oil', (100, 0, 3), (100, 0, 4)), ('dow', (95, 21, 12), (95, 3, 13)), ('lumber', (72, 28, 51), (68, 33, 51)), ('sp500', (22, 72, 87), (24, 65, 87))]
+(b)     report 12-14 vs his 12/16 column: 117 of 120 cells equal; differing markets: [('dow', (100, 19, 5), (100, 0, 5)), ('lumber', (74, 27, 36), (71, 31, 36))]
+     report 12-16 rows equal to the BUILT rule's: 34 of 40 | report 12-14: 40 of 40
+(d) count releases (the last L+1 reports; f471caf0): history rows differing from the old code 0 (markets 0, set-up/close flag changes 0)
+(b)     report 12-16 vs his 12/18 column: 117 of 120 cells equal; differing markets: [('dow', (95, 3, 12), (95, 3, 13)), ('lumber', (72, 28, 51), (68, 33, 51))]
+(b)     report 12-14 vs his 12/16 column: 117 of 120 cells equal; differing markets: [('dow', (100, 19, 5), (100, 0, 5)), ('lumber', (74, 27, 36), (71, 31, 36))]
+     report 12-16 rows equal to the BUILT rule's: 40 of 40 | report 12-14: 40 of 40
+lumber: weeks with no row ['2023-02-28', '2023-03-07']; reports whose window holds fewer than L+1 = 144 reports: 143 (2023-03-14..2025-12-02), every one equal to the old code (a1)
 (c) run 12-16 (report 12-14): new main, OLD ['crude_oil', 'dow'] NEW ['crude_oil', 'dow']
 (c) run 12-18 (report 12-16): new main, OLD (previous = report 12-08) ['crude_oil', 'dow', 'soybean_oil'] NEW (previous = report 12-14) ['orange_juice']
     alert id 52 2026-12-16 crude_oil report 2026-12-14 failure day 2026-12-16: new code would check it: True

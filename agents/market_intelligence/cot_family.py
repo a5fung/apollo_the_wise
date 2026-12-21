@@ -68,8 +68,8 @@ EVT_RECOMPUTE = "cot_index_recompute"      # the one-off repair (recompute_repor
 # Frozen tables (provenance: ~/cmr_lab, copied 2026-11-15)
 # ═══════════════════════════════════════════════════════════════════════════════════════════════
 # key: (display name, CFTC legacy futures-only contract code(s) spliced oldest..newest, lookback L in weekly reports
-#       BACK from the current one (counted in RELEASES since 2026-12-20: two a week from the 12-16 release; the values
-#       are unchanged), yfinance ticker, sector).
+#       BACK from the current one (CALENDAR weeks back from the report's own date, every report in them: two a week
+#       from the 2026-12-16 release; the values are unchanged), yfinance ticker, sector).
 # Codes: scripts/cot_index.py MAP (chosen by name, proven on the 12-month column). Lookbacks: data/lookback_final.csv
 # column L_weeks (fitted so the formula reproduces the unadjusted index sheet; 126 of 129 cells on 2026-11-08).
 # Tickers + sectors: scripts/markets.py. Oats is left out: the CFTC no longer reports it.
@@ -356,7 +356,7 @@ class CalendarRefused(CotError):
 
 
 # ═══════════════════════════════════════════════════════════════════════════════════════════════
-# The index (cot_index.py: series + index_at; window = the last L+1 RELEASES, round half up)
+# The index (cot_index.py: series + index_at; window = L calendar weeks back from the report's date, round half up)
 # ═══════════════════════════════════════════════════════════════════════════════════════════════
 def tuesday_of(d: date) -> date:
     """The Tuesday of d's week. NOT a key for reports (2026-12-20: two reports a week share one Tuesday, and keying
@@ -382,35 +382,39 @@ def build_series(nets_by_code: dict[str, dict[date, tuple]], codes) -> dict[date
 
 
 def release_dates(nets_by_code: dict[str, dict[date, tuple]]) -> list[date]:
-    """Every report date the CFTC released, ascending: the union over all the codes held. This is the axis the
-    lookback is counted on (one step = one release, whatever its weekday)."""
+    """Every report date the CFTC released, ascending: the union over all the codes held (the reports a run walks;
+    the index window does not use it)."""
     return sorted({d for rows in nets_by_code.values() for d in rows})
+
+
+def _window_date(d: date) -> date:
+    """The date a report counts as when the lookback window is measured: its own date, except that a report dated
+    MONDAY counts as the Tuesday after it. That is how the holiday-week Monday reports always counted (6 of the 623
+    reports before 2026-12-14), and it is what keeps every number before 2026-12-14 identical. It never keys a report
+    and never merges two: both reports of a week stay in the window."""
+    return d + timedelta(days=1) if d.weekday() == 0 else d
 
 
 def _round_half_up(v: float) -> int:
     return int(math.floor(v + 0.5))
 
 
-def index_at(series: dict[date, tuple], asof: date, lookback: int, releases: list[date]) -> Optional[tuple]:
+def index_at(series: dict[date, tuple], asof: date, lookback: int) -> Optional[tuple]:
     """(comm, lspec, sspec) index 0..100 at the report dated `asof` (its real as-of date), or None.
 
-    Window = the current report plus the `lookback` RELEASES before it (operator 2026-12-20: "count its lookback in
-    releases"): the last lookback+1 dates of `releases` up to `asof`, whatever their weekdays. `releases` = every date
-    the CFTC released a report for (`release_dates`). It is REQUIRED: counting a market's own rows instead is a different,
-    non-approved rule (it pulls an older report in across a release the market skipped). A release this market has no
-    row for is simply absent from its window and does NOT pull an older report in; before 2026-12-14 there is exactly
-    one release a week, so this is the old calendar-week window. Index = 100 * (net - min) / (max - min), rounded half
-    up. A group whose window is flat is None. A market whose history does not reach the start of the window returns
-    None (never a silently narrower window)."""
+    Window = `lookback` CALENDAR WEEKS back from the report's own date (operator 2026-12-20: "Calendar weeks"), every
+    report in them: the reports dated from `asof` - 7 * lookback days through `asof`, a Monday report counting as its
+    Tuesday at both ends (`_window_date`). The window is a length of time, not a number of reports: with one report
+    a week it holds lookback + 1 of them (the old window, number for number), with two a week about twice that. A
+    week this market has no row for is simply absent; the window reaches no further back for it.
+    Index = 100 * (net - min) / (max - min), rounded half up. A group whose window is flat is None. A market whose
+    history does not reach the start of the window returns None (never a silently narrower window)."""
     if not series or asof not in series:
         return None
-    rel = [d for d in sorted(releases) if d <= asof]
-    if not rel or rel[-1] != asof or len(rel) <= lookback:
+    start = _window_date(asof) - timedelta(days=7 * lookback)
+    if _window_date(min(series)) > start:
         return None
-    start = rel[-(lookback + 1)]
-    if min(series) > start:
-        return None
-    win = [v for d, v in series.items() if start <= d <= asof]
+    win = [v for d, v in series.items() if d <= asof and _window_date(d) >= start]
     cur = series[asof]
     out = []
     for g in range(3):
@@ -464,13 +468,12 @@ def classify(market: str, comm, lspec, sspec) -> tuple[Optional[str], Optional[s
 
 def index_table(nets_by_code: dict, weeks: list[date]) -> dict[date, dict[str, dict]]:
     """{report date: {market: {comm, lspec, sspec, setup, close_setup, report_date}}} for every market with an index.
-    `weeks` = the report dates wanted (real as-of dates). The lookback is counted on every release held."""
+    `weeks` = the report dates wanted (real as-of dates)."""
     out: dict[date, dict[str, dict]] = {w: {} for w in weeks}
-    releases = release_dates(nets_by_code)
     for m, (_n, codes, look, _t, _s) in MARKETS.items():
         ser = build_series(nets_by_code, codes)
         for w in weeks:
-            ix = index_at(ser, w, look, releases)
+            ix = index_at(ser, w, look)
             if ix is None or ix[0] is None:
                 continue
             setup, close = classify(m, *ix)

@@ -56,7 +56,7 @@ def _nets_by_code(markets=NETS):
 def test_index_reproduces_the_known_values(market):
     _n, codes, look, _t, _s = cf.MARKETS[market]
     ser = cf.build_series(_nets_by_code(), codes)
-    assert cf.index_at(ser, REPORT, look, sorted(ser)) == KNOWN[market]
+    assert cf.index_at(ser, REPORT, look) == KNOWN[market]
 
 
 def test_the_window_is_the_current_report_plus_L_back_and_no_wider():
@@ -65,44 +65,49 @@ def test_the_window_is_the_current_report_plus_L_back_and_no_wider():
     d = [date(2026, 1, 6) + timedelta(days=7 * i) for i in range(6)]
     nets = [0, -1000, 0, 60, 100, 50]                    # d[1] is 4 back from d[5]; d[2] is 3 back
     ser = {x: (n, n, n, x) for x, n in zip(d, nets)}
-    assert cf.index_at(ser, d[5], 3, sorted(ser)) == (50, 50, 50)     # window d[2..5]: min 0, max 100
-    assert cf.index_at(ser, d[5], 4, sorted(ser))[0] == 95            # one week wider takes in the -1000
-    assert cf.index_at(ser, d[5], 2, sorted(ser))[0] == 0             # one week narrower loses the 0: min 50 = the current
-    # a release this market has no row for does not pull an older report in: the window is counted on the RELEASES
-    # (every date the CFTC published), not on this market's own rows
+    assert cf.index_at(ser, d[5], 3) == (50, 50, 50)     # window d[2..5]: min 0, max 100
+    assert cf.index_at(ser, d[5], 4)[0] == 95            # one week wider takes in the -1000
+    assert cf.index_at(ser, d[5], 2)[0] == 0             # one week narrower loses the 0: min 50 = the current
+    # a week this market has no row for is simply absent: the window is a span of calendar weeks, so it does NOT
+    # reach one report further back to make up the number (counting the market's own rows would: 95)
     gap = {k: v for k, v in ser.items() if k != d[3]}
-    assert cf.index_at(gap, d[5], 3, releases=d) == (50, 50, 50)
-    # ... and the release axis is a REQUIRED argument: counting the market's own rows is the rule that was not
-    # approved (it reaches one report further back across the gap), so no caller can get it by leaving it out
-    assert cf.index_at(gap, d[5], 3, sorted(gap))[0] == 95
-    with pytest.raises(TypeError):
-        cf.index_at(gap, d[5], 3)
+    assert cf.index_at(gap, d[5], 3) == (50, 50, 50)
 
 
 def test_round_half_up_and_a_flat_group():
     d = [date(2026, 1, 6) + timedelta(days=7 * i) for i in range(4)]
     ser = {d[0]: (0, 5, 0, d[0]), d[1]: (200, 5, 8, d[1]), d[2]: (100, 5, 8, d[2]), d[3]: (25, 5, 1, d[3])}
     # 25 of 200 = 12.5 -> 13 (half up; Python's round() would give 12); a flat group has no index; 1 of 8 = 12.5 -> 13
-    assert cf.index_at(ser, d[3], 3, sorted(ser)) == (13, None, 13)
+    assert cf.index_at(ser, d[3], 3) == (13, None, 13)
     assert cf._round_half_up(0.5) == 1 and cf._round_half_up(2.5) == 3 and cf._round_half_up(2.4999) == 2
 
 
 def test_history_shorter_than_the_window_gives_no_index():
     ser = cf.build_series(_nets_by_code(), cf.MARKETS["gold"][1])
-    assert cf.index_at(ser, REPORT, 24, sorted(ser)) == KNOWN["gold"]
-    assert cf.index_at(ser, REPORT, 26, sorted(ser)) is None            # the data starts 25 reports back
-    assert cf.index_at(ser, date(2026, 11, 10), 24, sorted(ser)) is None  # a week we do not hold
+    assert cf.index_at(ser, REPORT, 24) == KNOWN["gold"]
+    assert cf.index_at(ser, REPORT, 26) is None            # the data starts 25 reports back
+    assert cf.index_at(ser, date(2026, 11, 10), 24) is None  # a week we do not hold
 
 
-def test_a_holiday_report_dated_monday_is_kept_under_its_own_date_and_counts_as_one_release():
-    """2026-12-20: a report is keyed by its REAL date (the Tuesday key dropped one of two reports in a week). A
-    holiday week's Monday report is still exactly one step of the lookback, as it was under the Tuesday key."""
-    rows = {"X": {date(2026, 1, 5): (10, 0, 0), date(2026, 1, 13): (20, 0, 5), date(2026, 1, 20): (30, 5, 0)}}
+def test_a_holiday_report_dated_monday_is_kept_under_its_own_date_and_counts_as_its_tuesday_in_the_window():
+    """2026-12-20: a report is keyed by its REAL date (the Tuesday key dropped one of two reports in a week). In the
+    lookback window a Monday report still counts as the Tuesday after it, as it did under the Tuesday key: measured
+    on the bare dates, a holiday Monday exactly L weeks back (7L + 1 days) would fall out of a Tuesday report's
+    window, and 39 historical index rows would change."""
+    mon = date(2026, 1, 5)                                            # a holiday week: dated Monday, not Tue 01-06
+    rows = {"X": {date(2025, 12, 30): (-500, 0, 0), mon: (100, 0, 0), date(2026, 1, 13): (20, 0, 5),
+                  date(2026, 1, 20): (30, 5, 0)}}
     ser = cf.build_series(rows, ("X",))
-    assert list(ser) == [date(2026, 1, 5), date(2026, 1, 13), date(2026, 1, 20)]
-    assert ser[date(2026, 1, 5)][3] == date(2026, 1, 5)
-    assert cf.index_at(ser, date(2026, 1, 20), 2, sorted(ser)) == (100, 100, 0)       # the Monday report is 2 releases back: in
-    assert cf.index_at(ser, date(2026, 1, 20), 3, sorted(ser)) is None                # ... and there is no third
+    assert list(ser) == [date(2025, 12, 30), mon, date(2026, 1, 13), date(2026, 1, 20)]
+    assert ser[mon][3] == mon and cf._window_date(mon) == date(2026, 1, 6)
+    assert all(cf._window_date(d) == d for d in ser if d != mon)      # only a Monday is moved
+    # Tuesday 01-20, L = 2: the window starts Tue 01-06. The Monday report (15 days back) is IN and holds the max.
+    assert cf.index_at(ser, date(2026, 1, 20), 2) == (13, 100, 0)     # (30 - 20) / (100 - 20) = 12.5 -> 13
+    assert cf.index_at(ser, date(2026, 1, 20), 1)[0] == 100           # one week narrower: the Monday report is out
+    assert cf.index_at(ser, date(2026, 1, 20), 3)[0] == 88            # one wider takes in 12-30: 530 of 600
+    # ... and from the Monday report itself: L = 1 reaches Tue 12-30 (6 days back), exactly as it did
+    assert cf.index_at(ser, mon, 1) == (100, None, None)
+    assert cf.index_at(ser, mon, 2) is None                           # the history does not reach two weeks back
 
 
 def test_a_replaced_contract_is_spliced_from_its_first_report():

@@ -31,11 +31,13 @@ weaker or a correlated position is already on.
   **Two reports a week from the 2026-12-16 release** (CFTC release schedule: Wednesday = data as of Monday, Friday =
   data as of Wednesday; one a week before that, dated Tuesday, Monday in a holiday week). **Every report is kept under
   its own as-of date** (2026-12-20; never the Tuesday of its week).
-- Index per group = 100 × (net − min) / (max − min) over a market-specific lookback of N **releases** back,
-  inclusive of the current report (the last N+1 reports the CFTC released, whatever their weekdays); rounded half up.
-  0 = max crowded short, 100 = max crowded long. The count runs on the CFTC's releases, not on a market's own rows: a
-  release a market has no row for still counts as a step (no older report is pulled in). With one release a week this
-  is the old calendar-week window, number for number.
+- Index per group = 100 × (net − min) / (max − min) over a market-specific lookback of N **calendar weeks** back
+  from the report's own date, every report in them (operator 2026-12-20, "Calendar weeks"); rounded half up.
+  0 = max crowded short, 100 = max crowded long. **The exact window:** the reports dated from (report date − 7 × N
+  days) through the report date, where a report dated **Monday counts as the Tuesday after it** at both ends
+  (`_window_date`; that is how a holiday week's Monday report always counted). The window is a length of time, not a
+  number of reports: N + 1 reports at one a week (the old window, number for number), about 2N + 1 at two a week. A
+  week a market has no row for is simply absent from its window; no older report is pulled in to make up the number.
 - Set up: Commercials ≤ 5 and both speculator groups ≥ 95 (short), or the mirror (long); equity indices on
   Commercials alone.
 - Close to a set up (his footnote: "markets of interest based on Jason's review and Commercials reaching max or very
@@ -43,7 +45,7 @@ weaker or a correlated position is already on.
   the opposite extreme is not a set up): not a set up, Commercials ≥ 95, Large Specs ≤ 15, Small Specs ≤ 80 (long),
   or the mirror (short: ≤ 5, ≥ 85, ≥ 20). Equity indices: Commercials 90–94 / 6–10. His review drops a few each week;
   the rule cannot see that.
-- Lookbacks (releases; fitted when a release was a week, the values are unchanged): equities 26–27; Pound / Yen / CAD / Swiss 30; AUD / NZD ~80; Euro / Dollar Index 90; bonds ~97;
+- Lookbacks (calendar weeks, unchanged): equities 26–27; Pound / Yen / CAD / Swiss 30; AUD / NZD ~80; Euro / Dollar Index 90; bonds ~97;
   Crude / Heating Oil / Gasoline 40; Natural Gas 68; Gold 24, Silver 23, Platinum 16, Copper 86; Coffee / OJ 8,
   Cocoa 10, Cotton 40, Sugar 131; Wheat 10, Meal 30, Bean Oil 34, Corn 86, Soybeans 127; Hogs / Cattle 13;
   Bitcoin / Ether 89. Full table: `~/cmr_lab/data/lookback_final.csv`.
@@ -329,8 +331,8 @@ press releases were last read for a new date more than 21 days ago — the newer
 is gone (see the change log), so the stamp, not the next meeting, is what keeps the table read.
 
 **Tables:** `mi_cot_nets_weekly` (CFTC nets cache), `mi_cot_weeks` (one row per REPORT: known_from, message sent),
-`mi_cot_index_weekly` (report_date, market, comm, lspec, sspec, setup, close_setup; `lookback_weeks` keeps its name
-and holds the lookback in releases), `mi_cot_calendar` (scheduled
+`mi_cot_index_weekly` (report_date, market, comm, lspec, sspec, setup, close_setup; `lookback_weeks` = the
+lookback in calendar weeks), `mi_cot_calendar` (scheduled
 events), `mi_cot_alerts` (one row per alert day / market / direction / kind, with entry, stop and the two labels),
 `mi_cot_news_watch` (the news watch above: one row per session day / event / market; since 2026-12-06 its
 `bond_close` holds the 10-year notes' close on CPI / PCE / ISM prices paid / FOMC rows, display only; since 2026-12-13 its
@@ -462,17 +464,26 @@ serves a market 1-20 bars instead of its ~65 is skipped for that market without 
 - A missed day re-run by the job-recovery sweep holds its Telegram (the sweep's summary names it); it does not run
   the weekly catch-up and leaves the alert rows unmarked.
 - A federal-holiday week moves the CFTC release; the daily job picks it up the day it lands.
-- **Two reports a week (from 2026-12-16).** A lookback of N releases now spans fewer calendar weeks as the twice-weekly
-  reports fill the window (gold's 24 releases = 24 weeks today, about 12 once the whole window is twice-weekly). One
-  two-report week cannot tell "count releases" from "calendar weeks back from the real date": both match his numbers
-  on 117 of 120 cells. His later workbooks decide it — the weekly scoring compares our index with his every week, and
-  a match that falls as the windows fill is the sign he counts weeks. `tuesday_of` still drives four day-count clocks
+- **Two reports a week (from 2026-12-16).** The lookback is calendar weeks (his 2026-12-20 ruling), so a window keeps
+  its length in time and holds more reports as the twice-weekly ones fill it (gold: 25 reports today, about 49 once
+  the whole 24 weeks are twice-weekly). The first two-report week could not tell this from "the last N + 1 reports"
+  (the same reports in all 40 markets, 117 of 120 cells vs his numbers either way); the two part from the report
+  dated 12-21 on, at first by ONE report (the oldest in the window), so only a cell whose min or max sits on that
+  report can tell them apart: a week's total of about 117 may say nothing. The weekly scoring should score his
+  column under both rules (the probe's block (d) holds both) and count the cells where they differ. A match that
+  falls as the windows fill would mean his workbook counts reports; what to do then is his call, not a defect.
+  **Edge, not handled:** for a report dated Monday or Wednesday the window is exactly "dated on or after the report
+  date − 7N days"; the Monday-counts-as-Tuesday rule only ever adds a report to the window of a report dated
+  TUESDAY (the Monday report 7N + 1 days back). Under the new schedule a Tuesday date can come back in a holiday week
+  (a Wednesday holiday, or a Monday federal holiday if the CFTC then dates that report Tuesday; the first such
+  Monday is 2027-01-18, and how it will be dated is not known). That window would hold one report more than a plain
+  date count. `tuesday_of` still drives four day-count clocks
   (the Friday-check window, a report's age, the first run's back-dated known_from, the exit trail's 26 weeks); none
   keys a report.
 
 ## Change log
 
-### 2026-12-20 — two CFTC reports a week: every report kept under its own date, the lookback counted in releases (operator "yes, fix")
+### 2026-12-20 — two CFTC reports a week: every report kept under its own date, the lookback stays in calendar weeks (operator "yes, fix", then "Calendar weeks")
 
 **Trigger**: the 2026-12-20 scoring (`~/cmr_lab/docs/score_week_2026-12-20.md`). From the 12-16 release the CFTC
 publishes the futures-only report twice a week (Wednesday: data as of Monday; Friday: data as of Wednesday; CFTC
@@ -483,13 +494,19 @@ for us and on the close list for him; the 12-18 run compared report 12-16 with r
 set ups new again and stored three Friday alerts (ids 58, 59, 60), one of them for a failure day already alerted on
 12-16 (ids 52 and 58).
 `load_nets` read with no ORDER BY, so which report won the slot was not guaranteed. His ruling 2026-12-20 on the ask
-"keep both weekly releases and count its lookback in releases": "yes, fix".
+"keep both weekly releases": "yes, fix". Asked the same day how the lookback is measured, "Count reports" or
+"Calendar weeks", he chose **"Calendar weeks"**: L calendar weeks back from the report's real date, both reports
+kept, so every lookback keeps the length in time it had.
 
 **What changed** (`agents/market_intelligence/cot_family.py`):
 - `build_series` keys each report by its real as-of date, ascending; `load_nets` reads `ORDER BY code, report_date`.
-- `index_at` window = the current report plus the L releases before it, counted on every date the CFTC released
-  (`release_dates`); L per market unchanged. A market with no row for a release keeps that step empty. The release
-  list is a required argument of `index_at`, so no caller can fall back to counting a market's own rows (decision 1).
+- `index_at` window = L calendar weeks back from the report's real date, every report in them: the reports dated
+  from (report date − 7 × L days) through the report date, a Monday report counting as the Tuesday after it at both
+  ends (`_window_date`). L per market unchanged. A week a market has no row for is absent; nothing older is pulled in.
+  Why the Monday rule: the old code put every report on the Tuesday of its week, which is what made a holiday week's
+  Monday report count as that week. Measured on the bare dates, such a Monday report sits 7L + 1 days before a
+  Tuesday report and falls out of its window: 39 historical index rows in 21 markets would change (one flag). Putting
+  only Monday reports on their Tuesday keeps all of history and never merges the two reports of a week.
 - `ensure_week` works on real report dates: the previous report is the one immediately before (the Monday report for a
   Wednesday one), so "new", "left", the close-tier moves and the Friday check all compare with it; a report found
   between the last stored one and the newest is stored under its own date.
@@ -506,8 +523,8 @@ set ups new again and stored three Friday alerts (ids 58, 59, 60), one of them f
   per report week"). Both files also run on the execution service, and a comment is not worth an execution deploy;
   this file is the owner of what those columns mean (§Tables).
 
-**Type**: bug fix in how reports are keyed + one approved rule change (the lookback is counted in releases). With one
-report a week the two are the same window.
+**Type**: bug fix in how reports are keyed. The lookback rule is the one already in force (calendar weeks), now
+measured from the report's real date; his ruling keeps it, so no lookback gets shorter or longer in time.
 
 **Evidence** (`scripts/probes/_cot_two_reports_1220/replay.py`, output beside it; old code = `d2ac563d`):
 - History, CFTC files 2015-01-06 .. 2026-12-08: 623 reports (617 dated Tuesday, 6 Monday), 22,075 market-reports.
@@ -519,8 +536,22 @@ report a week the two are the same window.
 - The pair vs his workbook (`official_index_weekly.csv`, numbers only): report 12-16 vs his 12/18 column — old code
   **99 of 120** cells, new code **117 of 120**; report 12-14 (with 12-16 also held) vs his 12/16 column — **117 of
   120**. The 3 cells left are Dow and Lumber both times (the standing differences; report 12-08 vs his restated 12/11
-  column: 115 of 120, unchanged by this fix). These are the 99 / 117 of the lab's scoring; its 108 was a third rule
-  (both kept, weeks counted from the Tuesday), not built.
+  column: 115 of 120, unchanged by this fix). These are the 99 / 117 of the lab's scoring.
+- The window rules compared on the same data (probe block (d)):
+
+  | Window rule | History rows differing from the old code (of 22,075) | Report 12-16 vs his 12/18 column | Report 12-14 vs his 12/16 column |
+  |---|---|---|---|
+  | **Built: weeks back from the real date, a Monday report counts as its Tuesday** | **0** | **117 of 120** | **117 of 120** |
+  | Bare dates (date ≥ report date − 7L days) | 39 (21 markets, 1 flag) | 117 | 117 |
+  | Weeks counted from the Tuesday of the report's week (the lab's 108 row) | 0 | 108 | 117 |
+  | Count reports (the last L + 1; built first today, replaced by his ruling) | 0 | 117 | 117 |
+
+  The built rule and "count reports" pick the same reports for both reports of the pair in all 40 markets (each
+  window holds L + 1 reports), so every number below is the same under either. They first part on the report dated
+  12-21 (calendar weeks: L + 2 reports; count: L + 1).
+- Lumber has no row for the weeks of 2023-02-28 and 2023-03-07 (its contract switch). Those weeks are absent from
+  its windows: 143 lumber reports (2023-03-14 .. 2025-12-02) are indexed over fewer than its 144 reports, exactly as
+  under the old code (0 differ).
 - Lists for report 12-16: old code 4 set ups (crude oil, Dow, orange juice, soybean oil) + 4 close; new code 3 set ups
   (crude oil, Dow, orange juice — his 3 exactly) + 5 close (soybean oil moves there, where he has it).
 - The two live runs against the stored alert rows (lab export of `mi_cot_alerts`): run 12-16 (report 12-14) calls
@@ -529,20 +560,26 @@ report a week the two are the same window.
   12-14, main in 12-16), so **none of 58 / 59 / 60 would have been written** — 58 repeats 52's failure day, 59 is a
   second Dow confirmation two days after 53, 60 is soybean oil as a main set up it no longer is. Whether orange juice
   would have alerted on 12-18 was not replayed (it needs that day's prices; its ticker has no usable price data).
-- Tests: `tests/test_cot_two_reports_1220.py`, 16 cases, run against the old module (`d2ac563d`): 15 fail, 1 passes.
-  7 fail on behaviour (both reports kept, read order, the pair's own index rows, the duplicate alert, both first seen
-  on one day, the exit comparison, and the recompute case, which stops on the old keying before it reaches the
-  function the old module lacks). 8 fail only because the old module lacks a name or an
-  argument (`release_dates` x5: the history-unchanged cases, whose old-vs-new proof is the probe above, not this
-  failure; `index_at`'s release argument; `recompute_report_index`; the script). The 1 that passes pins the
-  known-from rule, which this change leaves alone (a regression guard).
-- Limit: ONE two-report week. It cannot separate "count releases" from "calendar weeks back from the real date" (both
-  117). That choice is marked **single-case-tune** (CHANGE_PROCESS rule 2): later workbooks decide it. The keying fix
-  does not depend on it.
+- Tests: `tests/test_cot_two_reports_1220.py`, 17 cases, run against the old module (`d2ac563d`): 12 fail, 5 pass.
+  The 5 that pass are the four one-report-a-week history cases (the old and new windows agree there, which is the
+  point) and the known-from case, which pins a rule this change leaves alone. Of the 12 that fail, 10 fail on
+  behaviour (both reports kept, read order, the two window cases, the pair's own index rows, a Monday report read
+  under its own date, the duplicate alert, both first seen on one day, the exit comparison, and the first recompute
+  case, which stops on the old keying before it reaches the function the old module lacks) and 2 only because the
+  old module has no `recompute_report_index` (the refusal case and the script case).
+  Each rule not built fails a pin of its own (each run once with that rule swapped in): bare dates — the holiday
+  Monday cases (`test_cot_family.py` and the history case); weeks from the Tuesday — the two window cases; count
+  reports — the every-week Monday + Wednesday case (7 reports in a 3-week window, not 4).
+- Limit: ONE two-report week, and on it calendar weeks and "count reports" give the same 117. The data does not
+  choose between them; **his ruling does** (he chose the rule that keeps each lookback's length in time, the rule in
+  force since 2026-11-15). The exact handling of a Monday report at the window's edge is fixed by history (0 differ),
+  not by this one week.
 
-**Anticipated effect**: from the first run after deploy, each report's index holds every earlier report; the Friday
+**Anticipated effect**: from the first run after deploy, each report's index holds every report of its L calendar
+weeks (L + 2 reports for the report dated 12-21, about 2L + 1 once the window is all twice-weekly); the Friday
 run compares with the Monday report, so a set up is called new once and a failure day is alerted once. Index cells
-vs his heat map: about 117 of 120 (was 99 on 12-16). No change to any number before 2026-12-14. Two messages a week
+vs his heat map: about 117 of 120 on the first pair (was 99 on 12-16); later reports hold only if his workbook also
+counts calendar weeks (Known limits). No change to any number before 2026-12-14. Two messages a week
 (as already happened 12-16 and 12-18), each for its own report.
 
 **Stored report 12-16 (not changed by the deploy)**: its index rows were written 12-18 by the old code. The nets of
@@ -557,14 +594,13 @@ as a main set up; the next report replaces it either way. Report 12-14's stored 
 already, but that is a local rebuild (old code on data to 12-14 = new code for 12-14 with 12-16 held, every market),
 NOT a check of prod's rows: run the dry run with `2026-12-14` first; it should print 0 changes.
 
-**Decisions left with the operator** (each kept as it was, or the plainest reading of "count in releases"; none
-changes a threshold):
-1. *What a "release" is.* Counted on the CFTC's release dates, not each market's own rows. History then stays
-   identical. Counting a market's own rows instead changes 4 lumber rows in 2023 (its contract switch skipped two
-   reports) by 1–3 points, no flag.
-2. *The lookback gets shorter in calendar time.* N releases at two a week is half the weeks once the window fills.
-   This is what "count in releases" means and what matched him this week; if his later numbers drift from ours, the
-   alternative is calendar weeks from the real date (Known limits).
+**Decisions** (2 and 11 ruled 2026-12-20; the rest are left with the operator, each kept as it was; none changes a
+threshold):
+1. *A week a market has no row for* (lumber, two weeks in 2023) is absent from its window and nothing older is
+   pulled in, as before. With calendar weeks this needs no choice; it was one only under "count reports".
+2. ✅ **RULED 2026-12-20: "Calendar weeks"** (over "Count reports"). The lookback is L calendar weeks back from the
+   report's real date, both reports kept; every lookback keeps the same length in time as before. Built as stated
+   under What changed.
 3. *Friday-confirmation window.* Still starts the Wednesday of the report's week. A Monday report (released
    Wednesday) is checked on that Wednesday alone; a Wednesday report (released Friday) on Wednesday to Friday, which
    includes its own as-of day. The other reading — from the day after the as-of date — would change which days count.
@@ -594,23 +630,28 @@ changes a threshold):
     Either way Friday's message compares with the Monday report, so whatever turned main, LEFT main or reached
     neutral IN the Monday report is never announced, and a set up that turned main there gets no confirmation check.
     Not rare any more: two failed evenings are enough. The alternative is to message every unsent report in order.
-11. *The stale-data page* now also goes on a Friday when the newest report is dated Monday (What changed). The other
-    reading is Mondays only, which leaves that Friday's alerts off with no page.
+11. ✅ **RULED 2026-12-20: keep.** *The stale-data page* also goes on a Friday when the newest report is dated
+    Monday (What changed; `_first_stale_weekday`). The reading not taken was Mondays only, which leaves that
+    Friday's alerts off with no page.
 12. *The exported snapshot* (`scripts/export_cot_snapshot.sql`, display only, not changed): it ranks the stored
     reports by date, so its 13-row history is now 13 reports (about 6.5 weeks) and its "the week before" is the
     previous report (`docs/architecture/cot_snapshot.md` says so; the page's own labels are in portfolio-app2).
 
-**Reversion-flag**: NEW (first change to the report key and the window rule). The 2026-11-15 design chose a calendar
-window on Tuesday-normalised dates so that a holiday week's Monday report counted as its week; that reasoning held
-for one report a week and still holds in the new window (a holiday Monday report is one release), so this is not a
-reversal of it.
+**Reversion-flag**: NEW for the report key (first change to it). The window rule is NOT changed in kind: the
+2026-11-15 design chose a calendar-week window on Tuesday-normalised dates so that a holiday week's Monday report
+counted as its week, and both halves are kept (calendar weeks; a Monday report counts as its Tuesday). The
+release-count window was built earlier the same day (`2ea7650a` .. `f471caf0`, never deployed) and is replaced
+here on his ruling, before any live run used it; nothing live is reversed. To revert the stale-page timing alone:
+drop the `_first_stale_weekday` clause in `run_daily` (Mondays only).
 
-**Status**: built and tested, NOT deployed (branch `cot-twice-weekly`); becomes "shipped, awaiting field validation"
-at the deploy. Deploy scope: market-agent (no file of this change runs on the execution service). Awaiting field
-validation, by the saved CFTC schedule (December releases 23 and 30; January 04*, 06, 08):
+**Status**: built and tested, NOT deployed (branch `cot-calendar-weeks`); becomes "shipped, awaiting field
+validation" at the deploy. Deploy scope: market-agent (no file of this change runs on the execution service).
+Awaiting field validation, by the saved CFTC schedule (December releases 23 and 30; January 04*, 06, 08):
 - Wed 12-23 (report as of Mon 12-21, the only release that week; `cot_daily` pick-up): shows the window holds both
-  12-14 and 12-16 (index vs his numbers at about 117 of 120, not 99) and that the previous report is 12-16. It cannot
-  show the same-week comparison.
+  12-14 and 12-16 (index vs his numbers at about 117 of 120, not 99) and that the previous report is 12-16. It is
+  also the first report whose calendar-week window (L + 2 reports) differs from the last L + 1 reports, by the one
+  oldest report: score his column under both rules and count only the cells where the two differ (Known limits). It
+  cannot show the same-week comparison.
 - Wed 12-30 and Mon 01-04 (reports as of Mon 12-28 and Wed 12-30, the Friday release delayed by the holiday; both via
   `cot_daily`): the first pair in one week — the 01-04 message must compare with the 12-28 report (no set up main in
   both tagged "new", no second Friday alert for one failure day).

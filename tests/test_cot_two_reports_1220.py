@@ -1,12 +1,11 @@
-"""Two CFTC reports a week (operator 2026-12-20, "yes, fix": keep both weekly releases and count the lookback in
-releases).
+"""Two CFTC reports a week (operator 2026-12-20: "yes, fix" - keep both weekly reports; then "Calendar weeks" - the
+lookback is L calendar weeks back from the report's real date, every report in them).
 
 From the 2026-12-16 release the CFTC publishes the futures-only report twice a week: Wednesday (data as of Monday) and
 Friday (data as of Wednesday). The old code keyed every report by the Tuesday of its week, so the pair collapsed into
 one slot: the Monday report fell out of every lookback window, the Friday run compared itself with LAST WEEK's report
-and sent the same "new set up" Friday alert a second time. Against that code (d2ac563d) 15 of the 16 cases fail: 7 on
-behaviour, 8 only because it lacks a name or argument (release_dates, index_at's release list, the recompute). The one
-that passes, the daily known-from case, pins a rule this change leaves alone.
+and sent the same "new set up" Friday alert a second time. Old-code (d2ac563d) result of this file: see the SSoT entry.
+The daily known-from case pins a rule this change leaves alone.
 """
 from __future__ import annotations
 
@@ -50,26 +49,67 @@ def test_the_series_does_not_depend_on_the_order_the_rows_were_read_in():
         rng.shuffle(order)
         got = cf.build_series({"X": dict(order)}, ("X",))
         assert list(got.items()) == list(want.items())
-        assert cf.index_at(got, WED_R, 5, sorted(got)) == cf.index_at(want, WED_R, 5, sorted(want))
+        assert cf.index_at(got, WED_R, 5) == cf.index_at(want, WED_R, 5) is not None
     assert cf._COT_NETS_LOAD_SQL.rstrip().endswith("ORDER BY code, report_date")
     assert cf.release_dates({"A": {WED_R: 0, MON: 0}, "B": {date(2026, 12, 8): 0, MON: 0}}) == [date(2026, 12, 8), MON, WED_R]
 
 
-# ── the window: the current report plus the L releases before it ─────────────────────────────────────────────
-def test_the_window_is_L_plus_one_reports_across_a_two_report_week():
-    """L = 3 at the Wednesday report: the window is Wed 12-16, Mon 12-14, Tue 12-08, Tue 12-01 and no wider. The
-    extremes sit on the Monday report and on the first report outside the window, so dropping the Monday report (the
-    old code) or counting calendar weeks from the Tuesday gives a different number."""
+# ── the window: L calendar weeks back from the report's own date, every report in them ───────────────────────
+def test_the_window_across_the_first_two_report_week_holds_both_reports_and_starts_L_weeks_before_the_real_date():
+    """L = 3 at the Wednesday report 12-16: the window starts Wed 11-25, so it holds Wed 12-16, Mon 12-14, Tue 12-08,
+    Tue 12-01 and NOT Tue 11-24. The extremes sit on the Monday report and on 11-24, so dropping the Monday report (the
+    old code) or counting the weeks from the Tuesday of the report's week (which takes 11-24 in) gives another number."""
     d = [date(2026, 11, 17), date(2026, 11, 24), date(2026, 12, 1), date(2026, 12, 8), MON, WED_R]
-    nets = [0, -1000, 0, 60, 100, 50]                     # d[1] is 4 releases back from d[5]; the max is the Monday report
+    nets = [0, -1000, 0, 60, 100, 50]                     # d[1] = the Tuesday of the week 3 back; the max is the Monday report
     ser = cf.build_series({"X": {x: (n, n, n) for x, n in zip(d, nets)}}, ("X",))
-    assert cf.index_at(ser, WED_R, 3, sorted(ser)) == (50, 50, 50)     # window d[2..5]: min 0, max 100 (the Monday report)
-    assert cf.index_at(ser, WED_R, 4, sorted(ser))[0] == 95            # one release wider takes in the -1000
-    assert cf.index_at(ser, WED_R, 2, sorted(ser))[0] == 0             # one narrower loses the 0: min 50 = the current
-    assert cf.index_at(ser, MON, 3, sorted(ser)) == (100, 100, 100)    # the Monday report has its own index: window d[1..4]
-    assert cf.index_at(ser, MON, 4, sorted(ser)) == (100, 100, 100) and cf.index_at(ser, MON, 5, sorted(ser)) is None
+    assert cf.index_at(ser, WED_R, 3) == (50, 50, 50)     # window d[2..5]: min 0, max 100 (the Monday report)
+    assert cf.index_at(ser, WED_R, 4)[0] == 95            # one week longer takes in the -1000
+    assert cf.index_at(ser, WED_R, 2)[0] == 0             # one shorter loses the 0: min 50 = the current
+    # the Monday report has its own index; its 3 weeks reach Tue 11-24 (a Monday report counts as its Tuesday)
+    assert cf.index_at(ser, MON, 3) == (100, 100, 100)
+    assert cf.index_at(ser, MON, 2) == (100, 100, 100) and cf.index_at(ser, MON, 5) is None
+    drop = {k: v for k, v in ser.items() if k != d[1]}
+    assert cf.index_at(drop, MON, 3) == cf.index_at(drop, MON, 2)      # ... and without 11-24 L = 3 adds nothing
     # the Tuesday both share is not a report
-    assert cf.index_at(ser, cf.tuesday_of(WED_R), 3, sorted(ser)) is None
+    assert cf.index_at(ser, cf.tuesday_of(WED_R), 3) is None
+
+
+def test_with_two_reports_every_week_the_window_keeps_its_length_in_weeks_not_in_reports():
+    """Monday + Wednesday reports for 8 weeks, L = 3. The window is 3 calendar weeks = 7 reports (2L + 1), not the
+    last 4. The low sits 6 reports back (exactly 3 weeks): counting reports would leave it out."""
+    mons = _weekly(date(2027, 1, 4), 8)
+    d = sorted(mons + [m + timedelta(days=2) for m in mons])          # Mon, Wed, Mon, Wed ...
+    last_wed, last_mon = d[-1], d[-2]
+
+    def ser_with(low_at):
+        return cf.build_series({"X": {x: ((-1000 if x == low_at else 100 if x == d[-3] else 50),) * 3 for x in d}}, ("X",))
+
+    in_wed, out_wed = last_wed - timedelta(days=21), last_wed - timedelta(days=23)     # Wed 3 weeks back / the Mon before it
+    assert d[-7] == in_wed and d[-8] == out_wed
+    assert cf.index_at(ser_with(in_wed), last_wed, 3)[0] == 95        # 6 reports back, 3 weeks back: IN (1050 of 1100)
+    assert cf.index_at(ser_with(out_wed), last_wed, 3)[0] == 0        # 3 weeks and 2 days back: out (min = the current 50)
+    assert cf.index_at(ser_with(out_wed), last_wed, 4)[0] == 95
+    # from a Monday report the same length: the Monday 3 weeks back is in, the Wednesday before it is not
+    assert cf.index_at(ser_with(last_mon - timedelta(days=21)), last_mon, 3)[0] == 95
+    assert cf.index_at(ser_with(last_mon - timedelta(days=26)), last_mon, 3)[0] == 0
+    # on a Monday + Wednesday calendar the Monday-counts-as-Tuesday rule changes nothing: every window is exactly the
+    # reports dated within 7 * L days of the report, both ends included
+    rng = random.Random(1220)
+    ser = cf.build_series({"X": {x: (rng.randint(-99, 99), rng.randint(-99, 99), rng.randint(-99, 99)) for x in d}}, ("X",))
+    n = 0
+    for asof in d:
+        for look in range(1, 8):
+            start = asof - timedelta(days=7 * look)
+            if min(d) > start:
+                assert cf.index_at(ser, asof, look) is None
+                continue
+            win = [v for x, v in ser.items() if start <= x <= asof]
+            assert len(win) == 2 * look + 1
+            want = tuple(cf._round_half_up(100 * (ser[asof][g] - min(v[g] for v in win)) / (max(v[g] for v in win) - min(v[g] for v in win)))
+                         for g in range(3))
+            assert cf.index_at(ser, asof, look) == want
+            n += 1
+    assert n >= 50
 
 
 def test_index_table_gives_each_report_of_the_pair_its_own_row():
@@ -113,31 +153,33 @@ def test_history_with_one_report_a_week_is_unchanged(market):
     docs/setups/cot_family.md 2026-12-20.)"""
     codes = cf.MARKETS[market][1]
     rows = _nets_by_code()[codes[0]]
-    releases = cf.release_dates(_nets_by_code())
     ser = cf.build_series(_nets_by_code(), codes)
     n = 0
     for rd in rows:
         for look in range(1, len(rows) + 2):
-            assert cf.index_at(ser, rd, look, releases) == _old_index(rows, rd, look), (rd, look)
+            assert cf.index_at(ser, rd, look) == _old_index(rows, rd, look), (rd, look)
             n += 1
-    assert n >= 10 and cf.index_at(ser, REPORT, cf.MARKETS[market][2], releases) == KNOWN[market]
+    assert n >= 10 and cf.index_at(ser, REPORT, cf.MARKETS[market][2]) == KNOWN[market]
 
 
-def test_history_is_unchanged_in_a_holiday_week_and_when_a_market_skips_a_release():
-    """Two shapes the real history holds: a holiday report dated Monday (6 of the 623 reports before 2026-12-14), and a market with no row for a
-    release every other market has (lumber, at its 2023 contract switch). Both keep the old numbers: the Monday report
-    is one release, and the skipped release still counts as a step, so no older report is pulled in."""
+def test_history_is_unchanged_in_a_holiday_week_and_when_a_market_has_no_row_for_a_week():
+    """Two shapes the real history holds: a holiday report dated Monday (6 of the 623 reports before 2026-12-14), and
+    a market with no row for a week every other market has (lumber, at its 2023 contract switch). Both keep the old
+    numbers at every lookback: the Monday report counts as its Tuesday at either end of the window (as the report
+    measured, and as the report L weeks back), and a missing week is absent, with no older report pulled in."""
     d = _weekly(date(2026, 1, 6), 12)
     d[4] = d[4] - timedelta(days=1)                                   # a holiday week: dated Monday
     full = {x: ((i * 37) % 23, (i * 11) % 7 - i, i % 5) for i, x in enumerate(d)}
-    gappy = {x: v for x, v in full.items() if x not in (d[6], d[7])}  # this market skipped two releases
+    gappy = {x: v for x, v in full.items() if x not in (d[6], d[7])}  # this market has no row for two weeks
     nets = {"FULL": full, "GAPPY": gappy}
-    releases = cf.release_dates(nets)
+    n = 0
     for code, rows in nets.items():
         ser = cf.build_series(nets, (code,))
         for rd in rows:
             for look in range(1, 13):
-                assert cf.index_at(ser, rd, look, releases) == _old_index(rows, rd, look), (code, rd, look)
+                assert cf.index_at(ser, rd, look) == _old_index(rows, rd, look), (code, rd, look)
+                n += rd - timedelta(days=7 * look + 1) == d[4]        # a Tuesday report whose window starts on the Monday report
+    assert n >= 10
 
 
 # ── the runs: each report is compared with the report immediately before it ──────────────────────────────────
@@ -205,9 +247,9 @@ def test_the_second_report_of_a_week_is_compared_with_the_first_and_sends_no_dup
     # ... and Wednesday's window holds Monday's report: coffee's Commercials are scored against it
     codes = cf.MARKETS["coffee"][1]
     ser = cf.build_series(io.nets, codes)
-    with_mon = cf.index_at(ser, R_WED, 8, cf.release_dates(io.nets))[0]
+    with_mon = cf.index_at(ser, R_WED, 8)[0]
     no_mon = {d: v for d, v in ser.items() if d != R_MON}
-    without = cf.index_at(no_mon, R_WED, 8, sorted(no_mon))[0]
+    without = cf.index_at(no_mon, R_WED, 8)[0]
     assert R_MON in ser and io.weeks[R_WED]["rows"]["coffee"]["comm"] == with_mon != without
     # the retry slot stays a no-op
     assert _run(cf.run_weekly(FRI, io))["status"] == "no new report" and len(io.sent) == 2
