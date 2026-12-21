@@ -21425,14 +21425,14 @@ _COT_FAMILY_DDL = """
     -- The CFTC legacy Futures-Only weekly nets we index (a cache of a free public report).
     CREATE TABLE IF NOT EXISTS mi_cot_nets_weekly (
         code          TEXT NOT NULL,                  -- CFTC contract market code
-        report_date   DATE NOT NULL,                  -- the report's as-of date (a Tuesday; Monday in a holiday week)
+        report_date   DATE NOT NULL,                  -- the report's as-of date (Tuesday to 2026-12-08; Mon + Wed, two a week, after)
         comm_net      BIGINT NOT NULL,                -- Commercials long - short
         lspec_net     BIGINT NOT NULL,                -- Non-commercial (large speculators)
         sspec_net     BIGINT NOT NULL,                -- Non-reportable (small speculators)
         open_interest BIGINT,
         PRIMARY KEY (code, report_date)
     );
-    -- One row per report week we stored. known_from = the ET day we first held it (a first-run backfill: its
+    -- One row per REPORT we stored (two a week from 2026-12-14). known_from = the ET day we first held it (a first-run backfill: its
     -- scheduled Friday release). The daily job may use a week only on days AFTER known_from (no look-ahead).
     CREATE TABLE IF NOT EXISTS mi_cot_weeks (
         report_date     DATE PRIMARY KEY,
@@ -21452,7 +21452,7 @@ _COT_FAMILY_DDL = """
         comm_net       BIGINT,
         lspec_net      BIGINT,
         sspec_net      BIGINT,
-        lookback_weeks INT,
+        lookback_weeks INT,                           -- the lookback in RELEASES (the name predates two reports a week)
         created_at     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
         PRIMARY KEY (report_date, market)
     );

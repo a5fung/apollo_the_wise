@@ -68,9 +68,10 @@ def test_the_window_is_the_current_report_plus_L_back_and_no_wider():
     assert cf.index_at(ser, d[5], 3) == (50, 50, 50)     # window d[2..5]: min 0, max 100
     assert cf.index_at(ser, d[5], 4)[0] == 95            # one week wider takes in the -1000
     assert cf.index_at(ser, d[5], 2)[0] == 0             # one week narrower loses the 0: min 50 = the current
-    # a missing week does not pull an older report in: the window is by calendar, not by row count
+    # a release this market has no row for does not pull an older report in: the window is counted on the RELEASES
+    # (every date the CFTC published), not on this market's own rows
     gap = {k: v for k, v in ser.items() if k != d[3]}
-    assert cf.index_at(gap, d[5], 3) == (50, 50, 50)
+    assert cf.index_at(gap, d[5], 3, releases=d) == (50, 50, 50)
 
 
 def test_round_half_up_and_a_flat_group():
@@ -88,11 +89,15 @@ def test_history_shorter_than_the_window_gives_no_index():
     assert cf.index_at(ser, date(2026, 11, 10), 24) is None  # a week we do not hold
 
 
-def test_a_holiday_report_dated_monday_counts_as_its_week():
+def test_a_holiday_report_dated_monday_is_kept_under_its_own_date_and_counts_as_one_release():
+    """2026-12-20: a report is keyed by its REAL date (the Tuesday key dropped one of two reports in a week). A
+    holiday week's Monday report is still exactly one step of the lookback, as it was under the Tuesday key."""
     rows = {"X": {date(2026, 1, 5): (10, 0, 0), date(2026, 1, 13): (20, 0, 5), date(2026, 1, 20): (30, 5, 0)}}
     ser = cf.build_series(rows, ("X",))
-    assert sorted(ser) == [date(2026, 1, 6), date(2026, 1, 13), date(2026, 1, 20)]
-    assert ser[date(2026, 1, 6)][3] == date(2026, 1, 5)     # the true report date is kept
+    assert list(ser) == [date(2026, 1, 5), date(2026, 1, 13), date(2026, 1, 20)]
+    assert ser[date(2026, 1, 5)][3] == date(2026, 1, 5)
+    assert cf.index_at(ser, date(2026, 1, 20), 2) == (100, 100, 0)       # the Monday report is 2 releases back: in
+    assert cf.index_at(ser, date(2026, 1, 20), 3) is None                # ... and there is no third
 
 
 def test_a_replaced_contract_is_spliced_from_its_first_report():
@@ -540,6 +545,15 @@ class FakeIo(cf.Io):
             return None
         rd = max(self.weeks)
         return {"report_date": rd, "known_from": self.weeks[rd]["known_from"], "message_sent_at": self.weeks[rd]["sent"]}
+
+    async def index_rows(self, report_date):
+        rows = (self.weeks.get(report_date) or {}).get("rows") or {}
+        return {m: {**{k: r.get(k) for k in ("comm", "lspec", "sspec", "setup", "close_setup")},
+                    "comm_net": r["nets"][0], "lspec_net": r["nets"][1], "sspec_net": r["nets"][2],
+                    "lookback_weeks": r["lookback"]} for m, r in rows.items()}
+
+    async def upsert_index(self, report_date, rows):
+        self.weeks[report_date]["rows"].update(rows)
 
     async def store_week(self, report_date, known_from, rows):
         self.weeks.setdefault(report_date, {"known_from": known_from, "sent": None, "rows": None})["rows"] = dict(rows)

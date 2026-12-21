@@ -129,6 +129,7 @@ KEPT_AT_ROOT = {
     "check_gate_provenance.py": "code-ref:test+imported-or-code-ref",
     "check_plan.py": "code-ref:test+imported-or-code-ref",
     "check_test_source_pins.py": "code-ref:test+imported-or-code-ref",
+    "cot_recompute_index.py": "code-ref:test",   # 2026-12-20 one-off COT index recompute (operator-run, dry run by default), imported by tests/test_cot_two_reports_1220.py
     "delegation_gate.py": "code-ref:test+imported-or-code-ref",
     "delegation_report.py": "code-ref:test+imported-or-code-ref",
     "delegation_shared.py": "code-ref:test+imported-or-code-ref",

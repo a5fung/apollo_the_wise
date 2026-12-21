@@ -1,0 +1,40 @@
+releases held 625 2015-01-06 2026-12-16 | before 12-14: 623 weekdays Counter({'Tue': 617, 'Mon': 6})
+(a1) cut data: reports 623, market-reports compared 22075, differing 0, present in one only 0
+     set ups 1659 close 3678
+(a1) full data: reports 623, market-reports compared 22075, differing 0, present in one only 0
+     set ups 1659 close 3678
+(a2) runs replayed 596 (2015-07-14..2026-12-08): new-main list / exit signals / previous report differing in 0
+workbook names not in MARKETS: ['$ DOLLAR INDEX']
+old code, both reports held: report_date kept per market: Counter({'2026-12-16': 40})
+(b) OLD code report 12-16 vs his 12/18 column: 99 of 120 cells equal; differing markets: [('australian_dollar', (68, 36, 1), (68, 36, 7)), ('canadian_dollar', (64, 36, 46), (63, 36, 46)), ('coffee', (94, 6, 7), (92, 8, 7)), ('copper', (95, 7, 0), (95, 7, 3)), ('cotton', (25, 76, 54), (34, 68, 54)), ('crude_oil', (100, 0, 0), (100, 0, 4)), ('dow', (96, 21, 12), (95, 3, 13)), ('heating_oil', (100, 44, 0), (100, 44, 2)), ('lumber', (72, 28, 51), (68, 33, 51)), ('sp500', (22, 72, 100), (24, 65, 87)), ('silver', (100, 6, 0), (99, 6, 6)), ('soybean_oil', (99, 3, 4), (99, 3, 6)), ('unleaded_gas', (42, 78, 16), (42, 78, 21))]
+(b) NEW code report 12-16 vs his 12/18 column: 117 of 120 cells equal; differing markets: [('dow', (95, 3, 12), (95, 3, 13)), ('lumber', (72, 28, 51), (68, 33, 51))]
+(b) NEW code report 12-14 (12-16 also held) vs his 12/16 column: 117 of 120 cells equal; differing markets: [('dow', (100, 19, 5), (100, 0, 5)), ('lumber', (74, 27, 36), (71, 31, 36))]
+(b) NEW code report 12-08 vs his 12/11 column: 115 of 120 cells equal; differing markets: [('dow', (78, 43, 0), (85, 37, 0)), ('lumber', (76, 25, 31), (74, 27, 31)), ('russell', (11, 88, 48), (11, 88, 45))]
+OLD 12-16 set ups [('crude_oil', 'long'), ('dow', 'long'), ('orange_juice', 'long'), ('soybean_oil', 'long')] close [('copper', 'long'), ('lean_hogs', 'short'), ('platinum', 'long'), ('silver', 'long')]
+NEW 12-14 set ups [('crude_oil', 'long'), ('dow', 'long')] close [('copper', 'long'), ('live_cattle', 'long'), ('orange_juice', 'long'), ('platinum', 'long'), ('silver', 'long'), ('soybean_oil', 'long')]
+NEW 12-16 set ups [('crude_oil', 'long'), ('dow', 'long'), ('orange_juice', 'long')] close [('copper', 'long'), ('lean_hogs', 'short'), ('platinum', 'long'), ('silver', 'long'), ('soybean_oil', 'long')]
+what a recompute of report 12-16 changes vs the old code's rows:
+   australian_dollar (68, 36, 1, None, None) -> (68, 36, 7, None, None)
+   canadian_dollar (64, 36, 46, None, None) -> (63, 36, 46, None, None)
+   coffee (94, 6, 7, None, None) -> (92, 8, 7, None, None)
+   copper (95, 7, 0, None, 'long') -> (95, 7, 3, None, 'long')
+   cotton (25, 76, 54, None, None) -> (34, 68, 54, None, None)
+   crude_oil (100, 0, 0, 'long', None) -> (100, 0, 4, 'long', None)
+   dow (96, 21, 12, 'long', None) -> (95, 3, 12, 'long', None)
+   heating_oil (100, 44, 0, None, None) -> (100, 44, 2, None, None)
+   silver (100, 6, 0, None, 'long') -> (99, 6, 6, None, 'long')
+   soybean_oil (99, 3, 4, 'long', None) -> (99, 3, 6, None, 'long')
+   sp500 (22, 72, 100, None, None) -> (24, 65, 87, None, None)
+   unleaded_gas (42, 78, 16, None, None) -> (42, 78, 21, None, None)
+  alt differs lumber 2023-06-13 (71, 24, 83) (71, 23, 83)
+  alt differs lumber 2023-06-20 (54, 37, 93) (54, 36, 93)
+  alt differs lumber 2023-09-26 (100, 0, 50) (100, 0, 47)
+  alt differs lumber 2023-10-03 (96, 8, 33) (96, 8, 31)
+alternative (count each market's own rows): 4 of 22075 differ, flag changes 0
+(c) run 12-16 (report 12-14): new main, OLD ['crude_oil', 'dow'] NEW ['crude_oil', 'dow']
+(c) run 12-18 (report 12-16): new main, OLD (previous = report 12-08) ['crude_oil', 'dow', 'soybean_oil'] NEW (previous = report 12-14) ['orange_juice']
+    alert id 52 2026-12-16 crude_oil report 2026-12-14 failure day 2026-12-16: new code would check it: True
+    alert id 53 2026-12-16 dow report 2026-12-14 failure day 2026-12-16: new code would check it: True
+    alert id 58 2026-12-18 crude_oil report 2026-12-16 failure day 2026-12-16: new code would check it: False
+    alert id 59 2026-12-18 dow report 2026-12-16 failure day 2026-12-18: new code would check it: False
+    alert id 60 2026-12-18 soybean_oil report 2026-12-16 failure day 2026-12-17: new code would check it: False

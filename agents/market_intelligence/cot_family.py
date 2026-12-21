@@ -6,7 +6,9 @@ enters this repo — only the method and numbers we computed ourselves from publ
 WHAT RUNS
   cot_weekly  Fri 17:40 + 18:40 ET. CFTC legacy Futures-Only report -> the rebuilt COT index -> this week's set ups
               -> mi_cot_index_weekly, ONE paper-chat message (set ups, markets that left / reached neutral, the
-              Friday-confirmation alerts). Idempotent: one message per report week.
+              Friday-confirmation alerts). Idempotent: one message per REPORT. From the 2026-12-16 release the CFTC
+              publishes two reports a week (Wednesday: data as of Monday; Friday: data as of Wednesday); every report
+              is kept under its own date and the Wednesday one is picked up by cot_daily's catch-up.
   cot_daily   Mon-Fri 17:15 ET. For every market set up in the week KNOWN BEFORE today (no look-ahead): today's
               daily futures bar, the day's scheduled events, feed A (N1 news day closing against the crowd; C1 peers
               closing the crowd's way) -> mi_cot_alerts, ONE paper-chat message when there is an alert (silence
@@ -60,12 +62,14 @@ JOB_WEEKLY = "cot_weekly"
 JOB_DAILY = "cot_daily"
 EVT_WEEKLY = "cot_weekly"
 EVT_DAILY = "cot_daily"
+EVT_RECOMPUTE = "cot_index_recompute"      # the one-off repair (recompute_report_index); never a job run
 
 # ═══════════════════════════════════════════════════════════════════════════════════════════════
 # Frozen tables (provenance: ~/cmr_lab, copied 2026-11-15)
 # ═══════════════════════════════════════════════════════════════════════════════════════════════
 # key: (display name, CFTC legacy futures-only contract code(s) spliced oldest..newest, lookback L in weekly reports
-#       BACK from the current one, yfinance ticker, sector).
+#       BACK from the current one (counted in RELEASES since 2026-12-20: two a week from the 12-16 release; the values
+#       are unchanged), yfinance ticker, sector).
 # Codes: scripts/cot_index.py MAP (chosen by name, proven on the 12-month column). Lookbacks: data/lookback_final.csv
 # column L_weeks (fitted so the formula reproduces the unadjusted index sheet; 126 of 129 cells on 2026-11-08).
 # Tickers + sectors: scripts/markets.py. Oats is left out: the CFTC no longer reports it.
@@ -352,42 +356,58 @@ class CalendarRefused(CotError):
 
 
 # ═══════════════════════════════════════════════════════════════════════════════════════════════
-# The index (cot_index.py: series + index_at(weeks=L+1), calendar window, round half up)
+# The index (cot_index.py: series + index_at; window = the last L+1 RELEASES, round half up)
 # ═══════════════════════════════════════════════════════════════════════════════════════════════
 def tuesday_of(d: date) -> date:
-    """The Tuesday of d's week. A holiday week's report is dated Monday; normalising makes 'L weeks back' one thing."""
+    """The Tuesday of d's week. NOT a key for reports (2026-12-20: two reports a week share one Tuesday, and keying
+    on it dropped one of them). Still used for the day-count clocks that were defined on the report's week: the
+    Friday-confirmation window, a report's age, the first run's back-dated known_from, the exit signal's trail."""
     return d + timedelta(days=1 - d.weekday())
 
 
 def build_series(nets_by_code: dict[str, dict[date, tuple]], codes) -> dict[date, tuple]:
-    """{normalised Tuesday: (comm, lspec, sspec, report_date)} for one market. With several codes, a later code wins
-    from ITS first report on (the contract was replaced)."""
+    """{report date: (comm, lspec, sspec, report_date)} for one market, ascending by date: EVERY report is kept under
+    its own as-of date (operator 2026-12-20; two reports in one week are two entries). With several codes, a later
+    code wins from ITS first report on (the contract was replaced)."""
     out: dict[date, tuple] = {}
     for code in codes:
         rows = nets_by_code.get(code) or {}
         if not rows:
             continue
         first = min(rows)
-        out = {k: v for k, v in out.items() if v[3] < first}
+        out = {k: v for k, v in out.items() if k < first}
         for rd, (c, l, s) in rows.items():
-            out[tuesday_of(rd)] = (c, l, s, rd)
-    return out
+            out[rd] = (c, l, s, rd)
+    return dict(sorted(out.items()))
+
+
+def release_dates(nets_by_code: dict[str, dict[date, tuple]]) -> list[date]:
+    """Every report date the CFTC released, ascending: the union over all the codes held. This is the axis the
+    lookback is counted on (one step = one release, whatever its weekday)."""
+    return sorted({d for rows in nets_by_code.values() for d in rows})
 
 
 def _round_half_up(v: float) -> int:
     return int(math.floor(v + 0.5))
 
 
-def index_at(series: dict[date, tuple], asof: date, lookback: int) -> Optional[tuple]:
-    """(comm, lspec, sspec) index 0..100 at the report week `asof` (a normalised Tuesday), or None.
+def index_at(series: dict[date, tuple], asof: date, lookback: int,
+             releases: Optional[list[date]] = None) -> Optional[tuple]:
+    """(comm, lspec, sspec) index 0..100 at the report dated `asof` (its real as-of date), or None.
 
-    Window = the current report plus `lookback` weekly reports back, by CALENDAR on the normalised dates (dates later
-    than asof - 7*(lookback+1) days). Index = 100 * (net - min) / (max - min), rounded half up. A group whose window
-    is flat is None. A market whose history does not reach the start of the window returns None (never a silently
-    narrower window)."""
-    if asof not in series or not series:
+    Window = the current report plus the `lookback` RELEASES before it (operator 2026-12-20: "count its lookback in
+    releases"): the last lookback+1 dates of `releases` up to `asof`, whatever their weekdays. `releases` = every date
+    the CFTC released a report for (`release_dates`; left out = this market's own dates). A release this market has no
+    row for is simply absent from its window and does NOT pull an older report in; before 2026-12-14 there is exactly
+    one release a week, so this is the old calendar-week window. Index = 100 * (net - min) / (max - min), rounded half
+    up. A group whose window is flat is None. A market whose history does not reach the start of the window returns
+    None (never a silently narrower window)."""
+    if not series or asof not in series:
         return None
-    start = asof - timedelta(days=7 * lookback)
+    rel = [d for d in (sorted(releases) if releases is not None else sorted(series)) if d <= asof]
+    if not rel or rel[-1] != asof or len(rel) <= lookback:
+        return None
+    start = rel[-(lookback + 1)]
     if min(series) > start:
         return None
     win = [v for d, v in series.items() if start <= d <= asof]
@@ -443,12 +463,14 @@ def classify(market: str, comm, lspec, sspec) -> tuple[Optional[str], Optional[s
 
 
 def index_table(nets_by_code: dict, weeks: list[date]) -> dict[date, dict[str, dict]]:
-    """{week: {market: {comm, lspec, sspec, setup, close_setup, report_date}}} for every market with an index."""
+    """{report date: {market: {comm, lspec, sspec, setup, close_setup, report_date}}} for every market with an index.
+    `weeks` = the report dates wanted (real as-of dates). The lookback is counted on every release held."""
     out: dict[date, dict[str, dict]] = {w: {} for w in weeks}
+    releases = release_dates(nets_by_code)
     for m, (_n, codes, look, _t, _s) in MARKETS.items():
         ser = build_series(nets_by_code, codes)
         for w in weeks:
-            ix = index_at(ser, w, look)
+            ix = index_at(ser, w, look, releases)
             if ix is None or ix[0] is None:
                 continue
             setup, close = classify(m, *ix)
@@ -466,8 +488,10 @@ def _neutral(market: str, direction: str, r: dict) -> bool:
 
 
 def exit_signals(table: dict[date, dict[str, dict]], weeks: list[date]) -> list[dict]:
-    """Markets that LEFT a main set up this week, or whose index reached neutral this week for the first time since
-    their last main set up (within TRAIL_WEEKS). `weeks` ascending, the last one is this week."""
+    """Markets that LEFT a main set up in this report (main in the report before it, not now), or whose index reached
+    neutral in this report for the first time since their last main set up. `weeks` = report dates ascending, the last
+    one is this report; the caller bounds how far back it reaches (ensure_week: TRAIL_WEEKS calendar weeks, every
+    report in them)."""
     if len(weeks) < 2:
         return []
     cur_w, prev_w = weeks[-1], weeks[-2]
@@ -478,7 +502,7 @@ def exit_signals(table: dict[date, dict[str, dict]], weeks: list[date]) -> list[
         direction = prev["setup"] if left else None
         neutral = False
         last = None
-        for w in reversed(weeks[:-1][-TRAIL_WEEKS:]):
+        for w in reversed(weeks[:-1]):
             r = table[w].get(m)
             if r and r["setup"]:
                 last = w
@@ -578,9 +602,11 @@ def detect(market: str, direction: str, feat: Optional[dict], events: list[str],
 def friday_confirmation(market: str, direction: str, bars: list[tuple], report_date: date, release_day: date,
                         events_by_day: dict[date, list[str]], z_by_day: dict[date, dict[str, float]],
                         minutes: Optional[list[tuple]] = None) -> Optional[dict]:
-    """A set up that COMPLETED in this report: was there a live failure day (N1 or C1) from the Wednesday after the
-    report Tuesday through the release day? The LAST such day whose stop has not already been closed through.
-    None when there is none (a failure already stopped out is not an alert)."""
+    """A set up that COMPLETED in this report: was there a live failure day (N1 or C1) from the Wednesday of the
+    report's week through the release day? The LAST such day whose stop has not already been closed through.
+    None when there is none (a failure already stopped out is not an alert). The window start is unchanged by the
+    2026-12-20 two-reports fix (SSoT, decisions for the operator): a Monday report released Wednesday checks that
+    Wednesday only; a Wednesday report released Friday checks Wednesday to Friday."""
     sg = crowd_sign(direction)
     start = tuesday_of(report_date) + timedelta(days=1)
     live = None
@@ -1802,7 +1828,7 @@ def _event_words(events: list[str]) -> str:
 
 def format_weekly_message(report_date: date, rows: dict[str, dict], prev: dict[str, dict], exits: list[dict],
                           friday: list[dict], entry_label: str, notes: list[str]) -> str:
-    """The ONE weekly message. `rows` / `prev`: this and last week's {market: index row}."""
+    """The ONE message of a report. `rows` / `prev`: this report's and the previous report's {market: index row}."""
     from agents.market_intelligence.constants import mode_prefix
     main = sorted((m for m, r in rows.items() if r["setup"]), key=lambda m: (rows[m]["setup"], m))
     close = sorted((m for m, r in rows.items() if r["close_setup"]), key=lambda m: (rows[m]["close_setup"], m))
@@ -2117,6 +2143,11 @@ _COT_INDEX_UPSERT_SQL = """
         comm_net = EXCLUDED.comm_net, lspec_net = EXCLUDED.lspec_net, sspec_net = EXCLUDED.sspec_net,
         lookback_weeks = EXCLUDED.lookback_weeks
 """
+# ORDER BY: a read with no order is not deterministic, and every report must land in the series under its own date.
+_COT_NETS_LOAD_SQL = ("SELECT code, report_date, comm_net, lspec_net, sspec_net FROM mi_cot_nets_weekly "
+                      "ORDER BY code, report_date")
+_COT_INDEX_ROWS_SQL = ("SELECT market, comm, lspec, sspec, setup, close_setup, comm_net, lspec_net, sspec_net, "
+                       "lookback_weeks FROM mi_cot_index_weekly WHERE report_date = $1 ORDER BY market")
 _COT_WEEK_SENT_SQL = "UPDATE mi_cot_weeks SET message_sent_at = NOW() WHERE report_date = $1"
 # No look-ahead: the week a day may use is the latest one KNOWN BEFORE that day.
 _COT_KNOWN_WEEK_SQL = "SELECT MAX(report_date) FROM mi_cot_weeks WHERE known_from < $1"
@@ -2216,7 +2247,7 @@ class Io:
     async def load_nets(self) -> dict[str, dict[date, tuple]]:
         pool = await self._pool()
         async with pool.acquire() as conn:
-            rows = await conn.fetch("SELECT code, report_date, comm_net, lspec_net, sspec_net FROM mi_cot_nets_weekly")
+            rows = await conn.fetch(_COT_NETS_LOAD_SQL)
         out: dict[str, dict[date, tuple]] = {}
         for r in rows:
             out.setdefault(r["code"], {})[r["report_date"]] = (r["comm_net"], r["lspec_net"], r["sspec_net"])
@@ -2236,9 +2267,32 @@ class Io:
                                     "ORDER BY report_date DESC LIMIT 1")
         return dict(r) if r else None
 
-    async def store_week(self, report_date: date, known_from: date, rows: dict[str, dict]) -> None:
-        vals = [(report_date, m, r["comm"], r["lspec"], r["sspec"], r["setup"], r["close_setup"], *r["nets"],
+    @staticmethod
+    def _index_vals(report_date: date, rows: dict[str, dict]) -> list[tuple]:
+        # lookback_weeks keeps its column name; since 2026-12-20 the number is counted in RELEASES (same values)
+        return [(report_date, m, r["comm"], r["lspec"], r["sspec"], r["setup"], r["close_setup"], *r["nets"],
                  r["lookback"]) for m, r in rows.items()]
+
+    async def index_rows(self, report_date: date) -> dict[str, dict]:
+        """The stored index rows of one report: {market: row}."""
+        pool = await self._pool()
+        async with pool.acquire() as conn:
+            rows = await conn.fetch(_COT_INDEX_ROWS_SQL, report_date)
+        return {r["market"]: dict(r) for r in rows}
+
+    async def upsert_index(self, report_date: date, rows: dict[str, dict]) -> None:
+        """Rewrite one stored report's index rows and NOTHING else (recompute_report_index): mi_cot_weeks (known_from,
+        message_sent_at), the alert rows and Telegram are not touched."""
+        vals = self._index_vals(report_date, rows)
+        if not vals:
+            return
+        pool = await self._pool()
+        async with pool.acquire() as conn:
+            async with conn.transaction():
+                await conn.executemany(_COT_INDEX_UPSERT_SQL, vals)
+
+    async def store_week(self, report_date: date, known_from: date, rows: dict[str, dict]) -> None:
+        vals = self._index_vals(report_date, rows)
         pool = await self._pool()
         async with pool.acquire() as conn:
             async with conn.transaction():
@@ -2679,8 +2733,9 @@ def no_price_data(markets, bars: dict[str, list[tuple]]) -> list[str]:
 
 
 async def ensure_week(io: Io, today: date, calendar_error=_READ_IT, fx_ok: bool = True) -> dict:
-    """Fetch the CFTC report, and when it holds a week not yet messaged: compute, store, run the Friday check, send
-    the ONE weekly message. Returns a summary; raises CotError when the data could not be fetched or the send failed.
+    """Fetch the CFTC report, and when it holds a REPORT not yet messaged: compute, store, run the Friday check, send
+    that report's ONE message (two reports a week from 2026-12-16: each is its own report, compared with the one
+    immediately before it). Returns a summary; raises CotError when the data could not be fetched or the send failed.
     `calendar_error`: the outcome of THIS run's read of this week's calendar (None = read fine, a string = it failed);
     left out, the Friday check makes that read itself when it needs it (cot_weekly). `fx_ok=False`: FXEmpire refused
     a request earlier in this run (no further request is sent to it)."""
@@ -2701,17 +2756,19 @@ async def ensure_week(io: Io, today: date, calendar_error=_READ_IT, fx_ok: bool 
     if latest and latest["report_date"] >= report and latest["message_sent_at"] is not None:
         return {**res, "status": "no new report"}
 
-    cur_w = tuesday_of(report)
-    weeks = [cur_w - timedelta(days=7 * i) for i in range(TRAIL_WEEKS + 1)][::-1]
+    cur_w = tuesday_of(report)          # the report's WEEK: the day-count clocks below only, never a key for a report
+    # Every report of the last TRAIL_WEEKS calendar weeks, under its real date (two a week from 2026-12-14).
+    weeks = [d for d in release_dates(cache) if tuesday_of(d) >= cur_w - timedelta(days=7 * TRAIL_WEEKS)]
     table = index_table(cache, weeks)
-    rows = table[cur_w]
+    rows = table[report]
     if not rows:
         raise CotError(f"no market has an index for the {report} report (history too short?)")
+    # The report IMMEDIATELY before this one (the Monday report for a Wednesday one), not last week's.
     prev_w = next((w for w in reversed(weeks[:-1]) if table[w]), None)
     prev = table[prev_w] if prev_w else {}
     if latest is None and prev:
-        # First run: the previous week is stored too, known from its scheduled Friday release, so the daily job has a
-        # week it may use before this one becomes usable.
+        # First run: the previous report is stored too, known from the Friday of its week, so the daily job has a
+        # report it may use before this one becomes usable.
         prd = next(iter(prev.values()))["report_date"]
         await io.store_week(prd, tuesday_of(prd) + timedelta(days=3), prev)
     age = (today - cur_w).days
@@ -2729,7 +2786,7 @@ async def ensure_week(io: Io, today: date, calendar_error=_READ_IT, fx_ok: bool 
     first_seen = latest["known_from"] if latest and latest["report_date"] == report else known_from
     missing = sorted(set(MARKETS) - set(rows))
 
-    # ── Friday confirmation: a MAIN set up that was not main last week ──
+    # ── Friday confirmation: a MAIN set up that was not main in the report before this one ──
     new_main = [m for m, r in rows.items() if r["setup"] and (prev.get(m) or {}).get("setup") != r["setup"]]
     friday, errors = [], {}
     mins_res: dict = {}       # a failed minute pull keeps the daily close; recorded, not a price-read failure
@@ -2810,6 +2867,39 @@ async def ensure_week(io: Io, today: date, calendar_error=_READ_IT, fx_ok: bool 
             "errors": errors, "missing": missing, "calendar_error": cal_err, "no_price_data": dead,
             "minute_errors": mins_res.get("minute_errors", {}),
             **({"calendar_backfill": backfill} if backfill else {})}
+
+
+_INDEX_FIELDS = ("comm", "lspec", "sspec", "setup", "close_setup", "comm_net", "lspec_net", "sspec_net", "lookback_weeks")
+
+
+async def recompute_report_index(io: Io, report: date, write: bool = False) -> dict:
+    """ONE-OFF repair (2026-12-20): recompute the stored index rows of ONE already-stored report from the nets held,
+    with the current code. Reads only the database (no CFTC request, no price read, no message). `write=False` (the
+    default) changes nothing and returns what WOULD change. `write=True` upserts that report's mi_cot_index_weekly rows
+    and nothing else. Idempotent: a second run finds nothing to change. A report with no stored rows is refused (this
+    never creates a report: storing one is ensure_week's job, with its known_from). A stored market the recompute
+    gives no index is left as it is and named."""
+    before = await io.index_rows(report)
+    if not before:
+        raise CotError(f"no index row is stored for report {report}: nothing to recompute")
+    after = index_table(await io.load_nets(), [report])[report]
+    if not after:
+        raise CotError(f"no market has an index for the {report} report from the nets held")
+    new = {m: {"comm": r["comm"], "lspec": r["lspec"], "sspec": r["sspec"], "setup": r["setup"],
+               "close_setup": r["close_setup"], "comm_net": r["nets"][0], "lspec_net": r["nets"][1],
+               "sspec_net": r["nets"][2], "lookback_weeks": r["lookback"]} for m, r in after.items()}
+    changes = [{"market": m, "before": ({k: before[m].get(k) for k in _INDEX_FIELDS} if m in before else None),
+                "after": new[m]} for m in sorted(new)
+               if m not in before or any(before[m].get(k) != new[m][k] for k in _INDEX_FIELDS)]
+    res = {"report_date": report, "stored_markets": len(before), "recomputed_markets": len(new), "changes": changes,
+           "left_alone": sorted(set(before) - set(new)), "written": False}
+    if write and changes:
+        await io.upsert_index(report, {c["market"]: after[c["market"]] for c in changes})
+        res["written"] = True
+        await io.audit(EVT_RECOMPUTE, f"recompute of report {report}: {len(changes)} index row(s) rewritten",
+                       {"recompute": report.isoformat(), "changes": [
+                           {"market": c["market"], "before": c["before"], "after": c["after"]} for c in changes]})
+    return res
 
 
 # ═══════════════════════════════════════════════════════════════════════════════════════════════
