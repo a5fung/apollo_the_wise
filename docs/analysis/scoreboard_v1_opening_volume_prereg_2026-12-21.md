@@ -60,5 +60,5 @@
 - **The whole-pool lean is not established either:** 2020 is 96% of the fit rows (14,860 of 15,547). Without 2020 Q2 it reads +0.133 [-0.048, +0.341], and
   outside 2020 FAST is worse. It clears 0 only in the top third of opening gap and of daily range.
 - **What it says about the frame:** one trade (SOL) and one year (2020) carry it, so it cannot separate a decent rule from luck. The same store holds
-  106,934 more candidate rows on 1,063 other days 2017-22 that no scoreboard row has used; using them needs his word (his 11-29 one-frame ruling).
+  57,181 more candidate rows of this breakout definition on 1,063 other days 2017-22 (106,934 with both definitions in the file) that no scoreboard row has used; using them needs his word (his 11-29 one-frame ruling).
 - Data note: AMTD and SVC minute prices sit 5-60x off their daily prices (22 flagged rows incl. large gaps); dropping them changes nothing.

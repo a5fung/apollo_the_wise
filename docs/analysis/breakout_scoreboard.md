@@ -11,7 +11,7 @@ does not run. Gate: `scripts/check_analysis_doc.py` check 4.
 **The frame (fixed):** Qullamaggie's 236 stream calls, 2017-21, replayed from stored minute and daily bars on the
 first-replay account (`tests/705_qm_replay_his_calls.md`, Apollo `docs/analysis/cb_qm_replay_prereg_2026-10-23.md`). n = 236 calls,
 174 filled. Unit: mean R per filled trade and the account multiple, same account settings on every row.
-**The wide frame (from 2026-12-21):** every candidate breakout 2017-03-02 .. 2021-12-31 in `cb702_pre_v2`, about 130,000 rows on about 1,218 days, same entry, stop,
+**The wide frame (from 2026-12-21):** every candidate breakout 2017-03-02 .. 2021-12-31 in `cb702_pre_v2`, 80,930 rows on 1,218 days, same entry, stop,
 exit and account. Build on 2017-20, check once on 2021. Every row also reports how many of his 236 calls it keeps. The sealed 2025-26 data stays shut
 until he rules on a trigger for this frame.
 Layers: **selection** (which names), **entry** (buy point + stop), **exit** (sells). A row names the ONE layer it swaps.

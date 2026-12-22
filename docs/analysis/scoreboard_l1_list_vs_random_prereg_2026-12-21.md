@@ -10,7 +10,11 @@ His ruling: asked *"Shall I replace the one-test-set rule with this wider set an
 
 ## Method and population
 - **Population:** every candidate row of `cb702_pre_v2/out/candidates_tl_com.tsv` with a breakout day 2017-03-02 .. 2021-12-31, walkable (minutes fetched,
-  no identity break). About 130,000 rows on about 1,218 days. The one 2022 day is left out.
+  no identity break): 80,930 rows on 1,218 days, 57,096 of them on the 1,062 other days. The one 2022 day is left out.
+  **Corrected before any outcome was read (2026-12-21):** the first text said about 130,000 rows. The file holds two breakout definitions (`K` = `tl` and `com`);
+  row 0 and its control use `tl` only, and so does this row. The bars and the reads are unchanged.
+- **LIST by year (rows / days / LIST names a day):** 2017 6,260 / 211 / 5.8 · 2018 8,743 / 251 / 7.2 · 2019 12,317 / 252 / 7.6 · 2020 29,978 / 252 / 36.6 · 2021 23,632 / 252 / 27.7.
+- **Parity:** passed, 23,834 call-day rows equal on all 11 fields. Eight days have under 300 sessions of history (none under 252); they stay in and are counted.
 - **Three day sets, always reported apart:** his 156 call days (already read by rows 0, S1 and V1: not new); the OTHER days 2017-20 (deciding); the other days 2021.
 - **LIST** = on our list the night before (`breakout_v1.5-narrow`), narrow, walkable. **REST** = every other walkable candidate row of that day.
 - **Entry, stop, exit, account:** row 0's, imported (`walk_event` ORH5, `p33_s3_t10`, `simulate` primary). `cb702/` is never opened (the driver raises).
