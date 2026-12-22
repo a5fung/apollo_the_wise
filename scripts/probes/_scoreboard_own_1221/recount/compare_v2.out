@@ -1,0 +1,45 @@
+
+== u walk fills 16385 mine 16385 both 16385 walk only 0 mine only 0
+out                       blocked_ticker  cancelled  dead  filled  mismatch  noOR  nobreak  nomin  refused_chase  refused_width  unfilled_eod
+u_outcome                                                                                                                                    
+NA/minute_daily_mismatch               0          0     0       0        55     0        0      0              0              0             0
+NA/no_rows                             0          0     0       0         0     0        0     57              0              0             0
+abstain                                1          0  4166       0         0    25        0      0              0              0             0
+blocked_ticker                     13887          0     0       0         0     0        0      0              0              0             0
+cancelled                              0         70     0       0         0     0        0      0              0              0           369
+chase_capped                           0          0     0       0         0     0        0      0           1198              0             0
+filled                                 0          0     0   16349         0     0        0      0              0              0             0
+filled_degenerate                      0          0     0      11         0     0        0      0              0              0             0
+never_placed                           0          0     4       0         0     0     3162      0              0              0             0
+skipped_at_seat                        0          0     0       0         0     0        0      0              0            327             0
+sold_after_fill                        0          0     0       5         0     0        0      0              0              0             0
+stopped_in_fill_minute                 0          0     0      20         0     0        0      0              0              0             0
+level 1.0 fillmin 0.9999389685688129 fill 0.9999389685688129 placed_stop 1.0 stop 0.9993286542569423 free 1.0 status 1.0
+cut R within .02: 16385 of 16385  uncut 16385
+sum of diffs 0.0
+no mismatches
+fill-minute differs:                E ticker  split_ratio   sc  u_level  level  u_seat_m  seat  u_fill_minute    fm  u_fill   fill  u_placed_stop    ps  u_stop  stop u_cut_status cut_status u_free_date        free  u_cut_rs_2c      cut2
+1298  2017-07-05   MRAM          1.0  1.0    22.35  22.35      87.0  87.0           87.0  88.0   22.55  22.53           20.4  20.4    20.4  20.4      stopped    stopped  2017-07-19  2017-07-19      0.22906  0.232479
+10 best within .02: 10
+150 random (seed 99) within .02: 150
+
+== s walk fills 1094 mine 1094 both 1094 walk only 0 mine only 0
+out                       blocked_ticker  cancelled  dead  filled   held  mismatch  noOR  nobreak  nomin  refused_chase  refused_width  unfilled_eod
+s_outcome                                                                                                                                           
+NA/minute_daily_mismatch               0          0     0       0      0        55     0        0      0              0              0             0
+NA/no_rows                             0          0     0       0      0         0     0        0     57              0              0             0
+abstain                                0          0  4166       0   1245         0    25        0      0              0              0             0
+blocked_ticker                        71          0     0       0      0         0     0        0      0              0              0             0
+cancelled                              0          9     0       0      0         0     0        0      0              0              0            21
+chase_capped                           0          0     0       0      0         0     0        0      0            278              0             0
+filled                                 0          0     0    1091      0         0     0        0      0              0              0             0
+missed_by_slots                        0          0     0       0  29424         0     0        0      0              0              0             0
+never_placed                           0          0     4       0      0         0     0     3162      0              0              0             0
+skipped_at_seat                        0          0     0       0      0         0     0        0      0              0             95             0
+stopped_in_fill_minute                 0          0     0       3      0         0     0        0      0              0              0             0
+level 1.0 fillmin 1.0 fill 1.0 placed_stop 1.0 stop 1.0 free 1.0 status 1.0
+cut R within .02: 1094 of 1094  uncut 1094
+sum of diffs 0.0
+no mismatches
+fill-minute differs: none
+10 best within .02: 10

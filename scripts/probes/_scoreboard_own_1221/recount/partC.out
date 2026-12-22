@@ -1,0 +1,30 @@
+u raw_factor==raw/adj True  cost==4 raw cents 16385 of 16385  raw!=adj on 1891
+  raw $ risk per share: pct [0.059 0.15  0.3   0.6   2.3  ]  unit<=5c 132  <=10c 786  mean R of unit<=10c -0.12  rest 0.084 raw price<3: 349
+  held sessions median 1.0 p75 4.0 p90 14.0 max 88.0 mean 4.44  same-day exits 0.297
+  reach {} {}
+  $ volume in the fill minute: p5/25/50 [ 4398. 22720. 73803.]  <$20k 0.228  <$100k 0.569
+  mean R where fill-minute $vol <20k -0.011 >=20k 0.1
+  fill vs level: below 1827 at 4614 above 9944
+  mean R by that {'size': {-1.0: 1827, 0.0: 4614, 1.0: 9944}, 'mean': {-1.0: 0.11, 0.0: 0.022, 1.0: 0.092}}
+  adverse_stop days 6 mean R of them -1.7155059291924009
+  status {'stopped': 8824, 'stopped_day0': 4824, 'trailed': 1990, 'time_exit': 703, 'stopped_in_fill_minute': 20, 'filled_degenerate': 11, 'degraded': 8, 'sold_after_fill': 5} fwd_end {'full': 16042, 'bars_end': 259, 'hole': 84} immature 7 cut!=uncut 1
+s raw_factor==raw/adj True  cost==4 raw cents 1094 of 1094  raw!=adj on 164
+  raw $ risk per share: pct [0.05  0.13  0.27  0.575 2.364]  unit<=5c 15  <=10c 73  mean R of unit<=10c 0.818  rest 0.0 raw price<3: 22
+  held sessions median 1.0 p75 3.0 p90 12.0 max 68.0 mean 3.85  same-day exits 0.384
+  reach {} {}
+  $ volume in the fill minute: p5/25/50 [  5402.  35012. 129058.]  <$20k 0.154  <$100k 0.45
+  mean R where fill-minute $vol <20k -0.239 >=20k 0.108
+  fill vs level: below 84 at 306 above 704
+  mean R by that {'size': {-1.0: 84, 0.0: 306, 1.0: 704}, 'mean': {-1.0: 0.278, 0.0: 0.277, 1.0: -0.069}}
+  adverse_stop days 1 mean R of them -3.5517241379310733
+  status {'stopped': 535, 'stopped_day0': 417, 'trailed': 113, 'time_exit': 26, 'stopped_in_fill_minute': 3} fwd_end {'full': 1066, 'bars_end': 24, 'hole': 4} immature 0 cut!=uncut 0
+
+slot occupancy: max per day {5: 936, 3: 10, 1: 6, 2: 6, 4: 6, 0: 1}  over five []  minute share full 0.9398444228744857  held-but-not-full or rank breaks 0 []
+open positions carried into the day: mean 4.17 Counter({5: 475, 4: 291, 3: 120, 2: 52, 1: 18, 0: 9})
+seat minutes {'count': 1124.0, 'mean': 51.8, 'std': 83.9, 'min': 6.0, '25%': 6.0, '50%': 10.0, '75%': 53.2, 'max': 384.0}  seats at 09:36 0.347
+days with a seat 483 of 965
+
+guard: overlapping fills 0  blocks 13887  blocks with no open earlier fill 0 []
+break-days inside an open position of the same name 13887  position-days held overnight 72717  blocks per fill 0.85
+blocking positions 6180 max blocks by one position {('DNLI', '2020-09-10'): 21, ('DDOG', '2020-04-24'): 20, ('NXH', '2020-05-06'): 19, ('XYZ', '2020-05-04'): 19}
+blocks by year {'2017': 1211, '2018': 2029, '2019': 2104, '2020': 8543}

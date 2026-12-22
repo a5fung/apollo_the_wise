@@ -1,0 +1,11 @@
+2017 3689 1588 239
+2018 9602 4079 557
+2019 15765 6743 825
+2020 39706 16424 1094
+u [('filled', 16424), ('blocked_ticker', 13916), ('dead', 4184), ('nobreak', 3166), ('refused_chase', 1167), ('unfilled_eod', 369), ('refused_width', 328), ('cancelled', 70), ('nomin', 57), ('noOR', 25)]
+u 16424 mean cut2 0.0739
+s [('held', 30703), ('dead', 4184), ('nobreak', 3166), ('filled', 1094), ('refused_chase', 277), ('refused_width', 101), ('blocked_ticker', 71), ('nomin', 57), ('noOR', 25), ('unfilled_eod', 20), ('cancelled', 8)]
+s 1094 mean cut2 0.0559
+alone [('filled', 28809), ('dead', 4184), ('nobreak', 3166), ('refused_chase', 2160), ('unfilled_eod', 661), ('refused_width', 502), ('cancelled', 142), ('nomin', 57), ('noOR', 25)]
+alone 28809 mean cut2 0.0241
+6ae4ea64449a6aaa35b1026e23d8370846f3dbd1  /private/tmp/claude-501/-Users-alvinfung-apollo-the-wise/d30e3944-e07e-4b44-97de-010acba78d0b/scratchpad/recount/mine_v1.pkl

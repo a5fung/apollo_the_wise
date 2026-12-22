@@ -1,0 +1,74 @@
+REGISTERED READ, 2017-20
+days 965 rows 39706 minutes {'ok': 39458, 'minute_daily_mismatch': 55, 'no_rows': 57, 'rescaled': 136}
+
+=== Every name on its own ===
+outcomes: {'filled': 16349, 'blocked_ticker': 13887, 'abstain': 4192, 'never_placed': 3166, 'chase_capped': 1198, 'cancelled': 439, 'skipped_at_seat': 327, 'no_rows': 57, 'minute_daily_mismatch': 55, 'stopped_in_fill_minute': 20, 'filled_degenerate': 11, 'sold_after_fill': 5}
+ALL (primary number)               n  16385  mean +0.074  win 36%  5R+ 4.1%  10R+ 1.7%  best +124.7  w/o best +0.067  w/o best 3 +0.053  95% [-0.086, +0.249]
+  2017                             n   1583  mean -0.047  win 38%  5R+ 3.9%  10R+ 1.3%  best +26.3  w/o best -0.063  w/o best 3 -0.089  95% [-0.176, +0.080]
+  2018                             n   2483  mean -0.161  win 36%  5R+ 2.5%  10R+ 1.0%  best +63.7  w/o best -0.186  w/o best 3 -0.208  95% [-0.352, +0.038]
+  2019                             n   2661  mean -0.131  win 36%  5R+ 3.3%  10R+ 1.4%  best +30.7  w/o best -0.142  w/o best 3 -0.162  95% [-0.317, +0.053]
+  2020                             n   9658  mean +0.211  win 37%  5R+ 4.7%  10R+ 2.1%  best +124.7  w/o best +0.198  w/o best 3 +0.174  95% [-0.025, +0.510]
+  every year weighted equally: -0.032
+  beside: 0 cents                  n  16385  mean +0.188  win 38%  5R+ 4.2%  10R+ 1.8%  best +125.1  w/o best +0.180  w/o best 3 +0.166
+  beside: through identity breaks  n  16385  mean +0.073  win 36%  5R+ 4.1%  10R+ 1.7%  best +124.7  w/o best +0.065  w/o best 3 +0.051
+  beside: over the fill's own risk n  16374  mean +0.072  win 37%  5R+ 3.9%  10R+ 1.6%  best +113.5  w/o best +0.066  w/o best 3 +0.052
+  beside: closed trades only       n  16378  mean +0.072  win 36%  5R+ 4.1%  10R+ 1.7%  best +124.7  w/o best +0.065  w/o best 3 +0.050
+  beside: % of account per trade   n  16385  mean +0.067  win 36%  5R+ 1.9%  10R+ 0.6%  best +110.9  w/o best +0.060  w/o best 3 +0.050
+  exits: {'stop': 7810, 'day0_stop': 4183, 'trail': 1991, 'stop_gap': 1014, 'cut': 703, 'day0_gap': 641, 'stopped_in_fill_minute': 20, 'filled_degenerate': 11, 'mark': 7, 'sold_after_fill': 5}
+  best trade: TIGR 2020-12-22 +124.7; ten best hold 7% of all gains
+  smallest gain a half-and-half selection rule could show: 0.077 (interval clears zero half the time), 0.110 (8 times in 10)
+
+=== The paper book: 5 slots ===
+outcomes: {'missed_by_slots': 29424, 'abstain': 5436, 'never_placed': 3166, 'filled': 1091, 'chase_capped': 278, 'skipped_at_seat': 95, 'blocked_ticker': 71, 'no_rows': 57, 'minute_daily_mismatch': 55, 'cancelled': 30, 'stopped_in_fill_minute': 3}
+ALL (primary number)               n   1094  mean +0.055  win 35%  5R+ 3.5%  10R+ 1.8%  best +105.5  w/o best -0.042  w/o best 3 -0.132  95% [-0.302, +0.617]
+  2017                             n    238  mean -0.118  win 42%  5R+ 2.9%  10R+ 1.3%  best +17.9  w/o best -0.194  w/o best 3 -0.297  95% [-0.397, +0.148]
+  2018                             n    321  mean -0.285  win 30%  5R+ 1.9%  10R+ 1.2%  best +24.7  w/o best -0.363  w/o best 3 -0.467  95% [-0.607, +0.273]
+  2019                             n    266  mean -0.058  win 37%  5R+ 3.8%  10R+ 1.9%  best +16.1  w/o best -0.118  w/o best 3 -0.227  95% [-0.336, +0.381]
+  2020                             n    269  mean +0.724  win 33%  5R+ 5.6%  10R+ 3.0%  best +105.5  w/o best +0.333  w/o best 3 -0.036  95% [-0.465, +2.891]
+  every year weighted equally: +0.066
+  beside: 0 cents                  n   1094  mean +0.179  win 36%  5R+ 3.6%  10R+ 1.9%  best +105.9  w/o best +0.082  w/o best 3 -0.008
+  beside: through identity breaks  n   1094  mean +0.055  win 35%  5R+ 3.5%  10R+ 1.8%  best +105.5  w/o best -0.042  w/o best 3 -0.132
+  beside: over the fill's own risk n   1094  mean +0.059  win 35%  5R+ 3.3%  10R+ 1.7%  best +105.5  w/o best -0.037  w/o best 3 -0.121
+  beside: closed trades only       n   1094  mean +0.055  win 35%  5R+ 3.5%  10R+ 1.8%  best +105.5  w/o best -0.042  w/o best 3 -0.132
+  beside: % of account per trade   n   1094  mean +0.031  win 35%  5R+ 1.6%  10R+ 0.4%  best +81.2  w/o best -0.043  w/o best 3 -0.092
+  exits: {'stop': 482, 'day0_stop': 382, 'trail': 113, 'stop_gap': 53, 'day0_gap': 35, 'cut': 26, 'stopped_in_fill_minute': 3}
+  best trade: MARA 2020-11-17 +105.5; ten best hold 37% of all gains
+  smallest gain a half-and-half selection rule could show: 0.786 (interval clears zero half the time), 1.123 (8 times in 10)
+  account 0.739x, deepest closed-trade drawdown 71%; without the best trade 0.503x, 71%
+  breaks that found no free slot: 30936
+
+=== Against the 11-01 replay of the first paper rules, 2017-20 ===
+filled there 2811, here 16385, both 498; same fill 173, same stop 491, same both 169
+  shared trades: there             n    498  mean +0.203  win 39%  5R+ 4.2%  10R+ 2.0%  best +60.3  w/o best +0.083  w/o best 3 -0.038
+  shared trades: here, own risk    n    498  mean +0.267  win 42%  5R+ 5.0%  10R+ 2.2%  best +62.3  w/o best +0.142  w/o best 3 +0.022
+  same fill and stop: there        n    169  mean +0.179  win 33%  5R+ 4.7%  10R+ 2.4%  best +30.9  w/o best -0.004  w/o best 3 -0.274
+  same fill and stop: here, own risk n    169  mean +0.187  win 34%  5R+ 4.7%  10R+ 2.4%  best +30.9  w/o best +0.004  w/o best 3 -0.266
+  only there: there                n   2313  mean -0.078  win 35%  5R+ 3.7%  10R+ 1.6%  best +52.9  w/o best -0.101  w/o best 3 -0.136
+  only here: here                  n  15887  mean +0.068  win 36%  5R+ 4.0%  10R+ 1.7%  best +124.7  w/o best +0.060  w/o best 3 +0.046
+  same fill and stop but R differs by more than 0.02: 8 [('ATTU', '2018-08-27'), ('DNR', '2018-07-09'), ('DQ', '2017-12-27'), ('JKS', '2019-05-30'), ('MZOR', '2017-04-20'), ('NOG', '2018-07-24'), ('RUN', '2018-05-30'), ('WLL', '2018-04-10')]
+bars: 12,005,007 rows / 12,532 tickers / 1635 sessions 2016-01-04..2022-06-30 (4s); 5,007 tickers have a missing session inside their span (211,391 holes)
+store A: loaded in 9s; {'raw_factor': 'pre_v2 daily_raw_close.csv.gz per bar (exact)', 'etv_tickers_typed': 92, 'etv_tickers_with_a_name': 90}
+
+=== Qullamaggie's calls 2017-20 at Apollo's level and rules (n = 170, 104 days) ===
+  not on the list            abstain                      3
+  not on the list            chase_capped                 1
+  not on the list            filled                       16
+  not on the list            never reached the level      1
+  not on the list            never_placed                 3
+  on the list, narrow        abstain                      9
+  on the list, narrow        chase_capped                 4
+  on the list, narrow        filled                       63
+  on the list, narrow        never reached the level      22
+  on the list, narrow        never_placed                 9
+  on the list, narrow        skipped_at_seat              3
+  on the list, not narrow    abstain                      2
+  on the list, not narrow    cancelled                    1
+  on the list, not narrow    chase_capped                 1
+  on the list, not narrow    filled                       22
+  on the list, not narrow    never reached the level      8
+  on the list, not narrow    never_placed                 2
+  not on the list                  n     16  mean +0.366  win 56%  5R+ 0.0%  10R+ 0.0%  best +4.9  w/o best +0.064  w/o best 3 -0.254
+  on the list, narrow              n     63  mean +0.943  win 49%  5R+ 7.9%  10R+ 4.8%  best +19.3  w/o best +0.647  w/o best 3 +0.123
+  on the list, not narrow          n     22  mean +3.320  win 64%  5R+ 13.6%  10R+ 4.5%  best +58.0  w/o best +0.715  w/o best 3 +0.232
+  all filled                       n    101  mean +1.370  win 53%  5R+ 7.9%  10R+ 4.0%  best +58.0  w/o best +0.803  w/o best 3 +0.436  95% [+0.176, +2.924]
+  best five: [('SOL', '2020-12-14', 58.0), ('NIO', '2020-09-29', 19.3), ('TSLA', '2020-05-29', 18.3), ('PDD', '2020-05-08', 14.5), ('APPS', '2020-09-15', 8.7)]

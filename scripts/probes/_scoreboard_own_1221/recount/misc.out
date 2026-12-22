@@ -1,0 +1,17 @@
+u by seat minute {'size': {Interval(0.0, 6.5, closed='right'): 1787, Interval(6.5, 10.5, closed='right'): 2047, Interval(10.5, 30.5, closed='right'): 4076, Interval(30.5, 90.5, closed='right'): 4059, Interval(90.5, 400.0, closed='right'): 4416}, 'mean': {Interval(0.0, 6.5, closed='right'): -0.049, Interval(6.5, 10.5, closed='right'): 0.315, Interval(10.5, 30.5, closed='right'): -0.063, Interval(30.5, 90.5, closed='right'): 0.2, Interval(90.5, 400.0, closed='right'): 0.024}}
+u by order kind {'size': {'limit': 10846, 'stop_limit': 5539}, 'mean': {'limit': 0.086, 'stop_limit': 0.051}}
+u sum R top3 / total 355.5 1218.3
+s by seat minute {'size': {Interval(0.0, 6.5, closed='right'): 376, Interval(6.5, 10.5, closed='right'): 170, Interval(10.5, 30.5, closed='right'): 182, Interval(30.5, 90.5, closed='right'): 178, Interval(90.5, 400.0, closed='right'): 188}, 'mean': {Interval(0.0, 6.5, closed='right'): 0.074, Interval(6.5, 10.5, closed='right'): -0.077, Interval(10.5, 30.5, closed='right'): 0.536, Interval(30.5, 90.5, closed='right'): -0.045, Interval(90.5, 400.0, closed='right'): -0.238}}
+s by order kind {'size': {'limit': 716, 'stop_limit': 378}, 'mean': {'limit': -0.001, 'stop_limit': 0.159}}
+s sum R top3 / total 204.2 59.7
+u mean at the slot book year mix -0.0372
+Nov-Dec 2020 fills: u 2128 0.899  u without them -0.0487  s 21 11.459  s without -0.1686
+stop distance % of level: median 2.33  weight 0.2w: median % acct 0.467
+ risk mult 1 share of s trades where it, not the 20% cap, sets size 0.005
+ risk mult 0.75 share of s trades where it, not the 20% cap, sets size 0.019
+ risk mult 0.5 share of s trades where it, not the 20% cap, sets size 0.069
+ risk mult 0.25 share of s trades where it, not the 20% cap, sets size 0.45
+first day realised drawdown reached {0.07: '2017-03-23', 0.12: '2017-05-04', 0.3: '2018-07-24', 0.5: '2018-12-11'}  slot trades bought while >=12% under the peak 953 of 1094
+his listed narrow calls, no guard: filled 63 mean 0.943 ex1 0.647 ex3 0.123
+ the 26 blocked: would fill 24 mean -0.663
+all guard-blocked rows: would fill 12335 mean -0.0427

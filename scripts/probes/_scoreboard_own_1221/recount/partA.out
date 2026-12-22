@@ -1,0 +1,71 @@
+rows 39706 E 2017-03-02 2020-12-31 dup 0
+
+===== u n 16385 nan R 0
+mean 0.0744  ex1 0.0667  ex3 0.0527  median -1.0351
+0c mean 0.1880 | uncut 2c 0.0725 | own-risk r_2c cut 0.0725
+win 36.48%  >=5 665 4.06%  >=10 284 1.73%
+E          2017       2018       2019       2020
+size  1583.0000  2483.0000  2661.0000  9658.0000
+mean    -0.0467    -0.1607    -0.1308     0.2112
+years equal -0.0318
+months with fills 46 of 46
+ seed 702 95% [-0.0861, 0.2485]  share<=0 0.205
+ seed 1 95% [-0.0878, 0.2466]  share<=0 0.228
+ seed 2 95% [-0.0891, 0.2374]  share<=0 0.208
+                E ticker  u_level  u_fill  u_placed_stop u_cut_status  u_cut_rs_2c
+38983  2020-12-22   TIGR    6.320   6.340           6.22      trailed   124.680000
+23481  2020-06-18   VXRT    2.420   2.435           2.37      trailed   118.266667
+38349  2020-12-16  AMRSQ    3.540   3.540           3.45      trailed   112.518519
+38589  2020-12-18    GME    3.988   3.985           3.79     degraded   111.734000
+35134  2020-11-16   MARA    2.440   2.465           2.33      trailed    96.969697
+
+===== s n 1094 nan R 0
+mean 0.0546  ex1 -0.0419  ex3 -0.1324  median -1.0571
+0c mean 0.1790 | uncut 2c 0.0546 | own-risk r_2c cut 0.0591
+win 35.10%  >=5 38 3.47%  >=10 20 1.83%
+E         2017      2018      2019      2020
+size  238.0000  321.0000  266.0000  269.0000
+mean   -0.1176   -0.2854   -0.0576    0.7237
+years equal 0.0658
+months with fills 46 of 46
+ seed 702 95% [-0.3023, 0.6169]  share<=0 0.426
+ seed 1 95% [-0.3135, 0.6453]  share<=0 0.455
+ seed 2 95% [-0.3026, 0.6324]  share<=0 0.434
+                E ticker  s_level  s_fill  s_placed_stop s_cut_status  s_cut_rs_2c
+35252  2020-11-17   MARA     2.60   2.600           2.50      trailed   105.533333
+34500  2020-11-05   PLUG    18.08  18.165          17.59      trailed    64.513605
+24795  2020-06-29    CTB    26.36  26.350          26.19      trailed    34.137255
+7842   2018-08-06    AYX    43.49  43.540          43.10      trailed    24.666667
+35126  2020-11-16   JMIA    15.00  15.230          14.44      trailed    23.630952
+cap binds share s 0.9954296160877514  mean pct acct per trade s  0.030809991600354372
+account all (0.7394769263645772, np.float64(-0.7109858589801945), '2017-03-02', '2020-11-17')
+account ex best (0.5030234321756267, np.float64(-0.7109858589801945), '2017-03-02', '2020-11-17') best ['2020-11-17', 'MARA', np.float64(0.8117948717948719)]
+      size       sum      mean
+E                             
+2017   238 -0.188743 -0.000793
+2018   321 -0.617212 -0.001923
+2019   266 -0.046838 -0.000176
+2020   269  1.189854  0.004423
+
+his calls 170 days 104
+on_list 146 narrow_file 110 narrow_gate 123
+narrow_gate           0    1
+on_list narrow_file         
+0       0            11   13
+1       0            36    0
+        1             0  110
+listed & narrow 110 in walk 88 absent 22  absent with high<=level 22
+u_outcome
+filled             39
+blocked_ticker     26
+never_placed        9
+abstain             9
+skipped_at_seat     3
+chase_capped        2
+u_reason
+-                             48
+block:ticker_open_position    26
+setup:stop_too_wide           12
+setup:chase_cap_exceeded       2
+u filled 39 mean 1.9315 win 0.564 ex1 1.4753 top [19.27, 18.26, 14.53] {'size': {'2017': 1, '2019': 1, '2020': 37}, 'mean': {'2017': -1.041, '2019': -1.222, '2020': 2.097}}
+s filled 4 mean -0.6899 win 0.250 ex1 -1.1548 top [0.7, -1.01, -1.14] {'size': {'2017': 1, '2020': 3}, 'mean': {'2017': -1.316, '2020': -0.481}}

@@ -1,0 +1,13 @@
+stop disagreements 11 {'filled_degenerate': 11}
+MRAM [[84.0, 22.05, 22.2984, 22.05, 22.2641, 13100.0], [85.0, 22.05, 22.3, 22.05, 22.25, 2700.0], [86.0, 22.236, 22.5, 22.236, 22.5, 10190.0], [87.0, 22.573, 22.593, 22.5475, 22.57, 4032.0], [88.0, 22.53, 22.53, 22.53, 22.53, 1070.0], [89.0, 22.51, 22.56, 22.51, 22.5199, 3743.0]]
+latest 22.5 python round 22.55 numpy round 22.54 22.545
+chase ties, every-name-alone rows flipped v1->v2 55 v1 mean R -1.154
+u book flipped 30 v1 mean R -1.344 sum -40.3
+s book flipped 5 v1 mean R 2.846 sum 14.2
+v1 u all 16366 / 16385 top10 10 random150 150
+v1 s all 1057 / 1094 top10 10  
+v2 u all 16385 / 16385 top10 10 random150 150
+v2 s all 1094 / 1094 top10 10  
+s later-session stop-outs 535 opened under the stop 53 | stall cuts 26
+u exits dated 2021: 274 sum R 2419.9 of 1218.3  top10 in 2021 7
+s exits dated 2021: 5 sum R 207.7 of 59.7  top10 in 2021 3

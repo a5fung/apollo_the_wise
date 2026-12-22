@@ -1,0 +1,10 @@
+2017 3689 1583 238
+2018 9602 4066 559
+2019 15765 6727 825
+2020 39706 16385 1094
+u [('filled', 16385), ('blocked_ticker', 13888), ('dead', 4170), ('nobreak', 3162), ('refused_chase', 1198), ('unfilled_eod', 369), ('refused_width', 327), ('cancelled', 70), ('nomin', 57), ('mismatch', 55), ('noOR', 25)]
+u 16385 mean cut2 0.0744
+s [('held', 30669), ('dead', 4170), ('nobreak', 3162), ('filled', 1094), ('refused_chase', 278), ('refused_width', 95), ('blocked_ticker', 71), ('nomin', 57), ('mismatch', 55), ('noOR', 25), ('unfilled_eod', 21), ('cancelled', 9)]
+s 1094 mean cut2 0.0546
+alone [('filled', 28720), ('dead', 4170), ('nobreak', 3162), ('refused_chase', 2213), ('unfilled_eod', 661), ('refused_width', 501), ('cancelled', 142), ('nomin', 57), ('mismatch', 55), ('noOR', 25)]
+alone 28720 mean cut2 0.0241

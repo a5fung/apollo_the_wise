@@ -66,3 +66,31 @@ Checked blind, on the final code: the replay equals the real live entry job on 2
 - What names off the list, or listed but not narrow, would do: their minutes are only partly held and are not walked.
 - 2021 and later. Industry codes, fund flags and stock types are as of 2026.
 - Live frictions the simulator approximates; each is listed with its direction before the run.
+
+## RESULT (2017-20, walked once at `d3954e04`; blind recount matches every trade)
+**Apollo's breakout paper lane, as it buys and sells today, would have lost money: 0.74x over 2017-20. Its entry and exit work on Qullamaggie's calls; its list does not pick his kind of name.**
+
+| Book, 2017-20 | n filled | Mean R (2c) | 95% | Without the best trade | Account |
+|---|---|---|---|---|---|
+| Paper book, 5 slots (A0) | 1,094 | +0.055 | [-0.30, +0.62] | -0.042 | 0.74x, 71% drawdown (0.50x without the best) |
+| Every name on its own | 16,385 | +0.074 | [-0.09, +0.25] | +0.067 | - |
+| Qullamaggie's calls, same level and rules | 101 of 170 | +1.370 | [+0.18, +2.92] | +0.803 | - |
+
+- **By year** (paper book / every name): 2017 -0.12 / -0.05 (n 238 / 1,583) · 2018 -0.29 / -0.16 (321 / 2,483) · 2019 -0.06 / -0.13 (266 / 2,661) · 2020 +0.72 / +0.21 (269 / 9,658).
+- **Costs:** 2 cents a share takes 0.11-0.12R a trade; before costs +0.18 / +0.19.
+- **His calls:** 63 fills listed and narrow +0.94, 22 listed not narrow +3.32 (+0.72 without SOL), 16 off the list +0.37. Nearly all are 2020 names. 31 of the 170 never reached Apollo's level that day.
+  With the same-ticker guard on, 39 of the 63 fill (+1.93, n = 39) and 24 are blocked by an earlier position (-0.66, n = 24).
+
+**Can it judge a rule?**
+- Concentration: the no-slot book keeps its sign without the best trade (pass). The paper book does not (one trade, MARA 2020-11-17, +105.5R): its account line cannot rank rules.
+- Smallest gain: 0.11R between random halves is seen 8 times in 10, under the 0.20 bar: **the no-slot book can judge selection rules.** The paper book cannot (1.1R).
+- November and December 2020 buys carry the whole gain: without them -0.049 (no-slot) and -0.169 (paper).
+
+**Against the 11-01 replay:** 498 shared fills, same stop on 491, same fill on 173 (the entry changed 11-12 to buying at the break); on the 169 with both the same, R differs by over 0.02 on 8, from rounding the fill-minute
+stop or the +2R touch. The other 2,313 fills there: 988 are off today's list, 465 listed but not narrow, 780 blocked by an open position, the rest chase cap, width or no break.
+
+**What the recount added (`recount/`):**
+- My stand-in list missed one: **live scales the risk by the market label (1 / 0.75 / 0.5 / 0.25)**. The replay always uses the full risk. It changes the account line only, not R; the 20% cap hides most of it (at half size it would bind on 7% of trades).
+- The no-slot mean depends on the fill price: if every buy above the level pays its full limit, it is -0.003, not +0.074. Treat it as zero.
+- GME 2020-12-18 stops at the 2021-01 squeeze as if the ticker changed company: +112R here, +82R by the real rule. Worth 0.002 on the mean.
+- 40 random seat orders give the paper book -0.23 to +0.05 (median -0.09): the ranking does better than chance, on years it was fitted on.

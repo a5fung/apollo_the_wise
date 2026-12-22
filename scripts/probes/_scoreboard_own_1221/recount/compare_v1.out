@@ -1,0 +1,61 @@
+
+== u walk fills 16385 mine 16424 both 16369 walk only 16 mine only 55
+out                       blocked_ticker  cancelled  dead  filled  noOR  nobreak  nomin  refused_chase  refused_width  unfilled_eod
+u_outcome                                                                                                                          
+NA/minute_daily_mismatch               9          0    14      25     0        4      0              2              1             0
+NA/no_rows                             0          0     0       0     0        0     57              0              0             0
+abstain                                1          0  4166       0    25        0      0              0              0             0
+blocked_ticker                     13887          0     0       0     0        0      0              0              0             0
+cancelled                              0         70     0       0     0        0      0              0              0           369
+chase_capped                           3          0     0      30     0        0      0           1165              0             0
+filled                                16          0     0   16333     0        0      0              0              0             0
+filled_degenerate                      0          0     0      11     0        0      0              0              0             0
+never_placed                           0          0     4       0     0     3162      0              0              0             0
+skipped_at_seat                        0          0     0       0     0        0      0              0            327             0
+sold_after_fill                        0          0     0       5     0        0      0              0              0             0
+stopped_in_fill_minute                 0          0     0      20     0        0      0              0              0             0
+level 1.0 fillmin 0.9999389089131896 fill 0.9999389089131896 placed_stop 1.0 stop 0.9993279980450852 free 0.9998778178263791 status 0.9999389089131896
+cut R within .02: 16366 of 16369  uncut 16366
+sum of diffs 2.585825221339253
+                E ticker  split_ratio   sc  u_level  level  u_seat_m   seat  u_fill_minute     fm   u_fill     fill  u_placed_stop     ps  u_stop   stop u_cut_status cut_status u_free_date        free  u_cut_rs_2c      cut2
+16418  2020-02-07    RAD          1.0  1.0    12.78  12.78     333.0  333.0          333.0  333.0  12.7877  12.7877          12.41  12.41   12.41  12.41      trailed    trailed  2020-02-26  2020-02-27     2.594595  0.342342
+4334   2018-02-14    GDS          1.0  1.0    26.13  26.13      91.0   91.0           91.0   91.0  26.1500  26.1500          25.06  25.06   25.06  25.06      trailed    stopped  2018-02-27  2018-02-27     1.077882  0.641745
+4765   2018-03-02   NVCR          1.0  1.0    20.70  20.70      98.0   98.0           98.0   98.0  20.7500  20.7500          20.05  20.05   20.05  20.05      trailed    trailed  2018-03-20  2018-03-27     1.528205  1.630769
+fill-minute differs:                E ticker  split_ratio   sc  u_level  level  u_seat_m  seat  u_fill_minute    fm  u_fill   fill  u_placed_stop    ps  u_stop  stop u_cut_status cut_status u_free_date        free  u_cut_rs_2c      cut2
+1298  2017-07-05   MRAM          1.0  1.0    22.35  22.35      87.0  87.0           87.0  88.0   22.55  22.53           20.4  20.4    20.4  20.4      stopped    stopped  2017-07-19  2017-07-19      0.22906  0.232479
+10 best within .02: 10
+150 random (seed 99) within .02: 150
+
+== s walk fills 1094 mine 1094 both 1063 walk only 31 mine only 31
+out                       blocked_ticker  cancelled  dead  filled   held  noOR  nobreak  nomin  refused_chase  refused_width  unfilled_eod
+s_outcome                                                                                                                                 
+NA/minute_daily_mismatch               0          0    14       3     33     0        4      0              1              0             0
+NA/no_rows                             0          0     0       0      0     0        0     57              0              0             0
+abstain                                0          0  4166       4   1240    25        0      0              0              1             0
+blocked_ticker                        68          0     0       0      2     0        0      0              1              0             0
+cancelled                              0          8     0       0      2     0        0      0              0              0            20
+chase_capped                           0          0     0       5      5     0        0      0            268              0             0
+filled                                 2          0     0    1060     28     0        0      0              0              1             0
+missed_by_slots                        1          0     0      18  29392     0        0      0              7              6             0
+never_placed                           0          0     4       0      0     0     3162      0              0              0             0
+skipped_at_seat                        0          0     0       1      1     0        0      0              0             93             0
+stopped_in_fill_minute                 0          0     0       3      0     0        0      0              0              0             0
+level 1.0 fillmin 0.993414863593603 fill 0.993414863593603 placed_stop 0.9990592662276576 stop 0.9990592662276576 free 0.9990592662276576 status 0.9990592662276576
+cut R within .02: 1057 of 1063  uncut 1057
+sum of diffs 2.018671282607505
+               E ticker  split_ratio   sc  s_level   level  s_seat_m   seat  s_fill_minute     fm  s_fill      fill  s_placed_stop      ps  s_stop    stop  s_cut_status    cut_status s_free_date        free  s_cut_rs_2c      cut2
+4215  2018-01-31   SAGE          1.0  1.0   190.83  190.83      10.0  295.0           10.0  296.0  190.95  190.8500         189.09  186.00  189.09  186.00  stopped_day0       stopped  2018-01-31  2018-02-05     0.703065 -1.144928
+2708  2017-11-09   TRXC          1.0  1.0    37.96   37.96      82.0   21.0           82.0   47.0   38.74   37.9600          34.84   34.84   34.84   34.84       stopped       stopped  2017-11-10  2017-11-10    -1.416667 -1.166667
+2716  2017-11-10   MNKD          1.0  1.0     3.40    3.40      61.0  111.0           61.0  111.0    3.41    3.4496           3.24    3.24    3.24    3.24  stopped_day0  stopped_day0  2017-11-10  2017-11-10    -1.312500 -1.560000
+8511  2018-09-18   ROKU          1.0  1.0    71.98   71.98     243.0   16.0          243.0   16.0   72.01   72.3673          69.54   69.54   69.54   69.54       stopped       stopped  2018-09-19  2018-09-19    -1.028689 -1.175123
+8483  2018-09-14      I          1.0  1.0    23.01   23.01      61.0  111.0           64.0  111.0   23.01   23.0400          22.41   22.41   22.41   22.41       stopped       stopped  2018-09-19  2018-09-19    -1.066667 -1.116667
+4205  2018-01-31   BHVN          1.0  1.0    33.14   33.14      66.0   71.0           66.0   71.0   33.23   33.2000          31.85   31.85   31.85   31.85       stopped       stopped  2018-02-02  2018-02-02    -1.100775 -1.077519
+fill-minute differs:                E ticker  split_ratio   sc  s_level   level  s_seat_m   seat  s_fill_minute     fm  s_fill      fill  s_placed_stop      ps  s_stop    stop  s_cut_status    cut_status s_free_date        free  s_cut_rs_2c      cut2
+2708  2017-11-09   TRXC          1.0  1.0    37.96   37.96      82.0   21.0           82.0   47.0   38.74   37.9600          34.84   34.84   34.84   34.84       stopped       stopped  2017-11-10  2017-11-10    -1.416667 -1.166667
+2716  2017-11-10   MNKD          1.0  1.0     3.40    3.40      61.0  111.0           61.0  111.0    3.41    3.4496           3.24    3.24    3.24    3.24  stopped_day0  stopped_day0  2017-11-10  2017-11-10    -1.312500 -1.560000
+4205  2018-01-31   BHVN          1.0  1.0    33.14   33.14      66.0   71.0           66.0   71.0   33.23   33.2000          31.85   31.85   31.85   31.85       stopped       stopped  2018-02-02  2018-02-02    -1.100775 -1.077519
+4215  2018-01-31   SAGE          1.0  1.0   190.83  190.83      10.0  295.0           10.0  296.0  190.95  190.8500         189.09  186.00  189.09  186.00  stopped_day0       stopped  2018-01-31  2018-02-05     0.703065 -1.144928
+4280  2018-02-12   RIOT          1.0  1.0    17.30   17.30      19.0   28.0           19.0   28.0   17.36   17.3500          16.57   16.57   16.57   16.57       stopped       stopped  2018-02-13  2018-02-13    -1.136986 -1.123288
+8483  2018-09-14      I          1.0  1.0    23.01   23.01      61.0  111.0           64.0  111.0   23.01   23.0400          22.41   22.41   22.41   22.41       stopped       stopped  2018-09-19  2018-09-19    -1.066667 -1.116667
+8511  2018-09-18   ROKU          1.0  1.0    71.98   71.98     243.0   16.0          243.0   16.0   72.01   72.3673          69.54   69.54   69.54   69.54       stopped       stopped  2018-09-19  2018-09-19    -1.028689 -1.175123
+10 best within .02: 10
