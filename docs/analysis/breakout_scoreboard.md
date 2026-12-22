@@ -34,6 +34,7 @@ Layers: **selection** (which names), **entry** (buy point + stop), **exit** (sel
 | B2 | selection → WEEKLY swings reading, PRE-REGISTERED grid (coverage-only choice, commit 0d1ee01c before scoring): 26 weekly bars, 2-week pivots, primary; 5.7% of list rows unscored (#790 reopened) | reading | ours | ours | same frame | — | — | **below the bar: +2.2 points** (narrow OR weekly at 0.7 = 107 of 462; his buys on the list 212 → 268, big winners 22 → 25 of 26, eligible names on his buy nights 108 → 155); alone 89 (−1.7); lift 1.10 (barely selects). BB reads on all 13 list sessions 11-12..12-01 (ratio 0.36-0.46, passes) — `scripts/probes/_790_weekly_widestop_1205/`. Blind recount (Opus, own code) matched every cell |
 | B3 | selection → WEEKLY flat reading, pre-registered: 16 weekly bars, 1-week pivots, primary; 9.8% unscored (⚠ this cell's family was already seen on 12-04; the 20/26-week cells were not) | reading | ours | ours | same frame | — | — | **+0.0 points** (narrow OR flat at 2.0 = 97; on the list 241; eligible on his nights 134); alone 44 (−11.5). BB reads flat on all 13 sessions. Recount matched |
 | R1 | refusal → the live STOP-TOO-WIDE skip (level − E's low > ADR20) applied to his firing buys (his 12-02 BB note) | refusal | ours | ours | his 169 buys that fire on their night | — | — | **refuses 15 of 169 (9 of the 97 picked; 0 big winners); 6 names refused a night of 54 eligible; buys we would place 67 → 60** — level lifted to E's open (closer to live's opening-range-high level). Minute check (exact live rule, 116 of 169 buys, not a random sample) against the LIST-LEVEL width proxy (11 refused): agree on 109 (6 both refuse, 103 both pass), 2 proxy-only, 1 minutes-only, 4 never broke. The list-level version reads 42, but 31 of those are gap-ups whose low stayed above the list level — adding that zero-range abstain moves 23 covered buys to 'daily refuses, minutes pass' and only 1 to 'both refuse': an artifact, not a row. Frame = his buys that FIRE on their night, so BB's own five refusals (never traded above its level) sit outside it. Not pre-registered (stated). Recount reproduced both |
+| V1 | selection → our list ordered by its first-5-minute volume (share of the 20-day average) instead of the live ranking | order | ours | ours | 2017-20: 108 filled of 170 | +0.183 (S1 same years +0.235) | 1.156x (S1 1.055x) | **STOPPED at Gate A (2017-20), 2021 not read:** fastest third vs the rest +0.239R, 95% [-0.021, +0.544]. Beside: the narrow rule earns nothing among listed names (-0.007R). Blind recount matches — scoreboard_v1_opening_volume_prereg_2026-12-21 |
 
 ## What S1 says (2026-11-29)
 - Our selection is worth what random same-day picks are worth: 1.11x against his 1.85x, +0.17R against +0.64R.
@@ -44,6 +45,11 @@ Layers: **selection** (which names), **entry** (buy point + stop), **exit** (sel
 ## What S2 says (2026-11-29, fit years 2017-20 only; 2021-24 not spent)
 - Of his 462 buys in 2017-20, our list never shows 179 (39%), shows 71 but not narrow (15%), and ranks 115 of the remaining 212 outside the top 5 (25%): 97 of 462 (21%) would be picked.
 - The ranking is the smallest of the three losses; the list gates drop more of his buys than the ranking does.
+
+## What the anchor rests on (2026-12-21, `scripts/probes/_scoreboard_tail_1221/01_tail.txt`)
+- One trade: SOL 2020-12-14, +71.6R. Without it row 0 reads +0.228R and 1.303x (n = 173), and S1 without its best +0.119R and 1.011x (n = 174).
+- One year: 2020 holds 112 of the 174 filled calls and all of the net gain; 2021 (n = 50) lost 0.20R a trade.
+- Our ranking is not where his winners are lost: his calls we would pick made +0.66R (n = 30), those ranked too low -0.11R (n = 79). SOL was listed but not narrow; SHOP 2017 and RCL were not on our list.
 
 ## The stop rule
 - A row that is meant as an IMPROVEMENT and reads worse than the row it builds on is STOPPED: it does not ship and the

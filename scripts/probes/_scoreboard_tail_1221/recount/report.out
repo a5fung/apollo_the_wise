@@ -1,0 +1,25 @@
+capture diffs: f5 0 adv 0 pace 0
+his file 170 capture his 170 mismatch 0
+eligible 4270 nights count mismatch 0
+S1 vs picks.tsv symmetric diff 0 170
+## eligible
+  fast=1: names 1460 filled 1084 (0.742) mature 1083 meanR 0.357 ex-best 0.306 median -1.000 best 55.8 his 59
+  fast=0: names 2809 filled 2266 (0.807) mature 2266 meanR 0.118 ex-best 0.100 median -1.000 best 41.1 his 50
+  diff 0.239 CI [-0.031, 0.532]  ex-best 0.206 CI [-0.048, 0.467]
+## picks (start 2017-03-08 )
+  V1: picks 170 filled 109 mature 108 meanR 0.183 ex-best 0.077 best 11.5 acct 1.160 entered 92 his 11
+    best AG 2020-07-20 acct without it 1.096
+  S1: picks 170 filled 124 mature 124 meanR 0.235 ex-best 0.161 best 9.4 acct 1.055 entered 108 his 32
+    best NIO 2020-09-29 acct without it 0.984
+## all kept rows
+  fast=1: names 5218 filled 3749 (0.718) mature 3747 meanR 0.262 ex-best 0.243 median -1.000 best 71.6 his 114
+  fast=0: names 10329 filled 8187 (0.793) mature 8184 meanR 0.019 ex-best 0.014 median -1.000 best 41.1 his 56
+  diff 0.242 CI [0.068, 0.430]  ex-best 0.228 CI [0.062, 0.404]
+## on list (1) vs off (0)
+  on_list=1: names 6179 filled 4803 (0.777) mature 4802 meanR 0.197 ex-best 0.182 median -1.000 best 71.6 his 146
+  on_list=0: names 9368 filled 7133 (0.761) mature 7129 meanR 0.027 ex-best 0.021 median -1.000 best 40.7 his 24
+  diff 0.171 CI [-0.020, 0.361]  ex-best 0.161 CI [-0.026, 0.351]
+## listed: narrow vs not
+  narrow=1: names 4270 filled 3350 (0.785) mature 3349 meanR 0.195 ex-best 0.179 median -1.000 best 55.8 his 110
+  narrow=0: names 1909 filled 1453 (0.761) mature 1453 meanR 0.202 ex-best 0.153 median -1.000 best 71.6 his 36
+  diff -0.007 CI [-0.205, 0.191]  ex-best 0.026 CI [-0.166, 0.216]

@@ -1,7 +1,7 @@
 # Scoreboard V1 — order our list by its first five minutes of volume: pre-registration (2026-12-21)
 
 **Scoreboard row:** V1, layer: selection — on `docs/analysis/breakout_scoreboard.md`. His "yes, start the breakout rule test" (2026-12-21, #710).
-**Status: REGISTERED before any V1 outcome is read.** Research only: no strategy, entry, stop, exit, size or safeguard changes (THE LINE).
+**Status: RUN ONCE on 2017-20 (2026-12-21): GATE A FAIL - STOPPED, 2021 not read. Result at the end. Registered in commit 5c8751df before any V1 outcome was read.** Research only: no strategy, entry, stop, exit, size or safeguard changes (THE LINE).
 
 ## In plain words
 - **Question:** on Qullamaggie's 156 call days, do the names on OUR list that trade fastest in the first five minutes make more than the others?
@@ -43,3 +43,22 @@
 - Industry codes, fund flags and names are as of 2026 (S1's stated approximations). The pick model was fitted on his 2017-20 buys, so S1's fit-year numbers flatter it.
 - Whether live could act on it: a fill in minute 5 needs the volume read within seconds. Not modelled.
 - 2022 onward, and anything in the sealed 2025-26 data.
+
+## RESULT (2026-12-21, 2017-20 only; `scripts/probes/_scoreboard_tail_1221/03_v1_fit.txt`)
+| Read | n filled (first / second) | mean R (first / second) | difference [95%] | without the best trade on each side |
+|---|---|---|---|---|
+| **Gate A: eligible, FAST vs REST** | 1,083 / 2,266 | +0.357 / +0.118 | **+0.239 [-0.021, +0.544]** | +0.206 |
+| beside: every candidate row, FAST vs REST | 3,747 / 8,184 | +0.262 / +0.019 | +0.242 [+0.068, +0.435] | +0.228 |
+| beside: on our list vs off it | 4,802 / 7,129 | +0.197 / +0.027 | +0.171 [-0.028, +0.359] | +0.161 |
+| beside: listed names, narrow vs not narrow | 3,349 / 1,453 | +0.195 / +0.202 | -0.007 [-0.211, +0.182] | +0.026 |
+
+- Picks (K a day): V1 n = 108 filled, +0.183R, 1.156x; S1 n = 124, +0.235R, 1.055x; row 0 n = 124, +0.976R, 1.862x (+0.402R, 1.306x without SOL).
+- **Gate A: (1) interval above 0 NO, (2) without the best trades YES, (3) picks beat S1 in both NO (account yes, mean R no). FAIL.**
+- `pace5` does not find his names: 31 of his 110 eligible calls sit in the day's top 5 by pace against 66 by the live ranking.
+- **Blind recount (own code, `recount/`): every figure matches.** Its fills are 1-5 higher because it kept the 5 trades whose bars stop early
+  (`degraded`: APY x3, CSFL, IMMU) that this read leaves out. No fill before minute 5.
+- **The whole-pool lean is not established either:** 2020 is 96% of the fit rows (14,860 of 15,547). Without 2020 Q2 it reads +0.133 [-0.048, +0.341], and
+  outside 2020 FAST is worse. It clears 0 only in the top third of opening gap and of daily range.
+- **What it says about the frame:** one trade (SOL) and one year (2020) carry it, so it cannot separate a decent rule from luck. The same store holds
+  106,934 more candidate rows on 1,063 other days 2017-22 that no scoreboard row has used; using them needs his word (his 11-29 one-frame ruling).
+- Data note: AMTD and SVC minute prices sit 5-60x off their daily prices (22 flagged rows incl. large gaps); dropping them changes nothing.

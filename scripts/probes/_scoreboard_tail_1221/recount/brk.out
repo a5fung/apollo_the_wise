@@ -1,0 +1,58 @@
+<string>:34: RuntimeWarning: invalid value encountered in divide
+<string>:34: RuntimeWarning: invalid value encountered in divide
+minute-day-sum / vol_E quantiles [0.39, 0.63, 0.828, 0.941, 0.979] outside .5-1.5: 496
+elig 1 f5==0 0 n5<5 134 filled of n5<5 111 fill rate 0.742 unfilled=0 meanR 0.265
+elig 0 f5==0 0 n5<5 1116 filled of n5<5 952 fill rate 0.807 unfilled=0 meanR 0.095
+ unfilled=0 diff 0.170 [-0.035,0.389]
+elig n5==5 only: n 1326/1693 diff 0.220 [-0.082,0.539] exbest 0.185 [-0.095,0.467]
+elig volume units ok (.5-1.5): n 1442/2729 diff 0.260 [-0.007,0.558] exbest 0.226 [-0.026,0.495]
+all 1 f5==0 0 n5<5 678 filled of n5<5 504 fill rate 0.718 unfilled=0 meanR 0.188
+all 0 f5==0 12 n5<5 5052 filled of n5<5 4086 fill rate 0.793 unfilled=0 meanR 0.015
+ unfilled=0 diff 0.173 [0.045,0.312]
+all n5==5 only: n 4540/5277 diff 0.245 [0.045,0.454] exbest 0.233 [0.046,0.429]
+all volume units ok (.5-1.5): n 5142/9909 diff 0.245 [0.069,0.433] exbest 0.231 [0.065,0.406]
+gap missing 0 quantiles [-0.0292, 0.002, 0.0066, 0.0119, 0.0812]
+adv20 ending D within 0.1%: 200 /200 median 1.0
+adv20 ending E within 0.1%: 6 /200 median 0.9939
+== elig mean gap fast/rest {False: 0.028, True: 0.0163} mean adr {False: 0.0597, True: 0.0619}
+gap third lo (pooled): n 389/1034 diff 0.051 [-0.266,0.399] exbest 0.049 [-0.257,0.384]
+gap third mid (pooled): n 407/1016 diff 0.366 [-0.195,1.041] exbest 0.232 [-0.244,0.731]
+gap third hi (pooled): n 664/759 diff 0.296 [-0.152,0.742] exbest 0.295 [-0.116,0.712]
+adr20 third lo (pooled): n 401/1022 diff 0.102 [-0.273,0.517] exbest 0.096 [-0.240,0.447]
+adr20 third mid (pooled): n 493/930 diff 0.416 [-0.071,0.945] exbest 0.340 [-0.087,0.781]
+adr20 third hi (pooled): n 566/857 diff 0.105 [-0.307,0.584] exbest 0.026 [-0.327,0.392]
+year 2017: n 18/30 diff -0.379 [-1.659,0.555] exbest -0.223 [-0.875,0.010]
+year 2019: n 26/48 diff -0.074 [-1.737,1.814] exbest -0.414 [-1.311,0.875]
+year 2020: n 1416/2731 diff 0.254 [-0.021,0.556] exbest 0.220 [-0.041,0.488]
+leave one qt out: min 0.101 2020Q2 max 0.466 2020Q3
+ without 2020Q2: n 1102/2115 diff 0.101 [-0.198,0.461] exbest 0.053 [-0.212,0.356]
+leave one mo out: min 0.139 2020-06 max 0.401 2020-07
+ without 2020-06: n 1228/2357 diff 0.139 [-0.145,0.456] exbest 0.096 [-0.164,0.376]
+without all 2020: n 44/78 diff -0.221 [-1.370,1.010] exbest -0.423 [-1.138,0.415]
+ticker          E         R  fast
+  TIGR 2020-12-14 55.841111  True
+  BNTX 2020-06-15 41.235370  True
+   LRN 2020-06-29 41.080272 False
+  HOME 2020-07-21 35.635206 False
+    DQ 2020-02-04 34.869430 False
+== all mean gap fast/rest {False: 0.0395, True: 0.0155} mean adr {False: 0.0444, True: 0.0484}
+gap third lo (pooled): n 1356/3827 diff 0.076 [-0.091,0.248] exbest 0.058 [-0.094,0.214]
+gap third mid (pooled): n 1545/3637 diff 0.204 [-0.061,0.497] exbest 0.170 [-0.083,0.441]
+gap third hi (pooled): n 2317/2865 diff 0.385 [0.109,0.636] exbest 0.356 [0.111,0.579]
+adr20 third lo (pooled): n 1554/3629 diff 0.089 [-0.142,0.331] exbest 0.083 [-0.127,0.303]
+adr20 third mid (pooled): n 1531/3651 diff 0.165 [-0.052,0.386] exbest 0.159 [-0.055,0.376]
+adr20 third hi (pooled): n 2133/3049 diff 0.349 [0.064,0.646] exbest 0.318 [0.063,0.569]
+year 2017: n 80/151 diff -0.323 [-0.680,-0.004] exbest -0.323 [-0.664,-0.004]
+year 2019: n 155/301 diff -0.470 [-0.853,-0.009] exbest -0.500 [-0.816,-0.109]
+year 2020: n 4983/9877 diff 0.275 [0.095,0.462] exbest 0.260 [0.089,0.437]
+leave one qt out: min 0.133 2020Q2 max 0.39 2020Q3
+ without 2020Q2: n 3805/7521 diff 0.133 [-0.048,0.341] exbest 0.113 [-0.048,0.293]
+leave one mo out: min 0.164 2020-12 max 0.315 2020-07
+ without 2020-12: n 4647/9195 diff 0.164 [-0.004,0.333] exbest 0.157 [-0.007,0.323]
+without all 2020: n 235/452 diff -0.424 [-0.708,-0.103] exbest -0.443 [-0.690,-0.151]
+ticker          E         R  fast
+   SOL 2020-12-14 71.617762  True
+  TIGR 2020-12-14 55.841111  True
+  BNTX 2020-06-15 41.235370  True
+   LRN 2020-06-29 41.080272 False
+   UMC 2020-11-13 40.721563 False
