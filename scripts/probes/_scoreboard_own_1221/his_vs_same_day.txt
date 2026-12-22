@@ -1,0 +1,11 @@
+bars: 12,005,007 rows / 12,532 tickers / 1635 sessions 2016-01-04..2022-06-30 (5s); 5,007 tickers have a missing session inside their span (211,391 holes)
+store A: loaded in 10s; {'raw_factor': 'pre_v2 daily_raw_close.csv.gz per bar (exact)', 'etv_tickers_typed': 92, 'etv_tickers_with_a_name': 90}
+101 fills, each call on its own:
+all                                                  n 101 (of 101) days  70 months 16 | his +1.37  same-day others +0.17  difference +1.20  95% [-0.04, +2.81]  share <= 0: 2.9%
+without the best (SOL)                               n 100 (of 100) days  69 months 16 | his +0.80  same-day others +0.16  difference +0.64  95% [-0.30, +1.73]  share <= 0: 10.1%
+without the best three                               n  98 (of 98) days  68 months 16 | his +0.44  same-day others +0.15  difference +0.29  95% [-0.31, +0.96]  share <= 0: 18.5%
+in the every-name book (listed, narrow, not already held):
+all                                                  n  39 (of 39) days  35 months 11 | his +1.93  same-day others +0.38  difference +1.56  95% [-0.20, +3.56]  share <= 0: 6.1%
+without the best                                     n  38 (of 38) days  34 months 11 | his +1.48  same-day others +0.38  difference +1.09  95% [-0.21, +3.05]  share <= 0: 6.4%
+without the best three                               n  36 (of 36) days  32 months 11 | his +0.65  same-day others +0.36  difference +0.29  95% [-0.51, +0.89]  share <= 0: 24.9%
+V2-shaped test, shuffled labels: sd 0.104; a real gain is seen 8 times in 10 from +0.29R (V2 read +0.215: 1.0% of shuffles as high)

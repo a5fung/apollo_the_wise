@@ -35,7 +35,7 @@
 - 2021 and later, and the fill prices the simulator approximates (row A0's table).
 
 ## RESULT (2026-12-22; `scripts/probes/_scoreboard_own_1221/v2.txt`, recomputed a second way in `v2_recheck.txt`)
-**FAIL, narrowly: busy names made more in all four years, but the interval touches zero.**
+**FAIL, narrowly, on a test too weak to tell: busy names made more in all four years, but the interval touches zero.**
 
 | 2017-20 | n FAST / SLOW | Mean R FAST / SLOW | Difference, day-matched [95%, months] | Without the best trade each side |
 |---|---|---|---|---|
@@ -53,5 +53,5 @@
 
 - "Every day" clears zero, but it holds the call days V1 already read: it does not count as a pass.
 - It does not help the paper book as seated (FAST +0.009, n = 427; SLOW +0.084, n = 667). That book rests on one trade.
-- A0's "sees 0.11R" was for an even split; with 27% of the trades on one side and day-matching this test sees about 0.4R 8 times in 10. My mistake in calling the frame strong enough for this rule.
-- By the registration opening volume is closed as a rule. 2021 is unread for this frame; reading it for a stopped rule is his ruling, not mine.
+- A0's "sees 0.11R" was for an even split; with 27% of the trades on one side and day-matching this test sees about 0.4R 8 times in 10 by month resampling (0.29R by shuffling labels within the day; 1.0% of shuffles read as high as V2). My mistake in calling the frame strong enough for this rule.
+- By the registration opening volume is closed as a rule. 2021 stays unread: it is this frame's one check year, kept for a rule that passes.

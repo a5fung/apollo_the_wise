@@ -68,11 +68,12 @@ Checked blind, on the final code: the replay equals the real live entry job on 2
 - Live frictions the simulator approximates; each is listed with its direction before the run.
 
 ## RESULT (2017-20, walked once at `d3954e04`; blind recount matches every trade)
-**Apollo's breakout paper lane, as it buys and sells today, would have lost money: 0.74x over 2017-20. Its entry and exit work on Qullamaggie's calls; its list does not pick his kind of name.**
+**Apollo's breakout buys, with today's list, level, stop and sell rule, made about nothing per trade over 2017-20 (+0.055R in the 5-slot book, +0.074R over every name; both intervals span zero).**
+The account line (0.74x) is the lane with NO breakers, full size and no market-label size cut: not a verdict on the lane as live runs it.
 
 | Book, 2017-20 | n filled | Mean R (2c) | 95% | Without the best trade | Account |
 |---|---|---|---|---|---|
-| Paper book, 5 slots (A0) | 1,094 | +0.055 | [-0.30, +0.62] | -0.042 | 0.74x, 71% drawdown (0.50x without the best) |
+| Paper book, 5 slots, no breakers, full size (A0) | 1,094 | +0.055 | [-0.30, +0.62] | -0.042 | 0.74x, 71% drawdown (0.50x without the best) |
 | Every name on its own | 16,385 | +0.074 | [-0.09, +0.25] | +0.067 | - |
 | Qullamaggie's calls, same level and rules | 101 of 170 | +1.370 | [+0.18, +2.92] | +0.803 | - |
 
@@ -83,7 +84,9 @@ Checked blind, on the final code: the replay equals the real live entry job on 2
 
 **Can it judge a rule?**
 - Concentration: the no-slot book keeps its sign without the best trade (pass). The paper book does not (one trade, MARA 2020-11-17, +105.5R): its account line cannot rank rules.
-- Smallest gain: 0.11R between random halves is seen 8 times in 10, under the 0.20 bar: **the no-slot book can judge selection rules.** The paper book cannot (1.1R).
+- Smallest gain: 0.11R between random halves is seen 8 times in 10, under the 0.20 bar. The paper book cannot (1.1R).
+  **Corrected 2026-12-22:** that figure is for an even split only. The first real rule (V2: 27% of the trades, day-matched, days without his calls) can see about 0.29R by shuffling labels within the day and 0.4R by
+  whole-month resampling: above the bar. So this book judges a rule only if that rule's own detectable gain, measured blind first, is small enough.
 - November and December 2020 buys carry the whole gain: without them -0.049 (no-slot) and -0.169 (paper).
 
 **Against the 11-01 replay:** 498 shared fills, same stop on 491, same fill on 173 (the entry changed 11-12 to buying at the break); on the 169 with both the same, R differs by over 0.02 on 8, from rounding the fill-minute
@@ -94,3 +97,15 @@ stop or the +2R touch. The other 2,313 fills there: 988 are off today's list, 46
 - The no-slot mean depends on the fill price: if every buy above the level pays its full limit, it is -0.003, not +0.074. Treat it as zero.
 - GME 2020-12-18 stops at the 2021-01 squeeze as if the ticker changed company: +112R here, +82R by the real rule. Worth 0.002 on the mean.
 - 40 random seat orders give the paper book -0.23 to +0.05 (median -0.09): the ranking does better than chance, on years it was fitted on.
+
+**Are his calls better than other names of the same day? (after the fact, not registered; `10_his_vs_same_day.py`)**
+
+| His calls against the every-name fills of the same day | n | His | Others, same days | Difference [95%, months] |
+|---|---|---|---|---|
+| each call on its own | 101 | +1.37 | +0.17 | +1.20 [-0.04, +2.81] |
+| the same, without SOL | 100 | +0.80 | +0.16 | +0.64 [-0.30, +1.73] |
+| the same, without his best three | 98 | +0.44 | +0.15 | +0.29 [-0.31, +0.96] |
+| only those in the every-name book | 39 | +1.93 | +0.38 | +1.56 [-0.20, +3.56] |
+
+- A lean that the list is the weak layer, **not shown**: every interval touches zero and three trades carry most of the gap.
+- It does not clear the entry or the exit either: they made about nothing on 16,385 names. At most they keep his edge when the name is his.
