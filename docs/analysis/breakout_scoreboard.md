@@ -18,7 +18,7 @@ until he rules on a trigger for this frame.
 what Apollo buys. No further row runs on it until he rules on the frame.
 **The own-buys frame (2026-12-21, his "Yes" to rebuilding the test set on Apollo's own buys):** the live nightly list rebuilt for 1,219 sessions, narrow names that trade above Apollo's own level, today's live
 entry, stop and exit on minute bars; n = 39,706 in 2017-20, 19,023 in 2021 (unread). Unit: R on the risk the order was sized on, 2c a share: **not comparable with the rows above A0**. Selection rows are judged on the
-no-slot book (it sees a 0.11R difference); a rule must help in 3 of 4 years, then once on 2021. Doc: `scoreboard_own_frame_prereg_2026-12-21.md`.
+no-slot book (it sees 0.11R between two even halves, about 0.4R for a day-matched 27% group); a rule must help in 3 of 4 years, then once on 2021. Doc: `scoreboard_own_frame_prereg_2026-12-21.md`.
 Layers: **selection** (which names), **entry** (buy point + stop), **exit** (sells). A row names the ONE layer it swaps.
 
 ## Rows
@@ -48,6 +48,7 @@ Layers: **selection** (which names), **entry** (buy point + stop), **exit** (sel
 | V1 | selection → our list ordered by its first-5-minute volume (share of the 20-day average) instead of the live ranking | order | ours | ours | 2017-20: 108 filled of 170 | +0.183 (S1 same years +0.235) | 1.156x (S1 1.055x) | **STOPPED at Gate A (2017-20), 2021 not read:** fastest third vs the rest +0.239R, 95% [-0.021, +0.544]. Beside: the narrow rule earns nothing among listed names (-0.007R). Blind recount matches — scoreboard_v1_opening_volume_prereg_2026-12-21 |
 | L1 | WIDE FRAME: selection → our list vs every other breakout of the same day, 2017-21 (measurement) | ours vs rest | ours | ours | other days 2017-20: 7,978 vs 24,940 filled | -0.011 vs -0.021 | top 5 a day, all days 1.98x vs random median 0.99x (8% of draws at or above) | **FAIL: +0.062R, 95% [-0.039, +0.145], 2 of 4 years. After the fact: the narrow rule again earns nothing (-0.18 [-0.37, +0.03] against listed names that fail it). The ranking adds nothing proven (+0.110 [-0.221, +0.413]).** The frame holds only 27% of the breaks Apollo's own level would buy — scoreboard_l1_list_vs_random_prereg_2026-12-21 |
 | A0 | OWN-BUYS FRAME anchor: Apollo's paper lane as it trades today, 2017-20 (measurement) | ours (live list, narrow) | live | live `pp` | 1,094 filled (paper book); 16,385 (every name) | +0.055; +0.074 (treat both as zero) | **0.74x**, 71% drawdown | Qullamaggie's calls under the same level and rules: **+1.37R, n = 101**, 95% [+0.18, +2.92] — scoreboard_own_frame_prereg_2026-12-21 |
+| V2 | OWN-BUYS FRAME: selection → only names whose first 5 minutes trade at least 3.3% of a normal day | A0 + busy open | live | live `pp` | days without his calls, 2017-20: 3,162 vs 8,621 filled | +0.122 vs -0.051 | every-name book, no account | **FAIL on 1 of 5 bars, STOPPED, 2021 not read:** +0.215R, 95% [-0.042, +0.511]; above zero in all 4 years; keeps 59% of his calls against 27% of all — scoreboard_v2_opening_volume_own_frame_prereg_2026-12-22 |
 
 ## What S1 says (2026-11-29)
 - Our selection is worth what random same-day picks are worth: 1.11x against his 1.85x, +0.17R against +0.64R.

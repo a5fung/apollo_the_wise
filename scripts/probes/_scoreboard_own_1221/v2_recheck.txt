@@ -1,0 +1,3 @@
+deciding fast [3162.0, 0.122] slow [8621.0, -0.051] matched 0.215 [-0.036  0.515] share of draws <= 0 0.048 months 46
+call days fast [1308.0, 0.556] slow [3294.0, 0.164] matched 0.357 [-0.017  0.718] share of draws <= 0 0.033 months 19
+all fast [4470.0, 0.249] slow [11915.0, 0.009] matched 0.257 [0.052 0.539] share of draws <= 0 0.002 months 46

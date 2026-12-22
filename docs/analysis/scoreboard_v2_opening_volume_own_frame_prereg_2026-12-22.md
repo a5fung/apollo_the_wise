@@ -1,7 +1,7 @@
 # Breakout scoreboard V2 — only buy when the first five minutes are busy, on Apollo's own buys: pre-registration (2026-12-22)
 
 **Scoreboard row:** V2, layer: selection — on `docs/analysis/breakout_scoreboard.md`, first rule row of the OWN-BUYS frame. #710.
-**Status: registered at the commit that adds this file; no outcome joined to opening volume on this frame.** Research only: no strategy, entry, stop, exit, size or safeguard changes (THE LINE).
+**Status: RUN ONCE (2026-12-22): FAIL on bar 1 of 5, STOPPED, 2021 not read. Registered before any outcome was joined to opening volume on this frame.** Research only: no strategy, entry, stop, exit, size or safeguard changes (THE LINE).
 
 ## In plain words
 - **Question:** of the names Apollo's list buys, do the ones that trade fast in the first five minutes make more than the slow ones?
@@ -33,3 +33,25 @@
 - Whether another cut or another volume measure works. One feature, one cut.
 - The paper book: the 5-slot result is printed beside and decides nothing (A0: it rests on one trade).
 - 2021 and later, and the fill prices the simulator approximates (row A0's table).
+
+## RESULT (2026-12-22; `scripts/probes/_scoreboard_own_1221/v2.txt`, recomputed a second way in `v2_recheck.txt`)
+**FAIL, narrowly: busy names made more in all four years, but the interval touches zero.**
+
+| 2017-20 | n FAST / SLOW | Mean R FAST / SLOW | Difference, day-matched [95%, months] | Without the best trade each side |
+|---|---|---|---|---|
+| **days without a Qullamaggie call (deciding)** | 3,162 / 8,621 | +0.122 / -0.051 | **+0.215 [-0.042, +0.511]** | +0.184 |
+| his call days (already used by V1) | 1,308 / 3,294 | +0.556 / +0.164 | +0.357 [-0.016, +0.737] | +0.289 |
+| every day | 4,470 / 11,915 | +0.249 / +0.009 | +0.257 [+0.047, +0.532] | +0.234 |
+
+| Bar | Result |
+|---|---|
+| 1. interval above 0 | **NO** (4.8% of draws at or below 0; the bar allows 2.5%) |
+| 2. without the best trades | yes, +0.184 |
+| 3. at least 3 of 4 years | yes, 4 of 4: +0.33, +0.39, +0.11, +0.15 |
+| 4. FAST makes money | yes, +0.122, +0.083 without its best; but only in 2017 and 2020 (2018 -0.01, 2019 -0.10) |
+| 5. keeps his names | yes: 23 of his 39 filled calls are FAST (59%) against 27% of all fills |
+
+- "Every day" clears zero, but it holds the call days V1 already read: it does not count as a pass.
+- It does not help the paper book as seated (FAST +0.009, n = 427; SLOW +0.084, n = 667). That book rests on one trade.
+- A0's "sees 0.11R" was for an even split; with 27% of the trades on one side and day-matching this test sees about 0.4R 8 times in 10. My mistake in calling the frame strong enough for this rule.
+- By the registration opening volume is closed as a rule. 2021 is unread for this frame; reading it for a stopped rule is his ruling, not mine.

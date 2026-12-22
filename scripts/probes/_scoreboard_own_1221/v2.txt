@@ -1,0 +1,24 @@
+
+DECIDING: days without a Qullamaggie call, 2017-20
+  FAST n 3162 mean +0.122 without best +0.083 win 36% 5R+ 3.8%
+  SLOW n 8621 mean -0.051 without best -0.059 win 36% 5R+ 3.7%
+  difference (day-matched) +0.215  95% [-0.042, +0.511]  without best each side +0.184  by year 2017:+0.328 2018:+0.386 2019:+0.111 2020:+0.151
+  mean by year FAST / SLOW: 2017: +0.12 (407) / -0.09 2018: -0.01 (665) / -0.22 2019: -0.10 (669) / -0.15 2020: +0.29 (1421) / +0.09
+
+beside: his call days
+  FAST n 1308 mean +0.556 without best +0.470 win 41% 5R+ 6.3%
+  SLOW n 3294 mean +0.164 without best +0.128 win 37% 5R+ 4.4%
+  difference (day-matched) +0.357  95% [-0.016, +0.737]  without best each side +0.289  by year 2017:+0.364 2019:+0.184 2020:+0.360
+  mean by year FAST / SLOW: 2017: -0.45 (11) / -0.46 2019: +0.43 (24) / -0.02 2020: +0.57 (1273) / +0.18
+
+beside: every day
+  FAST n 4470 mean +0.249 without best +0.221 win 38% 5R+ 4.5%
+  SLOW n 11915 mean +0.009 without best -0.001 win 36% 5R+ 3.9%
+  difference (day-matched) +0.257  95% [+0.047, +0.532]  without best each side +0.234  by year 2017:+0.329 2018:+0.386 2019:+0.114 2020:+0.250
+  mean by year FAST / SLOW: 2017: +0.11 (418) / -0.10 2018: -0.01 (665) / -0.22 2019: -0.08 (693) / -0.15 2020: +0.42 (2694) / +0.13
+
+his filled calls in the book: 23 of 39 FAST (59%); all fills 27% FAST; his calls that broke the level: 55 of 88 FAST; mean R of his FAST +1.83, SLOW +2.08
+beside: paper book as seated, FAST n 427 mean +0.009 | SLOW n 667 mean +0.084
+
+1 interval above 0: False | 2 without best: True | 3 at least 3 of 4 years: True | 4 FAST makes money: True | 5 keeps his names: True 
+V2: FAIL - STOPPED, 2021 not read
