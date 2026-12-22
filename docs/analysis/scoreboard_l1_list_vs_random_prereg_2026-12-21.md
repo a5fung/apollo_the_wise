@@ -1,7 +1,7 @@
 # Scoreboard L1 — our list against random breakouts on every day, 2017-21: pre-registration (2026-12-21)
 
 **Scoreboard row:** L1, layer: selection — on `docs/analysis/breakout_scoreboard.md`, the first row of the WIDE frame. #710.
-**Status: REGISTERED before any outcome on the 1,063 other days is read.** Research only: no strategy, entry, stop, exit, size or safeguard changes (THE LINE).
+**Status: RUN ONCE (2026-12-21): READ 1 FAIL, READ 2 FAIL. Result at the end. Registered in 03ea163c, population corrected in b75a4aba, both before any outcome on the other days was read.** Research only: no strategy, entry, stop, exit, size or safeguard changes (THE LINE).
 His ruling: asked *"Shall I replace the one-test-set rule with this wider set and run that first test?"*, he answered *"ok"* (chat, 2026-12-21).
 
 ## In plain words
@@ -35,7 +35,7 @@ His ruling: asked *"Shall I replace the one-test-set rule with this wider set an
 the best trade and the share at 5R and 10R; the same reads on his call days; how many of his 236 calls sit in LIST and in the top 5.
 
 ## What a result means
-- **The test leans toward the list.** The 4.25% daily-range floor was chosen on outcomes of these years (2021 included) and the ranking was fitted on
+- **The test leans toward the list.** The daily-range floor (4% in code since 2026-11-12; the first text here said 4.25%) was chosen on outcomes of these years (2021 included) and the ranking was fitted on
   Qullamaggie's 2017-20 buys. So a FAIL is strong evidence against the list, and a pass is weak evidence for it.
 - 2021 is a consistency check here, not a holdout.
 - **Fail:** the next row works on what is on the list, not on a rule added on top of it.
@@ -50,3 +50,34 @@ the best trade and the share at 5R and 10R; the same reads on his call days; how
 - Whether another entry, stop or exit would change the answer. One layer only.
 - Opening volume: `pace5` is captured and is NOT read here; V1 is stopped, and reopening it is its own row.
 - Fund flags, types and industry codes are as of 2026. 2022 onward is not read.
+
+## RESULT (2026-12-21; `scripts/probes/_scoreboard_wide_1221/l1.txt`)
+| Read 1, LIST vs REST | n filled | mean R | day-matched difference [95%, months] | without the best trade each side |
+|---|---|---|---|---|
+| **other days 2017-20 (deciding)** | 7,978 / 24,940 | -0.011 / -0.021 | **+0.062 [-0.039, +0.145]** | +0.059 |
+| other days 2021 | 3,510 / 8,417 | -0.077 / -0.173 | +0.087 [-0.098, +0.379] | +0.075 |
+| his call days 2017-20 | 3,349 / 8,582 | +0.195 / +0.056 | +0.120 [-0.019, +0.227] | +0.111 |
+| his call days 2021 | 2,039 / 4,460 | +0.242 / +0.189 | +0.052 [-0.207, +0.320] | +0.043 |
+
+- By year, other days: 2017 -0.212 [-0.373, -0.082] (n = 936 / 3,770) · 2018 -0.034 (n = 1,447 / 5,344) · 2019 +0.074 (n = 1,492 / 7,932) · 2020 +0.155 [+0.023, +0.283] (n = 4,103 / 7,894).
+- **Read 1 FAIL:** interval above 0 NO; without best YES; 3 of 4 years NO (2 of 4); 2021 above 0 yes, on the point estimate only.
+- **Read 2 FAIL:** top 5 minus the rest of LIST, other days 2017-20, n = 2,867 / 5,111: +0.110 [-0.221, +0.413]; 2021 +0.024 (n = 776 / 2,734).
+- Account, top 5 a day, all days: 1.975x with a 49% drawdown; 200 random draws: median 0.988x, 5-95% 0.537-2.266; 8% end at or above ours.
+- His 236 calls: 147 on LIST, 83 in the day's top 5.
+
+## Blind recount and break tests (`recount/`)
+- Every figure matches. 25 random days (1,700 rows) rebuilt the list with 0 mismatches. No look-ahead found that favours a side; the exit walker was not audited.
+- **The edge is the daily-range floor.** Against REST names with a daily range of 4% or more the difference is -0.006 on the deciding days and -0.010 on other days 2021.
+- Without 2020 the deciding days read -0.035. Trades capped at +10R: +0.039.
+- Seen after the fact, not tested: the whole pool earned more on his call days than on other days of the same months (2020 +0.05R, 2021 +0.29R).
+
+## Bridge to the 11-01 paper replay (`bridge.txt`)
+- That replay, 2017-21, before costs: +0.070R (n = 3,895 fills); 5-slot book +0.012R (n = 1,020), -0.136R at 2c. LIST here, all days: +0.047R (n = 16,876), no exit cost. Both say about zero before costs.
+- On identical fills and stops (n = 715) it reads +0.004R and this engine +0.139R: the sell rules differ (`pp` there, `p33_s3_t10` here).
+- Its list was an older, shorter version (about 30 names a night), so 14,663 of the LIST fills here were never on it.
+
+## The frame does not cover what Apollo buys (`live_coverage.txt`, `minute_coverage.txt`; no outcomes read)
+- 40 random days, 8 a year: narrow list names traded above their own live level 2,119 times. **Only 27% of those are rows of this frame** (23% of those on 1.2x volume).
+- Why: a row here is a break of a TRENDLINE (row 0's definition); live buys a break of the list's own level.
+- **So "it matches live trading", told to him when he approved the wide frame, was wrong.** This result is about trendline breakouts of list names, not about Apollo's own buys.
+- Minute bars on disk cover 35% of the live-level breaks. A frame of Apollo's own buys needs about 42,000 more name-days (53 breaks a day x 1,218 days x 65%).

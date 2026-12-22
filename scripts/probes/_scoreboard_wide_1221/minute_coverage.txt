@@ -1,0 +1,3 @@
+ALL {'listed': 5319, 'breaks': np.int64(2119), 'breaks_in_frame': np.int64(573), 'breaks_vol': np.int64(558), 'breaks_vol_in_frame': np.int64(128), 'in_frame': 824, 'breaks_have_minutes': np.int64(743), 'vol_have_minutes': np.int64(152), 'in_frame_no_break': 251, 'no_bar': 1}
+share of live-level breaks that are in the frame: 27.0%; on 1.2x volume: 22.9%; frame rows that also broke the live level: 69.5%  (42s)
+live-level breaks with minute bars on disk: 35.1%; on 1.2x volume 27.2%; breaks a day 53

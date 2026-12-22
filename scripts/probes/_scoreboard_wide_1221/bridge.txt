@@ -1,0 +1,12 @@
+filled there but no result recorded: 2 | rows 36040 | filled 3906
+11-01 replay, filled+mature, 2017-03..2021-12: n  3895 mean +0.070 without best +0.055 | at 2c n  3895 mean -0.059 without best -0.074
+  its 5-slot book: n  1020 mean +0.012 without best -0.048 | at 2c n  1020 mean -0.136 without best -0.195
+its fills that are rows of the wide frame: 941 of 3895 | on LIST here 645
+filled in both: its engine n   922 mean +0.061 without best +0.030 | this engine n   922 mean +0.323 without best +0.246
+  same fill price (1%): 0.779  same stop (1%): 0.995
+its fills NOT in the wide frame: n  2954 mean +0.063 without best +0.042
+LIST fills here: n 16876 mean +0.047 without best +0.042 | of them filled there too 635 | not there n 16241 mean +0.037 without best +0.032
+reasons there for LIST fills it did not fill: [('not on its list', 14663), ('never_placed', 894), ('stop_too_wide', 300), ('breakout_volume_below_curve', 260), ('chase_cap_exceeded', 97), ('breakout_unfilled_eod', 22), ('zero_range', 3), ('stop_too_wide_after_fill', 1)]
+same fill and stop: its engine n   715 mean +0.004 without best -0.027 | this engine n   715 mean +0.139 without best +0.068
+median stop distance, shared fills: there 0.0336 here 0.0293
+LIST fills filled there too: its engine n   635 mean +0.046 without best +0.006 | here n   635 mean +0.301 without best +0.221

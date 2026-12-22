@@ -1,0 +1,81 @@
+
+=== his call days 2017-20: 104 days, 15547 walkable names; under 300 sessions of history: 1 days
+
+  READ 1 list vs rest: names 4270 / 11277
+    LIST   filled   3349 mean +0.195 | without best +0.179 | best  +55.8 | win 27.7% >=5R 5.9% >=10R 1.9%
+    REST   filled   8582 mean +0.056 | without best +0.048 | best  +71.6 | win 27.3% >=5R 4.9% >=10R 1.5%
+    day-matched difference +0.120R on 103 days  95% months [-0.019, +0.227]  days [-0.006, +0.243]  without best +0.111
+
+  READ 2 top 5 vs rest of list: names 509 / 3761
+    TOP5   filled    385 mean +0.468 | without best +0.395 | best  +28.7 | win 31.7% >=5R 7.8% >=10R 1.3%
+    OTHERS filled   2964 mean +0.160 | without best +0.141 | best  +55.8 | win 27.1% >=5R 5.7% >=10R 2.0%
+    day-matched difference +0.268R on 98 days  95% months [-0.153, +0.684]  days [-0.061, +0.620]  without best +0.202
+
+=== OTHER days 2017-20 (deciding): 862 days, 41751 walkable names; under 300 sessions of history: 7 days
+
+  READ 1 list vs rest: names 9900 / 31851
+    LIST   filled   7978 mean -0.011 | without best -0.017 | best  +49.4 | win 25.4% >=5R 4.6% >=10R 1.7%
+    REST   filled  24940 mean -0.021 | without best -0.025 | best  +99.7 | win 26.1% >=5R 4.3% >=10R 1.4%
+    day-matched difference +0.062R on 822 days  95% months [-0.039, +0.145]  days [-0.023, +0.148]  without best +0.059
+
+  READ 2 top 5 vs rest of list: names 3617 / 6283
+    TOP5   filled   2867 mean +0.066 | without best +0.049 | best  +49.0 | win 27.1% >=5R 4.9% >=10R 1.8%
+    OTHERS filled   5111 mean -0.054 | without best -0.064 | best  +49.4 | win 24.4% >=5R 4.4% >=10R 1.6%
+    day-matched difference +0.110R on 483 days  95% months [-0.221, +0.413]  days [-0.117, +0.319]  without best +0.087
+
+=== other days 2021: 200 days, 15345 walkable names; under 300 sessions of history: 0 days
+
+  READ 1 list vs rest: names 4425 / 10920
+    LIST   filled   3510 mean -0.077 | without best -0.099 | best  +77.0 | win 23.5% >=5R 3.6% >=10R 1.4%
+    REST   filled   8417 mean -0.173 | without best -0.187 | best +118.0 | win 23.6% >=5R 3.4% >=10R 1.0%
+    day-matched difference +0.087R on 199 days  95% months [-0.098, +0.379]  days [-0.057, +0.240]  without best +0.075
+
+  READ 2 top 5 vs rest of list: names 981 / 3444
+    TOP5   filled    776 mean -0.149 | without best -0.206 | best  +43.6 | win 22.7% >=5R 3.1% >=10R 1.3%
+    OTHERS filled   2734 mean -0.057 | without best -0.085 | best  +77.0 | win 23.7% >=5R 3.8% >=10R 1.5%
+    day-matched difference +0.024R on 181 days  95% months [-0.188, +0.239]  days [-0.205, +0.280]  without best +0.003
+
+=== his call days 2021: 52 days, 8287 walkable names; under 300 sessions of history: 0 days
+
+  READ 1 list vs rest: names 2565 / 5722
+    LIST   filled   2039 mean +0.242 | without best +0.217 | best  +50.9 | win 29.5% >=5R 4.8% >=10R 1.9%
+    REST   filled   4460 mean +0.189 | without best +0.176 | best  +57.8 | win 29.5% >=5R 5.8% >=10R 1.9%
+    day-matched difference +0.052R on 52 days  95% months [-0.207, +0.320]  days [-0.137, +0.237]  without best +0.043
+
+  READ 2 top 5 vs rest of list: names 260 / 2305
+    TOP5   filled    200 mean +0.173 | without best +0.082 | best  +18.3 | win 30.5% >=5R 5.5% >=10R 1.5%
+    OTHERS filled   1839 mean +0.249 | without best +0.222 | best  +50.9 | win 29.4% >=5R 4.7% >=10R 1.9%
+    day-matched difference +0.047R on 52 days  95% months [-0.193, +0.259]  days [-0.300, +0.411]  without best -0.008
+
+=== by year, other days
+
+  2017: names 1179 / 4850
+    LIST   filled    936 mean -0.018 | without best -0.040 | best  +20.4 | win 27.8% >=5R 4.0% >=10R 1.1%
+    REST   filled   3770 mean +0.203 | without best +0.191 | best  +47.2 | win 28.5% >=5R 5.8% >=10R 1.9%
+    day-matched difference -0.212R on 196 days  95% months [-0.373, -0.082]  days [-0.371, -0.051]  without best -0.229
+
+  2018: names 1804 / 6939
+    LIST   filled   1447 mean -0.162 | without best -0.183 | best  +29.6 | win 25.1% >=5R 3.0% >=10R 1.4%
+    REST   filled   5344 mean -0.144 | without best -0.160 | best  +85.6 | win 25.0% >=5R 3.4% >=10R 1.0%
+    day-matched difference -0.034R on 233 days  95% months [-0.190, +0.185]  days [-0.187, +0.135]  without best -0.039
+
+  2019: names 1851 / 10010
+    LIST   filled   1492 mean +0.072 | without best +0.049 | best  +34.9 | win 26.9% >=5R 5.0% >=10R 1.9%
+    REST   filled   7932 mean -0.051 | without best -0.063 | best  +99.7 | win 25.3% >=5R 4.1% >=10R 1.5%
+    day-matched difference +0.074R on 238 days  95% months [-0.081, +0.227]  days [-0.085, +0.245]  without best +0.064
+
+  2020: names 5066 / 10052
+    LIST   filled   4103 mean +0.014 | without best +0.002 | best  +49.4 | win 24.4% >=5R 5.2% >=10R 1.8%
+    REST   filled   7894 mean -0.016 | without best -0.024 | best  +64.9 | win 26.5% >=5R 4.3% >=10R 1.2%
+    day-matched difference +0.155R on 155 days  95% months [+0.023, +0.283]  days [+0.021, +0.297]  without best +0.147
+
+  2021: names 4425 / 10920
+    LIST   filled   3510 mean -0.077 | without best -0.099 | best  +77.0 | win 23.5% >=5R 3.6% >=10R 1.4%
+    REST   filled   8417 mean -0.173 | without best -0.187 | best +118.0 | win 23.6% >=5R 3.4% >=10R 1.0%
+    day-matched difference +0.087R on 199 days  95% months [-0.098, +0.379]  days [-0.057, +0.240]  without best +0.075
+
+READ 1: interval above 0 False | without best True | 3 of 4 years False | 2021 above 0 True -> FAIL
+READ 2: interval above 0 False | without best True -> FAIL
+
+his calls among walkable rows 236: on LIST 147, in the top 5 83
+account, all days of this run: top 5 a day 1.975x | random 5 a day: median 0.988x, 5-95% [0.537, 2.266], draws at or above ours 8%

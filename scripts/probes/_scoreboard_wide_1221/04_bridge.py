@@ -9,7 +9,8 @@ old = {}
 with gzip.open(X.REPO + "/scripts/probes/_breakout_v1_replay_1101/out/trades.tsv.gz", "rt") as fh:
     for r in csv.DictReader(fh, delimiter="\t"):
         if "2017-03-02" <= r["E"] <= "2021-12-31": old[(r["ticker"], r["E"])] = r
-fil = {k: r for k, r in old.items() if r["filled"] == "True" and r["mature"] == "True"}
+fil = {k: r for k, r in old.items() if r["filled"] == "True" and r["mature"] == "True" and r["realized_r"]}
+print("filled there but no result recorded:", sum(r["filled"] == "True" and not r["realized_r"] for r in old.values()), "| rows", len(old), "| filled", sum(r["filled"] == "True" for r in old.values()))
 m = lambda v: f"n {len(v):5d} mean {np.mean(v):+.3f} without best {(np.sum(v) - np.max(v)) / (len(v) - 1):+.3f}" if len(v) > 1 else f"n {len(v)}"
 r0 = lambda ks: [float(fil[k]["realized_r"]) for k in ks]; r2 = lambda ks: [float(fil[k]["r_2c"]) for k in ks]
 print("11-01 replay, filled+mature, 2017-03..2021-12:", m(r0(fil)), "| at 2c", m(r2(fil)))
@@ -22,3 +23,9 @@ no = [k for k in fil if k not in cap]; print("its fills NOT in the wide frame:",
 L = [k for k, r in cap.items() if r["elig_rank"] and k in T and r["year"] != "2022"]
 print("LIST fills here:", m([T[k].realized_r for k in L]), "| of them filled there too", len(set(L) & set(fil)), "| not there", m([T[k].realized_r for k in L if k not in fil]))
 print("reasons there for LIST fills it did not fill:", collections.Counter((old[k]["reason"] or "?").split(":")[1][:28] if k in old and ":" in (old[k]["reason"] or "") else ("in its list, " + str(old[k]["outcome"]) if k in old else "not on its list") for k in L if k not in fil).most_common(8))
+
+# where the shared trades part: same stop or not; and the exits on identical entries
+same = [k for k in both if abs(T[k].stop / float(fil[k]["stop"]) - 1) < .01 and abs(T[k].fill / float(fil[k]["fill"]) - 1) < .01]
+print("same fill and stop: its engine", m(r0(same)), "| this engine", m([T[k].realized_r for k in same]))
+w = lambda ks, f: np.median([f(k) for k in ks]); print("median stop distance, shared fills: there", round(w(both, lambda k: 1 - float(fil[k]["stop"]) / float(fil[k]["fill"])), 4), "here", round(w(both, lambda k: T[k].width), 4))
+lk = [k for k in L if k in fil]; print("LIST fills filled there too: its engine", m(r0(lk)), "| here", m([T[k].realized_r for k in lk]))

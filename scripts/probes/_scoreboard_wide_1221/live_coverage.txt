@@ -1,0 +1,9 @@
+bars: 12,005,007 rows / 12,532 tickers / 1635 sessions 2016-01-04..2022-06-30 (4s); 5,007 tickers have a missing session inside their span (211,391 holes)
+store A: loaded in 9s; {'raw_factor': 'pre_v2 daily_raw_close.csv.gz per bar (exact)', 'etv_tickers_typed': 92, 'etv_tickers_with_a_name': 90}
+2017 {'listed': 471, 'breaks': np.int64(165), 'breaks_in_frame': np.int64(29), 'breaks_vol': np.int64(55), 'breaks_vol_in_frame': np.int64(9), 'in_frame': 43, 'in_frame_no_break': 14}
+2018 {'listed': 471, 'breaks': np.int64(144), 'breaks_in_frame': np.int64(23), 'breaks_vol': np.int64(49), 'breaks_vol_in_frame': np.int64(6), 'in_frame': 33, 'in_frame_no_break': 10}
+2019 {'listed': 567, 'breaks': np.int64(194), 'breaks_in_frame': np.int64(45), 'breaks_vol': np.int64(49), 'breaks_vol_in_frame': np.int64(10), 'in_frame': 56, 'in_frame_no_break': 11}
+2020 {'listed': 2152, 'breaks': np.int64(849), 'breaks_in_frame': np.int64(292), 'breaks_vol': np.int64(183), 'breaks_vol_in_frame': np.int64(52), 'in_frame': 453, 'in_frame_no_break': 161, 'no_bar': 1}
+2021 {'listed': 1658, 'breaks': np.int64(767), 'breaks_in_frame': np.int64(184), 'breaks_vol': np.int64(222), 'breaks_vol_in_frame': np.int64(51), 'in_frame': 239, 'in_frame_no_break': 55}
+ALL {'listed': 5319, 'breaks': np.int64(2119), 'breaks_in_frame': np.int64(573), 'breaks_vol': np.int64(558), 'breaks_vol_in_frame': np.int64(128), 'in_frame': 824, 'in_frame_no_break': 251, 'no_bar': 1}
+share of live-level breaks that are in the frame: 27.0%; on 1.2x volume: 22.9%; frame rows that also broke the live level: 69.5%  (42s)
