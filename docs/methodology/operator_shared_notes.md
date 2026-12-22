@@ -3460,3 +3460,7 @@ Recorded: ONT 2026-11-05 added to `docs/methodology/operator_labelled_eps.md` (a
 ## 2026-12-21 — breakout research: test on every day, not only Qullamaggie's 156 buy days (his ruling, #710)
 - The question: "Shall I replace the one-test-set rule with this wider set and run that first test?" The reasons put to him: one trade (SOL 2020-12-14) makes most of the profit on the 236-call set, 96% of the 2017-20 trades tested there are from 2020, and Apollo trades every day. The limits: same entry, stop, exit and account; one change per test; build on 2017-20 and check once on 2021; every rule reports how many of the 236 buys it keeps.
 - His answer: "ok". This amends the 2026-11-29 one-frame ruling. First test: our list against random breakouts on the same days (`docs/analysis/scoreboard_l1_list_vs_random_prereg_2026-12-21.md`).
+
+## 2026-12-21 — breakout research: rebuild the test set on Apollo's own buys (his ruling, #710)
+- The question: "Should I download the missing price data and rebuild the test set on Apollo's own buys?" He was told first that the earlier claim ("it matches live trading") was wrong: that set is trendline breaks and holds about 27% of the breakouts Apollo would buy; that the download is free, up to 42,000 stock-days; and that Qullamaggie's 236 buys need re-scoring and older results will not compare.
+- His answer: "Yes".
