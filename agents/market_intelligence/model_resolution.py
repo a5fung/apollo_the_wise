@@ -764,25 +764,34 @@ def _jobs(n: int) -> str:
 def _digest_verdict(new: str, current: str, roles: list[str], replays: list[KeyReplay],
                     new_holds: dict[str, dict], retests: dict[str, tuple[str, str]],
                     unholdable: dict[str, dict],
-                    retest_info: dict[str, tuple[str, int]]) -> tuple[str, str, str, str]:
+                    retest_info: dict[str, tuple[str, int]],
+                    moved_untested: set[str]) -> tuple[str, str, str, str]:
     """(headline, what it means, when it takes effect, action line) for the tier digest.
 
     Operator 2026-12-21: "this msg should lead with good/pass or not". First match wins: PROBLEM (a job failed and cannot
-    be held), PARTLY PASSED (a job is held back), NOT FULLY CHECKED (a request got no answer),
-    PASSED, and PASSED THE BASIC TEST when none of our own requests were tried."""
+    be held), PARTLY PASSED (a job is held back), NOT TESTED ON OUR WORK (none of our requests got
+    an answer), NOT FULLY CHECKED (some did not), PASSED, and PASSED THE BASIC TEST when none of
+    our own requests were tried. A headline never claims more than was tested: a job that moves
+    only because its old model is retired (`moved_untested`) counts as not checked, and the second
+    line says so under every headline."""
     from shared.llm_models import pretty_model
     from shared.telegram_format import esc
 
     name = esc(pretty_model(new))
     when = "Takes over at the next deploy or restart, never mid-session."
+    moved = sum(1 for r in roles if r in moved_untested)
+    untested = (f"{_jobs(moved)} move{'s' if moved == 1 else ''} untested because "
+                f"{'its' if moved == 1 else 'their'} old model is gone." if moved else "")
+    also = f" {untested}" if untested else ""
     failed = [r for r in roles if r in unholdable]
     if failed:
         return (f"❌ <b>PROBLEM: {name}</b>",
                 f"{_jobs(len(failed))} failed and will move to it anyway, because the old model "
-                f"is gone.",
+                f"is gone.{also}",
                 when,
                 "Action: needs your attention — fix the failed job"
-                f"{'' if len(failed) == 1 else 's'} below; staying on the old model is not an option.")
+                f"{'' if len(failed) == 1 else 's'} below, or pin another model that is still served; "
+                "the old one is gone.")
 
     held_on: dict[str, int] = {}          # model a job stays on -> how many jobs
     for role in roles:
@@ -799,7 +808,7 @@ def _digest_verdict(new: str, current: str, roles: list[str], replays: list[KeyR
         rest = "the rest move"
         if sum(held_on.values()) >= len(roles):        # every job on the tier is held
             rest, when = "nothing moves", "Nothing switches for now."
-        return (f"⚠️ <b>PARTLY PASSED: {name}</b>", f"{stays}; {rest}.", when,
+        return (f"⚠️ <b>PARTLY PASSED: {name}</b>", f"{stays}; {rest}.{also}", when,
                 "Action: none. Held jobs are re-checked every night.")
 
     t = _tally(replays)
@@ -807,12 +816,24 @@ def _digest_verdict(new: str, current: str, roles: list[str], replays: list[KeyR
     changed = (f" {t['changed']} answer{'' if t['changed'] == 1 else 's'} changed, see below."
                if t["changed"] else "")
     action = "Action: none."
+    answered = tried - t["unjudged"]
+    if (t["unjudged"] or moved) and not answered:
+        if tried == 1:
+            why = "It passed the basic check, but our 1 request could not be checked."
+        elif tried:
+            why = f"It passed the basic check, but none of our {tried} requests could be checked."
+        else:
+            why = "It passed the basic check."
+        return f"⚠️ <b>NOT TESTED ON OUR WORK: {name}</b>", why + also, when, action
     if t["unjudged"]:
         return (f"⚠️ <b>PASSED, NOT FULLY CHECKED: {name}</b>",
-                f"{t['unjudged']} of our {tried} request{'' if tried == 1 else 's'} could not be "
-                f"checked.{changed}", when, action)
+                f"{t['unjudged']} of our {tried} requests could not be checked.{also}{changed}",
+                when, action)
     if tried:
         worked = "Our own 1 request worked." if tried == 1 else f"All {tried} of our own requests worked."
+        if moved:
+            return (f"⚠️ <b>PASSED, NOT FULLY CHECKED: {name}</b>", worked + also + changed,
+                    when, action)
         return f"✅ <b>PASSED: {name}</b>", worked + changed, when, action
     return (f"✅ <b>PASSED THE BASIC TEST: {name}</b>",
             "No recent request of ours to try it on.", when, action)
@@ -822,13 +843,15 @@ def _render_tier_digest(tier: str, old: Optional[str], new: str, current: str,
                         replays: list[KeyReplay], skips: dict[str, int],
                         new_holds: dict[str, dict], retests: dict[str, tuple[str, str]],
                         unholdable: Optional[dict[str, dict]] = None,
-                        retest_info: Optional[dict[str, tuple[str, int]]] = None) -> str:
+                        retest_info: Optional[dict[str, tuple[str, int]]] = None,
+                        moved_untested: Optional[set[str]] = None) -> str:
     """ONE operator Telegram for a tier adoption: the VERDICT first, then the move, when it takes
     effect and what he must do, then what each role's own recent requests did on the new model.
     `retests` = {role: ("released"|"held", text)} for roles that were already held on this tier;
     `retest_info` = {role: (held model, requests that passed the re-test)} for the headline.
     `unholdable` = roles whose replay failed but whose current id is no longer served: they cannot
-    be held, so the line says they fail AND move — never "HELD" on an id that is gone."""
+    be held, so the line says they fail AND move — never "HELD" on an id that is gone.
+    `moved_untested` = roles whose hold ended only because the held model is retired."""
     unholdable = unholdable or {}
     from shared.llm_models import label_for, pretty_model
     from shared.llm_samples import EXCLUDED_ROLES
@@ -836,7 +859,8 @@ def _render_tier_digest(tier: str, old: Optional[str], new: str, current: str,
 
     roles = sorted(r for r, t in llm_models.RESOLVED_ROLES.items() if t == tier)
     headline, meaning, when, action = _digest_verdict(
-        new, current, roles, replays, new_holds, retests, unholdable, retest_info or {})
+        new, current, roles, replays, new_holds, retests, unholdable, retest_info or {},
+        moved_untested or set())
     lines = [headline, meaning,
              f"<b>{esc(pretty_model(old or current))} → {esc(pretty_model(new))}</b> "
              f"({esc(tier)} tier)",
@@ -875,8 +899,14 @@ def _render_tier_digest(tier: str, old: Optional[str], new: str, current: str,
     lines.append("")
     if "JUDGE_MODEL" in roles and "JUDGE_MODEL" not in new_holds:
         lines.append(esc(_JUDGE_MOVE_NOTE))
-    lines.append("Don't want it? One edit BEFORE the next deploy: pin the tier in "
-                 "<code>_TIER_OVERRIDES</code> (shared/llm_models.py).")
+    if any(r in unholdable for r in roles):
+        # "Don't want it" cannot mean staying put here: the old model is gone.
+        lines.append("Want a different model? The old one is gone, but BEFORE the next deploy you "
+                     "can pin the tier to another model that is still served, in "
+                     "<code>_TIER_OVERRIDES</code> (shared/llm_models.py).")
+    else:
+        lines.append("Don't want it? One edit BEFORE the next deploy: pin the tier in "
+                     "<code>_TIER_OVERRIDES</code> (shared/llm_models.py).")
     return "\n".join(lines)
 
 
@@ -1138,7 +1168,7 @@ async def refresh_model_resolution() -> int:
         tier_retest_info = {r: v for r, v in retest_info.items() if r in tier_retests}
         await _send_telegram(_render_tier_digest(tier, old, new, current, replays, skips,
                                                  tier_new_holds, tier_retests, tier_unholdable,
-                                                 tier_retest_info))
+                                                 tier_retest_info, retired & set(tier_retests)))
     late = [(r, h, t) for r, h, t in released if r not in digested]
     if late:
         lines = ["✅ <b>Model hold released</b>"]

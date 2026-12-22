@@ -39,7 +39,10 @@ async def main():
         print(f"  KEY {kr.key[-60:]:60} {[ (r.verdict, (r.error or '')[:90]) for r in kr.runs]}")
     print("DETAIL", mr._digest_detail(TIER, current, new_id, replays, would_hold))
     text = mr._render_tier_digest(TIER, current, new_id, current, replays, skips, would_hold, {}, {})
-    body = text.split("\nNothing changed yet")[0]
+    # Keep the verdict, what it means and the old -> new line; drop the "takes over" and action
+    # lines (nothing is taking over) and the footer (the last block: how to stop a real release).
+    head, _, rest = text.partition("\n\n")
+    body = "\n".join(head.split("\n")[:3]) + "\n\n" + rest.rsplit("\n\n", 1)[0]
     header = ("🧪 <b>PRACTICE RUN (#690) — nothing was adopted or held; your models are unchanged.</b>\n"
               "A real release would send you this before switching:\n\n")
     footer = ("\n\nThis was a test of the new-model check, run on our own recent requests. "

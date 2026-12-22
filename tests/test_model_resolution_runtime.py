@@ -1129,9 +1129,10 @@ def _key(role, *, verdict=None, old="moderate", new="moderate", key="a.b:job"):
     return mr.KeyReplay(key, role, "ABCD", {"tool": "t", "tool_input": {"quality": old}}, [run])
 
 
-def _digest(replays=(), *, new_holds=None, retests=None, unholdable=None, retest_info=None):
+def _digest(replays=(), *, new_holds=None, retests=None, unholdable=None, retest_info=None,
+            moved_untested=None):
     return mr._render_tier_digest("sonnet", OLD, NEW, OLD, list(replays), {}, new_holds or {},
-                                  retests or {}, unholdable, retest_info)
+                                  retests or {}, unholdable, retest_info, moved_untested)
 
 
 HOLD = {"model": OLD, "error": "refused", "candidate": NEW}
@@ -1167,8 +1168,6 @@ def test_verdict_not_fully_checked_never_renders_as_a_pass():
     lines = _digest(replays).split("\n")
     assert lines[0] == "⚠️ <b>PASSED, NOT FULLY CHECKED: Sonnet 6</b>"
     assert lines[1] == "1 of our 2 requests could not be checked. 1 answer changed, see below."
-    only = _digest([_key("GROUNDED_GRADE_MODEL", verdict=mr.UNJUDGED)])
-    assert only.split("\n")[0] == "⚠️ <b>PASSED, NOT FULLY CHECKED: Sonnet 6</b>"
 
 
 def test_verdict_passed_counts_requests_and_changed_answers():
@@ -1198,3 +1197,53 @@ def test_verdict_partly_passed_says_nothing_switches_when_every_job_is_held():
     lines = _digest(new_holds={r: HOLD for r in roles}).split("\n")
     assert lines[1] == f"{len(roles)} jobs stay on Sonnet 5.5; nothing moves."
     assert lines[3] == "Nothing switches for now."
+
+
+def test_verdict_nothing_answered_is_never_a_pass():
+    lines = _digest([_key("GROUNDED_GRADE_MODEL", verdict=mr.UNJUDGED),
+                     _key("THEME_MODEL", verdict=mr.UNJUDGED)]).split("\n")
+    assert lines[:2] == ["⚠️ <b>NOT TESTED ON OUR WORK: Sonnet 6</b>",
+                         "It passed the basic check, but none of our 2 requests could be checked."]
+    one = _digest([_key("THEME_MODEL", verdict=mr.UNJUDGED)]).split("\n")
+    assert "PASSED" not in one[0]
+    assert one[1] == "It passed the basic check, but our 1 request could not be checked."
+
+
+RETIRED = {"retests": {"THEME_MODEL": ("released", "held model is no longer served")},
+           "moved_untested": {"THEME_MODEL"}}
+MOVES = "1 job moves untested because its old model is gone."
+
+
+def test_verdict_an_untested_move_is_never_a_plain_pass():
+    lines = _digest([_key("GROUNDED_GRADE_MODEL")], **RETIRED).split("\n")
+    assert lines[:2] == ["⚠️ <b>PASSED, NOT FULLY CHECKED: Sonnet 6</b>",
+                         f"Our own 1 request worked. {MOVES}"]
+    lines = _digest(**RETIRED).split("\n")
+    assert lines[:2] == ["⚠️ <b>NOT TESTED ON OUR WORK: Sonnet 6</b>",
+                         f"It passed the basic check. {MOVES}"]
+
+
+def test_verdict_an_untested_move_is_mentioned_beside_a_hold_or_a_failure():
+    held = _digest(new_holds={"GROUNDED_GRADE_MODEL": HOLD}, **RETIRED).split("\n")
+    assert held[:2] == ["⚠️ <b>PARTLY PASSED: Sonnet 6</b>",
+                        f"1 job stays on Sonnet 5.5; the rest move. {MOVES}"]
+    failed = _digest(unholdable={"GROUNDED_GRADE_MODEL": HOLD}, **RETIRED)
+    assert failed.split("\n")[0] == "❌ <b>PROBLEM: Sonnet 6</b>"
+    assert failed.split("\n")[1].endswith(MOVES)
+    assert "Don't want it?" not in failed and "another model that is still served" in failed
+
+
+def test_a_retired_hold_reaches_the_headline_through_the_refresh(monkeypatch, tmp_path):
+    _write_sample(tmp_path, GRADE_KEY, "GROUNDED_GRADE_MODEL", model=NEW, subject="ABCD",
+                  request={"model": NEW, "max_tokens": 900, "tools": [GRADE_TOOL],
+                           "tool_choice": {"type": "tool", "name": "grade_catalyst"},
+                           "messages": [{"role": "user", "content": "Ticker: ABCD grade it"}]},
+                  answer={"stop_reason": "tool_use", "tool": "grade_catalyst",
+                          "tool_input": {"quality": "high", "analysis": "old"}})
+    newer = "claude-sonnet-7"
+    _audit, tg, _fake, _cache = _replay_refresh(
+        monkeypatch, tmp_path, lambda kw: _grade_answer("high"), resolved=ADOPTED, holds=HELD_THEME,
+        ids=["claude-opus-5-5", newer, NEW, "claude-haiku-4-5-20251001"])
+    _run(mr.refresh_model_resolution())
+    assert tg.await_args.args[0].split("\n")[:2] == [
+        "⚠️ <b>PASSED, NOT FULLY CHECKED: Sonnet 7</b>", f"Our own 1 request worked. {MOVES}"]
