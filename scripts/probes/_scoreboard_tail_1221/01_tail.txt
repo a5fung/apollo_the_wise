@@ -1,0 +1,43 @@
+  era A: 25/156 dates walked
+  era A: 50/156 dates walked
+  era A: 75/156 dates walked
+  era A: 100/156 dates walked
+  era A: 125/156 dates walked
+  era A: 150/156 dates walked
+ROW 0 parity: calls 236 filled 174 mean R +0.639 account 1.850  (published 236 / 174 / +0.639 / 1.850)
+S1 parity: filled 175 mean R +0.174 account 1.111  (published 175 / +0.174 / 1.111)
+
+His trades at 5R or better
+  2020-12-14 SOL     +71.62R  stop width 2.94%  fill min 8  2 listed, not narrow  list_rank 108 / 571  elig_rank - K 1
+  2017-03-08 SHOP    +13.16R  stop width 0.79%  fill min 15  1 not on our list  list_rank - / 83  elig_rank - K 1
+  2020-05-26 RCL      +9.91R  stop width 2.12%  fill min 8  1 not on our list  list_rank - / 467  elig_rank - K 1
+  2020-09-29 NIO      +9.41R  stop width 2.90%  fill min 33  5 PICKED  list_rank 2 / 475  elig_rank 1 K 3
+  2020-06-15 SHOP     +7.28R  stop width 2.52%  fill min 11  4 eligible, ranked below K  list_rank 11 / 1084  elig_rank 4 K 1
+  2020-08-12 TSLA     +6.44R  stop width 4.64%  fill min 101  5 PICKED  list_rank 10 / 494  elig_rank 1 K 2
+  2020-08-04 FSLR     +5.91R  stop width 2.85%  fill min 70  2 listed, not narrow  list_rank 136 / 527  elig_rank - K 3
+  2020-11-24 NET      +5.48R  stop width 3.63%  fill min 33  5 PICKED  list_rank 12 / 781  elig_rank 2 K 2
+  2021-02-02 TLRY     +5.26R  stop width 7.60%  fill min 27  5 PICKED  list_rank 4 / 871  elig_rank 2 K 2
+  2020-05-08 PDD      +5.20R  stop width 2.80%  fill min 7  4 eligible, ranked below K  list_rank 50 / 264  elig_rank 10 K 1
+
+His calls by funnel stage: calls / filled / sum R / mean R / >=5R / mean R without its best trade
+  1 not on our list              36   24    +21.3 +0.888   2  +0.355
+  2 listed, not narrow           53   41    +78.9 +1.924   2  +0.182
+  4 eligible, ranked below K    108   79     -8.9 -0.112   2  -0.207
+  5 PICKED                       39   30    +19.8 +0.659   4  +0.357
+
+Row 0 and S1 with the top 1 / 2 / 3 trades removed: mean R, account
+  row 0 -0: +0.639  1.850x
+  row 0 -1: +0.228  1.303x
+  row 0 -2: +0.153  1.276x
+  row 0 -3: +0.096  1.219x
+  S1 -0: +0.174  1.111x
+  S1 -1: +0.119  1.011x
+  S1 -2: +0.065  0.943x
+  S1 -3: +0.014  0.902x
+
+by year: row 0 vs S1 (filled, mean R, sum R)
+  2017:   5 +1.832    +9.2 |   3 -1.000    -3.0
+  2018:   0 +nan    +0.0 |   0 +nan    +0.0
+  2019:   7 +0.007    +0.1 |   7 -0.600    -4.2
+  2020: 112 +0.999  +111.9 | 114 +0.319   +36.4
+  2021:  50 -0.199   -10.0 |  51 +0.025    +1.3
