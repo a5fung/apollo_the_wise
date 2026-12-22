@@ -1,0 +1,27 @@
+SET
+et|summary|detail
+2026-12-21 21:20:10.524834|25 output ceiling(s) were sized on a model that just changed: catalyst_materiality, catalyst_metrics_extractor, cot_fed_read, cot_oil_read, ecosystem_discovery_proposal, ep_catalyst_grade, ep_grade_judge, judge_divergence, judge_robustness_eval, mgmt_judge, mna_headline_question, narrative_theme_discovery, orchestrator, postmortem, system_review_weekly, theme_advisor_assignment, theme_advisor_discovery, theme_advisor_split, theme_assignment, theme_discovery, theme_parent_adjudication, theme_rena|watch the live truncation alarm + nightly near-ceiling check; re-evidence the entries in shared/output_ceilings.py
+2026-10-07 21:22:47.098093|8 output ceiling(s) were sized on a model that just changed: catalyst_type_classifier, context_compression, description_backfill, healthcheck, judge_named_themes, market_agent_general, theme_descriptions, theme_ecosystem_assignment|watch the live truncation alarm + nightly near-ceiling check; re-evidence the entries in shared/output_ceilings.py
+2026-09-28 21:19:10.141904|16 output ceiling(s) were sized on a model that just changed: catalyst_materiality, catalyst_metrics_extractor, ecosystem_discovery_proposal, ep_catalyst_grade, judge_divergence, narrative_theme_discovery, orchestrator, postmortem, system_review_weekly, theme_assignment, theme_discovery, theme_parent_adjudication, theme_rename, theme_split, theme_synthesis, theme_validation|watch the live truncation alarm + nightly near-ceiling check; re-evidence the entries in shared/output_ceilings.py
+(3 rows)
+caller|model|count|mx|cut
+model_replay|claude-sonnet-5-6|45|3567|0
+system_review_weekly|claude-sonnet-5-5|2|2716|0
+theme_assignment|claude-sonnet-5-5|137|2551|0
+catalyst_metrics_extractor|claude-sonnet-5-5|21|2099|0
+postmortem|claude-sonnet-5-5|4|1649|0
+theme_discovery|claude-sonnet-5-5|112|1532|0
+theme_validation|claude-sonnet-5-5|1082|700|0
+ep_grade_judge|claude-opus-5-5|6|587|0
+theme_synthesis|claude-sonnet-5-5|10|570|0
+judge_divergence|claude-sonnet-5-5|6|425|0
+model_replay|claude-opus-5-6|6|411|0
+ep_theme_fit|claude-sonnet-5-5|28|358|0
+theme_parent_adjudication|claude-sonnet-5-5|50|319|0
+mgmt_judge|claude-opus-5-5|10|318|0
+ep_catalyst_grade|claude-sonnet-5-5|168|314|0
+narrative_theme_discovery|claude-sonnet-5-5|3|232|0
+mna_headline_question|claude-sonnet-5-5|125|134|0
+cot_oil_read|claude-sonnet-5-5|1|129|0
+theme_split|claude-sonnet-5-5|2|86|0
+(19 rows)

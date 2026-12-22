@@ -1,0 +1,103 @@
+SET
+timezone
+2026-12-21 21:25:06.236158
+(1 row)
+Table "public.mi_model_resolution"
+Column|Type|Collation|Nullable|Default
+id|integer||not null|nextval('mi_model_resolution_id_seq'::regclass)
+role|text||not null|
+model|text||not null|
+source|text||not null|'pin'::text
+prev_model|text|||
+resolved_at|timestamp with time zone||not null|now()
+effective_date|date||not null|(now() AT TIME ZONE 'America/New_York'::text)::date
+detail|text|||''::text
+Indexes:
+    "mi_model_resolution_pkey" PRIMARY KEY, btree (id)
+    "idx_model_resolution_role_at" btree (role, resolved_at DESC)
+id|role|model|source|prev_model|resolved_at|effective_date|detail
+65|THEME_PARENT_ADJUDICATION_MODEL|claude-sonnet-5-6|cache|claude-sonnet-5-5|2026-12-22 02:20:10.522716+00|2026-12-21|tier=sonnet
+64|THEME_MODEL|claude-sonnet-5-6|cache|claude-sonnet-5-5|2026-12-22 02:20:10.520839+00|2026-12-21|tier=sonnet
+63|THEME_ADVISOR_MODEL|claude-opus-5-6|cache|claude-opus-5-5|2026-12-22 02:20:10.518903+00|2026-12-21|tier=opus
+62|SYSTEM_REVIEW_MODEL|claude-sonnet-5-6|cache|claude-sonnet-5-5|2026-12-22 02:20:10.516887+00|2026-12-21|tier=sonnet
+61|SYNTHESIS_MODEL|claude-sonnet-5-6|cache|claude-sonnet-5-5|2026-12-22 02:20:10.515011+00|2026-12-21|tier=sonnet
+60|POSTMORTEM_MODEL|claude-sonnet-5-6|cache|claude-sonnet-5-5|2026-12-22 02:20:10.513112+00|2026-12-21|tier=sonnet
+59|ORCHESTRATOR_MODEL|claude-sonnet-5-6|cache|claude-sonnet-5-5|2026-12-22 02:20:10.510971+00|2026-12-21|tier=sonnet
+58|METRICS_EXTRACTION_MODEL|claude-sonnet-5-6|cache|claude-sonnet-5-5|2026-12-22 02:20:10.509029+00|2026-12-21|tier=sonnet
+57|MATERIALITY_MODEL|claude-sonnet-5-6|cache|claude-sonnet-5-5|2026-12-22 02:20:10.507045+00|2026-12-21|tier=sonnet
+56|JUDGE_MODEL|claude-opus-5-6|cache|claude-opus-5-5|2026-12-22 02:20:10.504405+00|2026-12-21|tier=opus
+55|JUDGE_DIVERGENCE_MODEL|claude-sonnet-5-6|cache|claude-sonnet-5-5|2026-12-22 02:20:10.501456+00|2026-12-21|tier=sonnet
+54|GROUNDED_GRADE_MODEL|claude-sonnet-5-6|cache|claude-sonnet-5-5|2026-12-22 02:20:10.498879+00|2026-12-21|tier=sonnet
+53|COT_OIL_REPORT_READ_MODEL|claude-sonnet-5-6|cache|claude-sonnet-5-5|2026-12-22 02:20:10.495641+00|2026-12-21|tier=sonnet
+52|COT_FED_READ_MODEL|claude-sonnet-5-6|cache|claude-sonnet-5-5|2026-12-22 02:20:10.488974+00|2026-12-21|tier=sonnet
+51|COT_OIL_REPORT_READ_MODEL|claude-sonnet-5-5|pin||2026-12-14 05:00:54.751026+00|2026-12-14|cache agrees with pin
+50|COT_FED_READ_MODEL|claude-sonnet-5-5|pin||2026-12-13 16:11:31.770147+00|2026-12-13|cache agrees with pin
+49|MARKET_AGENT_MODEL|claude-haiku-5-5|cache|claude-haiku-4-5-20251001|2026-10-08 01:22:47.092894+00|2026-10-07|tier=haiku
+48|JUDGE_NAMED_THEMES_MODEL|claude-haiku-5-5|cache|claude-haiku-4-5-20251001|2026-10-08 01:22:47.090519+00|2026-10-07|tier=haiku
+47|HEALTHCHECK_MODEL|claude-haiku-5-5|cache|claude-haiku-4-5-20251001|2026-10-08 01:22:47.087222+00|2026-10-07|tier=haiku
+46|ECOSYSTEM_ASSIGN_MODEL|claude-haiku-5-5|cache|claude-haiku-4-5-20251001|2026-10-08 01:22:47.084357+00|2026-10-07|tier=haiku
+45|DESCRIPTION_MODEL|claude-haiku-5-5|cache|claude-haiku-4-5-20251001|2026-10-08 01:22:47.082021+00|2026-10-07|tier=haiku
+44|COMPRESSION_MODEL|claude-haiku-5-5|cache|claude-haiku-4-5-20251001|2026-10-08 01:22:47.079186+00|2026-10-07|tier=haiku
+43|CATALYST_TYPE_MODEL|claude-haiku-5-5|cache|claude-haiku-4-5-20251001|2026-10-08 01:22:47.069621+00|2026-10-07|tier=haiku
+42|THEME_PARENT_ADJUDICATION_MODEL|claude-sonnet-5-5|cache|claude-sonnet-5|2026-09-29 01:19:10.139995+00|2026-09-28|tier=sonnet
+41|THEME_MODEL|claude-sonnet-5-5|cache|claude-sonnet-5|2026-09-29 01:19:10.138035+00|2026-09-28|tier=sonnet
+40|SYSTEM_REVIEW_MODEL|claude-sonnet-5-5|cache|claude-sonnet-5|2026-09-29 01:19:10.13551+00|2026-09-28|tier=sonnet
+39|SYNTHESIS_MODEL|claude-sonnet-5-5|cache|claude-sonnet-5|2026-09-29 01:19:10.133203+00|2026-09-28|tier=sonnet
+38|POSTMORTEM_MODEL|claude-sonnet-5-5|cache|claude-sonnet-5|2026-09-29 01:19:10.130865+00|2026-09-28|tier=sonnet
+37|ORCHESTRATOR_MODEL|claude-sonnet-5-5|cache|claude-sonnet-5|2026-09-29 01:19:10.128487+00|2026-09-28|tier=sonnet
+36|METRICS_EXTRACTION_MODEL|claude-sonnet-5-5|cache|claude-sonnet-5|2026-09-29 01:19:10.125526+00|2026-09-28|tier=sonnet
+35|MATERIALITY_MODEL|claude-sonnet-5-5|cache|claude-sonnet-5|2026-09-29 01:19:10.123223+00|2026-09-28|tier=sonnet
+34|JUDGE_DIVERGENCE_MODEL|claude-sonnet-5-5|cache|claude-sonnet-5|2026-09-29 01:19:10.119269+00|2026-09-28|tier=sonnet
+33|GROUNDED_GRADE_MODEL|claude-sonnet-5-5|cache|claude-sonnet-5|2026-09-29 01:19:10.110625+00|2026-09-28|tier=sonnet
+32|THEME_PARENT_ADJUDICATION_MODEL|claude-sonnet-5|cache||2026-09-26 17:21:12.002312+00|2026-09-26|tier=sonnet
+31|THEME_ADVISOR_MODEL|claude-opus-5-5|cache|claude-opus-5|2026-09-23 01:18:37.043899+00|2026-09-22|tier=opus
+30|JUDGE_MODEL|claude-opus-5-5|cache|claude-opus-5|2026-09-23 01:18:37.035553+00|2026-09-22|tier=opus
+29|JUDGE_NAMED_THEMES_MODEL|claude-haiku-4-5-20251001|pin||2026-09-13 01:55:26.216176+00|2026-09-12|cache agrees with pin
+28|THEME_MODEL|claude-sonnet-5|cache|claude-sonnet-4-6|2026-07-31 22:42:40.394488+00|2026-07-31|tier=sonnet
+27|THEME_ADVISOR_MODEL|claude-opus-5|cache|claude-opus-4-8|2026-07-31 22:42:40.392768+00|2026-07-31|tier=opus
+26|SYSTEM_REVIEW_MODEL|claude-sonnet-5|cache|claude-sonnet-4-6|2026-07-31 22:42:40.391187+00|2026-07-31|tier=sonnet
+25|SYNTHESIS_MODEL|claude-sonnet-5|cache|claude-sonnet-4-6|2026-07-31 22:42:40.389521+00|2026-07-31|tier=sonnet
+24|POSTMORTEM_MODEL|claude-sonnet-5|cache|claude-sonnet-4-6|2026-07-31 22:42:40.387764+00|2026-07-31|tier=sonnet
+23|ORCHESTRATOR_MODEL|claude-sonnet-5|cache|claude-sonnet-4-6|2026-07-31 22:42:40.386189+00|2026-07-31|tier=sonnet
+22|METRICS_EXTRACTION_MODEL|claude-sonnet-5|cache|claude-sonnet-4-6|2026-07-31 22:42:40.384536+00|2026-07-31|tier=sonnet
+21|MATERIALITY_MODEL|claude-sonnet-5|cache|claude-sonnet-4-6|2026-07-31 22:42:40.382883+00|2026-07-31|tier=sonnet
+20|JUDGE_MODEL|claude-opus-5|cache|claude-opus-4-8|2026-07-31 22:42:40.381027+00|2026-07-31|tier=opus
+19|JUDGE_DIVERGENCE_MODEL|claude-sonnet-5|cache|claude-sonnet-4-6|2026-07-31 22:42:40.379331+00|2026-07-31|tier=sonnet
+18|GROUNDED_GRADE_MODEL|claude-sonnet-5|cache|claude-sonnet-4-6|2026-07-31 22:42:40.37556+00|2026-07-31|tier=sonnet
+17|THEME_MODEL|claude-sonnet-4-6|pin||2026-07-31 14:19:34.156201+00|2026-07-31|no resolution cache
+16|THEME_ADVISOR_MODEL|claude-opus-4-8|pin||2026-07-31 14:19:34.154432+00|2026-07-31|no resolution cache
+15|SYSTEM_REVIEW_MODEL|claude-sonnet-4-6|pin||2026-07-31 14:19:34.1526+00|2026-07-31|no resolution cache
+14|SYNTHESIS_MODEL|claude-sonnet-4-6|pin||2026-07-31 14:19:34.15069+00|2026-07-31|no resolution cache
+13|POSTMORTEM_MODEL|claude-sonnet-4-6|pin||2026-07-31 14:19:34.148762+00|2026-07-31|no resolution cache
+12|ORCHESTRATOR_MODEL|claude-sonnet-4-6|pin||2026-07-31 14:19:34.146633+00|2026-07-31|no resolution cache
+11|METRICS_EXTRACTION_MODEL|claude-sonnet-4-6|pin||2026-07-31 14:19:34.144319+00|2026-07-31|no resolution cache
+10|MATERIALITY_MODEL|claude-sonnet-4-6|pin||2026-07-31 14:19:34.142067+00|2026-07-31|no resolution cache
+9|MARKET_AGENT_MODEL|claude-haiku-4-5-20251001|pin||2026-07-31 14:19:34.140244+00|2026-07-31|no resolution cache
+8|JUDGE_MODEL|claude-opus-4-8|pin||2026-07-31 14:19:34.138314+00|2026-07-31|no resolution cache
+7|JUDGE_DIVERGENCE_MODEL|claude-sonnet-4-6|pin||2026-07-31 14:19:34.136265+00|2026-07-31|no resolution cache
+6|HEALTHCHECK_MODEL|claude-haiku-4-5-20251001|pin||2026-07-31 14:19:34.134143+00|2026-07-31|no resolution cache
+(60 rows)
+et|event_type|left
+2026-12-21 21:20:09.584346|dual_account_creds_resolved|Alpaca creds status=intelligence_no_creds
+2026-12-21 21:20:10.482139|account_mode_active|mode=paper equity=n/a (intelligence role — no broker creds)
+2026-12-21 21:20:10.493187|model_resolution_change|COT_FED_READ_MODEL: claude-sonnet-5-5 -> claude-sonnet-5-6 [cache]
+2026-12-21 21:20:10.49648|model_resolution_change|COT_OIL_REPORT_READ_MODEL: claude-sonnet-5-5 -> claude-sonnet-5-6 [cache]
+2026-12-21 21:20:10.499754|model_resolution_change|GROUNDED_GRADE_MODEL: claude-sonnet-5-5 -> claude-sonnet-5-6 [cache]
+2026-12-21 21:20:10.502398|model_resolution_change|JUDGE_DIVERGENCE_MODEL: claude-sonnet-5-5 -> claude-sonnet-5-6 [cache]
+2026-12-21 21:20:10.505235|model_resolution_change|JUDGE_MODEL: claude-opus-5-5 -> claude-opus-5-6 [cache]
+2026-12-21 21:20:10.507801|model_resolution_change|MATERIALITY_MODEL: claude-sonnet-5-5 -> claude-sonnet-5-6 [cache]
+2026-12-21 21:20:10.509797|model_resolution_change|METRICS_EXTRACTION_MODEL: claude-sonnet-5-5 -> claude-sonnet-5-6 [cache]
+2026-12-21 21:20:10.511793|model_resolution_change|ORCHESTRATOR_MODEL: claude-sonnet-5-5 -> claude-sonnet-5-6 [cache]
+2026-12-21 21:20:10.513921|model_resolution_change|POSTMORTEM_MODEL: claude-sonnet-5-5 -> claude-sonnet-5-6 [cache]
+2026-12-21 21:20:10.515741|model_resolution_change|SYNTHESIS_MODEL: claude-sonnet-5-5 -> claude-sonnet-5-6 [cache]
+2026-12-21 21:20:10.517735|model_resolution_change|SYSTEM_REVIEW_MODEL: claude-sonnet-5-5 -> claude-sonnet-5-6 [cache]
+2026-12-21 21:20:10.519715|model_resolution_change|THEME_ADVISOR_MODEL: claude-opus-5-5 -> claude-opus-5-6 [cache]
+2026-12-21 21:20:10.521588|model_resolution_change|THEME_MODEL: claude-sonnet-5-5 -> claude-sonnet-5-6 [cache]
+2026-12-21 21:20:10.523495|model_resolution_change|THEME_PARENT_ADJUDICATION_MODEL: claude-sonnet-5-5 -> claude-sonnet-5-6 [cache]
+2026-12-21 21:20:10.524834|output_ceilings_model_drift|25 output ceiling(s) were sized on a model that just changed: catalyst_materiality, catalyst_metrics_extractor, cot_fed_read, cot_oil_read, ecosystem_discovery_proposal, ep_catalyst_grade, ep_grade_judge, judge_divergence, judge_robustness_eval, mgmt_judge, mna_headline_question, narrative_theme_dis
+2026-12-21 21:22:10.279474|job_recovery_sweep|boot [live]: 71 eligible job(s), 143 slot(s) examined, 0 gap(s), 0 unrecoverable
+2026-12-21 21:23:56.971887|dual_account_creds_resolved|Alpaca creds status=dual_ready
+2026-12-21 21:23:57.603278|dual_account_boot_verified|Alpaca clients verified for modes=['paper', 'live']
+2026-12-21 21:23:58.135934|account_mode_active|mode=paper equity=$82,440.13
+2026-12-21 21:25:00.001935|sdk_pool_rollup|execution: 3 _sdk calls in 62s — depth max 1 of pool 7, 0 waited for a slot (wait max 0ms), 0 caller timeouts, 0 threads outlived their budget (max 0.0s past it), recorder errors 0
+(22 rows)
