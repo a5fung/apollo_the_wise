@@ -12,6 +12,7 @@
 - **Population:** row A0's no-slot book, 2017-20: n = 16,385 fills from 39,706 breaks (`walk_2017_2018_2019_2020.tsv.gz`). Entry, stop, exit and costs unchanged.
 - **The one feature:** `pace5` = shares traded 9:30-9:34 divided by the 20-session average daily volume (V1's definition; equals L1's capture on 10,352 of 10,353 shared rows).
 - **The one cut:** FAST = `pace5` of 0.033 or more. Chosen blind: it is where the top third of all breaks starts, and that point is steady by year (0.0329, 0.0332, 0.0319, 0.0343; n = 39,580). No search.
+  Corrected before any outcome was read: 14 half-day rows were missing (prints after the 1:00 pm close); now n = 39,594. The cut stays.
 - **Deciding days:** the days Qullamaggie made no call (V1 already joined opening volume to results on his call days). His call days are printed beside.
 - **Difference:** day-matched, FAST minus SLOW mean R on days with both, weighted by that day's FAST fills. Interval: whole months, 2,000 draws, seed 702. Primary R: `cut_rs_2c`, as A0.
 

@@ -17,7 +17,7 @@ with open(os.path.join(H, f"pace5_{'_'.join(Y)}.tsv"), "w") as fh:
         for r in by[e]:
             t = r["ticker"]; mb, st, _ = got[t]; dl = W.daily_of(S, pos, t, date.fromisoformat(e)) if st == "ok" else None
             if dl is None: continue
-            m = VR.minutes_to_dict(mb)
+            cm = E.HALF_DAY_CLOSE if e in X.A.EARLY_CLOSE else E.N; m = {k: b for k, b in VR.minutes_to_dict(mb).items() if k < cm}   # as the walk
             if not m: continue
             ratio, st = E.split_factor(max(b["high"] for b in m.values()), min(b["low"] for b in m.values()), float(dl[0].h[dl[2]]), float(dl[0].l[dl[2]]))
             if st not in ("ok", "rescaled"): continue
