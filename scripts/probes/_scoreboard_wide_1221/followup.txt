@@ -1,0 +1,16 @@
+other days 2017-20 | REST at 4%+: 7744 of which on our list, not narrow: 4436 | listed names under 4%: 0
+  LIST vs REST at 4%+                            filled  7978 /  6276  mean -0.011 / +0.139  day-matched -0.006 [-0.142, +0.118]
+  LIST vs OFF-list at 4%+                        filled  7978 /  2727  mean -0.011 / +0.083  day-matched +0.276 [+0.133, +0.413]
+  LIST vs listed, not narrow                     filled  7978 /  3549  mean -0.011 / +0.182  day-matched -0.181 [-0.371, +0.026]
+  all listed vs OFF-list at 4%+                  filled 11527 /  2727  mean +0.048 / +0.083  day-matched +0.308 [+0.182, +0.445]
+  OFF-list at 4%+ vs OFF-list under 4%           filled  2727 / 18664  mean +0.083 / -0.075  day-matched +0.014 [-0.169, +0.187]
+other days 2021 | REST at 4%+: 3903 of which on our list, not narrow: 2858 | listed names under 4%: 0
+  LIST vs REST at 4%+                            filled  3510 /  3089  mean -0.077 / -0.025  day-matched -0.010 [-0.207, +0.230]
+  LIST vs OFF-list at 4%+                        filled  3510 /   835  mean -0.077 / -0.066  day-matched -0.005 [-0.360, +0.322]
+  LIST vs listed, not narrow                     filled  3510 /  2254  mean -0.077 / -0.010  day-matched +0.004 [-0.202, +0.278]
+  all listed vs OFF-list at 4%+                  filled  5764 /   835  mean -0.051 / -0.066  day-matched +0.032 [-0.271, +0.329]
+  OFF-list at 4%+ vs OFF-list under 4%           filled   835 /  5328  mean -0.066 / -0.259  day-matched +0.080 [-0.171, +0.383]
+BRIDGE shared fills by fill price
+  same fill    n  718  there +0.011  here +0.139 | median fill here/there 1.0010 | median stop distance there 0.0294 here 0.0285 | median fill minute there 10 here 8
+  here LOWER   n  181  there +0.306  here +1.178 | median fill here/there 0.9798 | median stop distance there 0.0553 here 0.0300 | median fill minute there 33 here 10
+  here HIGHER  n   23  there -0.334  here -0.656 | median fill here/there 1.0305 | median stop distance there 0.0296 here 0.0506 | median fill minute there 12 here 55

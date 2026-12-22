@@ -35,8 +35,8 @@ His ruling: asked *"Shall I replace the one-test-set rule with this wider set an
 the best trade and the share at 5R and 10R; the same reads on his call days; how many of his 236 calls sit in LIST and in the top 5.
 
 ## What a result means
-- **The test leans toward the list.** The daily-range floor (4% in code since 2026-11-12; the first text here said 4.25%) was chosen on outcomes of these years (2021 included) and the ranking was fitted on
-  Qullamaggie's 2017-20 buys. So a FAIL is strong evidence against the list, and a pass is weak evidence for it.
+- **The test leans toward the list.** The list's rules and ranking were built on Qullamaggie's buys of these years. (The first text here said a 4.25% range floor chosen on outcomes; it is 4%, from
+  Qullamaggie's words and buy counts, change log 2026-11-12.) So a FAIL is strong evidence against the list, and a pass is weak evidence for it.
 - 2021 is a consistency check here, not a holdout.
 - **Fail:** the next row works on what is on the list, not on a rule added on top of it.
 - **No result here opens the sealed 2025-26 data.** Its trigger is written on the old anchor; moving it to this frame is his ruling.
@@ -67,17 +67,31 @@ the best trade and the share at 5R and 10R; the same reads on his call days; how
 
 ## Blind recount and break tests (`recount/`)
 - Every figure matches. 25 random days (1,700 rows) rebuilt the list with 0 mismatches. No look-ahead found that favours a side; the exit walker was not audited.
-- **The edge is the daily-range floor.** Against REST names with a daily range of 4% or more the difference is -0.006 on the deciding days and -0.010 on other days 2021.
+- The recount read a zero difference against REST names with a daily range of 4% or more (-0.006 deciding days, -0.010 other days 2021) and called the edge "the range
+  floor". **That reading does not hold:** 4,436 of those 7,744 REST names are our OWN listed names that failed the narrow rule. Split (after the fact, deciding nothing, `followup.txt`):
+
+| Other days, day-matched | n filled 2017-20 | 2017-20 [95%] | n filled 2021 | 2021 [95%] |
+|---|---|---|---|---|
+| LIST vs off-list names at 4%+ | 7,978 / 2,727 | +0.276 [+0.133, +0.413] | 3,510 / 835 | -0.005 [-0.360, +0.322] |
+| all listed vs off-list at 4%+ | 11,527 / 2,727 | +0.308 [+0.182, +0.445] | 5,764 / 835 | +0.032 [-0.271, +0.329] |
+| LIST vs listed but not narrow | 7,978 / 3,549 | -0.181 [-0.371, +0.026] | 3,510 / 2,254 | +0.004 [-0.202, +0.278] |
+
+- So the list's other gates may help and the narrow rule does not, on 2017-20; neither shows in 2021. A lead for a registered row, not a finding.
 - Without 2020 the deciding days read -0.035. Trades capped at +10R: +0.039.
 - Seen after the fact, not tested: the whole pool earned more on his call days than on other days of the same months (2020 +0.05R, 2021 +0.29R).
 
 ## Bridge to the 11-01 paper replay (`bridge.txt`)
 - That replay, 2017-21, before costs: +0.070R (n = 3,895 fills); 5-slot book +0.012R (n = 1,020), -0.136R at 2c. LIST here, all days: +0.047R (n = 16,876), no exit cost. Both say about zero before costs.
 - On identical fills and stops (n = 715) it reads +0.004R and this engine +0.139R: the sell rules differ (`pp` there, `p33_s3_t10` here).
+- On the 181 shared fills where this engine buys at least 1% lower (median 2% lower, stop half as far, minute 10 against 33) it reads +1.18R against +0.31R there: this engine
+  buys the trendline, the lane buys the list's level. **The two differ in entry as well as in names, and this entry flatters the result.**
 - Its list was an older, shorter version (about 30 names a night), so 14,663 of the LIST fills here were never on it.
 
 ## The frame does not cover what Apollo buys (`live_coverage.txt`, `minute_coverage.txt`; no outcomes read)
 - 40 random days, 8 a year: narrow list names traded above their own live level 2,119 times. **Only 27% of those are rows of this frame** (23% of those on 1.2x volume).
 - Why: a row here is a break of a TRENDLINE (row 0's definition); live buys a break of the list's own level.
 - **So "it matches live trading", told to him when he approved the wide frame, was wrong.** This result is about trendline breakouts of list names, not about Apollo's own buys.
-- Minute bars on disk cover 35% of the live-level breaks. A frame of Apollo's own buys needs about 42,000 more name-days (53 breaks a day x 1,218 days x 65%).
+- Backed by real lane fills: 941 of the 11-01 replay's 3,895 fills (24%) are rows here.
+- Minute bars in the open store cover 35% of the live-level breaks. A frame of Apollo's own buys needs up to about 42,000 more name-days (53 breaks a day x 1,218 days x 65%).
+  Some may sit in the minute folders under the sealed store, which this work does not open. Rows 0 to L1 are trendline trades and could not be compared with that frame;
+  his 236 calls would have to be re-read at the new buy level.
