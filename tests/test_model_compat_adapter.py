@@ -529,7 +529,7 @@ def test_refresh_adopts_a_release_that_passes_the_canary(monkeypatch, tmp_path):
     assert read_cache(tmp_path / "cache.json")["resolved"]["opus"] == "claude-opus-5-5"
     fired = [c.args[0] for c in audit.await_args_list]
     assert "model_release_detected" in fired and "model_release_rejected" not in fired
-    assert "New Claude model available" in tg.await_args.args[0]
+    assert tg.await_args.args[0].split("\n")[0] == "✅ <b>PASSED THE BASIC TEST: Opus 5.5</b>"
 
 
 def test_refresh_refuses_a_release_that_fails_the_canary(monkeypatch, tmp_path):
@@ -548,7 +548,9 @@ def test_refresh_refuses_a_release_that_fails_the_canary(monkeypatch, tmp_path):
     assert err in fired["model_release_rejected"].args[2]
     tg.assert_awaited_once()
     text = tg.await_args.args[0]
-    assert "NOT adopted" in text and "claude-opus-5-5" in text and "not supported for this model" in text
+    assert text.split("\n")[0] == "❌ <b>FAILED: Opus 5.5 not adopted</b>"
+    assert text.split("\n")[1].startswith("We stay on the current model")
+    assert "claude-opus-5-5" in text and "not supported for this model" in text
 
 
 def test_refresh_refusal_is_reported_once(monkeypatch, tmp_path):

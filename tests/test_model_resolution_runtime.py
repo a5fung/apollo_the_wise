@@ -656,7 +656,8 @@ def test_a_refusing_role_is_held_while_the_tier_moves_for_the_others(monkeypatch
     assert "model_role_held" in _events(audit) and "model_replay_digest" in _events(audit)
 
     text = tg.await_args.args[0]
-    assert "New Claude model available" in text and "Sonnet 5.5 → Sonnet 6" in text
+    assert text.split("\n")[0] == "⚠️ <b>PARTLY PASSED: Sonnet 6</b>"
+    assert "Sonnet 5.5 → Sonnet 6" in text
     assert "theme discovery: <b>HELD</b> on Sonnet 5.5 — rename theme to fit cluster: refused" in text
     assert "catalyst grading: 1 same" in text
     assert "next deploy or restart" in text
@@ -700,7 +701,9 @@ def test_an_unfinished_replay_adopts_nothing_on_that_tier(monkeypatch, tmp_path)
     assert "model_replay_budget_exhausted" in _events(audit)
     assert "model_release_detected" not in _events(audit)
     tg.assert_awaited_once()
-    assert "not adopted tonight" in tg.await_args.args[0]
+    head, why = tg.await_args.args[0].split("\n")[:2]
+    assert head == "⏳ <b>NOT ADOPTED YET: Sonnet 6</b>"
+    assert why.startswith("The test ran out of time, so we stay on the current model")
 
 
 def test_the_budget_alert_is_sent_once_not_nightly(monkeypatch, tmp_path):
@@ -1116,3 +1119,82 @@ def test_a_hold_names_the_job_that_failed_not_just_the_role():
     ]
     assert mr._first_failure_by_job(replays) == "split fat theme: tool answer missing reason"
     assert mr._first_failure_by_job(replays[:1]) == ""
+
+
+# ─── verdict-first headlines (operator 2026-12-21: "lead with good/pass or not") ─────────────────
+
+def _key(role, *, verdict=None, old="moderate", new="moderate", key="a.b:job"):
+    run = mr.RunResult(verdict or mr.PASS, "HTTP 529 (twice)" if verdict else "",
+                       None if verdict else {"tool": "t", "tool_input": {"quality": new}})
+    return mr.KeyReplay(key, role, "ABCD", {"tool": "t", "tool_input": {"quality": old}}, [run])
+
+
+def _digest(replays=(), *, new_holds=None, retests=None, unholdable=None, retest_info=None):
+    return mr._render_tier_digest("sonnet", OLD, NEW, OLD, list(replays), {}, new_holds or {},
+                                  retests or {}, unholdable, retest_info)
+
+
+HOLD = {"model": OLD, "error": "refused", "candidate": NEW}
+
+
+def test_verdict_problem_when_a_job_cannot_be_held():
+    lines = _digest(unholdable={"THEME_MODEL": HOLD}).split("\n")
+    assert lines[0] == "❌ <b>PROBLEM: Sonnet 6</b>"
+    assert lines[1] == "1 job failed and will move to it anyway, because the old model is gone."
+    assert lines[4].startswith("Action: needs your attention")
+
+
+def test_verdict_problem_outranks_a_held_job():
+    text = _digest(unholdable={"THEME_MODEL": HOLD, "MATERIALITY_MODEL": HOLD},
+                   new_holds={"GROUNDED_GRADE_MODEL": HOLD})
+    assert text.split("\n")[0] == "❌ <b>PROBLEM: Sonnet 6</b>"
+    assert text.split("\n")[1].startswith("2 jobs failed")
+
+
+def test_verdict_partly_passed_for_a_new_hold_and_for_a_retest_still_held():
+    lines = _digest([_key("GROUNDED_GRADE_MODEL")], new_holds={"THEME_MODEL": HOLD}).split("\n")
+    assert lines[:2] == ["⚠️ <b>PARTLY PASSED: Sonnet 6</b>",
+                         "1 job stays on Sonnet 5.5; the rest move."]
+    lines = _digest(retests={"THEME_MODEL": ("held", "still HELD on Sonnet 5")},
+                    retest_info={"THEME_MODEL": ("claude-sonnet-5", 0)}).split("\n")
+    assert lines[:2] == ["⚠️ <b>PARTLY PASSED: Sonnet 6</b>",
+                         "1 job stays on Sonnet 5; the rest move."]
+
+
+def test_verdict_not_fully_checked_never_renders_as_a_pass():
+    replays = [_key("GROUNDED_GRADE_MODEL", verdict=mr.UNJUDGED),
+               _key("THEME_MODEL", old="moderate", new="high")]
+    lines = _digest(replays).split("\n")
+    assert lines[0] == "⚠️ <b>PASSED, NOT FULLY CHECKED: Sonnet 6</b>"
+    assert lines[1] == "1 of our 2 requests could not be checked. 1 answer changed, see below."
+    only = _digest([_key("GROUNDED_GRADE_MODEL", verdict=mr.UNJUDGED)])
+    assert only.split("\n")[0] == "⚠️ <b>PASSED, NOT FULLY CHECKED: Sonnet 6</b>"
+
+
+def test_verdict_passed_counts_requests_and_changed_answers():
+    lines = _digest([_key("GROUNDED_GRADE_MODEL"), _key("THEME_MODEL")]).split("\n")
+    assert lines[:2] == ["✅ <b>PASSED: Sonnet 6</b>", "All 2 of our own requests worked."]
+    assert lines[2:6] == ["<b>Sonnet 5.5 → Sonnet 6</b> (sonnet tier)",
+                          "Takes over at the next deploy or restart, never mid-session.",
+                          "Action: none.", ""]
+    one = _digest([_key("THEME_MODEL", new="high")]).split("\n")
+    assert one[:2] == ["✅ <b>PASSED: Sonnet 6</b>",
+                       "Our own 1 request worked. 1 answer changed, see below."]
+    # a released hold was re-tested: that is a try, not "nothing to try it on"
+    released = _digest(retests={"THEME_MODEL": ("released", "hold released")},
+                       retest_info={"THEME_MODEL": (OLD, 2)})
+    assert released.split("\n")[:2] == ["✅ <b>PASSED: Sonnet 6</b>",
+                                        "All 2 of our own requests worked."]
+
+
+def test_verdict_basic_test_only_when_nothing_was_replayed():
+    lines = _digest().split("\n")
+    assert lines[:2] == ["✅ <b>PASSED THE BASIC TEST: Sonnet 6</b>",
+                         "No recent request of ours to try it on."]
+
+
+def test_verdict_partly_passed_says_nothing_switches_when_every_job_is_held():
+    roles = [r for r, t in llm_models.RESOLVED_ROLES.items() if t == "sonnet"]
+    lines = _digest(new_holds={r: HOLD for r in roles}).split("\n")
+    assert lines[1] == f"{len(roles)} jobs stay on Sonnet 5.5; nothing moves."
+    assert lines[3] == "Nothing switches for now."

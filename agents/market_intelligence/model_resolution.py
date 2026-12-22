@@ -390,9 +390,9 @@ async def _report_rejected_release(tier: str, keep: str, new: str, error: str) -
         logger.warning(f"_report_rejected_release: dedupe lookup failed, sending: {e}")
     await log_audit_event("model_release_rejected", summary, f"canary: {error[:900]}")
     await _send_telegram(
-        "🚫 <b>New Claude model NOT adopted</b>\n"
-        f"<b>{esc(pretty_model(new))}</b> ({code(esc(new))}) failed the request-shape check, so "
-        f"the {esc(tier)} tier stays on {code(esc(keep))}.\n"
+        f"❌ <b>FAILED: {esc(pretty_model(new))} not adopted</b>\n"
+        f"We stay on the current model, {code(esc(keep))} ({esc(tier)} tier).\n"
+        f"{code(esc(new))} failed the request-shape check.\n"
         f"Error: <code>{esc(error[:600])}</code>\n"
         "It is re-checked every night and adopts automatically once it passes. Nothing to do "
         "unless you want to force it: pin the tier in <code>_TIER_OVERRIDES</code> "
@@ -724,56 +724,123 @@ def _first_answered(runs: list[RunResult]) -> Optional[RunResult]:
     return next((r for r in runs if r.verdict == PASS and r.answer is not None), None)
 
 
-def _role_counts_line(label: str, replays: list[KeyReplay]) -> str:
-    from shared.telegram_format import esc
-    same = changed = text = unjudged = 0
-    details: list[str] = []
-    why_unjudged = ""
+def _tally(replays: Iterable[KeyReplay]) -> dict:
+    """Replayed requests by outcome. The digest's bullets AND its headline both read this, so
+    the verdict line can never disagree with the body. `unjudged` = no passing run with an
+    answer; `details` = the first two changed answers, in words."""
+    t: dict = {"same": 0, "changed": 0, "text": 0, "unjudged": 0, "details": [], "why": ""}
     for kr in replays:
         first = _first_answered(kr.runs)
         if first is None:
-            unjudged += 1
-            why_unjudged = why_unjudged or next((r.error for r in kr.runs if r.error), "")
+            t["unjudged"] += 1
+            t["why"] = t["why"] or next((r.error for r in kr.runs if r.error), "")
             continue
         kind, diffs = decision_diff(kr.old_answer or {}, first.answer or {})
-        if kind == "text":
-            text += 1
-        elif kind == "same":
-            same += 1
-        else:
-            changed += 1
-            if len(details) < 2:
-                details.append("; ".join(diffs[:2]) + (f" on {kr.subject}" if kr.subject else ""))
+        t[kind] += 1
+        if kind == "changed" and len(t["details"]) < 2:
+            t["details"].append("; ".join(diffs[:2]) + (f" on {kr.subject}" if kr.subject else ""))
+    return t
+
+
+def _role_counts_line(label: str, replays: list[KeyReplay]) -> str:
+    from shared.telegram_format import esc
+    t = _tally(replays)
     parts = []
-    if same:
-        parts.append(f"{same} same")
-    if changed:
-        parts.append(f"{changed} changed ({' | '.join(details)})")
-    if text:
-        parts.append(f"{text} text answer{'s' if text > 1 else ''}, not compared")
-    if unjudged:
-        parts.append(f"{unjudged} could not be checked ({why_unjudged[:80]})")
+    if t["same"]:
+        parts.append(f"{t['same']} same")
+    if t["changed"]:
+        parts.append(f"{t['changed']} changed ({' | '.join(t['details'])})")
+    if t["text"]:
+        parts.append(f"{t['text']} text answer{'s' if t['text'] > 1 else ''}, not compared")
+    if t["unjudged"]:
+        parts.append(f"{t['unjudged']} could not be checked ({t['why'][:80]})")
     return f"• {esc(label)}: {esc(', '.join(parts) or 'nothing to compare')}"
+
+
+def _jobs(n: int) -> str:
+    return f"{n} job{'' if n == 1 else 's'}"
+
+
+def _digest_verdict(new: str, current: str, roles: list[str], replays: list[KeyReplay],
+                    new_holds: dict[str, dict], retests: dict[str, tuple[str, str]],
+                    unholdable: dict[str, dict],
+                    retest_info: dict[str, tuple[str, int]]) -> tuple[str, str, str, str]:
+    """(headline, what it means, when it takes effect, action line) for the tier digest.
+
+    Operator 2026-12-21: "this msg should lead with good/pass or not". First match wins: PROBLEM (a job failed and cannot
+    be held), PARTLY PASSED (a job is held back), NOT FULLY CHECKED (a request got no answer),
+    PASSED, and PASSED THE BASIC TEST when none of our own requests were tried."""
+    from shared.llm_models import pretty_model
+    from shared.telegram_format import esc
+
+    name = esc(pretty_model(new))
+    when = "Takes over at the next deploy or restart, never mid-session."
+    failed = [r for r in roles if r in unholdable]
+    if failed:
+        return (f"❌ <b>PROBLEM: {name}</b>",
+                f"{_jobs(len(failed))} failed and will move to it anyway, because the old model "
+                f"is gone.",
+                when,
+                "Action: needs your attention — fix the failed job"
+                f"{'' if len(failed) == 1 else 's'} below; staying on the old model is not an option.")
+
+    held_on: dict[str, int] = {}          # model a job stays on -> how many jobs
+    for role in roles:
+        if role in new_holds:
+            model = new_holds[role]["model"]
+        elif retests.get(role, ("", ""))[0] == "held":
+            model = retest_info.get(role, (current, 0))[0]
+        else:
+            continue
+        held_on[model] = held_on.get(model, 0) + 1
+    if held_on:
+        stays = ", ".join(f"{_jobs(n)} stay{'s' if n == 1 else ''} on {esc(pretty_model(m))}"
+                          for m, n in held_on.items())
+        rest = "the rest move"
+        if sum(held_on.values()) >= len(roles):        # every job on the tier is held
+            rest, when = "nothing moves", "Nothing switches for now."
+        return (f"⚠️ <b>PARTLY PASSED: {name}</b>", f"{stays}; {rest}.", when,
+                "Action: none. Held jobs are re-checked every night.")
+
+    t = _tally(replays)
+    tried = len(replays) + sum(n for _model, n in retest_info.values())
+    changed = (f" {t['changed']} answer{'' if t['changed'] == 1 else 's'} changed, see below."
+               if t["changed"] else "")
+    action = "Action: none."
+    if t["unjudged"]:
+        return (f"⚠️ <b>PASSED, NOT FULLY CHECKED: {name}</b>",
+                f"{t['unjudged']} of our {tried} request{'' if tried == 1 else 's'} could not be "
+                f"checked.{changed}", when, action)
+    if tried:
+        worked = "Our own 1 request worked." if tried == 1 else f"All {tried} of our own requests worked."
+        return f"✅ <b>PASSED: {name}</b>", worked + changed, when, action
+    return (f"✅ <b>PASSED THE BASIC TEST: {name}</b>",
+            "No recent request of ours to try it on.", when, action)
 
 
 def _render_tier_digest(tier: str, old: Optional[str], new: str, current: str,
                         replays: list[KeyReplay], skips: dict[str, int],
                         new_holds: dict[str, dict], retests: dict[str, tuple[str, str]],
-                        unholdable: Optional[dict[str, dict]] = None) -> str:
-    """ONE operator Telegram for a tier adoption: the move, then what each role's own recent
-    requests did on the new model. `retests` = {role: ("released"|"held", text)} for roles that
-    were already held on this tier. `unholdable` = roles whose replay failed but whose current id
-    is no longer served: they cannot be held, so the line says they fail AND move — never "HELD"
-    on an id that is gone."""
+                        unholdable: Optional[dict[str, dict]] = None,
+                        retest_info: Optional[dict[str, tuple[str, int]]] = None) -> str:
+    """ONE operator Telegram for a tier adoption: the VERDICT first, then the move, when it takes
+    effect and what he must do, then what each role's own recent requests did on the new model.
+    `retests` = {role: ("released"|"held", text)} for roles that were already held on this tier;
+    `retest_info` = {role: (held model, requests that passed the re-test)} for the headline.
+    `unholdable` = roles whose replay failed but whose current id is no longer served: they cannot
+    be held, so the line says they fail AND move — never "HELD" on an id that is gone."""
     unholdable = unholdable or {}
     from shared.llm_models import label_for, pretty_model
     from shared.llm_samples import EXCLUDED_ROLES
     from shared.telegram_format import esc
 
     roles = sorted(r for r, t in llm_models.RESOLVED_ROLES.items() if t == tier)
-    lines = ["🆕 <b>New Claude model available</b>",
+    headline, meaning, when, action = _digest_verdict(
+        new, current, roles, replays, new_holds, retests, unholdable, retest_info or {})
+    lines = [headline, meaning,
              f"<b>{esc(pretty_model(old or current))} → {esc(pretty_model(new))}</b> "
-             f"({esc(tier)} tier)", ""]
+             f"({esc(tier)} tier)",
+             when, action, ""]
     replayed_roles = {kr.role for kr in replays}
     held_lines, role_lines, no_sample, not_sampled = [], [], [], []
     for role in roles:
@@ -806,10 +873,6 @@ def _render_tier_digest(tier: str, old: Optional[str], new: str, current: str,
     if not_sampled:
         lines.append(f"• never sampled (your chat / pings): {esc(' · '.join(not_sampled))}")
     lines.append("")
-    held_note = (f" Held roles stay on {esc(pretty_model(current))} and are re-checked every night."
-                 if new_holds else "")
-    lines.append("Nothing changed yet — it takes effect at the <b>next deploy or restart</b>, "
-                 f"never mid-session.{held_note}")
     if "JUDGE_MODEL" in roles and "JUDGE_MODEL" not in new_holds:
         lines.append(esc(_JUDGE_MOVE_NOTE))
     lines.append("Don't want it? One edit BEFORE the next deploy: pin the tier in "
@@ -851,10 +914,12 @@ async def _report_replay_budget(tier: str, keep: str, new: str) -> None:
     if announced:
         return
     await _send_telegram(
-        "⏳ <b>New Claude model not adopted tonight</b>\n"
-        f"Checking {esc(pretty_model(new))} ({code(esc(new))}) against our own recent requests ran "
-        f"out of its {int(REPLAY_BUDGET_S // 60)}-minute budget, so the {esc(tier)} tier stays on "
-        f"{code(esc(keep))}. It retries every night; nothing to do unless this repeats."
+        f"⏳ <b>NOT ADOPTED YET: {esc(pretty_model(new))}</b>\n"
+        f"The test ran out of time, so we stay on the current model, {code(esc(keep))} "
+        f"({esc(tier)} tier).\n"
+        f"Checking {code(esc(new))} against our own recent requests used up its "
+        f"{int(REPLAY_BUDGET_S // 60)}-minute budget. It retries every night; nothing to do unless "
+        f"this repeats."
     )
 
 
@@ -978,6 +1043,7 @@ async def refresh_model_resolution() -> int:
     # so — "nothing was asked of it" is not "it now works".
     retests: dict[str, tuple[str, str]] = {}      # role -> ("released"|"held", operator text)
     released: list[tuple[str, str, str]] = []     # (role, held id, target id)
+    retest_info: dict[str, tuple[str, int]] = {}  # role -> (held id, requests passed) for the digest
     retired: set[str] = set()                     # released because the held model was retired
     for role, info in sorted(prev_holds.items()):
         tier = llm_models.RESOLVED_ROLES.get(role)
@@ -994,6 +1060,7 @@ async def refresh_model_resolution() -> int:
             released.append((role, held, target or held))
             retests[role] = ("released", "hold released — its tier is back on the held model")
             continue
+        retest_info[role] = (held, 0)
         entries, _skips = _replay_inventory({role}, held)
         if not entries:
             retests[role] = ("held", f"still HELD on {pretty_model(held)} — no recent request to re-test")
@@ -1012,6 +1079,7 @@ async def refresh_model_resolution() -> int:
             # role works on the new model (#690 re-review, 2026-09-30).
             holds.pop(role, None)
             released.append((role, held, target))
+            retest_info[role] = (held, len(key_results))
             retests[role] = ("released", f"hold released — its requests pass on {pretty_model(target)}")
         else:
             retests[role] = ("held", f"still HELD on {pretty_model(held)} — not every request could be checked")
@@ -1067,8 +1135,10 @@ async def refresh_model_resolution() -> int:
             continue  # first-ever record: nothing to compare against, no Telegram on cold start
         digested.update(tier_retests)
         tier_unholdable = {r: h for r, h in unholdable.items() if llm_models.RESOLVED_ROLES.get(r) == tier}
+        tier_retest_info = {r: v for r, v in retest_info.items() if r in tier_retests}
         await _send_telegram(_render_tier_digest(tier, old, new, current, replays, skips,
-                                                 tier_new_holds, tier_retests, tier_unholdable))
+                                                 tier_new_holds, tier_retests, tier_unholdable,
+                                                 tier_retest_info))
     late = [(r, h, t) for r, h, t in released if r not in digested]
     if late:
         lines = ["✅ <b>Model hold released</b>"]
