@@ -223,6 +223,33 @@ def test_the_5_6_rows_and_sonnet_5_5_price_cache_reads_at_0_05x(caplog):
         assert abs(llm_models.cost_for_call(model, 0, 0, 0, 1_000_000) - want) < 1e-9, model
 
 
+# The claude-* rows that deliberately state no `cache_read_mult`: their cache reads bill at the
+# standard 0.10x. A new row does NOT belong here unless the pricing page says 0.10x for it.
+_STANDARD_CACHE_READ_ROWS = frozenset({
+    "claude-haiku-4-5-20251001",
+    "claude-haiku-5-5",
+    "claude-opus-4-6",
+    "claude-opus-4-7",
+    "claude-opus-4-8",
+    "claude-opus-5",
+    "claude-sonnet-4-5",
+    "claude-sonnet-4-6",
+    "claude-sonnet-5",
+})
+
+
+def test_every_claude_price_row_states_its_cache_read_rate_or_is_a_known_standard_one():
+    """A row without `cache_read_mult` silently bills cache reads at 0.10x, which is how
+    claude-sonnet-5-5 (really 0.05x) was billed wrong."""
+    silent = {k for k, v in llm_models.PRICING_PER_MTOK.items()
+              if k.startswith("claude-") and "cache_read_mult" not in v}
+    assert silent == _STANDARD_CACHE_READ_ROWS, (
+        "read the pricing page and state cache_read_mult on the new row. "
+        f"Unstated and unlisted: {sorted(silent - _STANDARD_CACHE_READ_ROWS)}; "
+        f"listed but no longer unstated: {sorted(_STANDARD_CACHE_READ_ROWS - silent)}"
+    )
+
+
 def test_haiku_5_5_prices_at_its_published_rate_and_a_long_prompt_at_the_higher_one():
     """2026-11-09: claude-haiku-5-5 is $0.10/$0.50 up to 100,000 prompt tokens and $0.50/$2.50 for the whole call
     above that (published pricing page); it sat on haiku-4-5's $1/$5 tier rate since its adoption (10x over)."""

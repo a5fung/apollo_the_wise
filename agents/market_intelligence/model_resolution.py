@@ -825,15 +825,12 @@ def _digest_verdict(new: str, current: str, roles: list[str], replays: list[KeyR
         else:
             why = "It passed the basic check."
         return f"⚠️ <b>NOT TESTED ON OUR WORK: {name}</b>", why + also, when, action
-    if t["unjudged"]:
-        return (f"⚠️ <b>PASSED, NOT FULLY CHECKED: {name}</b>",
-                f"{t['unjudged']} of our {tried} requests could not be checked.{also}{changed}",
-                when, action)
+    worked = "Our own 1 request worked." if tried == 1 else f"All {tried} of our own requests worked."
+    if t["unjudged"] or moved:
+        meaning = (f"{t['unjudged']} of our {tried} requests could not be checked."
+                   if t["unjudged"] else worked)
+        return f"⚠️ <b>PASSED, NOT FULLY CHECKED: {name}</b>", meaning + also + changed, when, action
     if tried:
-        worked = "Our own 1 request worked." if tried == 1 else f"All {tried} of our own requests worked."
-        if moved:
-            return (f"⚠️ <b>PASSED, NOT FULLY CHECKED: {name}</b>", worked + also + changed,
-                    when, action)
         return f"✅ <b>PASSED: {name}</b>", worked + changed, when, action
     return (f"✅ <b>PASSED THE BASIC TEST: {name}</b>",
             "No recent request of ours to try it on.", when, action)
