@@ -1,0 +1,22 @@
+{
+ "daily": {
+  "daily_closes_all.csv.gz": "0d5d2d0eb027abc06e4186ddec7d1e8b1234fd86f92c26798a8e15f113db668d",
+  "daily_raw_close.csv.gz": "f978db45074e9109178a1755c232fa1e684a6f83dab96ab007a26b12008f1444",
+  "small_pulls.psv": "d18e925b82ede2f5d4ca9ec8993d3d81f34ff10ebebec91b16f8b20e1aab0ff8",
+  "symbol_guard.tsv": "876a75ec6d51744579c1ea2744c1b529cbd941355ef12eb8f0451bbe7ba1af08"
+ },
+ "minutes": [
+  {
+   "dir": "/Users/alvinfung/apollo_data/cb702_pre_v2/minutes",
+   "done_sha256": "1277e2b2e87845bd9c38d5978e1601681b0b6a89dd5afd10ba3d3b67420f0ac6",
+   "day_files": 1219,
+   "content_sha256": "ea2d2605a41e6fec6fe40f9d294678214b2bf61e4adac8d807de815a93590959"
+  },
+  {
+   "dir": "/Users/alvinfung/apollo_data/bv1_own_1221/minutes",
+   "done_sha256": "ff3ce847f232614523385a5b5648eccd4773c712c8ad2554fb9ba8abc66f8e80",
+   "day_files": 1215,
+   "content_sha256": "be2e866c812ec426b8904a5a826446ca779043d7e74b05f731c572067d74d82c"
+  }
+ ]
+}
