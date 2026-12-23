@@ -1,0 +1,45 @@
+SET
+=== price tables with futures
+table_name|string_agg
+mi_cot_alerts|id,alert_date,market,direction,kind,level,report_date,events,z,peer_z,entry_price,entry_note,stop_price,stop_rule,failure_day,comm,lspec,sspec,first_minute,first_minute_big,news_class,detail,sent_at,created_at
+mi_cot_calendar|event_date,event_type,release_et,source,refreshed_at
+mi_cot_index_weekly|report_date,market,comm,lspec,sspec,setup,close_setup,comm_net,lspec_net,sspec_net,lookback_weeks,created_at
+mi_cot_nets_weekly|code,report_date,comm_net,lspec_net,sspec_net,open_interest
+mi_cot_news_watch|event_date,event_type,market,release_et,direction,level,report_date,read,crowd_outcome,series,forecast_seen_at,news_class,surprise_z,first_minute,close_z,close_against,verdict,strict,alerted,judged_at,updated_at,bond_close,settle_check,fed_read
+mi_cot_weeks|report_date,known_from,message_sent_at,created_at
+(6 rows)
+=== past no_price_data in audit
+et|event_type|npd|cnpd
+2026-12-23 17:15:30.180101|cot_daily|[]|["cocoa"]
+2026-12-22 17:15:28.710161|cot_daily|[]|
+2026-12-21 17:15:48.368078|cot_daily|[]|
+2026-12-18 17:40:14.848116|cot_weekly|[]|
+2026-12-18 17:15:30.159418|cot_daily|[]|
+2026-12-17 17:15:31.645264|cot_daily|[]|
+2026-12-16 17:15:40.531528|cot_daily|[]|[]
+2026-12-15 17:15:26.420013|cot_daily|[]|
+2026-12-14 17:15:57.460363|cot_daily|[]|
+2026-12-11 17:40:03.562527|cot_weekly|[]|
+2026-12-11 17:15:08.769426|cot_daily|[]|
+2026-12-10 17:16:00.513237|cot_daily|[]|
+2026-12-09 17:15:22.891648|cot_daily|[]|
+2026-12-08 17:15:13.285935|cot_daily|[]|
+2026-12-07 17:15:30.127407|cot_daily|[]|
+2026-12-04 17:40:03.729043|cot_weekly|[]|
+2026-12-04 17:15:18.499418|cot_daily|[]|
+2026-12-03 17:15:22.927457|cot_daily|[]|
+2026-12-02 17:15:12.794289|cot_daily|[]|
+2026-12-01 17:15:19.671123|cot_daily|[]|
+2026-11-30 17:15:34.218088|cot_daily|[]|[]
+2026-11-27 17:15:09.99098|cot_daily|[]|
+2026-11-26 17:15:16.105892|cot_daily|[]|
+2026-11-25 17:15:17.889504|cot_daily|[]|
+2026-11-24 17:15:06.976345|cot_daily|[]|
+2026-11-23 17:15:30.513399|cot_daily|[]|
+2026-11-20 17:40:05.264294|cot_weekly|[]|
+2026-11-20 17:15:03.740783|cot_daily|[]|
+2026-11-19 17:15:04.823162|cot_daily|[]|
+2026-11-18 17:15:11.133351|cot_daily|[]|
+2026-11-17 17:15:07.450562|cot_daily|[]|
+2026-11-16 17:15:55.940063|cot_daily|[]|[]
+(32 rows)

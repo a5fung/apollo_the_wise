@@ -472,6 +472,11 @@ serves a market 1-20 bars instead of its ~65 is skipped for that market without 
   report can tell them apart: a week's total of about 117 may say nothing. The weekly scoring should score his
   column under both rules (the probe's block (d) holds both) and count the cells where they differ. A match that
   falls as the windows fill would mean his workbook counts reports; what to do then is his call, not a defect.
+  **First report that can tell them apart (dated 2026-12-21, scored 2026-12-23 vs his 12-23 workbook): calendar weeks.**
+  The live rule equals 116 of 120 cells, "the last N + 1 reports" 104. They differ in 15 cells (9 markets): calendar
+  weeks is right on 13, counting on 1, neither on 1. The other misses are S&P 500 (a 27-week window would fit this one
+  report; ours is 26, which fitted the three before it, so one week changes nothing) and lumber, the standing gap.
+  His cell values are private: the comparison lives in `~/cmr_lab/scripts/verify_1224/`, never in this repo.
   **Edge, an open decision (13 in the 2026-12-20 entry):** for a report dated Monday or Wednesday the window is
   exactly "dated on or after the report date − 7N days"; the Monday-counts-as-Tuesday rule only ever adds a report to the window of a report dated
   TUESDAY (the Monday report 7N + 1 days back). Under the new schedule a Tuesday date can come back in a holiday week

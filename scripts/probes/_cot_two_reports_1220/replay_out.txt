@@ -6,10 +6,10 @@ releases held 625 2015-01-06 2026-12-16 | before 12-14: 623 weekdays Counter({'T
 (a2) runs replayed 596 (2015-07-14..2026-12-08): new-main list / exit signals / previous report differing in 0
 workbook names not in MARKETS: ['$ DOLLAR INDEX']
 old code, both reports held: report_date kept per market: Counter({'2026-12-16': 40})
-(b) OLD code report 12-16 vs his 12/18 column: 99 of 120 cells equal; differing markets: [('australian_dollar', (68, 36, 1), (68, 36, 7)), ('canadian_dollar', (64, 36, 46), (63, 36, 46)), ('coffee', (94, 6, 7), (92, 8, 7)), ('copper', (95, 7, 0), (95, 7, 3)), ('cotton', (25, 76, 54), (34, 68, 54)), ('crude_oil', (100, 0, 0), (100, 0, 4)), ('dow', (96, 21, 12), (95, 3, 13)), ('heating_oil', (100, 44, 0), (100, 44, 2)), ('lumber', (72, 28, 51), (68, 33, 51)), ('sp500', (22, 72, 100), (24, 65, 87)), ('silver', (100, 6, 0), (99, 6, 6)), ('soybean_oil', (99, 3, 4), (99, 3, 6)), ('unleaded_gas', (42, 78, 16), (42, 78, 21))]
-(b) NEW code report 12-16 vs his 12/18 column: 117 of 120 cells equal; differing markets: [('dow', (95, 3, 12), (95, 3, 13)), ('lumber', (72, 28, 51), (68, 33, 51))]
-(b) NEW code report 12-14 (12-16 also held) vs his 12/16 column: 117 of 120 cells equal; differing markets: [('dow', (100, 19, 5), (100, 0, 5)), ('lumber', (74, 27, 36), (71, 31, 36))]
-(b) NEW code report 12-08 vs his 12/11 column: 115 of 120 cells equal; differing markets: [('dow', (78, 43, 0), (85, 37, 0)), ('lumber', (76, 25, 31), (74, 27, 31)), ('russell', (11, 88, 48), (11, 88, 45))]
+(b) OLD code report 12-16 vs his 12/18 column: 99 of 120 cells equal; differing markets: australian_dollar, canadian_dollar, coffee, copper, cotton, crude_oil, dow, heating_oil, lumber, sp500, silver, soybean_oil, unleaded_gas (cell values private: ~/cmr_lab)
+(b) NEW code report 12-16 vs his 12/18 column: 117 of 120 cells equal; differing markets: dow, lumber (cell values private: ~/cmr_lab)
+(b) NEW code report 12-14 (12-16 also held) vs his 12/16 column: 117 of 120 cells equal; differing markets: dow, lumber (cell values private: ~/cmr_lab)
+(b) NEW code report 12-08 vs his 12/11 column: 115 of 120 cells equal; differing markets: dow, lumber, russell (cell values private: ~/cmr_lab)
 OLD 12-16 set ups [('crude_oil', 'long'), ('dow', 'long'), ('orange_juice', 'long'), ('soybean_oil', 'long')] close [('copper', 'long'), ('lean_hogs', 'short'), ('platinum', 'long'), ('silver', 'long')]
 NEW 12-14 set ups [('crude_oil', 'long'), ('dow', 'long')] close [('copper', 'long'), ('live_cattle', 'long'), ('orange_juice', 'long'), ('platinum', 'long'), ('silver', 'long'), ('soybean_oil', 'long')]
 NEW 12-16 set ups [('crude_oil', 'long'), ('dow', 'long'), ('orange_juice', 'long')] close [('copper', 'long'), ('lean_hogs', 'short'), ('platinum', 'long'), ('silver', 'long'), ('soybean_oil', 'long')]
@@ -28,20 +28,20 @@ what a recompute of report 12-16 changes vs the old code's rows:
    unleaded_gas (42, 78, 16, None, None) -> (42, 78, 21, None, None)
 what a recompute of report 12-14 changes vs the old code's rows: 0 of 40 markets []
 (d) BUILT: weeks back from the real date, a Monday report counts as its Tuesday: history rows differing from the old code 0 (markets 0, set-up/close flag changes 0); reports in the 12-16 window = L + [1]
-(b)     report 12-16 vs his 12/18 column: 117 of 120 cells equal; differing markets: [('dow', (95, 3, 12), (95, 3, 13)), ('lumber', (72, 28, 51), (68, 33, 51))]
-(b)     report 12-14 vs his 12/16 column: 117 of 120 cells equal; differing markets: [('dow', (100, 19, 5), (100, 0, 5)), ('lumber', (74, 27, 36), (71, 31, 36))]
+(b)     report 12-16 vs his 12/18 column: 117 of 120 cells equal; differing markets: dow, lumber (cell values private: ~/cmr_lab)
+(b)     report 12-14 vs his 12/16 column: 117 of 120 cells equal; differing markets: dow, lumber (cell values private: ~/cmr_lab)
      report 12-16 rows equal to the BUILT rule's: 40 of 40 | report 12-14: 40 of 40
 (d) bare dates (date >= report date - 7L days): history rows differing from the old code 39 (markets 21, set-up/close flag changes 1); reports in the 12-16 window = L + [1]
-(b)     report 12-16 vs his 12/18 column: 117 of 120 cells equal; differing markets: [('dow', (95, 3, 12), (95, 3, 13)), ('lumber', (72, 28, 51), (68, 33, 51))]
-(b)     report 12-14 vs his 12/16 column: 117 of 120 cells equal; differing markets: [('dow', (100, 19, 5), (100, 0, 5)), ('lumber', (74, 27, 36), (71, 31, 36))]
+(b)     report 12-16 vs his 12/18 column: 117 of 120 cells equal; differing markets: dow, lumber (cell values private: ~/cmr_lab)
+(b)     report 12-14 vs his 12/16 column: 117 of 120 cells equal; differing markets: dow, lumber (cell values private: ~/cmr_lab)
      report 12-16 rows equal to the BUILT rule's: 40 of 40 | report 12-14: 40 of 40
 (d) weeks counted from the Tuesday of the report's week: history rows differing from the old code 0 (markets 0, set-up/close flag changes 0); reports in the 12-16 window = L + [2]
-(b)     report 12-16 vs his 12/18 column: 108 of 120 cells equal; differing markets: [('canadian_dollar', (64, 36, 46), (63, 36, 46)), ('coffee', (94, 6, 7), (92, 8, 7)), ('cotton', (25, 76, 54), (34, 68, 54)), ('crude_oil', (100, 0, 3), (100, 0, 4)), ('dow', (95, 21, 12), (95, 3, 13)), ('lumber', (72, 28, 51), (68, 33, 51)), ('sp500', (22, 72, 87), (24, 65, 87))]
-(b)     report 12-14 vs his 12/16 column: 117 of 120 cells equal; differing markets: [('dow', (100, 19, 5), (100, 0, 5)), ('lumber', (74, 27, 36), (71, 31, 36))]
+(b)     report 12-16 vs his 12/18 column: 108 of 120 cells equal; differing markets: canadian_dollar, coffee, cotton, crude_oil, dow, lumber, sp500 (cell values private: ~/cmr_lab)
+(b)     report 12-14 vs his 12/16 column: 117 of 120 cells equal; differing markets: dow, lumber (cell values private: ~/cmr_lab)
      report 12-16 rows equal to the BUILT rule's: 34 of 40 | report 12-14: 40 of 40
 (d) count releases (the last L+1 reports; f471caf0): history rows differing from the old code 0 (markets 0, set-up/close flag changes 0)
-(b)     report 12-16 vs his 12/18 column: 117 of 120 cells equal; differing markets: [('dow', (95, 3, 12), (95, 3, 13)), ('lumber', (72, 28, 51), (68, 33, 51))]
-(b)     report 12-14 vs his 12/16 column: 117 of 120 cells equal; differing markets: [('dow', (100, 19, 5), (100, 0, 5)), ('lumber', (74, 27, 36), (71, 31, 36))]
+(b)     report 12-16 vs his 12/18 column: 117 of 120 cells equal; differing markets: dow, lumber (cell values private: ~/cmr_lab)
+(b)     report 12-14 vs his 12/16 column: 117 of 120 cells equal; differing markets: dow, lumber (cell values private: ~/cmr_lab)
      report 12-16 rows equal to the BUILT rule's: 40 of 40 | report 12-14: 40 of 40
 lumber: weeks with no row ['2023-02-28', '2023-03-07']; reports whose window holds fewer than L+1 = 144 reports: 143 (2023-03-14..2025-12-02), every one equal to the old code (a1)
 (c) run 12-16 (report 12-14): new main, OLD ['crude_oil', 'dow'] NEW ['crude_oil', 'dow']

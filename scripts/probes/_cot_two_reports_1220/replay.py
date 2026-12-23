@@ -77,7 +77,7 @@ def score(col, table_row, label):
         r = table_row.get(m); ours = (r["comm"], r["lspec"], r["sspec"]) if r else (None, None, None)
         for a, b in zip(ours, his): cells += 1; eq += a == b
         if ours != his: d.append((m, ours, his))
-    print(f"(b) {label}: {eq} of {cells} cells equal; differing markets: {d}")
+    print(f"(b) {label}: {eq} of {cells} cells equal; differing markets: {[x[0] for x in d]}")   # names only: his cell values are private (public repo)
     return d
 R14, R16, R08 = date(2026, 12, 14), date(2026, 12, 16), date(2026, 12, 8)
 tn = new.index_table(nets, [R08, R14, R16])
