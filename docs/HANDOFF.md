@@ -10,7 +10,7 @@ gets it on `git pull`. It exists because the machine-local context does NOT tran
 
 - Covers 12-21 and 12-22 (closed Wed 12-23 on his "go"). Board 14 -> 14: #802 closed, #803 filed. Prod `f335466f` (Opus / Sonnet 5.6 live since 12-21 21:25 ET). On main, not deployed: the verdict-first model-update message (market-agent scope, needs his OK).
 - Wed 12-23 after 17:15 ET: #801 (the 12-23 CFTC release stored as its own 12-21 row, no repeat set-up alert): run `scripts/probes/_verify_1222/cot801.sql` read-only. Thu 12-24: #739 half day, no execution deploy 12:45-12:55 ET. Sat 12-26: #710 check-back.
-- #803 (partials on his dashboard's Positions page): being built in portfolio-app2, branch `positions-partials`.
+- #803 (partials on his dashboard's Positions page): PUSHED 12-23 (portfolio-app2 `0937e6b`); waits for his one look at the PARTIALS TAKEN table.
 - First EP judged on Opus 5.6 (`ep_grade_decision` row) = the first read of its grades. #789, #727, #798 event-gated to 01-04.
 - He is in Seoul until 01-02 (speak Seoul time; PLAN stays PT).
 
