@@ -1,0 +1,9 @@
+SET default_transaction_read_only = on;
+\echo === refusals by caller/model, 14 days
+SELECT caller, model, (created_at AT TIME ZONE 'America/New_York')::date d, count(*) FROM api_usage WHERE stop_reason='refusal' AND created_at > now()-interval '21 days' GROUP BY 1,2,3 ORDER BY 3;
+\echo === theme_validation calls per day
+SELECT (created_at AT TIME ZONE 'America/New_York')::date d, model, count(*), min((created_at AT TIME ZONE 'America/New_York')::time), max((created_at AT TIME ZONE 'America/New_York')::time) FROM api_usage WHERE caller='theme_validation' AND created_at > now()-interval '21 days' GROUP BY 1,2 ORDER BY 1;
+\echo === audit events 12-22 vs earlier weekdays
+SELECT event_type, count(*) FILTER (WHERE (created_at AT TIME ZONE 'America/New_York')::date='2026-12-22') d22, count(*) FILTER (WHERE (created_at AT TIME ZONE 'America/New_York')::date='2026-12-21') d21, count(*) FILTER (WHERE (created_at AT TIME ZONE 'America/New_York')::date='2026-12-17') d17, count(*) FILTER (WHERE (created_at AT TIME ZONE 'America/New_York')::date='2026-12-15') d15 FROM mi_audit_log WHERE created_at > now()-interval '10 days' AND (event_type ILIKE '%judge%' OR event_type ILIKE '%grade%' OR event_type ILIKE '%theme%' OR event_type ILIKE '%fail%' OR event_type ILIKE '%error%' OR event_type ILIKE '%anomal%') GROUP BY 1 HAVING count(*) FILTER (WHERE (created_at AT TIME ZONE 'America/New_York')::date='2026-12-22')>0 OR count(*) FILTER (WHERE (created_at AT TIME ZONE 'America/New_York')::date IN ('2026-12-21','2026-12-17','2026-12-15'))>2 ORDER BY 1;
+\echo === judge decisions per day
+SELECT (created_at AT TIME ZONE 'America/New_York')::date d, event_type, left(summary,200) FROM mi_audit_log WHERE event_type ILIKE '%judge%decision%' AND created_at > now()-interval '9 days' ORDER BY created_at;

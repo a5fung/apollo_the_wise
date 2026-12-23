@@ -6,7 +6,15 @@ gets it on `git pull`. It exists because the machine-local context does NOT tran
 
 ---
 
-## 2026-12-20 (Sun) CLOSE — 🔴 RESUME HERE. Supersedes older closes below.
+## 2026-12-22 (Tue) CLOSE — 🔴 RESUME HERE. Supersedes older closes below.
+
+- Covers 12-21 and 12-22 (closed Wed 12-23 on his "go"). Board 14 -> 14: #802 closed, #803 filed. Prod `f335466f` (Opus / Sonnet 5.6 live since 12-21 21:25 ET). On main, not deployed: the verdict-first model-update message (market-agent scope, needs his OK).
+- Wed 12-23 after 17:15 ET: #801 (the 12-23 CFTC release stored as its own 12-21 row, no repeat set-up alert): run `scripts/probes/_verify_1222/cot801.sql` read-only. Thu 12-24: #739 half day, no execution deploy 12:45-12:55 ET. Sat 12-26: #710 check-back.
+- #803 (partials on his dashboard's Positions page): being built in portfolio-app2, branch `positions-partials`.
+- First EP judged on Opus 5.6 (`ep_grade_decision` row) = the first read of its grades. #789, #727, #798 event-gated to 01-04.
+- He is in Seoul until 01-02 (speak Seoul time; PLAN stays PT).
+
+## 2026-12-20 (Sun) CLOSE — (superseded by 12-22 above)
 
 - Main `877f2bc8` = #801 (COT: both weekly CFTC reports kept, calendar-week lookback) + #802 (FRED API key for the liquidity block). Not deployed; his "ok deploy when ready".
 - Mon 12-21 12:00–13:00 ET: CI green → `bash scripts/deploy.sh market-agent` → `cot_recompute_index` dry runs for 2026-12-14 (expect 0) and 2026-12-16 (expect 12 markets) → his ok for `--write` before the 12-23 release. Then flip #801/#802 to deployed. 18:30 ET export: liquidity legs all available.

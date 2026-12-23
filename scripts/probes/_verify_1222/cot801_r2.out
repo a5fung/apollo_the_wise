@@ -1,0 +1,58 @@
+SET
+=== now
+timezone
+2026-12-23 04:26:57.212022
+(1 row)
+=== weeks (want 12-14, 12-16 and 12-21 as separate rows)
+report_date|known_from|sent_et
+2026-12-01|2026-12-04|2026-12-04 17:40:03.703435
+2026-12-08|2026-12-11|2026-12-11 17:40:03.542953
+2026-12-14|2026-12-16|2026-12-16 17:15:14.756588
+2026-12-16|2026-12-18|2026-12-18 17:40:14.795478
+(4 rows)
+=== index rows per report
+report_date|n|main|close
+2026-12-01|40|5|5
+2026-12-08|40|3|5
+2026-12-14|40|2|6
+2026-12-16|40|3|5
+(4 rows)
+=== set-ups on the last three reports
+market|report_date|comm|lspec|sspec|setup|close_setup
+copper|2026-12-14|96|6|0||long
+copper|2026-12-16|95|7|3||long
+crude_oil|2026-12-14|100|0|0|long|
+crude_oil|2026-12-16|100|0|4|long|
+dow|2026-12-14|100|19|5|long|
+dow|2026-12-16|95|3|12|long|
+lean_hogs|2026-12-16|0|100|49||short
+live_cattle|2026-12-14|95|0|78||long
+orange_juice|2026-12-14|100|6|0||long
+orange_juice|2026-12-16|100|0|0|long|
+platinum|2026-12-14|100|0|24||long
+platinum|2026-12-16|100|0|7||long
+silver|2026-12-14|100|8|0||long
+silver|2026-12-16|99|6|6||long
+soybean_oil|2026-12-14|96|7|0||long
+soybean_oil|2026-12-16|99|3|6||long
+(16 rows)
+=== alerts
+id|alert_date|market|direction|kind|level|report_date
+52|2026-12-16|crude_oil|long|friday|main|2026-12-14
+53|2026-12-16|dow|long|friday|main|2026-12-14
+54|2026-12-16|copper|long|news|main|2026-12-08
+55|2026-12-16|crude_oil|long|news|close|2026-12-08
+56|2026-12-17|soybean_oil|long|news|close|2026-12-14
+57|2026-12-18|dow|long|news|main|2026-12-14
+58|2026-12-18|crude_oil|long|friday|main|2026-12-16
+59|2026-12-18|dow|long|friday|main|2026-12-16
+60|2026-12-18|soybean_oil|long|friday|main|2026-12-16
+(9 rows)
+=== cot audit rows
+et|event_type|left|left
+2026-12-22 17:15:28.710161|cot_daily|2026-12-22: ok; week 2026-12-16; set-up markets 8; alerts 0; sent False|{"day": "2026-12-22", "alerts": 0, "sent": false, "held": false, "calendar_abroad": {"rows": {"australia": 1}, "errors": {}}, "catch_up": {"report_date": "2026-12-16", "source": "api", "fetched": 200, "status": "no new report"}, "newest_report": "2026-12-16", "stale": false, "report_date": "2026-12-16", "set_up_markets": 8, "close_sources": {"5 pm minute": ["copper", "crude_oil", "dow", "gold", "heating_oil", "lean_hogs", "nasdaq", "orange_juice", "palladium", "platinum", "russell", "silver", "soybean_oil", "soybeans", "sp500", "unleaded_gas"], "daily bar": []}, "no_price_data": [], "no_bar_today": [], "errors": {}, "closes": {"copper": {"close": 5.480999946594238, "prev_close": 5.498499870300293, "z": -0.1317517853802906, "source": "5 pm minute"}, "crude_oil": {"close": 84.5199966430664, "prev_close": 81.80999755859375, "z": 0.8879419086182648, "source": "5 pm minute"}, "dow": {"close": 50198.0, "prev_close": 50232.0, "z": -0.038522547020167684, "source": "5 pm minute"}, "lean_hogs": {"close": 57.900001525878906, "prev_close": 59.45000076293945, "z": -1.0256403136873202, "source": "5 pm minute"}, "orange_juice": {"close": 135.39999389648438, "prev_close": 132.0, "z": 0.41013200280603457, "source": "5 pm minute"}, "platinum": {"close": 1311.4000244140625, "prev_close": 1316.699951171875, "z": -0.17500179367064014, "source": "5 pm minute"}, "silver": {"close": 41.7599983215332, "prev_close": 42.28499984741211, "z": -0.28896255062056947, "source": "5 pm minute"}, "soybean_oil": {"close": 58.540000915527344, "prev_close": 59.099998474121094, "z": -0.4467472282575534, "source": "5 pm minute"}}, "peers_unread": [], "status": "ok", "news_watch": {"judged": 0, "verdicts": {}, "upcoming": 10, "with_forecast": 8}, "problems": []}
+(1 row)
+=== cot jobs
+job_id|et|status|left
+cot_daily|2026-12-22 17:15:00.002244|success|
+(1 row)

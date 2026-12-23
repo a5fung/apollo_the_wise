@@ -2841,3 +2841,12 @@ EVIDENCE:
 - One path row per TIGHTENING/COILED flag from the first flag night on: FIGS (12-09, minutes 12-10), then LFTO x2, VRDN, CBIO, SMMT, XNCR — 7 rows, 3 ended, 4 open (`scripts/probes/_verify_1218/v738.out`; earlier nights `_verify_1210/v738_n2.out`, `_verify_1216/v1216.out`).
 - Minute bars: 6 of 7 rows carry minutes, SMMT (new 12-16) now filled; XNCR (new 12-17) fills at its next night, the same one-night lag SMMT showed.
 - Scorer run in prod 12-18 (operator's go): prints all 14 REGISTRY variants (14 `Variant(` entries in `htf_variant_scorer.py`) off 7 recorded flags, 12-09..12-17 (`scripts/probes/_verify_1218/htf_scores.out`). No settled trades yet: 6 of 7 flags have not crossed their high; the 7th crossed it without the volume test passing (`break_without_volume: 1`), so only the plain flag-high stop with no volume test filled, open at +1.78R (corrected 12-18 after review: the first wording said no flag had broken its high).
+
+## #802 — Liquidity dashboard reads FRED with his key: two nightly exports with every reading available (2026-12-23)
+BAR: "deployed with his OK; two consecutive post-deploy exports with all FRED-fed liquidity legs available and no key in the published JSON."
+EVIDENCE:
+- Deployed Mon 12-21 12:12 ET on his "ok deploy when ready" (prod ced67d20, DEPLOY OK).
+- Export 1, 12-21 18:30:33 ET (portfolio-app2 2cb005f): legs C3, F1, F2, R1, R2 all status ok, HY spread 3.65 (observed 12-18), `unavailable` = [], 0 fred_* errors.
+- Export 2, 12-22 18:30:32 ET (portfolio-app2 9ed61dd): the same five legs ok with moved values (10-year real yield 2.84 -> 2.87), HY spread 3.57 (observed 12-21), `unavailable` = [], 0 fred_* errors.
+- Key: 0 stand-alone 32-character lowercase/digit tokens and 0 `api_key` mentions in either published file.
+- Would the broken system read the same? No: the 12-18 and 12-19 exports showed those five legs and the HY spread unavailable with 403 errors.
