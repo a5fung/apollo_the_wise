@@ -3464,3 +3464,7 @@ Recorded: ONT 2026-11-05 added to `docs/methodology/operator_labelled_eps.md` (a
 ## 2026-12-21 — breakout research: rebuild the test set on Apollo's own buys (his ruling, #710)
 - The question: "Should I download the missing price data and rebuild the test set on Apollo's own buys?" He was told first that the earlier claim ("it matches live trading") was wrong: that set is trendline breaks and holds about 27% of the breakouts Apollo would buy; that the download is free, up to 42,000 stock-days; and that Qullamaggie's 236 buys need re-scoring and older results will not compare.
 - His answer: "Yes".
+
+## 2026-12-23 — COT family: 5 pm prices stay after the settlement audit's first week (his ruling, #727)
+- The question: "OK to keep 5 pm prices for #727 (futures positioning alerts)? Settlement disagreed once in nine, on near-flat copper." The case: copper retail sales 2026-12-16, 5 pm +0.17 of a daily range against settlement -0.15, no contract mix; the other eight rows judged 12-14..12-17 agreed.
+- His answer: "keep 5 pm prices". The next-day settlement check goes on recording; this is the one review of its disagreements that #727 asked for.
