@@ -12233,50 +12233,42 @@ reviews:
       So: NO new shadow, NO re-pointed label. Every input is already persisted.
       Run the analysis clean when n supports it.
     predicate_sql: |
-      -- STALL ARM added 2026-09-19 (#669 audit): the action's own stall clause ("still <55 by
-      -- ~2027-01 - do NOT keep waiting, run at whatever n exists") was PROSE with nothing to
-      -- fire it. Accrual is decelerating (May 20, Jun 15, Jul 6, Aug 3, Sep 1 -> 45 on 09-19), so
-      -- at ~1-3 a month the 55 bar is 4-10 months out and the clause is the likely path. The
-      -- second term adds 55 on 2027-01-05, which makes the clause mechanical.
-      SELECT COUNT(DISTINCT (ticker, scan_date))
-             + 55 * (CURRENT_DATE >= DATE '2027-01-05')::int
-        FROM mi_ep_scan_log
-       WHERE filter_reason ILIKE 'EP cooldown%' AND gap_pct >= 15;
-    threshold: 55
-    # Deliberately NON-BLOCKING (operator 2026-07-26: "if we reach it earlier, we
-    # should review earlier"). Firing is AND (count >= threshold AND today >=
-    # this date), so a late date can only DELAY a review whose data is already
-    # ready. Data-readiness is the whole question here, and the threshold already
-    # encodes it — a calendar floor adds nothing and can only get in the way.
+      -- RE-POINTED 2026-12-23 after the third read. The old predicate counted every block with gap >= 15 since April
+      -- (65 >= 55), so it stayed READY with nothing new to decide. The open question is run-up <=25% vs >25% on blocks
+      -- after 10-21, and the 12-23 read had 36 on one side and NONE on the other: this counts the missing side, matured.
+      -- Stall arm: adds 10 on 2027-06-30, so the question is re-asked then at whatever n exists.
+      SELECT COUNT(*) + 10 * (CURRENT_DATE >= DATE '2027-06-30')::int
+        FROM (SELECT ticker, scan_date, MAX(prev_close) pc
+                FROM mi_ep_scan_log
+               WHERE filter_reason ILIKE 'EP cooldown%' AND scan_date >= DATE '2026-10-22'
+               GROUP BY ticker, scan_date) b
+       WHERE b.pc > 1.25 * (SELECT d.close FROM mi_daily_closes d
+                             WHERE d.ticker = b.ticker AND d.trade_date < b.scan_date
+                             ORDER BY d.trade_date DESC OFFSET 49 LIMIT 1)
+         AND EXISTS (SELECT 1 FROM mi_daily_closes d
+                      WHERE d.ticker = b.ticker AND d.trade_date > b.scan_date
+                      ORDER BY d.trade_date OFFSET 19 LIMIT 1);
+    threshold: 10
     earliest_review_date: 2026-12-22
-    # >> RAN 2026-11-27 (Opus, $0, returns join — not a pipeline replay): docs/analysis/cooldown_admission_review_2026-11-27.md.
-    #    KEEP the cooldown, no admission rule. Lead: blocked names with 50-session run-up <=25% held better
-    #    (20d mean -5.3% vs -17.3%; closers >=+20% 13 vs 3), specific to blocked re-fires (live-alert control
-    #    separates ~3 pts only). Unproven in era B (7-name remainder) and the Nov bear cohort. Re-read ~12-22.
+    # >> RAN 2026-11-27 (Opus, $0, returns join, not a pipeline replay): docs/analysis/cooldown_admission_review_2026-11-27.md.
+    #    KEEP the cooldown, no admission rule. Lead: blocked names with 50-session run-up <=25% held better.
+    # >> RAN 2026-12-23 (third read, rule written first): NO VERDICT, one side empty. Same doc, section "Third read".
+    #    KEEP the cooldown, no admission rule.
     can_fire:
-      predicate_runs: "2026-09-19 (#669 audit) - runs against prod and returns 45 (the stall term
-        is 0 until 2027-01-05)."
-      nonzero_possible: "mi_ep_scan_log writes a filter_reason row per suppressed candidate on
-        every scan; 45 distinct cooldown-suppressed ticker-days with gap >= 15 since May."
+      predicate_runs: "2026-12-24 - ran read-only on prod and returned 0 (scripts/probes/_cooldown_review_1224/pred.out)."
+      nonzero_possible: "The same count without the 10-22 floor returns 88 matured rows since April; 3 of the 35 blocks still
+        maturing on 12-24 are above 25%."
       lane_live: "MAGNA53 EP live scan; the 60-day cooldown is a live admission rule."
-      threshold_vs_observed: "55 against 45, but accrual has fallen to ~1 a month (Sep: 1), so
-        the honest estimate is 4-10 months, and the stall arm fires the review on 2027-01-05
-        regardless - the underpowered read the action already accepts."
-      era_scoped: "The predicate's gap_pct >= 15 pre-filter is single-era (the cooldown rule and
-        the 15% figure have not moved); the ACTION reads mi_ep_scan_log + alerts + forward
-        outcomes across the 08-27/08-28 admission changes (real-time authority, 9% floor) - a
-        suppressed name from May was suppressed by a different upstream stack than one from
-        September, so segment by admission era in the analysis."
-      population_actionable: "The predicate counts a SUBSET (gap >= 15) of what the action
-        analyses (every cooldown suppression, all factors together) - deliberate: the subset is
-        the trigger's size proxy, the action reads the whole class and says so. ⚠ Cross-ref
-        added 2026-09-19: minute_pull_620's 09-16 check-in found ALOY (9.8x ADR) killed ONLY by
-        this cooldown, and proposed 'excluded solely by cooldown or the cap floor' as a
-        selective subset - the 10-17 check-in there is the same question from the other side."
+      threshold_vs_observed: "10 against 0 (3 maturing by late January). In a falling tape blocked names sit below their
+        50-session price, so this fills when the market turns; the stall arm re-asks on 2027-06-30 regardless."
+      era_scoped: "Starts 2026-10-22, inside the current admission era (from 08-27)."
+      population_actionable: "Counts the scarce side of the comparison the read needs; the read itself scores every block."
       instrument_trusted: "mi_ep_scan_log (scan-written, filter_reason text) joined to
         mi_daily_closes for ret_*; the action's own caveat stands - ret_* is the stock's move,
         not a trade, and a cost claim needs a pipeline replay (would it have scored, graded,
         filled). Verified populated 2026-09-19."
+    discriminates_on: [mi_ep_scan_log.filter_reason]
+    zero_verdict: "2026-12-23 WAITING — re-pointed 12-23 after the third read: all 36 matured blocks since 10-22 have a run-up under 25% (falling tape), 3 of 35 still maturing are above; the same SQL without the date floor returns 88, so it can fire; stall arm 2027-06-30."
     status: pending
     action_when_ready: |
       ⚠ CALIBRATION NOTE (set 2026-07-26 from measured accrual, NOT guessed): the
@@ -13350,6 +13342,7 @@ reviews:
     discriminates_on: [api_usage.caller, api_usage.stop_reason]
     zero_verdict: "2026-10-05 WAITING — a cost watch: zero is the healthy reading (every night 09-14..10-02 under $0.51, no truncations); it fires on the first night over $1.00 or the first truncated call."
   - review_id: alert_rank_shadow_out_of_sample
+    resolution_2026_12_23: "NOT RE-READ 2026-12-23: the predicate reads 53, the same 53 sessions as the 12-19 read (no new alert_date since 12-17); the 12-19 read stands."
     resolution_2026_12_20: "NO NEW SESSION 2026-12-20 (Sunday): the predicate reads 53, the same 53 sessions the 12-19 read scored (no alert_date since 12-17), so nothing new to score; next read when a new out-of-sample alert_date lands."
     resolution_2026_12_19: "RUNNING READ 2026-12-19 (scripts/probes/_reviews_1219/alert_rank_shadow_out_of_sample/score.out, recipe unchanged): 53 sessions (no new alert_date since 12-17), 126 rows, 121 matured at 5 days, 101 at 20 days (+5). 5-day EOD unchanged: top quartile 0 of 13 reached 8x ADR vs 3 of 108 for the rest, 10 of 13 top broke the day-0 low. 20-day: two new tail rows matured, ZS and NTSK 11-19 (9.2x / 8.5x ADR, both not filled), both in the REST of the pool - top 1 of 11 vs rest 6 of 90 (LOSS both directions). Verdict unchanged: the ranking does not pick the tail out of sample (records only, never acting)."
     resolution_2026_12_17: "RUNNING READ 2026-12-17 (scripts/probes/_reviews_1217/alert_rank_shadow_out_of_sample/score.out, recipe unchanged): 53 sessions, 126 rows, 121 matured at 5 days, 96 at 20 days. 5-day EOD: top quartile 0 of 13 reached 8x ADR vs 3 of 108 for the rest, 10 of 13 top broke the day-0 low (LOSS both directions); 20-day: top 1 of 11 (VICR) vs rest 4 of 85 (MOD 11-13 new, pool=1); 09:45 rank 0 of 15. Verdict unchanged: the ranking does not pick the tail out of sample (records only, never acting)."

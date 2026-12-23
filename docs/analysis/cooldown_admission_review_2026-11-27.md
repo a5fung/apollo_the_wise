@@ -328,6 +328,29 @@ Analysis ($0, local): `q2_analysis.py` → `q2_analysis.out` in the same folder.
 - **Any rule remains a recommendation to the operator** (THE LINE): CHANGE_PROCESS, EP SSoT, his
   sign-off, shadow first.
 
+## Third read — 2026-12-23 PT (new blocks only): no verdict, keep the cooldown
+
+Rule written before the new outcomes were read: `scripts/probes/_cooldown_review_1224/PREREG.md`. Same measures and cut as above
+(the old cohort reproduces exactly: 64 at −5.3 / −8.9, 87 at −17.3 / −20.8). New cohort = blocks from 10-22 with a 20-session
+close: 36 ticker-days, 21 tickers, 11-03 → 11-23.
+
+| cohort, same dates | n | mean r20 | median r20 | closed ≥+20% | peaked ≥+50% |
+|---|---|---|---|---|---|
+| **new blocks, run-up ≤25%** | 36 | −2.5% | +1.3% | 2 | 0 |
+| **new blocks, run-up >25%** | **0** | — | — | — | — |
+| live alerts, all | 56 | +0.8% | +0.1% | 10 | 3 |
+
+- **No verdict:** the rule needed at least 10 on each side. In the bear phase every blocked name was below, or barely above, its
+  price 50 sessions earlier, so the comparison has nothing to compare. The run-since-prior cut (10%) has the same problem (34 vs 2).
+- **What it does show:** in this tape "low run-up" picks everything, so as an admission rule it would have switched the cooldown off.
+  The 36 names it would have let in had fewer strong finishers than ordinary live alerts (2 of 36 closed ≥+20%, against 10 of 56).
+- **Era B, pooled:** ≤25% n=60 at −6.2 / −8.1; >25% still n=7 at −18.6 / −15.5.
+- **Recommendation unchanged:** keep the cooldown, no rule, no replay yet.
+- **Next read:** the review now fires when 10 blocks with a run-up above 25% have matured since 10-22 (0 today, 3 maturing), or on
+  2027-06-30 at whatever count exists.
+- **Data note:** SITM 09-17 looked like +169% because a later split restated the stored closes but not the scan log's previous close;
+  corrected in `an.py`. No stop, grade or fill in any of this (returns join, as before).
+
 ## What this does not answer
 
 - **Trades:** this is a returns join from the day-0 open with no stop, no grade and no fill check.
