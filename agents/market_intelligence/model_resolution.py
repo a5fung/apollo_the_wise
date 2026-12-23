@@ -768,55 +768,88 @@ def _digest_verdict(new: str, current: str, roles: list[str], replays: list[KeyR
                     moved_untested: set[str]) -> tuple[str, str, str, str]:
     """(headline, what it means, when it takes effect, action line) for the tier digest.
 
-    Operator 2026-12-21: "this msg should lead with good/pass or not". First match wins: PROBLEM (a job failed and cannot
-    be held), PARTLY PASSED (a job is held back), NOT TESTED ON OUR WORK (none of our requests got
-    an answer), NOT FULLY CHECKED (some did not), PASSED, and PASSED THE BASIC TEST when none of
-    our own requests were tried. A headline never claims more than was tested: a job that moves
-    only because its old model is retired (`moved_untested`) counts as not checked, and the second
-    line says so under every headline."""
+    Operator 2026-12-21: "this msg should lead with good/pass or not". First match wins:
+    1. PROBLEM — a job failed and cannot be held.
+    2. FAILED ON OUR WORK — every job on the tier that is ever tested is held (chat and pings
+       are never sampled, so never held).
+    3. FAILED ON SOME OF OUR WORK — some are held and no request of the moving jobs got an answer.
+    4. PARTLY PASSED — some are held and at least one moving job's request passed.
+    5. NOT TESTED ON OUR WORK — none of our requests got an answer.
+    6. PASSED, NOT FULLY CHECKED — some did not.
+    7. PASSED — every request that was tried worked.
+    8. PASSED THE BASIC TEST — none of our own requests were tried.
+
+    A headline never claims more than was tested. The counts cover only the jobs that move (a
+    held or failed job's requests are not counted again). The second line also says how many
+    moving jobs had nothing to test, and a job that moves only because its old model is retired
+    (`moved_untested`) counts as not checked and is named there."""
     from shared.llm_models import pretty_model
+    from shared.llm_samples import EXCLUDED_ROLES
     from shared.telegram_format import esc
 
     name = esc(pretty_model(new))
     when = "Takes over at the next deploy or restart, never mid-session."
-    moved = sum(1 for r in roles if r in moved_untested)
-    untested = (f"{_jobs(moved)} move{'s' if moved == 1 else ''} untested because "
-                f"{'its' if moved == 1 else 'their'} old model is gone." if moved else "")
-    also = f" {untested}" if untested else ""
+
     failed = [r for r in roles if r in unholdable]
+    held: dict[str, str] = {}             # job -> model it stays on
+    for role in roles:
+        if role in new_holds:
+            held[role] = new_holds[role]["model"]
+        elif retests.get(role, ("", ""))[0] == "held":
+            held[role] = retest_info.get(role, (current, 0))[0]
+    held_on: dict[str, int] = {}          # model -> how many jobs stay on it
+    for model in held.values():
+        held_on[model] = held_on.get(model, 0) + 1
+    stays = ", ".join(f"{_jobs(n)} stay{'s' if n == 1 else ''} on {esc(pretty_model(m))}"
+                      for m, n in held_on.items())
+
+    # What happened to OUR requests of the jobs that move.
+    moving_replays = [kr for kr in replays if kr.role not in held and kr.role not in unholdable]
+    released = {r: n for r, (_model, n) in retest_info.items() if n and r not in held}
+    t = _tally(moving_replays)
+    tried = len(moving_replays) + sum(released.values())
+    answered = tried - t["unjudged"]
+
+    moved = sum(1 for r in roles if r in moved_untested)
+    untested = (f" {_jobs(moved)} move{'s' if moved == 1 else ''} untested because "
+                f"{'its' if moved == 1 else 'their'} old model is gone." if moved else "")
+    testable = [r for r in roles if r not in held and r not in EXCLUDED_ROLES]
+    had_something = {kr.role for kr in replays} | set(retests) | set(unholdable) | moved_untested
+    nothing = sum(1 for r in testable if r not in had_something)
+    # Silent when nothing at all was tried: the sentence before it already says so.
+    coverage = (f" {nothing} of {'the other ' if held else ''}{len(testable)} "
+                f"job{'' if len(testable) == 1 else 's'} had nothing recent to test."
+                if nothing and (tried or failed) else "")
+    changed = (f" {t['changed']} answer{'' if t['changed'] == 1 else 's'} changed, see below."
+               if t["changed"] else "")
+    theirs = f"the other jobs' {tried} request{'' if tried == 1 else 's'}"
+    unchecked = (f" {t['unjudged']} of {theirs} could not be checked." if answered else
+                 f" {theirs[0].upper()}{theirs[1:]} could not be checked.") if t["unjudged"] else ""
+
+    action = "Action: none."
     if failed:
         return (f"❌ <b>PROBLEM: {name}</b>",
                 f"{_jobs(len(failed))} failed and will move to it anyway, because the old model "
-                f"is gone.{also}",
+                f"is gone.{f' {stays}.' if held else ''}{untested}{unchecked}{coverage}{changed}",
                 when,
                 "Action: needs your attention — fix the failed job"
                 f"{'' if len(failed) == 1 else 's'} below, or pin another model that is still served; "
                 "the old one is gone.")
-
-    held_on: dict[str, int] = {}          # model a job stays on -> how many jobs
-    for role in roles:
-        if role in new_holds:
-            model = new_holds[role]["model"]
-        elif retests.get(role, ("", ""))[0] == "held":
-            model = retest_info.get(role, (current, 0))[0]
+    if held:
+        action = "Action: none. Held jobs are re-checked every night."
+        if not testable:                  # every job that is ever tested is held
+            if len(held) >= len(roles):
+                rest, when = "nothing moves", "Nothing switches for now."
+            else:
+                rest = "the rest move unchecked"
+            return f"❌ <b>FAILED ON OUR WORK: {name}</b>", f"{stays}; {rest}.", when, action
+        if answered:
+            headline, rest = f"⚠️ <b>PARTLY PASSED: {name}</b>", "the rest move"
         else:
-            continue
-        held_on[model] = held_on.get(model, 0) + 1
-    if held_on:
-        stays = ", ".join(f"{_jobs(n)} stay{'s' if n == 1 else ''} on {esc(pretty_model(m))}"
-                          for m, n in held_on.items())
-        rest = "the rest move"
-        if sum(held_on.values()) >= len(roles):        # every job on the tier is held
-            rest, when = "nothing moves", "Nothing switches for now."
-        return (f"⚠️ <b>PARTLY PASSED: {name}</b>", f"{stays}; {rest}.{also}", when,
-                "Action: none. Held jobs are re-checked every night.")
+            headline, rest = (f"⚠️ <b>FAILED ON SOME OF OUR WORK: {name}</b>",
+                              "the rest move unchecked")
+        return (headline, f"{stays}; {rest}.{untested}{unchecked}{coverage}{changed}", when, action)
 
-    t = _tally(replays)
-    tried = len(replays) + sum(n for _model, n in retest_info.values())
-    changed = (f" {t['changed']} answer{'' if t['changed'] == 1 else 's'} changed, see below."
-               if t["changed"] else "")
-    action = "Action: none."
-    answered = tried - t["unjudged"]
     if (t["unjudged"] or moved) and not answered:
         if tried == 1:
             why = "It passed the basic check, but our 1 request could not be checked."
@@ -824,14 +857,15 @@ def _digest_verdict(new: str, current: str, roles: list[str], replays: list[KeyR
             why = f"It passed the basic check, but none of our {tried} requests could be checked."
         else:
             why = "It passed the basic check."
-        return f"⚠️ <b>NOT TESTED ON OUR WORK: {name}</b>", why + also, when, action
+        return f"⚠️ <b>NOT TESTED ON OUR WORK: {name}</b>", why + untested + coverage, when, action
     worked = "Our own 1 request worked." if tried == 1 else f"All {tried} of our own requests worked."
     if t["unjudged"] or moved:
         meaning = (f"{t['unjudged']} of our {tried} requests could not be checked."
                    if t["unjudged"] else worked)
-        return f"⚠️ <b>PASSED, NOT FULLY CHECKED: {name}</b>", meaning + also + changed, when, action
+        return (f"⚠️ <b>PASSED, NOT FULLY CHECKED: {name}</b>",
+                meaning + untested + coverage + changed, when, action)
     if tried:
-        return f"✅ <b>PASSED: {name}</b>", worked + changed, when, action
+        return f"✅ <b>PASSED: {name}</b>", worked + coverage + changed, when, action
     return (f"✅ <b>PASSED THE BASIC TEST: {name}</b>",
             "No recent request of ours to try it on.", when, action)
 

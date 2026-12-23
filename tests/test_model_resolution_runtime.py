@@ -22,6 +22,7 @@ Pins:
 """
 import asyncio
 import json
+import re
 from unittest.mock import AsyncMock
 
 import pytest
@@ -1141,7 +1142,8 @@ HOLD = {"model": OLD, "error": "refused", "candidate": NEW}
 def test_verdict_problem_when_a_job_cannot_be_held():
     lines = _digest(unholdable={"THEME_MODEL": HOLD}).split("\n")
     assert lines[0] == "❌ <b>PROBLEM: Sonnet 6</b>"
-    assert lines[1] == "1 job failed and will move to it anyway, because the old model is gone."
+    assert lines[1] == ("1 job failed and will move to it anyway, because the old model is gone. "
+                        f"{_untested(1)}")
     assert lines[4].startswith("Action: needs your attention")
 
 
@@ -1155,11 +1157,16 @@ def test_verdict_problem_outranks_a_held_job():
 def test_verdict_partly_passed_for_a_new_hold_and_for_a_retest_still_held():
     lines = _digest([_key("GROUNDED_GRADE_MODEL")], new_holds={"THEME_MODEL": HOLD}).split("\n")
     assert lines[:2] == ["⚠️ <b>PARTLY PASSED: Sonnet 6</b>",
-                         "1 job stays on Sonnet 5.5; the rest move."]
-    lines = _digest(retests={"THEME_MODEL": ("held", "still HELD on Sonnet 5")},
-                    retest_info={"THEME_MODEL": ("claude-sonnet-5", 0)}).split("\n")
+                         f"1 job stays on Sonnet 5.5; the rest move. {_untested(1, held=1)}"]
+    still = {"retests": {"THEME_MODEL": ("held", "still HELD on Sonnet 5")},
+             "retest_info": {"THEME_MODEL": ("claude-sonnet-5", 0)}}
+    lines = _digest([_key("GROUNDED_GRADE_MODEL")], **still).split("\n")
     assert lines[:2] == ["⚠️ <b>PARTLY PASSED: Sonnet 6</b>",
-                         "1 job stays on Sonnet 5; the rest move."]
+                         f"1 job stays on Sonnet 5; the rest move. {_untested(1, held=1)}"]
+    # nothing of the moving jobs was answered: a re-test still held is not a part-pass
+    assert _digest(**still).split("\n")[:2] == [
+        "⚠️ <b>FAILED ON SOME OF OUR WORK: Sonnet 6</b>",
+        "1 job stays on Sonnet 5; the rest move unchecked."]
 
 
 def test_verdict_not_fully_checked_never_renders_as_a_pass():
@@ -1167,23 +1174,25 @@ def test_verdict_not_fully_checked_never_renders_as_a_pass():
                _key("THEME_MODEL", old="moderate", new="high")]
     lines = _digest(replays).split("\n")
     assert lines[0] == "⚠️ <b>PASSED, NOT FULLY CHECKED: Sonnet 6</b>"
-    assert lines[1] == "1 of our 2 requests could not be checked. 1 answer changed, see below."
+    assert lines[1] == (f"1 of our 2 requests could not be checked. {_untested(2)} "
+                        "1 answer changed, see below.")
 
 
 def test_verdict_passed_counts_requests_and_changed_answers():
     lines = _digest([_key("GROUNDED_GRADE_MODEL"), _key("THEME_MODEL")]).split("\n")
-    assert lines[:2] == ["✅ <b>PASSED: Sonnet 6</b>", "All 2 of our own requests worked."]
+    assert lines[:2] == ["✅ <b>PASSED: Sonnet 6</b>",
+                         f"All 2 of our own requests worked. {_untested(2)}"]
     assert lines[2:6] == ["<b>Sonnet 5.5 → Sonnet 6</b> (sonnet tier)",
                           "Takes over at the next deploy or restart, never mid-session.",
                           "Action: none.", ""]
     one = _digest([_key("THEME_MODEL", new="high")]).split("\n")
     assert one[:2] == ["✅ <b>PASSED: Sonnet 6</b>",
-                       "Our own 1 request worked. 1 answer changed, see below."]
+                       f"Our own 1 request worked. {_untested(1)} 1 answer changed, see below."]
     # a released hold was re-tested: that is a try, not "nothing to try it on"
     released = _digest(retests={"THEME_MODEL": ("released", "hold released")},
                        retest_info={"THEME_MODEL": (OLD, 2)})
     assert released.split("\n")[:2] == ["✅ <b>PASSED: Sonnet 6</b>",
-                                        "All 2 of our own requests worked."]
+                                        f"All 2 of our own requests worked. {_untested(1)}"]
 
 
 def test_verdict_basic_test_only_when_nothing_was_replayed():
@@ -1192,7 +1201,7 @@ def test_verdict_basic_test_only_when_nothing_was_replayed():
                          "No recent request of ours to try it on."]
 
 
-def test_verdict_partly_passed_says_nothing_switches_when_every_job_is_held():
+def test_verdict_nothing_switches_when_every_job_is_held():
     roles = [r for r, t in llm_models.RESOLVED_ROLES.items() if t == "sonnet"]
     lines = _digest(new_holds={r: HOLD for r in roles}).split("\n")
     assert lines[1] == f"{len(roles)} jobs stay on Sonnet 5.5; nothing moves."
@@ -1203,10 +1212,12 @@ def test_verdict_nothing_answered_is_never_a_pass():
     lines = _digest([_key("GROUNDED_GRADE_MODEL", verdict=mr.UNJUDGED),
                      _key("THEME_MODEL", verdict=mr.UNJUDGED)]).split("\n")
     assert lines[:2] == ["⚠️ <b>NOT TESTED ON OUR WORK: Sonnet 6</b>",
-                         "It passed the basic check, but none of our 2 requests could be checked."]
+                         "It passed the basic check, but none of our 2 requests could be checked. "
+                         f"{_untested(2)}"]
     one = _digest([_key("THEME_MODEL", verdict=mr.UNJUDGED)]).split("\n")
     assert "PASSED" not in one[0]
-    assert one[1] == "It passed the basic check, but our 1 request could not be checked."
+    assert one[1] == ("It passed the basic check, but our 1 request could not be checked. "
+                      f"{_untested(1)}")
 
 
 RETIRED = {"retests": {"THEME_MODEL": ("released", "held model is no longer served")},
@@ -1217,7 +1228,7 @@ MOVES = "1 job moves untested because its old model is gone."
 def test_verdict_an_untested_move_is_never_a_plain_pass():
     lines = _digest([_key("GROUNDED_GRADE_MODEL")], **RETIRED).split("\n")
     assert lines[:2] == ["⚠️ <b>PASSED, NOT FULLY CHECKED: Sonnet 6</b>",
-                         f"Our own 1 request worked. {MOVES}"]
+                         f"Our own 1 request worked. {MOVES} {_untested(1, moved=1)}"]
     lines = _digest(**RETIRED).split("\n")
     assert lines[:2] == ["⚠️ <b>NOT TESTED ON OUR WORK: Sonnet 6</b>",
                          f"It passed the basic check. {MOVES}"]
@@ -1225,11 +1236,18 @@ def test_verdict_an_untested_move_is_never_a_plain_pass():
 
 def test_verdict_an_untested_move_is_mentioned_beside_a_hold_or_a_failure():
     held = _digest(new_holds={"GROUNDED_GRADE_MODEL": HOLD}, **RETIRED).split("\n")
+    assert held[:2] == ["⚠️ <b>FAILED ON SOME OF OUR WORK: Sonnet 6</b>",
+                        f"1 job stays on Sonnet 5.5; the rest move unchecked. {MOVES}"]
+    held = _digest([_key("MATERIALITY_MODEL")], new_holds={"GROUNDED_GRADE_MODEL": HOLD},
+                   **RETIRED).split("\n")
     assert held[:2] == ["⚠️ <b>PARTLY PASSED: Sonnet 6</b>",
-                        f"1 job stays on Sonnet 5.5; the rest move. {MOVES}"]
+                        f"1 job stays on Sonnet 5.5; the rest move. {MOVES} "
+                        f"{_untested(1, held=1, moved=1)}"]
     failed = _digest(unholdable={"GROUNDED_GRADE_MODEL": HOLD}, **RETIRED)
     assert failed.split("\n")[0] == "❌ <b>PROBLEM: Sonnet 6</b>"
-    assert failed.split("\n")[1].endswith(MOVES)
+    assert failed.split("\n")[1] == (
+        f"1 job failed and will move to it anyway, because the old model is gone. {MOVES} "
+        f"{_untested(1, moved=1)}")
     assert "Don't want it?" not in failed and "another model that is still served" in failed
 
 
@@ -1246,4 +1264,122 @@ def test_a_retired_hold_reaches_the_headline_through_the_refresh(monkeypatch, tm
         ids=["claude-opus-5-5", newer, NEW, "claude-haiku-4-5-20251001"])
     _run(mr.refresh_model_resolution())
     assert tg.await_args.args[0].split("\n")[:2] == [
-        "⚠️ <b>PASSED, NOT FULLY CHECKED: Sonnet 7</b>", f"Our own 1 request worked. {MOVES}"]
+        "⚠️ <b>PASSED, NOT FULLY CHECKED: Sonnet 7</b>",
+        f"Our own 1 request worked. {MOVES} {_untested(1, moved=1)}"]
+
+
+# ─── the headline counts every job that moves, tested or not (2026-12-23) ────────────────────────
+
+def _sonnet_roles():
+    return sorted(r for r, t in llm_models.RESOLVED_ROLES.items() if t == "sonnet")
+
+
+def _testable():
+    return [r for r in _sonnet_roles() if r not in llm_samples.EXCLUDED_ROLES]
+
+
+def _untested(n_tested, held=0, moved=0):
+    """The expected coverage sentence when `n_tested` moving jobs had something to test."""
+    total = len(_testable()) - held
+    who = f"the other {total}" if held else f"{total}"
+    return f"{total - n_tested - moved} of {who} jobs had nothing recent to test."
+
+
+def test_verdict_every_job_held_is_a_fail():
+    lines = _digest(new_holds={r: HOLD for r in _sonnet_roles()}).split("\n")
+    n = len(_sonnet_roles())
+    assert lines[:2] == ["❌ <b>FAILED ON OUR WORK: Sonnet 6</b>",
+                         f"{n} jobs stay on Sonnet 5.5; nothing moves."]
+    assert lines[3:5] == ["Nothing switches for now.",
+                          "Action: none. Held jobs are re-checked every night."]
+
+
+def test_verdict_a_hold_with_nothing_else_answered_is_not_partly_passed():
+    lines = _digest([_key("THEME_MODEL", verdict=mr.FAIL),
+                     _key("GROUNDED_GRADE_MODEL", verdict=mr.UNJUDGED)],
+                    new_holds={"THEME_MODEL": HOLD}).split("\n")
+    assert lines[:2] == [
+        "⚠️ <b>FAILED ON SOME OF OUR WORK: Sonnet 6</b>",
+        "1 job stays on Sonnet 5.5; the rest move unchecked. The other jobs' 1 request could not "
+        f"be checked. {_untested(1, held=1)}"]
+    # nothing at all tried on the movers: "unchecked" already says it
+    lines = _digest(new_holds={"THEME_MODEL": HOLD}).split("\n")
+    assert lines[:2] == ["⚠️ <b>FAILED ON SOME OF OUR WORK: Sonnet 6</b>",
+                         "1 job stays on Sonnet 5.5; the rest move unchecked."]
+
+
+def test_verdict_partly_passed_also_reports_what_the_moving_jobs_could_not_check():
+    # the held job's own failed request is not counted again
+    lines = _digest([_key("THEME_MODEL", verdict=mr.FAIL), _key("GROUNDED_GRADE_MODEL"),
+                     _key("MATERIALITY_MODEL", verdict=mr.UNJUDGED)],
+                    new_holds={"THEME_MODEL": HOLD}).split("\n")
+    assert lines[:2] == [
+        "⚠️ <b>PARTLY PASSED: Sonnet 6</b>",
+        "1 job stays on Sonnet 5.5; the rest move. 1 of the other jobs' 2 requests could not be "
+        f"checked. {_untested(2, held=1)}"]
+
+
+def test_verdict_a_released_retest_counts_as_passed_beside_a_hold():
+    lines = _digest(new_holds={"THEME_MODEL": HOLD},
+                    retests={"GROUNDED_GRADE_MODEL": ("released", "hold released")},
+                    retest_info={"GROUNDED_GRADE_MODEL": (OLD, 1)}).split("\n")
+    assert lines[:2] == [
+        "⚠️ <b>PARTLY PASSED: Sonnet 6</b>",
+        f"1 job stays on Sonnet 5.5; the rest move. {_untested(1, held=1)}"]
+
+
+def test_verdict_changed_answers_are_reported_beside_a_hold():
+    lines = _digest([_key("GROUNDED_GRADE_MODEL", new="high")],
+                    new_holds={"THEME_MODEL": HOLD}).split("\n")
+    assert lines[:2] == [
+        "⚠️ <b>PARTLY PASSED: Sonnet 6</b>",
+        f"1 job stays on Sonnet 5.5; the rest move. {_untested(1, held=1)} "
+        "1 answer changed, see below."]
+
+
+def test_verdict_problem_also_names_the_held_job_and_the_moving_jobs_results():
+    lines = _digest([_key("THEME_MODEL", verdict=mr.FAIL), _key("MATERIALITY_MODEL", verdict=mr.FAIL),
+                     _key("GROUNDED_GRADE_MODEL", verdict=mr.UNJUDGED)],
+                    new_holds={"MATERIALITY_MODEL": HOLD},
+                    unholdable={"THEME_MODEL": HOLD}).split("\n")
+    assert lines[:2] == [
+        "❌ <b>PROBLEM: Sonnet 6</b>",
+        "1 job failed and will move to it anyway, because the old model is gone. 1 job stays on "
+        "Sonnet 5.5. The other jobs' 1 request could not be checked. "
+        f"{_untested(2, held=1)}"]
+
+
+def test_verdict_one_sampled_job_passes_and_says_how_many_had_nothing():
+    lines = _digest([_key("THEME_MODEL")]).split("\n")
+    assert lines[:2] == ["✅ <b>PASSED: Sonnet 6</b>",
+                         f"Our own 1 request worked. {_untested(1)}"]
+
+
+def test_verdict_everything_sampled_and_passed_adds_nothing():
+    replays = [_key(r) for r in _testable()]
+    lines = _digest(replays).split("\n")
+    assert lines[:2] == ["✅ <b>PASSED: Sonnet 6</b>",
+                         f"All {len(replays)} of our own requests worked."]
+
+
+def test_verdict_every_testable_job_held_is_a_fail_though_chat_still_moves():
+    # chat / ping jobs are never sampled, so never held: this is the total failure production can reach
+    lines = _digest(new_holds={r: HOLD for r in _testable()}).split("\n")
+    assert lines[:2] == ["❌ <b>FAILED ON OUR WORK: Sonnet 6</b>",
+                         f"{len(_testable())} jobs stay on Sonnet 5.5; the rest move unchecked."]
+    assert lines[3] == "Takes over at the next deploy or restart, never mid-session."
+
+
+@pytest.mark.parametrize("kwargs", [
+    {"replays": [("THEME_MODEL", None)]},
+    {"replays": [("GROUNDED_GRADE_MODEL", None)], "new_holds": {"THEME_MODEL": HOLD}},
+    {"replays": [("GROUNDED_GRADE_MODEL", None)],
+     "retests": {"THEME_MODEL": ("released", "hold released — its tier is back on the held model")}},
+    {"replays": [("GROUNDED_GRADE_MODEL", None)], **RETIRED},
+], ids=["one-sampled", "with-hold", "moot-release", "retired"])
+def test_the_headline_count_matches_the_bodys_no_recent_request_line(kwargs):
+    kwargs = dict(kwargs)
+    text = _digest([_key(r) for r, _ in kwargs.pop("replays")], **kwargs)
+    listed = next(ln for ln in text.split("\n") if ln.startswith("• no recent request to replay: "))
+    said = int(re.search(r"(\d+) of (?:the other )?\d+ jobs had nothing", text.split("\n")[1]).group(1))
+    assert said == len(listed.split(": ", 1)[1].split(" · "))
