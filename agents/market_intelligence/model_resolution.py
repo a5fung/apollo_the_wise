@@ -770,7 +770,8 @@ def _digest_verdict(new: str, current: str, roles: list[str], replays: list[KeyR
 
     Operator 2026-12-21: "this msg should lead with good/pass or not". First match wins:
     1. PROBLEM — a job failed and cannot be held.
-    2. FAILED ON OUR WORK — every job on the tier is held.
+    2. FAILED ON OUR WORK — every job on the tier that is ever tested is held (chat and pings
+       are never sampled, so never held).
     3. FAILED ON SOME OF OUR WORK — some are held and no request of the moving jobs got an answer.
     4. PARTLY PASSED — some are held and at least one moving job's request passed.
     5. NOT TESTED ON OUR WORK — none of our requests got an answer.
@@ -813,7 +814,7 @@ def _digest_verdict(new: str, current: str, roles: list[str], replays: list[KeyR
     untested = (f" {_jobs(moved)} move{'s' if moved == 1 else ''} untested because "
                 f"{'its' if moved == 1 else 'their'} old model is gone." if moved else "")
     testable = [r for r in roles if r not in held and r not in EXCLUDED_ROLES]
-    had_something = {kr.role for kr in replays} | set(released) | set(unholdable) | moved_untested
+    had_something = {kr.role for kr in replays} | set(retests) | set(unholdable) | moved_untested
     nothing = sum(1 for r in testable if r not in had_something)
     # Silent when nothing at all was tried: the sentence before it already says so.
     coverage = (f" {nothing} of {'the other ' if held else ''}{len(testable)} "
@@ -836,9 +837,12 @@ def _digest_verdict(new: str, current: str, roles: list[str], replays: list[KeyR
                 "the old one is gone.")
     if held:
         action = "Action: none. Held jobs are re-checked every night."
-        if len(held) >= len(roles):       # every job on the tier is held
-            return (f"❌ <b>FAILED ON OUR WORK: {name}</b>", f"{stays}; nothing moves.",
-                    "Nothing switches for now.", action)
+        if not testable:                  # every job that is ever tested is held
+            if len(held) >= len(roles):
+                rest, when = "nothing moves", "Nothing switches for now."
+            else:
+                rest = "the rest move unchecked"
+            return f"❌ <b>FAILED ON OUR WORK: {name}</b>", f"{stays}; {rest}.", when, action
         if answered:
             headline, rest = f"⚠️ <b>PARTLY PASSED: {name}</b>", "the rest move"
         else:

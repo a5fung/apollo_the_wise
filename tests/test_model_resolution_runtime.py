@@ -22,6 +22,7 @@ Pins:
 """
 import asyncio
 import json
+import re
 from unittest.mock import AsyncMock
 
 import pytest
@@ -1200,7 +1201,7 @@ def test_verdict_basic_test_only_when_nothing_was_replayed():
                          "No recent request of ours to try it on."]
 
 
-def test_verdict_partly_passed_says_nothing_switches_when_every_job_is_held():
+def test_verdict_nothing_switches_when_every_job_is_held():
     roles = [r for r, t in llm_models.RESOLVED_ROLES.items() if t == "sonnet"]
     lines = _digest(new_holds={r: HOLD for r in roles}).split("\n")
     assert lines[1] == f"{len(roles)} jobs stay on Sonnet 5.5; nothing moves."
@@ -1244,7 +1245,9 @@ def test_verdict_an_untested_move_is_mentioned_beside_a_hold_or_a_failure():
                         f"{_untested(1, held=1, moved=1)}"]
     failed = _digest(unholdable={"GROUNDED_GRADE_MODEL": HOLD}, **RETIRED)
     assert failed.split("\n")[0] == "❌ <b>PROBLEM: Sonnet 6</b>"
-    assert MOVES in failed.split("\n")[1]
+    assert failed.split("\n")[1] == (
+        f"1 job failed and will move to it anyway, because the old model is gone. {MOVES} "
+        f"{_untested(1, moved=1)}")
     assert "Don't want it?" not in failed and "another model that is still served" in failed
 
 
@@ -1357,3 +1360,26 @@ def test_verdict_everything_sampled_and_passed_adds_nothing():
     lines = _digest(replays).split("\n")
     assert lines[:2] == ["✅ <b>PASSED: Sonnet 6</b>",
                          f"All {len(replays)} of our own requests worked."]
+
+
+def test_verdict_every_testable_job_held_is_a_fail_though_chat_still_moves():
+    # chat / ping jobs are never sampled, so never held: this is the total failure production can reach
+    lines = _digest(new_holds={r: HOLD for r in _testable()}).split("\n")
+    assert lines[:2] == ["❌ <b>FAILED ON OUR WORK: Sonnet 6</b>",
+                         f"{len(_testable())} jobs stay on Sonnet 5.5; the rest move unchecked."]
+    assert lines[3] == "Takes over at the next deploy or restart, never mid-session."
+
+
+@pytest.mark.parametrize("kwargs", [
+    {"replays": [("THEME_MODEL", None)]},
+    {"replays": [("GROUNDED_GRADE_MODEL", None)], "new_holds": {"THEME_MODEL": HOLD}},
+    {"replays": [("GROUNDED_GRADE_MODEL", None)],
+     "retests": {"THEME_MODEL": ("released", "hold released — its tier is back on the held model")}},
+    {"replays": [("GROUNDED_GRADE_MODEL", None)], **RETIRED},
+], ids=["one-sampled", "with-hold", "moot-release", "retired"])
+def test_the_headline_count_matches_the_bodys_no_recent_request_line(kwargs):
+    kwargs = dict(kwargs)
+    text = _digest([_key(r) for r, _ in kwargs.pop("replays")], **kwargs)
+    listed = next(ln for ln in text.split("\n") if ln.startswith("• no recent request to replay: "))
+    said = int(re.search(r"(\d+) of (?:the other )?\d+ jobs had nothing", text.split("\n")[1]).group(1))
+    assert said == len(listed.split(": ", 1)[1].split(" · "))
