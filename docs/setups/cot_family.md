@@ -373,10 +373,12 @@ is not retried again in that run, and after 3 such tickers no later one is. The 
 have waited in a run, a later short ticker is still re-asked, without the pause.
 The audit row records every short read under `short_reads` (per ticker: each request with its bar count and first and
 last date, or its error; `used` and `recovered`, the retry's own result; `waited` when it was paused for). A separate
-later read of a recorded ticker is added with `later_read: true` and by itself changes neither `used` nor `recovered`,
-so a ticker that stayed short keeps one of the 3 places even if a later read is full. A run with no short read has no
+later read of a recorded ticker that returns bars is added with `later_read: true` (an empty one is not recorded) and
+by itself changes neither `used` nor `recovered`, so a ticker that stayed short keeps one of the 3 places even if a
+later read is full. A ticker whose retry had worked and that is short again is retried again, and `used` / `recovered`
+then describe that newest retry. A run with no short read has no
 such key. A series still short after this is handled as above, with one addition to "some other series IS usable": a
-series whose ticker was short on its first answer in the run does not count as that proof, even when the retry read it.
+series whose ticker was short on any read in the run so far does not count as that proof, even when the retry read it.
 If no series was usable on its first answer, nothing is excused and the run pages as before. Cost, stated: a series
 that is still short after the retries is skipped for that market without a page (it is in the audit row); a ticker
 that stays short (as OJ=F did on 2026-11-15) is asked three times in every run that reads it, with a 15 s pause unless
