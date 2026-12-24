@@ -1,0 +1,5 @@
+== apollo-execution
+2026-12-24T17:45:00.010666799Z 17:45:00 [agents.market_intelligence.scheduler] INFO: Partial-exit scan starting (market hours, 15 min before the close)...
+2026-12-24T17:45:04.407896474Z 17:45:04 [agents.market_intelligence.scheduler] INFO: Partial-exit scan complete: 6 positions scanned
+2026-12-24T20:45:00.009273505Z 20:45:00 [agents.market_intelligence.scheduler] INFO: Partial-exit scan: the session has already closed (half day — the 12:45 slot is the day's run); standing down
+== apollo-market
