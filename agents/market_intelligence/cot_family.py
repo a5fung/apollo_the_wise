@@ -170,6 +170,9 @@ for _k in _FI:
 C1_THRESHOLD = 0.5            # median peer move the crowd's way, in each peer's own 20-day range (detector.py C1)
 ATR_DAYS = 20
 MIN_BARS = ATR_DAYS + 1       # features_at needs ATR_DAYS sessions BEFORE the day: a shorter 3-month series can never be read
+SHORT_READ_PAUSE = 15         # seconds before a short (1..MIN_BARS-1 bars) daily read is asked again
+SHORT_READ_CAP = 3            # per run: after this many tickers stayed short, no retry; after this many waited, no pause
+TRIM_6MO_DAYS = 91            # a 6-month read is cut to 13 weeks before its newest bar (a 3-month span)
 FIRST_MINUTE_BIG = 0.25       # of a day's range, the crowd's way (first_tick_1min.py F25)
 SURPRISE_DEAD_ZONE = 0.25     # |z| below this = in line (surprise_rules.py DEAD)
 MAX_WEEK_AGE_DAYS = 17        # the research carries an issue at most 12 days past its Sunday = report Tuesday + 17
@@ -2087,9 +2090,21 @@ def _bars_from_frame(df) -> list[tuple]:
     return sorted(out)
 
 
-def fetch_daily_bars(ticker: str) -> list[tuple]:
+def fetch_daily_bars(ticker: str, period: str = "3mo") -> list[tuple]:
     import yfinance as yf  # lazy, like collector.py
-    return _bars_from_frame(yf.Ticker(ticker).history(period="3mo", interval="1d", auto_adjust=False))
+    df = yf.Ticker(ticker).history(period=period, interval="1d", auto_adjust=False)
+    bars = _bars_from_frame(df)
+    if 0 < len(bars) < MIN_BARS:      # is it the source that is short, or our own NaN / weekend filter?
+        logger.warning(f"cot: short daily series for {ticker} ({period}): {len(df)} frame rows, {len(bars)} bars kept")
+    return bars
+
+
+def _trim_to_3mo(bars: list[tuple]) -> list[tuple]:
+    """The part of a longer daily series that a 3-month read covers, counted back from its own newest bar."""
+    if not bars:
+        return bars
+    first = bars[-1][0] - timedelta(days=TRIM_6MO_DAYS)
+    return [b for b in bars if b[0] >= first]
 
 
 def fetch_minute_frame(ticker: str, period: str = "5d"):
@@ -2196,6 +2211,10 @@ class Io:
 
     def daily_bars(self, ticker: str) -> list[tuple]:
         return fetch_daily_bars(ticker)
+
+    def daily_bars_6mo(self, ticker: str) -> list[tuple]:
+        """A differently shaped request for a daily series that came back short (see _daily_bars_retried)."""
+        return fetch_daily_bars(ticker, "6mo")
 
     def minute_bars(self, ticker: str) -> list[tuple]:
         return fetch_minute_bars(ticker)
@@ -2417,12 +2436,57 @@ async def _send(text: str) -> bool:
     return await send_telegram_message(text)
 
 
-async def _bars_for(io: Io, markets, errors: dict) -> dict[str, list[tuple]]:
+def _read_record(request: str, bars: list[tuple]) -> dict:
+    span = {"first": bars[0][0].isoformat(), "last": bars[-1][0].isoformat()} if bars else {}
+    return {"request": request, "bars": len(bars), **span}
+
+
+def _daily_bars_retried(io: Io, ticker: str, shorts: dict) -> list[tuple]:
+    """Blocking (runs in asyncio.to_thread). `io.daily_bars`, asked again when it answers with SOME bars but fewer
+    than MIN_BARS: the same request after SHORT_READ_PAUSE, then a 6-month one trimmed to 3 months. Returns the longest
+    answer that also reaches the newest date already held. A full or EMPTY first answer, or one that raises, is left
+    exactly as it was. Every short read is recorded in `shorts` (the run's audit row, `short_reads`); a later read of a
+    recorded ticker is marked `later_read` and by itself leaves `used` / `recovered` alone. A ticker that already stayed
+    short in this run is not retried, and neither is any ticker once SHORT_READ_CAP of them have. Once SHORT_READ_CAP
+    tickers have waited, a retry is made without the pause."""
+    bars = io.daily_bars(ticker)
+    known = ticker in shorts
+    later = {"later_read": True} if known else {}
+    if not 0 < len(bars) < MIN_BARS:
+        if known and len(bars) >= MIN_BARS:      # short earlier in this run, full now: say so
+            shorts[ticker]["attempts"].append({**_read_record("3mo", bars), **later})
+        return bars
+    stuck = {t for t, r in shorts.items() if not r["recovered"]}
+    rec = shorts.setdefault(ticker, {"attempts": [], "used": 0, "recovered": False})
+    rec["attempts"].append({**_read_record("3mo", bars), **later})
+    if ticker not in stuck and len(stuck) < SHORT_READ_CAP:
+        wait = SHORT_READ_PAUSE if sum("waited" in r for r in shorts.values()) < SHORT_READ_CAP else 0
+        for request, pause in (("3mo", wait), ("6mo", 0)):
+            try:
+                if pause:
+                    rec["waited"] = True
+                    io.pause(pause)
+                got = io.daily_bars(ticker) if request == "3mo" else _trim_to_3mo(io.daily_bars_6mo(ticker))
+            except Exception as e:  # loud-ok: recorded in the run's audit row; the bars already held stay
+                rec["attempts"].append({"request": request, "error": _err_text(e)})
+                continue
+            rec["attempts"].append(_read_record(request, got))
+            if len(got) > len(bars) and got[-1][0] >= bars[-1][0]:      # longer, and the newest day is not lost
+                bars = got
+            if len(bars) >= MIN_BARS:
+                break
+    elif known:
+        return bars             # not asked again: `used` / `recovered` keep what the earlier retry got
+    rec["used"], rec["recovered"] = len(bars), len(bars) >= MIN_BARS
+    return bars
+
+
+async def _bars_for(io: Io, markets, errors: dict, shorts: dict) -> dict[str, list[tuple]]:
     """Daily bars per market; one market's failure is recorded and never stops the rest."""
     out = {}
     for m in sorted(set(markets)):
         try:
-            out[m] = await asyncio.to_thread(io.daily_bars, ticker_of(m))
+            out[m] = await asyncio.to_thread(_daily_bars_retried, io, ticker_of(m), shorts)
         except Exception as e:  # loud-ok: counted in the run's audit row; an all-fail run raises after it
             logger.warning(f"cot: daily bars for {m} failed: {type(e).__name__}: {e}")
             errors[m] = _err_text(e)
@@ -2735,13 +2799,24 @@ def no_price_data(markets, bars: dict[str, list[tuple]]) -> list[str]:
     return sorted(m for m in set(markets) if 0 < len(bars.get(m) or []) < MIN_BARS)
 
 
-async def ensure_week(io: Io, today: date, calendar_error=_READ_IT, fx_ok: bool = True) -> dict:
+def _dead_tickers(markets, bars: dict[str, list[tuple]], shorts: dict) -> list[str]:
+    """no_price_data, judged on FIRST answers: a series whose ticker answered short in this run (`shorts`) is no proof
+    that the source is healthy, even when a retry read it. With no other usable series nothing is excused."""
+    if not any(len(b) >= MIN_BARS and ticker_of(m) not in shorts for m, b in bars.items()):
+        return []
+    return no_price_data(markets, bars)
+
+
+async def ensure_week(io: Io, today: date, calendar_error=_READ_IT, fx_ok: bool = True,
+                      shorts: Optional[dict] = None) -> dict:
     """Fetch the CFTC report, and when it holds a REPORT not yet messaged: compute, store, run the Friday check, send
     that report's ONE message (two reports a week from 2026-12-16: each is its own report, compared with the one
     immediately before it). Returns a summary; raises CotError when the data could not be fetched or the send failed.
     `calendar_error`: the outcome of THIS run's read of this week's calendar (None = read fine, a string = it failed);
     left out, the Friday check makes that read itself when it needs it (cot_weekly). `fx_ok=False`: FXEmpire refused
-    a request earlier in this run (no further request is sent to it)."""
+    a request earlier in this run (no further request is sent to it).
+    `shorts`: the caller's record of short daily reads (_daily_bars_retried), shared so the retry cap is per run."""
+    shorts = {} if shorts is None else shorts
     cache = await io.load_nets()
     latest = await io.latest_week()
     have = max((d for rows in cache.values() for d in rows), default=None)
@@ -2805,7 +2880,7 @@ async def ensure_week(io: Io, today: date, calendar_error=_READ_IT, fx_ok: bool 
                 logger.warning(f"cot: the Friday check could not read this week's calendar: {type(e).__name__}: {e}")
                 calendar_error = f"{type(e).__name__}: {e}"[:200]
                 fx_ok = fx_ok and not isinstance(e, CalendarRefused)
-        bars = await _bars_for(io, _with_peers(new_main), errors)
+        bars = await _bars_for(io, _with_peers(new_main), errors, shorts)
         start = cur_w + timedelta(days=1)
         cal = await io.calendar(start, today)
         # A new install: the table holds nothing before its first day, so the window's earlier news days (last week's,
@@ -2839,8 +2914,8 @@ async def ensure_week(io: Io, today: date, calendar_error=_READ_IT, fx_ok: bool 
     # Set-up markets whose price series can never be read (review 2026-11-15, OJ=F): one read of every set-up market
     # not read above; a failed read here is not "no price data" (the daily job pages a market it cannot read).
     setup_markets = sorted(m for m, r in rows.items() if r["setup"] or r["close_setup"])
-    scan = await _bars_for(io, [m for m in setup_markets if m not in bars and m not in errors], {})
-    dead = no_price_data(setup_markets, {**bars, **scan})
+    scan = await _bars_for(io, [m for m in setup_markets if m not in bars and m not in errors], {}, shorts)
+    dead = _dead_tickers(setup_markets, {**bars, **scan}, shorts)
     notes = []
     if new_main and not check_friday:
         notes.append(f"This report is {age} days old, so the Friday confirmation check was not run.")
@@ -2911,11 +2986,15 @@ async def recompute_report_index(io: Io, report: date, write: bool = False) -> d
 async def run_weekly(today: date, io: Optional[Io] = None, now_et: Optional[datetime] = None) -> dict:
     """cot_weekly. ONE audit row per run; a fetch / send failure raises AFTER it (audit_wrap pages)."""
     io = io or Io()
+    shorts: dict = {}
     try:
-        res = await ensure_week(io, today)
+        res = await ensure_week(io, today, shorts=shorts)
     except Exception as e:
-        await io.audit(EVT_WEEKLY, f"{today}: FAILED {type(e).__name__}: {e}", {"error": str(e)})
+        await io.audit(EVT_WEEKLY, f"{today}: FAILED {type(e).__name__}: {e}",
+                       {"error": str(e), **({"short_reads": shorts} if shorts else {})})
         raise
+    if shorts:
+        res["short_reads"] = shorts
     if res.get("status") == "sent":
         # a new week was stored: rebuild the next days' news-watch rows on it (no calendar request; the stored figures
         # stay). Its own try: it can never change the message or the audit row's outcome.
@@ -2933,8 +3012,10 @@ async def run_weekly(today: date, io: Optional[Io] = None, now_et: Optional[date
 
 
 async def _daily_body(io: Io, today: date, res: dict, problems: list[str], held: bool,
-                      now: Optional[datetime] = None) -> None:
-    """Everything cot_daily does after its gates. Fills `res` and `problems`; run_daily writes the audit row."""
+                      now: Optional[datetime] = None, shorts: Optional[dict] = None) -> None:
+    """Everything cot_daily does after its gates. Fills `res`, `problems` and `shorts` (short daily reads); run_daily
+    writes the audit row."""
+    shorts = {} if shorts is None else shorts
     # 1. the calendar. Every day: this week's US releases, read fresh (also the day's actual-vs-consensus numbers).
     #    Mondays, or when the weekly refresh is over a week old: everything beyond this week.
     now = now or datetime.now(_ET)
@@ -2979,7 +3060,7 @@ async def _daily_body(io: Io, today: date, res: dict, problems: list[str], held:
         try:
             refused = any(str(v).startswith("REFUSED") for v in ((res.get("calendar") or {}).get("errors") or {}).values())
             res["catch_up"] = await ensure_week(io, today, (res.get("calendar_today") or {}).get("error"),
-                                                fx_ok and not refused)
+                                                fx_ok and not refused, shorts)
         except Exception as e:  # loud-ok: recorded in the audit row; the run raises after it
             res["catch_up"] = {"status": "FAILED", "error": f"{type(e).__name__}: {e}"[:200]}
             problems.append(f"CFTC catch-up failed: {type(e).__name__}: {e}")
@@ -3019,7 +3100,7 @@ async def _daily_body(io: Io, today: date, res: dict, problems: list[str], held:
         bars: dict[str, list] = {}
         cal: list[dict] = []
         if setups:
-            bars = await _bars_for(io, _with_peers(setups), errors)
+            bars = await _bars_for(io, _with_peers(setups), errors, shorts)
             # #727, his 12-12 ruling: every market's close is read 5 pm to 5 pm from its minute bars (close_feat); a
             # market whose minutes cannot be read keeps the daily bar, recorded in close_sources / minute_errors
             mins = await _minutes_for(io, bars, cache, res)
@@ -3031,7 +3112,7 @@ async def _daily_body(io: Io, today: date, res: dict, problems: list[str], held:
             no_bar, closes, suspect = [], {}, []
             # a set-up market the price source no longer serves (OJ=F: one bar): recorded, skipped, never paged; the
             # weekly message named it. An EMPTY answer is not this: it stays a no-bar below and pages.
-            dead = no_price_data(setups, bars)
+            dead = _dead_tickers(setups, bars, shorts)
             res["no_price_data"] = dead
             for m, (direction, level) in sorted(setups.items()):
                 if m in errors or m in dead:
@@ -3094,7 +3175,7 @@ async def _daily_body(io: Io, today: date, res: dict, problems: list[str], held:
                 else:
                     problems.append("the daily COT alert message was not delivered")
         watch_ctx = {"setups": setups, "cal": cal, "feats": feats, "report": report, "bars": bars,
-                     "alerted": {a["market"] for a in found if "news" in a["kinds"]}}
+                     "alerted": {a["market"] for a in found if "news" in a["kinds"]}, "shorts": shorts}
         res["status"] = "ok"
     # 5. the news watch: AFTER the alert path, outside the branch above (the rows for the days ahead need only the
     #    newest stored week, and are written also when no week is usable today)
@@ -3133,15 +3214,20 @@ async def run_daily(today: date, io: Optional[Io] = None, now_et: Optional[datet
     held = recovery_pin() is not None
     res["held"] = held
 
+    shorts: dict = {}
     try:
-        await _daily_body(io, today, res, problems, held, now)
+        await _daily_body(io, today, res, problems, held, now, shorts)
     except Exception as e:
         # one audit row EVERY run, also when something outside the per-market guards broke (a database read, the
         # alert store); audit_wrap pages on the re-raise
         res["problems"] = problems
+        if shorts:
+            res["short_reads"] = shorts
         await io.audit(EVT_DAILY, f"{today}: FAILED {type(e).__name__}: {e}", {**res, "error": str(e)})
         raise
     res["problems"] = problems
+    if shorts:
+        res["short_reads"] = shorts
     await io.audit(EVT_DAILY, f"{today}: {res['status']}; week {res.get('report_date')}; set-up markets "
                               f"{res.get('set_up_markets', 0)}; alerts {res['alerts']}; sent {res['sent']}"
                               + (f"; daily-bar closes {n_daily}" if (n_daily := len((res.get('close_sources') or {})
@@ -3358,7 +3444,8 @@ async def _watch_judge(io: Io, today: date, now: datetime, nw: dict, ctx: dict, 
             try:
                 nb = (ctx.get("bars") or {}).get(BOND_MARKET)
                 if nb is None:
-                    nb = await _cached(cache, ("daily", BOND_MARKET), io.daily_bars, ticker_of(BOND_MARKET))
+                    nb = await _cached(cache, ("daily", BOND_MARKET), _daily_bars_retried, io, ticker_of(BOND_MARKET),
+                                       ctx.get("shorts", {}))
                 try:                # #727 (7): the close from the 16:59 ET minute bar; a failed pull keeps the daily read
                     nm = await _cached(cache, ("min", BOND_MARKET), io.minute_bars, ticker_of(BOND_MARKET))
                 except Exception as e:  # loud-ok: recorded; the daily bar's close stands in
@@ -3402,7 +3489,7 @@ async def _watch_judge(io: Io, today: date, now: datetime, nw: dict, ctx: dict, 
     except Exception as e:  # loud-ok: recorded; today's rows above are already written
         nw["errors"]["rejudge"] = _err_text(e)
     try:
-        await _watch_settle_audit(io, today, now, ctx.get("bars") or {}, nw, cache)
+        await _watch_settle_audit(io, today, now, ctx.get("bars") or {}, nw, cache, ctx.get("shorts"))
     except Exception as e:  # loud-ok: recorded; the audit is record-only
         nw["errors"]["settle_audit"] = _err_text(e)
     return fx_ok
@@ -3437,7 +3524,7 @@ async def _watch_rejudge_pending(io: Io, today: date, now: datetime, bars: dict,
 
 
 async def _watch_settle_audit(io: Io, today: date, now: datetime, bars: dict, nw: dict,
-                              cache: Optional[dict] = None) -> None:
+                              cache: Optional[dict] = None, shorts: Optional[dict] = None) -> None:
     """His 12-12 ask: each judged row of the past WATCH_DAYS days, once, against the settlement-to-settlement move of
     its day (settle_check). Runs the day AFTER (Yahoo has rewritten the bar by then). Record only: the verdict, the
     alert and the card are untouched. nw["settle_audit"] names every disagreement."""
@@ -3445,12 +3532,13 @@ async def _watch_settle_audit(io: Io, today: date, now: datetime, bars: dict, nw
     todo = [r for r in rows if r.get("settle_check") is None and r.get("close_z") is not None]
     by_day: dict[date, int] = {}
     off = []
+    shorts = {} if shorts is None else shorts
     for r in todo:
         mk = r["market"]
         daily = bars.get(mk)
         if daily is None:           # a market that left the set-up list since: one read of its daily bars
             try:
-                daily = await _cached(cache, ("daily", mk), io.daily_bars, ticker_of(mk))
+                daily = await _cached(cache, ("daily", mk), _daily_bars_retried, io, ticker_of(mk), shorts)
             except Exception as e:  # loud-ok: recorded; the row is checked by a later run
                 nw["errors"][f"settle {mk}"] = _err_text(e)
                 continue
