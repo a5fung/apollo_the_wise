@@ -2850,3 +2850,12 @@ EVIDENCE:
 - Export 2, 12-22 18:30:32 ET (portfolio-app2 9ed61dd): the same five legs ok with moved values (10-year real yield 2.84 -> 2.87), HY spread 3.57 (observed 12-21), `unavailable` = [], 0 fred_* errors.
 - Key: 0 stand-alone 32-character lowercase/digit tokens and 0 `api_key` mentions in either published file.
 - Would the broken system read the same? No: the 12-18 and 12-19 exports showed those five legs and the HY spread unavailable with 403 errors.
+
+## #803 — His dashboard's Positions page shows the partials he has taken on each open position (2026-12-24)
+BAR: "pushed on green tests, the figures for his PUBM row (sold part 12-22, sheet row 315) and the MNQ row re-computed by hand from the sheet and equal to what the page code returns, and he is told the live page was not opened. VERIFY-LIVE = he sees banked, trade total and shares left on a partly sold position on the Positions page. EXPECT: (written before he looks; baseline = a partly sold tile shows open P/L only, its R already counts the partial) a PARTIALS TAKEN table under the map with one row per partly sold position [his share counts left out here], Banked + Open = Total, R the same as the tile. Unintended to watch: a non-partial tile that looks different, a wrong share count when P/L or Proceeds is typed oddly, a table that scrolls sideways on his phone. DONE-WHEN: he has looked once and the two rows read right."
+EVIDENCE:
+- Pushed 12-23 on his "go" (portfolio-app2 ec6c17f..0937e6b, now f99ab94) with 1,785 tests green and an independent review pass (3,998 invented rows recomputed).
+- Both rows recomputed by hand from the sheet and equal to the page code to within $1 (fee rounding in the derived share count).
+- Banked + Open = Total in those recomputes; the table prints the tile's own R value (`partials_html` reads `t["r"]`), so the two cannot differ. Tiles without a partial are unchanged: 26,020 rendered strings identical, old page vs new.
+- He was told on the push that the live page was not opened (sign-in); he then looked himself: "partials looks good" (12-24).
+- Would a broken page read the same? No: before the push the page had no partials table at all.
