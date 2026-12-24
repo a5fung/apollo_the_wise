@@ -6,7 +6,14 @@ gets it on `git pull`. It exists because the machine-local context does NOT tran
 
 ---
 
-## 2026-12-23 (Wed) CLOSE — 🔴 RESUME HERE. Supersedes older closes below.
+## 2026-12-24 (Thu) CLOSE — 🔴 RESUME HERE. Supersedes older closes below.
+
+- Board 14 -> 13: #803 closed (partials table, his "partials looks good"). No Apollo deploys: prod still `f335466f`; the verdict-first model-update message and its headline fixes are on main, undeployed (market-agent, needs his OK).
+- FIRST: #739 half-day check after 15:45 ET Thu 12-24 (session cron Fri 05:53 KST): the 12:45 ET scan ran, the 15:45 one stood down. His yes: CLOSE the task if it passes. Its date is 12-24, so until it is closed or re-dated no commit passes the plan gate on 12-25 PT.
+- Then one read-only server read after 17:15 ET Thu 12-24 (session cron Fri 07:20 KST, his yes): cocoa prices read again, and settlement checks on the 9 rows judged 12-23 (`scripts/probes/_verify_1225/cot1224.sql`).
+- Fri 12-25 17:07 PT (Sat 10:07 KST): repository maintenance he approved, steps in the pickup note. Sat 12-26: #710 check-back. Sun 12-27: #594 + weekly review (breakout_v1 held in paper line). Mon 12-28: #736. #801: 12-31 (next CFTC release Wed 12-30 15:30 ET, plus his workbook).
+
+## 2026-12-23 (Wed) CLOSE — (superseded by 12-24 above)
 
 - Board 14 -> 14 (the gate's ceiling reads 15 from an uncommitted mid-session count; treat it as 14). No Apollo deploys: prod still `f335466f`; the verdict-first model-update message is on main, undeployed.
 - #803 CLOSED 12-24 on his "partials looks good" (portfolio-app2 `f99ab94`). #727: "keep 5 pm prices".
