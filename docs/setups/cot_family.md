@@ -363,8 +363,17 @@ the day) can never alert, so it does not page: the weekly message names it once 
 daily audit rows list it (`no_price_data`), and the daily job skips it. It stays in the index and the set-up list.
 An EMPTY answer is never excused (that is also how a rate-limited read looks): it stays a no-bar and pages. The
 rule is judged only when some other series in the same run IS usable — if nothing is, the source is down and the
-run pages as before. A usable series that only lacks today's bar still pages. Cost, stated: a day on which Yahoo
-serves a market 1-20 bars instead of its ~65 is skipped for that market without a page (it is in the audit row).
+run pages as before. A usable series that only lacks today's bar still pages.
+
+**A short daily read is asked again first (2026-12-24).** Every daily-bar read that answers with 1-20 bars is
+repeated after 15 s, then, if still short, asked as a 6-month request cut back to a 3-month span. The longest answer
+is used; a retry that fails or answers empty loses nothing already held. An empty or failed FIRST answer is not
+retried. A ticker that stayed short is not retried again in that run, and after 3 such tickers no later one is.
+The audit row records every short read under `short_reads` (per ticker: each request with its bar count and first and
+last date, or its error; `used`; `recovered`); a run with no short read has no such key. A series still short after
+this is handled exactly as above. Cost, stated: a series that is still short after the retries is skipped for that
+market without a page (it is in the audit row); a dead ticker such as OJ=F is now asked three times, with a 15 s
+pause, in every run that reads it, and takes one of the 3 retry places.
 
 **Known limits (state them when reading the alerts):**
 - The research alert rates were measured on the newsletter's official index (with its small price adjustment). Live
@@ -487,6 +496,36 @@ serves a market 1-20 bars instead of its ~65 is skipped for that market without 
   keys a report.
 
 ## Change log
+
+### 2026-12-24 — a short daily-bar read is asked again and recorded (cocoa)
+
+**Trigger**: the 17:15 ET runs on the server on 12-23 and 12-24. Cocoa's (CC=F) 3-month daily read came back with
+some bars but fewer than 21, so it was treated as a dead ticker (`no_price_data`) and skipped. Minutes later the same
+function returned 64 bars from another machine. **The cause of the short answer is NOT KNOWN**: the run kept neither
+the bar count nor the dates.
+
+**What changed** (`agents/market_intelligence/cot_family.py`): all five daily-bar reads (daily, weekly Friday check,
+weekly scan, the news watch's 10-year notes read, the settlement audit) go through `_daily_bars_retried`: the same
+request again after 15 s, then a 6-month request cut to 13 weeks; capped as above. Every short read is recorded in
+the audit row (`short_reads`), and the fetcher logs the frame's row count against the bars kept, because our own
+filter (NaN rows, weekends) could be what makes a series short. This is a retry and a recorder, not a proven fix.
+
+**Type**: read-robustness BUG FIX. No detection rule, threshold, message wording or paging rule moved.
+
+**Evidence**: two evenings, one market (CC=F, 12-23 and 12-24). No alert was lost: no event type watches cocoa and it
+has no peers. Live check from a laptop on 12-24 (CC=F, CL=F, GC=F, ZN=F): the cut 6-month read and the 3-month read
+agreed on every open, high, low and close over their shared dates; the cut one holds one older session more. It was
+not run on the server, and none of the four was short when checked.
+
+**Anticipated effect**: a short answer that is momentary is read on a later attempt and the market is judged as usual;
+one that lasts is skipped as before, with `short_reads` showing what each request returned. A healthy run makes the
+same price requests as before.
+
+**Reversion-flag**: REFINEMENT of the 2026-11-15 short-series rule (what counts as dead is unchanged; it is now asked
+three times first).
+
+**Status**: shipped, awaiting field validation. The next short read in the audit row says whether the retry recovers
+it and whether rows were lost in the source or in our filter (server log).
 
 ### 2026-12-20 — two CFTC reports a week: every report kept under its own date, the lookback stays in calendar weeks (operator "yes, fix", then "Calendar weeks")
 

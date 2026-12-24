@@ -457,6 +457,7 @@ class FakeIo(cf.Io):
         self.nets, self.cftc_rows, self.cftc_exc = {}, [], None
         self.weeks = {}                # report_date -> {known_from, sent, rows}
         self.bars, self.bar_fail, self.minutes = {}, set(), {}
+        self.bars_6mo, self.calls_6mo = {}, []      # the 6-month re-read of a short series; unset = the same answer
         self.cal, self.cal_age, self.fx, self.fx_exc = [], 1, [], None
         self.alerts, self.sent, self.audits, self.send_ok = {}, [], [], True
         self.bar_calls, self.fx_calls, self.holiday = [], [], False
@@ -482,6 +483,10 @@ class FakeIo(cf.Io):
         if ticker in self.bar_fail:
             raise RuntimeError("yahoo down")
         return self.bars.get(ticker, [])
+
+    def daily_bars_6mo(self, ticker):
+        self.calls_6mo.append(ticker)
+        return self.bars_6mo.get(ticker, self.bars.get(ticker, []))
 
     def minute_bars(self, ticker):
         return self.minutes.get(ticker, [])
