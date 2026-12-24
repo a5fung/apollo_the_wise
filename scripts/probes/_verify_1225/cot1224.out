@@ -1,0 +1,41 @@
+SET
+timezone
+2026-12-24 17:20:11.878558
+(1 row)
+judged|market|event_type|news_class|has_settle|settle_check
+12-14 17:15|crude_oil|OPEC_MOMR|WITH|t|{"basis": "5 pm minute", "agrees": true, "close_z": 0.03401906275570925, "settle_z": 0.099, "checked_at": "2026-12-15T17:15:00.028152-05:00", "settle_prev": 77.19999694824219, "contract_mix": false, "settle_close": 77.5199966430664}
+12-15 17:15|copper|PPI|INLINE|t|{"basis": "5 pm minute", "agrees": true, "close_z": 0.09023088422824513, "settle_z": 0.059, "checked_at": "2026-12-16T17:15:00.003522-05:00", "settle_prev": 5.235000133514404, "contract_mix": false, "settle_close": 5.243500232696533}
+12-15 17:15|platinum|PPI|INLINE|t|{"basis": "5 pm minute", "agrees": true, "close_z": 1.003230854216367, "settle_z": 1.2587, "checked_at": "2026-12-16T17:15:00.003522-05:00", "settle_prev": 1264.699951171875, "contract_mix": false, "settle_close": 1305.5999755859375}
+12-15 17:15|silver|PPI|INLINE|t|{"basis": "5 pm minute", "agrees": true, "close_z": 0.46539863879669335, "settle_z": 0.6078, "checked_at": "2026-12-16T17:15:00.003522-05:00", "settle_prev": 41.72999954223633, "contract_mix": false, "settle_close": 42.9379997253418}
+12-16 17:15|copper|RETAIL|INLINE|t|{"basis": "5 pm minute", "agrees": false, "close_z": 0.17037483956894306, "settle_z": -0.146, "checked_at": "2026-12-17T17:15:00.022947-05:00", "settle_prev": 5.243500232696533, "contract_mix": false, "settle_close": 5.222499847412109}
+12-16 17:15|crude_oil|EIA_PETRO|AGAINST|t|{"basis": "5 pm minute", "agrees": true, "close_z": 0.8316004612532731, "settle_z": 0.7229, "checked_at": "2026-12-17T17:15:00.022947-05:00", "settle_prev": 76.08000183105469, "contract_mix": false, "settle_close": 78.33999633789062}
+12-16 17:15|platinum|RETAIL|AMBIG|t|{"basis": "5 pm minute", "agrees": true, "close_z": -0.5136115103160052, "settle_z": -1.4393, "checked_at": "2026-12-17T17:15:00.022947-05:00", "settle_prev": 1305.5999755859375, "contract_mix": false, "settle_close": 1258.800048828125}
+12-16 17:15|silver|RETAIL|INLINE|t|{"basis": "5 pm minute", "agrees": true, "close_z": -0.21097730189145109, "settle_z": -0.8111, "checked_at": "2026-12-17T17:15:00.022947-05:00", "settle_prev": 42.9379997253418, "contract_mix": false, "settle_close": 41.38100051879883}
+12-17 17:15|soybean_oil|USDA_EXPORTS|UNKNOWN|t|{"basis": "5 pm minute", "agrees": true, "close_z": 1.4654824283368637, "settle_z": 1.4963, "checked_at": "2026-12-18T17:15:00.024628-05:00", "settle_prev": 55.97999954223633, "contract_mix": false, "settle_close": 57.91999816894531}
+12-18 17:15|dow|EARN_MU|INLINE|t|{"basis": "5 pm minute", "agrees": true, "close_z": 0.6203718088136295, "settle_z": 0.5738, "checked_at": "2026-12-21T17:15:00.020727-05:00", "settle_prev": 48970.0, "contract_mix": false, "settle_close": 49524.0}
+12-23 17:15|copper|GDP|INLINE|t|{"basis": "daily bar", "agrees": true, "close_z": 0.22262832049028258, "settle_z": 0.1821, "checked_at": "2026-12-24T17:15:00.003617-05:00", "settle_prev": 5.388500213623047, "contract_mix": false, "settle_close": 5.410999774932861}
+12-23 17:15|copper|PCE|WITH|t|{"basis": "daily bar", "agrees": true, "close_z": 0.22262832049028258, "settle_z": 0.1821, "checked_at": "2026-12-24T17:15:00.003617-05:00", "settle_prev": 5.388500213623047, "contract_mix": false, "settle_close": 5.410999774932861}
+12-23 17:15|crude_oil|EIA_PETRO|INLINE|t|{"basis": "5 pm minute", "agrees": true, "close_z": -1.0981409891320966, "settle_z": -1.0028, "checked_at": "2026-12-24T17:15:00.003617-05:00", "settle_prev": 84.33999633789062, "contract_mix": false, "settle_close": 81.29000091552734}
+12-23 17:15|dow|GDP|AMBIG|t|{"basis": "5 pm minute", "agrees": true, "close_z": 0.4462598305188075, "settle_z": 0.378, "checked_at": "2026-12-24T17:15:00.003617-05:00", "settle_prev": 50174.0, "contract_mix": false, "settle_close": 50484.0}
+12-23 17:15|dow|PCE|WITH|t|{"basis": "5 pm minute", "agrees": true, "close_z": 0.4462598305188075, "settle_z": 0.378, "checked_at": "2026-12-24T17:15:00.003617-05:00", "settle_prev": 50174.0, "contract_mix": false, "settle_close": 50484.0}
+12-23 17:15|platinum|PCE|WITH|t|{"basis": "5 pm minute", "agrees": true, "close_z": 1.3388116268839036, "settle_z": 1.3662, "checked_at": "2026-12-24T17:15:00.003617-05:00", "settle_prev": 1304.0, "contract_mix": false, "settle_close": 1343.9000244140625}
+12-23 17:15|platinum|GDP|AMBIG|t|{"basis": "5 pm minute", "agrees": true, "close_z": 1.3388116268839036, "settle_z": 1.3662, "checked_at": "2026-12-24T17:15:00.003617-05:00", "settle_prev": 1304.0, "contract_mix": false, "settle_close": 1343.9000244140625}
+12-23 17:15|silver|PCE|WITH|t|{"basis": "5 pm minute", "agrees": true, "close_z": 0.3004550281404246, "settle_z": 0.2744, "checked_at": "2026-12-24T17:15:00.003617-05:00", "settle_prev": 40.97700119018555, "contract_mix": false, "settle_close": 41.46099853515625}
+12-23 17:15|silver|GDP|INLINE|t|{"basis": "5 pm minute", "agrees": true, "close_z": 0.3004550281404246, "settle_z": 0.2744, "checked_at": "2026-12-24T17:15:00.003617-05:00", "settle_prev": 40.97700119018555, "contract_mix": false, "settle_close": 41.46099853515625}
+12-24 17:15|soybean_oil|USDA_EXPORTS|UNKNOWN|f|
+(20 rows)
+et|left|?column?
+12-17 17:15|2026-12-17: ok; week 2026-12-14; set-up markets 8; alerts 1; sent True|{"checked": 4, "disagree": ["12-16 copper RETAIL"]}
+12-18 17:15|2026-12-18: ok; week 2026-12-14; set-up markets 8; alerts 1; sent True|{"checked": 1, "disagree": []}
+12-21 17:15|2026-12-21: ok; week 2026-12-16; set-up markets 8; alerts 0; sent False|{"checked": 1, "disagree": []}
+12-22 17:15|2026-12-22: ok; week 2026-12-16; set-up markets 8; alerts 0; sent False|
+12-23 17:15|2026-12-23: ok; week 2026-12-16; set-up markets 8; alerts 4; sent True|
+12-24 17:15|2026-12-24: ok; week 2026-12-21; set-up markets 7; alerts 1; sent True|{"checked": 9, "disagree": []}
+(6 rows)
+=== no_price_data, newest runs
+et|event_type|npd|cnpd
+2026-12-24 17:15:26.309424|cot_daily|["cocoa"]|
+2026-12-23 17:15:30.180101|cot_daily|[]|["cocoa"]
+2026-12-22 17:15:28.710161|cot_daily|[]|
+2026-12-21 17:15:48.368078|cot_daily|[]|
+(4 rows)

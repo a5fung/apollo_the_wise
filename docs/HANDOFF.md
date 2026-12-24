@@ -10,7 +10,7 @@ gets it on `git pull`. It exists because the machine-local context does NOT tran
 
 - Board 14 -> 13: #803 closed (partials table, his "partials looks good"). No Apollo deploys: prod still `f335466f`; the verdict-first model-update message and its headline fixes are on main, undeployed (market-agent, needs his OK).
 - DONE: #739 half-day check passed 12-24 15:53 ET and the task is closed (12:45 ET scan ran, 15:45 stood down). Board 12.
-- Then one read-only server read after 17:15 ET Thu 12-24 (session cron Fri 07:20 KST, his yes): cocoa prices read again, and settlement checks on the 9 rows judged 12-23 (`scripts/probes/_verify_1225/cot1224.sql`).
+- DONE 17:20 ET Thu 12-24: the server read. Settlement checks 9 of 9 agree (#727). Cocoa prices skipped a second evening, no alert lost, cause unknown; the proposed retry waits on his yes (#801 line in PLAN).
 - Fri 12-25 17:07 PT (Sat 10:07 KST): repository maintenance he approved, steps in the pickup note. Sat 12-26: #710 check-back. Sun 12-27: #594 + weekly review (breakout_v1 held in paper line). Mon 12-28: #736. #801: 12-31 (next CFTC release Wed 12-30 15:30 ET, plus his workbook).
 
 ## 2026-12-23 (Wed) CLOSE — (superseded by 12-24 above)

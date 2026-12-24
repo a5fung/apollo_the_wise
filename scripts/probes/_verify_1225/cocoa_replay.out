@@ -1,0 +1,5 @@
+cocoa CC=F daily bars 64 last 2026-12-24 z -0.321 5 pm minute
+cocoa reading: {'date': datetime.date(2026, 12, 24), 'high': 5828.0, 'low': 5683.0, 'close': 5699.0, 'prev_close': 5743.0, 'atr': 137.05, 'z': -0.32105071141919006, 'close_source': '5 pm minute'}
+alert with no news event: None
+event types that watch cocoa: [] of 29
+cocoa peers: []
