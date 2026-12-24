@@ -515,14 +515,14 @@ filter (NaN rows, weekends) could be what makes a series short. This is a retry 
 **Evidence**: two evenings, one market (CC=F, 12-23 and 12-24). No alert was lost: no event type watches cocoa and it
 has no peers. Live check from a laptop on 12-24 (CC=F, CL=F, GC=F, ZN=F): the cut 6-month read and the 3-month read
 agreed on every open, high, low and close over their shared dates; the cut one holds one older session more. It was
-not run on the server, and none of the four was short when checked.
+not run on the server, and none of the four was short when checked. The extra older session changes no reading: a day's
+range is taken from the 20 sessions before it, and the days judged are all recent.
 
 **Anticipated effect**: a short answer that is momentary is read on a later attempt and the market is judged as usual;
 one that lasts is skipped as before, with `short_reads` showing what each request returned. A healthy run makes the
 same price requests as before.
 
-**Reversion-flag**: REFINEMENT of the 2026-11-15 short-series rule (what counts as dead is unchanged; it is now asked
-three times first).
+**Reversion-flag**: NEW (a re-read in front of the 2026-11-15 short-series rule; that rule is untouched).
 
 **Status**: shipped, awaiting field validation. The next short read in the audit row says whether the retry recovers
 it and whether rows were lost in the source or in our filter (server log).

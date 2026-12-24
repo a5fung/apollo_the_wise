@@ -131,6 +131,16 @@ def test_a_ticker_that_stayed_short_is_not_retried_again_in_the_same_run_and_kee
     assert len(io.bar_calls) == 3 and io.pauses == [15] and len(shorts["CC=F"]["attempts"]) == 4
 
 
+def test_a_ticker_full_on_a_later_read_of_the_run_is_recorded_as_recovered():
+    io = _script(FakeIo(), "CC=F", [SHORT, SHORT, FULL], sixes=SHORT)
+    shorts = {}
+    assert cf._daily_bars_retried(io, "CC=F", shorts) == SHORT
+    assert cf._daily_bars_retried(io, "CC=F", shorts) == FULL
+    rec = shorts["CC=F"]
+    assert rec["recovered"] is True and rec["used"] == len(FULL)
+    assert [a["bars"] for a in rec["attempts"]] == [3, 3, 3, 30]
+
+
 def test_a_recovered_ticker_does_not_count_toward_the_cap():
     io = _script(FakeIo(), "A", [SHORT, FULL])
     io.bars = {t: SHORT for t in "BCDE"}

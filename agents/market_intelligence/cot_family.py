@@ -2449,6 +2449,9 @@ def _daily_bars_retried(io: Io, ticker: str, shorts: dict) -> list[tuple]:
     neither is any ticker once SHORT_READ_CAP of them have."""
     bars = io.daily_bars(ticker)
     if not 0 < len(bars) < MIN_BARS:
+        if ticker in shorts and len(bars) >= MIN_BARS:      # short earlier in this run, full now: say so
+            shorts[ticker]["attempts"].append(_read_record("3mo", bars))
+            shorts[ticker].update(used=len(bars), recovered=True)
         return bars
     stuck = {t for t, r in shorts.items() if not r["recovered"]}
     rec = shorts.setdefault(ticker, {"attempts": [], "used": 0, "recovered": False})
