@@ -1,0 +1,104 @@
+SET
+=== rehome judged by day
+d|n|not_placed|not_stays
+2026-12-08|18|16|2
+2026-12-09|5|3|2
+2026-12-10|19|16|3
+2026-12-11|7|6|1
+2026-12-14|18|18|0
+2026-12-15|14|12|2
+2026-12-16|14|13|1
+2026-12-17|12|8|4
+2026-12-18|12|8|4
+2026-12-21|11|8|3
+2026-12-22|18|12|6
+2026-12-23|18|18|0
+(12 rows)
+=== other wordings
+d|left
+2026-12-08|RJF moved -> 'Wealth Management & Retail Brokerage Platforms' (tape 0.69, own_unjudgeable:thin_basket)
+2026-12-08|PAY moved -> 'Fintech & Digital Payments Re-rating on Fed Easing' (tape 0.66, own_unjudgeable:thin_basket)
+2026-12-09|FSLY moved -> 'Application Delivery & Web Security Infrastructure Re-Rating' (tape 0.68, own_unjudgeable:thin_basket)
+2026-12-09|ESTC moved -> 'DevOps, Observability & Data Management Infrastructure Software' (tape 0.64, own_unjudgeable:thin_basket)
+2026-12-10|KBR moved -> 'Government IT & Public-Sector Services Contractors' (tape 0.70, own_unjudgeable:thin_basket)
+2026-12-10|HOS moved -> 'Offshore Drilling & Oilfield Services Equipment' (tape 0.70, own_unjudgeable:thin_basket)
+2026-12-10|AMP moved -> 'Wealth Management & Retail Brokerage Platforms' (tape 0.67, own_unjudgeable:thin_basket)
+2026-12-11|NAT moved -> 'Product Tanker Shipping' (tape 0.92, own_unjudgeable:thin_basket)
+2026-12-15|VSEC moved -> 'Aircraft MRO, Aftermarket & Aerospace Parts Distribution' (tape 0.61, own_unjudgeable:thin_basket)
+2026-12-15|AXON moved -> 'Security & Public Safety Systems (Home Security, Cameras, Body Armor)' (tape 0.56, own_unjudgeable:thin_basket)
+2026-12-16|PPTA moved -> 'Junior Gold & Silver Explorers/Developers' (tape 0.81, own_unjudgeable:thin_basket)
+2026-12-17|STM moved -> 'Analog & Power Management Semiconductors Cycle Recovery' (tape 0.89, own_unjudgeable:thin_basket)
+2026-12-17|SKY moved -> 'Housing-Cycle Rate-Relief Rebound (Builders, Lenders & Home Services)' (tape 0.86, own_unjudgeable:thin_basket)
+2026-12-17|SIMO moved -> 'Data Storage & Memory Hardware Turnaround' (tape 0.85, own_unjudgeable:thin_basket)
+2026-12-17|CVCO moved -> 'Housing-Cycle Rate-Relief Rebound (Builders, Lenders & Home Services)' (tape 0.71, own_unjudgeable:thin_basket)
+2026-12-18|ON moved -> 'Analog & Power Management Semiconductors Cycle Recovery' (tape 0.90, own_unjudgeable:thin_basket)
+2026-12-18|Q moved -> 'AI Compute Silicon: GPUs, Wafer-Scale & Semiconductor Materials' (tape 0.88, own_unjudgeable:thin_basket)
+2026-12-18|WMB moved -> 'Oil & Gas Midstream Pipeline & LNG Rotation' (tape 0.76, g2_misfiled)
+2026-12-18|QMCO moved -> 'Data Storage & Memory Hardware Turnaround' (tape 0.74, own_unjudgeable:thin_basket)
+2026-12-21|AM moved -> 'Oil & Gas Midstream Pipeline & LNG Rotation' (tape 0.89, own_unjudgeable:thin_basket)
+2026-12-21|EXPO moved -> 'Management & Business Process Consulting Services' (tape 0.82, own_unjudgeable:thin_basket)
+2026-12-21|ANRO moved -> 'Clinical-Stage CNS & Cardiology Biotech Momentum' (tape 0.70, own_unjudgeable:thin_basket)
+2026-12-22|LITE moved -> 'AI Datacenter Optical & Networking Interconnect' (tape 0.91, own_unjudgeable:thin_basket)
+2026-12-22|EME moved -> 'Electrical Contracting & Data Center Power Infrastructure' (tape 0.90, own_unjudgeable:thin_basket)
+2026-12-22|PRIM moved -> 'Electrical Contracting & Data Center Power Infrastructure' (tape 0.87, own_unjudgeable:thin_basket)
+(25 rows)
+=== theme audit events by day (17:00-18:30 ET)
+event_type|d14|d15|d16|d17|d18|d21|d22|d23
+theme_auto_retired|1|1|1|1|1|1|1|1
+theme_axis_bounded_sweep|1|1|1|1|1|1|1|1
+theme_axis_co_move_refreshed|1|0|1|0|0|0|0|1
+theme_axis_eod_unscored_logged|1|1|1|1|1|1|1|1
+theme_birth_gate|2|2|2|2|2|2|2|2
+theme_breadth_fade|31|42|49|44|30|26|25|26
+theme_cap_drop|0|0|1|0|1|1|1|0
+theme_carryforward_filter_stripped|2|1|1|0|2|2|0|1
+theme_composition_churn|1|1|1|1|1|1|1|1
+theme_constituent_churn|1|1|1|1|1|1|1|1
+theme_correctness_check|1|1|1|1|1|1|1|1
+theme_discovered|3|2|5|5|2|5|4|1
+theme_discovery_llm_call|11|11|11|12|10|10|8|10
+theme_discovery_shadow_ran|1|1|1|1|1|1|1|1
+theme_discovery_shown_declined|2|2|2|2|2|2|2|2
+theme_dissolved_flagged_pair|0|0|0|0|0|1|0|0
+theme_ecosystem_assigned|18|8|17|13|11|12|6|4
+theme_empty_tickers|0|0|1|0|1|1|1|0
+theme_engine_funnel|1|1|1|1|1|1|1|1
+theme_hierarchy_health|1|1|1|1|1|1|1|1
+theme_load_state|1|1|1|1|1|1|1|1
+theme_low_quality_description|8|9|6|8|15|11|12|10
+theme_member_pruned_rs|24|27|30|33|36|30|24|7
+theme_member_rehomed|0|2|1|4|4|3|6|0
+theme_merge_distinct|8|8|7|6|8|8|8|6
+theme_merge_pairs_proposed|1|1|1|1|1|1|1|1
+theme_move_rejected_by_description|5|7|2|3|1|1|1|0
+theme_operator_promoted|0|0|0|1|1|0|0|0
+theme_parent_pass_distinct|5|3|3|6|6|6|6|5
+theme_parent_pass_linked|1|0|0|0|0|0|0|0
+theme_parent_pass_ran|1|1|1|1|1|1|1|1
+theme_pass1_5_absorption|3|3|2|4|0|0|2|0
+theme_pass1_5_skip|2|1|1|2|1|2|1|0
+theme_pass1_protect_strip|0|0|1|0|1|1|1|0
+theme_quality_clean|1|1|1|1|1|1|1|1
+theme_rehome_judged|18|14|14|12|12|11|18|18
+theme_rehome_pass_ran|1|1|1|1|1|1|1|1
+theme_renamed_for_continuity|1|2|1|2|2|2|2|2
+theme_retired|5|5|2|6|4|9|12|4
+theme_retired_small_fading|2|4|2|6|3|6|10|3
+theme_score_ties|2|2|2|2|2|2|5|2
+theme_sector_cap_absorbed|0|0|0|0|0|1|2|0
+theme_sector_cap_dropped|4|5|4|4|2|2|1|0
+theme_sector_cap_kept_distinct|3|3|3|6|4|1|0|0
+theme_sector_cap_not_absorbed|0|0|0|0|2|4|0|0
+theme_sector_filter_floor_kept|0|0|0|0|0|0|0|1
+theme_sector_filter_operator_exempt|0|0|0|0|1|2|1|0
+theme_small_folded|0|1|1|1|0|0|0|0
+theme_small_fold_ran|1|1|1|1|1|1|1|1
+theme_split|0|0|0|0|0|0|2|0
+theme_stage_flip_held|8|6|4|4|3|3|2|5
+theme_story_fetch_ran|1|0|0|0|0|0|0|1
+theme_synthesis_run|1|1|1|1|1|1|1|1
+theme_thesis_merged|0|0|1|2|0|0|0|1
+theme_weekly_seeds_admitted|1|1|1|1|1|1|1|1
+theme_weekly_seeds_dropped_thin|0|0|0|0|1|0|1|1
+theme_weekly_seeds_extra_call|1|1|1|1|1|1|1|1
+(57 rows)

@@ -1,0 +1,59 @@
+SET
+=== ecosystem assignment refusals by day, 21 days
+d|model|n|refused
+2026-12-03|claude-haiku-5-5|8|0
+2026-12-04|claude-haiku-5-5|8|0
+2026-12-07|claude-haiku-5-5|9|0
+2026-12-08|claude-haiku-5-5|9|0
+2026-12-09|claude-haiku-5-5|14|0
+2026-12-10|claude-haiku-5-5|15|0
+2026-12-11|claude-haiku-5-5|8|0
+2026-12-14|claude-haiku-5-5|32|0
+2026-12-15|claude-haiku-5-5|20|0
+2026-12-16|claude-haiku-5-5|31|1
+2026-12-17|claude-haiku-5-5|26|1
+2026-12-18|claude-haiku-5-5|25|5
+2026-12-21|claude-haiku-5-5|23|2
+2026-12-22|claude-haiku-5-5|16|1
+2026-12-23|claude-haiku-5-5|15|0
+(15 rows)
+=== all refusals since the 5.6 deploy
+et|caller|model|output_tokens
+2026-12-22 17:06:19.097394|theme_ecosystem_assignment|claude-haiku-5-5|336
+(1 row)
+=== job columns
+column_name
+id
+expected_min_rows
+created_at
+scheduled_for
+started_at
+finished_at
+duration_s
+rows_written
+job_id
+error_message
+status
+(11 rows)
+=== evening theme jobs on 12-16 and 12-23
+job_id|st|status
+theme_axis_co_move_refresh|2026-12-16 17:58:00.002082|success
+theme_axis_eod_unscored|2026-12-16 18:03:00.001207|success
+theme_synthesis|2026-12-16 18:05:00.002491|success
+theme_axis_bounded_sweep|2026-12-16 18:10:00.00173|success
+judge_named_themes_extract|2026-12-16 18:20:00.004307|success
+theme_axis_co_move_refresh|2026-12-23 17:58:00.001575|success
+theme_axis_eod_unscored|2026-12-23 18:03:00.00152|success
+theme_synthesis|2026-12-23 18:05:00.001285|success
+theme_axis_bounded_sweep|2026-12-23 18:10:00.00208|success
+judge_named_themes_extract|2026-12-23 18:20:00.005758|success
+(10 rows)
+=== last theme call each night
+d|min|max
+2026-12-16|17:01:59.948342|18:05:09.262547
+2026-12-17|17:03:43.529811|18:05:28.986087
+2026-12-18|17:01:00.953116|18:26:43.897928
+2026-12-21|17:01:00.726585|18:05:09.899988
+2026-12-22|17:01:11.301523|18:05:08.79768
+2026-12-23|17:02:38.362226|18:05:09.0133
+(6 rows)

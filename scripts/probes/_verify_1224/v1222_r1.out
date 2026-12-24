@@ -1,0 +1,154 @@
+SET
+=== now
+timezone
+2026-12-23 20:12:23.723402
+(1 row)
+=== models since the 5.6 deploy (21:20 ET 12-21)
+model|caller|n|mx|cut|usd|stops
+claude-haiku-5-5|catalyst_type_classifier|2|182|0|0.001|tool_use
+claude-haiku-5-5|description_backfill|2|126|0|0.000|end_turn
+claude-haiku-5-5|judge_named_themes|2|146|0|0.000|tool_use
+claude-haiku-5-5|theme_descriptions|2|105|0|0.000|end_turn
+claude-haiku-5-5|theme_ecosystem_assignment|31|477|0|0.013|refusal,tool_use
+claude-haiku-5-5|theme_merge_adjudication|15|563|0|0.007|tool_use
+claude-opus-5-6|ep_grade_judge|2|736|0|0.062|tool_use
+claude-opus-5-6|mgmt_judge|2|200|0|0.015|tool_use
+claude-sonnet-5-6|ep_catalyst_grade|17|682|0|0.250|tool_use
+claude-sonnet-5-6|ep_theme_fit|4|201|0|0.017|tool_use
+claude-sonnet-5-6|judge_divergence|2|586|0|0.031|tool_use
+claude-sonnet-5-6|mna_headline_question|19|663|0|0.105|tool_use
+claude-sonnet-5-6|narrative_theme_discovery|1|435|0|0.016|tool_use
+claude-sonnet-5-6|theme_assignment|25|2354|0|0.877|tool_use
+claude-sonnet-5-6|theme_discovery|18|1466|0|0.375|tool_use
+claude-sonnet-5-6|theme_parent_adjudication|11|445|0|0.066|tool_use
+claude-sonnet-5-6|theme_split|2|509|0|0.018|tool_use
+claude-sonnet-5-6|theme_synthesis|2|925|0|0.045|tool_use
+claude-sonnet-5-6|theme_validation|177|259|0|0.385|end_turn
+openai/gpt-6-luna|perplexity_catalyst_validate|17|93|0|0.012|completed
+openai/gpt-6-luna|perplexity_health|2|7|0|0.003|completed
+openai/gpt-6-luna|perplexity_news_search|171|338|0|0.963|completed
+(22 rows)
+=== 798 missed rows since deploy
+et|left|left
+2026-12-17 17:07:04.151966|1 scheduled job(s) never ran: telegram_poll_watchdog@17:06|
+(1 row)
+=== jobs not ok since the 5.6 deploy
+job_id|et|status|left
+(0 rows)
+=== job status counts since the 5.6 deploy
+status|count
+success|5486
+(1 row)
+=== 789
+et|event_type|left|left
+2026-12-21 17:35:09.054789|mna_filter_released|LH: released for review (a Benzinga-via-Alpaca headline was answered as not pinning; the pre-#692 rule never read that feed); grader read no grader answer; 1 headline(s) answered no pin|{"ticker": "LH", "old_reasons": ["headline_keyword_alpaca"], "old_rule_would_block": false, "grader": {}, "headlines": [{"match_path": "title", "matched_keyword": "to acquire", "title": "Labcorp to Acquire Select Assets of Mako Medical", "published_utc": "2026-12-01T23:01:47Z", "publisher": "fiscal.ai", "news_source": "alpaca", "news_sources": ["alpaca"], "role": "buyer", "status": "signed", "consideration": "unknown", "counterparty": "Mako Medical", "note": "\"has entered into an agreement to acquire select assets from Mako Medical\" indicates a signed asset purchase with no terms disclosed."}], "overruled_headline": null, "unanswered_n": 0}
+2026-12-21 17:35:11.308046|mna_filter_released|ARGX: old rule would have blocked (headline_keyword); grader read no grader answer; 1 headline(s) answered no pin|{"ticker": "ARGX", "old_reasons": ["headline_keyword"], "old_rule_would_block": true, "grader": {}, "headlines": [{"match_path": "description+insights", "matched_keyword": "merger", "title": "argenx Completes Acquisition of Unnatural Products, Inc.", "published_utc": "2026-12-16T21:00:00Z", "publisher": "GlobeNewswire Inc.", "news_source": "polygon", "news_sources": ["polygon"], "role": "buyer", "status": "completed", "consideration": "unknown", "counterparty": "Unnatural Products, Inc.", "note": "argenx \"has completed its acquisition of Unnatural Products Inc.\" by buying all remaining shares through a merger; consideration terms are not stated."}], "overruled_headline": null, "unanswered_
+2026-12-21 17:35:15.505851|mna_filter_released|ANF: old rule would have blocked (headline_keyword); grader read no grader answer; 1 headline(s) answered no pin|{"ticker": "ANF", "old_reasons": ["headline_keyword"], "old_rule_would_block": true, "grader": {}, "headlines": [{"match_path": "description+insights", "matched_keyword": "merger", "title": "Abercrombie & Fitch and YETI have been highlighted as Zacks Bull and Bear of the Day", "published_utc": "2026-12-01T06:32:00Z", "publisher": "Zacks Investment Research", "news_source": "polygon", "news_sources": ["polygon"], "role": "none", "status": "none", "consideration": "none", "counterparty": "", "note": "Article covers ANF's earnings beat and buybacks only; the NextEra-Dominion merger mentioned involves other companies, so no deal involves ANF."}], "overruled_headline": null, "unanswered_n": 0}
+2026-12-21 17:35:20.904562|mna_filter_released|ZS: old rule would have blocked (headline_keyword); grader read no grader answer; 3 headline(s) answered no pin|{"ticker": "ZS", "old_reasons": ["headline_keyword", "headline_keyword_dealwire"], "old_rule_would_block": true, "grader": {}, "headlines": [{"match_path": "description+insights", "matched_keyword": "to acquire", "title": "Breakfast News: Big Tech\u2019s Dilution, Decoded", "published_utc": "2026-12-05T12:30:02Z", "publisher": "The Motley Fool", "news_source": "polygon", "news_sources": ["polygon"], "role": "target", "status": "signed", "consideration": "stock", "counterparty": "CrowdStrike", "note": "\"Its shareholders will receive CrowdStrike stock in the acquisition\" and \"CrowdStrike plans to issue shares to acquire Zscaler\" imply an agreed all-stock deal, though signing is not explici
+2026-12-21 17:35:22.89547|mna_filter_released|AAON: released for review (a deal-wire headline the pre-#692 keyword list did not ask was answered as not pinning); grader read no grader answer; 1 headline(s) answered no pin|{"ticker": "AAON", "old_reasons": ["headline_keyword_dealwire"], "old_rule_would_block": false, "grader": {}, "headlines": [{"match_path": "description+insights", "matched_keyword": "to acquire", "title": "Forget AI Chips. Samsung Just Made a $14.5 Billion Bet on What Keeps Them Cool.", "published_utc": "2026-12-09T16:50:03Z", "publisher": "The Motley Fool", "news_source": "polygon", "news_sources": ["polygon"], "role": "none", "status": "none", "consideration": "none", "counterparty": "", "note": "The Samsung\u2013Modexus deal involves other companies; AAON is only listed as another cooling stock with no deal of its own."}], "overruled_headline": null, "unanswered_n": 0}
+2026-12-22 07:00:29.111606|mna_filter_released|AVZO: old rule would have blocked (keyword_in_text_0:merger); grader read shell/completed/stock|{"ticker": "AVZO", "old_reasons": ["keyword_in_text_0:merger", "grader_deal_no_pin"], "old_rule_would_block": true, "grader": {"role": "shell", "status": "completed", "consideration": "stock", "counterparty": ""}, "headlines": [], "overruled_headline": null, "unanswered_n": 0}
+2026-12-22 17:25:04.396237|mna_filter_released|SMMT: released for review (a deal-wire headline the pre-#692 keyword list did not ask was answered as not pinning); grader read no grader answer; 1 headline(s) answered no pin|{"ticker": "SMMT", "old_reasons": ["headline_keyword_dealwire"], "old_rule_would_block": false, "grader": {}, "headlines": [{"match_path": "description+insights", "matched_keyword": "to acquire", "title": "Company News for Dec 1, 2026", "published_utc": "2026-12-01T08:04:00Z", "publisher": "Zacks Investment Research", "news_source": "polygon", "news_sources": ["polygon"], "role": "none", "status": "none", "consideration": "none", "counterparty": "", "note": "The only SMMT item is that shares jumped after positive Phase 3 results for ivonescimab; the Advance acquisition concerns Lindblad, not Summit."}], "overruled_headline": null, "unanswered_n": 0}
+2026-12-22 17:35:16.939712|mna_filter_released|AAON: released for review (a deal-wire headline the pre-#692 keyword list did not ask was answered as not pinning); grader read no grader answer; 1 headline(s) answered no pin|{"ticker": "AAON", "old_reasons": ["headline_keyword_dealwire"], "old_rule_would_block": false, "grader": {}, "headlines": [{"match_path": "description+insights", "matched_keyword": "to acquire", "title": "Forget AI Chips. Samsung Just Made a $14.5 Billion Bet on What Keeps Them Cool.", "published_utc": "2026-12-09T16:50:03Z", "publisher": "The Motley Fool", "news_source": "polygon", "news_sources": ["polygon"], "role": "none", "status": "none", "consideration": "none", "counterparty": "", "note": "The signed deal is 'Samsung Electronics agreed on Dec. 8 to acquire Modexus Solutions'; AAON is only mentioned as another cooling stock."}], "overruled_headline": null, "unanswered_n": 0}
+2026-12-23 09:10:13.298877|mna_filter_released|USAR: old rule would have blocked (keyword_in_text_0:merger); grader read buyer/signed/unknown; 1 headline(s) answered no pin|{"ticker": "USAR", "old_reasons": ["keyword_in_text_0:merger", "headline_keyword_alpaca", "grader_deal_no_pin"], "old_rule_would_block": true, "grader": {"role": "buyer", "status": "signed", "consideration": "unknown", "counterparty": "SVRE Holdings Ltd. (Serra Verde)"}, "headlines": [{"match_path": "description+symbols", "matched_keyword": "definitive agreement", "title": "USA Rare Earth Announces $300 Million Registered Direct Offering", "published_utc": "2026-12-14T19:02:58Z", "publisher": "fiscal.ai", "news_source": "alpaca", "news_sources": ["alpaca"], "role": "none", "status": "none", "consideration": "none", "counterparty": "", "note": "The \"definitive agreements\" are for a \"$300 m
+2026-12-23 17:35:20.085884|mna_filter_released|AAON: released for review (a deal-wire headline the pre-#692 keyword list did not ask was answered as not pinning); grader read no grader answer; 1 headline(s) answered no pin|{"ticker": "AAON", "old_reasons": ["headline_keyword_dealwire"], "old_rule_would_block": false, "grader": {}, "headlines": [{"match_path": "description+insights", "matched_keyword": "to acquire", "title": "Forget AI Chips. Samsung Just Made a $14.5 Billion Bet on What Keeps Them Cool.", "published_utc": "2026-12-09T16:50:03Z", "publisher": "The Motley Fool", "news_source": "polygon", "news_sources": ["polygon"], "role": "none", "status": "none", "consideration": "none", "counterparty": "", "note": "The signed deal is Samsung acquiring Modexus Solutions; AAON is only mentioned as one of \"three other cooling stocks\" with no deal of its own."}], "overruled_headline": null, "unanswered_n": 0}
+2026-12-23 17:35:22.520066|mna_filter_released|QLYS: old rule would have blocked (headline_keyword); grader read no grader answer; 1 headline(s) answered no pin|{"ticker": "QLYS", "old_reasons": ["headline_keyword"], "old_rule_would_block": true, "grader": {}, "headlines": [{"match_path": "description+insights", "matched_keyword": "to be acquired", "title": "Zscaler (ZS) Up 22.1% Since Last Earnings Report: Can It Continue?", "published_utc": "2026-12-23T15:30:04Z", "publisher": "Zacks Investment Research", "news_source": "polygon", "news_sources": ["polygon"], "role": "none", "status": "none", "consideration": "none", "counterparty": "", "note": "The only deal is 'Zscaler agreed to be acquired by CrowdStrike'; Qualys is mentioned only as a peer."}], "overruled_headline": null, "unanswered_n": 0}
+2026-12-23 17:35:26.711248|mna_filter_released|ZS: deal-nominated (target/signed via polygon_headline_model) but the price is FREE — day range 2.5136% > 2.0% ceiling; old rule would have blocked (headline_keyword); grader read no grader answer; 1 headline(s) answered no pin|{"ticker": "ZS", "old_reasons": ["headline_keyword", "headline_keyword_dealwire", "pin_free"], "old_rule_would_block": true, "grader": {}, "headlines": [{"match_path": "description+insights", "matched_keyword": "to acquire", "title": "Breakfast News: Big Tech\u2019s Dilution, Decoded", "published_utc": "2026-12-05T12:30:02Z", "publisher": "The Motley Fool", "news_source": "polygon", "news_sources": ["polygon"], "role": "target", "status": "signed", "consideration": "stock", "counterparty": "CrowdStrike", "note": "\"Its shareholders will receive CrowdStrike stock in the acquisition\" treats the deal as agreed, though the text does not explicitly mention a definitive agreement."}], "overruled_
+2026-12-23 17:35:31.631449|mna_filter_released|BEAM: old rule would have blocked (headline_keyword); grader read no grader answer; 1 headline(s) answered no pin|{"ticker": "BEAM", "old_reasons": ["headline_keyword"], "old_rule_would_block": true, "grader": {}, "headlines": [{"match_path": "description+insights", "matched_keyword": "merger", "title": "Boundless Bio Provides Update on the Post Reverse Stock Split Trading Date", "published_utc": "2026-12-18T02:58:00Z", "publisher": "GlobeNewswire Inc.", "news_source": "polygon", "news_sources": ["polygon"], "role": "none", "status": "none", "consideration": "none", "counterparty": "", "note": "Beam appears only as plaintiff in a lawsuit against Serapha and others; the merger described is between Boundless Bio and Serapha Bio."}], "overruled_headline": null, "unanswered_n": 0}
+(13 rows)
+=== spend per ET day, by model, 10 days
+d|model|n|outtok|usd
+2026-12-14|claude-haiku-5-5|48|16647|0.019
+2026-12-14|claude-opus-5-5|3|926|0.051
+2026-12-14|claude-sonnet-5-5|238|42819|1.369
+2026-12-14|openai/gpt-6-luna|210|36382|0.923
+2026-12-15|claude-haiku-5-5|32|11849|0.013
+2026-12-15|claude-opus-5-5|1|202|0.008
+2026-12-15|claude-sonnet-5-5|74|29321|0.927
+2026-12-15|openai/gpt-6-luna|50|7607|0.206
+2026-12-16|claude-haiku-5-5|48|15340|0.018
+2026-12-16|claude-opus-5-5|5|1708|0.094
+2026-12-16|claude-sonnet-5-5|228|46150|1.378
+2026-12-16|openai/gpt-6-luna|158|25466|0.760
+2026-12-17|claude-haiku-5-5|37|13423|0.015
+2026-12-17|claude-opus-5-5|1|83|0.006
+2026-12-17|claude-sonnet-5-5|109|37617|1.164
+2026-12-17|openai/gpt-6-luna|88|13701|0.360
+2026-12-18|claude-haiku-5-5|34|12394|0.014
+2026-12-18|claude-opus-5-5|1|292|0.010
+2026-12-18|claude-sonnet-5-5|206|40616|1.093
+2026-12-18|openai/gpt-6-luna|132|21729|0.688
+2026-12-20|claude-sonnet-5-5|3|5032|0.146
+2026-12-20|openai/gpt-6-luna|1|139|0.002
+2026-12-21|claude-haiku-5-5|32|11628|0.013
+2026-12-21|claude-opus-5-5|1|220|0.009
+2026-12-21|claude-sonnet-5-5|236|37197|1.248
+2026-12-21|openai/gpt-6-luna|169|26969|0.876
+2026-12-22|claude-haiku-5-5|26|9496|0.010
+2026-12-22|claude-opus-5-6|1|80|0.006
+2026-12-22|claude-sonnet-5-6|83|42899|0.997
+2026-12-22|openai/gpt-6-luna|47|6694|0.207
+2026-12-23|claude-haiku-5-5|28|9657|0.011
+2026-12-23|claude-opus-5-6|3|1346|0.071
+2026-12-23|claude-sonnet-5-6|195|49768|1.189
+2026-12-23|openai/gpt-6-luna|143|24009|0.771
+(34 rows)
+=== Sonnet spend by caller per ET day, 8 days
+caller|d|model|n|outtok|usd
+catalyst_metrics_extractor|2026-12-16|claude-sonnet-5-5|3|4546|0.066
+catalyst_metrics_extractor|2026-12-17|claude-sonnet-5-5|4|3728|0.065
+catalyst_metrics_extractor|2026-12-18|claude-sonnet-5-5|1|1351|0.021
+ep_catalyst_grade|2026-12-16|claude-sonnet-5-5|19|4510|0.248
+ep_catalyst_grade|2026-12-17|claude-sonnet-5-5|26|5550|0.307
+ep_catalyst_grade|2026-12-18|claude-sonnet-5-5|4|895|0.047
+ep_catalyst_grade|2026-12-21|claude-sonnet-5-5|21|4336|0.246
+ep_catalyst_grade|2026-12-22|claude-sonnet-5-6|11|3528|0.148
+ep_catalyst_grade|2026-12-23|claude-sonnet-5-6|6|3191|0.102
+ep_theme_fit|2026-12-16|claude-sonnet-5-5|6|631|0.022
+ep_theme_fit|2026-12-17|claude-sonnet-5-5|3|475|0.013
+ep_theme_fit|2026-12-21|claude-sonnet-5-5|4|230|0.013
+ep_theme_fit|2026-12-22|claude-sonnet-5-6|1|195|0.005
+ep_theme_fit|2026-12-23|claude-sonnet-5-6|3|342|0.012
+judge_divergence|2026-12-16|claude-sonnet-5-5|3|1179|0.037
+judge_divergence|2026-12-23|claude-sonnet-5-6|2|1115|0.031
+mna_headline_question|2026-12-16|claude-sonnet-5-5|10|1091|0.041
+mna_headline_question|2026-12-17|claude-sonnet-5-5|15|1466|0.060
+mna_headline_question|2026-12-18|claude-sonnet-5-5|6|591|0.024
+mna_headline_question|2026-12-21|claude-sonnet-5-5|10|1094|0.042
+mna_headline_question|2026-12-22|claude-sonnet-5-6|8|1889|0.044
+mna_headline_question|2026-12-23|claude-sonnet-5-6|11|2514|0.061
+narrative_theme_discovery|2026-12-16|claude-sonnet-5-5|1|232|0.013
+narrative_theme_discovery|2026-12-23|claude-sonnet-5-6|1|435|0.016
+postmortem|2026-12-20|claude-sonnet-5-5|2|2316|0.030
+system_review_weekly|2026-12-20|claude-sonnet-5-5|1|2716|0.116
+theme_assignment|2026-12-16|claude-sonnet-5-5|13|14348|0.395
+theme_assignment|2026-12-17|claude-sonnet-5-5|13|15337|0.406
+theme_assignment|2026-12-18|claude-sonnet-5-5|13|16867|0.427
+theme_assignment|2026-12-21|claude-sonnet-5-5|13|14293|0.402
+theme_assignment|2026-12-22|claude-sonnet-5-6|13|22618|0.466
+theme_assignment|2026-12-23|claude-sonnet-5-6|12|19063|0.411
+theme_discovery|2026-12-16|claude-sonnet-5-5|11|7410|0.199
+theme_discovery|2026-12-17|claude-sonnet-5-5|12|6407|0.193
+theme_discovery|2026-12-18|claude-sonnet-5-5|10|7665|0.194
+theme_discovery|2026-12-21|claude-sonnet-5-5|10|5495|0.172
+theme_discovery|2026-12-22|claude-sonnet-5-6|8|8412|0.181
+theme_discovery|2026-12-23|claude-sonnet-5-6|10|8964|0.194
+theme_parent_adjudication|2026-12-16|claude-sonnet-5-5|3|745|0.017
+theme_parent_adjudication|2026-12-17|claude-sonnet-5-5|6|1631|0.035
+theme_parent_adjudication|2026-12-18|claude-sonnet-5-5|6|1511|0.034
+theme_parent_adjudication|2026-12-21|claude-sonnet-5-5|6|1510|0.033
+theme_parent_adjudication|2026-12-22|claude-sonnet-5-6|6|1437|0.033
+theme_parent_adjudication|2026-12-23|claude-sonnet-5-6|5|1863|0.034
+theme_split|2026-12-22|claude-sonnet-5-6|2|873|0.018
+theme_synthesis|2026-12-16|claude-sonnet-5-5|1|474|0.020
+theme_synthesis|2026-12-17|claude-sonnet-5-5|1|490|0.020
+theme_synthesis|2026-12-18|claude-sonnet-5-5|1|466|0.020
+theme_synthesis|2026-12-21|claude-sonnet-5-5|1|570|0.021
+theme_synthesis|2026-12-22|claude-sonnet-5-6|1|779|0.022
+theme_synthesis|2026-12-23|claude-sonnet-5-6|1|925|0.023
+theme_validation|2026-12-16|claude-sonnet-5-5|158|10984|0.320
+theme_validation|2026-12-17|claude-sonnet-5-5|29|2533|0.065
+theme_validation|2026-12-18|claude-sonnet-5-5|165|11270|0.327
+theme_validation|2026-12-21|claude-sonnet-5-5|171|9669|0.319
+theme_validation|2026-12-22|claude-sonnet-5-6|33|3168|0.080
+theme_validation|2026-12-23|claude-sonnet-5-6|144|11356|0.306
+(57 rows)

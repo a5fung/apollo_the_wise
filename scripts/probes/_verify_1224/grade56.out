@@ -1,0 +1,35 @@
+SET
+et|caller|model|output_tokens|stop_reason
+2026-12-22 16:02:02.173829|mgmt_judge|claude-opus-5-6|80|tool_use
+2026-12-23 08:05:22.287962|ep_grade_judge|claude-opus-5-6|410|tool_use
+2026-12-23 09:45:32.058755|ep_grade_judge|claude-opus-5-6|736|tool_use
+2026-12-23 16:02:03.283057|mgmt_judge|claude-opus-5-6|200|tool_use
+(4 rows)
+et|event_type|left
+2026-12-23 08:05:18.726786|judge_signal_trace|[ep_grade_judge] NUAI: direct_source held=True sent=yes | revenue_stage held=None sent=not checked
+2026-12-23 08:05:22.299854|ep_grade_decision|NUAI our score HIGH · judge HIGH · judge note hold · outcome verdict
+2026-12-23 08:05:22.309076|judge_signal_trace|[judge_divergence] NUAI: direct_source held=True sent=yes | revenue_stage held=None sent=not checked
+2026-12-23 09:45:25.548583|judge_signal_trace|[ep_grade_judge] USAR: direct_source held=True sent=yes | revenue_stage held=None sent=not checked
+2026-12-23 09:45:32.06207|ep_grade_decision|USAR our score HIGH · judge MODERATE · judge note demote · outcome verdict
+2026-12-23 09:45:32.062355|judge_signal_trace|[judge_divergence] USAR: direct_source held=True sent=yes | revenue_stage held=None sent=not checked
+2026-12-23 17:05:51.257278|theme_rehome_judged|ITW stays — the judgement did not place it (offered on tape 0.74 to 'Industrial Warehouse & Logistics REITs', g2_misfiled)
+2026-12-23 17:05:51.25847|theme_rehome_judged|DGX stays — the judgement did not place it (offered on tape 0.72 to 'Data Analytics, Verification & Compliance Information Services', g2_misfiled)
+2026-12-23 17:05:51.25962|theme_rehome_judged|HYMC stays — the judgement did not place it (offered on tape 0.68 to 'Gold & Silver Royalty and Streaming Companies', own_unjudgeable:thin_basket)
+2026-12-23 17:05:51.260867|theme_rehome_judged|VVV stays — the judgement did not place it (offered on tape 0.67 to 'Housing-Cycle Rate-Relief Rebound (Builders, Lenders & Home Services)', own_unjudgeable:thin_basket)
+2026-12-23 17:05:51.262039|theme_rehome_judged|RXT stays — the judgement did not place it (offered on tape 0.67 to 'Analog & Power Management Semiconductors Cycle Recovery', own_unjudgeable:thin_basket)
+2026-12-23 17:05:51.263305|theme_rehome_judged|CBRS stays — the judgement did not place it (offered on tape 0.67 to 'Analog & Power Management Semiconductors Cycle Recovery', own_unjudgeable:thin_basket)
+2026-12-23 17:05:51.264452|theme_rehome_judged|MAIR stays — the judgement did not place it (offered on tape 0.66 to 'Unmanned Systems & Aerospace/Defense Electronics Suppliers', own_unjudgeable:thin_basket)
+2026-12-23 17:05:51.265292|theme_rehome_judged|LH stays — the judgement did not place it (offered on tape 0.64 to 'Leisure, Hospitality & Travel Cyclical Recovery', g2_misfiled)
+2026-12-23 17:05:51.266205|theme_rehome_judged|MIDD stays — the judgement did not place it (offered on tape 0.64 to 'Housing-Cycle Rate-Relief Rebound (Builders, Lenders & Home Services)', g2_misfiled)
+2026-12-23 17:05:51.267081|theme_rehome_judged|DRVN stays — the judgement did not place it (offered on tape 0.64 to 'Manhattan & Major-Market Office REITs', own_unjudgeable:thin_basket)
+2026-12-23 17:05:51.267974|theme_rehome_judged|PPC stays — the judgement did not place it (offered on tape 0.63 to 'Residential Apartment & Single-Family Rental REITs', own_unjudgeable:thin_basket)
+2026-12-23 17:05:51.269048|theme_rehome_judged|ZTS stays — the judgement did not place it (offered on tape 0.63 to 'Discount & Warehouse Club Retailers', own_unjudgeable:thin_basket)
+2026-12-23 17:05:51.270013|theme_rehome_judged|BB stays — the judgement did not place it (offered on tape 0.61 to 'DevOps, Observability & Data Management Infrastructure Software', own_unjudgeable:thin_basket)
+2026-12-23 17:05:51.270933|theme_rehome_judged|AAON stays — the judgement did not place it (offered on tape 0.61 to 'Electronics Manufacturing Services & IT Systems Distribution', g2_misfiled)
+2026-12-23 17:05:51.272085|theme_rehome_judged|EXK stays — the judgement did not place it (offered on tape 0.60 to 'Gold & Silver Royalty and Streaming Companies', own_unjudgeable:thin_basket)
+2026-12-23 17:05:51.273161|theme_rehome_judged|PCOR stays — the judgement did not place it (offered on tape 0.60 to 'Fintech & Digital Payments Re-rating on Fed Easing', own_unjudgeable:thin_basket)
+2026-12-23 17:05:51.274053|theme_rehome_judged|PHIN stays — the judgement did not place it (offered on tape 0.59 to 'Cement, Aggregates & Heavy Construction Materials', own_unjudgeable:thin_basket)
+2026-12-23 17:05:51.274998|theme_rehome_judged|MSGE stays — the judgement did not place it (offered on tape 0.59 to 'Live Entertainment, Cinema & Sports Franchise Operators', own_unjudgeable:thin_basket)
+2026-12-23 18:20:01.370077|judge_named_themes_extracted|2 alert(s): 1 named a group, 2 row(s) written, 0 failed (retry next run), ~$0.0004
+2026-12-23 18:20:03.794886|judge_named_theme_candidates_evaluated|10 recurring group(s): 8 matched a theme, 2 unmatched (2 already surfaced, 0 re-seeded), 0 fired
+(26 rows)
