@@ -9,10 +9,10 @@ gets it on `git pull`. It exists because the machine-local context does NOT tran
 ## 2026-12-23 (Wed) CLOSE — 🔴 RESUME HERE. Supersedes older closes below.
 
 - Board 14 -> 14 (the gate's ceiling reads 15 from an uncommitted mid-session count; treat it as 14). No Apollo deploys: prod still `f335466f`; the verdict-first model-update message is on main, undeployed.
-- #803 pushed to his dashboard (portfolio-app2 `f99ab94`), waits for his look. #727: "keep 5 pm prices".
+- #803 CLOSED 12-24 on his "partials looks good" (portfolio-app2 `f99ab94`). #727: "keep 5 pm prices".
 - First: #801 read after Wed 12-23 17:15 ET (`cot801.sql`, read-only; his yes covers it). "No new report" in a holiday week = not yet. It cannot close before the 12-28 release and the workbook score.
-- Asked, not answered: two extra read-only checks (Sonnet 5.6's first heavy theme night Wed 12-23 via `v1222.sql`; settlement checks on rows judged 12-18..12-22). Do not run them without his yes.
-- Thu 12-24: #739 half day (no execution deploy 12:45-12:55 ET). Sat 12-26: #710 check-back, #803. Sun 12-27: #594 + weekly review (breakout_v1 held in paper line).
+- Both extra read-only checks DONE 12-23 evening (Sonnet 5.6's first heavy theme night clean; settlement rows unchanged): PLAN Wed 12-23 line.
+- Thu 12-24: #739 half day (no execution deploy 12:45-12:55 ET). Sat 12-26: #710 check-back. Sun 12-27: #594 + weekly review (breakout_v1 held in paper line).
 
 ## 2026-12-22 (Tue) CLOSE — (superseded by 12-23 above)
 
