@@ -171,7 +171,7 @@ C1_THRESHOLD = 0.5            # median peer move the crowd's way, in each peer's
 ATR_DAYS = 20
 MIN_BARS = ATR_DAYS + 1       # features_at needs ATR_DAYS sessions BEFORE the day: a shorter 3-month series can never be read
 SHORT_READ_PAUSE = 15         # seconds before a short (1..MIN_BARS-1 bars) daily read is asked again
-SHORT_READ_CAP = 3            # tickers that stayed short in one run before later ones are no longer retried
+SHORT_READ_CAP = 3            # per run: after this many tickers stayed short, no retry; after this many waited, no pause
 TRIM_6MO_DAYS = 91            # a 6-month read is cut to 13 weeks before its newest bar (a 3-month span)
 FIRST_MINUTE_BIG = 0.25       # of a day's range, the crowd's way (first_tick_1min.py F25)
 SURPRISE_DEAD_ZONE = 0.25     # |z| below this = in line (surprise_rules.py DEAD)
@@ -2444,32 +2444,39 @@ def _read_record(request: str, bars: list[tuple]) -> dict:
 def _daily_bars_retried(io: Io, ticker: str, shorts: dict) -> list[tuple]:
     """Blocking (runs in asyncio.to_thread). `io.daily_bars`, asked again when it answers with SOME bars but fewer
     than MIN_BARS: the same request after SHORT_READ_PAUSE, then a 6-month one trimmed to 3 months. Returns the longest
-    answer. A full or EMPTY first answer, or one that raises, is left exactly as it was. Every short read is recorded in
-    `shorts` (the run's audit row, `short_reads`). A ticker that already stayed short in this run is not retried, and
-    neither is any ticker once SHORT_READ_CAP of them have."""
+    answer that also reaches the newest date already held. A full or EMPTY first answer, or one that raises, is left
+    exactly as it was. Every short read is recorded in `shorts` (the run's audit row, `short_reads`); a later read of a
+    recorded ticker is marked `later_read` and by itself leaves `used` / `recovered` alone. A ticker that already stayed
+    short in this run is not retried, and neither is any ticker once SHORT_READ_CAP of them have. Once SHORT_READ_CAP
+    tickers have waited, a retry is made without the pause."""
     bars = io.daily_bars(ticker)
+    known = ticker in shorts
+    later = {"later_read": True} if known else {}
     if not 0 < len(bars) < MIN_BARS:
-        if ticker in shorts and len(bars) >= MIN_BARS:      # short earlier in this run, full now: say so
-            shorts[ticker]["attempts"].append(_read_record("3mo", bars))
-            shorts[ticker].update(used=len(bars), recovered=True)
+        if known and len(bars) >= MIN_BARS:      # short earlier in this run, full now: say so
+            shorts[ticker]["attempts"].append({**_read_record("3mo", bars), **later})
         return bars
     stuck = {t for t, r in shorts.items() if not r["recovered"]}
     rec = shorts.setdefault(ticker, {"attempts": [], "used": 0, "recovered": False})
-    rec["attempts"].append(_read_record("3mo", bars))
+    rec["attempts"].append({**_read_record("3mo", bars), **later})
     if ticker not in stuck and len(stuck) < SHORT_READ_CAP:
-        for request, pause in (("3mo", SHORT_READ_PAUSE), ("6mo", 0)):
+        wait = SHORT_READ_PAUSE if sum("waited" in r for r in shorts.values()) < SHORT_READ_CAP else 0
+        for request, pause in (("3mo", wait), ("6mo", 0)):
             try:
                 if pause:
+                    rec["waited"] = True
                     io.pause(pause)
                 got = io.daily_bars(ticker) if request == "3mo" else _trim_to_3mo(io.daily_bars_6mo(ticker))
             except Exception as e:  # loud-ok: recorded in the run's audit row; the bars already held stay
                 rec["attempts"].append({"request": request, "error": _err_text(e)})
                 continue
             rec["attempts"].append(_read_record(request, got))
-            if len(got) > len(bars):
+            if len(got) > len(bars) and got[-1][0] >= bars[-1][0]:      # longer, and the newest day is not lost
                 bars = got
             if len(bars) >= MIN_BARS:
                 break
+    elif known:
+        return bars             # not asked again: `used` / `recovered` keep what the earlier retry got
     rec["used"], rec["recovered"] = len(bars), len(bars) >= MIN_BARS
     return bars
 
@@ -2792,6 +2799,14 @@ def no_price_data(markets, bars: dict[str, list[tuple]]) -> list[str]:
     return sorted(m for m in set(markets) if 0 < len(bars.get(m) or []) < MIN_BARS)
 
 
+def _dead_tickers(markets, bars: dict[str, list[tuple]], shorts: dict) -> list[str]:
+    """no_price_data, judged on FIRST answers: a series whose ticker answered short in this run (`shorts`) is no proof
+    that the source is healthy, even when a retry read it. With no other usable series nothing is excused."""
+    if not any(len(b) >= MIN_BARS and ticker_of(m) not in shorts for m, b in bars.items()):
+        return []
+    return no_price_data(markets, bars)
+
+
 async def ensure_week(io: Io, today: date, calendar_error=_READ_IT, fx_ok: bool = True,
                       shorts: Optional[dict] = None) -> dict:
     """Fetch the CFTC report, and when it holds a REPORT not yet messaged: compute, store, run the Friday check, send
@@ -2900,7 +2915,7 @@ async def ensure_week(io: Io, today: date, calendar_error=_READ_IT, fx_ok: bool 
     # not read above; a failed read here is not "no price data" (the daily job pages a market it cannot read).
     setup_markets = sorted(m for m, r in rows.items() if r["setup"] or r["close_setup"])
     scan = await _bars_for(io, [m for m in setup_markets if m not in bars and m not in errors], {}, shorts)
-    dead = no_price_data(setup_markets, {**bars, **scan})
+    dead = _dead_tickers(setup_markets, {**bars, **scan}, shorts)
     notes = []
     if new_main and not check_friday:
         notes.append(f"This report is {age} days old, so the Friday confirmation check was not run.")
@@ -3097,7 +3112,7 @@ async def _daily_body(io: Io, today: date, res: dict, problems: list[str], held:
             no_bar, closes, suspect = [], {}, []
             # a set-up market the price source no longer serves (OJ=F: one bar): recorded, skipped, never paged; the
             # weekly message named it. An EMPTY answer is not this: it stays a no-bar below and pages.
-            dead = no_price_data(setups, bars)
+            dead = _dead_tickers(setups, bars, shorts)
             res["no_price_data"] = dead
             for m, (direction, level) in sorted(setups.items()):
                 if m in errors or m in dead:

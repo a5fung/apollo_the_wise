@@ -131,14 +131,98 @@ def test_a_ticker_that_stayed_short_is_not_retried_again_in_the_same_run_and_kee
     assert len(io.bar_calls) == 3 and io.pauses == [15] and len(shorts["CC=F"]["attempts"]) == 4
 
 
-def test_a_ticker_full_on_a_later_read_of_the_run_is_recorded_as_recovered():
+def test_a_full_later_read_is_marked_and_does_not_change_what_the_retry_got():
     io = _script(FakeIo(), "CC=F", [SHORT, SHORT, FULL], sixes=SHORT)
     shorts = {}
     assert cf._daily_bars_retried(io, "CC=F", shorts) == SHORT
     assert cf._daily_bars_retried(io, "CC=F", shorts) == FULL
     rec = shorts["CC=F"]
-    assert rec["recovered"] is True and rec["used"] == len(FULL)
+    assert rec["recovered"] is False and rec["used"] == 3           # the retry's own result, not the later read's
     assert [a["bars"] for a in rec["attempts"]] == [3, 3, 3, 30]
+    assert [a.get("later_read", False) for a in rec["attempts"]] == [False, False, False, True]
+
+
+def test_a_later_short_read_of_a_stuck_ticker_is_not_retried_and_leaves_the_retrys_result():
+    io = _script(FakeIo(), "CC=F", [SHORT, SHORT, FULL[-9:]], sixes=SHORT)
+    shorts = {}
+    cf._daily_bars_retried(io, "CC=F", shorts)
+    assert cf._daily_bars_retried(io, "CC=F", shorts) == FULL[-9:]
+    rec = shorts["CC=F"]
+    assert len(io.bar_calls) == 3 and io.calls_6mo == ["CC=F"] and io.pauses == [15]
+    assert rec["used"] == 3 and rec["recovered"] is False and rec["attempts"][-1]["later_read"] is True
+
+
+def test_an_empty_later_read_leaves_the_record_not_recovered():
+    io = _script(FakeIo(), "CC=F", [SHORT, SHORT, []], sixes=SHORT)
+    shorts = {}
+    cf._daily_bars_retried(io, "CC=F", shorts)
+    assert cf._daily_bars_retried(io, "CC=F", shorts) == []
+    assert shorts["CC=F"]["recovered"] is False and shorts["CC=F"]["used"] == 3
+
+
+def test_20_bars_is_retried_and_21_is_not():
+    for n, calls in ((20, 2), (21, 1)):
+        io = _script(FakeIo(), "CC=F", [FULL[-n:], FULL])
+        shorts = {}
+        assert len(cf._daily_bars_retried(io, "CC=F", shorts)) == (30 if n == 20 else 21)
+        assert len(io.bar_calls) == calls and ("CC=F" in shorts) is (n == 20)
+
+
+def test_a_longer_retry_answer_without_the_newest_day_held_is_not_taken():
+    older = FULL[:-1]                                   # 29 bars, ends the day before the short answer does
+    io = _script(FakeIo(), "CC=F", [SHORT, older], sixes=older)
+    shorts = {}
+    assert cf._daily_bars_retried(io, "CC=F", shorts) == SHORT
+    rec = shorts["CC=F"]
+    assert rec["recovered"] is False and rec["used"] == 3 and [a["bars"] for a in rec["attempts"]] == [3, 29, 29]
+
+
+def test_tickers_that_recover_stop_being_paused_for_after_three():
+    io = FakeIo()
+    io.pauses = []
+    io.pause = io.pauses.append
+    seen = []
+
+    def daily_bars(t):
+        first = t not in seen
+        seen.append(t)
+        return SHORT if first else FULL
+
+    io.daily_bars = daily_bars
+    shorts = {}
+    for t in "ABCDE":
+        assert cf._daily_bars_retried(io, t, shorts) == FULL
+    assert io.pauses == [15, 15, 15] and seen == [t for t in "ABCDE" for _ in (1, 2)]      # D and E still re-asked
+    assert all(shorts[t]["recovered"] for t in "ABCDE")
+
+
+@pytest.mark.parametrize("ticker,others", [("PA=F", "short"), ("PA=F", "healthy")])
+def test_a_retry_that_recovers_one_ticker_does_not_excuse_the_rest_in_a_short_daily(ticker, others):
+    """Everything short and one peer recovers: the source is not healthy, so gold pages as before. With the others
+    healthy (the normal case), a lone short market is still excused."""
+    io = _daily_io()
+    full = io.bars[ticker]
+    if others == "short":
+        io.bars = {t: b[-1:] for t, b in io.bars.items()}
+        _script(io, ticker, [full[-1:], full])
+        with pytest.raises(cf.CotError, match="no set-up market could be read today"):
+            _run(cf.run_daily(WED, io, AFTER_CLOSE))
+        d = io.audits[0][2]
+        assert d["no_price_data"] == [] and d["no_bar_today"] == ["gold"] and d["short_reads"][ticker]["recovered"]
+    else:
+        io.bars["GC=F"] = io.bars["GC=F"][-1:]
+        res = _run(cf.run_daily(WED, io, AFTER_CLOSE))
+        assert res["no_price_data"] == ["gold"] and res["problems"] == []
+
+
+def test_a_retry_that_recovers_one_ticker_does_not_name_the_rest_dead_in_the_weekly():
+    io = _wheat_week_io(FRI)
+    full = io.bars["ZC=F"]
+    io.bars = {t: b[-1:] for t, b in io.bars.items()}
+    _script(io, "ZC=F", [full[-1:], full])
+    res = _run(cf.run_weekly(FRI, io))
+    assert res["short_reads"]["ZC=F"]["recovered"] is True
+    assert res["no_price_data"] == [] and "No usable price data" not in io.sent[0]
 
 
 def test_a_recovered_ticker_does_not_count_toward_the_cap():
@@ -233,7 +317,8 @@ def test_a_healthy_run_has_no_record_and_asks_for_prices_as_often_as_before():
     assert _retry_pauses(io) == []
     io = _wheat_week_io(FRI)
     res = _run(cf.run_weekly(FRI, io))
-    assert "short_reads" not in res and len(io.bar_calls) == len(set(io.bar_calls)) and io.calls_6mo == []
+    assert "short_reads" not in res and io.calls_6mo == []
+    assert io.bar_calls == ["ZC=F", "ZM=F", "ZS=F", "ZW=F", "HE=F"]
 
 
 def test_the_fetcher_warns_when_the_kept_series_is_short_and_the_6_month_read_asks_for_6_months(monkeypatch, caplog):
