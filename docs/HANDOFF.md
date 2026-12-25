@@ -8,17 +8,18 @@ gets it on `git pull`. It exists because the machine-local context does NOT tran
 
 ## 2026-12-25 (Fri, market holiday) CLOSE — 🔴 RESUME HERE. Supersedes older closes below.
 
-- Board 13 -> 13. Prod `1532a4b0` (market-agent, two deploys on his override, #804): the flag scans skip a market holiday, and the quiet-detector alert can no longer be hidden by a dead flag labeller or an earlier page. Nothing undeployed.
-- Fri 12-25 14:47 PT (Sat 07:47 KST): read the server log once (his yes). Expect `flag_scan 2026-12-25: no scan`; a normal scan or an error = the holiday fix failed.
-- Fri 12-25 17:07 PT (Sat 10:07 KST): repository maintenance he approved, steps in the pickup note.
-- Sat 12-26: #710 check-back. Sun 12-27: #594 + weekly review (breakout_v1). Mon 12-28: #736. Tue 12-29: #804's audit row. Thu 12-31: #801.
+- Board 13 -> 13. Prod `1532a4b0` (market-agent, two deploys on his override, #804): the flag scans skip a market holiday, and the quiet-detector alert can no longer be hidden by a dead flag labeller or an earlier page. Nothing undeployed at the close.
+- DONE 07:47 KST Sat 12-26: the 12-25 flag scan logged "no scan", as expected.
+- Since the close: the Polygon holiday fix (PLAN Sat 12-26 line) is on main; his "Deploy ok" = `execution` then `market-agent` Sat 11:17 KST.
+- Repository maintenance: ON HOLD on his 12-26 word, raise it again Mon 01-04; needs a fresh yes, do not run it.
+- #710 check-back done 12-26 (next 01-02). Sun 12-27: #594 + weekly review (breakout_v1). Mon 12-28: #736. Tue 12-29: #804's audit row. Thu 12-31: #801.
 
 ## 2026-12-24 (Thu) CLOSE — (superseded by 12-25 above)
 
 - Board 14 -> 13: #803 closed (partials table, his "partials looks good"). After the close he OKd one deploy: market-agent Thu 12-24 21:20 ET, prod `071691c7` (#801 price retry + recorder, #804 quiet-detector alert, clearer model-update message); nothing undeployed.
 - DONE: #739 half-day check passed 12-24 15:53 ET and the task is closed (12:45 ET scan ran, 15:45 stood down). Board 12.
 - DONE 17:20 ET Thu 12-24: the server read. Settlement checks 9 of 9 agree (#727). Cocoa prices skipped a second evening, no alert lost, cause unknown; the retry and recorder are deployed (#801 line in PLAN).
-- Fri 12-25 17:07 PT (Sat 10:07 KST): repository maintenance he approved, steps in the pickup note. Sat 12-26: #710 check-back. Sun 12-27: #594 + weekly review (breakout_v1 held in paper line). Mon 12-28: #736. #801: 12-31 (next CFTC release Wed 12-30 15:30 ET, plus his workbook).
+- Repository maintenance: ON HOLD on his 12-26 word, raise it again Mon 01-04; needs a fresh yes, do not run it. Sat 12-26: #710 check-back. Sun 12-27: #594 + weekly review (breakout_v1 held in paper line). Mon 12-28: #736. #801: 12-31 (next CFTC release Wed 12-30 15:30 ET, plus his workbook).
 
 ## 2026-12-23 (Wed) CLOSE — (superseded by 12-24 above)
 
