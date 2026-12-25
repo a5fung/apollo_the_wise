@@ -1898,8 +1898,10 @@ _DETECTOR_INPUT_PROBES: dict[str, str] = {
 # 1.5 is measured (scripts/probes/_verify_1225/break_share.out, 5,090 ticker-days): a day ending 1.0-1.1x normal
 # had reached normal pace by the scan's last look 2% of the time, 1.5-1.75x 88%, 1.75x+ 95%+. LFTO 12-14 (1.07x)
 # must not page. Closes over on 1.0-1.5x with no row are "close calls": audit row only. Nothing missed -> quiet
-# (kind "quiet_nothing_missed"). BLIND pages: read failed or empty, flag scan or daily prices > 5 days old, or
-# more than half of the flags with a next session have no usable price/volume. never_fired is unchanged.
+# (kind "quiet_nothing_missed"). BLIND pages: read failed or empty, flag scan or daily prices > 5 days old, no flag
+# marked TIGHTENING/COILED/TRIGGERED for > 45 days (2026-12-25: a dead labeller empties the pool and would read quiet
+# forever), or more than half of the flags with a next session have no usable price/volume. never_fired is unchanged.
+# Weekly mute (2026-12-25): per break and per blindness, not per table, so one page never hides a different new miss.
 # Holiday nights (2026-12-24 bug fix): the break scan now skips them when it picks its list
 # (flag_detector.session_night_sql) and the nightly scan writes nothing on them. This pool does not filter them: a
 # leftover 12-25-2026 row wins over 12-24's for the 12-28 session and has no close of its own to skip it by, so it
@@ -1948,9 +1950,11 @@ def _missed_break_sql(table: str) -> str:
             FROM flags f
             LEFT JOIN mi_daily_closes d ON d.ticker = f.ticker AND d.trade_date = f.session{unpaired}
         )
-        SELECT m.newest_scan, m.newest_close, found.*
+        SELECT m.newest_scan, m.newest_close, m.newest_flag, found.*
         FROM (SELECT (SELECT MAX(scan_date) FROM mi_flag_candidates) AS newest_scan,
-                     (SELECT MAX(trade_date) FROM mi_daily_closes) AS newest_close) m
+                     (SELECT MAX(trade_date) FROM mi_daily_closes) AS newest_close,
+                     (SELECT MAX(scan_date) FROM mi_flag_candidates
+                      WHERE stage IN ('TIGHTENING', 'COILED', 'TRIGGERED') AND base_high > 0) AS newest_flag) m
         LEFT JOIN found ON TRUE
     """
 
@@ -1996,6 +2000,14 @@ def _missed_break_verdict(rows, today) -> dict[str, Any]:
             blind = f"{what} is {newest:%m-%d}, {(today - newest).days} days old"
         if blind:
             break
+    if not blind:
+        # not flags_judged == 0: older judged flags keep that count above zero after the labelling dies
+        marked = r["newest_flag"]
+        if marked is None:
+            blind = "the flag scan has never marked a flag as watchable"
+        elif (today - marked).days > _DETECTOR_LIVENESS_ABSOLUTE_FALLBACK_DAYS:
+            blind = (f"the flag scan has marked no flag as watchable since {marked:%m-%d}, "
+                     f"{(today - marked).days} days")
     with_session = judged + unusable
     if not blind and unusable * 2 > with_session:
         blind = f"no usable daily price or volume for {unusable} of {with_session} flags"
@@ -2008,6 +2020,35 @@ def _format_missed_break(m: dict[str, Any]) -> str:
     if m.get("no_shadow_row"):
         return f"{who} has a flag-break row but no shadow row"
     return f"{who} closed {m['pct_over']:.1f}% over its high on {m['volume_x']:.1f}x normal volume"
+
+
+def _miss_key(table: str, m: dict[str, Any]) -> tuple:
+    return table, m["ticker"], m["date"], bool(m.get("no_shadow_row"))
+
+
+def _announced_breaks(alert_rows) -> tuple[set, set]:
+    """Pure: recent alert rows -> (miss keys already named, tables whose blindness was already announced).
+    A row that is unreadable or has neither key (as written up to 2026-12-24) mutes nothing."""
+    misses: set[tuple] = set()
+    blind: set[str] = set()
+    for r in alert_rows:
+        try:
+            detail = json.loads(r["detail"] or "{}")
+            keys = {_miss_key(r["t"], m) for m in detail.get("misses") or []}
+            was_blind = bool(detail.get("blind"))
+        except (ValueError, TypeError, AttributeError, KeyError):
+            continue
+        misses |= keys
+        if was_blind:
+            blind.add(r["t"])
+    return misses, blind
+
+
+def _unannounced(f: dict[str, Any], said_misses: set, said_blind: set) -> dict[str, Any] | None:
+    """Pure: a COPY of the entry holding only what was not announced yet, or None if nothing is new."""
+    new = [m for m in f.get("misses") or [] if _miss_key(f["table"], m) not in said_misses]
+    blind = None if f["table"] in said_blind else f["blind"]
+    return {**f, "misses": new, "blind": blind} if new or blind else None
 
 
 _DETECTOR_LIVENESS_LOOKBACK_DAYS = 90
@@ -2083,7 +2124,8 @@ def _format_liveness_flag(f: dict[str, Any]) -> str:
         names = "; ".join(_format_missed_break(m) for m in misses[:_MISSED_BREAK_NAMES_SHOWN])
         more = len(misses) - _MISSED_BREAK_NAMES_SHOWN
         return (f"{label} ({f['table']}): {len(misses)} break{'s' if len(misses) > 1 else ''} not recorded: "
-                f"{names}" + (f"; and {more} more" if more > 0 else ""))
+                f"{names}" + (f"; and {more} more" if more > 0 else "")
+                + (f"; other missed breaks could not be checked: {f['blind']}" if f.get("blind") else ""))
     if f.get("blind"):
         return (f"{label} ({f['table']}): silent {f['silence_days']}d and missed breaks could not be "
                 f"checked: {f['blind']}")
@@ -2126,6 +2168,7 @@ async def run_detector_liveness_check() -> dict[str, Any]:
 
     MISSED BREAKS (2026-12-24): a silent `_MISSED_BREAK_TABLES` table pages only for a break that
     should have been written and was not, or when that cannot be checked (see the block above).
+    Within the weekly window it speaks again only for a break, or a blindness, not announced yet.
 
     Returns {"tables_scanned": n, "flags": [...], "quiet": [...], "errors": [...], "spoke": bool}.
     Never raises — a health guard that dies silently is the failure it exists to prevent.
@@ -2297,11 +2340,12 @@ async def run_detector_liveness_check() -> dict[str, Any]:
     # once-per-lane idiom, windowed instead of permanent (a table's condition CAN resolve, so a
     # permanent dedupe would silence it forever). mi_audit_log IS the dedupe state, no new table.
     # Fails OPEN: a dedupe-read failure only risks one duplicate alert, never a missed one.
+    # A missed-break entry (it carries "blind") is muted per break and per blindness instead (2026-12-25).
     try:
         pool = await get_pool()
         async with pool.acquire() as c:
             recent_rows = await c.fetch(
-                "SELECT DISTINCT split_part(summary, ':', 1) AS t FROM mi_audit_log "
+                "SELECT split_part(summary, ':', 1) AS t, detail FROM mi_audit_log "
                 "WHERE event_type = 'detector_liveness_alert' "
                 "AND created_at >= NOW() - make_interval(days => $1)",
                 _DETECTOR_LIVENESS_DEDUPE_DAYS,
@@ -2309,15 +2353,19 @@ async def run_detector_liveness_check() -> dict[str, Any]:
         recently_announced = {r["t"] for r in recent_rows}
     except Exception as e:
         logger.warning("detector_liveness_check: dedupe read failed (will announce): %s", e)
-        recently_announced = set()
+        recent_rows, recently_announced = [], set()
+    said_misses, said_blind = _announced_breaks(recent_rows)
 
     # in_grace (a never_fired table still inside its 45-day first-sighting window,
     # #543 follow-up above) never speaks — it exists in out["flags"] only so a later
     # night's history read can find the earliest-sighting date and keep counting from it.
-    fresh = [
-        f for f in out["flags"]
-        if f["table"] not in recently_announced and not f.get("in_grace")
-    ]
+    fresh = []
+    for f in out["flags"]:
+        if "blind" in f:
+            if new := _unannounced(f, said_misses, said_blind):
+                fresh.append(new)
+        elif f["table"] not in recently_announced and not f.get("in_grace"):
+            fresh.append(f)
     if not fresh:
         return out
 

@@ -54,10 +54,11 @@ def _d(mmdd: str) -> date:
 
 
 def _row(ticker="ABC", session=date(2026, 12, 14), high=10.0, close=10.17, volume=1800, normal=1000.0,
-         scan_close=9.5, recorded=False, unpaired=False, newest_scan=_TODAY, newest_close=_TODAY):
+         scan_close=9.5, recorded=False, unpaired=False, newest_scan=_TODAY, newest_close=_TODAY,
+         newest_flag=_TODAY):
     return {"ticker": ticker, "session": session, "base_high": high, "close": close, "volume": volume,
             "normal": normal, "scan_close": scan_close, "recorded": recorded, "unpaired": unpaired,
-            "newest_scan": newest_scan, "newest_close": newest_close}
+            "newest_scan": newest_scan, "newest_close": newest_close, "newest_flag": newest_flag}
 
 
 def _real_rows():
@@ -72,10 +73,11 @@ def _real_rows():
     return rows
 
 
-def _run(monkeypatch, rows, tables=(_BREAKS,)):
-    """Run the check with `tables` silent 30d and the probe returning `rows` (or raising, if an exception)."""
+def _run(monkeypatch, rows, tables=(_BREAKS,), said=()):
+    """Run the check with `tables` silent 30d and the probe returning `rows` (or raising, if an exception).
+    `said` = the alert rows still inside the weekly window."""
     dark = (_LAST, [{"d": d} for d in _days_ending(_LAST, 8, 3)], None)
-    conn, logged, sent = _wire(monkeypatch, per_table={t: dark for t in tables})
+    conn, logged, sent = _wire(monkeypatch, per_table={t: dark for t in tables}, dedupe_rows=list(said))
     monkeypatch.setattr(hc, "_now_et", lambda: _NOW)
     base, seen = conn.fetch, []
 
@@ -236,6 +238,10 @@ def test_probe_pool_is_the_scans_pool(monkeypatch):
         for fragment in (
             "(SELECT MAX(scan_date) FROM mi_flag_candidates) AS newest_scan",
             "(SELECT MAX(trade_date) FROM mi_daily_closes) AS newest_close",
+            # ALL of the table, not bounded by $1: when did the scan last mark any flag at all
+            "(SELECT MAX(scan_date) FROM mi_flag_candidates WHERE stage IN ('TIGHTENING', 'COILED', 'TRIGGERED') "
+            "AND base_high > 0) AS newest_flag",
+            "SELECT m.newest_scan, m.newest_close, m.newest_flag, found.*",
             "(SELECT MIN(trade_date) FROM mi_daily_closes WHERE trade_date > c.scan_date) AS session",
             "dc.trade_date = c.scan_date", "d.trade_date = f.session", "t.break_date = f.session",
             "PERCENTILE_CONT(0.5)", "LEFT JOIN found ON TRUE",
@@ -243,3 +249,166 @@ def test_probe_pool_is_the_scans_pool(monkeypatch):
             assert fragment in flat, (table, fragment)
     flat = " ".join(shadow.split())
     assert "FALSE, TRUE" in flat and "b.break_date > $1" in flat
+
+
+# ── 2026-12-25: a dead labeller is not a quiet market ─────────────────────────────────────────
+
+@pytest.mark.parametrize("flag", [
+    {"ticker": None, "session": None},   # empty pool
+    {"close": 9.0},                      # an older flag was judged: that count never falls back to zero
+])
+def test_no_flag_marked_for_over_45_days_pages(monkeypatch, flag):
+    def run(newest_flag):
+        out, _l, sent, _s = _run(monkeypatch, [_row(**flag, newest_flag=newest_flag)])
+        return out, sent
+
+    out, sent = run(_TODAY - timedelta(days=45))
+    assert sent == [] and [q["kind"] for q in out["quiet"]] == ["quiet_nothing_missed"]
+    assert out["quiet"][0]["flags_judged"] == (1 if "close" in flag else 0)
+    for newest, why in ((_TODAY - timedelta(days=46), "the flag scan has marked no flag as watchable since 11-08, 46 days"),
+                        (None, "the flag scan has never marked a flag as watchable")):
+        out, sent = run(newest)
+        assert out["quiet"] == [] and len(sent) == 1
+        assert f"missed breaks could not be checked: {why}" in sent[0]
+
+
+# ── 2026-12-25: the weekly mute is per break and per blindness, not per table ─────────────────
+
+def _alerts(logged):
+    """The alert rows a run wrote, as the next night's mute query reads them back."""
+    return [{"t": summary.split(":")[0], "detail": detail}
+            for ev, summary, detail in logged if ev == "detector_liveness_alert"]
+
+
+def _nightly(logged):
+    return json.loads(next(d for ev, _s, d in logged if ev == "detector_liveness_check"))
+
+
+_BLIND_ROW = {"newest_close": _TODAY - timedelta(days=6)}
+_BLIND_WHY = "the latest day of daily prices is 12-18, 6 days old"
+
+
+def test_a_miss_after_a_blind_page_still_pages(monkeypatch):
+    _o, logged, sent, _s = _run(monkeypatch, RuntimeError("db down"))
+    assert len(sent) == 1 and "could not be checked" in sent[0]
+    out, logged2, sent, _s = _run(monkeypatch, [_row()], said=_alerts(logged))
+    assert out["spoke"] and len(sent) == 1 and "1 break not recorded: ABC 12-14" in sent[0]
+    # a second blindness inside the window stays muted, whatever its reason (the reason carries a changing age)
+    out, _l, sent, _s = _run(monkeypatch, [_row(**_BLIND_ROW)], said=_alerts(logged) + _alerts(logged2))
+    assert sent == [] and len(out["flags"]) == 1
+
+
+def test_only_the_new_miss_is_named_and_the_nightly_row_keeps_both(monkeypatch):
+    a, b = _row("AAA"), _row("BBB", date(2026, 12, 15))
+    _o, day1, _sent, _s = _run(monkeypatch, [a])
+    out, day2, sent, _s = _run(monkeypatch, [a, b], said=_alerts(day1))
+    assert len(sent) == 1 and "1 break not recorded: BBB 12-15" in sent[0] and "AAA" not in sent[0]
+    [alert] = _alerts(day2)
+    assert alert["t"] == _BREAKS and [m["ticker"] for m in json.loads(alert["detail"])["misses"]] == ["BBB"]
+    assert [m["ticker"] for m in _nightly(day2)[0]["misses"]] == ["AAA", "BBB"]
+    assert [m["ticker"] for m in out["flags"][0]["misses"]] == ["AAA", "BBB"]
+    # both named inside the window: silent; day 1's alert out of the window: only AAA may speak again
+    _o, day3, sent, _s = _run(monkeypatch, [a, b], said=_alerts(day1) + _alerts(day2))
+    assert sent == [] and _alerts(day3) == []
+    _o, _l, sent, _s = _run(monkeypatch, [a, b], said=_alerts(day2))
+    assert len(sent) == 1 and "AAA 12-14" in sent[0] and "BBB" not in sent[0]
+
+
+def test_the_same_break_with_no_shadow_row_is_a_different_miss(monkeypatch):
+    _o, day1, _sent, _s = _run(monkeypatch, [_row()], (_SHADOW,))
+    unpaired = _row(high=None, close=None, volume=None, normal=None, unpaired=True)
+    _o, day2, sent, _s = _run(monkeypatch, [unpaired], (_SHADOW,), said=_alerts(day1))
+    assert len(sent) == 1 and "ABC 12-14 has a flag-break row but no shadow row" in sent[0]
+    _o, _l, sent, _s = _run(monkeypatch, [unpaired], (_SHADOW,), said=_alerts(day2))
+    assert sent == []
+
+
+def test_one_tables_page_does_not_mute_the_other(monkeypatch):
+    _o, day1, _sent, _s = _run(monkeypatch, [_row()])
+    _o, _l, sent, _s = _run(monkeypatch, [_row(), _row("NEW")], (_BREAKS, _SHADOW), said=_alerts(day1))
+    lines = sent[0].splitlines()
+    assert "1 break not recorded: NEW 12-14" in next(x for x in lines if _BREAKS in x)
+    assert "2 breaks not recorded: ABC 12-14" in next(x for x in lines if _SHADOW in x)
+
+
+def test_one_tables_blindness_does_not_mute_the_other(monkeypatch):
+    _o, day1, _sent, _s = _run(monkeypatch, [_row(close=9.0, **_BLIND_ROW)])
+    assert [a["t"] for a in _alerts(day1)] == [_BREAKS]
+    _o, day2, sent, _s = _run(monkeypatch, [_row(close=9.0, **_BLIND_ROW)], (_BREAKS, _SHADOW), said=_alerts(day1))
+    assert len(sent) == 1 and _SHADOW in sent[0] and _BREAKS not in sent[0]
+    assert f"missed breaks could not be checked: {_BLIND_WHY}" in sent[0]
+    assert [a["t"] for a in _alerts(day2)] == [_SHADOW]
+
+
+def test_newly_blind_after_a_named_miss_pages_the_blindness_only(monkeypatch):
+    _o, day1, _sent, _s = _run(monkeypatch, [_row()])
+    _o, day2, sent, _s = _run(monkeypatch, [_row(**_BLIND_ROW)], said=_alerts(day1))
+    assert len(sent) == 1 and f"missed breaks could not be checked: {_BLIND_WHY}" in sent[0]
+    assert "ABC" not in sent[0]
+    assert json.loads(_alerts(day2)[0]["detail"])["misses"] == []
+    assert [m["ticker"] for m in _nightly(day2)[0]["misses"]] == ["ABC"]
+
+
+def test_a_miss_and_a_blindness_together_say_both(monkeypatch):
+    _o, day1, sent, _s = _run(monkeypatch, [_row(**_BLIND_ROW)])
+    assert ("1 break not recorded: ABC 12-14 closed 1.7% over its high on 1.8x normal volume; "
+            f"other missed breaks could not be checked: {_BLIND_WHY}") in sent[0]
+    # both are now announced; a new miss speaks without repeating the blindness, which keeps its own clock
+    _o, day2, sent, _s = _run(monkeypatch, [_row(**_BLIND_ROW), _row("NEW", **_BLIND_ROW)], said=_alerts(day1))
+    assert "1 break not recorded: NEW 12-14" in sent[0] and "could not be checked" not in sent[0]
+    assert json.loads(_alerts(day2)[0]["detail"])["blind"] is None and _nightly(day2)[0]["blind"] == _BLIND_WHY
+
+
+def test_many_old_misses_do_not_hide_a_new_one(monkeypatch):
+    old = [_row(f"T{i}") for i in range(7)]
+    _o, day1, _sent, _s = _run(monkeypatch, old)
+    _o, _l, sent, _s = _run(monkeypatch, old + [_row("ZNEW", date(2026, 12, 21))], said=_alerts(day1))
+    assert len(sent) == 1 and "1 break not recorded: ZNEW 12-21" in sent[0] and "more" not in sent[0]
+
+
+@pytest.mark.parametrize("detail", [
+    json.dumps({"kind": "cadence", "table": _BREAKS, "silence_days": 30}),   # as the 12-24 pages were written
+    None, "", "{not json", "[1, 2]", "7", json.dumps({"misses": "ABC"}), json.dumps({"misses": 3}),
+    json.dumps({"misses": [{"ticker": "ABC"}], "blind": "x"}), json.dumps({"misses": [{"ticker": [], "date": "d"}]}),
+])
+def test_an_old_style_or_malformed_alert_row_mutes_nothing(monkeypatch, detail):
+    bad = {"t": _BREAKS, "detail": detail}
+    out, _l, sent, _s = _run(monkeypatch, [_row(**_BLIND_ROW)], said=[bad])
+    assert len(sent) == 1 and "ABC 12-14" in sent[0] and _BLIND_WHY in sent[0] and out["errors"] == []
+    # and it does not lose the good row beside it
+    _o, good, _sent, _s = _run(monkeypatch, [_row()])
+    _o, _l, sent, _s = _run(monkeypatch, [_row(), _row("NEW")], said=[bad] + _alerts(good) + [bad])
+    assert "1 break not recorded: NEW 12-14" in sent[0]
+
+
+def test_a_failed_mute_read_still_announces(monkeypatch):
+    dark = (_LAST, [{"d": d} for d in _days_ending(_LAST, 8, 3)], None)
+    conn, _logged, sent = _wire(monkeypatch, per_table={_BREAKS: dark})
+    monkeypatch.setattr(hc, "_now_et", lambda: _NOW)
+    base, mute_sql = conn.fetch, []
+
+    async def _fetch(sql, *a):
+        if "newest_scan" in sql:
+            return [_row(**_BLIND_ROW)]
+        if "detector_liveness_alert" in sql:
+            mute_sql.append(sql)
+            raise RuntimeError("db down")
+        return await base(sql, *a)
+
+    conn.fetch = _fetch
+    assert asyncio.run(hc.run_detector_liveness_check())["spoke"] is True
+    assert len(sent) == 1 and "ABC 12-14" in sent[0] and _BLIND_WHY in sent[0]
+    # the mute reads what each alert SAID: without `detail` every row would mute nothing and page nightly
+    assert mute_sql[0].startswith("SELECT split_part(summary, ':', 1) AS t, detail FROM mi_audit_log ")
+
+
+def test_every_other_page_keeps_the_per_table_mute(monkeypatch):
+    """A never_fired flag table, and a table with no missed-break probe, are muted by the table name alone."""
+    dark = (_LAST, [{"d": d} for d in _days_ending(_LAST, 8, 3)], None)
+    ages = [{"d": _TODAY - timedelta(days=46), "detail": json.dumps([{"kind": "never_fired", "table": _BREAKS}])}]
+    for said, pages in (([], 1), ([{"t": _BREAKS, "detail": ""}, {"t": "mi_exit_path_shadow", "detail": None}], 0)):
+        _c, _l, sent = _wire(monkeypatch, per_table={_BREAKS: (None, [], None), "mi_exit_path_shadow": dark},
+                             history_rows=ages, dedupe_rows=said)
+        monkeypatch.setattr(hc, "_now_et", lambda: _NOW)
+        out = asyncio.run(hc.run_detector_liveness_check())
+        assert len(sent) == pages and len(out["flags"]) == 2
