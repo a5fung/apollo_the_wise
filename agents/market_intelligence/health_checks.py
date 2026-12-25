@@ -1901,9 +1901,9 @@ _DETECTOR_INPUT_PROBES: dict[str, str] = {
 # (kind "quiet_nothing_missed"). BLIND pages: read failed or empty, flag scan or daily prices > 5 days old, or
 # more than half of the flags with a next session have no usable price/volume. never_fired is unchanged.
 # Holiday nights (2026-12-24 bug fix): the break scan now skips them when it picks its list
-# (flag_detector.session_night_sql) and the nightly scan writes nothing on them. This pool does not filter them, so a
-# leftover holiday row (12-25-2026) wins over the prior session's for the same next session: it could page only if it
-# is a watchable flag the prior session's night did not have.
+# (flag_detector.session_night_sql) and the nightly scan writes nothing on them. This pool does not filter them: a
+# leftover 12-25-2026 row wins over 12-24's for the 12-28 session and has no close of its own to skip it by, so it
+# could page only if it is TIGHTENING/COILED/TRIGGERED with base_high > 0.
 _MISSED_BREAK_TABLES = ("mi_flag_breaks", "mi_htf_breakout_shadow")
 _MISSED_BREAK_VOLUME_MULT = 1.5
 _MISSED_BREAK_DEAD_INPUT_DAYS = 5

@@ -187,33 +187,41 @@ _MUST_CARRY = {("agents/market_intelligence/flag_detector.py", n) for n in INTRA
     ("agents/market_intelligence/friday_watchlist.py", "_fetch_flag")}
 
 
+def _picks_in(src: str) -> dict[str, list[str]]:
+    """owner -> latest-night picks in one module: a function, or a module constant keyed by its name."""
+    found: dict[str, list[str]] = {}
+
+    def walk(node, owner):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            owner = node.name
+        elif owner == "<module>" and isinstance(node, (ast.Assign, ast.AnnAssign)):
+            target = node.targets[0] if isinstance(node, ast.Assign) else node.target
+            owner = getattr(target, "id", owner)
+        if isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant):
+            return  # a docstring, not a query
+        if isinstance(node, ast.JoinedStr):
+            text = ast.get_source_segment(src, node)
+        elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+            text = node.value
+        else:
+            for child in ast.iter_child_nodes(node):
+                walk(child, owner)
+            return
+        for m in _LATEST_NIGHT.finditer(text):
+            # the exclusion must sit with THIS pick, not merely somewhere in the same statement
+            found.setdefault(owner, []).append(text[m.start():m.end() + 160])
+
+    walk(ast.parse(src), "<module>")
+    return found
+
+
 def _picks() -> dict[tuple[str, str], list[str]]:
-    found: dict[tuple[str, str], list[str]] = {}
+    found = {}
     for path in sorted((_ROOT / "agents").rglob("*.py")):
         src = path.read_text()
-        if "mi_flag_candidates" not in src:
-            continue
-        for fn in ast.walk(ast.parse(src)):
-            if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                continue
-            inside_fstring = {id(c) for n in ast.walk(fn) if isinstance(n, ast.JoinedStr) for c in ast.walk(n)
-                              if c is not n}
-            for node in ast.walk(fn):
-                if id(node) in inside_fstring:
-                    continue
-                if isinstance(node, ast.JoinedStr):
-                    text = ast.get_source_segment(src, node)
-                elif isinstance(node, ast.Constant) and isinstance(node.value, str):
-                    text = node.value
-                else:
-                    continue
-                doc = fn.body[0]
-                if isinstance(doc, ast.Expr) and doc.value is node:
-                    continue
-                for m in _LATEST_NIGHT.finditer(text):
-                    # the exclusion must sit with THIS pick, not merely somewhere in the same statement
-                    tail = text[m.start():m.end() + 160]
-                    found.setdefault((path.relative_to(_ROOT).as_posix(), fn.name), []).append(tail)
+        if "mi_flag_candidates" in src:
+            rel = path.relative_to(_ROOT).as_posix()
+            found.update({(rel, owner): tails for owner, tails in _picks_in(src).items()})
     return found
 
 
@@ -245,3 +253,8 @@ def test_a_holiday_with_no_flag_rows_does_not_page_the_drift_sweep(monkeypatch, 
         r["started_at"] = ran.replace(year=2026, month=12, day=20 - i)
     _wire(monkeypatch, runs)
     assert bool(_run()["drops"]) is flagged
+
+
+def test_the_gate_reads_module_level_sql():
+    module = 'NEW_SQL = "SELECT MAX(scan_date) FROM mi_flag_candidates WHERE scan_date < CURRENT_DATE"\n'
+    assert list(_picks_in(module)) == ["NEW_SQL"]
