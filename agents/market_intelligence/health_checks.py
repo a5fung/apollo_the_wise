@@ -1380,6 +1380,10 @@ async def run_row_count_drift_sweep() -> dict[str, Any]:
             if prev_sweep is not None and runs[0]["started_at"] <= prev_sweep:
                 continue                                          # no new run since the last sweep
             counts = [int(r["rows_written"]) for r in runs]      # newest first
+            # The flag scan writes nothing on a market holiday on purpose (flag_detector.run_flag_scan).
+            if (job_id == "flag_continuation_scan" and counts[0] == 0
+                    and not _is_trading_day(runs[0]["started_at"].astimezone(_ET).date())):
+                continue
             latest, history = counts[0], counts[1:1 + _ROWCOUNT_WINDOW]
             if len(history) < _ROWCOUNT_MIN_HISTORY:
                 continue                                          # thin history → cannot judge
@@ -1896,8 +1900,10 @@ _DETECTOR_INPUT_PROBES: dict[str, str] = {
 # must not page. Closes over on 1.0-1.5x with no row are "close calls": audit row only. Nothing missed -> quiet
 # (kind "quiet_nothing_missed"). BLIND pages: read failed or empty, flag scan or daily prices > 5 days old, or
 # more than half of the flags with a next session have no usable price/volume. never_fired is unchanged.
-# Known hole in the scan, not a dead writer: on the first session after a weekday market holiday the break scan
-# reads the holiday night's short list, so a break that day pages here truthfully.
+# Holiday nights (2026-12-24 bug fix): the break scan now skips them when it picks its list
+# (flag_detector.session_night_sql) and the nightly scan writes nothing on them. This pool does not filter them, so a
+# leftover holiday row (12-25-2026) wins over the prior session's for the same next session: it could page only if it
+# is a watchable flag the prior session's night did not have.
 _MISSED_BREAK_TABLES = ("mi_flag_breaks", "mi_htf_breakout_shadow")
 _MISSED_BREAK_VOLUME_MULT = 1.5
 _MISSED_BREAK_DEAD_INPUT_DAYS = 5

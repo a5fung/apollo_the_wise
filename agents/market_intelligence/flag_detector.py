@@ -36,7 +36,8 @@ import logging
 import math
 import os
 import re
-from datetime import date, datetime, time as _dt_time
+from datetime import date, datetime, time as _dt_time, timedelta
+from functools import lru_cache
 from statistics import median as _median_stat
 from typing import Any, Optional
 
@@ -1578,6 +1579,30 @@ def compute_flag_metrics(
     return base
 
 
+# ── "The latest flag night" skips market holidays (bug fix 2026-12-24) ──
+# The 17:25 scan also ran on weekday holidays and wrote a few junk rows (11-26: 2 rows, 0 flags), so on the next
+# session "the newest scan_date before today" was the holiday night and every intraday scan watched nothing. Each
+# such pick keeps its own date bound and adds `session_night_sql` with `recent_non_trading_days`.
+def recent_non_trading_days(today: date, days: int = 14) -> list[date]:
+    """Weekday market holidays from `today` back `days` days (empty on any stretch without one; weekends are not
+    listed, so they behave as before). Fail-open like the calendar: unreadable = nothing excluded."""
+    return list(_closed_weekdays(today, days))
+
+
+@lru_cache(maxsize=4)
+def _closed_weekdays(today: date, days: int) -> tuple[date, ...]:
+    """Cached per day (a fail-open answer too): the calendar logs on every call and the scans run every 5 min."""
+    from agents.market_intelligence.trading_calendar import get_market_status
+
+    back = (today - timedelta(days=n) for n in range(days + 1))
+    return tuple(d for d in back if d.weekday() < 5 and not get_market_status(d).is_trading_day)
+
+
+def session_night_sql(param: int) -> str:
+    """The shared exclusion; bind `recent_non_trading_days(...)` - a list, never None - as ${param}."""
+    return f"AND NOT (scan_date = ANY(${param}::date[]))"
+
+
 async def run_flag_scan(scan_date: date) -> dict[str, list[dict]]:
     """Daily flag-continuation scan: SQL pre-filter → per-ticker compute →
     persist all rows. Mirrors `parabolic_detector.run_parabolic_scan` —
@@ -1588,6 +1613,17 @@ async def run_flag_scan(scan_date: date) -> dict[str, list[dict]]:
     Daily digest summarizes the rest.
     """
     from agents.market_intelligence import db
+    from agents.market_intelligence.trading_calendar import get_market_status
+
+    by_stage: dict[str, list[dict]] = {
+        "TRIGGERED": [], "COILED": [], "TIGHTENING": [],
+        "WATCH": [], "INVALIDATED": [], "unqualified": [],
+    }
+    # The cron is mon-fri, holidays included: a closed day has no bars to scan (and fails open if unreadable).
+    status = get_market_status(scan_date)
+    if not status.is_trading_day:
+        logger.info(f"flag_scan {scan_date}: no scan, {status.reason}")
+        return by_stage
 
     # ⚠ NO STRATEGY GATE HERE — removed 2026-08-03 after it silently starved the detector.
     #
@@ -1613,10 +1649,6 @@ async def run_flag_scan(scan_date: date) -> dict[str, list[dict]]:
     # threaded into metrics via `universe_sources_map`.
     universe_sources_map = await db.get_flag_universe(scan_date)
     universe = list(universe_sources_map.keys())
-    by_stage: dict[str, list[dict]] = {
-        "TRIGGERED": [], "COILED": [], "TIGHTENING": [],
-        "WATCH": [], "INVALIDATED": [], "unqualified": [],
-    }
     if not universe:
         logger.info(f"flag_scan {scan_date}: empty universe")
         return by_stage
@@ -2708,8 +2740,8 @@ _INTRADAY_BREAK_OPENING_WINDOW_MIN = 30      # apply opening guard for first 30 
 async def run_intraday_flag_break_scan(scan_time):
     """Intraday range-break detection on TIGHTENING/COILED/TRIGGERED tickers.
 
-    Reads the most-recent flag-classification (MAX(scan_date) WHERE
-    scan_date < CURRENT_DATE — trading-session-aware), filters to
+    Reads the most-recent flag-classification (MAX(scan_date) before today,
+    market holidays excluded by `session_night_sql`), filters to
     stage IN (TIGHTENING, COILED, TRIGGERED). For each candidate
     ticker, checks if current price > base_high AND volume-pace
     projection clears ADV (with opening-30min raw-volume floor to
@@ -2724,7 +2756,7 @@ async def run_intraday_flag_break_scan(scan_time):
         int: count of new breaks inserted this scan
     """
     from agents.market_intelligence import db
-    from agents.market_intelligence.collector import get_snapshot_all
+    from agents.market_intelligence.collector import et_today, get_snapshot_all
 
     # Time gate (the cron is */5; we don't want pre-9:35 or post-3:55)
     if not (_dt_time(9, 35) <= scan_time.time() <= _dt_time(15, 55)):
@@ -2737,8 +2769,8 @@ async def run_intraday_flag_break_scan(scan_time):
     pool = await db.get_pool()
     async with pool.acquire() as conn:
         # 1. Load latest pre-today flag classification for TIGHTENING/COILED/TRIGGERED.
-        # MAX(scan_date) WHERE < CURRENT_DATE handles Memorial Day Monday correctly
-        # (Tuesday morning reads Friday's scan, not Monday calendar-day).
+        # MAX(scan_date) < CURRENT_DATE does not by itself skip a holiday (the scan used to write junk rows on
+        # one): `session_night_sql` does, so the morning after Memorial Day reads Friday's scan.
         # Idempotency guard (#145, 2026-05-28): exclude candidates whose prior
         # bar already closed above base_high. ADTN/IREN 2026-05-27 broke from
         # TIGHTENING with no intervening COILED stage; flag_detector's TRIGGERED
@@ -2750,10 +2782,11 @@ async def run_intraday_flag_break_scan(scan_time):
         # false-fires. Per user principle 2026-05-28: "if it breaks the range,
         # it's a flag break" — a break already realized yesterday isn't a
         # fresh break today.
-        candidates = await conn.fetch("""
+        candidates = await conn.fetch(f"""
             WITH latest AS (
                 SELECT MAX(scan_date) AS d FROM mi_flag_candidates
                 WHERE scan_date < CURRENT_DATE
+                  {session_night_sql(1)}
             )
             SELECT DISTINCT ON (c.ticker)
                    c.ticker, c.scan_date, c.stage, c.base_high, c.base_low, c.base_age,
@@ -2769,7 +2802,7 @@ async def run_intraday_flag_break_scan(scan_time):
               AND c.base_high > 0
               AND (dc.close IS NULL OR dc.close <= c.base_high)
             ORDER BY c.ticker, c.scan_date DESC
-        """)
+        """, recent_non_trading_days(et_today()))
         if not candidates:
             return 0
 
@@ -3065,8 +3098,8 @@ def is_undercut_rally(
 async def run_intraday_support_test_scan(scan_time):
     """Intraday support-test detection on TIGHTENING/COILED/TRIGGERED tickers.
 
-    Reads the most-recent flag-classification (MAX(scan_date) WHERE
-    scan_date < CURRENT_DATE — trading-session-aware), filters to
+    Reads the most-recent flag-classification (MAX(scan_date) before today,
+    market holidays excluded by `session_night_sql`), filters to
     stage IN (TIGHTENING, COILED, TRIGGERED). For each candidate
     ticker, evaluates whether the day's intraday low tested base_low
     AND price has bounced back above it. NO volume gate (per Morales
@@ -3087,7 +3120,7 @@ async def run_intraday_support_test_scan(scan_time):
         int: count of new support tests inserted this scan
     """
     from agents.market_intelligence import db
-    from agents.market_intelligence.collector import get_snapshot_all
+    from agents.market_intelligence.collector import et_today, get_snapshot_all
 
     if not (_dt_time(9, 35) <= scan_time.time() <= _dt_time(15, 55)):
         return 0
@@ -3099,10 +3132,11 @@ async def run_intraday_support_test_scan(scan_time):
     pool = await db.get_pool()
     async with pool.acquire() as conn:
         # Idempotency guard (#145, 2026-05-28) — see flag-break loader for context.
-        candidates = await conn.fetch("""
+        candidates = await conn.fetch(f"""
             WITH latest AS (
                 SELECT MAX(scan_date) AS d FROM mi_flag_candidates
                 WHERE scan_date < CURRENT_DATE
+                  {session_night_sql(1)}
             )
             SELECT DISTINCT ON (c.ticker)
                    c.ticker, c.scan_date, c.stage, c.base_high, c.base_low, c.base_age
@@ -3116,7 +3150,7 @@ async def run_intraday_support_test_scan(scan_time):
               AND c.base_low > 0
               AND (c.base_high IS NULL OR dc.close IS NULL OR dc.close <= c.base_high)
             ORDER BY c.ticker, c.scan_date DESC
-        """)
+        """, recent_non_trading_days(et_today()))
         if not candidates:
             return 0
 
@@ -3341,7 +3375,7 @@ async def run_intraday_undercut_rally_scan(scan_time):
         int: count of new U&Rs inserted this scan
     """
     from agents.market_intelligence import db
-    from agents.market_intelligence.collector import get_snapshot_all
+    from agents.market_intelligence.collector import et_today, get_snapshot_all
 
     if not (_dt_time(9, 35) <= scan_time.time() <= _dt_time(15, 55)):
         return 0
@@ -3357,6 +3391,7 @@ async def run_intraday_undercut_rally_scan(scan_time):
             WITH latest AS (
                 SELECT MAX(scan_date) AS d FROM mi_flag_candidates
                 WHERE scan_date < CURRENT_DATE
+                  {session_night_sql(1)}
             )
             SELECT DISTINCT ON (c.ticker)
                    c.ticker, c.scan_date, c.stage, c.base_high, c.base_low, c.base_age
@@ -3368,7 +3403,7 @@ async def run_intraday_undercut_rally_scan(scan_time):
               AND {UNDERCUT_POOL_WHERE.format(a="c.")}
               AND (c.base_high IS NULL OR dc.close IS NULL OR dc.close <= c.base_high)
             ORDER BY c.ticker, c.scan_date DESC
-        """)
+        """, recent_non_trading_days(et_today()))
         if not candidates:
             return 0
 
@@ -3545,8 +3580,8 @@ _MA_PULLBACK_VOL_CEIL_PCT      = 100.0 # full-day projected pace must be ≤ 100
 async def run_intraday_ma_pullback_scan(scan_time):
     """Intraday MA-pullback detection on TIGHTENING/COILED/TRIGGERED tickers.
 
-    Reads the most-recent flag-classification (MAX(scan_date) WHERE
-    scan_date < CURRENT_DATE), filters to stage IN (TIGHTENING, COILED,
+    Reads the most-recent flag-classification (MAX(scan_date) before today,
+    market holidays excluded by `session_night_sql`), filters to stage IN (TIGHTENING, COILED,
     TRIGGERED) with non-null sma_10/sma_20. For each candidate ticker,
     evaluates whether the day's intraday low tested SMA10 or SMA20
     (preferring SMA10 if both fire), AND price has bounced back above
@@ -3559,7 +3594,7 @@ async def run_intraday_ma_pullback_scan(scan_time):
         int: count of new MA pullbacks inserted this scan
     """
     from agents.market_intelligence import db
-    from agents.market_intelligence.collector import get_snapshot_all
+    from agents.market_intelligence.collector import et_today, get_snapshot_all
 
     if not (_dt_time(9, 35) <= scan_time.time() <= _dt_time(15, 55)):
         return 0
@@ -3572,10 +3607,11 @@ async def run_intraday_ma_pullback_scan(scan_time):
     async with pool.acquire() as conn:
         # Universe: at least one of sma_10 / sma_20 populated.
         # Idempotency guard (#145, 2026-05-28) — see flag-break loader for context.
-        candidates = await conn.fetch("""
+        candidates = await conn.fetch(f"""
             WITH latest AS (
                 SELECT MAX(scan_date) AS d FROM mi_flag_candidates
                 WHERE scan_date < CURRENT_DATE
+                  {session_night_sql(1)}
             )
             SELECT DISTINCT ON (c.ticker)
                    c.ticker, c.scan_date, c.stage,
@@ -3590,7 +3626,7 @@ async def run_intraday_ma_pullback_scan(scan_time):
               AND c.base_high IS NOT NULL AND c.base_high > 0
               AND (dc.close IS NULL OR dc.close <= c.base_high)
             ORDER BY c.ticker, c.scan_date DESC
-        """)
+        """, recent_non_trading_days(et_today()))
         if not candidates:
             return 0
 
@@ -3920,7 +3956,7 @@ async def run_intraday_low_vol_rest_scan(scan_time):
     calm — see evaluate_low_vol_rest. Returns count of new rests inserted.
     """
     from agents.market_intelligence import db
-    from agents.market_intelligence.collector import get_snapshot_all
+    from agents.market_intelligence.collector import et_today, get_snapshot_all
 
     if not (_dt_time(9, 35) <= scan_time.time() <= _dt_time(15, 55)):
         return 0
@@ -3930,10 +3966,11 @@ async def run_intraday_low_vol_rest_scan(scan_time):
 
     pool = await db.get_pool()
     async with pool.acquire() as conn:
-        candidates = await conn.fetch("""
+        candidates = await conn.fetch(f"""
             WITH latest AS (
                 SELECT MAX(scan_date) AS d FROM mi_flag_candidates
                 WHERE scan_date < CURRENT_DATE
+                  {session_night_sql(1)}
             )
             SELECT DISTINCT ON (c.ticker)
                    c.ticker, c.scan_date, c.stage, c.base_high, c.base_low, c.base_age
@@ -3943,7 +3980,7 @@ async def run_intraday_low_vol_rest_scan(scan_time):
               AND c.base_low IS NOT NULL AND c.base_low > 0
               AND c.base_high IS NOT NULL AND c.base_high > 0
             ORDER BY c.ticker, c.scan_date DESC
-        """)
+        """, recent_non_trading_days(et_today()))
         if not candidates:
             return 0
         watchlist = {r["ticker"]: dict(r) for r in candidates}
@@ -4177,28 +4214,29 @@ async def get_flag_watchlist(scan_date=None):
     """Return current TIGHTENING/COILED watchlist with entry-technique
     annotations per ticker.
 
-    Reads MAX(scan_date) WHERE < CURRENT_DATE from mi_flag_candidates
-    (trading-session-aware per ADR 0004 Gemini contract). Calls
+    Reads MAX(scan_date) WHERE < CURRENT_DATE from mi_flag_candidates, market
+    holidays excluded (`session_night_sql`; trading-session-aware per ADR 0004). Calls
     get_snapshot_all() for live prices. Computes annotations via
     compute_entry_technique_annotations.
 
     Args:
         scan_date: optional override; defaults to latest pre-today
-                   scan_date in mi_flag_candidates
+                   session scan_date in mi_flag_candidates
 
     Returns:
         list[dict] — one per watchlist ticker, with annotations list
     """
     from agents.market_intelligence import db
-    from agents.market_intelligence.collector import get_snapshot_all
+    from agents.market_intelligence.collector import et_today, get_snapshot_all
 
     pool = await db.get_pool()
     async with pool.acquire() as conn:
         if scan_date is None:
-            scan_date = await conn.fetchval("""
+            scan_date = await conn.fetchval(f"""
                 SELECT MAX(scan_date) FROM mi_flag_candidates
                 WHERE scan_date < CURRENT_DATE
-            """)
+                  {session_night_sql(1)}
+            """, recent_non_trading_days(et_today()))
         if not scan_date:
             return []
 

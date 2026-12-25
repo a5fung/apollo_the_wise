@@ -187,6 +187,10 @@ none of these read the `mi_strategies` registry row or `anticipation.py`.
 
 ## Change log (newest first)
 
+### 2026-12-24 — BUG FIX: the intraday scans no longer read a market holiday's junk night (no criterion moved)
+
+Full entry: `docs/setups/htf.md` change log 2026-12-24. Status: built, not deployed.
+
 ### 2026-10-16 — The board remembers a flag the night it breaks out: `post_breakout_from` + `days_since_breakout` (#697 item 4, telemetry only)
 
 **Full entry (trigger / evidence / reversion / EXPECT / WOULD-FAIL-IF / DONE-WHEN / deploy scope): `docs/setups/htf.md` change log 2026-10-16, definition in "The post-breakout state".** When a name closes above the pole top of a formed flag the pivot re-anchors on the breakout bar and the next rows read a bare `base_age_0` — the board forgot the flag (CDNA 08-26, MRNA 09-23). Two nullable columns now say which flag it broke out of and how many sessions ago (`/flags TICKER`: `broke out of the 08-19 flag 1 session ago`), for 25 sessions after the breakout. **Rule unchanged, telemetry only:** no stage, threshold, window, hysteresis, licence or universe-carry rule moved — the shipped detector replayed on `main` and on the branch over 7,586 ticker-days is byte-identical in every other field. Reversion-flag: NEW.
