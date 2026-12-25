@@ -189,7 +189,7 @@ none of these read the `mi_strategies` registry row or `anticipation.py`.
 
 ### 2026-12-24 — BUG FIX: the intraday scans no longer read a market holiday's junk night (no criterion moved)
 
-Full entry: `docs/setups/htf.md` change log 2026-12-24. Status: built, not deployed.
+Full entry: `docs/setups/htf.md` change log 2026-12-24. Status: deployed 2026-12-25 07:27 ET (market-agent, prod `b88e56ae`).
 
 ### 2026-10-16 — The board remembers a flag the night it breaks out: `post_breakout_from` + `days_since_breakout` (#697 item 4, telemetry only)
 
