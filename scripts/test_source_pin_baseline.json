@@ -86,6 +86,7 @@
     "tests/test_exposure_family_452.py": 1,
     "tests/test_f22_breakeven_monotonic.py": 3,
     "tests/test_flag_detector_not_strategy_gated.py": 1,
+    "tests/test_flag_holiday_night.py": 1,
     "tests/test_forward_alert_path_persist_2026_08_18.py": 3,
     "tests/test_fundamentals.py": 2,
     "tests/test_gap_near_miss_replay.py": 4,
@@ -161,6 +162,6 @@
     "tests/test_yoy_prior_year_fallback.py": 2,
     "tests/test_yoy_writeback_and_window.py": 11
   },
-  "total": 448,
+  "total": 449,
   "unescaped": 355
 }

@@ -171,9 +171,12 @@ def test_the_scan_still_runs_on_a_half_day(monkeypatch):
 
 # ── gate: every "latest flag night" pick in agents/ carries the shared exclusion ──────────────
 
+_PARENS = r"\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)"  # a balanced (...) group, three deep
 _LATEST_NIGHT = re.compile(
-    r"MAX\s*\(\s*(?:\w+\.)?scan_date\s*\)(?:\s+AS\s+\w+)?\s+FROM\s+mi_flag_candidates"
-    r"|FROM\s+mi_flag_candidates\b[^;()]*?ORDER\s+BY\s+(?:\w+\.)?scan_date\s+DESC\s+LIMIT\s+1\b",
+    # MAX(scan_date), whatever else is selected beside it, up to the next FROM
+    r"MAX\s*\(\s*(?:\w+\.)?scan_date\s*\)(?:(?!\bFROM\b)[^;])*?\bFROM\s+mi_flag_candidates\b"
+    # newest row first; parentheses in the WHERE are allowed, an unmatched ")" (subquery end) is not
+    r"|FROM\s+mi_flag_candidates\b(?:[^;()]|" + _PARENS + r")*?ORDER\s+BY\s+(?:\w+\.)?scan_date\s+DESC\s+LIMIT\s+1\b",
     re.I,
 )
 # (file, function) -> why this pick may see a holiday night
@@ -200,7 +203,9 @@ def _picks_in(src: str) -> dict[str, list[str]]:
         if isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant):
             return  # a docstring, not a query
         if isinstance(node, ast.JoinedStr):
-            text = ast.get_source_segment(src, node)
+            # the SQL as written, not the source segment: f"..." f"..." would leave quotes mid-statement
+            text = "".join(v.value if isinstance(v, ast.Constant) else
+                           "{" + ast.get_source_segment(src, v.value) + "}" for v in node.values)
         elif isinstance(node, ast.Constant) and isinstance(node.value, str):
             text = node.value
         else:
@@ -258,3 +263,13 @@ def test_a_holiday_with_no_flag_rows_does_not_page_the_drift_sweep(monkeypatch, 
 def test_the_gate_reads_module_level_sql():
     module = 'NEW_SQL = "SELECT MAX(scan_date) FROM mi_flag_candidates WHERE scan_date < CURRENT_DATE"\n'
     assert list(_picks_in(module)) == ["NEW_SQL"]
+
+
+@pytest.mark.parametrize("module", [
+    'def f():\n    q = (f"SELECT MAX(scan_date) " f"FROM mi_flag_candidates WHERE {x}")\n',
+    'def f():\n    q = "SELECT MAX(scan_date) AS d, COUNT(*) AS n FROM mi_flag_candidates"\n',
+    'def f():\n    q = ("SELECT scan_date FROM mi_flag_candidates WHERE stage IN (\'COILED\') "\n'
+    '         "ORDER BY scan_date DESC LIMIT 1")\n',
+], ids=["joined-fstrings", "max-beside-other-columns", "order-by-with-parens"])
+def test_the_gate_reads_other_pick_shapes(module):
+    assert list(_picks_in(module)) == ["f"]
