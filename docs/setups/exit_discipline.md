@@ -392,6 +392,24 @@ what any live position does.
 
 ## Change log (newest first)
 
+### 2026-12-26 — the before-the-close scan stands down on a market holiday (BUG FIX in the job's TIMING — no exit rule, level, share count, target or safeguard changed; merged, not deployed)
+
+**Classification** (CHANGE_PROCESS): BUG FIX, the rest of the 2026-11-30 one below. No criterion or threshold moved,
+so no N≥10 backtest applies. **Single case:** Fri 2026-12-25.
+
+**Trigger**: `trading_calendar.session_close_time` falls back to 16:00 on a day with no session, so 15:45 ET on
+Christmas read as "15 minutes before the close" and the scan ran. It sold nothing: each open trade's one-day bar
+request was refused by Polygon (403), and a trade with no bar for the day is skipped. The refusals paged as a
+"POLYGON DATA-API FAILURE".
+
+**Change**: `_partial_exit_scan_due` returns `market_closed` on a non-trading day (`get_market_status`, which fails open
+to "trading day"): one log line, no page. `collector.get_index_history` returns `[]` without a request when the range
+holds no NYSE session (fails open to requesting). The 16:45 update still runs on a holiday and still skips each trade
+for want of a bar, now without the page. Regular and half days are unchanged (29,892 session-day clock points compared).
+
+**Deploy**: `execution` && `market-agent`, his OK pending; next exposure Fri 2027-01-01. **Tests**:
+`tests/test_closed_day_polygon_1226.py`.
+
 ### 2026-11-30 — the before-the-close scan (`partial_exit_scan`) runs before the REAL close: 12:45 ET on a half day, 15:45 ET otherwise (BUG FIX in the job's TIMING — no exit rule, stall-cut rule, level, share count, target or safeguard changed; built on a branch, not deployed)
 
 **Classification** (CHANGE_PROCESS): BUG FIX — restores the intended timing ("DURING market hours", #361). No
