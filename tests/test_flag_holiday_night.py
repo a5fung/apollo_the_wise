@@ -270,6 +270,8 @@ def test_the_gate_reads_module_level_sql():
     'def f():\n    q = "SELECT MAX(scan_date) AS d, COUNT(*) AS n FROM mi_flag_candidates"\n',
     'def f():\n    q = ("SELECT scan_date FROM mi_flag_candidates WHERE stage IN (\'COILED\') "\n'
     '         "ORDER BY scan_date DESC LIMIT 1")\n',
-], ids=["joined-fstrings", "max-beside-other-columns", "order-by-with-parens"])
+    # only the rebuilt text matches this one: on the source segment the quote seam splits the table from FROM
+    'def f():\n    q = (f"SELECT MAX(scan_date) FROM " f"mi_flag_candidates WHERE {x}")\n',
+], ids=["joined-fstrings", "max-beside-other-columns", "order-by-with-parens", "fstring-split-before-table"])
 def test_the_gate_reads_other_pick_shapes(module):
     assert list(_picks_in(module)) == ["f"]
