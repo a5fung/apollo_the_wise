@@ -521,7 +521,7 @@ all 2,397 names, 5 of the 10 extras in the 60-session scope window on the live b
   **What**: `health_checks.py` only. (1) The check also pages when no flag has been marked watchable (those three stages, `base_high > 0`) for more than 45 days, the existing `_DETECTOR_LIVENESS_ABSOLUTE_FALLBACK_DAYS`; no new number. (2) For these two tables the weekly mute is per break (ticker, date, kind of miss) and per "could not be checked"; a page names only what was not yet announced and says both when both apply. The nightly audit row keeps the full lists. Every other table is muted as before.
   **Anticipated effect**: no page on an ordinary quiet stretch; a new miss pages the night it is found, whatever was paged that week.
   **Reversion-flag**: NEW.
-  **Status**: built, not deployed. Deploy scope `market-agent`.
+  **Status**: deployed 2026-12-25 09:15 ET (market-agent, prod `1532a4b0`).
 - **2026-12-24 — BUG FIX: a weekday market holiday no longer becomes "the latest flag night". NOT a detection-criterion change: no stage, threshold, guard, volume rule or order path moved (one health-check page is narrowed, item 3).**
   **Trigger**: the 17:25 ET scan is a mon-fri cron, so it also ran on holidays and wrote a few junk rows (11-26 Thanksgiving: 2 rows, 0 flags, against ~500 on a session). The five intraday scans pick `MAX(scan_date) < CURRENT_DATE`, so the next session read the holiday night and watched nothing, while their docstrings said the pick was trading-session-aware.
   **Evidence**: `scripts/probes/_verify_1225/quiet_flags.out` (flags per night since 11-20); `tests/test_flag_holiday_night.py` (flags 12-24, junk 12-25, today 12-28 → the 12-24 list); the real SQL run on a local Postgres 16.
