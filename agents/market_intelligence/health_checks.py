@@ -1864,7 +1864,8 @@ _DETECTOR_LIVENESS_TABLES: tuple[tuple[str, str, str, str | None], ...] = (
 # Every number comes from SQL (history = the input table's own start .. the output's last write).
 # Probe param $1 = the output table's last write; it returns ONE row (since_rows, hist_rows, outputs).
 # It mirrors the scan's pool query MINUS the per-ticker daily-close join: it can over-count input
-# (-> page, the safe side), never under-count it. A table with NO probe is unchanged.
+# (-> page, the safe side), never under-count it. A table with NO probe is unchanged
+# here (the two flag-break tables have their own MISSED-BREAK probe, block below).
 # Siblings checked: support_test / ma_pullback share the flag-candidate input but their tables
 # (mi_flag_support_tests / mi_flag_ma_pullbacks) are NOT in the registry above - nothing to probe.
 # 3 = Poisson: with expected >= 3 a WORKING detector writes nothing with P = e^-3 ~ 5%, so a silence
@@ -1990,7 +1991,7 @@ def _missed_break_verdict(rows, today) -> dict[str, Any]:
     with_session = judged + unusable
     if not blind and unusable * 2 > with_session:
         blind = f"no usable daily price or volume for {unusable} of {with_session} flags"
-    return {"misses": list(misses.values()), "close_calls": close_calls, "flags_judged": judged,
+    return {"misses": sorted(misses.values(), key=lambda m: (m["date"], m["ticker"])), "close_calls": close_calls, "flags_judged": judged,
             "blind": blind}
 
 

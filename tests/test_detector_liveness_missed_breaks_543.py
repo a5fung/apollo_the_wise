@@ -143,6 +143,31 @@ def test_long_list_is_capped_and_counts_the_rest():
     assert line.endswith("; and 2 more")
 
 
+def test_names_are_listed_oldest_first():
+    rows = [_row("B", date(2026, 12, 15)), _row("Z", date(2026, 12, 14)), _row("A", date(2026, 12, 15))]
+    assert [m["ticker"] for m in hc._missed_break_verdict(rows, _TODAY)["misses"]] == ["Z", "A", "B"]
+
+
+def test_never_fired_skips_the_probe_and_keeps_its_page(monkeypatch):
+    """No last write = no $1: probing would read an empty pool as quiet and drop the grace history."""
+    conn, _logged, sent = _wire(monkeypatch, per_table={_BREAKS: (None, [], None)},
+                                history_rows=[{"d": _TODAY - timedelta(days=46), "detail": json.dumps(
+                                    [{"kind": "never_fired", "table": _BREAKS}])}])
+    monkeypatch.setattr(hc, "_now_et", lambda: _NOW)
+    base, seen = conn.fetch, []
+
+    async def _fetch(sql, *a):
+        if "newest_scan" not in sql:
+            return await base(sql, *a)
+        seen.append(a)
+        return [_row(ticker=None, session=None)]
+
+    conn.fetch = _fetch
+    out = asyncio.run(hc.run_detector_liveness_check())
+    assert seen == [] and out["quiet"] == []
+    assert len(sent) == 1 and "flag breaks (mi_flag_breaks): 0 rows ever" in sent[0]
+
+
 def test_shadow_missing_while_the_break_row_exists_pages(monkeypatch):
     rows = [_row(recorded=False, close=9.0),
             _row(high=None, close=None, volume=None, normal=None, scan_close=None, unpaired=True)]
