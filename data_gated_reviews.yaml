@@ -224,7 +224,7 @@ reviews:
       SELECT COUNT(DISTINCT scan_date) FROM mi_breakout_v1_list
       WHERE scan_date > DATE '2026-12-18' AND grade IS NOT NULL
     threshold: 4
-    earliest_review_date: 2026-12-26
+    earliest_review_date: 2027-01-02  # his 2026-12-26 (KST) words: "skip brekaout list until after new year"; sheet 5 then draws from every list night after 12-18
     discriminates_on: [mi_breakout_v1_list.scan_date, mi_breakout_v1_list.grade]
     action_when_ready: |
       Draw the next sheet from the list nights since the last sheet's week (README rule, new folder
