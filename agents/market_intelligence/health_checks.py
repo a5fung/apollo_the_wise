@@ -1864,7 +1864,8 @@ _DETECTOR_LIVENESS_TABLES: tuple[tuple[str, str, str, str | None], ...] = (
 # Every number comes from SQL (history = the input table's own start .. the output's last write).
 # Probe param $1 = the output table's last write; it returns ONE row (since_rows, hist_rows, outputs).
 # It mirrors the scan's pool query MINUS the per-ticker daily-close join: it can over-count input
-# (-> page, the safe side), never under-count it. A table with NO probe is unchanged.
+# (-> page, the safe side), never under-count it. A table with NO probe is unchanged
+# here (the two flag-break tables have their own MISSED-BREAK probe, block below).
 # Siblings checked: support_test / ma_pullback share the flag-candidate input but their tables
 # (mi_flag_support_tests / mi_flag_ma_pullbacks) are NOT in the registry above - nothing to probe.
 # 3 = Poisson: with expected >= 3 a WORKING detector writes nothing with P = e^-3 ~ 5%, so a silence
@@ -1884,6 +1885,125 @@ _DETECTOR_INPUT_PROBES: dict[str, str] = {
         "(SELECT MIN(scan_date) FROM mi_flag_candidates)) AS outputs"
     ),
 }
+# MISSED-BREAK PROBE (2026-12-24, operator "yes": fire on missed breaks, not quiet weeks). On 12-24 flag breaks
+# and the HTF breakout shadow read 30d silent while the scan had run all 22 sessions and missed nothing - the
+# market was quiet. So a cadence/sparse silence on these two tables pages only for a CLEAR MISS: a flag in the
+# scan's own pool (TIGHTENING/COILED/TRIGGERED, base_high > 0, not already closed over it on the scan date) whose
+# NEXT session closed over base_high on >= 1.5x normal volume (median of the last 20 volumes, 40 days) with no row
+# for that ticker and date. For the shadow, also a mi_flag_breaks row with no shadow row (written together).
+# 1.5 is measured (scripts/probes/_verify_1225/break_share.out, 5,090 ticker-days): a day ending 1.0-1.1x normal
+# had reached normal pace by the scan's last look 2% of the time, 1.5-1.75x 88%, 1.75x+ 95%+. LFTO 12-14 (1.07x)
+# must not page. Closes over on 1.0-1.5x with no row are "close calls": audit row only. Nothing missed -> quiet
+# (kind "quiet_nothing_missed"). BLIND pages: read failed or empty, flag scan or daily prices > 5 days old, or
+# more than half of the flags with a next session have no usable price/volume. never_fired is unchanged.
+# Known hole in the scan, not a dead writer: on the first session after a weekday market holiday the break scan
+# reads the holiday night's short list, so a break that day pages here truthfully.
+_MISSED_BREAK_TABLES = ("mi_flag_breaks", "mi_htf_breakout_shadow")
+_MISSED_BREAK_VOLUME_MULT = 1.5
+_MISSED_BREAK_DEAD_INPUT_DAYS = 5
+_MISSED_BREAK_NAMES_SHOWN = 5
+
+
+def _missed_break_sql(table: str) -> str:
+    """Read-only, $1 = `table`'s last write. One row per pool flag (stage list = the break scan's, pinned by
+    test), hung off a one-row freshness read so an empty pool still reports whether the inputs are alive."""
+    unpaired = ""
+    if table == "mi_htf_breakout_shadow":
+        # $1 is the shadow's own newest break_date, so a break row after it has no shadow row by construction.
+        unpaired = """
+            UNION ALL
+            SELECT b.ticker, b.break_date, NULL, NULL, NULL, NULL, NULL, FALSE, TRUE
+            FROM mi_flag_breaks b
+            WHERE b.break_date > $1"""
+    return f"""
+        WITH pool AS (
+            SELECT c.ticker, c.scan_date, c.base_high, dc.close AS scan_close,
+                   (SELECT MIN(trade_date) FROM mi_daily_closes WHERE trade_date > c.scan_date) AS session
+            FROM mi_flag_candidates c
+            LEFT JOIN mi_daily_closes dc ON dc.ticker = c.ticker AND dc.trade_date = c.scan_date
+            WHERE c.scan_date >= $1
+              AND c.stage IN ('TIGHTENING', 'COILED', 'TRIGGERED')
+              AND c.base_high > 0
+        ),
+        flags AS (
+            SELECT DISTINCT ON (ticker, session) ticker, session, base_high, scan_close
+            FROM pool ORDER BY ticker, session, scan_date DESC
+        ),
+        found AS (
+            SELECT f.ticker, f.session, f.base_high, f.scan_close, d.close, d.volume,
+                   (SELECT PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY v.volume) FROM (
+                        SELECT volume FROM mi_daily_closes x
+                        WHERE x.ticker = f.ticker AND x.trade_date < f.session
+                          AND x.trade_date >= f.session - 40 AND x.volume > 0
+                        ORDER BY x.trade_date DESC LIMIT 20) v) AS normal,
+                   EXISTS (SELECT 1 FROM {table} t
+                           WHERE t.ticker = f.ticker AND t.break_date = f.session) AS recorded,
+                   FALSE AS unpaired
+            FROM flags f
+            LEFT JOIN mi_daily_closes d ON d.ticker = f.ticker AND d.trade_date = f.session{unpaired}
+        )
+        SELECT m.newest_scan, m.newest_close, found.*
+        FROM (SELECT (SELECT MAX(scan_date) FROM mi_flag_candidates) AS newest_scan,
+                     (SELECT MAX(trade_date) FROM mi_daily_closes) AS newest_close) m
+        LEFT JOIN found ON TRUE
+    """
+
+
+def _missed_break_verdict(rows, today) -> dict[str, Any]:
+    """Pure: probe rows -> {"misses", "close_calls", "flags_judged", "blind"}. `blind` is the plain-words
+    reason the check cannot vouch for quiet, else None. Raises on an unusable result (caller pages)."""
+    if not rows:
+        raise ValueError("missed-break probe returned no rows")
+    misses: dict[tuple, dict] = {}
+    close_calls: list[dict] = []
+    judged = unusable = 0
+    for r in rows:
+        if r["ticker"] is None or r["session"] is None:
+            continue  # empty pool, or a flag whose next session has not happened
+        name = {"ticker": r["ticker"], "date": r["session"].isoformat()}
+        key = (r["ticker"], r["session"])
+        if r["unpaired"]:
+            misses[key] = {**name, "no_shadow_row": True}
+            continue
+        high = float(r["base_high"])
+        if r["scan_close"] is not None and r["scan_close"] > high:
+            continue  # already broken on the scan date: the scan does not watch it
+        if r["close"] is None or not r["volume"] or not r["normal"]:
+            unusable += 1
+            continue
+        judged += 1
+        ratio = float(r["volume"]) / float(r["normal"])
+        if r["recorded"] or r["close"] <= high or ratio < 1.0:
+            continue
+        hit = {**name, "pct_over": (float(r["close"]) / high - 1.0) * 100.0, "volume_x": ratio}
+        if ratio >= _MISSED_BREAK_VOLUME_MULT:
+            misses.setdefault(key, hit)
+        else:
+            close_calls.append(hit)
+
+    blind = None
+    for what, newest in (("the flag scan's newest night", r["newest_scan"]),
+                         ("the latest day of daily prices", r["newest_close"])):
+        if newest is None:
+            blind = f"{what} is missing"
+        elif (today - newest).days > _MISSED_BREAK_DEAD_INPUT_DAYS:
+            blind = f"{what} is {newest:%m-%d}, {(today - newest).days} days old"
+        if blind:
+            break
+    with_session = judged + unusable
+    if not blind and unusable * 2 > with_session:
+        blind = f"no usable daily price or volume for {unusable} of {with_session} flags"
+    return {"misses": sorted(misses.values(), key=lambda m: (m["date"], m["ticker"])),
+            "close_calls": close_calls, "flags_judged": judged, "blind": blind}
+
+
+def _format_missed_break(m: dict[str, Any]) -> str:
+    who = f"{m['ticker']} {m['date'][5:]}"
+    if m.get("no_shadow_row"):
+        return f"{who} has a flag-break row but no shadow row"
+    return f"{who} closed {m['pct_over']:.1f}% over its high on {m['volume_x']:.1f}x normal volume"
+
+
 _DETECTOR_LIVENESS_LOOKBACK_DAYS = 90
 _DETECTOR_LIVENESS_MIN_ACTIVE_DAYS = 6            # >=6 fire-days (>=5 gaps) before trusting a median
 _DETECTOR_LIVENESS_CADENCE_MULTIPLIER = 3.0
@@ -1952,6 +2072,15 @@ def _format_liveness_flag(f: dict[str, Any]) -> str:
     label = f.get("label", f["table"])
     if f["kind"] == "never_fired":
         return f"{label} ({f['table']}): 0 rows ever"
+    misses = f.get("misses")
+    if misses:
+        names = "; ".join(_format_missed_break(m) for m in misses[:_MISSED_BREAK_NAMES_SHOWN])
+        more = len(misses) - _MISSED_BREAK_NAMES_SHOWN
+        return (f"{label} ({f['table']}): {len(misses)} break{'s' if len(misses) > 1 else ''} not recorded: "
+                f"{names}" + (f"; and {more} more" if more > 0 else ""))
+    if f.get("blind"):
+        return (f"{label} ({f['table']}): silent {f['silence_days']}d and missed breaks could not be "
+                f"checked: {f['blind']}")
     gap_note = f", normal gap ~{f['median_gap_days']:.0f}d" if f.get("median_gap_days") else ""
     return (f"{label} ({f['table']}): silent {f['silence_days']}d, "
             f"normally <= {f['threshold_days']:.0f}d{gap_note}")
@@ -1988,6 +2117,9 @@ async def run_detector_liveness_check() -> dict[str, Any]:
     expected outputs since its last write (yield x eligible rows) below
     `_DETECTOR_EXPECTED_OUTPUTS_PAGE_MIN` is recorded as "quiet: input explains it" (out["quiet"] +
     the audit row), NOT paged; enough expected output, thin history, or a probe error, pages.
+
+    MISSED BREAKS (2026-12-24): a silent `_MISSED_BREAK_TABLES` table pages only for a break that
+    should have been written and was not, or when that cannot be checked (see the block above).
 
     Returns {"tables_scanned": n, "flags": [...], "quiet": [...], "errors": [...], "spoke": bool}.
     Never raises — a health guard that dies silently is the failure it exists to prevent.
@@ -2109,6 +2241,20 @@ async def run_detector_liveness_check() -> dict[str, Any]:
                                                      "input_yield": verdict["yield"],
                                                      "expected_outputs": verdict["expected"]})
                                 continue
+                        if table in _MISSED_BREAK_TABLES and flag["kind"] != "never_fired":
+                            try:
+                                found = _missed_break_verdict(
+                                    await c.fetch(_missed_break_sql(table), last_write), today)
+                            except Exception as pe:  # fail LOUD: an unreadable probe never silences
+                                logger.warning("detector_liveness_check: missed-break probe for %s "
+                                               "failed (paging): %s", table, pe)
+                                out["errors"].append({"table": table, "probe_error": str(pe)})
+                                found = {"blind": "its database read failed"}
+                            entry.update(found)
+                            if not found.get("misses") and not found["blind"]:
+                                out["quiet"].append({**entry, "kind": "quiet_nothing_missed",
+                                                     "was_kind": flag["kind"]})
+                                continue
                         out["flags"].append(entry)
                 except Exception as e:  # one bad table must not kill the sweep
                     logger.warning("detector_liveness_check: table %s failed: %s", table, e)
@@ -2122,10 +2268,13 @@ async def run_detector_liveness_check() -> dict[str, Any]:
     # persisted baseline row: cadence is re-derived fresh each run straight from each table's own
     # row history, so this row is a plain audit trail, not next week's comparison point.
     try:
+        quiet_notes = "".join(
+            f", {n} quiet ({why})" for kind, why in (("quiet_input_explains", "input explains it"),
+                                                     ("quiet_nothing_missed", "nothing missed"))
+            if (n := sum(q["kind"] == kind for q in out["quiet"])))
         await log_audit_event(
             "detector_liveness_check",
-            f"{out['tables_scanned']} tables, {len(out['flags'])} dark"
-            + (f", {len(out['quiet'])} quiet (input explains it)" if out["quiet"] else ""),
+            f"{out['tables_scanned']} tables, {len(out['flags'])} dark{quiet_notes}",
             json.dumps([
                 {**f, "last_write": f["last_write"].isoformat() if f.get("last_write") else None}
                 for f in out["flags"] + out["quiet"]
