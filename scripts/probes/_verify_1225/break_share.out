@@ -1,0 +1,8 @@
+ticker-days 5090 share by 15:55 p1/p5/p25/median [0.427 0.573 0.7   0.775]
+day ended 1-1.1x normal: n  511  scan would have seen normal volume by 15:55: 2.3%
+day ended 1.1-1.25x normal: n  573  scan would have seen normal volume by 15:55: 23.4%
+day ended 1.25-1.35x normal: n  274  scan would have seen normal volume by 15:55: 58.0%
+day ended 1.35-1.5x normal: n  313  scan would have seen normal volume by 15:55: 77.0%
+day ended 1.5-1.75x normal: n  282  scan would have seen normal volume by 15:55: 87.9%
+day ended 1.75-2x normal: n  166  scan would have seen normal volume by 15:55: 94.6%
+day ended 2-99x normal: n  367  scan would have seen normal volume by 15:55: 97.0%

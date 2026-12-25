@@ -1896,6 +1896,8 @@ _DETECTOR_INPUT_PROBES: dict[str, str] = {
 # must not page. Closes over on 1.0-1.5x with no row are "close calls": audit row only. Nothing missed -> quiet
 # (kind "quiet_nothing_missed"). BLIND pages: read failed or empty, flag scan or daily prices > 5 days old, or
 # more than half of the flags with a next session have no usable price/volume. never_fired is unchanged.
+# Known hole in the scan, not a dead writer: on the first session after a weekday market holiday the break scan
+# reads the holiday night's short list, so a break that day pages here truthfully.
 _MISSED_BREAK_TABLES = ("mi_flag_breaks", "mi_htf_breakout_shadow")
 _MISSED_BREAK_VOLUME_MULT = 1.5
 _MISSED_BREAK_DEAD_INPUT_DAYS = 5
@@ -1991,8 +1993,8 @@ def _missed_break_verdict(rows, today) -> dict[str, Any]:
     with_session = judged + unusable
     if not blind and unusable * 2 > with_session:
         blind = f"no usable daily price or volume for {unusable} of {with_session} flags"
-    return {"misses": sorted(misses.values(), key=lambda m: (m["date"], m["ticker"])), "close_calls": close_calls, "flags_judged": judged,
-            "blind": blind}
+    return {"misses": sorted(misses.values(), key=lambda m: (m["date"], m["ticker"])),
+            "close_calls": close_calls, "flags_judged": judged, "blind": blind}
 
 
 def _format_missed_break(m: dict[str, Any]) -> str:

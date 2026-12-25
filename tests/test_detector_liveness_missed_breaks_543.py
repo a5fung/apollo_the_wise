@@ -24,8 +24,6 @@ _LAST = date(2026, 11, 24)  # 30 days silent
 # scripts/probes/_verify_1225/quiet_flags.out (ran on the server 2026-12-24), section 2:
 # scan, ticker, base_high, next session, close, volume, normal volume, recorded
 _REAL = """
-11-23 KOD 112.79 11-24 114.68 1208459 895644 t
-11-23 REPL 23.54 11-24 22.24 2676885 3022260 f
 11-24 KOD 112.79 11-25 110.38 765147 895644 f
 11-24 REPL 23.54 11-25 21.67 1763083 2994022 f
 12-09 FIGS 24.26 12-10 21.22 2261209 2860840 f
@@ -63,7 +61,8 @@ def _row(ticker="ABC", session=date(2026, 12, 14), high=10.0, close=10.17, volum
 
 
 def _real_rows():
-    rows, closes = [], {}
+    # KOD's close on 11-24, the last write: the 11-23 row that carried it is below the SQL's scan_date >= $1
+    rows, closes = [], {("KOD", "11-24"): 114.68}
     for line in _REAL.split("\n")[1:-1]:
         scan, t, high, nxt, close, vol, adv, rec = line.split()
         # the scan-date close is the same name's close from the row whose next session was this scan date
@@ -103,7 +102,7 @@ def test_real_server_rows_read_quiet_with_lfto_the_only_close_call(monkeypatch):
         assert q["kind"] == "quiet_nothing_missed" and q["was_kind"] == "cadence"
         assert [(c["ticker"], c["date"], round(c["volume_x"], 2)) for c in q["close_calls"]] == [
             ("LFTO", "2026-12-14", 1.07)]
-        assert q["flags_judged"] == 21  # 24 rows less 3 already closed over the high on the scan date
+        assert q["flags_judged"] == 19  # 22 rows less 3 already closed over the high on the scan date
     assert [a for _s, a in seen] == [(_LAST,), (_LAST,)]
     _ev, summary, detail = logged[0]
     assert "0 dark, 2 quiet (nothing missed)" in summary
@@ -232,3 +231,15 @@ def test_probe_pool_is_the_scans_pool(monkeypatch):
     assert "UNION ALL" not in hc._missed_break_sql(_BREAKS)
     shadow = hc._missed_break_sql(_SHADOW)
     assert "UNION ALL" in shadow and "FROM mi_flag_breaks b" in shadow and "b.break_date > $1" in shadow
+    for table in hc._MISSED_BREAK_TABLES:  # freshness, next session, joins, normal volume, empty-pool row
+        flat = " ".join(hc._missed_break_sql(table).split())
+        for fragment in (
+            "(SELECT MAX(scan_date) FROM mi_flag_candidates) AS newest_scan",
+            "(SELECT MAX(trade_date) FROM mi_daily_closes) AS newest_close",
+            "(SELECT MIN(trade_date) FROM mi_daily_closes WHERE trade_date > c.scan_date) AS session",
+            "dc.trade_date = c.scan_date", "d.trade_date = f.session", "t.break_date = f.session",
+            "PERCENTILE_CONT(0.5)", "LEFT JOIN found ON TRUE",
+        ):
+            assert fragment in flat, (table, fragment)
+    flat = " ".join(shadow.split())
+    assert "FALSE, TRUE" in flat and "b.break_date > $1" in flat
