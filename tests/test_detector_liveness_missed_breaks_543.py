@@ -331,6 +331,15 @@ def test_one_tables_page_does_not_mute_the_other(monkeypatch):
     assert "2 breaks not recorded: ABC 12-14" in next(x for x in lines if _SHADOW in x)
 
 
+def test_one_tables_blindness_does_not_mute_the_other(monkeypatch):
+    _o, day1, _sent, _s = _run(monkeypatch, [_row(close=9.0, **_BLIND_ROW)])
+    assert [a["t"] for a in _alerts(day1)] == [_BREAKS]
+    _o, day2, sent, _s = _run(monkeypatch, [_row(close=9.0, **_BLIND_ROW)], (_BREAKS, _SHADOW), said=_alerts(day1))
+    assert len(sent) == 1 and _SHADOW in sent[0] and _BREAKS not in sent[0]
+    assert f"missed breaks could not be checked: {_BLIND_WHY}" in sent[0]
+    assert [a["t"] for a in _alerts(day2)] == [_SHADOW]
+
+
 def test_newly_blind_after_a_named_miss_pages_the_blindness_only(monkeypatch):
     _o, day1, _sent, _s = _run(monkeypatch, [_row()])
     _o, day2, sent, _s = _run(monkeypatch, [_row(**_BLIND_ROW)], said=_alerts(day1))
