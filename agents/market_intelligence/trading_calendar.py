@@ -17,7 +17,7 @@ To audit skipped days (e.g. if you suspect a holiday was wrong):
 from __future__ import annotations
 
 import logging
-from datetime import date
+from datetime import date, timedelta
 from functools import lru_cache
 from typing import NamedTuple
 
@@ -163,6 +163,25 @@ def _check_early_close(cal, d_str: str) -> str | None:
         # an exchange_calendars integration break isn't invisible.
         logger.debug(f"[trading_calendar] _check_early_close failed for {d_str}: {e}")
         return None
+
+
+def range_has_session(from_date: str, to_date: str) -> bool:
+    """False ONLY when [from_date, to_date] (ISO strings, inclusive) provably holds no NYSE session — a
+    weekend, a holiday, a holiday weekend. `collector.get_index_history` skips the Polygon call for such a
+    range (Fri 2026-12-25: a one-day request for Christmas got a 403 and paged). Fails OPEN to True (the
+    call is made) on an unparseable or inverted range, a date outside the calendar's bounds, or a calendar
+    error. A span over 10 days is True without reading the calendar. Deliberately not `get_market_status`,
+    which logs "skipping nightly pull"."""
+    try:
+        start, end = date.fromisoformat(from_date), date.fromisoformat(to_date)
+        span = (end - start).days
+        if span < 0 or span > 10:
+            return True
+        cal = _get_nyse_calendar()
+        return any(cal.is_session((start + timedelta(days=i)).isoformat()) for i in range(span + 1))
+    except Exception as e:  # loud-ok: logged; True means the request is made exactly as before
+        logger.warning(f"[trading_calendar] session check for {from_date}..{to_date} failed ({e}); assuming a session")
+        return True
 
 
 def session_close_time(d: date):

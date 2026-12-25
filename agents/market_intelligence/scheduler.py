@@ -1901,11 +1901,16 @@ def _partial_exit_scan_due(now_et: datetime) -> tuple[bool, str]:
     Regular day (close 16:00): 15:45:00–15:59:59, which holds the 15:45 slot and its whole 600 s
     misfire grace, so a regular day behaves exactly as before. Half day (close 13:00): 12:45–12:59,
     the `partial_exit_scan_early_close` slot. Outside the window nothing acts:
-      'before_window'           the 12:45 slot on a regular day (every ordinary day; silent)
+      'market_closed'           not an NYSE trading day (a weekday holiday; one info line, no page)
+      'before_window'          the 12:45 slot on a regular day (every ordinary day; silent)
       'session_closed'          the 15:45 slot on a half day — the 12:45 slot was the day's run
       'session_closed_no_slot'  the session shut at a time neither slot precedes (paged)
     The close is `trading_calendar.session_close_time`, which falls back to 16:00 on a calendar
-    error — the 15:45 run then goes ahead as it always did. PURE apart from that calendar read."""
+    error — the 15:45 run then goes ahead as it always did. PURE apart from the calendar reads."""
+    # Checked first: on a non-session `session_close_time` falls back to 16:00, so Christmas looked due.
+    # `get_market_status` fails OPEN to 'trading day'.
+    if not get_market_status(now_et.date()).is_trading_day:
+        return False, "market_closed"
     close = session_close_time(now_et.date())
     close_dt = datetime.combine(now_et.date(), close, tzinfo=_ET)
     start_dt = close_dt - _PARTIAL_EXIT_SCAN_LEAD
@@ -1957,6 +1962,8 @@ async def _partial_exit_scan_job():
         elif why == "session_closed":
             logger.info("Partial-exit scan: the session has already closed (half day — the 12:45 "
                         "slot is the day's run); standing down")
+        elif why == "market_closed":
+            logger.info("Partial-exit scan: not a trading day; standing down")
         return
     logger.info("Partial-exit scan starting (market hours, 15 min before the close)...")
     try:

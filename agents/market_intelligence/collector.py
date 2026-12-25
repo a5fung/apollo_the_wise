@@ -713,7 +713,13 @@ async def get_index_history(ticker: str, from_date: str, to_date: str) -> list[d
     """
     Get daily bars for a ticker over a date range.
     Used for SPY/QQQ/VIX regime calculations.
+
+    A range with no NYSE session returns [] without calling Polygon (NYSE-listed tickers only; a
+    7-day market such as crypto would need its own fetch).
     """
+    from agents.market_intelligence.trading_calendar import range_has_session
+    if not range_has_session(from_date, to_date):
+        return []
     try:
         data = await _polygon_get(
             f"/v2/aggs/ticker/{ticker}/range/1/day/{from_date}/{to_date}",
