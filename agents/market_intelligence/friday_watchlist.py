@@ -25,7 +25,9 @@ from agents.market_intelligence.db import (
     get_latest_regime,
     insert_weekly_watchlist,
 )
-from agents.market_intelligence.flag_detector import board_tightness, triggered_close_phrase, triggered_from_label
+from agents.market_intelligence.flag_detector import (
+    board_tightness, recent_non_trading_days, session_night_sql, triggered_close_phrase, triggered_from_label,
+)
 from agents.market_intelligence.strategies.registry import should_run
 
 logger = logging.getLogger(__name__)
@@ -253,16 +255,18 @@ async def _fetch_flag(window_days: int) -> list[dict]:
     """
     pool = await get_pool()
     async with pool.acquire() as conn:
-        # Latest scan date within last 7d. Mirrors the /flags resolver
+        # Latest scan date within last 7d. Mirrors the /flags resolver (which does not skip holidays)
         # so weekend / pre-scan timing doesn't return empty.
         today = et_today()
         cutoff = today - timedelta(days=7)
+        # On a holiday and the weekend after it, show the last real session (not the holiday's junk rows).
         scan_date = await conn.fetchval(
-            """
+            f"""
             SELECT MAX(scan_date) FROM mi_flag_candidates
             WHERE scan_date >= $1 AND scan_date <= $2
+              {session_night_sql(3)}
             """,
-            cutoff, today,
+            cutoff, today, recent_non_trading_days(today),
         )
         if scan_date is None:
             return []
