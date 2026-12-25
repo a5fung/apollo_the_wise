@@ -719,6 +719,7 @@ async def get_index_history(ticker: str, from_date: str, to_date: str) -> list[d
     """
     from agents.market_intelligence.trading_calendar import range_has_session
     if not range_has_session(from_date, to_date):
+        logger.info(f"History for {ticker} {from_date}..{to_date}: no NYSE session in the range, not requested")
         return []
     try:
         data = await _polygon_get(

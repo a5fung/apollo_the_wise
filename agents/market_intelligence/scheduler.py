@@ -1902,7 +1902,7 @@ def _partial_exit_scan_due(now_et: datetime) -> tuple[bool, str]:
     misfire grace, so a regular day behaves exactly as before. Half day (close 13:00): 12:45–12:59,
     the `partial_exit_scan_early_close` slot. Outside the window nothing acts:
       'market_closed'           not an NYSE trading day (a weekday holiday; one info line, no page)
-      'before_window'          the 12:45 slot on a regular day (every ordinary day; silent)
+      'before_window'           the 12:45 slot on a regular day (every ordinary day; silent)
       'session_closed'          the 15:45 slot on a half day — the 12:45 slot was the day's run
       'session_closed_no_slot'  the session shut at a time neither slot precedes (paged)
     The close is `trading_calendar.session_close_time`, which falls back to 16:00 on a calendar

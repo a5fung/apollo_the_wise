@@ -48,12 +48,14 @@ def polygon(monkeypatch):
     ("2027-01-01", "2027-01-01"),
     ("2026-12-26", "2026-12-27"),   # a weekend
     ("2026-12-25", "2026-12-27"),   # holiday + weekend
+    ("2012-10-27", "2012-10-30"),   # Hurricane Sandy: weekend + two unscheduled closed days
 ])
 async def test_a_range_with_no_session_is_not_requested(polygon, caplog, start, end):
     caplog.set_level(logging.INFO)
     assert await collector.get_index_history("AXGN", start, end) == []
     polygon.assert_not_awaited()
     assert "skipping nightly pull" not in caplog.text
+    assert f"History for AXGN {start}..{end}: no NYSE session in the range, not requested" in caplog.text
 
 
 @pytest.mark.asyncio
@@ -73,10 +75,12 @@ async def test_every_other_range_is_requested(polygon, start, end):
 
 
 @pytest.mark.asyncio
-async def test_a_broken_calendar_still_requests(polygon, monkeypatch):
+async def test_a_broken_calendar_still_requests(polygon, monkeypatch, caplog):
     monkeypatch.setattr(tc, "_get_nyse_calendar", _boom)
     assert await collector.get_index_history("AXGN", "2026-12-25", "2026-12-25") == [{"c": 1.0}]
     assert polygon.await_count == 1
+    assert [r.levelno for r in caplog.records
+            if "session check for 2026-12-25..2026-12-25 failed" in r.getMessage()] == [logging.WARNING]
 
 
 def test_a_broken_calendar_leaves_the_scan_due(monkeypatch):
