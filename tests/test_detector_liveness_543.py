@@ -303,6 +303,8 @@ def _wire(monkeypatch, *, per_table, dedupe_rows=None, history_rows=None):
     conn.fetchval = _fetchval
 
     async def _fetch(sql, *a):
+        if "newest_scan" in sql:  # missed-break probe (2026-12-24): nothing usable -> pages
+            return []
         if "event_type = 'detector_liveness_check'" in sql:
             return history_rows or []
         for table, (_last_write, rows, raises) in per_table.items():
@@ -715,12 +717,13 @@ def test_probe_returning_nothing_pages(monkeypatch):
 
 
 def test_table_without_probe_is_unchanged(monkeypatch):
-    assert "mi_htf_breakout_shadow" not in hc._DETECTOR_INPUT_PROBES
+    assert "mi_exit_path_shadow" not in hc._DETECTOR_INPUT_PROBES
+    assert "mi_exit_path_shadow" not in hc._MISSED_BREAK_TABLES
     _conn, _logged, sent = _wire(monkeypatch, per_table={
-        "mi_htf_breakout_shadow": _DARK_HTF_BREAKOUT})
+        "mi_exit_path_shadow": _DARK_HTF_BREAKOUT})
     out = asyncio.run(hc.run_detector_liveness_check())
-    assert [f["table"] for f in out["flags"]] == ["mi_htf_breakout_shadow"] and out["quiet"] == []
-    assert len(sent) == 1
+    assert [f["table"] for f in out["flags"]] == ["mi_exit_path_shadow"] and out["quiet"] == []
+    assert len(sent) == 1 and "silent 61d, normally <= 15d, normal gap ~5d" in sent[0]
 
 
 def test_every_probe_table_is_registered_and_sql_takes_one_param():
