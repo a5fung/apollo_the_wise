@@ -187,6 +187,8 @@ none of these read the `mi_strategies` registry row or `anticipation.py`.
 
 ## Change log (newest first)
 
+### 2026-12-25 — BUG FIX: the "Detectors gone quiet" page can no longer be hidden by a dead labeller or an earlier page (monitoring only, no criterion moved). Full entry: `docs/setups/htf.md` change log 2026-12-25. Status: built, not deployed.
+
 ### 2026-12-24 — BUG FIX: the intraday scans no longer read a market holiday's junk night (no criterion moved)
 
 Full entry: `docs/setups/htf.md` change log 2026-12-24. Status: deployed 2026-12-25 07:27 ET (market-agent, prod `b88e56ae`).

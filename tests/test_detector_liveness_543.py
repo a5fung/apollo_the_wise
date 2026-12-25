@@ -423,7 +423,8 @@ def test_per_table_dedupe_does_not_suppress_a_different_fresh_table(monkeypatch)
     tables["mi_flag_undercut_rally"] = _DARK_UNDERCUT_RALLY
     _conn, logged, sent = _wire(
         monkeypatch, per_table=tables,
-        dedupe_rows=[{"t": "mi_htf_breakout_shadow"}],
+        # a missed-break table is muted by what its alert said (2026-12-25), so the row carries the blindness
+        dedupe_rows=[{"t": "mi_htf_breakout_shadow", "detail": json.dumps({"blind": "its database read failed"})}],
     )
     out = asyncio.run(hc.run_detector_liveness_check())
     assert len(out["flags"]) == 2  # both still MEASURED
