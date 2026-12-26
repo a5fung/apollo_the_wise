@@ -1,0 +1,122 @@
+"""The EP scan stands down on a day the NYSE is closed (bug fix, 2026-12-27).
+
+On Fri 2026-12-25 `_ep_scan_job` scanned the previous session's stale snapshot and wrote a live
+`mi_ep_alerts` row for RPD (tier none). The cooldown in `run_ep_scan` reads every live row of the
+last 60 days, any tier, so a holiday row blocks a real alert for 60 days. No criterion changes: a
+session day, half days included, runs exactly as before.
+
+The calendar is NOT mocked - `get_market_status` is rule-based and offline, so these dates are the
+real NYSE answer. Only "what day is it" is pinned.
+"""
+from __future__ import annotations
+
+from datetime import date
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, patch
+
+import pytest
+from fastapi import FastAPI
+
+from agents.market_intelligence import agent as agent_mod
+from agents.market_intelligence import collector, execution_client
+from agents.market_intelligence import scheduler as sched
+from tests.conftest import make_mock_pool
+
+CLOSED = [date(2026, 12, 25), date(2027, 1, 1), date(2027, 1, 18), date(2026, 12, 26), date(2026, 12, 27)]
+OPEN = [date(2026, 12, 23), date(2026, 12, 24)]  # a full session and a half day
+_HIGH = {"ticker": "RPD", "score_tier": "HIGH", "gap_pct": 12.0, "ep_score": 90.0}
+
+
+def _wire_job(monkeypatch, today: date) -> dict:
+    """Every collaborator `_ep_scan_job` can reach, replaced by a recorder."""
+    monkeypatch.setattr(collector, "et_today", lambda: today)
+    pool, conn = make_mock_pool()
+    conn.fetch = AsyncMock(return_value=[])
+    m = {
+        "get_pool": AsyncMock(return_value=pool),
+        "run_ep_scan": AsyncMock(return_value=[dict(_HIGH)]),
+        "send_ep_alert": AsyncMock(),
+        "send_telegram_message": AsyncMock(),
+        "log_audit_event": AsyncMock(),
+    }
+    for name, mock in m.items():
+        monkeypatch.setattr(sched, name, mock)
+    for name in ("subscribe_orb_candidate", "trigger_orb_entry", "record_skipped_trade"):
+        m[name] = AsyncMock()
+        monkeypatch.setattr(execution_client, name, m[name])
+    monkeypatch.setattr(
+        "agents.market_intelligence.constants.resolve_strategy_mode_nonfatal",
+        AsyncMock(return_value="paper"))
+    return m
+
+
+@pytest.mark.parametrize("today", CLOSED, ids=str)
+@pytest.mark.asyncio
+async def test_the_scan_stands_down_on_a_closed_day(monkeypatch, caplog, today):
+    m = _wire_job(monkeypatch, today)
+    caplog.set_level("INFO", logger=sched.logger.name)
+
+    assert await sched._ep_scan_job() is None          # None: audit_wrap records no rows_written
+
+    touched = [name for name, mock in m.items() if mock.await_count]
+    assert touched == [], f"{today} is closed, yet the scan reached {touched}"
+    lines = [r.getMessage() for r in caplog.records if r.name == sched.logger.name]
+    assert len(lines) == 1 and lines[0].startswith(f"EP scan: skipping - {today}"), lines
+
+
+@pytest.mark.parametrize("today", OPEN, ids=str)
+@pytest.mark.asyncio
+async def test_a_session_day_and_a_half_day_scan_once_and_alert_as_before(monkeypatch, today):
+    m = _wire_job(monkeypatch, today)
+
+    await sched._ep_scan_job()
+
+    m["run_ep_scan"].assert_awaited_once_with()
+    m["send_ep_alert"].assert_awaited_once_with(_HIGH)
+
+
+@pytest.mark.asyncio
+async def test_the_brief_still_goes_out_on_a_holiday(monkeypatch):
+    m = _wire_job(monkeypatch, date(2027, 1, 1))
+    send, log = AsyncMock(), AsyncMock()
+    monkeypatch.setattr(sched, "send_morning_briefing", send)
+    monkeypatch.setattr(sched, "log_job_run", log)
+    ok = AsyncMock(return_value={"status": "ok"})
+
+    with patch("agents.market_intelligence.health_checks.run_health_heartbeat", new=ok), \
+         patch("agents.market_intelligence.health_checks.run_evening_verify_heartbeat", new=ok):
+        await sched._morning_briefing_job()
+
+    send.assert_awaited_once_with()
+    log.assert_awaited_once_with(sched.JOB_MORNING_BRIEFING)   # no job_no_show page at 9:30
+    m["run_ep_scan"].assert_not_awaited()
+
+
+async def _post_ep_scan(monkeypatch, today: date):
+    """Call the real `POST /ep/scan` endpoint as the agent registers it."""
+    monkeypatch.setattr(agent_mod, "et_today", lambda: today)
+    scan = AsyncMock(return_value=[dict(_HIGH)])
+    monkeypatch.setattr(agent_mod, "run_ep_scan", scan)
+    host = SimpleNamespace(app=FastAPI())
+    agent_mod.MarketIntelligenceAgent._register_extra_routes(host)
+    (route,) = [r for r in host.app.routes if getattr(r, "path", "") == "/ep/scan"]
+    return await route.endpoint("secret"), scan
+
+
+@pytest.mark.parametrize("today", CLOSED, ids=str)
+@pytest.mark.asyncio
+async def test_the_manual_route_does_not_scan_on_a_closed_day(monkeypatch, today):
+    body, scan = await _post_ep_scan(monkeypatch, today)
+
+    scan.assert_not_awaited()
+    assert body["ep_count"] == 0 and body["results"] == []
+    assert body["skipped"].startswith(str(today))
+
+
+@pytest.mark.parametrize("today", OPEN, ids=str)
+@pytest.mark.asyncio
+async def test_the_manual_route_answers_as_before_on_a_session_day(monkeypatch, today):
+    body, scan = await _post_ep_scan(monkeypatch, today)
+
+    scan.assert_awaited_once_with()
+    assert body == {"ep_count": 1, "results": [_HIGH]}

@@ -735,6 +735,22 @@ Source rows: `scripts/probes/_gkos_1029/q5_missed_ledger.out` (the four earlier 
 
 ## Change log (newest first)
 
+### 2026-12-27 — the EP scan stands down on a day the NYSE is closed (BUG FIX — no threshold, grade, entry, sizing or stop changed; every session day, half days included, runs as before; BUILT on branch `ep-scan-holiday-1227`, NOT DEPLOYED)
+
+**Trigger**: Fri 2026-12-25 (NYSE closed). `_ep_scan_job` had no holiday check (its crons are Mon-Fri), scanned the previous session's stale snapshot and wrote a live `mi_ep_alerts` row for RPD (tier none). The 60-day cooldown reads every live row, any tier, so that row blocks a real RPD alert for 60 days (unless the fresh-earnings bypass applies). Next exposed days: 2027-01-01, 2027-01-18.
+
+**What changed**: `scheduler._ep_scan_job` (the `ep_scan` and `ep_scan_open` crons and the 09:00 brief's inline scan) returns before any DB read, snapshot fetch, model call, bar-stream subscribe or Telegram when `trading_calendar.get_market_status(et_today())` says closed, with one log line `EP scan: skipping - <reason>`. The manual `POST /ep/scan` route answers `{"ep_count": 0, "results": [], "skipped": "<reason>"}` on a holiday or weekend and does not scan. The morning brief is still sent. The calendar fails OPEN (a calendar error reads as a trading day, so a session is never skipped by it). `run_ep_scan` itself is unchanged.
+
+**Evidence**: the RPD row above — `single-case` trigger, but the defect is structural (any weekday holiday). No backtest: nothing about which names pass on a session day moved. Tests: `tests/test_ep_scan_holiday.py`.
+
+**Anticipated effect**: zero `mi_ep_alerts` / `mi_ep_scan_log` rows dated a weekday holiday. No change on any session day.
+
+**Not done**: the RPD row already written on 12-25 is NOT touched, so RPD stays in cooldown until it is removed or ages out (the operator's call).
+
+**Reversion-flag**: NEW. Revert: git revert; nothing persisted.
+
+**Status**: built 2026-12-27, not deployed. Verify live on 2027-01-01: the log shows `EP scan: skipping -` and no row in `mi_ep_alerts` or `mi_ep_scan_log` carries that date; on the next session (01-04) the scan log has rows as usual. WOULD-FAIL-IF: any row dated 01-01, or no scan rows on 01-04.
+
 ### 2026-12-03 — theme members under $5 have ZERO EP effect: the EP scan's theme board drops them before the listed set and the co-movement baskets are built (OPERATOR-SIGNED 2026-12-03 "Aligned, go" — weekly seeds fork F2(b); no EP threshold, weight, floor or bar changed; MERGED, NOT DEPLOYED)
 
 **Trigger**: the theme engine's weekly-leader seeds (`docs/architecture/theme_engine.md` 2026-12-03, toggle `theme_weekly_seeds`, ships OFF) allow theme members under $5. A sub-$5 name can never be an EP candidate itself (`MIN_PREV_CLOSE` = 5.0, checked before every candidate list), but as a theme MEMBER its daily returns would enter a paying theme's equal-weight co-movement basket and move which tradeable names are shortlisted for the +10 fit call (`scripts/probes/_pqc_1203/replay_p1.md` §4, reader 3). His ruling: sub-$5 theme members must have zero EP effect.

@@ -1234,12 +1234,20 @@ async def _ep_scan_job():
     at 09:00 — see `_ep_scan_trigger`). Scan for EP gaps; HIGH alerts sent immediately.
 
     Pre-market new HIGHs: subscribed to bar stream for real-time first-bar ORB entry.
-    Post-open new HIGHs: bar already closed, ORB entry triggered inline immediately."""
+    Post-open new HIGHs: bar already closed, ORB entry triggered inline immediately.
+
+    Stands down on a day the NYSE is closed (the crons are mon-fri, holidays included): the snapshot
+    is the previous session's, and a `mi_ep_alerts` row written off it, any tier, starts that
+    ticker's 60-day cooldown (RPD, 2026-12-25)."""
+    from agents.market_intelligence.collector import et_today, _ET
+    today = et_today()
+    market_status = get_market_status(today)   # fails OPEN to 'trading day'
+    if not market_status.is_trading_day:
+        logger.info(f"EP scan: skipping - {market_status.reason}")
+        return
     logger.info("EP scan starting...")
     try:
-        from agents.market_intelligence.collector import et_today, _ET
         from agents.market_intelligence.execution_client import subscribe_orb_candidate
-        today = et_today()
         # get_pool already imported at module level (line 24); local import
         # here would shadow + cause UnboundLocalError in later refs (e.g.
         # the except handler) if a prior line raised first.

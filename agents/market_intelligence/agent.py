@@ -72,6 +72,7 @@ from agents.market_intelligence.collector import et_today, search_news_perplexit
 from agents.market_intelligence.ep_detector import run_ep_scan, MIN_GAP_PCT, MIN_PREV_CLOSE, MIN_PREMARKET_SHARES, MAX_EXTENSION_PCT, EP_COOLDOWN_DAYS
 from agents.market_intelligence.rs_engine import run_rs_engine, score_single_ticker
 from agents.market_intelligence.regime import run_regime_engine, get_current_regime
+from agents.market_intelligence.trading_calendar import get_market_status
 from agents.market_intelligence.ep_rubric import (
     acting_ep_bar, annotate_acting_bar, attach_shown_score, grade_mark, old_scale_mark,
     score_with_marks, shown_score,
@@ -1625,6 +1626,11 @@ class MarketIntelligenceAgent(BaseAgent):
 
         @self.app.post("/ep/scan")
         async def manual_ep_scan(_: str = Depends(verify_internal_secret)):
+            # Closed day: the snapshot is stale, and any row written starts a 60-day cooldown.
+            status = get_market_status(et_today())
+            if not status.is_trading_day:
+                logger.info(f"EP scan: skipping - {status.reason}")
+                return {"ep_count": 0, "results": [], "skipped": status.reason}
             results = await run_ep_scan()
             return {"ep_count": len(results), "results": results}
 
