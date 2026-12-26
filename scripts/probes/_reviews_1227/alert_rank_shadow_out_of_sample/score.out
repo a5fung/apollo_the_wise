@@ -1,19 +1,19 @@
 POPULATION
-  shadow rows out-of-sample (alert_date > 2026-08-16): 129 over 55 sessions
+  shadow rows out-of-sample (alert_date > 2026-08-16): 128 over 54 sessions
   filled (traded)      : 26
   NOTE: mi_ep_missed_outcomes holds only NOT-ENTERED alerts (missed_outcomes.py:1-3);
         20 of these 32 rows have a row there. This probe recomputes ALL 32 from mi_daily_closes
         with that module's own formula, so the filled rows are no longer structurally excluded.
   5d-matured (>=6 sessions of bars from d0): 126
  20d-matured (>=21 sessions of bars from d0): 112
-  confidence: DECISION-GRADE (n=55 >= 25 sessions)
+  confidence: DECISION-GRADE (n=54 >= 25 sessions)
 
 === EOD rank, 5-day horizon ===
   scored population n=126 (matured); quartile-ELIGIBLE (day pool>=2) n=102; structurally ineligible (pool=1 -> rank 0.5) n=24
   TOP-QUARTILE (composite<=0.25): n=15 | tail>=8.0xADR: 0/15 | broke-d0-low: 10/15 | median 1.93x | best 6.02x
   REST OF POOL: n=111 | tail>=8.0xADR: 3/111 | broke-d0-low: 69/111 | median 1.83x | best 12.43x
   score_both_directions: LOSS -- fewer winners AND more losers admitted
-  alert_rank_shadow running read: n=55 out-of-sample session(s) -- DECISION-GRADE (n=55 >= 25 sessions). Top-quartile: n=15, winners=0, losers-admitted=10/15. Rest-of-pool: n=111, winners=3, losers-admitted=69/111. Verdict vs rest-of-pool: LOSS -- fewer winners AND more losers admitted
+  alert_rank_shadow running read: n=54 out-of-sample session(s) -- DECISION-GRADE (n=54 >= 25 sessions). Top-quartile: n=15, winners=0, losers-admitted=10/15. Rest-of-pool: n=111, winners=3, losers-admitted=69/111. Verdict vs rest-of-pool: LOSS -- fewer winners AND more losers admitted
     TAIL: KOD 2026-09-28 12.43xADR filled=True composite=0.5000 pool=1
     TAIL: MRNA 2026-08-19 9.13xADR filled=True composite=0.8750 pool=4
     TAIL: GMAB 2026-10-28 8.82xADR filled=False composite=0.5833 pool=2
@@ -23,7 +23,7 @@ POPULATION
   TOP-QUARTILE (composite<=0.25): n=12 | tail>=8.0xADR: 1/12 | broke-d0-low: 9/12 | median 2.27x | best 9.50x
   REST OF POOL: n=100 | tail>=8.0xADR: 6/100 | broke-d0-low: 65/100 | median 2.46x | best 12.43x
   score_both_directions: LOSS -- fewer winners AND more losers admitted
-  alert_rank_shadow running read: n=55 out-of-sample session(s) -- DECISION-GRADE (n=55 >= 25 sessions). Top-quartile: n=12, winners=1, losers-admitted=9/12. Rest-of-pool: n=100, winners=6, losers-admitted=65/100. Verdict vs rest-of-pool: LOSS -- fewer winners AND more losers admitted
+  alert_rank_shadow running read: n=54 out-of-sample session(s) -- DECISION-GRADE (n=54 >= 25 sessions). Top-quartile: n=12, winners=1, losers-admitted=9/12. Rest-of-pool: n=100, winners=6, losers-admitted=65/100. Verdict vs rest-of-pool: LOSS -- fewer winners AND more losers admitted
     TAIL: KOD 2026-09-28 12.43xADR filled=True composite=0.5000 pool=1
     TAIL: MOD 2026-11-13 11.13xADR filled=False composite=0.5000 pool=1
     TAIL: VICR 2026-09-17 9.50xADR filled=True composite=0.2500 pool=2
@@ -37,7 +37,7 @@ POPULATION
   TOP-QUARTILE (composite<=0.25): n=17 | tail>=8.0xADR: 0/17 | broke-d0-low: 12/17 | median 1.46x | best 6.02x
   REST OF POOL: n=109 | tail>=8.0xADR: 3/109 | broke-d0-low: 67/109 | median 1.84x | best 12.43x
   score_both_directions: LOSS -- fewer winners AND more losers admitted
-  alert_rank_shadow running read: n=55 out-of-sample session(s) -- DECISION-GRADE (n=55 >= 25 sessions). Top-quartile: n=17, winners=0, losers-admitted=12/17. Rest-of-pool: n=109, winners=3, losers-admitted=67/109. Verdict vs rest-of-pool: LOSS -- fewer winners AND more losers admitted
+  alert_rank_shadow running read: n=54 out-of-sample session(s) -- DECISION-GRADE (n=54 >= 25 sessions). Top-quartile: n=17, winners=0, losers-admitted=12/17. Rest-of-pool: n=109, winners=3, losers-admitted=67/109. Verdict vs rest-of-pool: LOSS -- fewer winners AND more losers admitted
     TAIL: KOD 2026-09-28 12.43xADR filled=True composite=0.5000 pool=1
     TAIL: MRNA 2026-08-19 9.13xADR filled=True composite=0.8750 pool=4
     TAIL: GMAB 2026-10-28 8.82xADR filled=False composite=0.5833 pool=2
@@ -47,7 +47,7 @@ POPULATION
   TOP-QUARTILE (composite<=0.25): n=14 | tail>=8.0xADR: 1/14 | broke-d0-low: 11/14 | median 2.17x | best 9.50x
   REST OF POOL: n=98 | tail>=8.0xADR: 6/98 | broke-d0-low: 63/98 | median 2.54x | best 12.43x
   score_both_directions: LOSS -- fewer winners AND more losers admitted
-  alert_rank_shadow running read: n=55 out-of-sample session(s) -- DECISION-GRADE (n=55 >= 25 sessions). Top-quartile: n=14, winners=1, losers-admitted=11/14. Rest-of-pool: n=98, winners=6, losers-admitted=63/98. Verdict vs rest-of-pool: LOSS -- fewer winners AND more losers admitted
+  alert_rank_shadow running read: n=54 out-of-sample session(s) -- DECISION-GRADE (n=54 >= 25 sessions). Top-quartile: n=14, winners=1, losers-admitted=11/14. Rest-of-pool: n=98, winners=6, losers-admitted=63/98. Verdict vs rest-of-pool: LOSS -- fewer winners AND more losers admitted
     TAIL: KOD 2026-09-28 12.43xADR filled=True composite=0.5000 pool=1
     TAIL: MOD 2026-11-13 11.13xADR filled=False composite=0.5000 pool=1
     TAIL: VICR 2026-09-17 9.50xADR filled=True composite=0.2500 pool=2
@@ -197,4 +197,3 @@ POPULATION
 === rows NOT 5d-matured (bars end 2026-09-18) ===
   NUAI 2026-12-23 sessions_avail=2
   USAR 2026-12-23 sessions_avail=2
-  RPD 2026-12-25 sessions_avail=0

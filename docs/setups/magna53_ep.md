@@ -749,7 +749,7 @@ Source rows: `scripts/probes/_gkos_1029/q5_missed_ledger.out` (the four earlier 
 
 **Reversion-flag**: NEW. Revert: git revert; nothing persisted.
 
-**Status**: built 2026-12-27, not deployed. Verify live on 2027-01-01: the log shows `EP scan: skipping -` and no row in `mi_ep_alerts` or `mi_ep_scan_log` carries that date; on the next session (01-04) the scan log has rows as usual. WOULD-FAIL-IF: any row dated 01-01, or no scan rows on 01-04.
+**Status**: built 2026-12-27; deploy and live check tracked in PLAN #805 (first session Mon 12-28: scan-log rows as usual; holiday Fri 2027-01-01: the skip line in the log and no scan row for that date).
 
 ### 2026-12-03 — theme members under $5 have ZERO EP effect: the EP scan's theme board drops them before the listed set and the co-movement baskets are built (OPERATOR-SIGNED 2026-12-03 "Aligned, go" — weekly seeds fork F2(b); no EP threshold, weight, floor or bar changed; MERGED, NOT DEPLOYED)
 

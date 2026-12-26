@@ -6,6 +6,7 @@ from scripts.alert_rank_shadow_running_read import (
 F = lambda s: None if s == "" else float(s)
 rows = []
 for r in csv.reader(open(__import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)),"rows.psv")), delimiter="|"):
+    if r[1] == "2026-12-25": continue  # market holiday: a stale-snapshot row, not an alert (#805)
     rows.append(dict(
         tk=r[0], date=r[1], adr=F(r[2]), high=r[3]=="t", filled=r[4]=="t", tier=r[5],
         c_eod=F(r[6]), pool_eod=int(r[7]), c_945=F(r[8]), pool_945=int(r[9]),
