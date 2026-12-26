@@ -392,7 +392,7 @@ what any live position does.
 
 ## Change log (newest first)
 
-### 2026-12-26 — the before-the-close scan stands down on a market holiday (BUG FIX in the job's TIMING — no exit rule, level, share count, target or safeguard changed; merged, not deployed)
+### 2026-12-26 — the before-the-close scan stands down on a market holiday (BUG FIX in the job's TIMING — no exit rule, level, share count, target or safeguard changed; deployed 2026-12-25 21:25 ET, execution and market-agent)
 
 **Classification** (CHANGE_PROCESS): BUG FIX, the rest of the 2026-11-30 one below. No criterion or threshold moved,
 so no N≥10 backtest applies. **Single case:** Fri 2026-12-25.

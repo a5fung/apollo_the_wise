@@ -1,0 +1,21 @@
+apollo-market Up 59 seconds (healthy)
+apollo-execution Up 3 minutes (healthy)
+apollo-orchestrator Up 4 days
+apollo-redis Up 2 months (healthy)
+apollo-postgres Up 2 months (healthy)
+apollo-uptime Up 2 months (healthy)
+== apollo-execution
+/app/agents/market_intelligence/collector.py:2
+/app/agents/market_intelligence/trading_calendar.py:1
+2
+tracebacks: 0
+errors: 0
+== apollo-market
+/app/agents/market_intelligence/collector.py:2
+/app/agents/market_intelligence/trading_calendar.py:1
+2
+tracebacks: 0
+errors: 0
+6e8904c2
+Mem:            3819        1347         228          76        2614        2471
+Swap:           4095         389        3706
