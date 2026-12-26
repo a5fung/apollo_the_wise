@@ -5,14 +5,14 @@ On Fri 2026-12-25 `_ep_scan_job` scanned the previous session's stale snapshot a
 last 60 days, any tier, so a holiday row blocks a real alert for 60 days. No criterion changes: a
 session day, half days included, runs exactly as before.
 
-The calendar is NOT mocked - `get_market_status` is rule-based and offline, so these dates are the
-real NYSE answer. Only "what day is it" is pinned.
+The calendar is NOT mocked (except to break it, in the fail-open test) - `get_market_status` is
+rule-based and offline, so these dates are the real NYSE answer. Only "what day is it" is pinned.
 """
 from __future__ import annotations
 
 from datetime import date
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
 from fastapi import FastAPI
@@ -20,6 +20,7 @@ from fastapi import FastAPI
 from agents.market_intelligence import agent as agent_mod
 from agents.market_intelligence import collector, execution_client
 from agents.market_intelligence import scheduler as sched
+from agents.market_intelligence import trading_calendar
 from tests.conftest import make_mock_pool
 
 CLOSED = [date(2026, 12, 25), date(2027, 1, 1), date(2027, 1, 18), date(2026, 12, 26), date(2026, 12, 27)]
@@ -118,5 +119,25 @@ async def test_the_manual_route_does_not_scan_on_a_closed_day(monkeypatch, today
 async def test_the_manual_route_answers_as_before_on_a_session_day(monkeypatch, today):
     body, scan = await _post_ep_scan(monkeypatch, today)
 
+    scan.assert_awaited_once_with()
+    assert body == {"ep_count": 1, "results": [_HIGH]}
+
+
+@pytest.mark.asyncio
+async def test_a_broken_calendar_never_skips_a_session(monkeypatch):
+    """Fail OPEN: if the calendar library raises, both paths scan as if it were a trading day."""
+    broken = Mock(side_effect=RuntimeError("calendar down"))
+    monkeypatch.setattr(trading_calendar, "_get_nyse_calendar", broken)
+    today = date(2026, 12, 23)
+
+    m = _wire_job(monkeypatch, today)
+    await sched._ep_scan_job()
+    assert broken.called, "the job never consulted the calendar, so this proves nothing"
+    m["run_ep_scan"].assert_awaited_once_with()
+    m["send_ep_alert"].assert_awaited_once_with(_HIGH)
+
+    broken.reset_mock()
+    body, scan = await _post_ep_scan(monkeypatch, today)
+    assert broken.called, "the route never consulted the calendar, so this proves nothing"
     scan.assert_awaited_once_with()
     assert body == {"ep_count": 1, "results": [_HIGH]}
