@@ -2870,3 +2870,8 @@ EVIDENCE:
 - `covered_by_resting_exit` was recorded, not paged, twice in the 09:35 pass: 12-03 and 12-18. The rows do not say whether those sales were part-filled; the part-filled case itself rests on `test_part_filled_queued_exit_not_unprotected.py`.
 - Paper "No stop on" page: 0 `stop_refresh_failed` rows since 12-01 (that row is written with every such page), so none reached the main chat. None was sent at all, so the routing to the paper group is proven by `test_stop_refresh_page_mode_tag.py`, not by a live page.
 - Would the broken system read the same? No: before the fix there was no 12:45 slot, and the 15:45 run acted on a shut market (Fri 11-27).
+
+## #804 — the "Detectors gone quiet" alert pages on missed flag breaks, not quiet weeks (2026-12-27 KST)
+BAR: DoD: deployed with his OK and that audit row read on prod with both tables `quiet_nothing_missed` (or a page that names a real missed break)
+EVIDENCE: `scripts/probes/_804_1227/q.out` (his "yes" to the read, 12-27 KST). The first check after the last deploy (Fri 12-25 09:15 ET, prod 1532a4b0) ran 12-25 17:30:49 ET, audit row 115847: flag breaks and HTF breakout shadow both `quiet_nothing_missed`, 19 flags judged, no misses, LFTO 12-14 as the close call (1.07x volume), `blind` null, no probe error, 0 dark; the night before (row 115181, old code) paged both as dark. The third table's entry reads as before. The holiday half too: `mi_flag_candidates` holds no 12-25 rows (12-21..12-24 = 490, 488, 491, 493).
+- **NOT PROVEN LIVE, by design:** the two review fixes (no flag marked for 45 days pages; the mute is per break) have not fired; they rest on tests and a local Postgres run, as the EXPECT said before the deploy.

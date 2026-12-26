@@ -1,0 +1,14 @@
+BEGIN
+DO
+COMMIT
+id|ticker|alert_date|score_tier|source
+12586|RPD|2026-12-25|none|market_holiday
+(1 row)
+source|count
+historical_scan|150
+live|381
+market_holiday|1
+(3 rows)
+?column?|count
+rows blocking RPD now|0
+(1 row)

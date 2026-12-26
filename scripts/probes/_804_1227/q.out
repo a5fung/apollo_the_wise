@@ -1,0 +1,25 @@
+SET
+== liveness audit rows since 12-23
+id|et|summary
+114144|2026-12-23 17:30:52.898731|24 tables, 2 dark, 1 quiet (input explains it)
+115181|2026-12-24 17:30:49.203656|24 tables, 2 dark, 1 quiet (input explains it)
+115847|2026-12-25 17:30:49.748596|24 tables, 0 dark, 1 quiet (input explains it), 2 quiet (nothing missed)
+(3 rows)
+== details since 12-24
+id|detail
+115181|[{"kind": "cadence", "silence_days": 30, "threshold_days": 14, "median_gap_days": 3, "last_write": "2026-11-24", "table": "mi_flag_breaks", "label": "flag breaks"}, {"kind": "cadence", "silence_days": 30, "threshold_days": 14, "median_gap_days": 3, "last_write": "2026-11-24", "table": "mi_htf_breakout_shadow", "label": "HTF breakout shadow"}, {"kind": "quiet_input_explains", "silence_days": 100, "threshold_days": 45.0, "median_gap_days": null, "last_write": "2026-09-15", "table": "mi_flag_undercut_rally", "label": "flag undercut & rally", "was_kind": "sparse", "input_rows": 80, "input_yield": 0.0035158211953792064, "expected_outputs": 0.28126569563033654}]
+115847|[{"kind": "quiet_input_explains", "silence_days": 101, "threshold_days": 45.0, "median_gap_days": null, "last_write": "2026-09-15", "table": "mi_flag_undercut_rally", "label": "flag undercut & rally", "was_kind": "sparse", "input_rows": 80, "input_yield": 0.0035158211953792064, "expected_outputs": 0.28126569563033654}, {"kind": "quiet_nothing_missed", "silence_days": 31, "threshold_days": 14, "median_gap_days": 3, "last_write": "2026-11-24", "table": "mi_flag_breaks", "label": "flag breaks", "misses": [], "close_calls": [{"ticker": "LFTO", "date": "2026-12-14", "pct_over": 1.5281976289473587, "volume_x": 1.0727218291094878}], "flags_judged": 19, "blind": null, "was_kind": "cadence"}, {"kind": "quiet_nothing_missed", "silence_days": 31, "threshold_days": 14, "median_gap_days": 3, "last_write": "2026-11-24", "table": "mi_htf_breakout_shadow", "label": "HTF breakout shadow", "misses": [], "close_calls": [{"ticker": "LFTO", "date": "2026-12-14", "pct_over": 1.5281976289473587, "volume_x": 1.0727218291094878}], "flags_judged": 19, "blind": null, "was_kind": "cadence"}]
+(2 rows)
+== job runs
+job_id|et|status
+post_nightly_audit|2026-12-23 17:30:00.002785|success
+post_nightly_audit|2026-12-24 17:30:00.001513|success
+post_nightly_audit|2026-12-25 17:30:00.002301|success
+(3 rows)
+== flag rows by night
+scan_date|count
+2026-12-21|490
+2026-12-22|488
+2026-12-23|491
+2026-12-24|493
+(4 rows)

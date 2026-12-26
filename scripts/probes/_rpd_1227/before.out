@@ -1,0 +1,22 @@
+SET
+id|ticker|alert_date|score_tier|ep_score|gap_pct|source|detected_at
+12586|RPD|2026-12-25|none|50|14.3|live|2026-12-25 12:30:01.660015+00
+(1 row)
+conname|pg_get_constraintdef
+mi_ep_alerts_pkey|PRIMARY KEY (id)
+(1 row)
+source|count
+live|382
+historical_scan|150
+(2 rows)
+ticker|alert_date|score_tier|source
+RPD|2026-12-25|none|live
+(1 row)
+?column?|count
+live_trades|0
+(1 row)
+tgname
+(0 rows)
+data_type|character_maximum_length
+text|
+(1 row)
