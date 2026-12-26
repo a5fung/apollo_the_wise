@@ -9,9 +9,10 @@ gets it on `git pull`. It exists because the machine-local context does NOT tran
 ## 2026-12-26 (Sat) CLOSE — 🔴 RESUME HERE. Supersedes older closes below.
 
 - Board 13 -> 13. Prod `6e8904c2` (execution + market-agent): the Polygon holiday fix; nothing undeployed.
+- SINCE THE CLOSE (Sun 12-27 KST): prod is now `f2e29587` (execution + market-agent, 12-26 18:18 ET, his "deploy it when it's ready"): the EP scan stands down on market holidays (#805). #804 closed on its Fri 12-25 audit row. The RPD 12-25 alert row is marked `market_holiday` (his yes). Reads left for #805, his OK each: Mon 12-28 scan-log rows exist; Fri 01-01 the log prints `EP scan: skipping -`.
 - Reads left on it, each needs his OK: Mon 12-28 15:45 ET scan runs as before; Fri 01-01 no `api_failure_polygon` rows and a "standing down" line (EXPECT on the PLAN Sat 12-26 line).
 - His dashboard (portfolio-app2) is at `6ed0024`; first scheduled alerts run on it is ~02:35 KST Sun 12-27, check it (`gh run list --repo a5fung/portfolio-app2`).
-- Sun 12-27: #594 + weekly breakout review. Mon 12-28: #736. Tue 12-29: #804's audit row (his OK). Thu 12-31: #801. Sat 01-02: #710, chart sheet 5. Mon 01-04: raise the repository maintenance again (ON HOLD, fresh yes needed).
+- Sun 12-27: #594 + weekly breakout review. Mon 12-28: #736. Thu 12-31: #801. Sat 01-02: #710, chart sheet 5. Mon 01-04: raise the repository maintenance again (ON HOLD, fresh yes needed).
 
 ## 2026-12-25 (Fri, market holiday) CLOSE — (superseded by 12-26 above)
 

@@ -735,7 +735,7 @@ Source rows: `scripts/probes/_gkos_1029/q5_missed_ledger.out` (the four earlier 
 
 ## Change log (newest first)
 
-### 2026-12-27 — the EP scan stands down on a day the NYSE is closed (BUG FIX — no threshold, grade, entry, sizing or stop changed; every session day, half days included, runs as before; BUILT and merged, deploy on his "deploy it when it's ready")
+### 2026-12-27 — the EP scan stands down on a day the NYSE is closed (BUG FIX — no threshold, grade, entry, sizing or stop changed; every session day, half days included, runs as before; DEPLOYED 2026-12-26 18:18 ET, prod `f2e29587`, execution && market-agent, on his "deploy it when it's ready")
 
 **Trigger**: Fri 2026-12-25 (NYSE closed). `_ep_scan_job` had no holiday check (its crons are Mon-Fri), scanned the previous session's stale snapshot and wrote a live `mi_ep_alerts` row for RPD (tier none). The 60-day cooldown reads every live row, any tier, so that row blocks a real RPD alert for 60 days (unless the fresh-earnings bypass applies). Next exposed days: 2027-01-01, 2027-01-18.
 
@@ -749,7 +749,7 @@ Source rows: `scripts/probes/_gkos_1029/q5_missed_ledger.out` (the four earlier 
 
 **Reversion-flag**: NEW. Revert: git revert; nothing persisted.
 
-**Status**: built 2026-12-27; deploy and live check tracked in PLAN #805 (first session Mon 12-28: scan-log rows as usual; holiday Fri 2027-01-01: the skip line in the log and no scan row for that date).
+**Status**: deployed 2026-12-26 18:18 ET (prod `f2e29587`); live check tracked in PLAN #805 (first session Mon 12-28: scan-log rows as usual; holiday Fri 2027-01-01: the skip line in the log and no scan row for that date).
 
 ### 2026-12-03 — theme members under $5 have ZERO EP effect: the EP scan's theme board drops them before the listed set and the co-movement baskets are built (OPERATOR-SIGNED 2026-12-03 "Aligned, go" — weekly seeds fork F2(b); no EP threshold, weight, floor or bar changed; MERGED, NOT DEPLOYED)
 
