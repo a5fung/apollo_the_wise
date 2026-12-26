@@ -735,7 +735,7 @@ Source rows: `scripts/probes/_gkos_1029/q5_missed_ledger.out` (the four earlier 
 
 ## Change log (newest first)
 
-### 2026-12-27 — the EP scan stands down on a day the NYSE is closed (BUG FIX — no threshold, grade, entry, sizing or stop changed; every session day, half days included, runs as before; BUILT on branch `ep-scan-holiday-1227`, NOT DEPLOYED)
+### 2026-12-27 — the EP scan stands down on a day the NYSE is closed (BUG FIX — no threshold, grade, entry, sizing or stop changed; every session day, half days included, runs as before; BUILT and merged, deploy on his "deploy it when it's ready")
 
 **Trigger**: Fri 2026-12-25 (NYSE closed). `_ep_scan_job` had no holiday check (its crons are Mon-Fri), scanned the previous session's stale snapshot and wrote a live `mi_ep_alerts` row for RPD (tier none). The 60-day cooldown reads every live row, any tier, so that row blocks a real RPD alert for 60 days (unless the fresh-earnings bypass applies). Next exposed days: 2027-01-01, 2027-01-18.
 
@@ -745,7 +745,7 @@ Source rows: `scripts/probes/_gkos_1029/q5_missed_ledger.out` (the four earlier 
 
 **Anticipated effect**: zero `mi_ep_alerts` / `mi_ep_scan_log` rows dated a weekday holiday. No change on any session day.
 
-**Not done**: the RPD row already written on 12-25 is NOT touched, so RPD stays in cooldown until it is removed or ages out (the operator's call).
+**The RPD row**: marked not live on the operator's "yes, mark the RPD row" (2026-12-27 KST): `mi_ep_alerts` id 12586, `source` 'live' -> 'market_holiday', so RPD is out of cooldown (`scripts/probes/_rpd_1227/mark.out`, undo line in `mark.sql`). No live row is dated Thanksgiving 2026-11-26 (`before.out`).
 
 **Reversion-flag**: NEW. Revert: git revert; nothing persisted.
 
