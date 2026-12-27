@@ -1225,7 +1225,8 @@ demoting a theme and stripping its tickers' EP bonus is the opposite of a no-op.
 - **What the replay cannot contain**: the stories the new fetch would have stored for LSCC, PANW,
   ZS, ARQQ. They do not exist for past dates and cannot be fetched as of 12-03. Whether R1 reaches
   LSCC once it has a story is therefore untested, not disproven.
-- **Status**: membership change NOT shipped (no `comover_tickers`, no lane change).
+- **Status**: membership change tested and not shipped, because it failed the bar above (no `comover_tickers`,
+  no lane change; re-checked 2026-12-28 KST: no such name in `agents/` or `tests/`).
 
 ### 2026-12-13 — cross-industry narrative co-movers (post-quantum, 12-03): tested on a pre-registered rule, NOT shipped
 
