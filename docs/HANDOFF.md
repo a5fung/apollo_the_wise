@@ -6,7 +6,15 @@ gets it on `git pull`. It exists because the machine-local context does NOT tran
 
 ---
 
-## 2026-12-26 (Sat) CLOSE — 🔴 RESUME HERE. Supersedes older closes below.
+## 2026-12-27 (Sun, Seoul; PT Sat 12-26) CLOSE — 🔴 RESUME HERE. Supersedes older closes below.
+
+- Board 13 -> 13 (#804 closed, #805 filed). Prod `f2e29587` (execution + market-agent, 12-26 18:18 ET): the EP scan stands down on market holidays. Nothing undeployed; HEAD beyond it is docs and records only.
+- The RPD 12-25 alert row is marked `market_holiday` (undo line in `scripts/probes/_rpd_1227/mark.sql`).
+- Three reads done, no rule changes: alert ranking, high-tight-flag, themes as an EP signal (next Sun 01-10 for the last two).
+- Mon 12-28: weekly breakout review message 09:00 KST (check breakout_v1 is held in its paper line); #736 after the morning scan; prod reads, each needs his OK: #736 fill row, #805 scan-log rows, Polygon 15:45 ET position scan.
+- #594 waits for 3 more EP alerts (17 of 20), next look 01-03. Thu 12-31: #801. Fri 01-01: #805 skip line + no `api_failure_polygon` rows (his OK). Sat 01-02: #710, chart sheet 5. Sun 01-03: #800, only once his 12/31 rows are in Allocation '27. Mon 01-04: repository maintenance (ON HOLD, fresh yes needed).
+
+## 2026-12-26 (Sat) CLOSE — (superseded by 12-27 above)
 
 - Board 13 -> 13. Prod `6e8904c2` (execution + market-agent): the Polygon holiday fix; nothing undeployed.
 - SINCE THE CLOSE (Sun 12-27 KST): prod is now `f2e29587` (execution + market-agent, 12-26 18:18 ET, his "deploy it when it's ready"): the EP scan stands down on market holidays (#805). #804 closed on its Fri 12-25 audit row. The RPD 12-25 alert row is marked `market_holiday` (his yes). Reads left for #805, his OK each: Mon 12-28 scan-log rows exist; Fri 01-01 the log prints `EP scan: skipping -`.
