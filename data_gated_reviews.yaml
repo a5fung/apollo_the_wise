@@ -1817,6 +1817,9 @@ reviews:
     added_on: 2026-04-30
 
   - review_id: narrative_theme_discovery_promote_gate
+    resolution_2026_12_28: >-
+      RE-CHECKED 2026-12-28 PT: neither pull-forward condition holds - no canonization commit since 12-13 (git log) and he has
+      not asked for the shadow -> canonize ruling. Re-parked to Sun 2027-01-10 with the other theme reviews.
     addition_2026_12_13: >-
       CROSS-INDUSTRY RETEST (his 12-13 "go" on post-quantum; docs/analysis/cross_industry_theme_early_2026-12-13.md):
       two replays of 12-03 failed the pre-registered bar (a semi + a quantum + a cyber name on the board by ~12-04).
@@ -1858,7 +1861,7 @@ reviews:
     # (#213/#214) and must NOT be rushed in. Until R3, promotion options are: hand-add
     # an EPHEMERAL (~7d) mi_themes row, stated as such; or design R3 properly post-Monday.
     # LOAD-BEARING EP/trade impact stays the SEPARATE ~Q4 North Star bar (#200/#201).
-    earliest_review_date: 2026-12-27
+    earliest_review_date: 2027-01-10
     action_when_ready: |
       Evaluate the accrued narrative_cogap proposals on precision/recall/
       actionability (via the eval-harness if built, else manual): precision =
@@ -1899,7 +1902,7 @@ reviews:
     status: deferred
     deferred_reason: "OFF the EP critical path (operator triage 2026-08-24). Narrative theme discovery is advisory-only and never gates a trade, while EP selection and exit discipline own the bench. It is also unactionable as written - the canonization mechanism (the deferred R3 mi_themes merge) is still unbuilt. PULLS FORWARD when R3 ships, or when the operator asks for the shadow->canonize ruling."
     deferred_on: 2026-08-24
-    deferred_until: 2026-12-27
+    deferred_until: 2027-01-10
     added_on: 2026-06-02
 
   - review_id: dead_zone_telemetry_smoke
@@ -17040,6 +17043,35 @@ reviews:
       era_scoped: "created_at >= 2026-12-20, the fix's build date; a row with no stop_target_source is the pre-fix code and is itself the finding."
       population_actionable: "each counted row is one backup stop; the action reads exactly that row against its trade."
       instrument_trusted: "The action reads the audit row's detail JSON (stop_price, stop_target_source, trade_id) written in the same try-block as the placement, and the mi_live_orders mirror row inserted with the placed price at site A; both are asserted by tests/test_entry_fill_fallback_stop_anchor_1220.py, and mi_audit_log is the table every other tripwire here reads."
+  - review_id: prev_close_fill_first_fire_736
+    title: "#736 prior-close fill - the first morning it rescues a stock, or the fault gets past it (wakes the closed task)"
+    status: pending
+    kind: tripwire
+    added_on: 2026-12-28
+    earliest_review_date: 2026-12-29
+    question: |
+      #736 (11-27: Polygon sent no prior close for ~3,482 of 13,261 stocks, so the EP scan never judged them) was CLOSED
+      2026-12-28 on its DoD, but the fault did not recur on 12-28 and every fill row read so far filled 0. On the first
+      firing: (a) a fill row with a non-zero source count - check three filled names' prior close against
+      mi_daily_closes for the row's fill_date, and that fill_date is the previous SESSION, not a holiday; (b) an
+      ep_candidate_parse_error row - read n_no_prev_close and the two n_prev_close_filled counts in its detail: over 500
+      missing means the fill failed at the job it was built for.
+    predicate_sql: |
+      SELECT COUNT(*) FROM mi_audit_log
+       WHERE created_at >= '2026-11-30'
+         AND ((event_type = 'ep_prev_close_fill_summary' AND summary NOT LIKE '%: 0 alpaca_ref, 0 stored_daily_close,%')
+              OR event_type = 'ep_candidate_parse_error')
+    threshold: 1
+    zero_verdict: "2026-12-28 WAITING — a tripwire born on #736's close: the 8 fill rows of 12-21..12-28 all filled 0 and there is no parse-error row since 11-27; it fires on the first real vendor fault, by design."
+    discriminates_on: ['event_type', 'mi_audit_log.summary source counts']
+    can_fire:
+      predicate_runs: "2026-12-28: run on prod through scripts/operator_asks.py the day it was filed: ran clean, reads 0/1 from 2026-11-30 on; both event types and the summary wording read on prod the same day (scripts/probes/_verify_1229/mon1228.sql)."
+      nonzero_possible: "The summary is written every scan morning with its counts; 11-27 had 579-3,482 rows with no prior close and 37 parse-error rows, so a repeat fills a non-zero number or errors again."
+      lane_live: "The 07:00-09:55 ET EP scan writes the row each session (12-21, 12-22, 12-23, 12-24, 12-28 all present)."
+      threshold_vs_observed: "threshold 1 vs observed 0 in 12-21..12-28; the fault itself was seen twice (10-07, 11-27)."
+      era_scoped: "created_at >= 2026-11-30, the first session after the last #736 deploy (11-29)."
+      population_actionable: "each counted row is one morning; the action checks three names on exactly that morning."
+      instrument_trusted: "Summary text built in ep_detector._prev_close_fill_summary_once; the parse-error detail carries n_no_prev_close and both filled counts from the same tick."
   - review_id: late_stream_bar_entry_712
     title: "#712 late opening bar — the first stream bar served after a >20 s wait (wakes the closed task)"
     status: pending

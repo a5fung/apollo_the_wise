@@ -2875,3 +2875,13 @@ EVIDENCE:
 BAR: DoD: deployed with his OK and that audit row read on prod with both tables `quiet_nothing_missed` (or a page that names a real missed break)
 EVIDENCE: `scripts/probes/_804_1227/q.out` (his "yes" to the read, 12-27 KST). The first check after the last deploy (Fri 12-25 09:15 ET, prod 1532a4b0) ran 12-25 17:30:49 ET, audit row 115847: flag breaks and HTF breakout shadow both `quiet_nothing_missed`, 19 flags judged, no misses, LFTO 12-14 as the close call (1.07x volume), `blind` null, no probe error, 0 dark; the night before (row 115181, old code) paged both as dark. The third table's entry reads as before. The holiday half too: `mi_flag_candidates` holds no 12-25 rows (12-21..12-24 = 490, 488, 491, 493).
 - **NOT PROVEN LIVE, by design:** the two review fixes (no flag marked for 45 days pages; the mute is per break) have not fired; they rest on tests and a local Postgres run, as the EXPECT said before the deploy.
+
+## #736 — the EP scan fills a missing prior close from our own stored data (2026-12-28 PT)
+BAR: "DoD: a test where a snapshot row with prevDay 0 and a matching stored close yields a candidate with the right gap and source tag, a row with no same-date close stays dropped, and a byte-identity test that rows WITH a Polygon prev close are unchanged; deployed; plus the 11-27 missed-gapper read (any dropped name that opened >=9% above its 11-25 close) recorded here."
+EVIDENCE:
+- Tests: `tests/test_736_prev_close_fallback.py` (fill with source tag, no same-date close stays dropped, rows with a Polygon close unchanged).
+- Deployed 11-27 (market-agent 21:16 ET, execution 21:35 ET) on his "deploy"; follow-ups 11-29.
+- Missed-gapper read: 93 names opened 9%+ on 11-27, 5 at 3x volume, 3 of those never logged, all three leveraged funds (UBR, BRZX, TERG); no operating company missed (`scripts/probes/_verify_1127/gappers2.out`).
+- DONE-WHEN, morning of Mon 12-28 (first session after Christmas): 214 of 13,214 snapshot rows had no prior close (1.6%, bar < 4%), one `ep_prev_close_fill_summary` row at 07:00 ET, 0 `ep_candidate_parse_error` rows since 11-27. The fill looked for 12-24, not the 12-25 holiday (`_prev_close_fill_date`).
+- **NOT PROVEN LIVE:** Polygon's fault did not come back on 12-28, so the old code would have read the same 1.6%. No morning from 11-30 to 12-28 filled a single row (the tripwire query reads 0 on prod): the fill has never rescued a stock in production. The 11-29 cross-check date fix (`_cross_check_prev_date`) and the "prior close from the wrong date" clause were not observed either; both rest on tests.
+- Watched from here by the tripwire `prev_close_fill_first_fire_736` in `data_gated_reviews.yaml` (first non-zero fill, or a new parse-error row).
