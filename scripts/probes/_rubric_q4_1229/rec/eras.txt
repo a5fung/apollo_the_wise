@@ -1,0 +1,12 @@
+routine in the model column, names the fundamentals check cut left out
+  08-24..09-28 all 90/173 | uncut 58/139 42% | no earnings check at all 58/127 46% | same, acting 47/127
+  09-29..10-02 all 29/35 | uncut 27/33 82% | no earnings check at all 27/32 84% | same, acting 26/32
+  10-03..12-03 all 469/615 | uncut 302/447 68% | no earnings check at all 300/373 80% | same, acting 239/373
+  12-04..12-21 all 111/138 | uncut 95/122 78% | no earnings check at all 95/118 81% | same, acting 79/118
+  12-22..12-28 all 11/16 | uncut 11/16 69% | no earnings check at all 11/16 69% | same, acting 10/16
+    2026-09-14 4/7    2026-09-15 0/2    2026-09-16 1/2    2026-09-17 5/12    2026-09-18 3/7    2026-09-21 11/16    2026-09-22 3/7    2026-09-23 1/2    2026-09-24 3/5    2026-09-25 3/6    2026-09-28 1/4    2026-09-29 5/9    2026-09-30 6/6    2026-10-01 10/11    2026-10-02 6/7    2026-10-05 17/20    2026-10-06 5/11    2026-10-07 0/1    2026-10-08 2/7    2026-10-09 4/6
+  Q1 counts 08-24..09-28: 10/79 (12.7%) vs 7/69 (10.1%) lift 1.25 p 0.4150
+  Q1 counts 09-29..10-02: 1/6 (16.7%) vs 5/24 (20.8%) lift 0.80 p 0.7733
+  Q1 counts 10-03..12-03: 15/172 (8.7%) vs 31/357 (8.7%) lift 1.00 p 0.5535
+  Q1 counts 12-04..12-21: 0/1 (0.0%) vs 0/13 (0.0%) lift nan p 1.0000
+

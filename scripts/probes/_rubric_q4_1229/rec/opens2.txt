@@ -1,0 +1,11 @@
+opened under +5%: 214 first graded before 09:30: 92 last seen before 09:30: 84 first gap read under 9: 0 median first gap 10.335
+  first graded before 09:30 -> of those, day high over prev close under +9%: 71
+winners whose best high is at or under the close BEFORE the graded day [(('2026-11-13', 'RMIX'), 'routine', 7.95, 8.12)]
+  Q1 without RMIX: 26/258 (10.1%) vs 42/462 (9.1%) lift 1.11 p 0.3782
+| game_changer | 22 | +8.1% / 1.5 | 4 | 0 | +9.5% | 6 | 1 | -16.5% |
+| strong | 206 | +8.8% / 1.9 | 47 | 6 | +11.6% | 56 | 8 | -14.8% |
+| routine | 401 | +9.2% / 2.1 | 88 | 8 | +12.5% | 111 | 8 | -12.6% |
+| mna | 15 | +2.5% / 0.5 | 0 | 0 | +1.7% | 2 | 0 | -3.5% |
+model game_changer 1 33
+model strong 21 162
+model routine 47 526

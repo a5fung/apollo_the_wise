@@ -1,0 +1,85 @@
+model col game_changer 33 fundamentals check looked at 17 cut 0 passed 15
+model col strong 162 fundamentals check looked at 64 cut 2 passed 45
+model col routine 526 fundamentals check looked at 193 cut 192 passed 1
+model column strong but stored words say routine 3 [(('2026-10-07', 'PENG'), True, False, 'strong'), (('2026-10-28', 'PUMP'), True, False, 'strong'), (('2026-11-06', 'COHR'), True, False, 'strong')]
+cut names whose stored words say routine 10 of 194 Counter({False: 9, True: 1})
+control: uncut routine whose words say routine 68 of 334
+PENG 2026-10-07 strong strong strong_unchanged gap 13.08 (2.1, 10.8)
+PENG 2026-12-17 routine routine routine_unchanged gap 9.41 not kept/settled
+ONT 2026-11-05 routine routine routine_unchanged gap 16.65 (4.7, 25.8)
+XP 2026-10-05 routine routine routine_unchanged gap 29.14 (4.39, 16.3)
+XP 2026-11-27 routine routine routine_unchanged gap 18.07 (0.97, 4.5)
+NSSC 2026-08-24 strong strong strong_unchanged gap 34.22 (0.34, 1.0)
+XP if the 10-26 halving were an unlisted 1-to-2 split: reach 4.39
+CAPR if x4 split: reach 1.35
+up-side dates: 10-01 five names [('ACN', 'routine', True), ('CNXC', 'routine', False), ('CTSH', 'routine', True), ('EFOR', 'routine', False), ('EFXT', 'routine', False), ('EPAM', 'routine', True), ('GLOB', 'routine', True), ('GLUE', 'routine', False), ('INFY', 'routine', True), ('OLMA', 'routine', False), ('SNPS', 'strong', False), ('TDAY', 'routine', False)]
+one winner per day-cluster view: days with 3+ winners hold 29 of 69
+2026-11-13 SLS routine  21.0 +217% best close +144% 61M/day | The only fresh item is SELLAS's Q3 2026 earnings and corporate update (filed 2026-11-12), which reports $134.7
+2026-11-27 IQMX routine  14.5 +106% best close +85% 1M/day | The catalyst is a new IQM Radiance R3 54-qubit order from South Korea's QAI, worth EUR 8-10M, disclosed Nov 25
+2026-09-17 SECZ routine  10.7 +90% best close +86% 11M/day | The gap-up is driven by sentiment around tokenized-stock market cap growth (~$22M weekly increase, part of a $
+2026-09-21 GRAL routine  9.8 +54% best close +43% 50M/day | The gap is driven by anticipation ahead of the FDA Molecular and Clinical Genetics Advisory Committee panel sc
+2026-10-27 FER routine  9.6 +16% best close +14% 99M/day | Today's filing is a 6-K investor presentation clarifying the payment schedule for the I-24 Nashville concessio
+2026-10-29 INSM strong  9.2 +34% best close +29% 305M/day | Insmed reported Q3 2026 revenue of $524.4M, with BRINSUPRI at $400.1M (+29% QoQ), and raised full-year guidanc
+2026-10-15 DFH routine  9.1 +58% best close +52% 12M/day | The only fresh items are an 8-K on a $220M increase to the revolving credit facility (routine financing) and a
+2026-11-19 ZS strong  8.8 +50% best close +47% 458M/day | The gap-up appears to come from a broad software and AI sector rally after Nvidia's outlook eased AI demand wo
+2026-09-17 VICR strong  8.4 +53% best close +43% 120M/day | Fresh catalyst: on Sept 16 Vicor announced a new nonexclusive licensing agreement granting an unnamed leading 
+2026-08-28 UMC routine  8.3 +30% best close +28% 200M/day | The only genuinely fresh, dated item is UMC's Aug 26 6-K disclosing approval to issue up to US$1.8B in oversea
+2026-09-01 BLSM strong  8.2 +47% best close +41% 3M/day | The fresh catalyst is a cluster of dual analyst initiations (JP Morgan Overweight $28 PT, Guggenheim Buy $30 P
+2026-09-22 ONON strong  7.7 +22% best close +21% 212M/day | Fresh, concrete catalyst: On Holding's 2026 Investor Day (Sept 22) unveiled its first-ever $1B share buyback a
+2026-11-13 MOD strong  7.7 +54% best close +39% 173M/day | The only concrete item is Modine's fiscal Q2 2027 earnings (net sales $994.4M, +35%; Data Centers +95%; adjust
+2026-09-23 CBRL strong  7.5 +32% best close +32% 42M/day | CBRL's gap is driven by a genuine turnaround-quality earnings beat: adjusted EPS of $0.29 vs. an expected $0.4
+2026-10-01 INFY routine  7.4 +17% best close +16% 182M/day | The gap-up follows the ABN AMRO collaboration extension and a Columbia University AI partnership, but no finan
+2026-11-16 TU strong  7.3 +18% best close +16% 45M/day | Fresh catalyst on 2026-11-16: TELUS confirmed its Board received an unsolicited, non-binding, conditional acqu
+2026-10-28 WEN routine  7.2 +27% best close +26% 33M/day | No concrete, fresh catalyst. The only recent news is analyst price target cuts from UBS and Citi (neutral/hold
+2026-10-27 PNR routine  7.1 +17% best close +16% 121M/day | Pentair reported Q3 2026 results: sales of $976M (down 4%, core sales down 5%) and adjusted EPS of $1.18 (down
+2026-10-26 XNCR strong  6.9 +39% best close +37% 32M/day | Fresh catalyst: Xencor presented Phase 1 XmAb819 data at ESMO on Oct 25 showing a 45.5% confirmed ORR (5/11) i
+2026-11-02 PRKS routine  6.9 +32% best close +30% 20M/day | No concrete, fresh catalyst explains a gap-up. The only news is a seasonal holiday programming announcement fr
+2026-10-01 CTSH routine  6.8 +21% best close +21% 329M/day | No concrete, fresh catalyst explains the gap. The news items are an ACI Worldwide/AWS card-processing test (da
+2026-11-04 VRDN routine  6.7 +32% best close +30% 43M/day | Today's news is Viridian's Q3 report: EPS of $(0.81) beat the $(1.00) estimate, but the Benzinga headline give
+2026-11-19 NTSK strong  6.6 +52% best close +50% 122M/day | The gap-up appears driven by cybersecurity sector momentum after Palo Alto Networks' results, plus analyst pri
+2026-11-05 VNT routine  6.6 +16% best close +15% 41M/day | Vontier reported Q3 2026 results today: sales of $736.9M (down 2.1% on the Teletrac Navman divestiture, core s
+2026-10-08 TRAX routine  6.6 +49% best close +43% 22M/day | The only news today concerns Grupo Traxión (TRAXIONA.MX), a different company, so it has nothing to do with Fi
+2026-10-01 ACN routine cut 6.6 +22% best close +22% 883M/day | Accenture reported Q4 FY26 results today: revenue of $18.7B (+6% USD, +7% local currency), above the high end 
+2026-08-31 GPRK strong cut 6.6 +19% best close +9% 3M/day | GPRK gapped on a delayed reaction to Q2 2026 earnings: revenue of $143.3M (+12% QoQ), 51% adjusted EBITDA marg
+2026-10-28 OSW routine cut 6.5 +18% best close +16% 14M/day | OSW reported record Q3 FY2026 results (revenue $276.5M, net income $28.2M, adj. EBITDA $39.2M) that beat its g
+2026-11-03 AHCO routine  6.5 +27% best close +25% 13M/day | Catalyst is the Q3 2026 earnings: revenue of $745.6M (+10.9% YoY) roughly in line (Benzinga shows a slight mis
+2026-11-13 RMIX routine  6.4 +56% best close +48% 5M/day | Today's news is only a preview of Q3 earnings, which are scheduled for Nov. 13. It gives analyst expectations 
+2026-09-29 CBOE strong  6.4 +21% best close +20% 254M/day | Cboe announced today a 25-year extension (through 2051) of its exclusive SPX options licensing with S&P Dow Jo
+2026-12-03 FFIV strong  6.3 +22% best close +16% 216M/day | FFIV's ~5.7% pre-market gap appears to be a sympathy move with cybersecurity peers (PANW, CRWD, NET) after war
+2026-10-28 GEHC routine cut 6.3 +15% best close +13% 215M/day | GEHC reported Q3 2026 results today: revenue up 7.2% (organic +6.2%), organic orders +4.0%, book-to-bill 1.03x
+2026-11-06 AMD routine cut 6.3 +32% best close +30% 11113M/day | The only substantive item is AMD's Q3 2026 earnings (8-K and press release dated Nov 3): revenue of $13.4B (+4
+2026-09-08 QCOM strong  6.2 +18% best close +16% 1380M/day | Today's fresh catalyst is the favorable federal jury verdict in Qualcomm's licensing dispute with Arm, confirm
+2026-10-28 HAYW routine cut 6.2 +17% best close +15% 39M/day | Hayward reported Q3 FY2026 results on Oct 28, 2026 and raised full-year guidance: net sales +6% to $260.1M, ne
+2026-11-19 PANW strong  6.2 +33% best close +30% 1974M/day | PANW reported fiscal Q1 2027 results: revenue up 39% YoY to $3.44B (acceleration for a company of this scale),
+2026-10-06 NTSK routine  6.1 +35% best close +33% 105M/day | The only fresh item is BTIG maintaining Buy and raising its price target from $18 to $22 on Oct 6. This is a s
+2026-09-14 EVCM routine  6.1 +33% best close +31% 1M/day | The catalyst is a modest $25M increase to EverCommerce's share buyback authorization (from $300M to $325M, ~2%
+2026-11-30 CHA routine cut 6.0 +29% best close +27% 11M/day | Chagee reported Q3 2026 results on Nov 30 with net revenue up 25.1% to RMB4.01B (above estimates) and operatin
+2026-10-27 PII routine cut 6.0 +18% best close +17% 39M/day | Polaris reported Q3 2026 sales of $2,043M, up 11% YoY, with adjusted EPS of $1.08 (up 163%) and its sixth stra
+2026-10-28 ULCC strong  6.0 +38% best close +35% 14M/day | Frontier reported record Q3 2026 revenue of $1.355B, up 53% YoY, with RASM up 30% and adjusted EPS of $0.18 's
+2026-09-15 FPS routine cut 6.0 +33% best close +32% 160M/day | FPS reported blowout fiscal Q4/FY2026 results (Q4 revenue +94% YoY to $462M, bookings +375% YoY with 3.3x book
+2026-10-28 WING routine  5.9 +29% best close +28% 137M/day | Wingstop reported fiscal Q3 2026 results on 2026-10-28: system-wide sales rose 6.0% and revenue rose 5.3% to $
+2026-08-26 SMMT strong  5.8 +32% best close +29% 56M/day | Fresh, company-specific positive clinical catalyst: on 2026-08-25 Summit and partner Akeso announced positive 
+2026-10-01 EPAM routine  5.8 +22% best close +21% 111M/day | No fresh, verifiable catalyst identified for the EPAM gap-up. The news cited (EuroCTP project, Domino Data Lab
+2026-10-09 CCI routine  5.7 +15% best close +12% 230M/day | The web summary attributes the gap to the $8.5B sale of the fiber and small-cell businesses to Zayo and EQT, b
+2026-10-22 AVEX routine  5.7 +42% best close +26% 21M/day | The gap-up is an oversold bounce after AEVEX denied reports that the Navy halted GARC drone-boat orders, sayin
+2026-10-01 GLOB routine  5.7 +24% best close +24% 33M/day | No fresh, verifiable catalyst is identified for today's GLOB gap. The only company-specific item is a Septembe
+2026-09-03 NTSK routine cut 5.6 +32% best close +29% 58M/day | Netskope's fresh 8-K (filed 2026-09-02) reports Q2 FY2027 results with concrete beat-and-raise metrics: revenu
+2026-11-06 AOSL routine cut 5.6 +36% best close +31% 11M/day | AOSL reported fiscal Q1 2027 results: revenue of $177.8M (+4.3% QoQ, -2.6% YoY), non-GAAP gross margin of 25.2
+2026-09-11 ALMR strong  5.6 +35% best close +26% 9M/day | Catalyst is a fresh quarterly update showing 82% YoY revenue growth (with a 147% growth figure in a specific s
+2026-11-05 PKOH strong  5.5 +21% best close +19% 3M/day | Park-Ohio reported Q3 2026 record revenue of $459M (+15% YoY) with growth in all three segments, adjusted EPS 
+2026-10-26 ORKA strong  5.5 +25% best close +21% 70M/day | Oruka reported fresh Week 16 results today (8-K, Oct 26, 2026) from its Phase 2b EVERLAST-B trial of ORKA-001,
+2026-11-05 EWTX routine  5.5 +27% best close +25% 51M/day | Today's news is Edgewise's Q3 2026 earnings 8-K, which is a pre-revenue biotech update with no revenue or guid
+2026-09-16 ALVO strong  5.4 +28% best close +21% 4M/day | Catalyst is a concrete analyst upgrade: Barclays upgraded ALVO from Underweight to Overweight and doubled its 
+2026-12-03 FTNT strong  5.3 +24% best close +23% 643M/day | FTNT's 5.9% pre-market gap is a sector-wide cybersecurity rally on a U.S. government post-quantum encryption w
+2026-09-24 P strong  5.3 +29% best close +29% 301M/day | Everpure announced a growth strategy with preliminary FY2028 revenue guidance of $7.0–$7.3B, well above consen
+2026-10-28 AXGN routine cut 5.3 +21% best close +19% 47M/day | Axogen reported Q3 2026 revenue of $75.8M (+26.2% YoY), adjusted EBITDA of $13.4M (vs $9.2M) and adjusted EPS 
+2026-11-05 LYNX strong  5.2 +37% best close +32% 4M/day | Lyntris reported Q3 2026 results on Nov 4: revenue of $194M, up 90% YoY (89% organic), backlog more than doubl
+2026-10-14 VSTM routine  5.2 +33% best close +31% 20M/day | Today's 8-K contains preliminary Q3 2026 results and a VS-7375 (KRAS G12D) R&D update presentation. The net pr
+2026-11-18 BRBR routine cut 5.2 +30% best close +29% 31M/day | BellRing reported Q4 FY26 with net sales of $692.0M (+7% y/y) and FY26 sales of $2.40B (+3.5%), with a $16M in
+2026-09-17 CIEN routine cut 5.1 +30% best close +30% 701M/day | CIEN's gap-up is driven by a fresh, concrete catalyst: at its Investor Forum, management issued an aggressive 
+2026-11-02 NXT routine  5.1 +26% best close +17% 160M/day | The only fresh item is a Benzinga headline dated 2026-11-02 about Q2 FY2027 results, a guidance raise and a co
+2026-10-30 REAL strong  5.1 +26% best close +25% 28M/day | The RealReal reported Q3 2026 results with record GMV (+23% to $642M) and revenue (+19% to $206M), orders up 1
+2026-10-27 RCL routine cut 5.1 +16% best close +15% 548M/day | RCL reported Q3 2026 Adjusted EPS of $6.57 above guidance, revenue of $5.6B (+9% YoY), net yields up 0.9%, and
+2026-11-30 CBIO routine  5.1 +42% best close +40% 3M/day | The only recent news is a November 23 announcement of conference presentations (Evercore on Dec 1, Piper Sandl
+2026-10-06 APOG strong  5.1 +13% best close +13% 9M/day | Apogee reported fiscal Q2 2027 results on Oct 6 with adj. EPS of $1.17 vs $0.63 est and sales of $391.1M vs $3
+2026-10-30 SMP routine  5.0 +11% best close +8% 4M/day | SMP reported Q3 2026 results on Oct 30: adjusted EPS $1.54 beat the $1.41 estimate and record adjusted EBITDA 

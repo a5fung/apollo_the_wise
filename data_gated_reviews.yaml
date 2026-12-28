@@ -6436,20 +6436,21 @@ reviews:
       WHERE catalyst_quality IS NOT NULL
         AND created_at >= CURRENT_DATE - INTERVAL '90 days';
     threshold: 30
-    earliest_review_date: 2026-12-29
+    earliest_review_date: 2027-03-29   # RE-ARMED 2026-12-28 (first review done; quarterly cadence)
+    resolution_2026_12_28: >-
+      FIRST REVIEW DONE. Prereg docs/analysis/catalyst_rubric_quarterly_prereg_2026-12-28.md, result
+      docs/analysis/catalyst_rubric_quarterly_2026-12-28.md, one read-only pull (his "yes"), two blind scripts agree.
+      Grade vs big winners: 26 of 258 (game_changer + strong) against 43 of 463 (routine), 1.09x, CAN'T TELL; 0 of 22
+      game_changer; corrector CAN'T TELL; axes unreadable above composite 22 because passed names' axis scores were
+      saved empty (74 of 74; recording fix rubric-pass-axes-1229). KEEP everything, nothing worth a backtest.
+      NEXT RUN: check the axes are filled on passed rows FIRST; era lines 09-28 (grader to Sonnet 5.5, routine share
+      46% to 81%) and 12-22 (Sonnet 5.6); freeze the "opened under +5%" split before the pull (10 of 55 vs 5 of 159
+      this time, found after the outcomes were known, so not a finding).
     action_when_ready: |
-      Build `scripts/quarterly_rubric_review.py`:
-        1. Cross-tab composite_label × 21d max-favorable-excursion
-        2. Per-axis Spearman correlation with forward returns
-        3. False-positives: composite ≥ 30 (game_changer) that didn't
-           work — name + post-mortem note
-        4. False-negatives: composite < 14 (weak) that WERE winners
-        5. Coverage report per axis
-        6. Threshold drift candidates (need N≥30 evidence per axis-
-           score band)
-      Output: docs/decisions/0003-quarterly-review-YYYY-MM.md
-      Logged in docs/setups/catalyst_rubric.md change log.
-      Decisions go through standard SSoT change-process flow.
+      Re-run the 2026-12-28 review on the new quarter: copy scripts/probes/_rubric_q4_1229/ (pull.sql, a/analyze.py,
+      rec/recompute.py), freeze a new prereg first (same four questions + the NEXT RUN notes above), one read-only
+      pull, two blind scripts, result page in docs/analysis/. Log in docs/setups/catalyst_rubric.md. Any change to a
+      grade, cap or cutoff goes through CHANGE_PROCESS and his sign-off.
     status: pending
     can_fire:
       predicate_runs: "2026-11-21 read-only against prod: the OLD predicate returned 0 (dead event); the re-pointed one returns 90 EP alerts with catalyst_quality set, 2026-08-27..11-19."

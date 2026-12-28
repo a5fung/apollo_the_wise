@@ -1,0 +1,28 @@
+game_changer 22 median open gap 12.2% opened under +5% 5 under +9% 9 graded gap read median 15.26
+strong 236 median open gap 8.7% opened under +5% 50 under +9% 124 graded gap read median 10.68
+routine 463 median open gap 7.7% opened under +5% 159 under +9% 286 graded gap read median 10.52
+mna 15 median open gap 11.4% opened under +5% 3 under +9% 5 graded gap read median 14.31
+  opened under +5%: 10/55 (18.2%) vs 5/159 (3.1%) lift 5.78 p 0.0006
+  opened +5% or more: 16/203 (7.9%) vs 38/304 (12.5%) lift 0.63 p 0.9658
+  opened +9% or more: 12/125 (9.6%) vs 16/177 (9.0%) lift 1.06 p 0.5105
+names that opened under +5% and became big winners
+   2026-08-31 GPRK strong graded gap 11.75 real open +4.4% close +11.9% 6.6
+   2026-09-01 BLSM strong graded gap 9.29 real open +1.6% close +3.8% 8.2
+   2026-09-11 ALMR strong graded gap 10.26 real open +1.9% close +0.4% 5.6
+   2026-09-14 EVCM routine graded gap 9.83 real open +4.0% close +19.8% 6.1
+   2026-09-17 CIEN routine graded gap 9.84 real open +3.0% close +1.1% 5.1
+   2026-09-23 CBRL strong graded gap 9.72 real open +4.6% close +4.5% 7.5
+   2026-09-24 P strong graded gap 19.10 real open +3.9% close +11.2% 5.3
+   2026-10-06 NTSK routine graded gap 9.55 real open +2.2% close +6.6% 6.1
+   2026-10-26 ORKA strong graded gap 11.33 real open +2.3% close +12.7% 5.5
+   2026-10-30 REAL strong graded gap 9.69 real open -0.9% close +5.4% 5.1
+   2026-11-02 PRKS routine graded gap 11.53 real open +2.1% close +8.1% 6.9
+   2026-11-13 RMIX routine graded gap 9.61 real open +4.6% close -37.4% 6.4
+   2026-11-19 NTSK strong graded gap 10.08 real open +4.1% close +5.5% 6.6
+   2026-11-19 PANW strong graded gap 10.04 real open +4.7% close +6.4% 6.2
+   2026-11-19 ZS strong graded gap 9.08 real open +2.4% close +4.0% 8.8
+  opened under 0%: 1/9 (11.1%) vs 0/24 (0.0%) lift nan p 0.2727
+  opened under 3%: 5/27 (18.5%) vs 3/106 (2.8%) lift 6.54 p 0.0088
+  opened under 5%: 10/55 (18.2%) vs 5/159 (3.1%) lift 5.78 p 0.0006
+  opened under 7%: 11/91 (12.1%) vs 14/205 (6.8%) lift 1.77 p 0.1032
+  opened under 9%: 14/133 (10.5%) vs 27/286 (9.4%) lift 1.12 p 0.4254

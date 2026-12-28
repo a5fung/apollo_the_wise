@@ -1,0 +1,380 @@
+
+==============================================================================================================
+STAGE 1 - WHO IS IN IT (no forward price read)
+==============================================================================================================
+READING CHOICES (written before any outcome was computed; each alternative's count is printed next to its table)
+ C1 acting grade = shadow_tier_last when live_side=lattice else live_quality_last, taken from the graded table only, never from an audit row.
+ C2 'model's own grade' = live_quality_last as the page says. The code writes that column AFTER the fundamentals gate, so a gate-cut name
+    reads 'routine' there though the model said strong / game_changer. Alternative: put from_quality back on rows whose last grade is still the cut one.
+ C3 repeat rule: walk each ticker by date after dropping 12-25; a row <= 21 calendar days after the previous KEPT row goes. mna rows take part.
+    Alternatives: exactly 21 days is not a repeat; mna rows do not block. A kept row with no price outcome is not replaced by a later repeat.
+ C4 'full window behind it' = 15 sessions, the judged outcome. 21-session figures use the rows with 21 sessions behind them.
+ C5 Q3: UP and DOWN judged apart, names compared only inside the same model grade (exact test stratified over model grades), one-sided p each way.
+    Alternatives: each model grade alone; gate-touched rows out; gate-cut rows out (= undoing the gate, since a cut is not a corrector move); two-sided p.
+ C6 Q4 'best high in daily ranges' = within 21 sessions (the only window the page gives that phrase). Alternative: 15. p from the t form of
+    Spearman with average ranks for ties, checked by 20,000 shuffles; Benjamini-Hochberg over the 6 axes. NULL axes are left out, never 0.
+ C7 earnings names = rows with a passed or downgrade audit row. Coverage also shown over names whose rubric was actually computed.
+ C8 best ISO week = the week with most big winners among all Q1 names (earliest on a tie, the #333 rule). Alternative: most winners on the top side.
+ C9 'YES dies': the YES line re-applied (lift >= 1.5, p < 0.05) without the best week, and on the daily-range-tercile-stratified table. Each
+    tercile alone is printed too. Terciles = equal thirds of the Q1 names by daily range %.
+ C10 'from the OPEN' = same window +1..+21, base = the graded day's open. The graded day's own high is not in it.
+ C11 drift candidates: the page gives an n >= 30 floor and no rule for 'drifted' (the raw p < 0.05 flag is mine). Every band with n >= 30 is printed with a raw p; none is a finding.
+ C12 name lists: game_changer failures need 21 sessions; routine/weak winners use the judged 15-session big winner.
+
+graded table 985 ticker-days, all distinct: True; 2026-08-24 .. 2026-12-28; sessions in bars 2026-07-01 .. 2026-12-28
+holiday 12-25 dropped: 8: AGLT, ANL, ETRA, IRLA, LYCA, MAAS, RPD, XIFR
+repeats dropped 128; KEPT 849 (707 tickers)
+last graded day with 15 sessions behind it 2026-12-04; with 21: 2026-11-25
+settled 15: 736; settled 21: 644
+
+-- all graded (ex holiday): n = 977
+  month       {'2026-08': 36, '2026-09': 153, '2026-10': 213, '2026-11': 364, '2026-12': 211}
+  acting      {'strong': 321, 'routine': 610, 'mna': 19, 'game_changer': 27} | model column {'strong': 206, 'routine': 710, 'mna': 19, 'game_changer': 42} | model with gate undone {'strong': 419, 'routine': 493, 'mna': 19, 'game_changer': 46}
+  corrector   {'strong_unchanged': 202, 'routine_unchanged': 610, 'mna_passthrough': 19, 'routine_promoted_demotion_corrective': 100, 'strong_promoted_group_repricing': 4, 'gc_kept_scheduled_content_delta': 9, 'gc_demoted_scheduled_no_content_delta': 14, 'gc_demoted_unscheduled_no_forward': 5, 'gc_kept_unscheduled_forward': 10, 'gc_kept_unknown_failopen': 4}
+  alerted     117/977 (12.0%); by acting grade {'game_changer': '26/27 (96.3%)', 'strong': '89/321 (27.7%)', 'routine': '2/610 (0.3%)', 'mna': '0/19 (0.0%)'}
+  judge grade  {'strong': 47, 'game_changer': 24, 'blank': 3, 'routine': 40, 'mna': 3}
+  live_side   {'lattice': 977} (llm = corrector not acting)
+  era         before 10-03: 208, from 10-03: 753, from 12-22: 16
+  price (close before) median $25; [-inf..$5) 1, [$5..$10) 189, [$10..$20) 234, [$20..$50) 224, [$50..$100) 131, [$100..+) 198; unknown 0
+  daily range median 5.4%; [-inf..3.0%) 101, [3.0%..5.0%) 325, [5.0%..8.0%) 375, [8.0%..12.0%) 153, [12.0%..+) 23; unknown 0
+  fundamentals gate cut logged on 220; acting after it: {'strong': 11, 'routine': 209}; passed logged on 70, acting {'strong': 63, 'game_changer': 7}; no gate row 687
+  no score stored (a filter after the grade stopped the name): {'strong': 22, 'routine': 305, 'mna': 19, 'game_changer': 1}
+
+-- kept: n = 849
+  month       {'2026-08': 36, '2026-09': 134, '2026-10': 199, '2026-11': 308, '2026-12': 172}
+  acting      {'strong': 269, 'routine': 538, 'mna': 17, 'game_changer': 25} | model column {'strong': 185, 'routine': 611, 'mna': 17, 'game_changer': 36} | model with gate undone {'strong': 384, 'routine': 409, 'mna': 17, 'game_changer': 39}
+  corrector   {'strong_unchanged': 181, 'routine_unchanged': 538, 'mna_passthrough': 17, 'routine_promoted_demotion_corrective': 73, 'strong_promoted_group_repricing': 4, 'gc_kept_scheduled_content_delta': 8, 'gc_demoted_scheduled_no_content_delta': 12, 'gc_kept_unscheduled_forward': 9, 'gc_kept_unknown_failopen': 4, 'gc_demoted_unscheduled_no_forward': 3}
+  alerted     97/849 (11.4%); by acting grade {'game_changer': '24/25 (96.0%)', 'strong': '71/269 (26.4%)', 'routine': '2/538 (0.4%)', 'mna': '0/17 (0.0%)'}
+  judge grade  {'strong': 42, 'game_changer': 22, 'blank': 1, 'routine': 29, 'mna': 3}
+  live_side   {'lattice': 849} (llm = corrector not acting)
+  era         before 10-03: 187, from 10-03: 648, from 12-22: 14
+  price (close before) median $25; [-inf..$5) 1, [$5..$10) 154, [$10..$20) 207, [$20..$50) 201, [$50..$100) 117, [$100..+) 169; unknown 0
+  daily range median 5.1%; [-inf..3.0%) 97, [3.0%..5.0%) 317, [5.0%..8.0%) 319, [8.0%..12.0%) 98, [12.0%..+) 18; unknown 0
+  fundamentals gate cut logged on 204; acting after it: {'strong': 8, 'routine': 196}; passed logged on 63, acting {'strong': 57, 'game_changer': 6}; no gate row 582
+  no score stored (a filter after the grade stopped the name): {'strong': 22, 'routine': 262, 'mna': 17, 'game_changer': 1}
+
+-- kept + settled 15 = SCORED: n = 736
+  month       {'2026-08': 36, '2026-09': 134, '2026-10': 199, '2026-11': 308, '2026-12': 59}
+  acting      {'strong': 236, 'routine': 463, 'mna': 15, 'game_changer': 22} | model column {'strong': 162, 'routine': 526, 'mna': 15, 'game_changer': 33} | model with gate undone {'strong': 351, 'routine': 334, 'mna': 15, 'game_changer': 36}
+  corrector   {'strong_unchanged': 159, 'routine_unchanged': 463, 'mna_passthrough': 15, 'routine_promoted_demotion_corrective': 63, 'strong_promoted_group_repricing': 3, 'gc_kept_scheduled_content_delta': 8, 'gc_demoted_scheduled_no_content_delta': 11, 'gc_kept_unscheduled_forward': 8, 'gc_kept_unknown_failopen': 3, 'gc_demoted_unscheduled_no_forward': 3}
+  alerted     89/736 (12.1%); by acting grade {'game_changer': '21/22 (95.5%)', 'strong': '66/236 (28.0%)', 'routine': '2/463 (0.4%)', 'mna': '0/15 (0.0%)'}
+  judge grade  {'strong': 38, 'game_changer': 21, 'blank': 1, 'routine': 27, 'mna': 2}
+  live_side   {'lattice': 736} (llm = corrector not acting)
+  era         before 10-03: 187, from 10-03: 549, from 12-22: 0
+  price (close before) median $25; [-inf..$5) 1, [$5..$10) 129, [$10..$20) 180, [$20..$50) 169, [$50..$100) 102, [$100..+) 155; unknown 0
+  daily range median 5.0%; [-inf..3.0%) 92, [3.0%..5.0%) 283, [5.0%..8.0%) 265, [8.0%..12.0%) 82, [12.0%..+) 14; unknown 0
+  fundamentals gate cut logged on 194; acting after it: {'strong': 8, 'routine': 186}; passed logged on 61, acting {'strong': 55, 'game_changer': 6}; no gate row 481
+  no score stored (a filter after the grade stopped the name): {'strong': 22, 'routine': 209, 'mna': 15, 'game_changer': 1}
+
+-- kept + settled 21: n = 644
+  month       {'2026-08': 36, '2026-09': 134, '2026-10': 199, '2026-11': 275}
+  acting      {'strong': 206, 'routine': 401, 'mna': 15, 'game_changer': 22} | model column {'strong': 153, 'routine': 444, 'mna': 15, 'game_changer': 32} | model with gate undone {'strong': 330, 'routine': 264, 'mna': 15, 'game_changer': 35}
+  corrector   {'strong_unchanged': 150, 'routine_unchanged': 401, 'mna_passthrough': 15, 'routine_promoted_demotion_corrective': 43, 'strong_promoted_group_repricing': 3, 'gc_kept_scheduled_content_delta': 8, 'gc_demoted_scheduled_no_content_delta': 11, 'gc_kept_unscheduled_forward': 8, 'gc_kept_unknown_failopen': 3, 'gc_demoted_unscheduled_no_forward': 2}
+  alerted     84/644 (13.0%); by acting grade {'game_changer': '21/22 (95.5%)', 'strong': '61/206 (29.6%)', 'routine': '2/401 (0.5%)', 'mna': '0/15 (0.0%)'}
+  judge grade  {'strong': 36, 'game_changer': 21, 'blank': 1, 'routine': 24, 'mna': 2}
+  live_side   {'lattice': 644} (llm = corrector not acting)
+  era         before 10-03: 187, from 10-03: 457, from 12-22: 0
+  price (close before) median $27; [-inf..$5) 1, [$5..$10) 104, [$10..$20) 153, [$20..$50) 151, [$50..$100) 91, [$100..+) 144; unknown 0
+  daily range median 4.8%; [-inf..3.0%) 88, [3.0%..5.0%) 257, [5.0%..8.0%) 233, [8.0%..12.0%) 54, [12.0%..+) 12; unknown 0
+  fundamentals gate cut logged on 182; acting after it: {'strong': 6, 'routine': 176}; passed logged on 60, acting {'strong': 54, 'game_changer': 6}; no gate row 402
+  no score stored (a filter after the grade stopped the name): {'strong': 19, 'routine': 172, 'mna': 15, 'game_changer': 1}
+
+gate cuts whose acting grade is NOT routine (the cut was later corrected, or the corrector moved it back up):
+  NSSC 2026-08-24: q_rev_yoy_missing_no_prior_year_comparable | model col strong acting strong via strong_unchanged | cut 09:30 last seen 09:50
+  GPRK 2026-08-31: q_rev_yoy_missing_no_prior_year_comparable | model col strong acting strong via strong_unchanged | cut 09:40 last seen 09:55
+  RXO 2026-10-05: rubric_composite_18.8_below_22_label_routine | model col routine acting strong via routine_promoted_demotion_corrective | cut 07:05 last seen 09:55
+  EXPE 2026-11-04: news_corpus_sparse_no_q_rev | model col routine acting strong via routine_promoted_demotion_corrective | cut 09:45 last seen 09:45
+  NXT 2026-11-04: q_rev_yoy_missing_no_prior_year_comparable | model col strong acting strong via strong_unchanged | cut 09:30 last seen 09:55
+  AMAT 2026-11-06: rubric_composite_14.8_below_22_label_routine | model col routine acting strong via routine_promoted_demotion_corrective | cut 08:55 last seen 08:55
+  FORM 2026-11-06: rubric_composite_16.1_below_22_label_routine | model col routine acting strong via routine_promoted_demotion_corrective | cut 08:15 last seen 09:55
+  SIMO 2026-11-06: rubric_composite_17.9_below_22_label_routine | model col routine acting strong via routine_promoted_demotion_corrective | cut 08:05 last seen 08:05
+  VICR 2026-11-27: rubric_composite_12.3_below_22_label_weak | model col routine acting strong via routine_promoted_demotion_corrective | cut 08:05 last seen 08:45
+  SAIL 2026-12-03: news_corpus_sparse_no_q_rev | model col routine acting strong via routine_promoted_demotion_corrective | cut 09:55 last seen 09:55
+  FCEL 2026-12-17: news_corpus_sparse_no_q_rev | model col routine acting strong via routine_promoted_demotion_corrective | cut 07:15 last seen 07:25
+
+sessions with no graded row at all: ['2026-09-10']
+gate audit ticker-days with no graded row: 27: BETR 10-15, EAF 10-26, FVRR 10-29, CVEO 10-30, TATT 11-02, BLZE 11-03, ALIT 11-04, OPRT 11-04, TBI 11-05, WW 11-05, SVCO 11-05, KINS 11-06, CTEV 11-09, FOSL 11-11, CARL 11-11, ONEW 11-17, FIRY 11-18, EMBC 11-24, OOMA 12-02, CRNC 12-02, AOUT 12-03, CHPT 12-04, PPIH 12-09, VRA 12-10, ASYS 12-10, PLAY 12-15, IA 12-17
+
+SURPRISES, EXPLAINED BEFORE SCORING
+ S1 985 rows against a guess of 1,000-1,800: the guess was high; only 8 are the holiday. 2026-09-10 is a session with no graded row; the files do not say why.
+ S2 November holds over a third of the rows: earnings season (up to 49 names a day against 3-14 in September). Weeks are therefore very unequal.
+ S3 The corrector acted on every row (live_side = lattice), so the acting grade is always shadow_tier_last; it equals the grade on the alert for every alert.
+ S4 The model column is not the model's first word: the fundamentals gate writes 'routine' into it. About a third of the 'routine' rows there were strong or game_changer
+    before the gate. So the acting 'routine' side of Q1 mixes 'the news is routine' with 'good news, weak numbers'; both are split out below as unjudged lines.
+ S5 About half of the acting-routine rows carry no score: a filter after the grade (small gap on a routine name) stopped them. They were graded, so they stay.
+ S6 Audit rows with no graded row start 10-15: the code shows the small-cap paper lane (live from 10-10) runs the same gate and throws its graded rows away.
+    Read from the code, not proven from the data; those names were never in the live grade population.
+ S7 Only about 22 settled game_changers: Q2 cannot read NO (needs 100). No settled row carries the 12-22 grader model.
+ S8 No row has an acting grade of 'weak'; that word exists only as a fundamentals label. Q1's lower side is all 'routine'.
+ S9 (FOUND AFTER THE FIRST SCORING RUN, when Q4 gave the same n for 'all' and 'cut only') The page says pass-side axes are stored since 09-05. They are not:
+    70 of 70 passed rows hold an empty axis list; every row with axes (192) is a gate cut, composite 0.0-21.79.
+    The pass writer asks the rubric result for a field 'axes_scored' that the cut writer builds itself. So Q4 cannot be read over the full range; it reads the cut half only.
+
+CHECK 1 - alerts since 08-24 in the graded table:
+  live alerts 117; missing from the graded table: none; stored alert grade differs from the acting grade: none
+
+==============================================================================================================
+STAGE 2 - OUTCOMES
+==============================================================================================================
+
+CHECK 2 - my outcomes against today's #333 pull (big winner and best high in ranges, 15 sessions):
+  shared names with an outcome in both: 108; big winners 9; mismatches none; only in #333 none; only mine none
+
+EXCLUDED from the scored set, by name (0):
+excluded only from the 21-session figures: none
+large jumps that COUNT: [('CAPR', '2026-11-18', 'routine', [('2026-11-23', 0.25)], 'not big')]
+rows with an applied split in the window (kept): [('LU', '2026-10-26'), ('BUUU', '2026-10-30'), ('SNDK', '2026-11-06')]
+rows whose bars stop before session 15 (kept, short window): [('GRAL', '2026-09-21', 14, 'routine'), ('CCXI', '2026-11-03', 1, 'mna')]
+big winners whose best high stood 25%+ over that bar's open and close (looked at, kept): none
+
+SCORED 736: big winners 69/736 (9.4%); Q1 names (no mna) 721
+  acting game_changer  big winners 0/22 (0.0%)
+  acting strong        big winners 26/236 (11.0%)
+  acting routine       big winners 43/463 (9.3%)
+  acting weak          big winners 0/0
+  acting mna           big winners 0/15 (0.0%)
+  ungraded: 0 rows
+
+REPORTED, not judged - best high within 21 sessions (rg = daily ranges):
+  acting game_changer          n 22   +20% 4/22 (18.2%)     +50% 0/22 (0.0%)   top-tenth +23% / 4.7rg  median +8.1% / 1.49rg | from OPEN +20% 6 +50% 1 median +9.5% / 1.94rg | worst low median -16.5% / -3.25rg
+  acting strong                n 206  +20% 47/206 (22.8%)   +50% 6/206 (2.9%)  top-tenth +30% / 6.2rg  median +8.8% / 1.87rg | from OPEN +20% 56 +50% 8 median +11.6% / 2.17rg | worst low median -14.8% / -2.85rg
+  acting routine               n 401  +20% 88/401 (21.9%)   +50% 8/401 (2.0%)  top-tenth +28% / 5.7rg  median +9.2% / 2.10rg | from OPEN +20% 111 +50% 8 median +12.5% / 2.64rg | worst low median -12.6% / -2.76rg
+  acting mna                   n 15   +20% 0/15 (0.0%)      +50% 0/15 (0.0%)   top-tenth +14% / 2.7rg  median +2.5% / 0.52rg | from OPEN +20% 2 +50% 0 median +1.7% / 0.54rg | worst low median -3.5% / -0.80rg
+  acting top (gc + strong)     n 228  +20% 51/228 (22.4%)   +50% 6/228 (2.6%)  top-tenth +29% / 5.6rg  median +8.8% / 1.80rg | from OPEN +20% 62 +50% 9 median +11.5% / 2.12rg | worst low median -15.0% / -2.89rg
+  model column game_changer    n 32   +20% 6/32 (18.8%)     +50% 0/32 (0.0%)   top-tenth +23% / 4.7rg  median +7.8% / 1.52rg | from OPEN +20% 9 +50% 1 median +11.1% / 1.94rg | worst low median -14.4% / -3.16rg
+  model column strong          n 153  +20% 34/153 (22.2%)   +50% 4/153 (2.6%)  top-tenth +29% / 6.2rg  median +8.9% / 1.77rg | from OPEN +20% 40 +50% 6 median +11.7% / 2.12rg | worst low median -13.9% / -2.69rg
+  model column routine         n 444  +20% 99/444 (22.3%)   +50% 10/444 (2.3%) top-tenth +28% / 5.7rg  median +9.2% / 2.10rg | from OPEN +20% 124 +50% 10 median +12.0% / 2.63rg | worst low median -13.1% / -2.85rg
+  model column mna             n 15   +20% 0/15 (0.0%)      +50% 0/15 (0.0%)   top-tenth +14% / 2.7rg  median +2.5% / 0.52rg | from OPEN +20% 2 +50% 0 median +1.7% / 0.54rg | worst low median -3.5% / -0.80rg
+  model, gate undone game_changer n 35   +20% 8/35 (22.9%)     +50% 0/35 (0.0%)   top-tenth +26% / 5.1rg  median +8.0% / 1.54rg | from OPEN +20% 11 +50% 1 median +12.9% / 2.11rg | worst low median -13.8% / -3.16rg
+  model, gate undone strong    n 330  +20% 62/330 (18.8%)   +50% 4/330 (1.2%)  top-tenth +25% / 5.6rg  median +8.4% / 2.07rg | from OPEN +20% 81 +50% 6 median +11.4% / 2.40rg | worst low median -11.7% / -2.69rg
+  model, gate undone routine   n 264  +20% 69/264 (26.1%)   +50% 10/264 (3.8%) top-tenth +31% / 6.2rg  median +10.1% / 2.03rg | from OPEN +20% 81 +50% 10 median +13.1% / 2.43rg | worst low median -16.6% / -2.97rg
+  model, gate undone mna       n 15   +20% 0/15 (0.0%)      +50% 0/15 (0.0%)   top-tenth +14% / 2.7rg  median +2.5% / 0.52rg | from OPEN +20% 2 +50% 0 median +1.7% / 0.54rg | worst low median -3.5% / -0.80rg
+  alerted                      n 84   +20% 24/84 (28.6%)    +50% 4/84 (4.8%)   top-tenth +32% / 6.4rg  median +9.1% / 2.19rg | from OPEN +20% 26 +50% 5 median +11.9% / 2.62rg | worst low median -14.1% / -2.98rg
+  not alerted                  n 560  +20% 115/560 (20.5%)  +50% 10/560 (1.8%) top-tenth +28% / 5.6rg  median +8.7% / 1.95rg | from OPEN +20% 149 +50% 12 median +11.6% / 2.33rg | worst low median -13.0% / -2.76rg
+  judge game_changer           n 21   +20% 2/21 (9.5%)      +50% 0/21 (0.0%)   top-tenth +19% / 4.4rg  median +5.8% / 1.19rg | from OPEN +20% 4 +50% 1 median +4.5% / 0.89rg | worst low median -16.5% / -3.34rg
+  judge strong                 n 36   +20% 9/36 (25.0%)     +50% 1/36 (2.8%)   top-tenth +26% / 7.4rg  median +8.8% / 2.16rg | from OPEN +20% 10 +50% 1 median +12.4% / 2.78rg | worst low median -12.4% / -2.75rg
+  judge routine                n 24   +20% 12/24 (50.0%)    +50% 2/24 (8.3%)   top-tenth +44% / 6.4rg  median +19.3% / 3.25rg | from OPEN +20% 11 +50% 2 median +16.4% / 2.87rg | worst low median -15.0% / -2.95rg
+  judge mna                    n 2    +20% 1/2 (50.0%)      +50% 1/2 (50.0%)   top-tenth +87% / 12.3rg  median +46.9% / 7.32rg | from OPEN +20% 1 +50% 1 median +45.6% / 7.81rg | worst low median -10.9% / -2.86rg
+  judge blank                  n 1    +20% 0/1 (0.0%)       +50% 0/1 (0.0%)    top-tenth +2% / 0.3rg  median +1.6% / 0.33rg | from OPEN +20% 0 +50% 0 median +11.4% / 2.32rg | worst low median -18.5% / -3.77rg
+  big winners (15 sessions) by judge grade, alerts only: {'game_changer': '1/21 (4.8%)', 'strong': '4/38 (10.5%)', 'routine': '3/27 (11.1%)', 'mna': '1/2 (50.0%)', 'blank': '0/1 (0.0%)'}
+  big winners by model column: {'game_changer': '1/33 (3.0%)', 'strong': '21/162 (13.0%)', 'routine': '47/526 (8.9%)', 'mna': '0/15 (0.0%)'}
+  big winners by model grade with the gate undone: {'game_changer': '2/36 (5.6%)', 'strong': '34/351 (9.7%)', 'routine': '33/334 (9.9%)', 'mna': '0/15 (0.0%)'}
+
+==============================================================================================================
+Q1 - does the acting grade put the winners on top?  (game_changer + strong vs routine + weak)
+==============================================================================================================
+JUDGED: top 26/258 (10.1%) vs rest 43/463 (9.3%); lift 1.09x; one-sided p 0.4117
+FROZEN LINE READS: CAN'T TELL
+  unjudged: rough 95% range for the lift 0.68x to 1.72x (the NO line needs a lift of 1.0 or under; it missed it by 0.09)
+without the best week 2026-W44 (16 winners): top 21/227 (9.3%) vs rest 32/399 (8.0%); lift 1.15x; one-sided p 0.3476 -> CAN'T TELL
+  alternative, best week on the top side 2026-W44 (5): top 21/227 (9.3%) vs rest 32/399 (8.0%); lift 1.15x; one-sided p 0.3476 -> CAN'T TELL
+  calm   third, daily range 1.2-4.1%: top 9/71 (12.7%) vs rest 17/169 (10.1%); lift 1.26x; one-sided p 0.3489
+  middle third, daily range 4.1-5.9%: top 11/94 (11.7%) vs rest 16/146 (11.0%); lift 1.07x; one-sided p 0.5077
+  wild   third, daily range 5.9-17.4%: top 6/93 (6.5%) vs rest 10/148 (6.8%); lift 0.95x; one-sided p 0.6334
+  all three thirds together (compared inside each third): lift 1.10x, one-sided p 0.3855
+Q1 VERDICT: CAN'T TELL
+weeks (big winners / names, top | rest): 2026-W35 1/15 | 1/16; 2026-W36 2/14 | 1/15; 2026-W37 2/14 | 0/15; 2026-W38 2/15 | 4/8; 2026-W39 3/18 | 1/14; 2026-W40 1/9 | 5/25; 2026-W41 1/18 | 3/25; 2026-W42 0/1 | 2/12; 2026-W43 0/8 | 1/19; 2026-W44 5/31 | 11/64; 2026-W45 2/44 | 8/104; 2026-W46 1/20 | 2/42; 2026-W47 4/8 | 1/21; 2026-W48 0/21 | 1/37; 2026-W49 2/22 | 2/46
+unjudged lines, other readings:
+  before 10-03: top 11/85 (12.9%) vs rest 12/93 (12.9%); lift 1.00x; one-sided p 0.5844 -> line would read CAN'T TELL
+  from 10-03: top 15/173 (8.7%) vs rest 31/370 (8.4%); lift 1.03x; one-sided p 0.5138 -> line would read CAN'T TELL
+  gate-cut names left out: top 25/250 (10.0%) vs rest 29/277 (10.5%); lift 0.96x; one-sided p 0.6252 -> line would read NO
+  names with any gate row left out: top 19/189 (10.1%) vs rest 29/277 (10.5%); lift 0.96x; one-sided p 0.6152 -> line would read NO
+  alerts left out: top 18/171 (10.5%) vs rest 42/461 (9.1%); lift 1.16x; one-sided p 0.3437 -> line would read CAN'T TELL
+  first grade of the day: top 24/257 (9.3%) vs rest 45/461 (9.8%); lift 0.96x; one-sided p 0.6205 -> line would read NO
+  21 sessions behind it (page's 'full window' read as 21): top 24/228 (10.5%) vs rest 40/401 (10.0%); lift 1.06x; one-sided p 0.4631 -> line would read CAN'T TELL
+  repeat = under 21 days: top 26/260 (10.0%) vs rest 43/464 (9.3%); lift 1.08x; one-sided p 0.4208 -> line would read CAN'T TELL
+  mna rows do not block: top 26/258 (10.1%) vs rest 43/464 (9.3%); lift 1.09x; one-sided p 0.4082 -> line would read CAN'T TELL
+  no repeat rule: top 28/302 (9.3%) vs rest 47/519 (9.1%); lift 1.02x; one-sided p 0.5052 -> line would read CAN'T TELL
+  short-window rows out: top 26/258 (10.1%) vs rest 42/462 (9.1%); lift 1.11x; one-sided p 0.3782 -> line would read CAN'T TELL
+  5 daily ranges within 21 sessions: top 34/228 (14.9%) vs rest 55/401 (13.7%); lift 1.09x; one-sided p 0.3814
+  model grade with the gate undone, top vs routine: top 36/387 (9.3%) vs rest 33/334 (9.9%); lift 0.94x; one-sided p 0.6524
+  inside the acting-routine side: gate-cut 14/186 (7.5%) | never gate-cut 29/277 (10.5%)
+
+==============================================================================================================
+Q2 - is game_changer better than strong?
+==============================================================================================================
+JUDGED: game_changer 0/22 (0.0%) vs strong 26/236 (11.0%); lift 0.00x; one-sided p 1.0000
+Q2 VERDICT: CAN'T TELL (NO needs 100 game_changers; there are 22)
+  unjudged before 10-03: game_changer 0/9 (0.0%) vs strong 11/76 (14.5%); lift 0.00x; one-sided p 1.0000
+  unjudged from 10-03: game_changer 0/13 (0.0%) vs strong 15/160 (9.4%); lift 0.00x; one-sided p 1.0000
+
+==============================================================================================================
+Q3 - does the corrector help?
+==============================================================================================================
+
+moved UP vs left at the same model grade (right = more winners among the moved)
+  JUDGED: ratio 0.64x; p right 0.8781, p wrong 0.2538 (two-sided about 0.5077) -> CAN'T TELL
+      model routine: moved 4/63 (6.3%) vs left 43/463 (9.3%); p right 0.8427, p wrong 0.3108
+      model strong: moved 0/3 (0.0%) vs left 21/159 (13.2%); p right 1.0000, p wrong 0.6575
+  gate-touched rows out: ratio 0.63x; p right 0.8793, p wrong 0.2564 (two-sided about 0.5129) -> CAN'T TELL  [not judged]
+      model routine: moved 4/56 (7.1%) vs left 29/277 (10.5%); p right 0.8431, p wrong 0.3157
+      model strong: moved 0/3 (0.0%) vs left 15/112 (13.4%); p right 1.0000, p wrong 0.6549
+  gate-cut rows out: ratio 0.62x; p right 0.8850, p wrong 0.2469 (two-sided about 0.4937) -> CAN'T TELL  [not judged]
+      model routine: moved 4/57 (7.0%) vs left 29/277 (10.5%); p right 0.8520, p wrong 0.3019
+      model strong: moved 0/3 (0.0%) vs left 20/157 (12.7%); p right 1.0000, p wrong 0.6681
+
+moved DOWN vs left at the same model grade (right = fewer winners among the moved)
+  JUDGED: ratio inf; p right 1.0000, p wrong 0.4242 (two-sided about 0.8485) -> CAN'T TELL
+      model game_changer: moved 1/14 (7.1%) vs left 0/19 (0.0%); p right 1.0000, p wrong 0.4242
+  gate-touched rows out: ratio n/a; p right 1.0000, p wrong 1.0000 (two-sided about 1.0000) -> CAN'T TELL  [not judged]
+      model game_changer: moved 0/5 (0.0%) vs left 0/13 (0.0%); p right 1.0000, p wrong 1.0000
+  gate-cut rows out: ratio inf; p right 1.0000, p wrong 0.4242 (two-sided about 0.8485) -> CAN'T TELL  [not judged]
+      model game_changer: moved 1/14 (7.1%) vs left 0/19 (0.0%); p right 1.0000, p wrong 0.4242
+
+  the routine -> strong names: 4/63 (6.3%) | of them undoing a gate cut: 0/6 (0.0%) | strong all along: 21/159 (13.2%)
+Q3 VERDICT: UP CAN'T TELL | DOWN CAN'T TELL
+
+==============================================================================================================
+Q4 - does any single axis sort the best high?
+==============================================================================================================
+POPULATION: 180 kept rows hold axes and 180 of them are gate cuts (composite under 22). No passed name has a stored axis (S9).
+JUDGED: best high within 21 sessions, in daily ranges, every row with a stored axis
+    a1 revenue path       n 161  rho +0.093  p 0.2390 (shuffled 0.2342)  adjusted 0.4671  -> NO
+    a2 EPS path           n 147  rho +0.104  p 0.2121 (shuffled 0.2099)  adjusted 0.4671  -> CAN'T TELL
+    a3 margins            n 149  rho -0.026  p 0.7553 (shuffled 0.7550)  adjusted 0.7553  -> NO
+    a4 beat vs consensus  n 141  rho +0.094  p 0.2680 (shuffled 0.2690)  adjusted 0.4671  -> NO
+    a5 guidance           n 115  rho -0.081  p 0.3893 (shuffled 0.3903)  adjusted 0.4671  -> NO
+    a6 inflection bonus   n 161  rho -0.078  p 0.3237 (shuffled 0.3217)  adjusted 0.4671  -> NO
+Q4 VERDICT, frozen line on the rows that have axes = GATE-CUT NAMES ONLY (composite under 22): NO on a1, a3, a4, a5, a6; CAN'T TELL on a2; no axis reads YES.
+   other reading (wording added after the numbers were seen): over ALL earnings names it is CAN'T TELL, because the passed names' axes were never stored (S9).
+   Cutting on the composite also squeezes the axes together, so a flat axis here does not show a flat axis over all names.
+not judged: best high within 15 sessions
+    a1 revenue path       n 172  rho +0.084  p 0.2746  adjusted 0.5574  -> NO
+    a2 EPS path           n 156  rho +0.101  p 0.2102  adjusted 0.5574  -> CAN'T TELL
+    a3 margins            n 160  rho -0.048  p 0.5446  adjusted 0.6536  -> NO
+    a4 beat vs consensus  n 150  rho +0.030  p 0.7167  adjusted 0.7167  -> NO
+    a5 guidance           n 124  rho -0.081  p 0.3716  adjusted 0.5574  -> NO
+    a6 inflection bonus   n 172  rho -0.079  p 0.3045  adjusted 0.5574  -> NO
+not judged: 21 sessions, only from 09-05
+    a1 revenue path       n 145  rho +0.082  p 0.3275  adjusted 0.6136  -> NO
+    a2 EPS path           n 133  rho +0.066  p 0.4503  adjusted 0.6136  -> NO
+    a3 margins            n 133  rho -0.010  p 0.9080  adjusted 0.9080  -> NO
+    a4 beat vs consensus  n 125  rho +0.088  p 0.3279  adjusted 0.6136  -> NO
+    a5 guidance           n 105  rho -0.069  p 0.4842  adjusted 0.6136  -> NO
+    a6 inflection bonus   n 145  rho -0.055  p 0.5113  adjusted 0.6136  -> NO
+  composite itself, reported only: n 161 rho +0.092 p 0.2445
+
+Composite counts (the cutoff of 22 is closed and NOT judged here), scored rows:
+  30+ game_changer   n 3    cut by the gate 0    big winners 0  acting {'strong': 3}
+  22-29 strong       n 58   cut by the gate 0    big winners 6  acting {'strong': 52, 'game_changer': 6}
+  14-21 routine      n 116  cut by the gate 116  big winners 10  acting {'routine': 113, 'strong': 3}
+  under 14 weak      n 56   cut by the gate 56   big winners 4  acting {'routine': 55, 'strong': 1}
+  gate cuts with no composite: {'q_rev_yoy_missing_no_prior_year_comparable': 6, 'revenue growth under 5%': 10, 'news_corpus_sparse_no_q_rev': 6}
+
+==============================================================================================================
+NAMES, NOT SCORES (no verdict on any single name)
+==============================================================================================================
+
+game_changer that failed: best high under 1 daily range in 21 sessions: 7 of 22
+  2026-08-27 CHRN: best high +0.88 ranges (+8.9%), worst low -16.6%, alerted yes | [strong_promoted_group_repricing] The freshest, most concrete catalyst is the Benzinga-dated (Aug 27) announcement of a 50-MW AI compute deployment partnership with Microsoft in North America. For a $3.4B compute-infrastructure company, a large-scale hyperscaler deployment deal with a marquee partner like Microsoft is materially significant and supports a durable AI infrastructure growth narrative, warranting a "strong" classifica
+  2026-09-08 ROIV: best high +0.59 ranges (+1.9%), worst low -16.5%, alerted yes | [gc_kept_unknown_failopen] Roivant's Pulmovant subsidiary announced positive Phase 2 PHocus topline data for mosliciguat in PH-ILD, meeting the primary endpoint with a statistically significant, clinically meaningful placebo-adjusted reduction in pulmonary vascular resistance, presented at ERS Congress 2026. This is a concrete, fresh, company-specific clinical catalyst with named numbers/endpoint met, further reinforced by 
+  2026-09-14 DFTX: best high +0.11 ranges (+0.5%), worst low -18.4%, alerted yes | [gc_kept_unscheduled_forward] Fresh 8-K/press release dated 2026-09-08 (within days of today) discloses FDA Breakthrough Therapy designation for DT120 ODT in major depressive disorder, the second such designation for the program (following GAD), supported by strong Phase 3 Emerge data (8.1-point placebo-adjusted MADRS improvement, p<0.0001, durable through Week 12). This is a concrete, verifiable, company-specific regulatory c
+  2026-09-14 SRRK: best high -0.05 ranges (-0.2%), worst low -21.9%, alerted yes | [gc_kept_unscheduled_forward] FDA approved Scholar Rock's apitegromab (ISEMBYLD) on Sept 11, 2026 for SMA, ahead of the Sept 30 PDUFA date—removing regulatory risk and transforming the company from clinical-stage to commercial with a first-in-class muscle-targeted SMA therapy and a broad, favorable label. This is a transformative, company-defining event, reinforced by multiple analyst price target hikes (Truist to $76, Raymond
+  2026-09-25 AKAM: best high +0.22 ranges (+1.0%), worst low -24.5%, alerted yes | [gc_kept_unscheduled_forward] Fresh, concrete catalyst: on 9/24/26 Akamai announced an $11.6B multi-year (7-year) agreement with Anthropic for dedicated cloud/AI infrastructure capacity, with potential expansion to ~$20B total. This is enormous relative to Akamai's $15.9B market cap and ~$4.4B annual revenue run-rate — roughly 2.6x current market cap in contracted value — making it a transformative, company-defining deal that 
+  2026-10-28 GMAB: best high +0.78 ranges (+3.0%), worst low -12.3%, alerted yes | [gc_kept_unknown_failopen] Genmab announced on Oct 28, 2026 (6-K) that the Phase 3 LiGeR-HN1 trial of petosemtamab plus pembrolizumab in 1L PD-L1+ head and neck cancer met both primary endpoints at the first interim analysis, with a 50% reduction in risk of death (OS HR 0.50, p<0.0001) and ORR odds ratio 3.17. This is a fresh, concrete and highly positive pivotal readout for a lead pipeline asset, and it is arriving earlier
+  2026-11-03 AEHR: best high +0.53 ranges (+5.0%), worst low -44.0%, alerted yes | [gc_kept_scheduled_content_delta] gate passed 29.0; Aehr reported record fiscal Q1 2027 revenue of $33.0M (+200% YoY, +75% QoQ) and swung to GAAP net income of $7.2M. It raised full-year revenue outlook to $150M (triple FY2026), with bookings of $46.7M and effective backlog of $109.3M. This is a massive revenue acceleration plus guidance raise on a growth name, so it grades game_changer. The April ATM is background only.
+
+routine / weak that became a big winner: 43 of 463
+  2026-08-28 UMC: best high 8.29 ranges (+29.5%), daily range 3.6%, alerted no | [routine_unchanged] The only genuinely fresh, dated item is UMC's Aug 26 6-K disclosing approval to issue up to US$1.8B in overseas convertible bonds — a financing/dilutive event, not a positive earnings or demand catalyst, and explicitly excluded as a standalone buy catalyst per guidelines. The Q2 earnings beat, raised capex, Singapore/Tainan fab expansion, and Q3 outlook cited in the web summary are all prior/backg
+  2026-09-03 NTSK: best high 5.64 ranges (+32.2%), daily range 5.7%, alerted no | [routine_unchanged] gate: strong -> routine, rubric_composite_21.8_below_22_label_routine; Netskope's fresh 8-K (filed 2026-09-02) reports Q2 FY2027 results with concrete beat-and-raise metrics: revenue up 29% YoY to $220.5M, ARR up 27% YoY to $899M, and gross margin expansion (77% non-GAAP vs 75% prior year), with results explicitly exceeding guidance across every metric. This is a genuine growth acceleration on both revenue and ARR for a high-growth cybersecurity SaaS name, which is t
+  2026-09-14 EVCM: best high 6.06 ranges (+33.2%), daily range 5.5%, alerted no | [routine_unchanged] The catalyst is a modest $25M increase to EverCommerce's share buyback authorization (from $300M to $325M, ~2% of market cap), announced amid weak Q2 results (EPS miss, only 2.7% revenue growth), a lowered outlook, and a CEO transition. This is a capital-allocation signal, not a fundamental growth or earnings catalyst, and the underlying business shows decelerating growth with no guidance raise. G
+  2026-09-15 FPS: best high 5.96 ranges (+32.7%), daily range 5.5%, alerted no | [routine_unchanged] gate: strong -> routine, rubric_composite_16.1_below_22_label_routine; FPS reported blowout fiscal Q4/FY2026 results (Q4 revenue +94% YoY to $462M, bookings +375% YoY with 3.3x book-to-bill, backlog +256% YoY to $3.0B, Adj. EBITDA +163% YoY) that beat the high end of guidance, and issued FY2027 guidance calling for 76% revenue growth and 86% Adjusted EBITDA growth at the midpoint. This is a textbook growth-stock catalyst: accelerating revenue, record backlog/bookings
+  2026-09-17 CIEN: best high 5.13 ranges (+30.1%), daily range 5.9%, alerted no | [routine_unchanged] gate: game_changer -> routine, rubric_composite_16.1_below_22_label_routine; CIEN's gap-up is driven by a fresh, concrete catalyst: at its Investor Forum, management issued an aggressive three-year framework calling for ~30% annual revenue growth from FY2026-FY2029, ~50% adjusted gross margin, and 32%-35% adjusted operating margin, alongside guidance that FY2027 growth should be at least 30%. This is reinforced by recently reported fiscal Q3 results showing 37% YoY revenue
+  2026-09-17 SECZ: best high 10.66 ranges (+90.5%), daily range 8.5%, alerted no | [routine_unchanged] The gap-up is driven by sentiment around tokenized-stock market cap growth (~$22M weekly increase, part of a $3.1B tokenized market) and older, previously-disclosed items (Dubai VARA MOU, Socios.com partnership) rather than any fresh, concrete company-specific financial catalyst. There is no new earnings release, revenue/guidance figure, or material contract dated today — the metrics cited (on-cha
+  2026-09-21 GRAL: best high 9.81 ranges (+54.2%), daily range 5.5%, alerted no | [routine_unchanged] The gap is driven by anticipation ahead of the FDA Molecular and Clinical Genetics Advisory Committee panel scheduled for Sept 23, 2026 — the panel has NOT yet voted, so this is speculative positioning rather than an actual approval decision. RBC's initiation with a Sector Perform (a neutral/hold rating) and $84 target is not a bullish upgrade catalyst, and the Q2 earnings (revenue +26% YoY to $44
+  2026-10-01 ACN: best high 6.58 ranges (+22.2%), daily range 3.4%, alerted yes | [routine_unchanged] gate: strong -> routine, rubric_composite_12.1_below_22_label_weak; Accenture reported Q4 FY26 results today: revenue of $18.7B (+6% USD, +7% local currency), above the high end of guidance, bookings of $22.2B (+4%), and adjusted EPS growth of 8% for the year. This is a solid but modest beat for a $112B mature IT services firm, with mid-single-digit growth, and the excerpt shows no clear guidance raise or acceleration, so it is not a game-changing or strong EP cat
+  2026-10-01 CTSH: best high 6.84 ranges (+21.4%), daily range 3.1%, alerted no | [routine_unchanged] No concrete, fresh catalyst explains the gap. The news items are an ACI Worldwide/AWS card-processing test (dated Sept 28) and an AI-engineering case study with Odyssey Logistics. Neither is large relative to a $28.4B company, neither is clearly dated today, and the web summary says the move was only about +1.1%, so the driver is unidentified and likely broader trading.
+  2026-10-01 EPAM: best high 5.79 ranges (+21.7%), daily range 3.7%, alerted no | [routine_unchanged] No fresh, verifiable catalyst identified for the EPAM gap-up. The news cited (EuroCTP project, Domino Data Lab partnership, a Wells Fargo Buy reiteration from Sept 25) is undated or stale, with no stated deal values and little materiality for a $6.1B company. The last earnings had modest revenue growth and lowered full-year guidance, so the gap likely reflects sector or market trading, and the dri
+  2026-10-01 GLOB: best high 5.69 ranges (+23.9%), daily range 4.2%, alerted no | [routine_unchanged] No fresh, verifiable catalyst is identified for today's GLOB gap. The only company-specific item is a September 25 services agreement with TCI Entertainment, which predates today and is not a material deal for a $1.5B company. The last quarter missed on EPS with 2026 guidance only maintained, so nothing today explains the gap and the driver stays unidentified.
+  2026-10-01 INFY: best high 7.41 ranges (+17.2%), daily range 2.3%, alerted no | [routine_unchanged] The gap-up follows the ABN AMRO collaboration extension and a Columbia University AI partnership, but no financial value was disclosed and both are routine-sized for a $48B company. The rest of the move looks like a sector rebound in Indian IT (better PCE data, positioning ahead of Accenture results) and bounce buying off a 52-week low. There is no earnings, guidance, or material contract catalyst
+  2026-10-06 NTSK: best high 6.11 ranges (+34.6%), daily range 5.7%, alerted no | [routine_unchanged] The only fresh item is BTIG maintaining Buy and raising its price target from $18 to $22 on Oct 6. This is a single analyst PT raise, not an upgrade cluster and not a rating change. The Q2 results (revenue +29% to $220.5M, ARR +27%, guidance raise) were reported Sept 2, over a month ago, so they are stale and not today's catalyst. No concrete, verifiable new catalyst explains the gap, so it is rou
+  2026-10-08 TRAX: best high 6.60 ranges (+48.5%), daily range 7.4%, alerted no | [routine_unchanged] The only news today concerns Grupo Traxión (TRAXIONA.MX), a different company, so it has nothing to do with First Tracks Biotherapeutics (TRAX). The remaining items, a June sublease and August earnings, are stale background. No fresh, concrete catalyst for the TRAX gap-up is identified, so it is routine.
+  2026-10-09 CCI: best high 5.72 ranges (+14.8%), daily range 2.6%, alerted no | [routine_unchanged] The web summary attributes the gap to the $8.5B sale of the fiber and small-cell businesses to Zayo and EQT, but that sale closed in May 2026, so it is stale and not a fresh catalyst. Nothing dated today explains the move: there is no new earnings report, guidance, or deal announcement. The prior credit facility 8-K and Q2 earnings are background only, so the driver is unidentified and the gap is 
+  2026-10-14 VSTM: best high 5.20 ranges (+32.9%), daily range 6.3%, alerted no | [routine_unchanged] Today's 8-K contains preliminary Q3 2026 results and a VS-7375 (KRAS G12D) R&D update presentation. The net product revenue figure is cut off in the text, so there are no verifiable revenue or guidance numbers, and the presentation shows no concrete new clinical data. The catalyst for the gap cannot be confirmed from the text, so it is graded routine. The GenFleet collaboration is background and n
+  2026-10-15 DFH: best high 9.10 ranges (+57.8%), daily range 6.4%, alerted no | [routine_unchanged] The only fresh items are an 8-K on a $220M increase to the revolving credit facility (routine financing) and a web summary saying Beazer shareholders approved DFH's acquisition of Beazer. DFH is the buyer, so the deal is graded on its own merit; the vote clears a hurdle for an already-announced deal and is not new information. The summary also notes DFH fell sharply on short-seller speculation and
+  2026-10-22 AVEX: best high 5.69 ranges (+41.7%), daily range 7.3%, alerted no | [routine_unchanged] The gap-up is an oversold bounce after AEVEX denied reports that the Navy halted GARC drone-boat orders, saying the original 325-vessel contract was fully delivered and its value rose to about $350M through June 2027. This is a clarification and rebuttal of negative press, not new revenue, a guidance raise or a new contract, and Piper Sandler lowered its price target to $13 while staying Neutral. 
+  2026-10-27 FER: best high 9.61 ranges (+16.5%), daily range 1.7%, alerted no | [routine_unchanged] Today's filing is a 6-K investor presentation clarifying the payment schedule for the I-24 Nashville concession. It reframes the $24.8bn headline as $21bn present value, with $7.7bn of nominal construction-period payments. The project was already awarded and signed on 30 Sep, so this is a financing clarification that eases concerns rather than a new contract win, and it carries no earnings, guidan
+  2026-10-27 PII: best high 6.03 ranges (+18.2%), daily range 3.0%, alerted no | [routine_unchanged] gate: strong -> routine, rubric_composite_17.0_below_22_label_routine; Polaris reported Q3 2026 sales of $2,043M, up 11% YoY, with adjusted EPS of $1.08 (up 163%) and its sixth straight quarter of ORV share gains. It raised FY2026 adjusted EPS guidance to $3.50-$3.60 from $3.00-$3.10, the third raise this year. Revenue growth plus a guidance raise is a strong catalyst, though $0.13 of EPS came from tariff refunds and the company is not a high-growth name, so it falls
+  2026-10-27 PNR: best high 7.14 ranges (+17.0%), daily range 2.4%, alerted no | [routine_unchanged] Pentair reported Q3 2026 results: sales of $976M (down 4%, core sales down 5%) and adjusted EPS of $1.18 (down 5% YoY). Full-year adjusted EPS guidance was only reaffirmed at about $4.70, not raised, and the results include roughly $8M of one-time IEEPA tariff refunds. Declining revenue and no guidance raise mean this is not a strong catalyst, so it is routine, with the gap likely relief after a w
+  2026-10-27 RCL: best high 5.11 ranges (+15.7%), daily range 3.1%, alerted no | [routine_unchanged] gate: strong -> routine, rubric_composite_11.0_below_22_label_weak; RCL reported Q3 2026 Adjusted EPS of $6.57 above guidance, revenue of $5.6B (+9% YoY), net yields up 0.9%, and raised FY Adjusted EPS guidance to $17.85-$17.95. 2027 bookings are pacing ahead of historical levels and the company is on track for its Perfecta targets. Solid beat-and-raise with moderate revenue growth, but not transformative at an $81.8B market cap, so it grades strong rather than ga
+  2026-10-28 AXGN: best high 5.26 ranges (+21.3%), daily range 4.0%, alerted no | [routine_unchanged] gate: strong -> routine, rubric_composite_20.0_below_22_label_routine; Axogen reported Q3 2026 revenue of $75.8M (+26.2% YoY), adjusted EBITDA of $13.4M (vs $9.2M) and adjusted EPS of $0.21 (vs $0.12), and raised full-year revenue guidance to at least 29% growth, or $290M. This is a solid revenue beat with a guidance raise on a growth name, but the 26% growth is not an extreme acceleration and gross margin slipped, so it grades strong rather than game_changer. The Se
+  2026-10-28 GEHC: best high 6.33 ranges (+15.5%), daily range 2.4%, alerted no | [routine_unchanged] gate: strong -> routine, rubric_composite_17.0_below_22_label_routine; GEHC reported Q3 2026 results today: revenue up 7.2% (organic +6.2%), organic orders +4.0%, book-to-bill 1.03x, backlog $23.7B, adjusted EPS $1.34 (+25.1%), adjusted EBIT margin up 180bps to 16.6%, and raised full-year 2026 guidance. This is a solid beat with a guidance raise and revenue growth across all segments, but for a $32B company the growth is moderate, not transformative, so it grades str
+  2026-10-28 HAYW: best high 6.23 ranges (+16.7%), daily range 2.7%, alerted no | [routine_unchanged] gate: strong -> routine, rubric_composite_16.0_below_22_label_routine; Hayward reported Q3 FY2026 results on Oct 28, 2026 and raised full-year guidance: net sales +6% to $260.1M, net income +35%, adj. EBITDA +9%, adj. EPS +29% to $0.18. Early-buy orders for 2027 are ahead of last year, margins expanded, and net leverage is at a record low of 1.5x. Revenue growth is moderate (6%) but comes with a guidance raise and strong earnings growth, so this is a solid beat-and-r
+  2026-10-28 OSW: best high 6.50 ranges (+17.7%), daily range 2.7%, alerted no | [routine_unchanged] gate: strong -> routine, rubric_composite_16.0_below_22_label_routine; OSW reported record Q3 FY2026 results (revenue $276.5M, net income $28.2M, adj. EBITDA $39.2M) that beat its guidance, raised full-year guidance to $1.033-1.038B revenue and $138-140M adj. EBITDA, and announced a new $100M buyback plus a 25% dividend increase. Also signed new agreements with Azamara and Silversea. This is a solid beat-and-raise with capital return, but growth is steady and increme
+  2026-10-28 WEN: best high 7.23 ranges (+27.4%), daily range 3.8%, alerted no | [routine_unchanged] No concrete, fresh catalyst. The only recent news is analyst price target cuts from UBS and Citi (neutral/hold) ahead of the Nov 5 earnings, and the web summary says WEN barely gapped (open $6.20 vs prior close $6.19). Background of withdrawn 2026 guidance and weak U.S. sales is negative, so no driver for a gap-up can be identified.
+  2026-10-28 WING: best high 5.86 ranges (+29.2%), daily range 5.0%, alerted no | [routine_unchanged] Wingstop reported fiscal Q3 2026 results on 2026-10-28: system-wide sales rose 6.0% and revenue rose 5.3% to $185.1M, but domestic same store sales fell 5.4%, adjusted EPS fell 3.5% to $1.08, and adjusted EBITDA was up only 0.5%. The CEO said he was not satisfied with the results, and the text shows no guidance raise, so there is no strong fundamental catalyst for the gap-up. Graded routine, with 
+  2026-10-30 SMP: best high 5.05 ranges (+11.5%), daily range 2.3%, alerted no | [routine_unchanged] SMP reported Q3 2026 results on Oct 30: adjusted EPS $1.54 beat the $1.41 estimate and record adjusted EBITDA was $66.6M, but sales of $507.8M missed consensus and adjusted sales grew only 2.8%. Full-year guidance was merely reaffirmed, not raised. An EPS beat with a revenue miss and no guidance raise at a mature, low-growth auto parts company is routine, not a strong catalyst.
+  2026-11-02 NXT: best high 5.12 ranges (+26.2%), daily range 5.1%, alerted no | [routine_unchanged] The only fresh item is a Benzinga headline dated 2026-11-02 about Q2 FY2027 results, a guidance raise and a completed acquisition, but it has no specific figures. The web summary says the Q2 report came out October 28 (record revenue $1.11B, adj EPS $1.31, backlog over $6B, raised FY2027 outlook), so the results predate today's gap and are already priced in. Shares pulled back afterward on margin 
+  2026-11-02 PRKS: best high 6.89 ranges (+31.6%), daily range 4.6%, alerted no | [routine_unchanged] No concrete, fresh catalyst explains a gap-up. The only news is a seasonal holiday programming announcement from Oct 29, and the web summary shows the stock down on Oct 30. Q3 earnings are not due until Nov 5, and no reported numbers, deal or upgrade are present, so the driver is unidentified.
+  2026-11-03 AHCO: best high 6.49 ranges (+27.3%), daily range 4.2%, alerted no | [routine_unchanged] Catalyst is the Q3 2026 earnings: revenue of $745.6M (+10.9% YoY) roughly in line (Benzinga shows a slight miss vs $746.4M), a modest raise to FY revenue guidance ($2.88-2.90B) and adjusted EBITDA guidance ($510-525M from $490-520M). Offsets are significant: adjusted EBITDA down 2.9% YoY, a $184.8M goodwill impairment, and free-cash-flow guidance cut to $50-75M from $80-120M, and revenue guidance 
+  2026-11-04 VRDN: best high 6.69 ranges (+31.7%), daily range 4.7%, alerted no | [routine_unchanged] Today's news is Viridian's Q3 report: EPS of $(0.81) beat the $(1.00) estimate, but the Benzinga headline gives revenue of only $25.752K against a $5.084M estimate, and says it may not be comparable. That is a large revenue miss, or at least a distorted figure, for a newly launched Lumvoa. The text gives no guidance raise or clear launch traction. An EPS beat on a loss-making growth biotech is not
+  2026-11-05 EWTX: best high 5.47 ranges (+27.2%), daily range 5.0%, alerted no | [routine_unchanged] Today's news is Edgewise's Q3 2026 earnings 8-K, which is a pre-revenue biotech update with no revenue or guidance figures. It only restates already-announced items: positive CIRRUS-HCM Part D data from August, the JCI Insight publication, Phase 3 start by year-end and first patient dosed in the HFpEF trial. The Servier asset sale dates from June, so it is stale background, not a fresh catalyst. N
+  2026-11-05 VNT: best high 6.63 ranges (+15.5%), daily range 2.3%, alerted no | [routine_unchanged] Vontier reported Q3 2026 results today: sales of $736.9M (down 2.1% on the Teletrac Navman divestiture, core sales +5.7%), adjusted EPS of $0.92, and adjusted operating margin up 300bps to 24.3%. It raised FY26 adjusted EPS guidance to $3.60-$3.64 and initiated Q4 EPS guidance of $0.99-$1.03. The beat is real, but reported revenue declined and the raise is EPS-only, driven by margin and cost savin
+  2026-11-06 AMD: best high 6.25 ranges (+32.3%), daily range 5.2%, alerted no | [routine_unchanged] gate: strong -> routine, rubric_composite_21.1_below_22_label_routine; The only substantive item is AMD's Q3 2026 earnings (8-K and press release dated Nov 3): revenue of $13.4B (+45% YoY), Data Center up 97%, non-GAAP EPS of $2.09, and a Q4 outlook of accelerating growth. That report is 3 days older than today's gap, so under the freshness rule it is background, not today's catalyst. The August notes offering is background too. No fresh, concrete catalyst dated toda
+  2026-11-06 AOSL: best high 5.60 ranges (+35.8%), daily range 6.4%, alerted no | [routine_unchanged] gate: strong -> routine, rubric_composite_12.0_below_22_label_weak; AOSL reported fiscal Q1 2027 results: revenue of $177.8M (+4.3% QoQ, -2.6% YoY), non-GAAP gross margin of 25.2% and a non-GAAP loss of $0.07/share. The company is still loss-making and revenue fell year over year. The provided text includes no guidance figures, so there is no confirmed guidance raise, and a modest sequential recovery is not a game-changing catalyst. Classified as routine.
+  2026-11-13 RMIX: best high 6.40 ranges (+56.5%), daily range 8.8%, alerted no | [routine_unchanged] Today's news is only a preview of Q3 earnings, which are scheduled for Nov. 13. It gives analyst expectations (EPS about $0.08, revenue about $146M) but no reported results or guidance, so the gap looks like pre-earnings positioning. The earlier credit amendment and Q2 results are background only, so there is no concrete, verifiable fresh catalyst and the driver stays unidentified.
+  2026-11-13 SLS: best high 20.98 ranges (+216.7%), daily range 10.3%, alerted no | [routine_unchanged] The only fresh item is SELLAS's Q3 2026 earnings and corporate update (filed 2026-11-12), which reports $134.7M in cash but no revenue and gives no clinical results. The Phase 3 REGAL topline readout is only guided for later this month, so it has not happened, and nothing in the text explains the gap. No concrete, verifiable catalyst is identified, so this is routine (likely anticipation or specul
+  2026-11-18 BRBR: best high 5.20 ranges (+29.7%), daily range 5.7%, alerted no | [routine_unchanged] gate: strong -> routine, rubric_composite_5.4_below_22_label_weak; BellRing reported Q4 FY26 with net sales of $692.0M (+7% y/y) and FY26 sales of $2.40B (+3.5%), with a $16M inventory-related hit to profit. FY27 guidance is for net sales of $2.32-$2.42B, i.e. flat to down versus FY26's $2.398B at the midpoint, and Adjusted EBITDA of $310-$350M, up from $288.8M. The CFO is also stepping down. Revenue guidance is not a raise, and the gap-up appears driven by the E
+  2026-11-27 IQMX: best high 14.52 ranges (+106.1%), daily range 7.3%, alerted no | [routine_unchanged] The catalyst is a new IQM Radiance R3 54-qubit order from South Korea's QAI, worth EUR 8-10M, disclosed Nov 25 as inside information. Against a $1.3B market cap this is a small order (under 1% of market cap), and its revenue is only recognized in 2027 with delivery by end of 2027. It is a concrete but immaterial customer order, so it grades routine under the materiality rule. A customer sale is no
+  2026-11-30 CBIO: best high 5.09 ranges (+42.5%), daily range 8.3%, alerted no | [routine_unchanged] The only recent news is a November 23 announcement of conference presentations (Evercore on Dec 1, Piper Sandler on Dec 2), which is routine and predates today's gap. The 8-K earnings filing was 18 days ago and is background. No concrete, fresh catalyst explains the gap-up; the next real pipeline catalyst, initial CR-001 monotherapy data, is not expected until Q1 2027.
+  2026-11-30 CHA: best high 6.04 ranges (+29.2%), daily range 4.8%, alerted no | [routine_unchanged] gate: strong -> routine, rubric_composite_20.5_below_22_label_routine; Chagee reported Q3 2026 results on Nov 30 with net revenue up 25.1% to RMB4.01B (above estimates) and operating income up 33.3%. Greater China same-store GMV growth turned positive (+2.1%) after four quarters of double-digit declines, and there is a special dividend and new dividend policy as support. No explicit guidance raise and non-GAAP net income grew only 4.1%, so the beat is solid but not t
+
+for reference, big winners the grade had on top: SMMT 08-26 (strong, 5.8), GPRK 08-31 (strong, 6.6), BLSM 09-01 (strong, 8.2), QCOM 09-08 (strong, 6.2), ALMR 09-11 (strong, 5.6), ALVO 09-16 (strong, 5.4), VICR 09-17 (strong, 8.4), ONON 09-22 (strong, 7.7), CBRL 09-23 (strong, 7.5), P 09-24 (strong, 5.3), CBOE 09-29 (strong, 6.4), APOG 10-06 (strong, 5.1), ORKA 10-26 (strong, 5.5), XNCR 10-26 (strong, 6.9), ULCC 10-28 (strong, 6.0), INSM 10-29 (strong, 9.2), REAL 10-30 (strong, 5.1), LYNX 11-05 (strong, 5.2), PKOH 11-05 (strong, 5.5), MOD 11-13 (strong, 7.7), TU 11-16 (strong, 7.3), NTSK 11-19 (strong, 6.6), PANW 11-19 (strong, 6.2), ZS 11-19 (strong, 8.8), FFIV 12-03 (strong, 6.3), FTNT 12-03 (strong, 5.3)
+
+==============================================================================================================
+COVERAGE
+==============================================================================================================
+kept: earnings names 267 (with carve-out / failed-extraction rows too: 278); cut with axes stored 180, cut before the rubric ran 24, passed with axes NOT stored 63
+   a1 revenue path       known scored 180/267 (67.4%) of earnings names (true share between 67% and 91%); 180/180 (100.0%) of the cut names whose axes are stored; 180/278 (64.7%) of the wider count
+   a2 EPS path           known scored 161/267 (60.3%) of earnings names (true share between 60% and 84%); 161/180 (89.4%) of the cut names whose axes are stored; 161/278 (57.9%) of the wider count
+   a3 margins            known scored 168/267 (62.9%) of earnings names (true share between 63% and 87%); 168/180 (93.3%) of the cut names whose axes are stored; 168/278 (60.4%) of the wider count
+   a4 beat vs consensus  known scored 157/267 (58.8%) of earnings names (true share between 59% and 82%); 157/180 (87.2%) of the cut names whose axes are stored; 157/278 (56.5%) of the wider count
+   a5 guidance           known scored 127/267 (47.6%) of earnings names (true share between 48% and 71%); 127/180 (70.6%) of the cut names whose axes are stored; 127/278 (45.7%) of the wider count
+   a6 inflection bonus   known scored 180/267 (67.4%) of earnings names (true share between 67% and 91%); 180/180 (100.0%) of the cut names whose axes are stored; 180/278 (64.7%) of the wider count
+   no news text (grounded_len 0): 0/849 (0.0%); shortest text 376 characters; no stored reason 3
+all graded, no repeat rule: earnings names 290 (with carve-out / failed-extraction rows too: 301); cut with axes stored 192, cut before the rubric ran 28, passed with axes NOT stored 70
+   a1 revenue path       known scored 192/290 (66.2%) of earnings names (true share between 66% and 90%); 192/192 (100.0%) of the cut names whose axes are stored; 192/301 (63.8%) of the wider count
+   a2 EPS path           known scored 170/290 (58.6%) of earnings names (true share between 59% and 83%); 170/192 (88.5%) of the cut names whose axes are stored; 170/301 (56.5%) of the wider count
+   a3 margins            known scored 177/290 (61.0%) of earnings names (true share between 61% and 85%); 177/192 (92.2%) of the cut names whose axes are stored; 177/301 (58.8%) of the wider count
+   a4 beat vs consensus  known scored 166/290 (57.2%) of earnings names (true share between 57% and 81%); 166/192 (86.5%) of the cut names whose axes are stored; 166/301 (55.1%) of the wider count
+   a5 guidance           known scored 136/290 (46.9%) of earnings names (true share between 47% and 71%); 136/192 (70.8%) of the cut names whose axes are stored; 136/301 (45.2%) of the wider count
+   a6 inflection bonus   known scored 192/290 (66.2%) of earnings names (true share between 66% and 90%); 192/192 (100.0%) of the cut names whose axes are stored; 192/301 (63.8%) of the wider count
+   no news text (grounded_len 0): 0/977 (0.0%); shortest text 376 characters; no stored reason 3
+
+==============================================================================================================
+DRIFT CANDIDATES - bands with n >= 30 (raw two-way look, no frozen rule for 'drifted')
+==============================================================================================================
+  a1 = 0: big winners 1/16 (6.2%) vs other bands 13/156 (8.3%); one-tail p 0.618  (n < 30: not a candidate)
+  a1 = 1: big winners 7/80 (8.8%) vs other bands 7/92 (7.6%); one-tail p 0.500
+  a1 = 2: big winners 2/42 (4.8%) vs other bands 12/130 (9.2%); one-tail p 0.288
+  a1 = 3: big winners 3/26 (11.5%) vs other bands 11/146 (7.5%); one-tail p 0.356  (n < 30: not a candidate)
+  a1 = 4: big winners 1/6 (16.7%) vs other bands 13/166 (7.8%); one-tail p 0.404  (n < 30: not a candidate)
+  a1 = 5: big winners 0/2 (0.0%) vs other bands 14/170 (8.2%); one-tail p 0.843  (n < 30: not a candidate)
+  a2 = 0: big winners 1/23 (4.3%) vs other bands 10/133 (7.5%); one-tail p 0.496  (n < 30: not a candidate)
+  a2 = 1: big winners 2/23 (8.7%) vs other bands 9/133 (6.8%); one-tail p 0.504  (n < 30: not a candidate)
+  a2 = 2: big winners 2/41 (4.9%) vs other bands 9/115 (7.8%); one-tail p 0.410
+  a2 = 3: big winners 5/37 (13.5%) vs other bands 6/119 (5.0%); one-tail p 0.087
+  a2 = 4: big winners 0/10 (0.0%) vs other bands 11/146 (7.5%); one-tail p 0.470  (n < 30: not a candidate)
+  a2 = 5: big winners 1/22 (4.5%) vs other bands 10/134 (7.5%); one-tail p 0.522  (n < 30: not a candidate)
+  a3 = 0: big winners 1/12 (8.3%) vs other bands 13/148 (8.8%); one-tail p 0.680  (n < 30: not a candidate)
+  a3 = 1: big winners 0/4 (0.0%) vs other bands 14/156 (9.0%); one-tail p 0.691  (n < 30: not a candidate)
+  a3 = 2: big winners 9/98 (9.2%) vs other bands 5/62 (8.1%); one-tail p 0.524
+  a3 = 3: big winners 3/44 (6.8%) vs other bands 11/116 (9.5%); one-tail p 0.429
+  a3 = 4: big winners 1/2 (50.0%) vs other bands 13/158 (8.2%); one-tail p 0.168  (n < 30: not a candidate)
+  a4 = 0: big winners 1/29 (3.4%) vs other bands 9/121 (7.4%); one-tail p 0.388  (n < 30: not a candidate)
+  a4 = 1: big winners 0/3 (0.0%) vs other bands 10/147 (6.8%); one-tail p 0.812  (n < 30: not a candidate)
+  a4 = 2: big winners 4/43 (9.3%) vs other bands 6/107 (5.6%); one-tail p 0.311
+  a4 = 3: big winners 4/43 (9.3%) vs other bands 6/107 (5.6%); one-tail p 0.311
+  a4 = 4: big winners 1/24 (4.2%) vs other bands 9/126 (7.1%); one-tail p 0.503  (n < 30: not a candidate)
+  a4 = 5: big winners 0/8 (0.0%) vs other bands 10/142 (7.0%); one-tail p 0.568  (n < 30: not a candidate)
+  a5 = 0: big winners 0/5 (0.0%) vs other bands 10/119 (8.4%); one-tail p 0.652  (n < 30: not a candidate)
+  a5 = 2: big winners 0/5 (0.0%) vs other bands 10/119 (8.4%); one-tail p 0.652  (n < 30: not a candidate)
+  a5 = 3: big winners 10/106 (9.4%) vs other bands 0/18 (0.0%); one-tail p 0.195
+  a5 = 4: big winners 0/6 (0.0%) vs other bands 10/118 (8.5%); one-tail p 0.597  (n < 30: not a candidate)
+  a5 = 5: big winners 0/2 (0.0%) vs other bands 10/122 (8.2%); one-tail p 0.845  (n < 30: not a candidate)
+  a6 = 0: big winners 13/141 (9.2%) vs other bands 1/31 (3.2%); one-tail p 0.240
+  a6 = 1: big winners 1/31 (3.2%) vs other bands 13/141 (9.2%); one-tail p 0.240
+  acting game_changer: game_changer 0/22 (0.0%) vs other grades 69/699 (9.9%); lift 0.00x; one-sided p 1.0000; opposite tail 0.106
+  acting strong: strong 26/236 (11.0%) vs other grades 43/485 (8.9%); lift 1.24x; one-sided p 0.2145; opposite tail 0.854
+  acting routine: routine 43/463 (9.3%) vs other grades 26/258 (10.1%); lift 0.92x; one-sided p 0.6863; opposite tail 0.412
+  bands with n >= 30 and a raw p under 0.05 (two-way), NOT corrected for ~30 looks: none

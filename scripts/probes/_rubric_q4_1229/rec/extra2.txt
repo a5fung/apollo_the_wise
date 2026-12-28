@@ -1,0 +1,16 @@
+game_changer 22 prev close to graded close median +14.2%; open to close +1.6%; best 21-session high over the graded day's OPEN median +9.5% (n 22), +20% 6, +50% 1
+strong 236 prev close to graded close median +10.0%; open to close +1.4%; best 21-session high over the graded day's OPEN median +11.6% (n 206), +20% 56, +50% 8
+routine 463 prev close to graded close median +9.6%; open to close +1.4%; best 21-session high over the graded day's OPEN median +12.5% (n 401), +20% 111, +50% 8
+mna 15 prev close to graded close median +14.1%; open to close -0.0%; best 21-session high over the graded day's OPEN median +1.7% (n 15), +20% 2, +50% 0
+judge game_changer 21 range 4.6% dollars/day 170M months {'2026-09': 10, '2026-10': 7, '2026-11': 4} big 1 +20% in 21: 2 of 21
+judge strong 38 range 4.4% dollars/day 213M months {'2026-08': 6, '2026-09': 4, '2026-10': 12, '2026-11': 14, '2026-12': 2} big 4 +20% in 21: 9 of 36
+judge routine 27 range 5.8% dollars/day 847M months {'2026-09': 4, '2026-10': 5, '2026-11': 15, '2026-12': 3} big 3 +20% in 21: 12 of 24
+Q1 lift, resampling whole days (5,000 draws, seed 1): 2.5% / 50% / 97.5% [0.62, 1.09, 1.95] share at 2x or more 0.02 1.5x or more 0.128 days 71
+failed game_changers
+   2026-08-27 CHRN 0.88 +8.9% | graded day open to close -7.3% | prev close to close -2.0%
+   2026-09-08 ROIV 0.59 +1.9% | graded day open to close +3.8% | prev close to close +18.8%
+   2026-09-14 DFTX 0.11 +0.5% | graded day open to close -7.5% | prev close to close +3.5%
+   2026-09-14 SRRK -0.05 -0.2% | graded day open to close -8.2% | prev close to close -6.4%
+   2026-09-25 AKAM 0.22 +1.0% | graded day open to close -9.0% | prev close to close +3.2%
+   2026-10-28 GMAB 0.78 +3.0% | graded day open to close +28.4% | prev close to close +28.3%
+   2026-11-03 AEHR 0.53 +5.0% | graded day open to close +14.2% | prev close to close +26.5%

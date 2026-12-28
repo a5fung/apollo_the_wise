@@ -1,0 +1,850 @@
+scan_date	ticker	acting	model	judge	alerted	composite	axes	big_winner	exclusion	best15_ranges	best15_pct	best21_ranges	best21_pct	daily_range_pct	rule	gate	model_gate_undone
+2026-08-24	AERO	strong	strong		0			0		2.630	12.353	3.197	15.013	4.696	strong_unchanged		strong
+2026-08-24	NSSC	strong	strong		0			0		0.343	0.957	0.343	0.957	2.793	strong_unchanged	cut	strong
+2026-08-24	SCTX	strong	strong		0			0		0.268	3.624	0.268	3.624	13.520	strong_unchanged		strong
+2026-08-25	APMD	strong	strong		0			0		1.194	18.268	1.194	18.268	15.297	strong_unchanged		strong
+2026-08-25	IMTX	routine	routine		0			0		1.377	7.035	1.377	7.035	5.108	routine_unchanged		routine
+2026-08-25	MAIR	mna	mna		0			0		0.506	3.251	0.506	3.251	6.426	mna_passthrough		mna
+2026-08-25	NBBK	strong	routine		0			0		1.664	3.656	1.664	3.656	2.198	routine_promoted_demotion_corrective		routine
+2026-08-26	ANF	routine	routine		0	19.0	{"a1":1,"a2":3,"a3":2,"a4":2,"a5":5,"a6":0}	0		1.215	5.056	1.215	5.056	4.162	routine_unchanged	cut	strong
+2026-08-26	BHVN	strong	strong		0			0		0.119	0.590	0.119	0.590	4.962	strong_unchanged		strong
+2026-08-26	BZ	routine	routine		0	8.12	{"a1":1,"a2":null,"a3":3,"a4":0,"a5":null,"a6":0}	0		-0.175	-0.663	-0.175	-0.663	3.801	routine_unchanged	cut	strong
+2026-08-26	IMC	routine	routine		0			0		-0.038	-0.630	-0.038	-0.630	16.436	routine_unchanged		routine
+2026-08-26	PLAB	routine	routine		0			0		0.731	2.810	0.731	2.810	3.842	routine_unchanged	cut	strong
+2026-08-26	SMMT	strong	strong		0			1		5.829	32.326	5.829	32.326	5.545	strong_unchanged		strong
+2026-08-27	AMKR	routine	routine		0			0		0.146	0.792	1.118	6.088	5.445	routine_unchanged		routine
+2026-08-27	AXTI	routine	routine		0			0		0.775	10.490	1.609	21.787	13.538	routine_unchanged		routine
+2026-08-27	BUUU	routine	routine		0			0		3.824	51.099	4.952	66.175	13.362	routine_unchanged		routine
+2026-08-27	CHRN	game_changer	strong	strong	1			0		0.710	7.162	0.884	8.912	10.084	strong_promoted_group_repricing		strong
+2026-08-27	CRM	routine	routine		0			0		1.872	6.435	1.872	6.435	3.438	routine_unchanged	cut	strong
+2026-08-27	CRWD	strong	strong	strong	1			0		2.250	9.809	3.613	15.753	4.360	strong_unchanged		strong
+2026-08-27	DG	strong	strong	strong	1			0		2.568	6.541	2.568	6.541	2.547	strong_unchanged		strong
+2026-08-27	MBUU	strong	strong		0			0		0.305	1.076	0.305	1.076	3.528	strong_unchanged		strong
+2026-08-27	OKTA	game_changer	game_changer	strong	1			0		2.552	11.382	5.133	22.896	4.461	gc_kept_scheduled_content_delta		game_changer
+2026-08-27	OOMA	routine	routine		0	18.0	{"a1":3,"a2":2,"a3":2,"a4":2,"a5":3,"a6":0}	0		0.741	3.342	0.741	3.342	4.510	routine_unchanged	cut	strong
+2026-08-27	SAIL	routine	routine		0			0		0.495	2.200	2.017	8.973	4.450	routine_unchanged		routine
+2026-08-27	VEEV	strong	strong	strong	1			0		0.900	2.956	0.900	2.956	3.285	strong_unchanged		strong
+2026-08-28	AFRM	routine	routine		0	20.0	{"a1":3,"a2":2,"a3":2,"a4":4,"a5":3,"a6":0}	0		-0.241	-1.043	-0.241	-1.043	4.328	routine_unchanged	cut	strong
+2026-08-28	BEKE	routine	routine		0	8.07	{"a1":0,"a2":0,"a3":3,"a4":3,"a5":null,"a6":0}	0		-0.260	-0.573	-0.260	-0.573	2.205	routine_unchanged	cut	strong
+2026-08-28	EROK	strong	strong		0			0		1.487	7.917	1.487	7.917	5.325	strong_unchanged		strong
+2026-08-28	ESTC	routine	routine		0	18.0	{"a1":2,"a2":2,"a3":3,"a4":2,"a5":3,"a6":1}	0		0.551	2.507	0.551	2.507	4.550	routine_unchanged	cut	strong
+2026-08-28	GAP	routine	routine		0	8.0	{"a1":0,"a2":0,"a3":2,"a4":0,"a5":3,"a6":0}	0		-0.357	-0.980	0.093	0.256	2.741	routine_unchanged	cut	strong
+2026-08-28	SOLS	strong	strong	strong	1			0		1.026	3.384	1.026	3.384	3.298	strong_unchanged		strong
+2026-08-28	UMC	routine	routine		0			1		8.295	29.510	8.536	30.369	3.558	routine_unchanged		routine
+2026-08-31	BY	routine	routine		0			0		2.102	3.153	2.102	3.153	1.500	routine_unchanged		routine
+2026-08-31	GPRK	strong	strong		0			1		6.565	19.364	6.565	19.364	2.949	strong_unchanged	cut	strong
+2026-08-31	SAIC	routine	routine		0	14.0	{"a1":1,"a2":0,"a3":2,"a4":4,"a5":3,"a6":0}	0		2.157	6.126	2.157	6.126	2.840	routine_unchanged	cut	strong
+2026-08-31	XE	strong	strong		0			0		0.690	6.721	0.690	6.721	9.739	strong_unchanged		strong
+2026-09-01	BLSM	strong	strong		0			1		8.159	47.393	8.159	47.393	5.809	strong_unchanged		strong
+2026-09-01	CRK	strong	strong		0			0		-0.269	-1.061	-0.269	-1.061	3.938	strong_unchanged		strong
+2026-09-01	FRVO	strong	strong		0			0		-0.248	-2.406	-0.248	-2.406	9.698	strong_unchanged		strong
+2026-09-01	YEXT	routine	routine		0	8.07	{"a1":0,"a2":3,"a3":3,"a4":0,"a5":null,"a6":0}	0		3.857	12.711	3.857	12.711	3.295	routine_unchanged	cut	strong
+2026-09-02	ASTS	routine	routine		0			0		1.310	7.692	1.310	7.692	5.874	routine_unchanged		routine
+2026-09-02	DAKT	routine	routine		0	12.1	{"a1":1,"a2":2,"a3":3,"a4":2,"a5":null,"a6":0}	0		1.555	4.286	1.555	4.286	2.757	routine_unchanged	cut	strong
+2026-09-02	DELL	routine	routine		0	17.0	{"a1":2,"a2":2,"a3":2,"a4":3,"a5":3,"a6":0}	0		3.830	20.989	3.830	20.989	5.480	routine_unchanged	cut	game_changer
+2026-09-02	GTLB	routine	routine		0	20.0	{"a1":2,"a2":3,"a3":3,"a4":3,"a5":3,"a6":1}	0		0.513	2.326	0.738	3.347	4.535	routine_unchanged	cut	strong
+2026-09-02	NBTX	routine	routine		0			0		0.023	0.144	0.023	0.144	6.264	routine_unchanged		routine
+2026-09-02	OSW	routine	routine		0			0		2.036	6.164	2.805	8.493	3.027	routine_unchanged		routine
+2026-09-02	TRAX	strong	strong		0			0		0.097	0.618	0.097	0.618	6.385	strong_unchanged		strong
+2026-09-02	VLRS	routine	routine		0			0		2.307	8.438	2.307	8.438	3.657	routine_unchanged		routine
+2026-09-03	AGX	strong	game_changer	game_changer	1			0		1.507	7.955	1.507	7.955	5.280	gc_demoted_scheduled_no_content_delta		game_changer
+2026-09-03	CLYM	strong	strong		0			0		1.357	10.853	1.357	10.853	7.999	strong_unchanged		strong
+2026-09-03	CTOS	routine	routine		0			0		2.052	8.054	2.908	11.409	3.924	routine_unchanged		routine
+2026-09-03	HOOD	strong	strong		1			0		0.331	1.620	0.331	1.620	4.900	strong_unchanged		strong
+2026-09-03	HSAI	strong	strong		0			0		0.940	3.819	0.940	3.819	4.063	strong_unchanged		strong
+2026-09-03	NTSK	routine	routine		0	21.79	{"a1":3,"a2":null,"a3":4,"a4":3,"a5":3,"a6":0}	1		5.636	32.218	5.636	32.218	5.717	routine_unchanged	cut	strong
+2026-09-03	SNOW	strong	strong	strong	1			0		0.027	0.101	0.027	0.101	3.693	strong_unchanged		strong
+2026-09-04	ALAB	strong	strong	routine	1			0		3.743	21.736	5.068	29.427	5.807	strong_unchanged		strong
+2026-09-04	IOT	routine	routine		0	20.0	{"a1":2,"a2":3,"a3":2,"a4":4,"a5":3,"a6":1}	0		1.561	7.425	2.098	9.975	4.755	routine_unchanged	cut	strong
+2026-09-04	NX	routine	routine		0	10.76	{"a1":1,"a2":1,"a3":2,"a4":2,"a5":null,"a6":1}	0		0.472	1.744	0.472	1.744	3.699	routine_unchanged	cut	strong
+2026-09-04	PL	strong	strong		0			0		0.392	1.987	0.752	3.808	5.066	strong_unchanged		strong
+2026-09-04	SWBI	strong	strong		0			0		4.849	11.016	6.523	14.818	2.272	strong_unchanged		strong
+2026-09-04	VBNK	routine	routine		0	13.45	{"a1":2,"a2":3,"a3":3,"a4":0,"a5":null,"a6":0}	0		2.298	7.274	2.298	7.274	3.165	routine_unchanged	cut	strong
+2026-09-08	ERO	strong	strong	routine	1			0		0.545	2.559	0.637	2.994	4.697	strong_unchanged		strong
+2026-09-08	FAC	strong	strong		0			0		2.423	18.979	2.423	18.979	7.833	strong_unchanged		strong
+2026-09-08	IE	strong	strong		0			0		0.481	2.717	0.481	2.717	5.647	strong_unchanged		strong
+2026-09-08	INBX	routine	routine		0			0		1.724	12.419	1.724	12.419	7.203	routine_unchanged		routine
+2026-09-08	IONQ	strong	strong	strong	1			0		3.353	18.384	3.353	18.384	5.483	strong_unchanged		strong
+2026-09-08	NUAI	routine	routine		0			0		2.256	20.303	2.256	20.303	9.001	routine_unchanged		routine
+2026-09-08	OBX	routine	routine		0			0		0.378	6.594	0.378	6.594	17.438	routine_unchanged		routine
+2026-09-08	PCTY	routine	routine		0	9.75	{"a1":1,"a2":2,"a3":2,"a4":null,"a5":null,"a6":0}	0		1.149	3.609	1.420	4.459	3.140	routine_unchanged	cut	strong
+2026-09-08	PHVS	game_changer	game_changer	game_changer	1			0		1.535	7.294	1.535	7.294	4.751	gc_kept_unscheduled_forward		game_changer
+2026-09-08	QCOM	strong	strong	game_changer	1			1		6.247	18.245	6.247	18.245	2.921	strong_unchanged		strong
+2026-09-08	RGTI	strong	strong		0			0		2.272	11.701	2.272	11.701	5.151	strong_unchanged		strong
+2026-09-08	ROIV	game_changer	game_changer	game_changer	1			0		0.587	1.917	0.587	1.917	3.267	gc_kept_unknown_failopen		game_changer
+2026-09-08	SEI	game_changer	game_changer	game_changer	1			0		2.233	12.835	4.438	25.516	5.749	gc_kept_unscheduled_forward		game_changer
+2026-09-08	SMR	routine	routine		0			0		0.108	0.716	0.108	0.716	6.651	routine_unchanged		routine
+2026-09-09	ASO	routine	routine		0	11.0	{"a1":1,"a2":1,"a3":2,"a4":0,"a5":3,"a6":0}	0		3.513	11.202	3.513	11.202	3.189	routine_unchanged	cut	strong
+2026-09-09	AVO	routine	routine		0	19.0	{"a1":4,"a2":0,"a3":2,"a4":5,"a5":2,"a6":0}	0		0.418	1.043	0.418	1.043	2.496	routine_unchanged	cut	strong
+2026-09-09	CGNT	routine	routine		0	13.0	{"a1":1,"a2":3,"a3":2,"a4":2,"a5":2,"a6":0}	0		2.922	10.061	2.922	10.061	3.443	routine_unchanged	cut	strong
+2026-09-09	CHYM	mna	mna		0			0		0.022	0.087	0.022	0.087	3.876	mna_passthrough		mna
+2026-09-09	CSR	mna	mna		0			0		1.274	2.545	1.274	2.545	1.998	mna_passthrough		mna
+2026-09-09	INNV	routine	routine		0	16.14	{"a1":3,"a2":3,"a3":2,"a4":0,"a5":null,"a6":1}	0		0.847	3.717	0.847	3.717	4.391	routine_unchanged	cut	strong
+2026-09-09	JMKE	routine	routine		0			0		0.212	1.055	0.212	1.055	4.978	routine_unchanged		routine
+2026-09-09	ODD	routine	routine		0			0		3.755	22.330	4.281	25.455	5.946	routine_unchanged	cut	strong
+2026-09-09	SIG	routine	routine		0			0		0.984	3.376	1.280	4.391	3.431	routine_unchanged	cut	strong
+2026-09-09	SSL	strong	strong		0			0		1.650	4.110	1.735	4.321	2.491	strong_unchanged		strong
+2026-09-09	SUNB	strong	strong		0			0		1.006	3.746	2.345	8.731	3.722	strong_unchanged		strong
+2026-09-09	TNGX	routine	routine		0			0		1.528	8.000	1.528	8.000	5.236	routine_unchanged		routine
+2026-09-11	ACVA	mna	mna		0			0		0.155	0.865	0.155	0.865	5.561	mna_passthrough		mna
+2026-09-11	ALMR	strong	strong		0			1		5.556	35.389	6.597	42.022	6.370	strong_unchanged		strong
+2026-09-11	ATEC	strong	routine		0			0		1.052	4.253	1.589	6.427	4.045	routine_promoted_demotion_corrective		routine
+2026-09-11	FEIM	strong	game_changer		0	27.0		0		0.244	1.386	0.244	1.386	5.687	gc_demoted_scheduled_no_content_delta	passed	game_changer
+2026-09-11	HPE	routine	routine		0	21.79	{"a1":3,"a2":5,"a3":2,"a4":null,"a5":3,"a6":0}	0		2.479	13.207	3.467	18.473	5.328	routine_unchanged	cut	strong
+2026-09-11	STN	routine	routine		0			0		1.075	2.986	1.075	2.986	2.777	routine_unchanged		routine
+2026-09-14	BMM	strong	strong		0			0		0.451	3.609	0.451	3.609	7.995	strong_unchanged		strong
+2026-09-14	DFTX	game_changer	game_changer	game_changer	1			0		0.106	0.484	0.106	0.484	4.551	gc_kept_unscheduled_forward		game_changer
+2026-09-14	EVCM	routine	routine		0			1		6.060	33.201	6.060	33.201	5.479	routine_unchanged		routine
+2026-09-14	RUM	routine	routine		0			0		2.236	16.938	2.236	16.938	7.576	routine_unchanged		routine
+2026-09-14	SRRK	game_changer	game_changer	game_changer	1			0		-0.054	-0.222	-0.054	-0.222	4.113	gc_kept_unscheduled_forward		game_changer
+2026-09-14	TYRA	routine	routine		0			0		1.203	7.539	1.203	7.539	6.268	routine_unchanged		routine
+2026-09-15	FPS	routine	routine		0	16.14	{"a1":2,"a2":null,"a3":2,"a4":null,"a5":3,"a6":0}	1		5.957	32.685	5.957	32.685	5.487	routine_unchanged	cut	strong
+2026-09-15	SWKS	mna	mna		0			0		0.590	3.111	0.590	3.111	5.272	mna_passthrough		mna
+2026-09-15	WAY	mna	mna		0			0		0.417	1.650	0.967	3.825	3.956	mna_passthrough		mna
+2026-09-16	ALVO	strong	strong		0			1		5.399	28.039	5.399	28.039	5.194	strong_unchanged		strong
+2026-09-16	CIFR	strong	routine	routine	1			0		2.169	18.092	2.169	18.092	8.340	routine_promoted_demotion_corrective		routine
+2026-09-17	ABSI	routine	routine		0			0		4.868	28.263	4.868	28.263	5.806	routine_unchanged		routine
+2026-09-17	ATTO	strong	strong		0			0		0.896	9.987	0.896	9.987	11.141	strong_unchanged		strong
+2026-09-17	CIEN	routine	routine		0	16.06	{"a1":2,"a2":2,"a3":2,"a4":null,"a5":3,"a6":0}	1		5.133	30.138	5.466	32.092	5.872	routine_unchanged	cut	game_changer
+2026-09-17	FCEL	strong	routine		0			0		2.393	18.916	2.393	18.916	7.904	routine_promoted_demotion_corrective		routine
+2026-09-17	GNRC	strong	strong	game_changer	1			0		2.847	10.397	2.847	10.397	3.652	strong_unchanged		strong
+2026-09-17	INIO	strong	strong		0			0		0.763	4.866	0.763	4.866	6.377	strong_unchanged		strong
+2026-09-17	MGNI	strong	strong		0			0		0.826	3.004	0.826	3.004	3.637	strong_unchanged		strong
+2026-09-17	SCZM	strong	strong		0			0		1.312	7.848	1.312	7.848	5.979	strong_unchanged		strong
+2026-09-17	SECZ	routine	routine		0			1		10.662	90.482	10.662	90.482	8.486	routine_unchanged		routine
+2026-09-17	VICR	strong	strong	strong	1			1		8.351	52.965	8.351	52.965	6.342	strong_unchanged		strong
+2026-09-17	WULF	strong	routine		0			0		1.371	8.865	1.371	8.865	6.464	routine_promoted_demotion_corrective		routine
+2026-09-18	ABTC	strong	strong		0			0		0.971	9.395	0.971	9.395	9.675	strong_unchanged		strong
+2026-09-18	DSP	strong	routine		0			0		2.896	13.805	2.896	13.805	4.767	routine_promoted_demotion_corrective		routine
+2026-09-18	FWDI	mna	mna		0			0		1.625	13.766	1.625	13.766	8.471	mna_passthrough		mna
+2026-09-18	JBS	mna	mna		0			0		3.029	8.570	4.049	11.455	2.829	mna_passthrough		mna
+2026-09-18	MSTR	routine	routine		0			0		1.873	11.220	1.873	11.220	5.991	routine_unchanged		routine
+2026-09-21	ALM	strong	strong		0			0		-0.171	-1.160	-0.171	-1.160	6.773	strong_unchanged		strong
+2026-09-21	ARHS	strong	strong		0			0		4.102	20.046	5.520	26.976	4.887	strong_unchanged		strong
+2026-09-21	ATEX	routine	routine		0			0		0.678	3.444	0.828	4.210	5.082	routine_unchanged		routine
+2026-09-21	BRSL	routine	routine		0			0		1.132	3.210	1.132	3.210	2.837	routine_unchanged		routine
+2026-09-21	CRML	strong	strong		0			0		-0.128	-1.072	-0.128	-1.072	8.401	strong_unchanged		strong
+2026-09-21	GRAL	routine	routine		0			1		9.812	54.186	9.812	54.186	5.522	routine_unchanged		routine
+2026-09-21	INTC	strong	strong	routine	1			0		1.102	4.648	1.102	4.648	4.217	strong_unchanged		strong
+2026-09-21	LWLG	routine	routine		0			0		1.599	8.029	1.599	8.029	5.022	routine_unchanged		routine
+2026-09-21	MBIN	routine	routine		0			0		0.892	2.416	0.892	2.416	2.709	routine_unchanged		routine
+2026-09-21	USAR	strong	routine		0			0		0.319	1.907	0.319	1.907	5.971	routine_promoted_demotion_corrective		routine
+2026-09-21	XXI	routine	routine		0			0		1.447	7.867	1.447	7.867	5.438	routine_unchanged		routine
+2026-09-22	BFLY	strong	strong		0			0		0.417	2.820	0.417	2.820	6.766	strong_unchanged		strong
+2026-09-22	CLDX	routine	routine		0			0		0.062	0.239	0.062	0.239	3.858	routine_unchanged		routine
+2026-09-22	CPRI	strong	strong		0			0		1.297	5.695	2.354	10.336	4.390	strong_unchanged		strong
+2026-09-22	MAZE	strong	routine		0			0		1.075	5.391	3.375	16.931	5.016	routine_promoted_demotion_corrective		routine
+2026-09-22	ONON	strong	strong	strong	1			1		7.682	21.980	7.955	22.763	2.861	strong_unchanged		strong
+2026-09-22	SCTX	strong	routine		0			0		0.280	3.634	0.280	3.634	13.000	routine_promoted_demotion_corrective		routine
+2026-09-22	VKTX	strong	game_changer		0			0		1.245	5.508	1.245	5.508	4.423	gc_demoted_unscheduled_no_forward		game_changer
+2026-09-23	CBRL	strong	strong		0			1		7.483	31.987	11.202	47.885	4.275	strong_unchanged		strong
+2026-09-23	QNT	strong	routine		0			0		0.650	3.432	0.650	3.432	5.279	routine_promoted_demotion_corrective		routine
+2026-09-23	WOR	routine	routine		0	14.79	{"a1":2,"a2":2,"a3":2,"a4":3,"a5":null,"a6":0}	0		2.158	7.002	2.923	9.481	3.244	routine_unchanged	cut	strong
+2026-09-24	FRVO	strong	strong		0			0		0.741	5.685	0.741	5.685	7.674	strong_unchanged		strong
+2026-09-24	MAAS	routine	routine		0			0		4.403	33.856	4.403	33.856	7.690	routine_unchanged		routine
+2026-09-24	P	strong	strong		0			1		5.257	29.283	5.257	29.283	5.570	strong_unchanged		strong
+2026-09-24	RJET	routine	routine		0			0		0.408	1.496	0.408	1.496	3.668	routine_unchanged		routine
+2026-09-24	SWIM	routine	routine		0			0		0.905	4.494	1.357	6.742	4.968	routine_unchanged		routine
+2026-09-25	AESI	strong	strong		0			0		0.975	5.213	0.975	5.213	5.346	strong_unchanged		strong
+2026-09-25	AKAM	game_changer	game_changer	game_changer	1			0		0.223	1.018	0.223	1.018	4.575	gc_kept_unscheduled_forward		game_changer
+2026-09-25	FBK	routine	routine		0			0		0.828	1.631	1.483	2.920	1.968	routine_unchanged		routine
+2026-09-25	GENI	strong	strong		0			0		0.938	5.745	1.293	7.919	6.125	strong_unchanged		strong
+2026-09-25	PPLI	routine	routine		0			0		1.984	5.725	1.984	5.725	2.886	routine_unchanged		routine
+2026-09-25	WNC	routine	routine		0			0		2.291	11.665	2.291	11.665	5.091	routine_unchanged		routine
+2026-09-28	AMPX	strong	strong		0			0		0.896	4.063	0.896	4.063	4.536	strong_unchanged		strong
+2026-09-28	KOD	game_changer	game_changer	game_changer	1			0		2.839	15.658	2.839	15.658	5.516	gc_kept_unscheduled_forward		game_changer
+2026-09-28	NHP	strong	strong		0			0		0.907	2.667	0.907	2.667	2.941	strong_unchanged		strong
+2026-09-28	PKOH	routine	routine		0			0		1.813	5.755	1.813	5.755	3.175	routine_unchanged		routine
+2026-09-29	AXTI	routine	routine		0			0		1.597	13.021	1.597	13.021	8.153	routine_unchanged		routine
+2026-09-29	CBOE	strong	strong		0			1		6.377	21.280	9.104	30.378	3.337	strong_unchanged		strong
+2026-09-29	CCL	routine	routine		0			0		3.653	10.713	4.087	11.987	2.933	routine_unchanged	cut	strong
+2026-09-29	IOVA	strong	strong		0			0		0.830	4.567	1.157	6.367	5.502	strong_unchanged		strong
+2026-09-29	ITG	routine	routine		0			0		0.679	6.127	0.679	6.127	9.026	routine_unchanged		routine
+2026-09-29	KMX	strong	strong		0	22.86		0		-0.044	-0.152	-0.044	-0.152	3.421	strong_unchanged	passed	strong
+2026-09-29	NVTS	routine	routine		0			0		2.579	12.489	2.579	12.489	4.842	routine_unchanged		routine
+2026-09-29	PWP	routine	routine		0			0		0.172	0.977	0.172	0.977	5.688	routine_unchanged		routine
+2026-09-29	SMMT	strong	strong		0			0		2.181	11.824	2.181	11.824	5.420	strong_unchanged		strong
+2026-09-30	CELC	routine	routine		0			0		-0.101	-0.428	-0.101	-0.428	4.236	routine_unchanged		routine
+2026-09-30	FVR	routine	routine		0			0		2.425	7.383	3.785	11.525	3.045	routine_unchanged		routine
+2026-09-30	SGMT	routine	routine		0			0		0.550	3.340	1.734	10.526	6.072	routine_unchanged		routine
+2026-09-30	SPXC	routine	routine		0			0		2.104	6.446	2.104	6.446	3.064	routine_unchanged		routine
+2026-09-30	SYRE	routine	routine		0			0		1.639	7.009	2.991	12.793	4.277	routine_unchanged		routine
+2026-10-01	ACN	routine	routine	strong	1	12.1	{"a1":1,"a2":3,"a3":2,"a4":2,"a5":null,"a6":0}	1		6.583	22.181	6.727	22.666	3.369	routine_unchanged	cut	strong
+2026-10-01	CNXC	routine	routine		0			0		3.808	28.082	3.808	28.082	7.374	routine_unchanged		routine
+2026-10-01	CTSH	routine	routine		0			1		6.837	21.419	6.837	21.419	3.133	routine_unchanged		routine
+2026-10-01	EFOR	routine	routine		0			0		2.844	13.719	4.325	20.862	4.823	routine_unchanged		routine
+2026-10-01	EFXT	routine	routine		0			0		2.402	8.828	2.402	8.828	3.675	routine_unchanged		routine
+2026-10-01	EPAM	routine	routine		0			1		5.794	21.705	6.182	23.158	3.746	routine_unchanged		routine
+2026-10-01	GLOB	routine	routine		0			1		5.689	23.851	6.399	26.825	4.192	routine_unchanged		routine
+2026-10-01	GLUE	routine	routine		0			0		0.858	4.263	0.858	4.263	4.966	routine_unchanged		routine
+2026-10-01	INFY	routine	routine		0			1		7.412	17.181	7.412	17.181	2.318	routine_unchanged		routine
+2026-10-01	OLMA	routine	routine		0			0		0.547	3.023	0.547	3.023	5.524	routine_unchanged		routine
+2026-10-01	SNPS	strong	strong	strong	1			0		1.224	4.475	1.224	4.475	3.656	strong_unchanged		strong
+2026-10-01	TDAY	routine	routine		0			0		1.920	6.799	1.920	6.799	3.541	routine_unchanged		routine
+2026-10-02	IBRX	routine	routine		0			0		0.819	5.105	0.819	5.105	6.230	routine_unchanged		routine
+2026-10-02	IMOS	routine	routine		0			0		-1.073	-2.929	-1.073	-2.929	2.729	routine_unchanged		routine
+2026-10-02	MXL	strong	routine		0			0		0.953	6.797	0.953	6.797	7.134	routine_promoted_demotion_corrective		routine
+2026-10-02	SYNA	mna	mna		0			0		-0.019	-0.083	-0.019	-0.083	4.360	mna_passthrough		mna
+2026-10-02	VECO	routine	routine		0			0		0.001	0.004	0.001	0.004	4.434	routine_unchanged		routine
+2026-10-05	AFYA	routine	routine		0			0		4.247	14.576	4.247	14.576	3.432	routine_unchanged		routine
+2026-10-05	ARCO	routine	routine		0			0		0.762	1.975	0.762	1.975	2.593	routine_unchanged		routine
+2026-10-05	CMC	routine	routine		0			0		2.335	6.091	2.335	6.091	2.608	routine_unchanged		routine
+2026-10-05	DNA	routine	routine		0			0		2.492	21.629	2.492	21.629	8.678	routine_unchanged		routine
+2026-10-05	ELPC	routine	routine		0			0		1.399	3.053	1.399	3.053	2.182	routine_unchanged		routine
+2026-10-05	INTR	routine	routine		0			0		4.940	19.055	4.940	19.055	3.857	routine_unchanged		routine
+2026-10-05	ITUB	strong	routine	routine	1			0		1.066	2.823	1.066	2.823	2.648	routine_promoted_demotion_corrective		routine
+2026-10-05	NU	strong	routine	routine	1			0		2.062	6.653	2.062	6.653	3.226	routine_promoted_demotion_corrective		routine
+2026-10-05	PAGS	routine	routine		0			0		2.143	7.397	2.143	7.397	3.451	routine_unchanged		routine
+2026-10-05	PBR	strong	routine	routine	1			0		3.944	9.321	3.944	9.321	2.363	routine_promoted_demotion_corrective		routine
+2026-10-05	PCVX	routine	routine		0			0		-0.162	-0.576	-0.162	-0.576	3.558	routine_unchanged	cut	strong
+2026-10-05	PICS	routine	routine		0			0		4.095	24.312	4.095	24.312	5.936	routine_unchanged		routine
+2026-10-05	PTC	mna	mna		0			0		0.399	1.358	0.527	1.794	3.407	mna_passthrough		mna
+2026-10-05	RXO	strong	routine		0	18.83	{"a1":2,"a2":3,"a3":2,"a4":4,"a5":null,"a6":1}	0		0.479	2.513	0.479	2.513	5.252	routine_promoted_demotion_corrective	cut	strong
+2026-10-05	SBS	routine	routine		0			0		3.287	8.425	3.287	8.425	2.563	routine_unchanged		routine
+2026-10-05	STNE	routine	routine		0			0		2.134	8.276	2.134	8.276	3.878	routine_unchanged		routine
+2026-10-05	TIMB	routine	routine		0			0		1.209	2.487	1.209	2.487	2.056	routine_unchanged		routine
+2026-10-05	UGP	routine	routine		0			0		1.801	4.891	1.801	4.891	2.715	routine_unchanged		routine
+2026-10-05	VIV	strong	routine		0			0		2.012	4.041	2.012	4.041	2.008	routine_promoted_demotion_corrective		routine
+2026-10-05	XP	routine	routine		0			0		4.390	16.270	4.390	16.270	3.706	routine_unchanged		routine
+2026-10-06	ANRO	routine	routine		0			0		0.990	6.599	0.990	6.599	6.667	routine_unchanged		routine
+2026-10-06	APMD	routine	routine		0			0		0.742	7.239	0.742	7.239	9.759	routine_unchanged		routine
+2026-10-06	APOG	strong	strong		0			1		5.053	12.875	8.125	20.700	2.548	strong_unchanged		strong
+2026-10-06	ASTS	routine	routine		0			0		-0.380	-2.313	-0.380	-2.313	6.084	routine_unchanged		routine
+2026-10-06	CEG	strong	strong	strong	1			0		0.607	2.194	0.607	2.194	3.614	strong_unchanged		strong
+2026-10-06	FTRE	strong	strong		0			0		3.756	19.514	4.983	25.890	5.195	strong_unchanged		strong
+2026-10-06	NTSK	routine	routine		0			1		6.115	34.572	6.367	35.997	5.654	routine_unchanged		routine
+2026-10-06	OPCH	strong	strong		0			0		0.429	1.226	1.016	2.903	2.857	strong_unchanged		strong
+2026-10-06	TLN	strong	strong	strong	1			0		1.157	4.672	1.157	4.672	4.036	strong_unchanged		strong
+2026-10-06	VST	strong	strong	strong	1			0		1.687	5.139	1.687	5.139	3.046	strong_unchanged		strong
+2026-10-07	NEOG	routine	routine		0	14.0	{"a1":1,"a2":0,"a3":2,"a4":4,"a5":3,"a6":0}	0		2.131	9.974	2.131	9.974	4.680	routine_unchanged	cut	strong
+2026-10-07	PENG	strong	strong	strong	1	28.0		0		2.101	10.825	2.101	10.825	5.151	strong_unchanged	passed	strong
+2026-10-08	HAE	strong	strong		0			0		1.491	3.599	4.344	10.488	2.414	strong_unchanged		strong
+2026-10-08	HELE	routine	routine		0	14.0	{"a1":1,"a2":2,"a3":3,"a4":0,"a5":3,"a6":1}	0		3.651	16.186	10.423	46.215	4.434	routine_unchanged	cut	strong
+2026-10-08	HNRG	strong	strong		0			0		0.787	3.655	0.787	3.655	4.644	strong_unchanged		strong
+2026-10-08	MANE	routine	routine		0			0		2.944	15.751	2.944	15.751	5.350	routine_unchanged		routine
+2026-10-08	NGNE	strong	strong		0			0		3.431	21.094	3.431	21.094	6.149	strong_unchanged		strong
+2026-10-08	PCRX	mna	mna		0			0		0.226	0.756	0.226	0.756	3.347	mna_passthrough		mna
+2026-10-08	TRAX	routine	routine		0			1		6.604	48.547	7.718	56.732	7.351	routine_unchanged		routine
+2026-10-08	WOLF	strong	strong	strong	1			0		0.274	1.934	0.274	1.934	7.071	strong_unchanged		strong
+2026-10-09	AAOI	strong	routine	routine	1			0		-0.425	-2.946	-0.425	-2.946	6.932	routine_promoted_demotion_corrective		routine
+2026-10-09	CCI	routine	routine		0			1		5.720	14.829	6.713	17.402	2.592	routine_unchanged		routine
+2026-10-09	HUM	game_changer	game_changer	game_changer	1			0		0.763	2.575	1.136	3.837	3.376	gc_kept_unscheduled_forward		game_changer
+2026-10-09	KARD	routine	routine		0			0		0.333	2.931	1.487	13.088	8.804	routine_unchanged		routine
+2026-10-09	NN	routine	routine		0			0		0.675	4.534	0.675	4.534	6.719	routine_unchanged		routine
+2026-10-12	AI	routine	routine		0			0		2.954	12.317	2.954	12.317	4.170	routine_unchanged		routine
+2026-10-12	CCC	routine	routine		0			0		1.018	4.216	1.018	4.216	4.141	routine_unchanged		routine
+2026-10-12	CTNM	routine	routine		0			0		1.910	15.178	3.064	24.343	7.946	routine_unchanged		routine
+2026-10-14	AADX	routine	routine		0			0		1.580	8.258	1.580	8.258	5.226	routine_unchanged		routine
+2026-10-14	BSP	strong	strong	strong	1			0		1.624	11.298	1.624	11.298	6.959	strong_unchanged		strong
+2026-10-14	VIR	routine	routine		0			0		3.027	17.099	6.752	38.136	5.648	routine_unchanged		routine
+2026-10-14	VSTM	routine	routine		0			1		5.202	32.944	5.202	32.944	6.333	routine_unchanged		routine
+2026-10-15	ANL	routine	routine		0			0		-0.046	-0.414	-0.046	-0.414	8.997	routine_unchanged		routine
+2026-10-15	DFH	routine	routine		0			1		9.103	57.820	9.103	57.820	6.352	routine_unchanged		routine
+2026-10-15	ERIC	routine	routine		0	10.76	{"a1":1,"a2":0,"a3":2,"a4":4,"a5":null,"a6":0}	0		2.640	4.669	2.640	4.669	1.769	routine_unchanged	cut	strong
+2026-10-15	SAH	routine	routine		0			0		0.932	4.299	0.932	4.299	4.611	routine_unchanged		routine
+2026-10-15	WINA	routine	routine		0			0		0.459	1.569	0.459	1.569	3.419	routine_unchanged		routine
+2026-10-16	IBEX	routine	routine		0			0		3.333	9.300	9.637	26.892	2.791	routine_unchanged		routine
+2026-10-19	APLD	routine	routine		0			0		1.944	12.000	1.944	12.000	6.173	routine_unchanged		routine
+2026-10-19	CLF	routine	routine		0	20.17	{"a1":3,"a2":5,"a3":3,"a4":0,"a5":null,"a6":1}	0		1.278	6.596	1.278	6.596	5.162	routine_unchanged	cut	strong
+2026-10-19	EQPT	strong	strong		0			0		4.121	33.262	4.121	33.262	8.071	strong_unchanged		strong
+2026-10-19	IRON	game_changer	game_changer	game_changer	1			0		1.758	7.690	2.486	10.870	4.373	gc_kept_unscheduled_forward		game_changer
+2026-10-19	RAPP	routine	routine		0			0		1.378	9.476	1.378	9.476	6.874	routine_unchanged		routine
+2026-10-19	SLN	mna	mna		0			0		0.246	1.456	0.246	1.456	5.917	mna_passthrough		mna
+2026-10-19	WERN	routine	routine		0			0		0.390	1.241	0.390	1.241	3.182	routine_unchanged		routine
+2026-10-19	XE	strong	routine		0			0		2.556	14.611	2.556	14.611	5.716	routine_promoted_demotion_corrective		routine
+2026-10-20	ALVO	routine	routine		0			0		0.435	2.344	0.435	2.344	5.386	routine_unchanged		routine
+2026-10-20	BRZE	mna	mna		0			0		0.326	1.690	0.525	2.721	5.183	mna_passthrough		mna
+2026-10-20	EFX	routine	routine		0	12.0	{"a1":2,"a2":4,"a3":2,"a4":2,"a5":0,"a6":0}	0		3.712	11.589	3.712	11.589	3.122	routine_unchanged	cut	strong
+2026-10-20	HSAI	routine	routine		0			0		1.671	5.504	2.605	8.578	3.293	routine_unchanged		routine
+2026-10-20	KVYO	routine	routine		0			0		2.474	13.208	4.067	21.716	5.340	routine_unchanged		routine
+2026-10-21	AMKR	strong	strong		0			0		-0.710	-3.087	-0.710	-3.087	4.351	strong_unchanged		strong
+2026-10-21	CRDO	routine	routine		0			0		-0.525	-3.720	-0.525	-3.720	7.080	routine_unchanged		routine
+2026-10-21	SMCI	strong	game_changer	game_changer	1			0		0.426	2.333	0.426	2.333	5.475	gc_demoted_scheduled_no_content_delta		game_changer
+2026-10-21	SPCX	strong	game_changer	game_changer	1	28.74		0		-0.799	-3.173	-0.799	-3.173	3.970	gc_demoted_scheduled_no_content_delta	passed	game_changer
+2026-10-22	AVEX	routine	routine		0			1		5.690	41.677	5.690	41.677	7.324	routine_unchanged		routine
+2026-10-22	BHVN	strong	strong		0			0		2.219	12.253	2.219	12.253	5.523	strong_unchanged		strong
+2026-10-22	BMI	routine	routine		0			0		3.392	11.508	3.392	11.508	3.393	routine_unchanged		routine
+2026-10-22	MLTX	routine	routine		0			0		2.447	12.642	2.447	12.642	5.167	routine_unchanged		routine
+2026-10-22	NBTX	routine	routine		0			0		2.928	19.099	3.269	21.326	6.523	routine_unchanged		routine
+2026-10-22	POOL	routine	routine		0			0		4.649	12.984	4.649	12.984	2.793	routine_unchanged		routine
+2026-10-22	SPOT	routine	routine		0			0		2.863	8.796	2.863	8.796	3.073	routine_unchanged		routine
+2026-10-23	AMT	routine	routine		0			0		1.778	4.252	1.778	4.252	2.392	routine_unchanged		routine
+2026-10-23	RHI	routine	routine		0	10.76	{"a1":1,"a2":1,"a3":3,"a4":2,"a5":null,"a6":0}	0		0.394	1.642	0.394	1.642	4.169	routine_unchanged	cut	strong
+2026-10-23	RNG	routine	routine		0	18.0	{"a1":1,"a2":5,"a3":3,"a4":2,"a5":3,"a6":0}	0		1.541	7.080	1.541	7.080	4.594	routine_unchanged	cut	strong
+2026-10-23	SBAC	strong	routine	routine	1			0		2.763	8.650	2.763	8.650	3.130	routine_promoted_demotion_corrective		routine
+2026-10-23	ZLAB	routine	routine		0			0		4.638	20.766	4.638	20.766	4.477	routine_unchanged		routine
+2026-10-26	ETRA	routine	routine		0			0		2.147	18.065	2.147	18.065	8.412	routine_unchanged		routine
+2026-10-26	LU	routine	routine		0			0		2.309	13.208	2.309	13.208	5.720	routine_unchanged		routine
+2026-10-26	ORKA	strong	strong		0			1		5.478	25.363	5.478	25.363	4.630	strong_unchanged		strong
+2026-10-26	RRC	strong	strong	mna	1			0		2.334	6.236	2.334	6.236	2.672	strong_unchanged		strong
+2026-10-26	SGRY	strong	strong		0			0		4.361	17.097	4.361	17.097	3.921	strong_unchanged		strong
+2026-10-26	WGS	routine	routine		0			0		2.056	16.716	2.056	16.716	8.128	routine_unchanged		routine
+2026-10-26	XNCR	strong	strong		0			1		6.903	39.136	6.903	39.136	5.669	strong_unchanged		strong
+2026-10-27	CLS	game_changer	game_changer	game_changer	1	26.0		0		1.939	11.452	1.939	11.452	5.906	gc_kept_scheduled_content_delta	passed	game_changer
+2026-10-27	ELVR	strong	strong		0			0		0.797	3.247	0.797	3.247	4.073	strong_unchanged		strong
+2026-10-27	FER	routine	routine		0			1		9.611	16.466	9.611	16.466	1.713	routine_unchanged		routine
+2026-10-27	GLXY	routine	routine		0			0		1.852	13.504	1.852	13.504	7.292	routine_unchanged		routine
+2026-10-27	HRI	routine	routine		0	14.0	{"a1":1,"a2":2,"a3":2,"a4":2,"a5":3,"a6":0}	0		2.206	12.438	2.206	12.438	5.638	routine_unchanged	cut	strong
+2026-10-27	HWKN	routine	routine		0	10.76	{"a1":1,"a2":1,"a3":2,"a4":3,"a5":null,"a6":0}	0		1.110	2.957	1.110	2.957	2.664	routine_unchanged	cut	strong
+2026-10-27	INIO	game_changer	game_changer	strong	1	25.55		0		1.445	10.365	1.445	10.365	7.171	gc_kept_scheduled_content_delta	passed	game_changer
+2026-10-27	KNSA	strong	strong		0	24.0		0		2.864	11.334	4.015	15.886	3.957	strong_unchanged	passed	strong
+2026-10-27	MFIC	routine	routine		0			0		0.724	1.559	0.724	1.559	2.154	routine_unchanged		routine
+2026-10-27	NBIS	routine	routine		0			0		1.032	7.198	1.032	7.198	6.977	routine_unchanged		routine
+2026-10-27	PII	routine	routine		0	17.0	{"a1":1,"a2":2,"a3":2,"a4":4,"a5":3,"a6":1}	1		6.030	18.205	6.030	18.205	3.019	routine_unchanged	cut	strong
+2026-10-27	PNR	routine	routine		0			1		7.138	16.985	7.401	17.611	2.380	routine_unchanged		routine
+2026-10-27	RCL	routine	routine		0	11.0	{"a1":1,"a2":1,"a3":2,"a4":0,"a5":3,"a6":0}	1		5.109	15.680	5.109	15.680	3.069	routine_unchanged	cut	strong
+2026-10-27	SOFI	routine	routine	strong	1	21.0	{"a1":3,"a2":4,"a3":2,"a4":3,"a5":3,"a6":0}	0		2.217	8.171	2.217	8.171	3.686	routine_unchanged	cut	strong
+2026-10-27	SXC	routine	routine		0			0		3.008	9.537	3.008	9.537	3.171	routine_unchanged	cut	strong
+2026-10-28	ACMR	strong	strong		0			0		0.296	1.679	0.296	1.679	5.677	strong_unchanged		strong
+2026-10-28	AXGN	routine	routine		0	20.0	{"a1":3,"a2":3,"a3":2,"a4":3,"a5":3,"a6":0}	1		5.256	21.259	5.863	23.716	4.045	routine_unchanged	cut	strong
+2026-10-28	CECO	routine	routine		0			0		1.575	11.251	1.575	11.251	7.145	routine_unchanged		routine
+2026-10-28	CHE	strong	strong		0			0		2.108	4.552	2.883	6.228	2.160	strong_unchanged		strong
+2026-10-28	ENSG	routine	routine		0	17.0	{"a1":2,"a2":3,"a3":2,"a4":0,"a5":4,"a6":0}	0		1.475	3.378	1.475	3.378	2.290	routine_unchanged	cut	strong
+2026-10-28	EVR	routine	routine		0	16.14	{"a1":2,"a2":1,"a3":2,"a4":5,"a5":null,"a6":0}	0		2.396	7.737	2.396	7.737	3.229	routine_unchanged	cut	strong
+2026-10-28	EXTR	routine	routine		0	16.0	{"a1":2,"a2":2,"a3":2,"a4":2,"a5":3,"a6":0}	0		3.117	11.702	3.792	14.239	3.755	routine_unchanged	cut	strong
+2026-10-28	FLEX	routine	routine		0	18.35	{"a1":1,"a2":5,"a3":null,"a4":3,"a5":3,"a6":0}	0		0.398	2.349	0.398	2.349	5.898	routine_unchanged	cut	strong
+2026-10-28	GEHC	routine	routine		0	17.0	{"a1":1,"a2":3,"a3":3,"a4":3,"a5":3,"a6":0}	1		6.331	15.484	6.331	15.484	2.446	routine_unchanged	cut	strong
+2026-10-28	GENB	routine	routine		0			0		1.115	7.022	1.115	7.022	6.297	routine_unchanged		routine
+2026-10-28	GMAB	game_changer	game_changer	game_changer	1			0		0.776	3.025	0.776	3.025	3.898	gc_kept_unknown_failopen		game_changer
+2026-10-28	HAYW	routine	routine		0	16.0	{"a1":1,"a2":3,"a3":2,"a4":3,"a5":3,"a6":0}	1		6.227	16.667	6.227	16.667	2.677	routine_unchanged	cut	strong
+2026-10-28	ICLR	routine	routine		0	15.0	{"a1":0,"a2":5,"a3":2,"a4":1,"a5":3,"a6":1}	0		0.491	2.279	0.491	2.279	4.642	routine_unchanged	cut	strong
+2026-10-28	KIDS	routine	routine		0			0		3.322	12.110	3.322	12.110	3.646	routine_unchanged		routine
+2026-10-28	LCII	strong	strong		0			0		3.095	10.260	3.095	10.260	3.315	strong_unchanged		strong
+2026-10-28	OSW	routine	routine		0	16.0	{"a1":1,"a2":3,"a3":3,"a4":2,"a5":3,"a6":0}	1		6.501	17.741	6.501	17.741	2.729	routine_unchanged	cut	strong
+2026-10-28	PUMP	strong	strong		0			0		0.979	5.026	0.979	5.026	5.134	strong_unchanged		strong
+2026-10-28	ROG	routine	routine		0	15.0	{"a1":1,"a2":2,"a3":3,"a4":0,"a5":4,"a6":0}	0		0.371	1.609	0.371	1.609	4.331	routine_unchanged	cut	strong
+2026-10-28	SDGR	strong	routine		0			0		1.311	10.139	1.311	10.139	7.736	routine_promoted_demotion_corrective		routine
+2026-10-28	SKHY	routine	routine		0			0		0.008	0.030	0.008	0.030	3.756	routine_unchanged	cut	game_changer
+2026-10-28	TEX	strong	strong		0	23.0		0		2.839	11.373	3.653	14.634	4.006	strong_unchanged	passed	strong
+2026-10-28	TWST	routine	routine		0			0		0.264	2.617	0.264	2.617	9.923	routine_unchanged		routine
+2026-10-28	UCTT	strong	strong		0	28.0		0		0.598	3.919	0.598	3.919	6.554	strong_unchanged	passed	strong
+2026-10-28	ULCC	strong	strong		0	22.0		1		5.964	38.250	6.469	41.491	6.414	strong_unchanged	passed	strong
+2026-10-28	VRT	game_changer	game_changer	game_changer	1	28.0		0		1.191	4.853	1.191	4.853	4.076	gc_kept_scheduled_content_delta	passed	game_changer
+2026-10-28	WEN	routine	routine		0			1		7.232	27.440	7.232	27.440	3.794	routine_unchanged		routine
+2026-10-28	WING	routine	routine		0			1		5.859	29.242	5.859	29.242	4.990	routine_unchanged		routine
+2026-10-29	BHC	routine	routine		0	16.0	{"a1":1,"a2":2,"a3":2,"a4":4,"a5":3,"a6":0}	0		0.342	1.459	0.342	1.459	4.265	routine_unchanged	cut	strong
+2026-10-29	BOOT	routine	routine		0	10.0	{"a1":2,"a2":2,"a3":2,"a4":2,"a5":0,"a6":0}	0		3.526	13.765	3.526	13.765	3.904	routine_unchanged	cut	strong
+2026-10-29	CHDN	routine	routine		0	11.38	{"a1":1,"a2":5,"a3":0,"a4":null,"a5":null,"a6":0}	0		4.165	12.834	4.165	12.834	3.082	routine_unchanged	cut	strong
+2026-10-29	CLMB	strong	strong		0	24.21		0		2.145	7.290	2.222	7.552	3.399	strong_unchanged	passed	strong
+2026-10-29	COHU	routine	routine		0	20.0	{"a1":2,"a2":3,"a3":2,"a4":4,"a5":3,"a6":1}	0		-0.267	-1.613	-0.267	-1.613	6.045	routine_unchanged	cut	strong
+2026-10-29	CROX	routine	routine		0	15.0	{"a1":1,"a2":2,"a3":2,"a4":3,"a5":3,"a6":0}	0		2.966	9.304	3.196	10.023	3.136	routine_unchanged	cut	strong
+2026-10-29	CVNA	routine	routine		0	17.0	{"a1":2,"a2":4,"a3":3,"a4":0,"a5":3,"a6":0}	0		3.182	14.888	3.182	14.888	4.679	routine_unchanged	cut	strong
+2026-10-29	DASH	routine	routine		0	14.37	{"a1":2,"a2":null,"a3":3,"a4":null,"a5":null,"a6":0}	0		2.682	11.223	2.682	11.223	4.185	routine_unchanged	cut	strong
+2026-10-29	DRS	routine	routine		0	15.0	{"a1":1,"a2":2,"a3":2,"a4":3,"a5":3,"a6":0}	0		-0.181	-0.505	-0.181	-0.505	2.783	routine_unchanged	cut	strong
+2026-10-29	FCN	routine	routine		0	15.0	{"a1":1,"a2":3,"a3":2,"a4":2,"a5":3,"a6":0}	0		4.993	15.151	5.908	17.926	3.034	routine_unchanged	cut	strong
+2026-10-29	FTAI	strong	strong		0			0		1.060	5.403	1.060	5.403	5.098	strong_unchanged		strong
+2026-10-29	GATX	routine	routine		0	17.0	{"a1":2,"a2":3,"a3":2,"a4":2,"a5":3,"a6":0}	0		3.127	7.104	3.127	7.104	2.271	routine_unchanged	cut	strong
+2026-10-29	GEN	routine	routine		0	14.0	{"a1":1,"a2":2,"a3":2,"a4":2,"a5":3,"a6":0}	0		3.573	10.638	3.573	10.638	2.977	routine_unchanged	cut	strong
+2026-10-29	GKOS	strong	strong	strong	1	31.0		0		1.202	5.240	2.303	10.038	4.358	strong_unchanged	passed	strong
+2026-10-29	HII	routine	routine		0	19.0	{"a1":2,"a2":3,"a3":3,"a4":3,"a5":3,"a6":0}	0		0.802	2.008	0.802	2.008	2.504	routine_unchanged	cut	strong
+2026-10-29	INSM	strong	strong		0			1		9.220	33.587	14.563	53.051	3.643	strong_unchanged		strong
+2026-10-29	IOVA	routine	routine		0			0		-0.636	-4.079	-0.636	-4.079	6.410	routine_unchanged		routine
+2026-10-29	KPLT	routine	routine		0			0		-0.088	-0.958	-0.088	-0.958	10.859	routine_unchanged		routine
+2026-10-29	LXU	routine	routine		0			0		1.596	6.556	1.596	6.556	4.107	routine_unchanged	cut	strong
+2026-10-29	MAX	routine	routine		0	18.0	{"a1":2,"a2":2,"a3":0,"a4":4,"a5":4,"a6":0}	0		2.619	13.163	2.619	13.163	5.026	routine_unchanged	cut	strong
+2026-10-29	MBIN	strong	strong		0	25.55		0		2.374	6.327	2.374	6.327	2.666	strong_unchanged	passed	strong
+2026-10-29	MESO	strong	strong		0			0		0.045	0.128	0.045	0.128	2.865	strong_unchanged		strong
+2026-10-29	NCLH	routine	routine		0	15.0	{"a1":1,"a2":0,"a3":2,"a4":3,"a5":4,"a6":0}	0		1.269	4.775	1.269	4.775	3.762	routine_unchanged	cut	strong
+2026-10-29	NVCR	strong	strong		0	22.0		0		2.950	13.959	2.950	13.959	4.732	strong_unchanged	passed	strong
+2026-10-29	PHAT	routine	routine		0	17.0	{"a1":2,"a2":5,"a3":3,"a4":0,"a5":2,"a6":1}	0		0.353	2.513	0.353	2.513	7.113	routine_unchanged	cut	strong
+2026-10-29	PI	strong	strong		0	23.0		0		1.279	6.272	1.279	6.272	4.906	strong_unchanged	passed	strong
+2026-10-29	PRCH	strong	strong		0	26.0		0		1.497	7.037	1.802	8.473	4.702	strong_unchanged	passed	strong
+2026-10-29	PURR	strong	routine		0			0		-0.900	-5.777	-0.900	-5.777	6.419	routine_promoted_demotion_corrective		routine
+2026-10-29	PWP	strong	strong		0	28.24		0		1.403	8.143	1.403	8.143	5.806	strong_unchanged	passed	strong
+2026-10-29	SIMO	routine	routine		0	20.0	{"a1":3,"a2":2,"a3":2,"a4":4,"a5":3,"a6":0}	0		-0.366	-2.217	-0.366	-2.217	6.055	routine_unchanged	cut	strong
+2026-10-29	TDOC	routine	routine		0	16.0	{"a1":0,"a2":3,"a3":3,"a4":3,"a5":3,"a6":1}	0		2.709	12.142	2.709	12.142	4.482	routine_unchanged	cut	strong
+2026-10-29	TXT	routine	routine		0	11.0	{"a1":1,"a2":1,"a3":2,"a4":0,"a5":3,"a6":0}	0		0.974	1.955	0.974	1.955	2.007	routine_unchanged	cut	strong
+2026-10-30	AN	routine	routine		0	3.25	{"a1":0,"a2":1,"a3":null,"a4":1,"a5":null,"a6":0}	0		2.313	7.949	2.313	7.949	3.437	routine_unchanged	cut	strong
+2026-10-30	BTSG	routine	routine		0	19.0	{"a1":3,"a2":2,"a3":2,"a4":3,"a5":3,"a6":0}	0		3.304	9.919	3.304	9.919	3.003	routine_unchanged	cut	strong
+2026-10-30	BUUU	routine	routine		0			0		1.990	32.570	1.990	32.570	16.363	routine_unchanged		routine
+2026-10-30	CDNA	routine	routine		0	17.0	{"a1":2,"a2":2,"a3":0,"a4":5,"a5":3,"a6":0}	0		0.481	3.020	0.481	3.020	6.282	routine_unchanged	cut	strong
+2026-10-30	CPRI	routine	routine		0	16.0	{"a1":0,"a2":5,"a3":1,"a4":3,"a5":3,"a6":1}	0		3.961	16.488	3.961	16.488	4.163	routine_unchanged	cut	strong
+2026-10-30	CVCO	routine	routine		0	11.38	{"a1":1,"a2":1,"a3":null,"a4":4,"a5":null,"a6":0}	0		3.267	11.931	4.448	16.244	3.652	routine_unchanged	cut	strong
+2026-10-30	CVLG	routine	routine		0			0		3.644	12.322	3.644	12.322	3.381	routine_unchanged		routine
+2026-10-30	FDXF	routine	routine		0	20.17	{"a1":1,"a2":null,"a3":null,"a4":3,"a5":5,"a6":0}	0		2.095	7.450	2.095	7.450	3.555	routine_unchanged	cut	strong
+2026-10-30	GDYN	routine	routine		0	16.0	{"a1":1,"a2":3,"a3":3,"a4":2,"a5":3,"a6":0}	0		1.330	5.838	2.081	9.132	4.388	routine_unchanged	cut	strong
+2026-10-30	NPB	routine	routine		0			0		1.352	4.433	1.352	4.433	3.279	routine_unchanged		routine
+2026-10-30	OSPN	routine	routine		0	20.0	{"a1":1,"a2":5,"a3":2,"a4":5,"a5":3,"a6":0}	0		0.229	0.857	0.229	0.857	3.744	routine_unchanged	cut	strong
+2026-10-30	REAL	strong	strong		0	25.0		1		5.114	25.502	5.114	25.502	4.986	strong_unchanged	passed	strong
+2026-10-30	REGN	strong	game_changer	strong	1	25.55		0		2.895	6.880	3.247	7.716	2.376	gc_demoted_scheduled_no_content_delta	passed	game_changer
+2026-10-30	SMP	routine	routine		0			1		5.050	11.460	5.050	11.460	2.269	routine_unchanged		routine
+2026-11-02	IDXX	routine	routine		0	13.0	{"a1":1,"a2":1,"a3":2,"a4":2,"a5":3,"a6":0}	0		2.524	6.268	3.746	9.304	2.484	routine_unchanged	cut	strong
+2026-11-02	NX	routine	routine		0			0		1.336	5.747	1.336	5.747	4.302	routine_unchanged		routine
+2026-11-02	NXT	routine	routine		0			1		5.117	26.193	5.117	26.193	5.119	routine_unchanged		routine
+2026-11-02	PRKS	routine	routine		0			1		6.895	31.620	6.895	31.620	4.586	routine_unchanged		routine
+2026-11-02	QURE	routine	routine		0			0		2.394	14.062	2.394	14.062	5.875	routine_unchanged		routine
+2026-11-02	SKE	routine	routine		0			0		4.916	21.384	4.916	21.384	4.350	routine_unchanged		routine
+2026-11-02	UPBD	routine	routine		0			0		4.179	16.769	7.278	29.203	4.013	routine_unchanged		routine
+2026-11-03	AEHR	game_changer	game_changer	game_changer	1	29.0		0		0.532	4.998	0.532	4.998	9.399	gc_kept_scheduled_content_delta	passed	game_changer
+2026-11-03	AEIS	strong	game_changer	strong	1	28.0		0		0.052	0.256	0.507	2.478	4.884	gc_demoted_scheduled_no_content_delta	passed	game_changer
+2026-11-03	AHCO	routine	routine		0			1		6.493	27.309	6.493	27.309	4.206	routine_unchanged		routine
+2026-11-03	BE	routine	routine		0			0		0.259	1.792	1.361	9.411	6.915	routine_unchanged		routine
+2026-11-03	BETA	strong	strong		0	22.0		0		3.642	22.673	3.642	22.673	6.225	strong_unchanged	passed	strong
+2026-11-03	CCXI	mna	mna		0			0		2.651	13.845	2.651	13.845	5.222	mna_passthrough		mna
+2026-11-03	CMPS	routine	routine		0			0		1.449	10.594	2.278	16.647	7.309	routine_unchanged		routine
+2026-11-03	DBVT	routine	routine		0			0		3.526	19.585	3.526	19.585	5.555	routine_unchanged		routine
+2026-11-03	EVER	routine	routine		0	18.0	{"a1":3,"a2":3,"a3":0,"a4":3,"a5":3,"a6":0}	0		1.600	7.180	1.600	7.180	4.488	routine_unchanged	cut	strong
+2026-11-03	FISV	routine	routine		0			0		4.441	11.760	4.441	11.760	2.648	routine_unchanged		routine
+2026-11-03	FN	strong	strong	strong	1	22.0		0		0.684	4.431	0.684	4.431	6.476	strong_unchanged	passed	strong
+2026-11-03	GPK	routine	routine		0			0		2.045	7.339	2.143	7.692	3.589	routine_unchanged	cut	strong
+2026-11-03	HLF	routine	routine		0	15.0	{"a1":1,"a2":3,"a3":2,"a4":2,"a5":3,"a6":0}	0		3.921	14.325	8.412	30.737	3.654	routine_unchanged	cut	strong
+2026-11-03	HLIT	strong	game_changer		0	27.0		0		1.794	7.082	2.536	10.010	3.947	gc_demoted_scheduled_no_content_delta	passed	game_changer
+2026-11-03	HUT	routine	routine		0			0		-0.122	-1.082	0.929	8.235	8.863	routine_unchanged		routine
+2026-11-03	IBTA	routine	routine		0	21.0	{"a1":3,"a2":3,"a3":2,"a4":4,"a5":3,"a6":0}	0		1.157	5.004	1.157	5.004	4.325	routine_unchanged	cut	strong
+2026-11-03	LIFE	strong	strong		0	26.38		0		0.024	0.141	0.024	0.141	5.925	strong_unchanged	passed	strong
+2026-11-03	LSCC	strong	game_changer	strong	1	28.0		0		3.491	16.295	10.077	47.035	4.668	gc_demoted_scheduled_no_content_delta	passed	game_changer
+2026-11-03	MDGL	routine	routine		0	21.52	{"a1":2,"a2":5,"a3":2,"a4":4,"a5":null,"a6":1}	0		3.260	11.854	4.530	16.472	3.636	routine_unchanged	cut	strong
+2026-11-03	NBIX	strong	strong		0	22.0		0		2.603	5.906	2.700	6.127	2.269	strong_unchanged	passed	strong
+2026-11-03	RVTY	routine	routine		0	19.0	{"a1":1,"a2":5,"a3":3,"a4":3,"a5":3,"a6":0}	0		0.642	2.575	0.642	2.575	4.012	routine_unchanged	cut	strong
+2026-11-03	SRAD	routine	routine		0	18.0	{"a1":3,"a2":3,"a3":2,"a4":3,"a5":2,"a6":0}	0		1.308	5.915	1.308	5.915	4.524	routine_unchanged	cut	strong
+2026-11-04	ANET	game_changer	game_changer	game_changer	1	27.0		0		4.696	18.868	4.696	18.868	4.018	gc_kept_scheduled_content_delta	passed	game_changer
+2026-11-04	AUGO	routine	routine		0			0		3.628	20.279	3.628	20.279	5.589	routine_unchanged		routine
+2026-11-04	AYA	routine	routine		0			0		1.295	5.441	1.295	5.441	4.202	routine_unchanged		routine
+2026-11-04	BRKR	routine	routine		0	9.0	{"a1":1,"a2":1,"a3":3,"a4":2,"a5":0,"a6":1}	0		1.044	5.111	1.044	5.111	4.895	routine_unchanged	cut	strong
+2026-11-04	CDW	routine	routine		0	16.14	{"a1":3,"a2":1,"a3":2,"a4":3,"a5":null,"a6":0}	0		1.098	4.065	3.220	11.917	3.702	routine_unchanged	cut	strong
+2026-11-04	CPNG	routine	routine		0	10.76	{"a1":1,"a2":0,"a3":3,"a4":3,"a5":null,"a6":0}	0		0.032	0.117	0.032	0.117	3.691	routine_unchanged	cut	strong
+2026-11-04	CRCT	routine	routine		0	10.76	{"a1":1,"a2":2,"a3":0,"a4":4,"a5":null,"a6":0}	0		2.716	9.234	2.716	9.234	3.400	routine_unchanged	cut	strong
+2026-11-04	DQ	routine	routine		0			0		1.552	6.572	1.552	6.572	4.236	routine_unchanged		routine
+2026-11-04	DUOL	routine	routine		0	12.0	{"a1":2,"a2":0,"a3":2,"a4":0,"a5":3,"a6":0}	0		1.530	7.314	1.530	7.314	4.782	routine_unchanged	cut	strong
+2026-11-04	ENLT	routine	routine		0	18.0	{"a1":2,"a2":2,"a3":2,"a4":4,"a5":3,"a6":0}	0		1.869	5.528	5.522	16.334	2.958	routine_unchanged	cut	strong
+2026-11-04	ENPH	strong	routine		0			0		0.411	2.377	0.411	2.377	5.786	routine_promoted_demotion_corrective		routine
+2026-11-04	EXPE	strong	routine	routine	1			0		-2.191	-8.510	-2.191	-8.510	3.884	routine_promoted_demotion_corrective	cut	strong
+2026-11-04	FLNC	routine	routine		0			0		-0.277	-1.815	-0.227	-1.485	6.548	routine_unchanged		routine
+2026-11-04	FLYW	routine	routine		0	21.0	{"a1":2,"a2":5,"a3":2,"a4":4,"a5":3,"a6":0}	0		2.385	7.978	3.715	12.425	3.345	routine_unchanged	cut	strong
+2026-11-04	FND	routine	routine		0			0		0.691	2.846	0.691	2.846	4.118	routine_unchanged		routine
+2026-11-04	FNV	strong	routine		0			0		4.095	9.792	4.949	11.832	2.391	routine_promoted_demotion_corrective		routine
+2026-11-04	FSLR	routine	routine		0			0		1.807	6.935	1.807	6.935	3.838	routine_unchanged		routine
+2026-11-04	FTK	strong	strong		0	23.0		0		1.896	10.983	2.220	12.864	5.794	strong_unchanged	passed	strong
+2026-11-04	GIC	routine	routine		0	5.38	{"a1":1,"a2":2,"a3":0,"a4":0,"a5":null,"a6":0}	0		1.184	2.880	1.184	2.880	2.433	routine_unchanged	cut	strong
+2026-11-04	HELE	strong	strong		0			0		0.945	5.373	0.945	5.373	5.685	strong_unchanged		strong
+2026-11-04	HIMS	routine	routine		0			0		-0.052	-0.338	-0.052	-0.338	6.467	routine_unchanged		routine
+2026-11-04	HL	routine	routine		0			0		1.273	5.118	1.273	5.118	4.021	routine_unchanged	cut	strong
+2026-11-04	HYMC	routine	routine		0			0		4.057	23.984	4.057	23.984	5.912	routine_unchanged		routine
+2026-11-04	JKS	routine	routine		0	12.1	{"a1":0,"a2":4,"a3":4,"a4":0,"a5":null,"a6":1}	0		1.697	8.451	1.697	8.451	4.981	routine_unchanged	cut	strong
+2026-11-04	KD	routine	routine		0			0		0.700	3.266	1.706	7.957	4.664	routine_unchanged	cut	strong
+2026-11-04	LIVN	routine	routine		0	15.0	{"a1":1,"a2":2,"a3":2,"a4":3,"a5":3,"a6":0}	0		0.462	1.285	2.357	6.551	2.780	routine_unchanged	cut	strong
+2026-11-04	LMB	routine	routine		0	21.0	{"a1":3,"a2":3,"a3":3,"a4":3,"a5":3,"a6":0}	0		0.279	1.222	0.369	1.618	4.385	routine_unchanged	cut	strong
+2026-11-04	LQDA	routine	routine		0			0		3.203	25.580	4.392	35.078	7.987	routine_unchanged		routine
+2026-11-04	LYFT	routine	routine		0			0		0.133	0.480	0.133	0.480	3.609	routine_unchanged		routine
+2026-11-04	MDLN	routine	routine		0	18.0	{"a1":1,"a2":5,"a3":3,"a4":2,"a5":3,"a6":0}	0		1.693	5.328	1.693	5.328	3.147	routine_unchanged	cut	strong
+2026-11-04	MRNA	routine	routine		0			0		0.907	8.677	0.907	8.677	9.568	routine_unchanged		routine
+2026-11-04	NVTS	strong	strong		0	24.0		0		1.735	11.468	1.735	11.468	6.611	strong_unchanged	passed	strong
+2026-11-04	OSCR	routine	routine		0			0		2.048	9.406	2.048	9.406	4.594	routine_unchanged		routine
+2026-11-04	OUST	routine	routine		0	20.0	{"a1":2,"a2":3,"a3":2,"a4":4,"a5":3,"a6":1}	0		3.033	20.394	3.033	20.394	6.724	routine_unchanged	cut	strong
+2026-11-04	PCOR	strong	strong	strong	1	22.0		0		1.537	5.556	2.689	9.722	3.615	strong_unchanged	passed	strong
+2026-11-04	PFGC	routine	routine		0			0		1.523	3.331	1.613	3.527	2.187	routine_unchanged		routine
+2026-11-04	RIOT	routine	routine		0	12.1	{"a1":1,"a2":0,"a3":2,"a4":5,"a5":null,"a6":0}	0		3.508	28.757	4.520	37.053	8.198	routine_unchanged	cut	strong
+2026-11-04	RUN	routine	routine		0			0		3.776	20.933	3.776	20.933	5.543	routine_unchanged		routine
+2026-11-04	SBSW	strong	routine		0			0		1.981	6.397	1.981	6.397	3.229	routine_promoted_demotion_corrective		routine
+2026-11-04	SCZM	routine	routine		0			0		1.239	5.917	3.458	16.515	4.775	routine_unchanged		routine
+2026-11-04	SEZL	routine	routine		0			0		4.752	30.624	4.752	30.624	6.444	routine_unchanged		routine
+2026-11-04	SWK	routine	routine		0	13.0	{"a1":0,"a2":5,"a3":2,"a4":0,"a5":3,"a6":0}	0		0.611	1.766	0.611	1.766	2.889	routine_unchanged	cut	strong
+2026-11-04	TREX	routine	routine		0	20.0	{"a1":4,"a2":1,"a3":2,"a4":3,"a5":3,"a6":0}	0		1.718	5.354	1.718	5.354	3.117	routine_unchanged	cut	strong
+2026-11-04	VRDN	routine	routine		0			1		6.693	31.699	7.954	37.670	4.736	routine_unchanged		routine
+2026-11-04	VSH	routine	routine		0	18.83	{"a1":3,"a2":2,"a3":3,"a4":2,"a5":null,"a6":1}	0		2.857	16.060	2.857	16.060	5.622	routine_unchanged	cut	strong
+2026-11-04	W	routine	routine		0	17.48	{"a1":1,"a2":5,"a3":3,"a4":2,"a5":null,"a6":1}	0		0.119	0.510	0.119	0.510	4.295	routine_unchanged	cut	strong
+2026-11-04	XYZ	routine	routine		0	16.0	{"a1":1,"a2":5,"a3":1,"a4":2,"a5":3,"a6":0}	0		0.711	2.014	0.711	2.014	2.832	routine_unchanged	cut	strong
+2026-11-04	ZBH	routine	routine		0	12.0	{"a1":1,"a2":1,"a3":2,"a4":1,"a5":3,"a6":0}	0		0.419	0.962	0.419	0.962	2.297	routine_unchanged	cut	strong
+2026-11-05	ACHC	routine	routine		0	12.0	{"a1":1,"a2":0,"a3":2,"a4":2,"a5":3,"a6":0}	0		3.173	14.113	3.173	14.113	4.448	routine_unchanged	cut	strong
+2026-11-05	ADMA	routine	routine		0	18.0	{"a1":1,"a2":4,"a3":3,"a4":3,"a5":3,"a6":0}	0		2.125	8.365	2.481	9.765	3.937	routine_unchanged	cut	strong
+2026-11-05	APP	routine	routine		0	20.65	{"a1":3,"a2":4,"a3":2,"a4":null,"a5":3,"a6":0}	0		3.969	17.598	5.200	23.058	4.434	routine_unchanged	cut	strong
+2026-11-05	APPN	strong	strong	strong	1	24.0		0		0.953	5.978	1.396	8.754	6.271	strong_unchanged	passed	strong
+2026-11-05	ARDT	routine	routine		0	21.0	{"a1":1,"a2":5,"a3":3,"a4":2,"a5":4,"a6":1}	0		4.217	16.792	4.217	16.792	3.983	routine_unchanged	cut	strong
+2026-11-05	CHYM	strong	strong	strong	1	26.0		0		4.015	14.745	5.513	20.245	3.672	strong_unchanged	passed	strong
+2026-11-05	CPAY	routine	routine		0	17.0	{"a1":2,"a2":3,"a3":2,"a4":2,"a5":3,"a6":0}	0		1.928	4.253	2.696	5.947	2.206	routine_unchanged	cut	strong
+2026-11-05	DLX	routine	routine		0	12.0	{"a1":1,"a2":1,"a3":0,"a4":3,"a5":3,"a6":0}	0		-0.246	-0.686	-0.246	-0.686	2.787	routine_unchanged	cut	strong
+2026-11-05	ENOV	routine	routine		0			0		0.673	3.564	0.673	3.564	5.298	routine_unchanged		routine
+2026-11-05	EPAM	routine	routine		0	14.0	{"a1":1,"a2":1,"a3":3,"a4":2,"a5":3,"a6":0}	0		0.326	1.421	0.965	4.200	4.355	routine_unchanged	cut	strong
+2026-11-05	EWTX	routine	routine		0			1		5.466	27.245	5.700	28.415	4.985	routine_unchanged		routine
+2026-11-05	GCT	routine	routine		0	21.0	{"a1":2,"a2":4,"a3":3,"a4":4,"a5":3,"a6":0}	0		1.635	6.967	3.760	16.022	4.261	routine_unchanged	cut	strong
+2026-11-05	JOBY	strong	strong		0	23.0		0		3.826	19.811	3.826	19.811	5.178	strong_unchanged	passed	strong
+2026-11-05	KC	strong	routine		0			0		2.171	7.283	2.171	7.283	3.354	routine_promoted_demotion_corrective		routine
+2026-11-05	LEGH	strong	strong		0	28.24		0		0.946	3.205	0.946	3.205	3.388	strong_unchanged	passed	strong
+2026-11-05	LYNX	strong	strong		0	24.21		1		5.244	36.684	5.244	36.684	6.996	strong_unchanged	passed	strong
+2026-11-05	MDA	routine	routine		0	17.0	{"a1":2,"a2":1,"a3":2,"a4":4,"a5":3,"a6":0}	0		3.893	18.275	4.845	22.746	4.695	routine_unchanged	cut	strong
+2026-11-05	MGNI	game_changer	game_changer		0			0		1.915	8.212	2.817	12.082	4.288	gc_kept_scheduled_content_delta		game_changer
+2026-11-05	NVRI	strong	strong		0			0		1.856	8.711	2.061	9.674	4.694	strong_unchanged		strong
+2026-11-05	ONT	routine	routine		0			0		4.703	25.824	5.515	30.278	5.491	routine_unchanged		routine
+2026-11-05	PBYI	routine	routine		0			0		-2.696	-11.464	-2.696	-11.464	4.252	routine_unchanged		routine
+2026-11-05	PKOH	strong	strong		0	22.0		1		5.487	21.333	5.487	21.333	3.888	strong_unchanged	passed	strong
+2026-11-05	RPD	routine	routine		0	16.0	{"a1":0,"a2":5,"a3":3,"a4":2,"a5":3,"a6":0}	0		1.416	10.881	3.094	23.769	7.684	routine_unchanged	cut	strong
+2026-11-05	SBGI	routine	routine		0	21.0	{"a1":3,"a2":3,"a3":2,"a4":3,"a5":3,"a6":1}	0		3.166	11.433	6.194	22.371	3.611	routine_unchanged	cut	strong
+2026-11-05	STAA	strong	strong		0			0		0.448	1.815	0.448	1.815	4.054	strong_unchanged		strong
+2026-11-05	TASK	routine	routine		0	14.0	{"a1":1,"a2":1,"a3":2,"a4":3,"a5":3,"a6":0}	0		0.931	3.382	3.269	11.874	3.632	routine_unchanged	cut	strong
+2026-11-05	TM	routine	routine		0			0		1.144	1.403	1.144	1.403	1.226	routine_unchanged	cut	strong
+2026-11-05	TPR	routine	routine		0	13.0	{"a1":1,"a2":2,"a3":1,"a4":2,"a5":3,"a6":0}	0		0.912	2.430	0.912	2.430	2.665	routine_unchanged	cut	strong
+2026-11-05	U	strong	game_changer	strong	1	22.58		0		2.242	11.199	2.242	11.199	4.994	gc_demoted_scheduled_no_content_delta	passed	game_changer
+2026-11-05	VERX	routine	routine		0	15.0	{"a1":1,"a2":3,"a3":2,"a4":2,"a5":3,"a6":0}	0		2.416	10.063	2.450	10.205	4.165	routine_unchanged	cut	strong
+2026-11-05	VNT	routine	routine		0			1		6.628	15.539	7.408	17.368	2.345	routine_unchanged		routine
+2026-11-05	VSEC	strong	strong		0	28.0		0		3.169	18.305	3.501	20.226	5.777	strong_unchanged	passed	strong
+2026-11-05	WRBY	routine	routine		0	9.0	{"a1":1,"a2":0,"a3":1,"a4":0,"a5":3,"a6":0}	0		3.650	21.741	3.650	21.741	5.957	routine_unchanged	cut	strong
+2026-11-05	WU	routine	routine		0	8.0	{"a1":0,"a2":0,"a3":2,"a4":0,"a5":3,"a6":0}	0		0.236	0.712	0.236	0.712	3.019	routine_unchanged	cut	strong
+2026-11-06	ABNB	routine	routine		0	20.0	{"a1":3,"a2":3,"a3":2,"a4":3,"a5":3,"a6":0}	0		1.514	4.148	1.514	4.148	2.739	routine_unchanged	cut	strong
+2026-11-06	ALAB	strong	routine	routine	1	22.0		0		3.243	25.872	3.243	25.872	7.978	routine_promoted_demotion_corrective	passed	routine
+2026-11-06	AMAT	strong	routine	routine	1	14.79	{"a1":2,"a2":3,"a3":2,"a4":2,"a5":null,"a6":0}	0		4.961	21.639	4.961	21.639	4.362	routine_promoted_demotion_corrective	cut	strong
+2026-11-06	AMD	routine	routine		0	21.12	{"a1":3,"a2":5,"a3":2,"a4":null,"a5":null,"a6":0}	1		6.254	32.282	6.254	32.282	5.162	routine_unchanged	cut	strong
+2026-11-06	AOSL	routine	routine		0	12.0	{"a1":0,"a2":1,"a3":3,"a4":2,"a5":3,"a6":0}	1		5.596	35.832	5.596	35.832	6.403	routine_unchanged	cut	strong
+2026-11-06	ASX	routine	routine		0			0		4.202	21.277	4.202	21.277	5.063	routine_unchanged		routine
+2026-11-06	CCSI	routine	routine		0			0		1.533	5.866	1.533	5.866	3.827	routine_unchanged		routine
+2026-11-06	CIEN	strong	routine	routine	1			0		3.423	25.432	3.423	25.432	7.430	routine_promoted_demotion_corrective		routine
+2026-11-06	COHR	strong	strong	routine	1	23.0		0		3.635	28.292	5.593	43.535	7.784	strong_unchanged	passed	strong
+2026-11-06	CRWV	routine	routine		0			0		3.758	33.675	3.758	33.675	8.960	routine_unchanged		routine
+2026-11-06	DELL	routine	routine		0			0		2.862	17.094	3.004	17.947	5.974	routine_unchanged		routine
+2026-11-06	EVC	routine	routine		0	14.62	{"a1":2,"a2":2,"a3":2,"a4":null,"a5":null,"a6":1}	0		2.298	11.568	2.298	11.568	5.035	routine_unchanged	cut	strong
+2026-11-06	FLY	strong	strong		0			0		4.157	30.058	4.157	30.058	7.231	strong_unchanged		strong
+2026-11-06	FORM	strong	routine		0	16.06	{"a1":2,"a2":2,"a3":2,"a4":null,"a5":3,"a6":0}	0		3.113	21.511	3.113	21.511	6.910	routine_promoted_demotion_corrective	cut	strong
+2026-11-06	FROG	strong	strong		0	25.0		0		2.846	20.667	2.958	21.480	7.262	strong_unchanged	passed	strong
+2026-11-06	IREN	routine	routine		0	2.69	{"a1":0,"a2":0,"a3":2,"a4":0,"a5":null,"a6":0}	0		0.340	3.096	0.340	3.096	9.097	routine_unchanged	cut	strong
+2026-11-06	KLAC	routine	routine		0			0		4.250	18.658	4.250	18.658	4.390	routine_unchanged		routine
+2026-11-06	LASR	strong	strong		0	22.0		0		3.675	20.358	3.675	20.358	5.539	strong_unchanged	passed	strong
+2026-11-06	LRCX	strong	routine	routine	1			0		4.157	20.535	4.157	20.535	4.940	routine_promoted_demotion_corrective		routine
+2026-11-06	MKSI	routine	routine		0	14.91	{"a1":1,"a2":2,"a3":null,"a4":3,"a5":3,"a6":0}	0		3.813	20.180	3.813	20.180	5.293	routine_unchanged	cut	strong
+2026-11-06	MRVL	routine	routine		0			0		3.442	23.605	3.442	23.605	6.857	routine_unchanged		routine
+2026-11-06	MTSI	routine	routine		0	13.76	{"a1":1,"a2":2,"a3":null,"a4":2,"a5":3,"a6":0}	0		3.232	22.680	3.232	22.680	7.016	routine_unchanged	cut	strong
+2026-11-06	MU	routine	routine		0			0		3.907	19.939	3.907	19.939	5.104	routine_unchanged		routine
+2026-11-06	NET	routine	routine		0	20.65	{"a1":3,"a2":null,"a3":3,"a4":3,"a5":3,"a6":0}	0		3.955	23.501	7.529	44.744	5.943	routine_unchanged	cut	strong
+2026-11-06	OKLO	routine	routine		0			0		2.658	17.735	2.658	17.735	6.672	routine_unchanged	cut	strong
+2026-11-06	ONTO	strong	routine	routine	1			0		4.615	28.393	4.615	28.393	6.152	routine_promoted_demotion_corrective		routine
+2026-11-06	P	routine	routine		0			0		3.246	20.424	3.915	24.630	6.292	routine_unchanged		routine
+2026-11-06	RCEL	strong	strong		0	28.0		0		1.790	11.091	1.790	11.091	6.195	strong_unchanged	passed	strong
+2026-11-06	SITM	routine	routine		0	18.35	{"a1":1,"a2":5,"a3":null,"a4":3,"a5":3,"a6":0}	0		2.534	18.712	2.534	18.712	7.383	routine_unchanged	cut	strong
+2026-11-06	SNDK	routine	routine		0	16.42	{"a1":3,"a2":null,"a3":2,"a4":null,"a5":null,"a6":0}	0		3.120	21.075	3.120	21.075	6.754	routine_unchanged	cut	strong
+2026-11-06	STX	strong	routine	routine	1			0		3.609	23.406	5.118	33.192	6.486	routine_promoted_demotion_corrective		routine
+2026-11-06	TER	routine	routine		0			0		4.514	25.207	4.514	25.207	5.584	routine_unchanged		routine
+2026-11-06	TMDX	strong	strong		0	22.0		0		2.340	11.945	2.389	12.194	5.104	strong_unchanged	passed	strong
+2026-11-06	TSEM	routine	routine		0			0		2.728	19.397	2.728	19.397	7.110	routine_unchanged		routine
+2026-11-06	UI	strong	strong		0			0		4.356	17.991	6.914	28.554	4.130	strong_unchanged		strong
+2026-11-06	UMC	routine	routine		0			0		4.720	16.859	4.720	16.859	3.572	routine_unchanged		routine
+2026-11-06	WDC	routine	routine		0			0		3.817	22.966	5.105	30.715	6.017	routine_unchanged		routine
+2026-11-06	WULF	strong	strong		0			0		2.238	21.504	2.238	21.504	9.609	strong_unchanged		strong
+2026-11-09	DCTH	strong	strong		0	28.0		0		2.978	11.051	2.978	11.051	3.710	strong_unchanged	passed	strong
+2026-11-09	DDI	routine	routine		0			0		0.269	0.637	0.323	0.764	2.365	routine_unchanged		routine
+2026-11-09	ENTG	routine	routine		0			0		1.859	12.023	3.414	22.083	6.469	routine_unchanged		routine
+2026-11-09	FERG	routine	routine		0	13.0	{"a1":1,"a2":1,"a3":2,"a4":2,"a5":3,"a6":0}	0		1.011	2.785	1.011	2.785	2.755	routine_unchanged	cut	strong
+2026-11-09	GFR	routine	routine		0	21.12	{"a1":5,"a2":0,"a3":2,"a4":null,"a5":null,"a6":1}	0		0.138	0.647	0.138	0.647	4.684	routine_unchanged	cut	strong
+2026-11-09	HE	routine	routine		0			0		0.319	1.103	0.319	1.103	3.458	routine_unchanged		routine
+2026-11-09	IMVT	strong	strong		0			0		2.392	10.071	2.990	12.589	4.210	strong_unchanged		strong
+2026-11-09	KRT	routine	routine		0			0		1.028	4.738	1.574	7.258	4.610	routine_unchanged		routine
+2026-11-09	LINC	routine	routine		0	18.0	{"a1":2,"a2":3,"a3":2,"a4":3,"a5":3,"a6":0}	0		2.269	11.545	2.529	12.864	5.087	routine_unchanged	cut	strong
+2026-11-09	PANL	routine	routine		0	21.52	{"a1":4,"a2":2,"a3":2,"a4":4,"a5":null,"a6":0}	0		4.778	19.089	4.778	19.089	3.995	routine_unchanged	cut	strong
+2026-11-09	QXO	strong	strong	strong	1			0		0.188	1.089	0.188	1.089	5.775	strong_unchanged		strong
+2026-11-09	REF	routine	routine		0			0		0.949	6.342	0.949	6.342	6.683	routine_unchanged		routine
+2026-11-09	TTD	routine	routine		0			0		2.197	9.971	2.197	9.971	4.538	routine_unchanged		routine
+2026-11-09	VIR	routine	routine		0	0.0	{"a1":0,"a2":0,"a3":null,"a4":0,"a5":null,"a6":0}	0		0.119	0.696	0.119	0.696	5.853	routine_unchanged	cut	strong
+2026-11-09	VSAT	routine	routine		0			0		0.929	7.073	0.929	7.073	7.613	routine_unchanged		routine
+2026-11-10	AAON	routine	routine		0	20.0	{"a1":2,"a2":2,"a3":3,"a4":5,"a5":3,"a6":0}	0		2.174	14.638	3.545	23.877	6.735	routine_unchanged	cut	strong
+2026-11-10	AMRC	strong	strong		0	22.0		0		0.532	3.584	0.532	3.584	6.736	strong_unchanged	passed	strong
+2026-11-10	CSQR	routine	routine		0	16.14	{"a1":3,"a2":null,"a3":null,"a4":0,"a5":3,"a6":0}	0		0.536	4.224	0.536	4.224	7.881	routine_unchanged	cut	strong
+2026-11-10	CTY	routine	routine		0			0		4.682	41.972	6.499	58.257	8.964	routine_unchanged		routine
+2026-11-10	ELMT	strong	strong		0	30.88		0		1.934	16.563	1.934	16.563	8.567	strong_unchanged	passed	strong
+2026-11-10	HROW	routine	routine		0	15.0	{"a1":4,"a2":0,"a3":2,"a4":0,"a5":2,"a6":1}	0		3.847	18.742	5.234	25.494	4.871	routine_unchanged	cut	strong
+2026-11-10	IAM	strong	strong		0			0		2.288	36.806	3.374	54.263	16.085	strong_unchanged		strong
+2026-11-10	PAYS	routine	routine		0			0		2.845	19.527	5.791	39.744	6.863	routine_unchanged		routine
+2026-11-10	QMCO	strong	strong		0	27.0		0		1.004	10.245	1.004	10.245	10.201	strong_unchanged	passed	strong
+2026-11-10	SANM	strong	strong		0	30.93		0		1.772	11.469	1.772	11.469	6.473	strong_unchanged	passed	strong
+2026-11-10	SECZ	routine	routine		0	4.11	{"a1":1,"a2":null,"a3":null,"a4":0,"a5":null,"a6":0}	0		1.333	12.369	1.333	12.369	9.282	routine_unchanged	cut	strong
+2026-11-10	SENS	routine	routine		0	19.0	{"a1":5,"a2":0,"a3":3,"a4":0,"a5":3,"a6":0}	0		2.396	18.192	2.837	21.535	7.592	routine_unchanged	cut	strong
+2026-11-11	AII	strong	strong	strong	1	26.9		0		1.410	4.862	1.410	4.862	3.448	strong_unchanged	passed	strong
+2026-11-11	APLD	strong	routine		0			0		-0.202	-1.843	-0.202	-1.843	9.114	routine_promoted_demotion_corrective		routine
+2026-11-11	ASPN	strong	strong		0	25.0		0		0.382	2.654	0.382	2.654	6.947	strong_unchanged	passed	strong
+2026-11-11	AZTA	routine	routine		0	9.41	{"a1":1,"a2":0,"a3":2,"a4":3,"a5":null,"a6":0}	0		0.925	5.235	0.925	5.235	5.660	routine_unchanged	cut	strong
+2026-11-11	DOCN	routine	routine		0	20.65	{"a1":3,"a2":4,"a3":2,"a4":null,"a5":3,"a6":0}	0		0.621	5.841	0.621	5.841	9.407	routine_unchanged	cut	strong
+2026-11-11	FPS	routine	routine		0			0		0.026	0.244	0.026	0.244	9.310	routine_unchanged		routine
+2026-11-11	HPK	routine	routine		0			0		1.964	14.946	1.964	14.946	7.609	routine_unchanged		routine
+2026-11-11	ICHR	strong	routine		0			0		0.304	2.296	0.304	2.296	7.555	routine_promoted_demotion_corrective		routine
+2026-11-11	LITE	routine	routine		0	13.0	{"a1":2,"a2":2,"a3":2,"a4":null,"a5":null,"a6":0}	0		-0.068	-0.602	-0.068	-0.602	8.862	routine_unchanged	cut	strong
+2026-11-11	LMRI	routine	routine		0	17.21	{"a1":1,"a2":null,"a3":3,"a4":2,"a5":4,"a6":0}	0		-0.272	-1.254	-0.272	-1.254	4.612	routine_unchanged	cut	strong
+2026-11-11	MXL	routine	routine		0			0		0.214	2.085	0.214	2.085	9.732	routine_unchanged		routine
+2026-11-11	NN	routine	routine		0			0		3.826	40.651	3.826	40.651	10.625	routine_unchanged		routine
+2026-11-11	ODD	routine	routine		0			0		0.075	0.503	0.075	0.503	6.700	routine_unchanged		routine
+2026-11-11	RSKD	game_changer	game_changer	game_changer	1	26.0		0		0.902	4.532	1.151	5.786	5.025	gc_kept_scheduled_content_delta	passed	game_changer
+2026-11-11	RUM	routine	routine		0			0		0.000	0.000	0.000	0.000	6.464	routine_unchanged		routine
+2026-11-11	SEI	routine	routine		0			0		1.978	18.102	1.978	18.102	9.149	routine_unchanged		routine
+2026-11-11	SHAZ	routine	routine		0			0		0.753	9.292	0.753	9.292	12.340	routine_unchanged		routine
+2026-11-12	AGBK	routine	routine		0			0		0.269	2.215	0.269	2.215	8.233	routine_unchanged		routine
+2026-11-12	DPC	strong	strong		0	24.21		0		1.185	10.326	1.185	10.326	8.711	strong_unchanged	passed	strong
+2026-11-12	FIGR	routine	routine		0	13.45	{"a1":2,"a2":1,"a3":0,"a4":5,"a5":null,"a6":0}	0		1.501	11.453	1.501	11.453	7.631	routine_unchanged	cut	strong
+2026-11-12	LUNR	strong	strong	strong	1			0		0.392	3.377	0.392	3.377	8.611	strong_unchanged		strong
+2026-11-12	MBGL	routine	routine		0	13.45	{"a1":1,"a2":null,"a3":null,"a4":2,"a5":3,"a6":0}	0		2.733	8.625	3.055	9.641	3.156	routine_unchanged	cut	strong
+2026-11-12	MDU	routine	routine		0			0		0.455	0.972	0.455	0.972	2.134	routine_unchanged		routine
+2026-11-12	TTEK	routine	routine		0			0		0.345	1.027	0.345	1.027	2.980	routine_unchanged	cut	strong
+2026-11-13	ACCV	strong	strong		0	24.38		0		0.048	0.619	0.048	0.619	12.917	strong_unchanged	passed	strong
+2026-11-13	CBRS	routine	routine		0	20.17	{"a1":4,"a2":null,"a3":null,"a4":0,"a5":3,"a6":1}	0		2.393	20.769	2.393	20.769	8.679	routine_unchanged	cut	strong
+2026-11-13	HAWK	strong	game_changer		0	25.55		0		2.305	15.722	2.305	15.722	6.821	gc_demoted_scheduled_no_content_delta	passed	game_changer
+2026-11-13	LFTO	routine	routine		0	19.5	{"a1":2,"a2":null,"a3":3,"a4":4,"a5":3,"a6":0}	0		1.772	10.863	3.670	22.504	6.132	routine_unchanged	cut	strong
+2026-11-13	MOD	strong	strong	mna	1	22.75		1		7.659	54.438	12.310	87.498	7.108	strong_unchanged	passed	strong
+2026-11-13	NMAX	strong	strong		0	27.53		0		-0.783	-3.862	-0.783	-3.862	4.935	strong_unchanged	passed	strong
+2026-11-13	RMIX	routine	routine		0			1		6.399	56.496	6.399	56.496	8.828	routine_unchanged		routine
+2026-11-13	SGML	routine	routine		0			0		-0.345	-3.107	-0.345	-3.107	9.015	routine_unchanged		routine
+2026-11-13	SLS	routine	routine		0			1		20.984	216.667	20.984	216.667	10.325	routine_unchanged		routine
+2026-11-13	STN	routine	routine		0	14.0	{"a1":1,"a2":1,"a3":2,"a4":3,"a5":3,"a6":0}	0		3.197	8.402	3.331	8.752	2.628	routine_unchanged	cut	strong
+2026-11-13	TNDM	strong	strong		0			0		0.061	0.399	0.061	0.399	6.539	strong_unchanged		strong
+2026-11-16	BXDC	routine	routine		0			0		1.451	5.197	1.451	5.197	3.581	routine_unchanged	cut	strong
+2026-11-16	CGON	routine	routine		0			0		2.030	12.031	2.030	12.031	5.926	routine_unchanged	cut	strong
+2026-11-16	DRTS	strong	strong		0			0		1.597	7.686	1.718	8.271	4.814	strong_unchanged		strong
+2026-11-16	HELP	game_changer	game_changer	game_changer	1			0		2.579	22.034	2.579	22.034	8.542	gc_kept_unknown_failopen		game_changer
+2026-11-16	HPP	routine	routine		0			0		0.091	0.735	0.091	0.735	8.074	routine_unchanged		routine
+2026-11-16	TSN	routine	routine		0			0		1.248	2.815	1.248	2.815	2.256	routine_unchanged		routine
+2026-11-16	TU	strong	strong		0			1		7.294	17.712	7.294	17.712	2.428	strong_unchanged		strong
+2026-11-17	ACM	routine	routine		0	6.5	{"a1":0,"a2":1,"a3":3,"a4":null,"a5":null,"a6":0}	0		2.633	7.960	2.633	7.960	3.023	routine_unchanged	cut	strong
+2026-11-17	LUXE	strong	strong		0			0		0.588	2.510	0.588	2.510	4.273	strong_unchanged		strong
+2026-11-17	SMWB	routine	routine		0	21.79	{"a1":3,"a2":3,"a3":3,"a4":null,"a5":3,"a6":1}	0		0.126	0.566	0.126	0.566	4.477	routine_unchanged	cut	strong
+2026-11-18	BLSH	routine	routine		0			0		1.413	9.627	2.924	19.917	6.811	routine_unchanged		routine
+2026-11-18	BRBR	routine	routine		0	5.38	{"a1":1,"a2":0,"a3":0,"a4":2,"a5":null,"a6":0}	1		5.195	29.722	5.739	32.833	5.721	routine_unchanged	cut	strong
+2026-11-18	CAPR	routine	routine		0			0		1.256	13.574	1.256	13.574	10.805	routine_unchanged		routine
+2026-11-18	IIIV	routine	routine		0	11.38	{"a1":1,"a2":5,"a3":0,"a4":null,"a5":null,"a6":0}	0		-0.238	-0.809	-0.238	-0.809	3.402	routine_unchanged	cut	strong
+2026-11-18	ITG	routine	routine		0			0		0.996	13.659	1.601	21.951	13.710	routine_unchanged		routine
+2026-11-19	AESI	routine	routine		0			0		1.952	19.751	1.952	19.751	10.119	routine_unchanged		routine
+2026-11-19	AMBA	routine	routine		0			0		0.003	0.017	0.003	0.017	5.738	routine_unchanged		routine
+2026-11-19	CEVA	routine	routine		0			0		0.840	5.625	1.224	8.203	6.699	routine_unchanged		routine
+2026-11-19	KRNT	routine	routine		0	16.14	{"a1":1,"a2":3,"a3":2,"a4":4,"a5":null,"a6":1}	0		1.437	7.525	1.437	7.525	5.238	routine_unchanged	cut	strong
+2026-11-19	NTSK	strong	routine	routine	1			1		6.640	52.016	8.211	64.315	7.833	routine_promoted_demotion_corrective		routine
+2026-11-19	OCSL	routine	routine		0			0		2.060	4.987	2.060	4.987	2.421	routine_unchanged		routine
+2026-11-19	PANW	strong	game_changer	strong	1	22.0		1		6.218	33.038	7.376	39.192	5.314	gc_demoted_scheduled_no_content_delta	passed	game_changer
+2026-11-19	PDD	routine	routine		0			0		3.257	8.174	3.257	8.174	2.510	routine_unchanged	cut	strong
+2026-11-19	QLYS	routine	routine		0			0		4.861	33.028	4.861	33.028	6.795	routine_unchanged		routine
+2026-11-19	RBRK	strong	routine	routine	1			0		1.041	7.062	3.253	22.058	6.781	routine_promoted_demotion_corrective		routine
+2026-11-19	USAR	routine	routine		0			0		2.371	22.686	2.371	22.686	9.567	routine_unchanged		routine
+2026-11-19	VVV	routine	routine		0			0		2.238	7.682	2.238	7.682	3.432	routine_unchanged		routine
+2026-11-19	ZS	strong	routine	routine	1			1		8.832	50.493	8.832	50.493	5.717	routine_promoted_demotion_corrective		routine
+2026-11-20	GAP	routine	routine		0	6.88	{"a1":1,"a2":2,"a3":2,"a4":null,"a5":0,"a6":0}	0		3.990	15.544	3.990	15.544	3.896	routine_unchanged	cut	strong
+2026-11-23	ARM	strong	routine	routine	1			0		0.792	5.207	1.981	13.030	6.577	routine_promoted_demotion_corrective		routine
+2026-11-23	ASML	routine	routine		0			0		-0.092	-0.333	1.145	4.144	3.620	routine_unchanged		routine
+2026-11-23	ASST	strong	routine		0			0		0.555	4.913	0.555	4.913	8.844	routine_promoted_demotion_corrective		routine
+2026-11-23	BMNR	strong	routine		0			0		0.095	0.693	0.095	0.693	7.277	routine_promoted_demotion_corrective		routine
+2026-11-23	EROK	strong	strong		0			0		1.777	11.404	1.777	11.404	6.417	strong_unchanged		strong
+2026-11-23	FTI	routine	routine		0			0		1.780	6.747	1.780	6.747	3.790	routine_unchanged		routine
+2026-11-23	GEV	routine	routine		0			0		2.451	14.962	2.451	14.962	6.104	routine_unchanged		routine
+2026-11-23	INTC	routine	routine		0			0		1.156	7.140	1.156	7.140	6.177	routine_unchanged		routine
+2026-11-23	KYMR	strong	game_changer	strong	1			0		3.665	21.208	3.665	21.208	5.786	gc_demoted_unscheduled_no_forward		game_changer
+2026-11-23	LION	strong	strong		0			0		2.664	10.799	2.664	10.799	4.053	strong_unchanged		strong
+2026-11-23	MSTR	routine	routine		0			0		0.565	3.566	0.565	3.566	6.307	routine_unchanged		routine
+2026-11-23	NVDA	routine	routine		0			0		-0.571	-3.072	-0.571	-3.072	5.382	routine_unchanged		routine
+2026-11-23	NVT	routine	routine		0			0		1.260	7.845	1.708	10.633	6.224	routine_unchanged		routine
+2026-11-23	ORCL	routine	routine		0			0		-0.182	-1.135	1.739	10.837	6.231	routine_unchanged		routine
+2026-11-23	PLTR	strong	routine	routine	1			0		4.046	20.620	6.355	32.386	5.096	routine_promoted_demotion_corrective		routine
+2026-11-23	SKHY	strong	routine	routine	1			0		2.378	14.403	2.378	14.403	6.057	routine_promoted_demotion_corrective		routine
+2026-11-23	TSLA	routine	routine		0			0		2.755	11.683	2.755	11.683	4.241	routine_unchanged		routine
+2026-11-23	TSM	routine	routine		0			0		1.265	5.025	1.265	5.025	3.971	routine_unchanged		routine
+2026-11-23	TXN	strong	strong	routine	1			0		0.482	2.205	0.687	3.142	4.573	strong_unchanged		strong
+2026-11-24	AMTM	routine	routine		0	4.0	{"a1":0,"a2":2,"a3":2,"a4":0,"a5":0,"a6":0}	0		1.330	5.242	1.330	5.242	3.942	routine_unchanged	cut	strong
+2026-11-24	ANF	routine	routine		0	17.0	{"a1":1,"a2":4,"a3":2,"a4":3,"a5":3,"a6":0}	0		3.204	15.098	3.269	15.407	4.713	routine_unchanged	cut	strong
+2026-11-24	BURL	routine	routine		0			0		0.979	3.782	0.979	3.782	3.861	routine_unchanged		routine
+2026-11-24	CELC	routine	routine		0			0		2.451	15.304	2.451	15.304	6.245	routine_unchanged		routine
+2026-11-24	CMP	strong	strong		0			0		-0.027	-0.086	-0.027	-0.086	3.202	strong_unchanged		strong
+2026-11-24	COGT	game_changer	strong	strong	1			0		4.687	26.053	4.687	26.053	5.559	strong_promoted_group_repricing		strong
+2026-11-24	DKS	routine	routine		0	14.0	{"a1":2,"a2":0,"a3":2,"a4":2,"a5":3,"a6":0}	0		1.857	7.554	1.857	7.554	4.068	routine_unchanged	cut	strong
+2026-11-24	DLTR	routine	routine		0	11.47	{"a1":1,"a2":0,"a3":2,"a4":null,"a5":3,"a6":0}	0		0.226	0.873	0.226	0.873	3.854	routine_unchanged	cut	strong
+2026-11-24	DMAC	strong	strong		0			0		2.139	17.434	2.139	17.434	8.150	strong_unchanged		strong
+2026-11-24	INSM	mna	mna		0			0		0.162	0.885	0.162	0.885	5.454	mna_passthrough		mna
+2026-11-24	KSS	routine	routine		0	13.45	{"a1":1,"a2":null,"a3":2,"a4":null,"a5":3,"a6":0}	0		2.677	13.620	2.677	13.620	5.088	routine_unchanged	cut	strong
+2026-11-24	LYEL	routine	routine		0			0		2.161	22.215	2.161	22.215	10.282	routine_unchanged		routine
+2026-11-24	PINS	routine	routine		0			0		4.576	20.757	4.576	20.757	4.536	routine_unchanged		routine
+2026-11-24	SNY	game_changer	strong	strong	1			0		3.387	6.329	3.387	6.329	1.869	strong_promoted_group_repricing		strong
+2026-11-25	BZ	routine	routine		0			0		2.653	11.576	2.653	11.576	4.363	routine_unchanged		routine
+2026-11-25	HPQ	routine	routine		0	9.41	{"a1":1,"a2":0,"a3":2,"a4":3,"a5":null,"a6":0}	0		1.506	6.324	1.682	7.063	4.200	routine_unchanged	cut	strong
+2026-11-27	ACMR	routine	routine		0			0		1.094	9.235			8.443	routine_unchanged		routine
+2026-11-27	AFYA	routine	routine		0			0		0.856	4.040			4.719	routine_unchanged		routine
+2026-11-27	AUGO	strong	routine		0			0		1.293	9.032			6.987	routine_promoted_demotion_corrective		routine
+2026-11-27	AYA	strong	routine		0			0		1.198	6.874			5.738	routine_promoted_demotion_corrective		routine
+2026-11-27	ELPC	routine	routine		0			0		0.813	1.964			2.416	routine_unchanged		routine
+2026-11-27	GGAL	routine	routine		0			0		2.877	15.100			5.249	routine_unchanged		routine
+2026-11-27	GLXY	routine	routine		0			0		1.527	16.338			10.702	routine_unchanged		routine
+2026-11-27	HYMC	routine	routine		0			0		2.144	20.292			9.465	routine_unchanged		routine
+2026-11-27	IQMX	routine	routine		0			1		14.518	106.057			7.305	routine_unchanged		routine
+2026-11-27	KNTK	strong	strong		0			0		0.516	1.908			3.697	strong_unchanged		strong
+2026-11-27	PAGS	routine	routine		0			0		1.520	6.106			4.017	routine_unchanged		routine
+2026-11-27	PICS	strong	routine		0			0		0.944	9.780			10.356	routine_promoted_demotion_corrective		routine
+2026-11-27	SCZM	routine	routine		0			0		1.009	6.921			6.863	routine_unchanged		routine
+2026-11-27	SSMR	strong	routine		0			0		2.027	20.507			10.116	routine_promoted_demotion_corrective		routine
+2026-11-27	STNE	routine	routine		0			0		1.140	5.000			4.387	routine_unchanged		routine
+2026-11-27	TIMB	routine	routine		0			0		-0.193	-0.486			2.524	routine_unchanged		routine
+2026-11-27	UGP	routine	routine		0			0		0.864	2.705			3.132	routine_unchanged		routine
+2026-11-27	UUUU	routine	routine		0			0		2.144	16.813			7.840	routine_unchanged		routine
+2026-11-27	VALE	routine	routine		0			0		0.418	1.266			3.027	routine_unchanged		routine
+2026-11-27	VERA	routine	routine		0			0		1.528	9.165			5.998	routine_unchanged		routine
+2026-11-27	VICR	strong	routine		0	12.32	{"a1":2,"a2":null,"a3":2,"a4":null,"a5":null,"a6":0}	0		2.740	24.863			9.074	routine_promoted_demotion_corrective	cut	strong
+2026-11-27	VIV	strong	routine		0			0		0.033	0.078			2.360	routine_promoted_demotion_corrective		routine
+2026-11-27	XP	routine	routine		0			0		0.973	4.473			4.596	routine_unchanged		routine
+2026-11-27	YPF	strong	strong		0			0		3.118	15.636			5.014	strong_unchanged		strong
+2026-11-30	BOBS	routine	routine		0			0		0.943	5.081			5.386	routine_unchanged		routine
+2026-11-30	CBIO	routine	routine		0			1		5.093	42.488			8.343	routine_unchanged		routine
+2026-11-30	CHA	routine	routine		0	20.53	{"a1":4,"a2":null,"a3":2,"a4":null,"a5":null,"a6":0}	1		6.041	29.224			4.838	routine_unchanged	cut	strong
+2026-11-30	LIND	strong	strong		0			0		0.042	0.234			5.637	strong_unchanged		strong
+2026-11-30	LINE	routine	routine		0			0		0.582	2.029			3.488	routine_unchanged		routine
+2026-11-30	LU	routine	routine		0			0		2.628	19.917			7.577	routine_unchanged		routine
+2026-11-30	MIRM	routine	routine		0			0		1.246	5.607			4.499	routine_unchanged		routine
+2026-11-30	NEO	routine	routine		0			0		3.751	17.442			4.650	routine_unchanged		routine
+2026-11-30	SMMT	strong	strong		0			0		4.854	42.822			8.823	strong_unchanged		strong
+2026-12-01	CIFR	routine	routine		0			0		1.389	17.758			12.785	routine_unchanged		routine
+2026-12-01	CLSK	routine	routine		0			0		0.813	9.050			11.126	routine_unchanged		routine
+2026-12-01	ETRA	routine	routine		0			0		2.087	28.910			13.851	routine_unchanged		routine
+2026-12-01	FCEL	strong	routine		0			0		1.341	13.254			9.883	routine_promoted_demotion_corrective		routine
+2026-12-01	FLNC	routine	routine		0			0		1.610	16.610			10.318	routine_unchanged		routine
+2026-12-01	HUT	strong	game_changer		0			0		0.546	6.285			11.508	gc_demoted_unscheduled_no_forward		game_changer
+2026-12-01	INFQ	strong	routine		0			0		3.804	33.623			8.838	routine_promoted_demotion_corrective		routine
+2026-12-01	MLTX	routine	routine		0			0		1.977	13.914			7.039	routine_unchanged		routine
+2026-12-01	NABL	strong	routine		0			0		2.796	13.148			4.703	routine_promoted_demotion_corrective		routine
+2026-12-01	PURR	routine	routine		0			0		0.090	0.723			8.052	routine_unchanged		routine
+2026-12-01	TEM	routine	routine		0			0		2.040	18.405			9.021	routine_unchanged		routine
+2026-12-01	XE	strong	routine		0			0		2.206	20.298			9.202	routine_promoted_demotion_corrective		routine
+2026-12-02	ABSI	routine	routine		0			0		0.452	4.457			9.870	routine_unchanged		routine
+2026-12-02	APMD	routine	routine		0			0		1.011	9.627			9.522	routine_unchanged		routine
+2026-12-02	ARGX	strong	strong	strong	1			0		2.124	6.076			2.860	strong_unchanged		strong
+2026-12-02	ASAN	routine	routine		0	19.0	{"a1":1,"a2":5,"a3":3,"a4":2,"a5":3,"a6":1}	0		1.015	5.691			5.607	routine_unchanged	cut	strong
+2026-12-02	DNTH	routine	routine		0			0		3.714	21.124			5.688	routine_unchanged		routine
+2026-12-02	EROC	routine	routine		0			0		1.439	16.716			11.613	routine_unchanged		routine
+2026-12-02	GTLB	routine	routine		0	20.0	{"a1":2,"a2":3,"a3":3,"a4":3,"a5":3,"a6":1}	0		1.489	7.727			5.188	routine_unchanged	cut	strong
+2026-12-02	IPX	strong	routine		0			0		0.575	4.944			8.602	routine_promoted_demotion_corrective		routine
+2026-12-02	IRWD	strong	strong		0			0		1.416	7.967			5.628	strong_unchanged		strong
+2026-12-02	NWL	strong	strong		0			0		0.509	2.319			4.559	strong_unchanged		strong
+2026-12-02	UMAC	routine	routine		0			0		1.124	11.922			10.603	routine_unchanged		routine
+2026-12-02	VC	routine	routine		0			0		2.338	9.389			4.016	routine_unchanged		routine
+2026-12-03	BIIB	routine	routine		0			0		0.266	0.840			3.161	routine_unchanged		routine
+2026-12-03	CNM	routine	routine		0			0		0.140	0.533			3.798	routine_unchanged		routine
+2026-12-03	CRWD	routine	routine		0			0		0.177	1.121			6.334	routine_unchanged		routine
+2026-12-03	FFIV	strong	routine		0			1		6.348	22.034			3.471	routine_promoted_demotion_corrective		routine
+2026-12-03	FIVE	routine	routine		0	17.0	{"a1":3,"a2":2,"a3":0,"a4":3,"a5":3,"a6":0}	0		0.099	0.439			4.442	routine_unchanged	cut	strong
+2026-12-03	FTNT	strong	routine	routine	1			1		5.285	24.256			4.589	routine_promoted_demotion_corrective		routine
+2026-12-03	IONQ	strong	routine	routine	1			0		1.095	10.248			9.361	routine_promoted_demotion_corrective		routine
+2026-12-03	KRSA	routine	routine		0			0		0.979	8.696			8.884	routine_unchanged		routine
+2026-12-03	LTGO	routine	routine		0			0		0.573	6.078			10.604	routine_unchanged		routine
+2026-12-03	NBTX	strong	strong		0			0		0.760	5.662			7.454	strong_unchanged		strong
+2026-12-03	NET	strong	routine	routine	1			0		1.111	7.135			6.420	routine_promoted_demotion_corrective		routine
+2026-12-03	OKTA	routine	routine		0	15.0	{"a1":1,"a2":2,"a3":2,"a4":3,"a5":3,"a6":0}	0		0.408	2.894			7.098	routine_unchanged	cut	strong
+2026-12-03	QBTS	routine	routine		0			0		0.513	5.168			10.082	routine_unchanged		routine
+2026-12-03	QNT	strong	routine		0			0		2.110	22.649			10.733	routine_promoted_demotion_corrective		routine
+2026-12-03	RGTI	strong	routine		0			0		1.358	13.716			10.103	routine_promoted_demotion_corrective		routine
+2026-12-03	RMBS	strong	routine		0			0		2.572	17.652			6.862	routine_promoted_demotion_corrective		routine
+2026-12-03	RSI	strong	routine		0			0		1.788	8.985			5.025	routine_promoted_demotion_corrective		routine
+2026-12-03	SAIC	routine	routine		0	18.0	{"a1":1,"a2":4,"a3":2,"a4":4,"a5":3,"a6":0}	0		1.188	3.966			3.339	routine_unchanged	cut	strong
+2026-12-03	SAIL	strong	routine		0			0		0.871	5.244			6.020	routine_promoted_demotion_corrective	cut	strong
+2026-12-03	TAC	routine	routine		0			0		1.515	5.339			3.524	routine_unchanged		routine
+2026-12-03	WEST	routine	routine		0			0		0.632	5.300			8.384	routine_unchanged		routine
+2026-12-04	ATRC	routine	routine		0			0		0.010	0.045			4.389	routine_unchanged		routine
+2026-12-04	BV	routine	routine		0			0		0.690	3.899			5.654	routine_unchanged		routine
+2026-12-04	DFH	routine	routine		0			0		0.911	6.189			6.795	routine_unchanged		routine
+2026-12-04	DOCU	routine	routine		0	15.0	{"a1":1,"a2":2,"a3":3,"a4":2,"a5":3,"a6":0}	0		1.430	5.561			3.888	routine_unchanged	cut	strong
+2026-12-04	KRT	routine	routine		0			0		0.960	6.849			7.136	routine_unchanged		routine
+2026-12-04	PD	routine	routine		0	16.0	{"a1":1,"a2":3,"a3":3,"a4":2,"a5":3,"a6":0}	0		3.318	13.900			4.189	routine_unchanged	cut	strong
+2026-12-04	S	strong	strong	strong	1	23.0		0		1.769	9.972			5.638	strong_unchanged	passed	strong
+2026-12-04	SWBI	routine	routine		0	20.0	{"a1":2,"a2":3,"a3":2,"a4":5,"a5":3,"a6":0}	0		3.416	14.494			4.242	routine_unchanged	cut	strong
+2026-12-04	TTAN	routine	routine		0			0		1.176	6.370			5.415	routine_unchanged		routine
+2026-12-04	TTD	routine	routine		0			0		1.074	6.647			6.188	routine_unchanged		routine
+2026-12-04	TYRA	routine	routine		0			0		0.186	1.059			5.697	routine_unchanged		routine
+2026-12-04	VOR	routine	routine		0			0		1.403	9.238			6.583	routine_unchanged		routine
+2026-12-04	VSXY	routine	routine		0	11.0	{"a1":1,"a2":2,"a3":0,"a4":0,"a5":3,"a6":1}	0		1.765	11.301			6.401	routine_unchanged	cut	strong
+2026-12-04	WLTH	routine	routine		0			0		0.581	2.861			4.924	routine_unchanged		routine
+2026-12-07	AD	strong	strong		0				not_settled_15					4.256	strong_unchanged		strong
+2026-12-07	MGY	routine	routine		0				not_settled_15					3.121	routine_unchanged		routine
+2026-12-07	PSTL	routine	routine		0				not_settled_15					2.582	routine_unchanged		routine
+2026-12-07	RBLX	strong	strong	routine	1				not_settled_15					5.587	strong_unchanged		strong
+2026-12-07	SHOP	routine	routine		0				not_settled_15					4.929	routine_unchanged		routine
+2026-12-07	SM	strong	strong		0				not_settled_15					4.062	strong_unchanged		strong
+2026-12-07	WGS	routine	routine		0				not_settled_15					9.228	routine_unchanged		routine
+2026-12-08	BKV	routine	routine		0				not_settled_15					5.224	routine_unchanged		routine
+2026-12-08	CHTR	routine	routine		0				not_settled_15					5.509	routine_unchanged		routine
+2026-12-08	DDOG	routine	routine		0				not_settled_15					5.647	routine_unchanged		routine
+2026-12-08	FRHC	routine	routine		0				not_settled_15					8.666	routine_unchanged		routine
+2026-12-08	UNFI	routine	routine		0				not_settled_15					3.472	routine_unchanged		routine
+2026-12-08	WNC	strong	strong		0				not_settled_15					6.078	strong_unchanged		strong
+2026-12-08	YEXT	routine	routine		0				not_settled_15					3.535	routine_unchanged	cut	strong
+2026-12-09	AVAV	routine	routine		0	18.83	{"a1":3,"a2":null,"a3":2,"a4":null,"a5":3,"a6":0}		not_settled_15					6.149	routine_unchanged	cut	strong
+2026-12-09	BNED	routine	routine		0	10.76	{"a1":1,"a2":2,"a3":4,"a4":0,"a5":null,"a6":0}		not_settled_15					3.745	routine_unchanged	cut	strong
+2026-12-09	CHWY	routine	routine		0	10.76	{"a1":1,"a2":2,"a3":2,"a4":2,"a5":null,"a6":0}		not_settled_15					3.818	routine_unchanged	cut	strong
+2026-12-09	COIN	routine	routine		0				not_settled_15					5.726	routine_unchanged		routine
+2026-12-09	CRCL	routine	routine		0				not_settled_15					6.737	routine_unchanged		routine
+2026-12-09	KRMN	routine	routine		0				not_settled_15					7.630	routine_unchanged		routine
+2026-12-09	MBX	strong	strong		0				not_settled_15					7.693	strong_unchanged		strong
+2026-12-09	MDGL	routine	routine		0				not_settled_15					4.099	routine_unchanged		routine
+2026-12-09	NAVN	strong	strong	strong	1				not_settled_15					5.312	strong_unchanged		strong
+2026-12-09	NRIX	routine	routine		0				not_settled_15					5.175	routine_unchanged		routine
+2026-12-09	SIF	strong	strong		0	22.58			not_settled_15					7.007	strong_unchanged	passed	strong
+2026-12-09	TNGX	routine	routine		0				not_settled_15					6.830	routine_unchanged		routine
+2026-12-09	VAC	strong	strong		0				not_settled_15					3.465	strong_unchanged		strong
+2026-12-10	FEIM	routine	routine		0	21.12	{"a1":2,"a2":null,"a3":4,"a4":5,"a5":null,"a6":0}		not_settled_15					6.146	routine_unchanged	cut	strong
+2026-12-10	FRNM	strong	strong		0				not_settled_15					6.474	strong_unchanged		strong
+2026-12-10	GLUE	routine	routine		0				not_settled_15					7.072	routine_unchanged		routine
+2026-12-10	INN	routine	routine		0				not_settled_15					2.943	routine_unchanged		routine
+2026-12-10	MATW	routine	routine		0				not_settled_15					4.313	routine_unchanged		routine
+2026-12-11	ALK	routine	routine		0				not_settled_15					4.607	routine_unchanged		routine
+2026-12-11	ATTO	routine	routine		0				not_settled_15					8.700	routine_unchanged		routine
+2026-12-11	CORT	routine	routine		0				not_settled_15					5.128	routine_unchanged	cut	strong
+2026-12-11	LI	routine	routine		0				not_settled_15					3.331	routine_unchanged		routine
+2026-12-11	NX	routine	routine		0				not_settled_15					5.006	routine_unchanged		routine
+2026-12-11	QFIN	routine	routine		0				not_settled_15					6.659	routine_unchanged		routine
+2026-12-11	ULCC	strong	routine		0				not_settled_15					6.230	routine_promoted_demotion_corrective		routine
+2026-12-11	VLRS	routine	routine		0				not_settled_15					4.454	routine_unchanged		routine
+2026-12-14	DMRA	routine	routine		0				not_settled_15					6.761	routine_unchanged		routine
+2026-12-14	DQ	strong	strong		0				not_settled_15					6.520	strong_unchanged		strong
+2026-12-14	IMTX	routine	routine		0				not_settled_15					6.642	routine_unchanged		routine
+2026-12-14	KODK	routine	routine		0				not_settled_15					4.060	routine_unchanged		routine
+2026-12-14	LEGN	routine	routine		0				not_settled_15					6.564	routine_unchanged		routine
+2026-12-14	LNC	routine	routine		0				not_settled_15					3.342	routine_unchanged		routine
+2026-12-14	LYCA	routine	routine		0				not_settled_15					10.142	routine_unchanged		routine
+2026-12-14	ORKA	strong	strong	strong	1				not_settled_15					5.265	strong_unchanged		strong
+2026-12-14	PRM	strong	routine		0				not_settled_15					4.516	routine_promoted_demotion_corrective		routine
+2026-12-14	QMCO	routine	routine		0				not_settled_15					10.164	routine_unchanged		routine
+2026-12-14	SVV	routine	routine		0				not_settled_15					5.262	routine_unchanged		routine
+2026-12-14	XPRO	strong	strong		0				not_settled_15					4.562	strong_unchanged		strong
+2026-12-15	ABVX	routine	routine		0				not_settled_15					6.418	routine_unchanged		routine
+2026-12-15	KOD	strong	strong		0				not_settled_15					5.503	strong_unchanged		strong
+2026-12-15	OCUL	routine	routine		0				not_settled_15					6.589	routine_unchanged		routine
+2026-12-15	ORCL	routine	routine		0	20.0	{"a1":4,"a2":0,"a3":2,"a4":3,"a5":3,"a6":1}		not_settled_15					5.031	routine_unchanged	cut	strong
+2026-12-15	RLAY	strong	strong		0				not_settled_15					5.498	strong_unchanged		strong
+2026-12-16	ALKS	strong	strong		0				not_settled_15					3.973	strong_unchanged		strong
+2026-12-16	AXTI	strong	routine		0				not_settled_15					10.317	routine_promoted_demotion_corrective		routine
+2026-12-16	CVI	routine	routine		0				not_settled_15					5.693	routine_unchanged		routine
+2026-12-16	EXK	strong	strong	mna	1				not_settled_15					5.642	strong_unchanged		strong
+2026-12-16	FLEX	strong	routine		0				not_settled_15					6.651	routine_promoted_demotion_corrective		routine
+2026-12-16	FRVO	strong	strong		0				not_settled_15					9.500	strong_unchanged		strong
+2026-12-16	ICHR	routine	routine		0				not_settled_15					7.681	routine_unchanged		routine
+2026-12-16	JBL	strong	strong		0	26.0			not_settled_15					4.085	strong_unchanged	passed	strong
+2026-12-16	SANM	strong	game_changer		0				not_settled_15					5.929	gc_demoted_scheduled_no_content_delta		game_changer
+2026-12-16	STM	game_changer	strong	strong	1				not_settled_15					4.305	strong_promoted_group_repricing		strong
+2026-12-16	TPB	strong	strong		0				not_settled_15					6.372	strong_unchanged		strong
+2026-12-16	WOR	routine	routine		0	20.17	{"a1":3,"a2":3,"a3":2,"a4":4,"a5":null,"a6":0}		not_settled_15					3.250	routine_unchanged	cut	strong
+2026-12-16	XENE	game_changer	game_changer	strong	1				not_settled_15					3.474	gc_kept_unknown_failopen		game_changer
+2026-12-17	APLD	routine	routine		0				not_settled_15					10.117	routine_unchanged		routine
+2026-12-17	ASTS	routine	routine		0				not_settled_15					9.280	routine_unchanged		routine
+2026-12-17	BMNR	strong	routine		0				not_settled_15					7.256	routine_promoted_demotion_corrective		routine
+2026-12-17	DOCN	strong	routine		0				not_settled_15					7.209	routine_promoted_demotion_corrective		routine
+2026-12-17	IREN	routine	routine		0				not_settled_15					11.123	routine_unchanged		routine
+2026-12-17	KMX	routine	routine		0	16.14	{"a1":2,"a2":3,"a3":2,"a4":3,"a5":null,"a6":0}		not_settled_15					3.959	routine_unchanged	cut	strong
+2026-12-17	LIME	routine	routine		0				not_settled_15					7.590	routine_unchanged		routine
+2026-12-17	NVDA	routine	routine		0				not_settled_15					5.435	routine_unchanged		routine
+2026-12-17	NVTS	routine	routine		0				not_settled_15					8.347	routine_unchanged		routine
+2026-12-17	PENG	routine	routine		0				not_settled_15					7.558	routine_unchanged		routine
+2026-12-17	SHAZ	routine	routine		0				not_settled_15					14.271	routine_unchanged		routine
+2026-12-17	TRUP	routine	routine		0				not_settled_15					3.703	routine_unchanged		routine
+2026-12-17	TTMI	routine	routine		0				not_settled_15					7.561	routine_unchanged		routine
+2026-12-17	WOLF	strong	routine		0				not_settled_15					9.058	routine_promoted_demotion_corrective		routine
+2026-12-18	BB	routine	routine		0	19.5	{"a1":2,"a2":null,"a3":2,"a4":5,"a5":3,"a6":0}		not_settled_15					5.674	routine_unchanged	cut	strong
+2026-12-18	MOBI	routine	routine		0				not_settled_15					9.372	routine_unchanged		routine
+2026-12-18	RPD	routine	routine		0				not_settled_15					8.072	routine_unchanged		routine
+2026-12-21	AGLT	strong	routine		0				not_settled_15					14.094	routine_promoted_demotion_corrective		routine
+2026-12-21	AHRT	routine	routine		0				not_settled_15					2.607	routine_unchanged		routine
+2026-12-21	BPRE	routine	routine		0				not_settled_15					3.091	routine_unchanged		routine
+2026-12-21	CARS	mna	mna		0				not_settled_15					4.147	mna_passthrough		mna
+2026-12-21	FFIN	strong	routine		0				not_settled_15					2.016	routine_promoted_demotion_corrective		routine
+2026-12-21	MLYS	strong	strong		0				not_settled_15					6.005	strong_unchanged		strong
+2026-12-21	NAVI	routine	routine		0				not_settled_15					6.018	routine_unchanged		routine
+2026-12-21	PRAX	routine	routine		0				not_settled_15					6.963	routine_unchanged		routine
+2026-12-21	PXED	routine	routine		0				not_settled_15					4.797	routine_unchanged		routine
+2026-12-21	TWST	routine	routine		0				not_settled_15					7.550	routine_unchanged		routine
+2026-12-21	UUUU	routine	routine		0				not_settled_15					7.278	routine_unchanged		routine
+2026-12-21	XPEV	routine	routine		0				not_settled_15					3.519	routine_unchanged		routine
+2026-12-22	ALRM	routine	routine		0				not_settled_15					2.618	routine_unchanged		routine
+2026-12-22	AVZO	routine	routine		0				not_settled_15					15.099	routine_unchanged		routine
+2026-12-22	CGEM	routine	routine		0				not_settled_15					8.143	routine_unchanged		routine
+2026-12-22	CYRX	routine	routine		0				not_settled_15					3.940	routine_unchanged		routine
+2026-12-22	MP	routine	routine		0				not_settled_15					6.634	routine_unchanged		routine
+2026-12-22	SLVM	routine	routine		0				not_settled_15					4.466	routine_unchanged		routine
+2026-12-23	ALM	routine	routine		0				not_settled_15					6.784	routine_unchanged		routine
+2026-12-23	NUAI	game_changer	game_changer	game_changer	1				not_settled_15					12.770	gc_kept_unscheduled_forward		game_changer
+2026-12-23	SA	strong	strong		0				not_settled_15					5.343	strong_unchanged		strong
+2026-12-23	USAR	strong	routine	routine	1				not_settled_15					9.904	routine_promoted_demotion_corrective		routine
+2026-12-24	GDDY	routine	routine		0				not_settled_15					3.988	routine_unchanged		routine
+2026-12-24	OIG	routine	routine		0				not_settled_15					6.445	routine_unchanged		routine
+2026-12-24	XIFR	mna	mna		0				not_settled_15					4.201	mna_passthrough		mna
+2026-12-28	DRTS	strong	strong		0				not_settled_15					4.020	strong_unchanged		strong

@@ -1,0 +1,111 @@
+
+==============================================================================================================
+STAGE 1 - WHO IS IN IT (no forward price read)
+==============================================================================================================
+READING CHOICES (written before any outcome was computed; each alternative's count is printed next to its table)
+ C1 acting grade = shadow_tier_last when live_side=lattice else live_quality_last, taken from the graded table only, never from an audit row.
+ C2 'model's own grade' = live_quality_last as the page says. The code writes that column AFTER the fundamentals gate, so a gate-cut name
+    reads 'routine' there though the model said strong / game_changer. Alternative: put from_quality back on rows whose last grade is still the cut one.
+ C3 repeat rule: walk each ticker by date after dropping 12-25; a row <= 21 calendar days after the previous KEPT row goes. mna rows take part.
+    Alternatives: exactly 21 days is not a repeat; mna rows do not block; rows without a price outcome do not matter (never re-substituted).
+ C4 'full window behind it' = 15 sessions, the judged outcome. 21-session figures use the rows with 21 sessions behind them.
+ C5 Q3: UP and DOWN judged apart, names compared only inside the same model grade (exact test stratified over model grades), one-sided p each way.
+    Alternatives: each model grade alone; gate-touched rows out; model grade with from_quality restored; two-sided p.
+ C6 Q4 'best high in daily ranges' = within 21 sessions (the only window the page gives that phrase). Alternative: 15. p from the t form of
+    Spearman with average ranks for ties, checked by 20,000 shuffles; Benjamini-Hochberg over the 6 axes. NULL axes are left out, never 0.
+ C7 earnings names = rows with a passed or downgrade audit row. Coverage also shown over names whose rubric was actually computed.
+ C8 best ISO week = the week with most big winners among all Q1 names (earliest on a tie, the #333 rule). Alternative: most winners on the top side.
+ C9 'YES dies': the YES line re-applied (lift >= 1.5, p < 0.05) without the best week, and on the daily-range-tercile-stratified table. Each
+    tercile alone is printed too. Terciles = equal thirds of the Q1 names by daily range %.
+ C10 'from the OPEN' = same window +1..+21, base = the graded day's open. The graded day's own high is not in it.
+ C11 drift candidates: the page gives an n >= 30 floor and no rule for 'drifted'. Every band with n >= 30 is printed with a raw p; none is a finding.
+ C12 name lists: game_changer failures need 21 sessions; routine/weak winners use the judged 15-session big winner.
+
+graded table 985 ticker-days, all distinct: True; 2026-08-24 .. 2026-12-28; sessions in bars 2026-07-01 .. 2026-12-28
+holiday 12-25 dropped: 8: AGLT, ANL, ETRA, IRLA, LYCA, MAAS, RPD, XIFR
+repeats dropped 128; KEPT 849 (707 tickers)
+last graded day with 15 sessions behind it 2026-12-04; with 21: 2026-11-25
+settled 15: 736; settled 21: 644
+
+-- all graded (ex holiday): n = 977
+  month       {'2026-08': 36, '2026-09': 153, '2026-10': 213, '2026-11': 364, '2026-12': 211}
+  acting      {'strong': 321, 'routine': 610, 'mna': 19, 'game_changer': 27} | model column {'strong': 206, 'routine': 710, 'mna': 19, 'game_changer': 42} | model with gate undone {'strong': 419, 'routine': 493, 'mna': 19, 'game_changer': 46}
+  corrector   {'strong_unchanged': 202, 'routine_unchanged': 610, 'mna_passthrough': 19, 'routine_promoted_demotion_corrective': 100, 'strong_promoted_group_repricing': 4, 'gc_kept_scheduled_content_delta': 9, 'gc_demoted_scheduled_no_content_delta': 14, 'gc_demoted_unscheduled_no_forward': 5, 'gc_kept_unscheduled_forward': 10, 'gc_kept_unknown_failopen': 4}
+  alerted     117/977 (12.0%); by acting grade {'game_changer': '26/27 (96.3%)', 'strong': '89/321 (27.7%)', 'routine': '2/610 (0.3%)', 'mna': '0/19 (0.0%)'}
+  judge grade  {'strong': 47, 'game_changer': 24, 'blank': 3, 'routine': 40, 'mna': 3}
+  live_side   {'lattice': 977} (llm = corrector not acting)
+  era         before 10-03: 208, from 10-03: 753, from 12-22: 16
+  price (close before) median $25; [-inf..$5) 1, [$5..$10) 189, [$10..$20) 234, [$20..$50) 224, [$50..$100) 131, [$100..+) 198; unknown 0
+  daily range median 5.4%; [-inf..3.0%) 101, [3.0%..5.0%) 325, [5.0%..8.0%) 375, [8.0%..12.0%) 153, [12.0%..+) 23; unknown 0
+  fundamentals gate cut logged on 220; acting after it: {'strong': 11, 'routine': 209}; passed logged on 70, acting {'strong': 63, 'game_changer': 7}; no gate row 687
+  no score stored (a filter after the grade stopped the name): {'strong': 22, 'routine': 305, 'mna': 19, 'game_changer': 1}
+
+-- kept: n = 849
+  month       {'2026-08': 36, '2026-09': 134, '2026-10': 199, '2026-11': 308, '2026-12': 172}
+  acting      {'strong': 269, 'routine': 538, 'mna': 17, 'game_changer': 25} | model column {'strong': 185, 'routine': 611, 'mna': 17, 'game_changer': 36} | model with gate undone {'strong': 384, 'routine': 409, 'mna': 17, 'game_changer': 39}
+  corrector   {'strong_unchanged': 181, 'routine_unchanged': 538, 'mna_passthrough': 17, 'routine_promoted_demotion_corrective': 73, 'strong_promoted_group_repricing': 4, 'gc_kept_scheduled_content_delta': 8, 'gc_demoted_scheduled_no_content_delta': 12, 'gc_kept_unscheduled_forward': 9, 'gc_kept_unknown_failopen': 4, 'gc_demoted_unscheduled_no_forward': 3}
+  alerted     97/849 (11.4%); by acting grade {'game_changer': '24/25 (96.0%)', 'strong': '71/269 (26.4%)', 'routine': '2/538 (0.4%)', 'mna': '0/17 (0.0%)'}
+  judge grade  {'strong': 42, 'game_changer': 22, 'blank': 1, 'routine': 29, 'mna': 3}
+  live_side   {'lattice': 849} (llm = corrector not acting)
+  era         before 10-03: 187, from 10-03: 648, from 12-22: 14
+  price (close before) median $25; [-inf..$5) 1, [$5..$10) 154, [$10..$20) 207, [$20..$50) 201, [$50..$100) 117, [$100..+) 169; unknown 0
+  daily range median 5.1%; [-inf..3.0%) 97, [3.0%..5.0%) 317, [5.0%..8.0%) 319, [8.0%..12.0%) 98, [12.0%..+) 18; unknown 0
+  fundamentals gate cut logged on 204; acting after it: {'strong': 8, 'routine': 196}; passed logged on 63, acting {'strong': 57, 'game_changer': 6}; no gate row 582
+  no score stored (a filter after the grade stopped the name): {'strong': 22, 'routine': 262, 'mna': 17, 'game_changer': 1}
+
+-- kept + settled 15 = SCORED: n = 736
+  month       {'2026-08': 36, '2026-09': 134, '2026-10': 199, '2026-11': 308, '2026-12': 59}
+  acting      {'strong': 236, 'routine': 463, 'mna': 15, 'game_changer': 22} | model column {'strong': 162, 'routine': 526, 'mna': 15, 'game_changer': 33} | model with gate undone {'strong': 351, 'routine': 334, 'mna': 15, 'game_changer': 36}
+  corrector   {'strong_unchanged': 159, 'routine_unchanged': 463, 'mna_passthrough': 15, 'routine_promoted_demotion_corrective': 63, 'strong_promoted_group_repricing': 3, 'gc_kept_scheduled_content_delta': 8, 'gc_demoted_scheduled_no_content_delta': 11, 'gc_kept_unscheduled_forward': 8, 'gc_kept_unknown_failopen': 3, 'gc_demoted_unscheduled_no_forward': 3}
+  alerted     89/736 (12.1%); by acting grade {'game_changer': '21/22 (95.5%)', 'strong': '66/236 (28.0%)', 'routine': '2/463 (0.4%)', 'mna': '0/15 (0.0%)'}
+  judge grade  {'strong': 38, 'game_changer': 21, 'blank': 1, 'routine': 27, 'mna': 2}
+  live_side   {'lattice': 736} (llm = corrector not acting)
+  era         before 10-03: 187, from 10-03: 549, from 12-22: 0
+  price (close before) median $25; [-inf..$5) 1, [$5..$10) 129, [$10..$20) 180, [$20..$50) 169, [$50..$100) 102, [$100..+) 155; unknown 0
+  daily range median 5.0%; [-inf..3.0%) 92, [3.0%..5.0%) 283, [5.0%..8.0%) 265, [8.0%..12.0%) 82, [12.0%..+) 14; unknown 0
+  fundamentals gate cut logged on 194; acting after it: {'strong': 8, 'routine': 186}; passed logged on 61, acting {'strong': 55, 'game_changer': 6}; no gate row 481
+  no score stored (a filter after the grade stopped the name): {'strong': 22, 'routine': 209, 'mna': 15, 'game_changer': 1}
+
+-- kept + settled 21: n = 644
+  month       {'2026-08': 36, '2026-09': 134, '2026-10': 199, '2026-11': 275}
+  acting      {'strong': 206, 'routine': 401, 'mna': 15, 'game_changer': 22} | model column {'strong': 153, 'routine': 444, 'mna': 15, 'game_changer': 32} | model with gate undone {'strong': 330, 'routine': 264, 'mna': 15, 'game_changer': 35}
+  corrector   {'strong_unchanged': 150, 'routine_unchanged': 401, 'mna_passthrough': 15, 'routine_promoted_demotion_corrective': 43, 'strong_promoted_group_repricing': 3, 'gc_kept_scheduled_content_delta': 8, 'gc_demoted_scheduled_no_content_delta': 11, 'gc_kept_unscheduled_forward': 8, 'gc_kept_unknown_failopen': 3, 'gc_demoted_unscheduled_no_forward': 2}
+  alerted     84/644 (13.0%); by acting grade {'game_changer': '21/22 (95.5%)', 'strong': '61/206 (29.6%)', 'routine': '2/401 (0.5%)', 'mna': '0/15 (0.0%)'}
+  judge grade  {'strong': 36, 'game_changer': 21, 'blank': 1, 'routine': 24, 'mna': 2}
+  live_side   {'lattice': 644} (llm = corrector not acting)
+  era         before 10-03: 187, from 10-03: 457, from 12-22: 0
+  price (close before) median $27; [-inf..$5) 1, [$5..$10) 104, [$10..$20) 153, [$20..$50) 151, [$50..$100) 91, [$100..+) 144; unknown 0
+  daily range median 4.8%; [-inf..3.0%) 88, [3.0%..5.0%) 257, [5.0%..8.0%) 233, [8.0%..12.0%) 54, [12.0%..+) 12; unknown 0
+  fundamentals gate cut logged on 182; acting after it: {'strong': 6, 'routine': 176}; passed logged on 60, acting {'strong': 54, 'game_changer': 6}; no gate row 402
+  no score stored (a filter after the grade stopped the name): {'strong': 19, 'routine': 172, 'mna': 15, 'game_changer': 1}
+
+gate cuts whose acting grade is NOT routine (the cut was later corrected, or the corrector moved it back up):
+  NSSC 2026-08-24: q_rev_yoy_missing_no_prior_year_comparable | model col strong acting strong via strong_unchanged | cut 09:30 last seen 09:50
+  GPRK 2026-08-31: q_rev_yoy_missing_no_prior_year_comparable | model col strong acting strong via strong_unchanged | cut 09:40 last seen 09:55
+  RXO 2026-10-05: rubric_composite_18.8_below_22_label_routine | model col routine acting strong via routine_promoted_demotion_corrective | cut 07:05 last seen 09:55
+  EXPE 2026-11-04: news_corpus_sparse_no_q_rev | model col routine acting strong via routine_promoted_demotion_corrective | cut 09:45 last seen 09:45
+  NXT 2026-11-04: q_rev_yoy_missing_no_prior_year_comparable | model col strong acting strong via strong_unchanged | cut 09:30 last seen 09:55
+  AMAT 2026-11-06: rubric_composite_14.8_below_22_label_routine | model col routine acting strong via routine_promoted_demotion_corrective | cut 08:55 last seen 08:55
+  FORM 2026-11-06: rubric_composite_16.1_below_22_label_routine | model col routine acting strong via routine_promoted_demotion_corrective | cut 08:15 last seen 09:55
+  SIMO 2026-11-06: rubric_composite_17.9_below_22_label_routine | model col routine acting strong via routine_promoted_demotion_corrective | cut 08:05 last seen 08:05
+  VICR 2026-11-27: rubric_composite_12.3_below_22_label_weak | model col routine acting strong via routine_promoted_demotion_corrective | cut 08:05 last seen 08:45
+  SAIL 2026-12-03: news_corpus_sparse_no_q_rev | model col routine acting strong via routine_promoted_demotion_corrective | cut 09:55 last seen 09:55
+  FCEL 2026-12-17: news_corpus_sparse_no_q_rev | model col routine acting strong via routine_promoted_demotion_corrective | cut 07:15 last seen 07:25
+
+sessions with no graded row at all: ['2026-09-10']
+gate audit ticker-days with no graded row: 27: BETR 10-15, EAF 10-26, FVRR 10-29, CVEO 10-30, TATT 11-02, BLZE 11-03, ALIT 11-04, OPRT 11-04, TBI 11-05, WW 11-05, SVCO 11-05, KINS 11-06, CTEV 11-09, FOSL 11-11, CARL 11-11, ONEW 11-17, FIRY 11-18, EMBC 11-24, OOMA 12-02, CRNC 12-02, AOUT 12-03, CHPT 12-04, PPIH 12-09, VRA 12-10, ASYS 12-10, PLAY 12-15, IA 12-17
+
+SURPRISES, EXPLAINED BEFORE SCORING
+ S1 985 rows against a guess of 1,000-1,800: the guess was high; only 8 are the holiday. 2026-09-10 is a session with no graded row; the files do not say why.
+ S2 November holds over a third of the rows: earnings season (up to 49 names a day against 3-14 in September). Weeks are therefore very unequal.
+ S3 The corrector acted on every row (live_side = lattice), so the acting grade is always shadow_tier_last; it equals the grade on the alert for every alert.
+ S4 The model column is not the model's first word: the fundamentals gate writes 'routine' into it. About a third of the 'routine' rows there were strong or game_changer
+    before the gate. So the acting 'routine' side of Q1 mixes 'the news is routine' with 'good news, weak numbers'; both are split out below as unjudged lines.
+ S5 About half of the acting-routine rows carry no score: a filter after the grade (small gap on a routine name) stopped them. They were graded, so they stay.
+ S6 Audit rows with no graded row start 10-15: the code shows the small-cap paper lane (live from 10-10) runs the same gate and throws its graded rows away.
+    Read from the code, not proven from the data; those names were never in the live grade population.
+ S7 Only about 22 settled game_changers: Q2 cannot read NO (needs 100). No settled row carries the 12-22 grader model.
+ S8 No row has an acting grade of 'weak'; that word exists only as a fundamentals label. Q1's lower side is all 'routine'.
+
+CHECK 1 - alerts since 08-24 in the graded table:
+  live alerts 117; missing from the graded table: none; stored alert grade differs from the acting grade: none
