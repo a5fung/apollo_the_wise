@@ -6,7 +6,14 @@ gets it on `git pull`. It exists because the machine-local context does NOT tran
 
 ---
 
-## 2026-12-27 (Sun, Seoul; PT Sat 12-26) CLOSE — 🔴 RESUME HERE. Supersedes older closes below.
+## 2026-12-28 (Mon, Seoul; PT Sun 12-27) CLOSE — 🔴 RESUME HERE. Supersedes older closes below.
+
+- Board 13 -> 13, no task opened or closed. Prod still `f2e29587`, nothing undeployed (HEAD beyond it is docs only).
+- Weekly review of 12-27 worked through: breakout_v1 shows as held in paper by his ruling (the 12-20 hold is verified); its breakout-stop question was already answered 12-20 (next look: the 01-30 trade review); ranking read not re-run (no new session).
+- FIRST after Tue 12-29 05:50 KST: one read-only server read, his OK already given 12-28 for exactly this: `scripts/probes/_verify_1229/mon1228.sql`, `notes3.sql`, `logs.sh` = #736 (due PT 12-28), #805 first half, the Polygon 15:45 ET scan, and the review's three notes (NUAI unfilled, AGLT / IAM filtered, airline theme churn; the "20" in the message is the query's LIMIT, not a count).
+- Then: catalyst rubric quarterly review eligible 12-29; Thu 12-31 #801; Fri 01-01 #805 skip line + no `api_failure_polygon` rows (his OK); Sat 01-02 #710, chart sheet 5; Sun 01-03 #594 and #800 (only once his 12/31 rows are in); Mon 01-04 repository maintenance (ON HOLD, fresh yes needed).
+
+## 2026-12-27 (Sun, Seoul; PT Sat 12-26) CLOSE — (superseded by 12-28 above)
 
 - Board 13 -> 13 (#804 closed, #805 filed). Prod `f2e29587` (execution + market-agent, 12-26 18:18 ET): the EP scan stands down on market holidays. Nothing undeployed; HEAD beyond it is docs and records only.
 - The RPD 12-25 alert row is marked `market_holiday` (undo line in `scripts/probes/_rpd_1227/mark.sql`).
