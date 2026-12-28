@@ -1151,6 +1151,50 @@ demoting a theme and stripping its tickers' EP bonus is the opposite of a no-op.
 
 ## Change log
 
+### 2026-12-28 — a theme is no longer renamed back to a name it just absorbed; the two churn counters count tickers, not themes or weekends (BUG FIX, no toggle)
+
+- **The fault** (the engine's own prod rows, read 2026-12-28): one airline theme (AAL, ALK, DAL,
+  UAL, the same four every night) swapped names for two weeks, 12-14 to 12-24, with
+  `theme_renamed_for_continuity` rows on 12-17, 12-21 and 12-23. Night A: two live names, Pass 1
+  keeps L and tombstones Y (`Retired`, `tickers=[]`, `parent_theme`=L). Night B: only L is live,
+  and `_canonicalize_theme_names` renames L back to Y, because it reads each donor's EARLIEST row
+  in its 14 days and never sees last night's tombstone. L gets no tombstone of its own, so on
+  night C both names load again.
+- **Fix 1 — `_canonicalize_theme_names`**: a donor name is dropped when its LATEST row before
+  today (same 14 days) is `Retired` with `parent_theme` = the name the theme holds now. Dropped
+  before the earliest-wins pick, next to the operator-rename filter. A second query
+  (`_latest_absorbed_into`), sent only when a theme has a same-ticker donor under another name;
+  if it fails, a warning is logged and the function behaves as before.
+  - **Unchanged**: a donor retired with another parent or none, or live again since, still
+    converges (#59). When the earliest donor is also mass-evicted (every #214 rename leaves this
+    same tombstone) the #214 guard still decides and still writes its row. The gap event is as it was.
+- **Fix 2 — `db.get_weekly_theme_churn` (weekly review, measurement only)**: a comparison with a
+  `Retired` snapshot on either side is skipped; it is the theme leaving or returning.
+  `total_high_churn_pairs` is now the full count; the listed rows still stop at 20.
+- **Fix 3 — `_detect_theme_constituent_churn` (nightly audit row, measurement only)**: a re-entry
+  needs a theme night in between without the ticker. It used to be any calendar gap over one day,
+  so every weekend counted and a Monday flagged nearly every pair (662 on Mon 12-21 against 9–17
+  on other nights). A theme night is a Mon–Fri `theme_date`; weekend dates are left out because
+  `/promotetheme` and `/teach` can write a row on one.
+- **Evidence**: the nightly sequence replayed on the old code swaps names, on the new code it
+  settles on one name whichever one Pass 1 keeps. 40,000 random boards, old function against new:
+  no difference on any board without a tombstone pointing at a held name. Fixes 2 and 3 and the
+  new read were run on a real Postgres 16. One made-up board ending Mon 12-21 (80 steady pairs, 26
+  real flips, the airline shape): weekly count 20 → 26 and the airlines gone from the list;
+  nightly pairs 111 → 30. **Fix 1 is a single-case fix** (the airline theme); not yet seen on a
+  prod night.
+- **Limits**:
+  - The rule looks one step back. If L is itself renamed or absorbed into M, a donor whose
+    tombstone still says L can be re-adopted by M.
+  - The nightly counter still counts a night the whole theme was retired as an absence, so a
+    theme that keeps dying and returning shows there (the 4 airline names in the 30 above).
+  - Both counts break with their own history: the weekly number was stuck at 20 and may read
+    higher from now on with no change in the themes; the nightly one drops, most on Mondays.
+- **No strategy, sizing, stop, entry or grading rule changed.**
+- **Tests**: `tests/test_theme_rename_on_mass_flag.py` §4b; `tests/test_theme_history_sql.py`
+  (needs `THEME_HISTORY_TEST_PG_DSN` for the SQL, skipped without it, so CI does not run it).
+- **Reversion-flag**: NEW. Revert = drop `_latest_absorbed_into` and its filter.
+
 ### 2026-12-13 — birth gate: a FADING theme folds a new cohort only when it holds half of the NEW cohort (operator "no", 12-13)
 
 - **His ruling** (`docs/methodology/operator_shared_notes.md`, 2026-12-13): asked whether a fading
