@@ -466,6 +466,16 @@ def _claude_text_signals_earnings(claude_analysis: str | None) -> bool:
     return False
 
 
+def _rubric_axis_scores(rubric_result: dict) -> dict:
+    """The six axis scores as BOTH rubric audit rows record them: a1..a6, None = not scored.
+
+    `score_ticker` returns them flat (`a1_score`..`a6_score`), never as one dict. The pass row
+    once read a dict that does not exist and stored {} on all 74 rows (2026-09-05 to 12-28)
+    while the downgrade row was right, so the two rows share this. Telemetry only.
+    """
+    return {f"a{i}": rubric_result.get(f"a{i}_score") for i in range(1, 7)}
+
+
 def _should_apply_yoy_carveout(extracted: dict) -> bool:
     """Carve-out predicate (2026-05-28): when the only downgrade reason is
     missing YoY but the extraction captured a positive beat + a directional
@@ -6136,9 +6146,7 @@ async def run_ep_scan(prev_close_date: str | None = None) -> list[dict]:
                                                 "label": _label,
                                                 "composite_scaled": _composite,
                                                 "caps_applied": _caps,
-                                                "axes_scored": (
-                                                    _rubric_result.get("axes_scored") or {}
-                                                ),
+                                                "axes_scored": _rubric_axis_scores(_rubric_result),
                                             },
                                             "gap_pct": c.get("gap_pct"),
                                         }),
@@ -6462,10 +6470,7 @@ async def run_ep_scan(prev_close_date: str | None = None) -> list[dict]:
                         "composite_scaled": _rubric_result.get("composite_scaled"),
                         "label": _rubric_result.get("label"),
                         "caps_applied": _rubric_result.get("caps_applied"),
-                        "axes_scored": {
-                            f"a{i}": _rubric_result.get(f"a{i}_score")
-                            for i in range(1, 7)
-                        },
+                        "axes_scored": _rubric_axis_scores(_rubric_result),
                     }
                 from agents.market_intelligence.audit_events import (
                     CATALYST_EARNINGS_REVENUE_WEAK_DOWNGRADE,
