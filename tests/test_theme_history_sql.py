@@ -127,6 +127,15 @@ def test_a_theme_retiring_and_returning_is_not_ticker_churn(env):
 
 
 @real_pg
+def test_the_rows_either_side_of_a_tombstone_are_not_compared_with_each_other(env):
+    """The theme came back with C in B's place, then with B again. Skipping only the tombstone
+    ROWS would compare across them and count B and C twice each."""
+    for d, tk in zip(env.weekdays_back(5), (["A", "B"], None, ["A", "C"], None, ["A", "B"])):
+        env.theme(d, "Airlines", *((tk,) if tk else ([], "Retired", "Carriers")))
+    assert _weekly(env) == []
+
+
+@real_pg
 def test_a_ticker_that_really_flips_is_still_counted_beside_a_tombstone(env):
     days = env.weekdays_back(5)
     for d, tk in zip(days, (["A", "B"], ["A"], ["A", "B"], ["A"])):
@@ -203,18 +212,24 @@ def test_a_night_the_theme_was_a_tombstone_counts_as_absent(env, monkeypatch):
 
 
 @real_pg
-def test_his_weekend_promotion_does_not_make_the_weekend_a_theme_night(env, monkeypatch):
-    """A weekend `/promotetheme` or `/teach` writes a mi_themes row dated that weekend day. ONCE is
-    absent for one real night (one re-entry, under the bar of 2); a weekend counted as a theme
-    night would make that two."""
+@pytest.mark.parametrize("on_a_holiday", [False, True])
+def test_his_promotion_does_not_make_a_day_a_theme_night(env, monkeypatch, on_a_holiday):
+    """`/promotetheme` or `/teach` on a day the engine did not run writes a mi_themes row dated
+    that day. ONCE is absent for one real night (one re-entry, under the bar of 2); a weekend, or a
+    weekday market holiday holding only his promoted row, counted as a theme night would make two."""
     nights = _market_nights(env)
     out = _midweek_night(nights)
+    # the holiday: inside the window, with ONCE present on a night between it and `out`
+    holiday = next(d for j, d in enumerate(nights)
+                   if 0 < j < len(nights) - 1 and abs(j - nights.index(out)) >= 2)
     for k in range(10, -1, -1):
         d = env.today - dt.timedelta(days=k)
-        if d in nights:
+        if d in nights and not (on_a_holiday and d == holiday):
             env.theme(d, "Steady", ["S1"] + (["ONCE"] if d != out else []))
-        else:
+        elif d in nights:
             env.theme(d, "Promoted by him", ["P1"], "Nascent", source="shadow_promoted")
+        else:
+            env.theme(d, "Taught by him", ["P2"], "Nascent")     # /teach rows carry source='live'
     assert _nightly(env, monkeypatch) == []
 
 
@@ -224,13 +239,17 @@ _AIR = ["AAL", "ALK", "DAL", "UAL"]
 
 
 @real_pg
-@pytest.mark.parametrize("last_row,expected", [
-    (("Retired", "Major Airlines"), "Major Airlines"),       # absorbed into us: never re-adopted
-    (("Retired", None), "US Carriers"),                      # retired, nobody named: converge (#59)
-    (("Retired", "Something Else"), "US Carriers"),          # absorbed elsewhere: as before
-    (("Mainstream", None), "US Carriers"),                   # not retired: as before
+@pytest.mark.parametrize("last_row,tonights_row,expected", [
+    (("Retired", "Major Airlines"), None, "Major Airlines"),    # absorbed into us: never re-adopted
+    (("Retired", None), None, "US Carriers"),                   # retired, nobody named: converge (#59)
+    (("Retired", "Something Else"), None, "US Carriers"),       # absorbed elsewhere: as before
+    (("Mainstream", None), None, "US Carriers"),                # not retired: as before
+    (("Mainstream", "Major Airlines"), None, "US Carriers"),    # a live sub-theme of ours: as before
+    # a re-run on the night of the absorption: the tombstone run 1 wrote tonight counts
+    (("Mainstream", None), ("Retired", "Major Airlines"), "Major Airlines"),
+    (("Mainstream", None), ("Retired", "Something Else"), "US Carriers"),
 ])
-def test_canonicalize_reads_the_donors_latest_row(env, monkeypatch, last_row, expected):
+def test_canonicalize_reads_the_donors_latest_row(env, monkeypatch, last_row, tonights_row, expected):
     async def _evicted(name, days=30, conn=None):
         return False
 
@@ -243,9 +262,9 @@ def test_canonicalize_reads_the_donors_latest_row(env, monkeypatch, last_row, ex
     env.theme(d[1], "Major Airlines", _AIR)
     env.theme(d[2], "US Carriers", [], "Retired", "Major Airlines")   # an OLDER tombstone never decides
     env.theme(d[3], "US Carriers", _AIR)
-    stage, parent = last_row
-    env.theme(d[5], "US Carriers", [] if stage == "Retired" else _AIR, stage, parent)
-    env.theme(d[6], "US Carriers", [], "Retired", "Major Airlines")   # today's own row is not "before today"
+    for day, row in ((d[5], last_row), (d[6], tonights_row)):
+        if row:
+            env.theme(day, "US Carriers", [] if row[0] == "Retired" else _AIR, *row)
     themes = [{"name": "Major Airlines", "tickers": list(_AIR)}]
 
     async def go():

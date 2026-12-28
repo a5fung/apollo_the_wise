@@ -2063,15 +2063,17 @@ async def _name_recently_mass_evicted(theme_name: str, days: int = 30, conn=None
 
 async def _latest_absorbed_into(conn, names: set[str], today) -> dict[str, str]:
     """{name: the theme it was retired INTO} for each of `names` whose LATEST `mi_themes` row
-    before `today` (same 14-day window as `_canonicalize_theme_names`, its only caller) is a
-    Retired row carrying a `parent_theme`. A failed read returns {} with a warning: canonicalize
+    (same 14-day window as `_canonicalize_theme_names`, its only caller, plus `today`) is a
+    Retired row carrying a `parent_theme`. `today` counts because the engine can run twice in an
+    evening: run 2 no longer loads the name run 1 tombstoned, and only that row says why. The
+    run's own tombstones are not saved yet when this is read. A failed read returns {} with a warning: canonicalize
     then behaves as it did before 2026-12-28 and the save goes on."""
     try:
         rows = await conn.fetch(
             """
             SELECT DISTINCT ON (name) name, stage, parent_theme
             FROM mi_themes
-            WHERE theme_date >= $1::date - 14 AND theme_date < $1::date AND name = ANY($2)
+            WHERE theme_date >= $1::date - 14 AND theme_date <= $1::date AND name = ANY($2)
             ORDER BY name, theme_date DESC
             """,
             today, sorted(names),
@@ -2127,13 +2129,15 @@ async def _canonicalize_theme_names(
       name. None (the promote paths) = no such filter.
 
     - ⚠ Never adopt a donor that was retired INTO the name this theme holds (2026-12-28, the
-      airline name swap): the donor's LATEST row before today is Retired with
-      `parent_theme` = the current name. The earliest-row query below cannot see that, so the
+      airline name swap): the donor's LATEST row (one written earlier tonight included) is
+      Retired with `parent_theme` = the current name. The earliest-row query below cannot see that, so the
       night after Pass 1 absorbed Y into L this function renamed L back to Y, both names were
       live again the next night, and the two swapped for as long as the cohort lived. Only that
       exact tombstone blocks: retired with another parent or none still converges (#59).
-      ⚠ A #214 rename writes the same tombstone, so when the EARLIEST donor is also
-      mass-evicted the list is left alone and the #214 guard decides, as before.
+      ⚠ The two checks below that KEEP the held name are asked of the earliest donor. When it is
+      absorbed AND its name is on tonight's board, or mass-evicted (a #214 rename writes the same
+      tombstone), the list is left alone so they still decide, as before; dropping it would move
+      the pick to the next-oldest donor and rename a theme that used to be left alone.
 
     Returns count of themes renamed. Emits one audit event with the
     full rename map for traceability.
@@ -2206,7 +2210,8 @@ async def _canonicalize_theme_names(
         if _absorbed:
             _earliest = min(priors, key=lambda x: x[1])
             if not (_earliest in _absorbed
-                    and await _name_recently_mass_evicted(_earliest[0], conn=conn)):
+                    and (_earliest[0] in today_names
+                         or await _name_recently_mass_evicted(_earliest[0], conn=conn))):
                 logger.info(
                     f"[canonicalize] '{current_name}': donor name(s) {[p[0] for p in _absorbed]} "
                     f"were retired into it — never re-adopted")
@@ -12714,10 +12719,11 @@ async def _detect_theme_constituent_churn() -> None:
 
     Each "reentry" is a night the ticker is back in the theme after being
     out of it on at least one theme NIGHT in between — a Mon-Fri `theme_date`
-    with any `mi_themes` row (2026-12-28; it used to count any calendar gap
+    with a `source='live'` row (2026-12-28; it used to count any calendar gap
     over a day, so every weekend was a re-entry and Mondays flagged nearly
-    every pair). Weekend dates are left out because `/promotetheme` and
-    `/teach` can write a row on one; the engine runs Mon-Fri. A ticker that's
+    every pair). Both conditions keep out days the engine did not run:
+    `/promotetheme` writes 'shadow_promoted' rows on any day, holidays
+    included, and `/teach` writes 'live' ones on weekends too. A ticker that's
     been re-added 2+ times inside the rolling window is high-churn — usually a
     Haiku validation flip-flop or an assignment-then-strip cycle. Auto-suggests review.
 
@@ -12737,7 +12743,7 @@ async def _detect_theme_constituent_churn() -> None:
                 SELECT DISTINCT theme_date AS night
                 FROM mi_themes
                 WHERE theme_date >= CURRENT_DATE - INTERVAL '10 days'
-                  AND EXTRACT(ISODOW FROM theme_date) < 6
+                  AND source = 'live' AND EXTRACT(ISODOW FROM theme_date) < 6
             ),
             with_gaps AS (
                 SELECT name, ticker, theme_date,
