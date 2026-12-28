@@ -12,6 +12,8 @@ The tests are grouped by the thing that can silently break the fix:
   3. the rename itself: naming-path reuse, loop cap, refusal guards
   4. IDENTITY — the four places a rename could orphan or double-count history
 """
+import datetime as _dt
+
 import pytest
 
 from agents.market_intelligence import theme_engine as te
@@ -430,6 +432,216 @@ async def test_canonicalize_still_works_normally_for_unrenamed_themes(monkeypatc
     n = await te._canonicalize_theme_names(_Conn(), themes, "2026-08-26")
     assert n == 1
     assert themes[0]["name"] == "AI Datacenter Silicon"
+
+
+# ── 4b. a donor that was absorbed INTO the name we hold (2026-12-28, the airline name swap) ──
+
+_AIR = ["AAL", "ALK", "DAL", "UAL"]
+_L, _Y, _Y2 = ("Major U.S. Passenger Airlines Laggard Cohort", "Major US Passenger Airlines",
+               "U.S. Passenger Airlines Correlated Rebound")
+
+
+class _ThemeRows:
+    """`mi_themes` in memory. Answers canonicalize's two reads from the stored rows: the earliest
+    row per name, and (the 2026-12-28 read) the latest row per name."""
+
+    def __init__(self, *rows, latest_read_fails=False):
+        self.rows, self.latest_read_fails, self.latest_reads = {}, latest_read_fails, 0
+        for r in rows:
+            self.add(*r)
+
+    def add(self, day, name, tickers, stage="Mainstream", parent=None):
+        self.rows[(day, name)] = {"theme_date": day, "name": name, "tickers": list(tickers),
+                                  "stage": stage, "parent_theme": parent}
+
+    def per_name(self, night, days, latest, with_tonight=False):
+        out = {}
+        for (day, name), r in sorted(self.rows.items(), reverse=latest):
+            if night - _dt.timedelta(days=days) <= day < night or (with_tonight and day == night):
+                out.setdefault(name, r)
+        return list(out.values())
+
+    async def fetch(self, sql, *args):
+        latest = "theme_date DESC" in sql
+        if latest:
+            self.latest_reads += 1
+            if self.latest_read_fails:
+                raise RuntimeError("connection reset")
+        rows = self.per_name(args[0], 14, latest, with_tonight="theme_date <= $1" in sql)
+        return [r for r in rows if len(args) < 2 or r["name"] in args[1]]
+
+
+@pytest.fixture
+def canon_audits(monkeypatch):
+    events = []
+
+    async def _evicted(name, days=30, conn=None):
+        return False
+
+    async def _audit(event_type, summary="", detail=""):
+        events.append(event_type)
+    monkeypatch.setattr(te, "_name_recently_mass_evicted", _evicted)
+    monkeypatch.setattr(te, "log_audit_event", _audit)
+    return events
+
+
+_D = [_dt.date(2026, 12, d) for d in (10, 11, 14, 15, 16, 17, 18, 21, 22, 23, 24)]
+
+
+async def _engine_run(db, night, pass1_keeps):
+    """One engine run: load the live names (tonight's own rows included, as `get_active_themes`
+    does), let Pass 1 keep one of the same-ticker names and tombstone the rest INTO it,
+    canonicalize, save (#539: the save's DELETE spares tombstones).
+    Returns (names loaded, name Pass 1 kept, name saved)."""
+    live = sorted(r["name"] for r in db.per_name(night, 7, latest=True, with_tonight=True)
+                  if r["stage"] != "Retired")
+    kept = pass1_keeps if pass1_keeps in live else live[0]
+    themes = [{"name": kept, "tickers": list(_AIR), "stage": "Mainstream"}]
+    themes += [{"name": n, "tickers": [], "stage": "Retired", "parent_theme": kept}
+               for n in live if n != kept]
+    await te._canonicalize_theme_names(db, themes, night)
+    saved = {t["name"] for t in themes}
+    db.rows = {k: r for k, r in db.rows.items()
+               if k[0] != night or k[1] in saved or r["stage"] == "Retired"}
+    for t in themes:
+        db.add(night, t["name"], t["tickers"], t["stage"], t.get("parent_theme"))
+    return live, kept, themes[0]["name"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("runs_a_night", [1, 2])
+@pytest.mark.parametrize("pass1_keeps", [_L, _Y, _Y2])
+async def test_the_airline_theme_settles_on_one_name(canon_audits, pass1_keeps, runs_a_night):
+    """The 12-14..12-24 sequence, night by night. The old code renamed the kept name back to the
+    one it had just retired (12-17, 12-21, 12-23), leaving two live names again the night after.
+    Whichever name Pass 1 prefers, one name must be left standing. Twice a night = a re-run
+    (`/theme/run`, `/data/refresh`): run 2 must see the tombstone run 1 wrote that evening."""
+    db = _ThemeRows((_D[0], _Y, _AIR), (_D[0], _Y2, _AIR), (_D[1], _L, _AIR), (_D[1], _Y, _AIR))
+    runs = [await _engine_run(db, night, pass1_keeps)
+            for night in _D[2:] for _ in range(runs_a_night)]
+    assert {saved for _, _, saved in runs} == {pass1_keeps}
+    assert [len(live) for live, _, _ in runs] == [3] + [1] * (len(runs) - 1)   # one name from run 2 on
+    assert canon_audits == []                                      # no rename, no gap event
+
+
+# Every prod row of the three names, 12-04..12-24 (read 2026-12-28); L grew and shrank on the way.
+_PROD = [(4, _Y, _AIR), (10, _L, ["DAL", "UAL"]), (11, _L, _AIR + ["SKYW"]), (11, _Y2, _AIR),
+         (14, _L, _AIR + ["SKYW"]), (14, _Y2, None), (15, _Y, _AIR), (16, _Y, None), (16, _L, _AIR),
+         (17, _Y, _AIR), (18, _Y, None), (18, _L, _AIR), (21, _Y2, _AIR), (22, _L, _AIR),
+         (22, _Y2, None), (23, _Y2, _AIR), (24, _L, _AIR), (24, _Y2, None)]
+
+
+def _prod_rows(before_day=31):
+    """None = the tombstone; every one of them was retired INTO `_L`."""
+    return _ThemeRows(*[(_dt.date(2026, 12, d), n, tk) if tk else
+                        (_dt.date(2026, 12, d), n, [], "Retired", _L)
+                        for d, n, tk in _PROD if d < before_day])
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("pass1_keeps,renames", [
+    (_L, []),
+    # Stated limit (one step back): Y2's tombstone says 'into L', not 'into Y', so Y still takes
+    # Y2's older name once. It must happen once, not every other night.
+    (_Y, [(_dt.date(2026, 12, 30), _Y, _Y2)]),
+])
+async def test_from_the_real_rows_it_swaps_at_most_once_more(canon_audits, pass1_keeps, renames):
+    """The state the fix meets in prod: 12-28 ran on the old code, which renamed L back to Y."""
+    db = _prod_rows()
+    db.add(_dt.date(2026, 12, 28), _Y, _AIR)
+    nights = [d for d in (_dt.date(2026, 12, 29) + _dt.timedelta(days=k) for k in range(45))
+              if d.isoweekday() < 6 and d != _dt.date(2027, 1, 1)]
+    seen = []
+    for night in nights:
+        _, kept, saved = await _engine_run(db, night, pass1_keeps)
+        if kept != saved:
+            seen.append((night, kept, saved))
+    assert seen == renames
+
+
+def _held(name=_L):
+    return [{"name": name, "tickers": list(_AIR)}]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("day", [17, 21, 23, 28])
+async def test_the_real_nights_keep_the_name_they_hold(canon_audits, day):
+    """The three rename nights, and 12-28, from the real rows. Every donor was retired INTO the
+    held name, and that name's own earliest row held other tickers, so no donor is left at all:
+    that is a kept name, not a `theme_canonicalize_gap_observed` event."""
+    themes = _held()
+    assert await te._canonicalize_theme_names(_prod_rows(day), themes, _dt.date(2026, 12, day)) == 0
+    assert themes[0]["name"] == _L and canon_audits == []
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("last_row", [
+    (_D[4], _Y, [], "Retired", None),            # retired, no successor named
+    (_D[4], _Y, [], "Retired", "Travel & Leisure"),   # absorbed into some OTHER theme
+    (_D[4], _Y, _AIR, "Mainstream", None),       # tombstoned into us on 12-15, live again since
+    (_D[4], _Y, _AIR, "Mainstream", _L),         # a LIVE sub-theme of ours is not a tombstone
+])
+async def test_any_other_donor_still_converges_to_its_old_name(canon_audits, last_row):
+    """#59 is untouched: only a LATEST row that says 'retired into the name you hold' blocks."""
+    db = _ThemeRows((_D[0], _Y, _AIR), (_D[3], _Y, [], "Retired", _L), last_row)
+    themes = _held()
+    assert await te._canonicalize_theme_names(db, themes, _D[5]) == 1
+    assert themes[0]["name"] == _Y and canon_audits == ["theme_renamed_for_continuity"]
+
+
+@pytest.mark.asyncio
+async def test_an_absorbed_donor_steps_aside_for_an_eligible_one(canon_audits):
+    """The filter runs BEFORE the earliest-wins pick, so it drops one donor, not the decision."""
+    db = _ThemeRows((_D[0], _Y2, _AIR), (_D[1], _Y, _AIR),
+                    (_D[4], _Y2, [], "Retired", _L), (_D[4], _Y, [], "Retired", None))
+    themes = _held()
+    assert await te._canonicalize_theme_names(db, themes, _D[5]) == 1
+    assert themes[0]["name"] == _Y
+
+
+@pytest.mark.asyncio
+async def test_an_absorbed_name_reborn_tonight_still_ends_the_search(canon_audits):
+    """Y was absorbed into L, and tonight a different cohort was born under the name Y. The held
+    name was always kept here (the collision check); dropping Y first must not send the search on
+    to the next-oldest donor and rename a theme the old code left alone."""
+    db = _ThemeRows((_D[0], _Y, _AIR), (_D[1], _Y2, _AIR),
+                    (_D[4], _Y, [], "Retired", _L), (_D[4], _Y2, [], "Retired", None))
+    themes = _held() + [{"name": _Y, "tickers": ["JBLU", "LUV", "ULCC"]}]
+    assert await te._canonicalize_theme_names(db, themes, _D[5]) == 0
+    assert [t["name"] for t in themes] == [_L, _Y] and canon_audits == []
+
+
+@pytest.mark.asyncio
+async def test_a_night_with_no_other_name_makes_no_extra_read(canon_audits):
+    db = _ThemeRows((_D[3], _L, _AIR), (_D[4], _L, _AIR), (_D[4], "Cruise Lines", ["CCL", "RCL"]))
+    themes = _held()
+    assert await te._canonicalize_theme_names(db, themes, _D[5]) == 0
+    assert themes[0]["name"] == _L and db.latest_reads == 0
+
+
+@pytest.mark.asyncio
+async def test_a_failed_latest_row_read_keeps_the_old_behaviour_and_says_so(canon_audits, caplog):
+    db = _ThemeRows((_D[0], _Y, _AIR), (_D[4], _Y, [], "Retired", _L), latest_read_fails=True)
+    themes = _held()
+    with caplog.at_level("WARNING"):
+        assert await te._canonicalize_theme_names(db, themes, _D[5]) == 1
+    assert themes[0]["name"] == _Y
+    assert any("connection reset" in r.getMessage() for r in caplog.records)
+
+
+@pytest.mark.asyncio
+async def test_a_mass_evicted_earliest_donor_still_ends_the_search(canon_audits, monkeypatch):
+    """Every #214 rename tombstones the old name INTO the new one, so the new filter sees that
+    donor too. It must not drop it and move on to the next-oldest name: the earliest donor being
+    mass-evicted means 'keep the current name', exactly as before."""
+    async def _evicted(name, days=30, conn=None):
+        return name == _Y2
+    monkeypatch.setattr(te, "_name_recently_mass_evicted", _evicted)
+    db = _ThemeRows((_D[0], _Y2, _AIR), (_D[1], _Y, _AIR),
+                    (_D[4], _Y2, [], "Retired", _L), (_D[4], _Y, [], "Retired", None))
+    themes = _held()
+    assert await te._canonicalize_theme_names(db, themes, _D[5]) == 0
+    assert themes[0]["name"] == _L and canon_audits == ["theme_canonicalize_blocked_mass_evicted"]
 
 
 def test_save_path_carries_continuity_counters_across_the_rename():

@@ -2581,7 +2581,8 @@ async def _aggregate_drift_findings(days: int) -> dict:
 async def _aggregate_theme_churn(days: int) -> dict:
     rows = await get_weekly_theme_churn(days=days)
     return {
-        "total_high_churn_pairs": len(rows),
+        # the uncapped count; `rows` itself stops at 20 (it read 20 every week until 2026-12-28)
+        "total_high_churn_pairs": rows[0]["total_pairs"] if rows else 0,
         "top": [
             {
                 "ticker": r["ticker"],

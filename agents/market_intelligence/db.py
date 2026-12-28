@@ -18312,20 +18312,29 @@ async def get_weekly_theme_churn(days: int = 7) -> list[dict]:
     """
     Detect tickers entering/exiting a theme ≥2× in the last `days` days.
     Computes adds/removes from consecutive daily snapshots in `mi_themes.tickers`.
-    Returns rows ordered by total event_count desc, LIMIT 20.
+    A comparison with a Retired snapshot on either side is skipped (2026-12-28): that is the
+    THEME going or coming back, not a ticker leaving or entering it.
+    Returns rows ordered by total event_count desc, LIMIT 20; every row carries `total_pairs`,
+    the number of qualifying pairs before the limit.
     """
     pool = await get_pool()
     async with pool.acquire() as conn:
         rows = await conn.fetch("""
             WITH snapshots AS (
-                SELECT theme_date, name, tickers
+                SELECT theme_date, name, tickers, stage
                 FROM mi_themes
                 WHERE theme_date >= CURRENT_DATE - ($1::int + 1)
             ),
-            with_prev AS (
-                SELECT theme_date, name, tickers,
-                       LAG(tickers) OVER (PARTITION BY name ORDER BY theme_date) AS prev_tickers
+            all_prev AS (
+                SELECT theme_date, name, tickers, stage,
+                       LAG(tickers) OVER (PARTITION BY name ORDER BY theme_date) AS prev_tickers,
+                       LAG(stage) OVER (PARTITION BY name ORDER BY theme_date) AS prev_stage
                 FROM snapshots
+            ),
+            with_prev AS (
+                SELECT theme_date, name, tickers, prev_tickers
+                FROM all_prev
+                WHERE stage <> 'Retired' AND prev_stage <> 'Retired'
             ),
             adds AS (
                 SELECT theme_date, name, unnest(tickers) AS ticker, 'added' AS event
@@ -18358,7 +18367,8 @@ async def get_weekly_theme_churn(days: int = 7) -> list[dict]:
                    name AS theme_name,
                    COUNT(*) FILTER (WHERE event = 'added')   AS add_count,
                    COUNT(*) FILTER (WHERE event = 'removed') AS remove_count,
-                   COUNT(*) AS event_count
+                   COUNT(*) AS event_count,
+                   COUNT(*) OVER () AS total_pairs
             FROM all_events
             GROUP BY ticker, name
             HAVING COUNT(*) >= 2
