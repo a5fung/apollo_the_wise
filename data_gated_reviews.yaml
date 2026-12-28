@@ -15321,8 +15321,13 @@ reviews:
       the prereg's look ledger: A's first look at 8 settled durable, each test's final look at 30 durable + 60 rest, closed
       UNREADABLE at the 2027-06-30 count if the floors are not met. Lead, untested: uncovered names carry most winners in the
       wide read (19 of 162 vs 3 of 87 covered).
-    earliest_review_date: 2026-12-28
-    regated_on: 2026-11-30
+    resolution_2026_12_28: >-
+      FIRED and RAN 2026-12-28 PT (his "Yes" to the pull; scripts/probes/_333_step0_1229/): 81 stored days. Test A (annual) took
+      its ONE first look: 25 durable / 22 rest settled, 1 of 25 vs 3 of 22 big winners -> FROZEN VERDICT UNREADABLE, kills
+      nothing. Test Q 28 / 31, final look not due (30 + 60). Next: the monthly counts-only stage 1; the only looks left are
+      each test's final one at 30 durable + 60 rest.
+    earliest_review_date: 2027-01-28
+    regated_on: 2026-12-28
     regate_kind: date
     status: pending
     can_fire:

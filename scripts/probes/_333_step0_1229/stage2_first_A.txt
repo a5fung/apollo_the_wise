@@ -1,0 +1,190 @@
+selftest OK
+================================================================================================
+STAGE 1 — composition only (no price read)
+================================================================================================
+population: 304 alerts, one per (ticker, day); 0 duplicate rows dropped
+alert dates 2026-06-01 .. 2026-12-23; 272 tickers
+stored estimate rows by (source, period): {('finnhub_calendar', 'quarter'): 4790, ('yfinance', 'annual'): 2820, ('yfinance', 'quarter'): 4122}
+stored days: 81 (2026-09-03 .. 2026-12-25)
+session calendar: 178 sessions 2026-04-15 .. 2026-12-28
+alerts whose day is not a session: 0
+alerts with any honest-window row: 181
+
+== test A (annual forecasts) ==
+SCOPE: first stored annual day of yfinance = 2026-10-19. JUDGED alerts (on/after it, after the 21-day repeat rule) = 78; earlier alerts kept for the wide read only = 225; repeats dropped = 1
+judged alerts with 15 forward sessions in the calendar: 69
+judged alerts with 30 forward sessions in the calendar: 43
+judged alerts with 60 forward sessions in the calendar: 0
+earnings-day proxy on judged alerts: earnings 29, non-earnings 0, unknown 49 (unknown is its own line, never non-earnings)
+
+-- test A, same-day read (JUDGED) --
+  all alerts             n=78   durable(>=25%)=28   rest=24   unknown=26   | at >=40%: durable=16 rest=36
+  settled 15 sessions    n=69   durable(>=25%)=25   rest=22   unknown=22   | at >=40%: durable=13 rest=34
+  settled 30 sessions    n=43   durable(>=25%)=17   rest=12   unknown=14   | at >=40%: durable=7 rest=22
+  unknown, by reason: {'no_estimate': 22, 'zero_or_missing_forecast': 3, 'thin_coverage': 1}
+  read lag in calendar days (as_of - alert day): {0: 52}
+  projected growth: min -57.7% median 30.3% max 5181.3%; mixed-snapshot pairs 0; base period already ended 2
+
+-- test A, same-day + 1-3-day-late reads (reported, not judged) --
+  all alerts             n=78   durable(>=25%)=28   rest=24   unknown=26   | at >=40%: durable=16 rest=36
+  settled 15 sessions    n=69   durable(>=25%)=25   rest=22   unknown=22   | at >=40%: durable=13 rest=34
+  settled 30 sessions    n=43   durable(>=25%)=17   rest=12   unknown=14   | at >=40%: durable=7 rest=22
+  unknown, by reason: {'no_estimate': 22, 'zero_or_missing_forecast': 3, 'thin_coverage': 1}
+  read lag in calendar days (as_of - alert day): {0: 52}
+  projected growth: min -57.7% median 30.3% max 5181.3%; mixed-snapshot pairs 0; base period already ended 2
+
+-- test A, wide read (reported, not judged) --
+  all alerts             n=303  durable(>=25%)=30   rest=32   unknown=241  | at >=40%: durable=17 rest=45
+  settled 15 sessions    n=294  durable(>=25%)=27   rest=30   unknown=237  | at >=40%: durable=14 rest=43
+  settled 30 sessions    n=268  durable(>=25%)=19   rest=20   unknown=229  | at >=40%: durable=8 rest=31
+  unknown, by reason: {'no_estimate': 235, 'zero_or_missing_forecast': 4, 'thin_coverage': 2}
+  read lag in calendar days (as_of - alert day): {0: 52, 10: 2, 13: 3, 18: 1, 24: 1, 28: 2, 91: 1}
+  projected growth: min -57.7% median 23.0% max 5181.3%; mixed-snapshot pairs 0; base period already ended 2
+
+  alerts whose first usable read came 1-3 days late (no same-day pair): 0 — unknown in the judged table, shown in the late-read table only
+
+  LOOK GATE test A: settled same-day durable 25, rest 22. First look (needs 8 durable): open. Final look (needs 30 durable + 60 rest): not due. Each is taken once; check the prereg's look ledger before running stage 2.
+  projection (straight line, counts only): 25 durable and 22 rest from 34 settled sessions; about 132 more by 2027-06-30 -> about 122 durable, 107 rest
+
+== test Q (quarter forecasts) ==
+SCOPE: first stored quarter day of yfinance = 2026-09-03. JUDGED alerts (on/after it, after the 21-day repeat rule) = 111; earlier alerts kept for the wide read only = 192; repeats dropped = 1
+judged alerts with 15 forward sessions in the calendar: 102
+judged alerts with 30 forward sessions in the calendar: 76
+judged alerts with 60 forward sessions in the calendar: 22
+earnings-day proxy on judged alerts: earnings 33, non-earnings 0, unknown 78 (unknown is its own line, never non-earnings)
+
+-- test Q, same-day read (JUDGED) --
+  all alerts             n=111  durable(>=25%)=30   rest=33   unknown=48   | at >=40%: durable=24 rest=39
+  settled 15 sessions    n=102  durable(>=25%)=28   rest=31   unknown=43   | at >=40%: durable=22 rest=37
+  settled 30 sessions    n=76   durable(>=25%)=20   rest=23   unknown=33   | at >=40%: durable=15 rest=28
+  unknown, by reason: {'no_estimate': 35, 'zero_or_missing_forecast': 6, 'no_read_in_lag': 6, 'thin_coverage': 1}
+  read lag in calendar days (as_of - alert day): {0: 63}
+  projected growth: min -40.9% median 23.6% max 15735193500.0%; mixed-snapshot pairs 0; base period already ended 18
+
+-- test Q, same-day + 1-3-day-late reads (reported, not judged) --
+  all alerts             n=111  durable(>=25%)=30   rest=38   unknown=43   | at >=40%: durable=24 rest=44
+  settled 15 sessions    n=102  durable(>=25%)=28   rest=36   unknown=38   | at >=40%: durable=22 rest=42
+  settled 30 sessions    n=76   durable(>=25%)=20   rest=28   unknown=28   | at >=40%: durable=15 rest=33
+  unknown, by reason: {'no_estimate': 35, 'zero_or_missing_forecast': 6, 'no_read_in_lag': 1, 'thin_coverage': 1}
+  read lag in calendar days (as_of - alert day): {0: 63, 1: 3, 3: 2}
+  projected growth: min -96.1% median 20.4% max 15735193500.0%; mixed-snapshot pairs 0; base period already ended 18
+
+-- test Q, wide read (reported, not judged) --
+  all alerts             n=303  durable(>=25%)=64   rest=57   unknown=182  | at >=40%: durable=50 rest=71
+  settled 15 sessions    n=294  durable(>=25%)=62   rest=55   unknown=177  | at >=40%: durable=48 rest=69
+  settled 30 sessions    n=268  durable(>=25%)=54   rest=46   unknown=168  | at >=40%: durable=41 rest=59
+  unknown, by reason: {'no_estimate': 168, 'zero_or_missing_forecast': 8, 'thin_coverage': 5, 'one_period_only': 1}
+  read lag in calendar days (as_of - alert day): min 0 median 0 max 30
+  projected growth: min -99.8% median 28.6% max 15735193500.0%; mixed-snapshot pairs 0; base period already ended 18
+
+  alerts whose first usable read came 1-3 days late (no same-day pair): 5 — unknown in the judged table, shown in the late-read table only
+
+  LOOK GATE test Q: settled same-day durable 28, rest 31. First look (needs 8 durable): open. Final look (needs 30 durable + 60 rest): not due. Each is taken once; check the prereg's look ledger before running stage 2.
+  projection (straight line, counts only): 28 durable and 31 rest from 65 settled sessions; about 132 more by 2027-06-30 -> about 85 durable, 94 rest
+
+Finnhub vs yfinance on the quarter proxy, same-day reads (Finnhub has no analyst count, so it is never an arm): 55 alerts have both; 4 land on opposite sides of the 25% line
+realized leg coverage (descriptive, not a condition of any arm): just-reported quarter growth stored for 33 alerts; prior-quarter growth stored for 0
+  test A same-day durable alerts: 28; of them realized just-reported growth >= 25%: 11
+  test Q same-day durable alerts: 30; of them realized just-reported growth >= 25%: 7
+his labelled EP CHPT 2026-09-03: not in the pulled population
+his labelled EP PENG 2026-10-07: annual arm unknown (n/a, scope early), quarter-proxy arm unknown (n/a, scope judged)
+
+================================================================================================
+STAGE 2 — outcomes (frozen tables) — look: first
+================================================================================================
+test A: FIRST look (settled same-day durable 25, rest 22). Under the NULL count floors: SPLIT or UNREADABLE only, a NULL is out of reach.
+test Q: not looked at on this run (--test A); its looks are its own
+settled alerts with no outcome, by (window, reason): {}
+large jumps that COUNT (close x3 or /3 against the bar before, no split row, not reversed within 2 sessions): 0
+
+-- test A (annual) | same-day read | bar 25% | 15 sessions | JUDGED --
+  durable  n = 25   reached 5 daily ranges: 1 (4.0%)  8 ranges: 0  +50% close: 0  | median reach 2.36 ranges, median best close +15.8%
+  rest     n = 22   reached 5 daily ranges: 3 (13.6%)  8 ranges: 1  +50% close: 0  | median reach 2.05 ranges, median best close +6.4%
+  unknown  n = 22   reached 5 daily ranges: 1 (4.5%)  8 ranges: 0  +50% close: 1  | median reach 1.65 ranges, median best close +3.6%
+  durable 1 of 25 vs rest 3 of 22; lift 0.29x; one-sided Fisher p 0.959; chance of a durable count this low at a true 2x lift 0.088
+  >>> FROZEN VERDICT test A: UNREADABLE  (floors for a NULL NOT met)
+  unjudged — earnings-day proxy among the known alerts: earnings 20, non-earnings 0, unknown 27
+  unjudged — non-earnings alerts only: durable 0 of 0 vs rest 0 of 0; lift n/a; one-sided Fisher p 1.000; chance of a durable count this low at a true 2x lift 1.000 -> the frozen rule would read UNREADABLE (not a verdict)
+  unjudged — earnings alerts only: durable 1 of 12 vs rest 1 of 8; lift 0.67x; one-sided Fisher p 0.853; chance of a durable count this low at a true 2x lift 0.438 -> the frozen rule would read UNREADABLE (not a verdict)
+  unjudged — unknown alerts only: durable 0 of 13 vs rest 2 of 14; lift 0.00x; one-sided Fisher p 1.000; chance of a durable count this low at a true 2x lift 0.122 -> the frozen rule would read UNREADABLE (not a verdict)
+  unjudged — alerts read 1-3 days late only (unknown above): durable 0 of 0 vs rest 0 of 0; lift n/a; one-sided Fisher p 1.000; chance of a durable count this low at a true 2x lift 1.000
+
+-- test A (annual) | same-day read | bar 25% | 30 sessions | reported, not judged --
+  durable  n = 17   reached 5 daily ranges: 4 (23.5%)  8 ranges: 1  +50% close: 2  | median reach 3.42 ranges, median best close +18.7%
+  rest     n = 12   reached 5 daily ranges: 2 (16.7%)  8 ranges: 0  +50% close: 0  | median reach 1.86 ranges, median best close +5.8%
+  unknown  n = 14   reached 5 daily ranges: 0 (0.0%)  8 ranges: 0  +50% close: 0  | median reach 1.64 ranges, median best close +5.2%
+  durable 4 of 17 vs rest 2 of 12; lift 1.41x; one-sided Fisher p 0.513; chance of a durable count this low at a true 2x lift 0.492
+  (the frozen rule would read UNREADABLE here — not a verdict)
+
+-- test A (annual) | same-day read | bar 40% | 15 sessions | reported, not judged --
+  durable  n = 13   reached 5 daily ranges: 0 (0.0%)  8 ranges: 0  +50% close: 0  | median reach 2.36 ranges, median best close +15.8%
+  rest     n = 34   reached 5 daily ranges: 4 (11.8%)  8 ranges: 1  +50% close: 0  | median reach 2.05 ranges, median best close +7.3%
+  unknown  n = 22   reached 5 daily ranges: 1 (4.5%)  8 ranges: 0  +50% close: 1  | median reach 1.65 ranges, median best close +3.6%
+  durable 0 of 13 vs rest 4 of 34; lift 0.00x; one-sided Fisher p 1.000; chance of a durable count this low at a true 2x lift 0.103
+  (the frozen rule would read UNREADABLE here — not a verdict)
+
+-- test A (annual) | same-day read | bar 40% | 30 sessions | reported, not judged --
+  durable  n = 7    reached 5 daily ranges: 2 (28.6%)  8 ranges: 1  +50% close: 1  | median reach 3.50 ranges, median best close +23.1%
+  rest     n = 22   reached 5 daily ranges: 4 (18.2%)  8 ranges: 0  +50% close: 1  | median reach 2.55 ranges, median best close +7.4%
+  unknown  n = 14   reached 5 daily ranges: 0 (0.0%)  8 ranges: 0  +50% close: 0  | median reach 1.64 ranges, median best close +5.2%
+  durable 2 of 7 vs rest 4 of 22; lift 1.57x; one-sided Fisher p 0.455; chance of a durable count this low at a true 2x lift 0.567
+  (the frozen rule would read UNREADABLE here — not a verdict)
+
+-- test A (annual) | same-day + 1-3-day-late reads | bar 25% | 15 sessions | reported, not judged --
+  durable  n = 25   reached 5 daily ranges: 1 (4.0%)  8 ranges: 0  +50% close: 0  | median reach 2.36 ranges, median best close +15.8%
+  rest     n = 22   reached 5 daily ranges: 3 (13.6%)  8 ranges: 1  +50% close: 0  | median reach 2.05 ranges, median best close +6.4%
+  unknown  n = 22   reached 5 daily ranges: 1 (4.5%)  8 ranges: 0  +50% close: 1  | median reach 1.65 ranges, median best close +3.6%
+  durable 1 of 25 vs rest 3 of 22; lift 0.29x; one-sided Fisher p 0.959; chance of a durable count this low at a true 2x lift 0.088
+  (the frozen rule would read UNREADABLE here — not a verdict)
+
+-- test A (annual) | same-day + 1-3-day-late reads | bar 25% | 30 sessions | reported, not judged --
+  durable  n = 17   reached 5 daily ranges: 4 (23.5%)  8 ranges: 1  +50% close: 2  | median reach 3.42 ranges, median best close +18.7%
+  rest     n = 12   reached 5 daily ranges: 2 (16.7%)  8 ranges: 0  +50% close: 0  | median reach 1.86 ranges, median best close +5.8%
+  unknown  n = 14   reached 5 daily ranges: 0 (0.0%)  8 ranges: 0  +50% close: 0  | median reach 1.64 ranges, median best close +5.2%
+  durable 4 of 17 vs rest 2 of 12; lift 1.41x; one-sided Fisher p 0.513; chance of a durable count this low at a true 2x lift 0.492
+  (the frozen rule would read UNREADABLE here — not a verdict)
+
+-- test A (annual) | same-day + 1-3-day-late reads | bar 40% | 15 sessions | reported, not judged --
+  durable  n = 13   reached 5 daily ranges: 0 (0.0%)  8 ranges: 0  +50% close: 0  | median reach 2.36 ranges, median best close +15.8%
+  rest     n = 34   reached 5 daily ranges: 4 (11.8%)  8 ranges: 1  +50% close: 0  | median reach 2.05 ranges, median best close +7.3%
+  unknown  n = 22   reached 5 daily ranges: 1 (4.5%)  8 ranges: 0  +50% close: 1  | median reach 1.65 ranges, median best close +3.6%
+  durable 0 of 13 vs rest 4 of 34; lift 0.00x; one-sided Fisher p 1.000; chance of a durable count this low at a true 2x lift 0.103
+  (the frozen rule would read UNREADABLE here — not a verdict)
+
+-- test A (annual) | same-day + 1-3-day-late reads | bar 40% | 30 sessions | reported, not judged --
+  durable  n = 7    reached 5 daily ranges: 2 (28.6%)  8 ranges: 1  +50% close: 1  | median reach 3.50 ranges, median best close +23.1%
+  rest     n = 22   reached 5 daily ranges: 4 (18.2%)  8 ranges: 0  +50% close: 1  | median reach 2.55 ranges, median best close +7.4%
+  unknown  n = 14   reached 5 daily ranges: 0 (0.0%)  8 ranges: 0  +50% close: 0  | median reach 1.64 ranges, median best close +5.2%
+  durable 2 of 7 vs rest 4 of 22; lift 1.57x; one-sided Fisher p 0.455; chance of a durable count this low at a true 2x lift 0.567
+  (the frozen rule would read UNREADABLE here — not a verdict)
+
+-- test A (annual) | wide read | bar 25% | 15 sessions | reported, not judged --
+  durable  n = 27   reached 5 daily ranges: 1 (3.7%)  8 ranges: 0  +50% close: 0  | median reach 2.14 ranges, median best close +13.9%
+  rest     n = 30   reached 5 daily ranges: 3 (10.0%)  8 ranges: 1  +50% close: 0  | median reach 1.19 ranges, median best close +4.8%
+  unknown  n = 237  reached 5 daily ranges: 23 (9.7%)  8 ranges: 9  +50% close: 6  | median reach 1.61 ranges, median best close +5.8%
+  durable 1 of 27 vs rest 3 of 30; lift 0.37x; one-sided Fisher p 0.931; chance of a durable count this low at a true 2x lift 0.133
+  (the frozen rule would read UNREADABLE here — not a verdict)
+
+-- test A (annual) | wide read | bar 25% | 30 sessions | reported, not judged --
+  durable  n = 19   reached 5 daily ranges: 4 (21.1%)  8 ranges: 1  +50% close: 2  | median reach 3.20 ranges, median best close +13.9%
+  rest     n = 20   reached 5 daily ranges: 2 (10.0%)  8 ranges: 0  +50% close: 0  | median reach 1.25 ranges, median best close +4.3%
+  unknown  n = 229  reached 5 daily ranges: 38 (16.6%)  8 ranges: 15  +50% close: 9  | median reach 1.96 ranges, median best close +8.4%
+  durable 4 of 19 vs rest 2 of 20; lift 2.11x; one-sided Fisher p 0.305; chance of a durable count this low at a true 2x lift 0.671
+  (the frozen rule would read UNREADABLE here — not a verdict)
+
+-- test A (annual) | wide read | bar 40% | 15 sessions | reported, not judged --
+  durable  n = 14   reached 5 daily ranges: 0 (0.0%)  8 ranges: 0  +50% close: 0  | median reach 2.25 ranges, median best close +14.6%
+  rest     n = 43   reached 5 daily ranges: 4 (9.3%)  8 ranges: 1  +50% close: 0  | median reach 1.45 ranges, median best close +5.8%
+  unknown  n = 237  reached 5 daily ranges: 23 (9.7%)  8 ranges: 9  +50% close: 6  | median reach 1.61 ranges, median best close +5.8%
+  durable 0 of 14 vs rest 4 of 43; lift 0.00x; one-sided Fisher p 1.000; chance of a durable count this low at a true 2x lift 0.135
+  (the frozen rule would read UNREADABLE here — not a verdict)
+
+-- test A (annual) | wide read | bar 40% | 30 sessions | reported, not judged --
+  durable  n = 8    reached 5 daily ranges: 2 (25.0%)  8 ranges: 1  +50% close: 1  | median reach 2.72 ranges, median best close +15.7%
+  rest     n = 31   reached 5 daily ranges: 4 (12.9%)  8 ranges: 0  +50% close: 1  | median reach 1.45 ranges, median best close +5.8%
+  unknown  n = 229  reached 5 daily ranges: 38 (16.6%)  8 ranges: 15  +50% close: 9  | median reach 1.96 ranges, median best close +8.4%
+  durable 2 of 8 vs rest 4 of 31; lift 1.94x; one-sided Fisher p 0.358; chance of a durable count this low at a true 2x lift 0.666
+  (the frozen rule would read UNREADABLE here — not a verdict)
+
+AXIS READ (prereg 'What each outcome means'):
+  annual test UNREADABLE (2-quarter proxy: not looked at on this run): no verdict on the axis; the recorder keeps running. Stage 1 (counts only) monthly; ONE final stage-2 look per test, at the first count that shows 30 durable + 60 rest settled; a test still under them at the 2027-06-30 count is closed UNREADABLE and the recorder question goes to him with the count.

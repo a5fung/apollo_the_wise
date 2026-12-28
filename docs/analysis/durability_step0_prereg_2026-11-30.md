@@ -182,6 +182,7 @@ Look ledger (one line per stage-2 run, written the day it runs; a test may appea
 | Date | Last session in the dump | Test | Look | Settled same-day durable / rest | Verdict |
 |---|---|---|---|---|---|
 | 2026-11-30 | 2026-11-27 | Q (2-quarter) | first | 16 / 15 | UNREADABLE (floors for a NULL not met) |
+| 2026-12-28 | 2026-12-28 | A (annual) | first | 25 / 22 | UNREADABLE (floors for a NULL not met) |
 
 Changes after the freeze: none. No crash. One pull 2026-11-30 (`scripts/probes/_333_step0_1130/q_*_out.txt`, pull stamps beside them); stage 1 `stage1_out.txt`, stage 2 `stage2_first_Q.txt`.
 
@@ -190,6 +191,8 @@ Changes after the freeze: none. No crash. One pull 2026-11-30 (`scripts/probes/_
 **Stage 2, test Q first look (judged: same-day read, bar 25%, 15 sessions):** durable 1 of 16 reached 5 daily ranges, rest 1 of 15; lift 0.94x, one-sided Fisher p 0.77. **FROZEN VERDICT: UNREADABLE** — kills nothing, decides nothing. Test Q's next and last look is its final look at 30 durable + 60 rest.
 
 Unjudged lines, recorded so they are not re-derived: at 30 sessions durable 2 of 9 vs rest 1 of 11; at the 40% bar 30 sessions 2 of 6 vs 1 of 14 — both too thin to mean anything. ⚠ In the WIDE read the names with NO usable estimate (no coverage, thin analysts) carry most of the big winners: 19 of 162 at 15 sessions (11.7%) against 3 of 87 covered (durable 2 of 50, rest 1 of 37). That is the neglect class the sketch warned never to penalise, seen once and not tested; it is a lead, not a finding.
+
+**2026-12-28 PT, second pull (his "Yes"; `scripts/probes/_333_step0_1229/`, same `analyze.py`, no change after the freeze).** Stage 1: 304 live alerts 06-01..12-23, 81 stored days. Test A 78 judged, settled 25 durable / 22 rest / 22 unknown; test Q settled 28 / 31 / 43, its final look (30 + 60) not due. Test A first look: durable 1 of 25 reached 5 daily ranges, rest 3 of 22; lift 0.29x, one-sided Fisher p 0.96. **FROZEN VERDICT: UNREADABLE**, kills nothing. Unjudged: at 30 sessions durable 4 of 17 vs rest 2 of 12; median best close +15.8% durable vs +6.4% rest at 15 sessions, not the frozen measure. Test A's next and last look is its final one at 30 + 60. Stage 1's own projection: both tests reach 60 rest before the 06-30 stop.
 
 **What it means:** no verdict on the axis; the recorder keeps running. Next: stage 1 counts monthly; test A's first look when it shows 8 settled durable (about mid-December at the current rate); each test's final look at 30 + 60; anything still under the floors at the 2027-06-30 count closes UNREADABLE and the recorder question goes to him with the counts.
 
