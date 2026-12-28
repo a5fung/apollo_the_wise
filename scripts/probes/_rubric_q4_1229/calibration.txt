@@ -1,0 +1,4 @@
+NO line (30+ winners, lift <= 1.0) when the grade truly works, 3,000 draws, seed 1:
+300 top / 500 below, 5% base: 7% at 1.5x, 0.5% at 2x
+500 / 700, 6% base: 3% at 1.5x, 0% at 2x
+100 / 300, 6% base: 4% at 1.5x, 2% at 2x
