@@ -414,6 +414,13 @@ trade reactions.
 
 ## Change log (newest first)
 
+### 2026-12-28 — the PASS audit row now records the six axis scores (telemetry only)
+- **What:** `catalyst_rubric_passed` rows store `rubric.axes_scored` as a1..a6 (`null` = axis not scored). Both rubric audit rows (pass and downgrade) now build it with one helper, `ep_detector._rubric_axis_scores`.
+- **Why:** the pass row read an `axes_scored` key the scorer never returns (its scores are `a1_score`..`a6_score`), so it always stored `{}`. The #448 test only checked that the word was present in the source.
+- **Evidence:** prod, read 2026-12-28: 74 of 74 pass rows empty since the row shipped 2026-09-05. The downgrade rows were always right. Old rows are not backfilled: an axis read on passed names starts from the deploy of this fix.
+- **Effect:** telemetry only. No grade, score, threshold, cap, order or trade state changes; `/why` is unchanged (it reads this field from the downgrade row only).
+- **Reversion-flag:** none. **Test:** `tests/test_rubric_pass_axes_recorded.py` runs the real scan and the real scorer and compares the stored scores on both rows.
+
 ### 2026-11-19 — fork B (neutralise the composite's downgrade) BACKTESTED; no change — gate stays 22
 - **What:** measurement only, on his "aligned on backtest". Prereg `docs/analysis/b6_forkB_backtest_prereg_2026-11-19.md` (frozen before the data); result `docs/analysis/b6_forkB_backtest_2026-11-19.md`.
 - **Result:** the downgraded names that would have entered (27 in 12 weeks) total −5.2R, 3 at +3R, all three in one earnings week. Frozen rule: CLOSE, by one trade; a like-for-like comparator reads IN BETWEEN. One re-read at 30 added entries (`b6_gate_inversion_post_rescale`, ~12-07).
