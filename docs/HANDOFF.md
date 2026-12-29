@@ -6,14 +6,17 @@ gets it on `git pull`. It exists because the machine-local context does NOT tran
 
 ---
 
-## 2026-12-29 (Tue, Seoul; PT Mon 12-28) IN PROGRESS — read before the 12-28 close below
+## 2026-12-29 (Tue, Seoul; PT Mon 12-28 to Tue 12-29) CLOSE — 🔴 RESUME HERE. Supersedes older closes below.
+
+- Closed on his "close" ~23:30 KST. Board 13 -> 13 (#736 closed, #806 opened). Nothing waits on him.
+- NEXT: Thu 12-31 KST #801 (CFTC release Wed 12-30 15:30 ET, Apollo's run 17:15 ET = Thu 07:15 KST, plus the workbook score when he sends it); Fri 01-01 #806 and #805; Sat 01-02 #710, chart sheet 5; Sun 01-03 #594 and #800 (only once his 12/31 rows are in); Mon 01-04 repository maintenance (ON HOLD, fresh yes needed). Prod reads need his OK.
 
 - The 12-29 server read is DONE (do not re-run). #736 closed, board 13 -> 12. Results: the PLAN "Tue 12-29 KST" line.
 - Both read-only pulls DONE: the airline name swap is a proven bug (#806, built, board 13); #333's next-year-forecast test read unreadable, next count 01-28.
 - Quarterly news-grade review DONE, nothing changed, re-armed 03-29 (`docs/analysis/catalyst_rubric_quarterly_2026-12-28.md`).
 - DEPLOYED 12-28 21:18-21:24 ET (11:24 KST 12-29): execution && market-agent, prod `8bff49c6`, healthy: #806 (theme names) + the recording fix for passed stocks' fundamentals scores. Nothing undeployed. Reads left, his OK each: #806 on Fri 01-01 morning KST, before 17:00 KST (the third theme night runs Thu 12-31 ~17:00 ET), and after Mon 01-04's theme night (churn row); `rubric_pass_axes_first_rows` = the first three passed stocks each hold a1..a6.
 
-## 2026-12-28 (Mon, Seoul; PT Sun 12-27) CLOSE — 🔴 RESUME HERE. Supersedes older closes below.
+## 2026-12-28 (Mon, Seoul; PT Sun 12-27) CLOSE — (superseded by 12-29 above)
 
 - Board 13 -> 13, no task opened or closed. Prod still `f2e29587`, nothing undeployed (HEAD beyond it is docs only).
 - Weekly review of 12-27 worked through: breakout_v1 shows as held in paper by his ruling (the 12-20 hold is verified); its breakout-stop question was already answered 12-20 (next look: the 01-30 trade review); ranking read not re-run (no new session).
