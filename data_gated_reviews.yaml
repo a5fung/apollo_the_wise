@@ -17059,7 +17059,9 @@ reviews:
       The 2026-12-28 quarterly review found all 74 `catalyst_rubric_passed` rows stored an empty axis set. Fixed in
       `ep_detector._rubric_axis_scores` (deployed with #806). On the first three passed rows after the deploy: does each
       hold six keys a1..a6 under rubric.axes_scored, with at least a1 a number? EXPECT six keys on every row (baseline:
-      {} on 74 of 74), no change in grades or alerts. WOULD-FAIL-IF a row created after the deploy still stores {}.
+      {} on 74 of 74), no change in grades or alerts. WOULD-FAIL-IF a row created after the deploy still stores {},
+      or six keys that are all null (the helper always writes the keys, so read the VALUES). The count below takes every row
+      on purpose: filtering on good values would hide the failure.
       DONE-WHEN three rows read right.
     predicate_sql: |
       SELECT COUNT(*) FROM mi_audit_log
