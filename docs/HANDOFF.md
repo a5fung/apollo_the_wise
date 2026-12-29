@@ -11,7 +11,7 @@ gets it on `git pull`. It exists because the machine-local context does NOT tran
 - The 12-29 server read is DONE (do not re-run). #736 closed, board 13 -> 12. Results: the PLAN "Tue 12-29 KST" line.
 - Both read-only pulls DONE: the airline name swap is a proven bug (#806, built, board 13); #333's next-year-forecast test read unreadable, next count 01-28.
 - Quarterly news-grade review DONE, nothing changed, re-armed 03-29 (`docs/analysis/catalyst_rubric_quarterly_2026-12-28.md`).
-- DEPLOY approved for Tue 12-29 11:17 KST (21:17 ET 12-28), no override: execution && market-agent, carrying #806 (theme names) + the recording fix for passed stocks' fundamentals scores. Delta vs `f2e29587`: theme_engine.py, db.py, system_review.py, ep_detector.py. After it: #806 to `deployed`, verify 12-31 and Mon 01-04.
+- DEPLOYED 12-28 21:18-21:24 ET (11:24 KST 12-29): execution && market-agent, prod `8bff49c6`, healthy: #806 (theme names) + the recording fix for passed stocks' fundamentals scores. Nothing undeployed. Reads left, his OK each: #806 on Thu 12-31 (third theme night) and Mon 01-04 (churn row); `rubric_pass_axes_first_rows` = the first three passed stocks each hold a1..a6.
 
 ## 2026-12-28 (Mon, Seoul; PT Sun 12-27) CLOSE — 🔴 RESUME HERE. Supersedes older closes below.
 
