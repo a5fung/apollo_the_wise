@@ -17049,6 +17049,31 @@ reviews:
       era_scoped: "created_at >= 2026-12-20, the fix's build date; a row with no stop_target_source is the pre-fix code and is itself the finding."
       population_actionable: "each counted row is one backup stop; the action reads exactly that row against its trade."
       instrument_trusted: "The action reads the audit row's detail JSON (stop_price, stop_target_source, trade_id) written in the same try-block as the placement, and the mi_live_orders mirror row inserted with the placed price at site A; both are asserted by tests/test_entry_fill_fallback_stop_anchor_1220.py, and mi_audit_log is the table every other tripwire here reads."
+  - review_id: rubric_pass_axes_first_rows
+    title: "Fundamentals scores of PASSED stocks - the first rows after the 12-28 recording fix hold real scores"
+    status: pending
+    kind: tripwire
+    added_on: 2026-12-28
+    earliest_review_date: 2026-12-29
+    question: |
+      The 2026-12-28 quarterly review found all 74 `catalyst_rubric_passed` rows stored an empty axis set. Fixed in
+      `ep_detector._rubric_axis_scores` (deployed with #806). On the first three passed rows after the deploy: does each
+      hold six keys a1..a6 under rubric.axes_scored, with at least a1 a number? EXPECT six keys on every row (baseline:
+      {} on 74 of 74), no change in grades or alerts. WOULD-FAIL-IF a row created after the deploy still stores {}.
+      DONE-WHEN three rows read right.
+    predicate_sql: |
+      SELECT COUNT(*) FROM mi_audit_log
+       WHERE event_type = 'catalyst_rubric_passed' AND created_at >= '2026-12-29 12:00+00'
+    threshold: 3
+    discriminates_on: ['event_type', 'created_at']
+    can_fire:
+      predicate_runs: "2026-12-28: the same event was read on prod by scripts/probes/_rubric_q4_1229/pull.sql (74 rows); this predicate only moves the start date, first run on the next scripts/operator_asks.py."
+      nonzero_possible: "74 rows since 2026-09-05, about one a session, more in earnings season."
+      lane_live: "Written by the live EP scan each morning an earnings stock passes the fundamentals check."
+      threshold_vs_observed: "threshold 3 vs about one a session; expect it within one to two weeks, sooner once January earnings start."
+      era_scoped: "created_at from the first EP scan after the 12-28 evening deploy (07:00 ET 12-29)."
+      population_actionable: "each counted row is one passed stock whose stored axes are read directly."
+      instrument_trusted: "tests/test_rubric_pass_axes_recorded.py runs the real scan and scorer and fails on the old expression."
   - review_id: prev_close_fill_first_fire_736
     title: "#736 prior-close fill - the first morning it rescues a stock, or the fault gets past it (wakes the closed task)"
     status: pending

@@ -9,7 +9,9 @@ gets it on `git pull`. It exists because the machine-local context does NOT tran
 ## 2026-12-29 (Tue, Seoul; PT Mon 12-28) IN PROGRESS — read before the 12-28 close below
 
 - The 12-29 server read is DONE (do not re-run). #736 closed, board 13 -> 12. Results: the PLAN "Tue 12-29 KST" line.
-- Waiting on his OK, both read-only: `scripts/probes/_verify_1229/airline_names.sql` (why the airline theme's name swaps nightly) and the three `scripts/probes/_333_step0_1130/q_*.sql` (save to NEW output files; stage 1 counts first, `--outcomes` only if 8 durable have settled).
+- Both read-only pulls DONE: the airline name swap is a proven bug (#806, built, board 13); #333's next-year-forecast test read unreadable, next count 01-28.
+- Quarterly news-grade review DONE, nothing changed, re-armed 03-29 (`docs/analysis/catalyst_rubric_quarterly_2026-12-28.md`).
+- DEPLOY approved for Tue 12-29 11:17 KST (21:17 ET 12-28), no override: execution && market-agent, carrying #806 (theme names) + the recording fix for passed stocks' fundamentals scores. Delta vs `f2e29587`: theme_engine.py, db.py, system_review.py, ep_detector.py. After it: #806 to `deployed`, verify 12-31 and Mon 01-04.
 
 ## 2026-12-28 (Mon, Seoul; PT Sun 12-27) CLOSE — 🔴 RESUME HERE. Supersedes older closes below.
 
