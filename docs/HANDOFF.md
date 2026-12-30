@@ -6,7 +6,15 @@ gets it on `git pull`. It exists because the machine-local context does NOT tran
 
 ---
 
-## 2026-12-29 (Tue, Seoul; PT Mon 12-28 to Tue 12-29) CLOSE — 🔴 RESUME HERE. Supersedes older closes below.
+## 2026-12-30 (Wed, Seoul; closed ~01:10 KST Thu 12-31 = 08:10 PT Wed 12-30) CLOSE — 🔴 RESUME HERE. Supersedes older closes below.
+
+- Board 13 -> 13. Prod `8bff49c6`, nothing undeployed. Last night's theme read: #806 night 1 of 3 good; the news-lookup failure was handled as designed.
+- His dashboard (portfolio-app2) main = `1c5c07e`, pushed on his "push then close": every trade reads the sheet's full numbers (rounded CSV as fallback); a sent stop alert can no longer repeat when the read switches between the two. Live page not opened by the session.
+- STILL OWED: "full numbers" seen on the page's own data check line (he looks). If it says "rounded", suspect the 20-second limit first. Then fix the "NOT yet confirmed" note in that repo's CLAUDE.md. The alerts log is only a second check.
+- FIRST, after Thu 12-31 07:25 KST: ONE read-only #801 server read, his OK already given 12-30 for exactly this: `scripts/probes/_verify_1231/cot801.sql` -> `cot801.out` in the same folder. If that file exists it is DONE, do not re-run. #801 also needs his next Shapiro workbook to close.
+- Fri 01-01 (his OK): #806 third theme night, close or re-date before 17:00 KST; #805 skip line + no `api_failure_polygon` rows. Sat 01-02: #710, chart sheet 5. Sun 01-03: #594, and #800 only once his 12/31 rows are in. Mon 01-04: #806 churn row; repository maintenance (ON HOLD, fresh yes needed).
+
+## 2026-12-29 (Tue, Seoul; PT Mon 12-28 to Tue 12-29) CLOSE — (superseded by 12-30 above)
 
 - Closed on his "close" ~23:30 KST. Board 13 -> 13 (#736 closed, #806 opened). Nothing waits on him.
 - NEXT: Thu 12-31 KST #801 (CFTC release Wed 12-30 15:30 ET, Apollo's run 17:15 ET = Thu 07:15 KST, plus the workbook score when he sends it); Fri 01-01 #806 and #805; Sat 01-02 #710, chart sheet 5; Sun 01-03 #594 and #800 (only once his 12/31 rows are in); Mon 01-04 repository maintenance (ON HOLD, fresh yes needed). Prod reads need his OK.
