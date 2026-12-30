@@ -1,0 +1,167 @@
+SET
+== A1 news-provider failures since the 12-28 deploy
+id|et|event_type|summary|detail
+117626|2026-12-29 17:02:57.443876|api_failure_perplexity|PERPLEXITY API FAILURE class=http_4xx HTTP 429 tg=1 — news search|Client error '429 Too Many Requests' for url 'https://api.perplexity.ai/v1/agent'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429 | body={"error":{"message":"Request rate limit exceeded, please try again later.","type":"request_rate_limit_exceeded","code":429
+(1 row)
+== A2 stage caps for a poor description, with the distance to the nearest failure (fails if under 100 ms)
+et|summary|ms_to_failure
+2026-12-29 17:02:56.112699|Theme 'Major U.S. Passenger Airlines Laggard Cohort': capped Accelerating → Nascent (no_member_ticker_mentioned)|1331
+(1 row)
+== A3 live themes whose description is unchanged from the night before (the outage path keeps the old one), stage before and after
+name|stage_1228|stage_1229|score_1228|score_1229|len
+Agency Mortgage REITs|Fading|Fading|22.446080000000006|17.956864000000007|311
+AI Compute Silicon: GPUs, Wafer-Scale & Semiconductor Materials|Fading|Fading|68.6|54.879999999999995|351
+AI Data Center Colocation & Onsite Power Supply|Nascent|Nascent|75.7|71|388
+AI Datacenter Optical & Networking Interconnect|Nascent|Nascent|78.4|75.8|331
+AI-Driven Cloud Infrastructure: Storage, Compute & Database Platforms|Nascent|Nascent|68.8|67.2|409
+AI-Driven Diagnostics & Imaging Re-Rating|Mainstream|Mainstream|71.2|70.6|378
+AI-native software platform adoption|Mainstream|Mainstream|77.3|71.2|271
+AI-Powered Enterprise Analytics & Intelligent Workflow SaaS|Fading|Fading|69.5|66.5|342
+Air Filtration & Pollution Control Equipment|Nascent|Nascent|75.9|73.7|499
+Airline & Leisure Air Travel Rebound|Nascent|Nascent|74.4|74.4|257
+Alternative Asset Managers (Private Equity & Credit)|Fading|Accelerating|68.2|65.3|391
+Analog & Power Management Semiconductors Cycle Recovery|Mainstream|Mainstream|72.5|70.2|373
+Auto Dealership Groups (Franchised New & Used Vehicle Retail)|Mainstream|Mainstream|68.8|69.7|384
+Behavioral Health & Transplant/MSK Care Delivery Re-Rating|Mainstream|Mainstream|74.5|75|339
+BNPL, Cross-Border Payments & Travel/Expense Fintech Software|Mainstream|Mainstream|77.1|77.8|374
+broad cybersecurity rally|Nascent|Fading|78.8|79.6|237
+Building Products & HVAC/Industrial Motion Rotation|Mainstream|Fading|74.8|68.1|263
+Cable & Broadband Telecom Operators|Nascent|Nascent|78.2|77.2|342
+Cement, Aggregates & Heavy Construction Materials|Mainstream|Mainstream|73.1|74.5|401
+Clinical-Stage Biotech Pipeline Breakouts (Retinal, Metabolic, Rare Disease & GI Peptides)|Mainstream|Mainstream|75|74.1|361
+Clinical-Stage Dermatology & Skin Immunology Biotech|Mainstream|Mainstream|78.9|78.9|375
+Cloud Application Software Rotation (Oversold Turning Up)|Fading|Fading|71.6|71.4|251
+Cloud Communications, Telecom Software & Payments/FinOps Platforms|Nascent|Nascent|76.4|76.2|340
+Commercial Real Estate & Property Data/Services Platforms|Nascent|Nascent|65|64.2|268
+Companion Animal Healthcare: Diagnostics & Pet Insurance|Mainstream|Fading|72.3|57.84|427
+Construction Equipment Rental & Building Products Cyclical Turn|Mainstream|Mainstream|71.8|62.6|310
+Contract Research & Drug Development Services|Nascent|Nascent|72.9|73.7|291
+Cruise Lines & Leisure Travel Rebound|Fading|Fading|68.3|64.9|328
+Customer Engagement & Marketing/CX SaaS Platforms|Mainstream|Mainstream|72.6|70.2|399
+Data Analytics, Verification & Compliance Information Services|Nascent|Nascent|72.4|71.6|313
+Data Storage & Memory Hardware Turnaround|Mainstream|Mainstream|73.7|73.1|340
+Defense Prime Contractors & Missile/Space Systems|Nascent|Nascent|70.6|71.9|259
+Detroit Auto OEMs & Connected Car Electronics|Accelerating|Accelerating|72.2|74.1|345
+DevOps, Observability & Data Management Infrastructure Software|Nascent|Nascent|74.5|76.5|429
+Digital Media, Gaming & Auto Advertising Platforms|Mainstream|Mainstream|79.2|78.9|381
+Discount & Warehouse Club Retailers|Nascent|Nascent|73.5|73.9|349
+E-Commerce Enablement & Merchant Services Platforms|Mainstream|Mainstream|70.3|75|322
+Electric Vehicle Makers & Charging Networks|Nascent|Nascent|71.5|72.7|334
+Electronics Manufacturing & IT Hardware Distribution Supply Chain|Mainstream|Mainstream|74.6|75|423
+Electronics Manufacturing Services & IT Systems Distribution|Mainstream|Mainstream|72.6|69.4|312
+Energy Supply Disruption: Middle East Geopolitical Risk|Nascent|Nascent|58.5|62.7|309
+Enterprise HR & Workforce Management SaaS|Fading|Fading|53.04|42.432|309
+Ethernet Switching & Network Infrastructure Equipment|Nascent|Nascent|79.4|79.3|349
+Exchange, Options Trading & Alternative Consumer Credit Financials|Mainstream|Mainstream|71.1|71.2|356
+Fintech & Digital Payments Re-rating on Fed Easing|Mainstream|Mainstream|68|69.9|340
+For-Profit Technical & Career Education Providers|Mainstream|Mainstream|78.3|79.1|375
+Frozen & Ice Cream Packaged Food Manufacturers|Mainstream|Mainstream|66.7|66.7|273
+Full-Service Casual Dining Restaurant Operators|Mainstream|Mainstream|71.4|70.3|363
+Global Hotel Franchisors & Operators|Fading|Fading|61.3|60.9|302
+Gold & Silver Royalty and Streaming Companies|Fading|Fading|50.72|40.576|329
+Government IT & Public-Sector Services Contractors|Mainstream|Mainstream|69.4|67.1|324
+Home Improvement Retail & Residential Repair/Remodel Products|Fading|Fading|65.4|63.2|310
+Hospital & Behavioral Health Facility Procedure Volume Recovery|Nascent|Nascent|77.2|78|309
+Household & Personal Care Staples Defensive Rotation|Mainstream|Mainstream|63.7|62.5|250
+Housing-Cycle Rate-Relief Rebound (Builders, Lenders & Home Services)|Mainstream|Mainstream|70.2|70.5|358
+India Private & Retail Banking ADRs|Mainstream|Mainstream|72.3|71|265
+Industrial Flow Control, Pumps & Fluid Power Machinery|Mainstream|Mainstream|70.7|71.4|351
+Industrial Motion Control, Welding & Food Equipment Machinery|Nascent|Nascent|75.1|72.4|249
+Industrial Warehouse & Logistics REITs|Accelerating|Accelerating|68.5|67.5|366
+Infrastructure Engineering, Construction & Project Management|Mainstream|Mainstream|75.2|74.7|340
+Insurance Brokerage & Employee Benefits Advisory|Mainstream|Mainstream|65|67.2|281
+International Wireless & Telecom Operators|Mainstream|Mainstream|72.9|73.1|386
+IT Consulting & Business Process Outsourcing Services|Fading|Fading|73.4|72.5|329
+Jet Engine Materials, Components & Aftermarket|Nascent|Nascent|76.6|74.8|344
+Junior Critical Minerals Miners & Developers (Rare Earth, Tungsten, Lithium, Seabed Metals)|Nascent|Nascent|58.1|54.9|332
+Leisure, Hospitality & Travel Cyclical Recovery|Nascent|Nascent|69.9|72.7|314
+Life Insurance & Annuity Reinsurers (Laggard Rate-Sensitive Cohort)|Fading|Fading|22.016000000000002|17.612800000000004|344
+Life Insurance, Annuity & Retirement Services Rotation|Nascent|Fading|43.375|34.7|393
+Life Science Tools & Analytical Instruments|Nascent|Nascent|72.2|71.5|405
+Live Entertainment, Cinema & Sports Franchise Operators|Mainstream|Mainstream|74.8|73.6|426
+Lodging & Hotel REITs|Fading|Fading|38.400000000000006|30.720000000000006|368
+Management & Business Process Consulting Services|Nascent|Nascent|73.2|72.5|326
+Manhattan & Major-Market Office REITs|Nascent|Nascent|68.1|67.4|302
+Medical Device Mean-Reversion & Rotation Recovery|Mainstream|Mainstream|68.5|69.1|366
+Natural/Organic Food Distribution & Warehouse Club Grocery (Intl)|Mainstream|Mainstream|74.6|71.6|314
+Network Security & Zero-Trust Edge|Mainstream|Mainstream|78.6|78.6|300
+Non-Alcoholic Beverage Brands & Bottlers|Fading|Fading|67.4|66|302
+Nuclear, Clean Baseload & Advanced Battery Power|Nascent|Nascent|76|75.6|436
+Oil & Gas Midstream Pipeline & LNG Rotation|Mainstream|Mainstream|70.2|70.5|353
+Online Consumer Marketplaces & Performance Marketing Platforms|Mainstream|Mainstream|72.4|66.4|359
+Orthopedic & Spinal Surgery Devices|Mainstream|Mainstream|69.3|67.9|331
+Packaged Food & Protein Processors Defensive Rotation|Mainstream|Mainstream|70.7|72.5|303
+Personal Lines P&C Insurers|Mainstream|Mainstream|68.7|70.2|429
+Physical AI: Humanoid Robots, LiDAR & Autonomy Sensing|Mainstream|Mainstream|77.7|77.6|452
+Post-Acute & Home-Based Healthcare Services|Mainstream|Mainstream|73.7|73.7|455
+Product Tanker Shipping|Mainstream|Mainstream|70.3|74.2|275
+Programmatic & Mobile Ad-Tech Platforms|Mainstream|Mainstream|79.5|79.3|359
+Rare Disease & Gene Therapy Commercial-Stage Biotech Momentum|Mainstream|Fading|68.8|68.6|337
+Regulated Electric Utilities Defensive Rotation|Nascent|Nascent|61.6|62.9|303
+Regulated Water Utilities Defensive Rotation|Nascent|Fading|65.2|52.160000000000004|387
+Residential Apartment & Single-Family Rental REITs|Mainstream|Mainstream|68|67.9|314
+Residential Outdoor Living Specialty Distribution (Pool & Landscape Supply)|Fading|Fading|38.976|31.1808|275
+Retail Shopping Center & Mall REITs|Mainstream|Mainstream|66.4|66.1|333
+RF, Photonics & Network Test Components for AI/Optical Buildout|Mainstream|Mainstream|71|66|342
+Security & Public Safety Systems (Home Security, Cameras, Body Armor)|Mainstream|Mainstream|69.3|68.7|462
+Self-Storage REIT Re-Rating|Mainstream|Mainstream|65.8|66.9|302
+Semiconductor Packaging, Memory Interface & Connectivity Chips|Fading|Fading|70.3|62.5|390
+Senior Housing & Skilled Nursing Healthcare REITs|Mainstream|Mainstream|73.1|73.8|392
+Senior Large-Cap Gold Producers|Nascent|Fading|18.98|15.184000000000001|308
+Silver-Leveraged Precious Metals Miners|Nascent|Fading|7.74|6.192|296
+Space Launch, Satellites & Space-Based Intelligence|Nascent|Nascent|76.3|76.3|362
+Specialty E&S Commercial P&C Underwriters|Nascent|Nascent|73.8|74.8|265
+Steel Producers & Flat-Rolled Steel Processors|Accelerating|Accelerating|68.7|72.8|289
+Theme Parks, Casino Gaming & Timeshare Leisure Venue Operators|Mainstream|Mainstream|69|71.5|377
+Unmanned Systems & Aerospace/Defense Electronics Suppliers|Mainstream|Mainstream|74.6|73.1|326
+US Critical Minerals & Rare Earth Supply Security|Nascent|Nascent|62.9|59.8|375
+Vertical Software for Field Services, Restaurants & Retail Operations|Fading|Fading|38.016000000000005|30.412800000000004|397
+Waste Collection & Environmental Remediation Services|Mainstream|Mainstream|65.5|69|311
+Wealth Management & Retail Brokerage Platforms|Fading|Fading|37.056000000000004|29.644800000000004|333
+Wearable & Implantable Chronic-Condition Monitoring/Delivery Devices|Mainstream|Mainstream|72.2|71.5|343
+Wireless Telecom Carriers Late Rotation (US & Indonesia)|Accelerating|Accelerating|73.4|73.4|282
+(111 rows)
+== A4 EP scans that lost the news provider
+et|summary
+(0 rows)
+== B1 any theme holding the airlines, 12-23 on
+theme_date|name|stage|days_active|tickers|parent_theme
+2026-12-23|U.S. Passenger Airlines Correlated Rebound|Fading|5|{UAL,AAL,ALK,DAL}|
+2026-12-24|Major U.S. Passenger Airlines Laggard Cohort|Fading|5|{AAL,ALK,DAL,UAL}|
+2026-12-24|U.S. Passenger Airlines Correlated Rebound|Retired|6|{}|Major U.S. Passenger Airlines Laggard Cohort
+2026-12-28|Major US Passenger Airlines|Nascent|8|{DAL,AAL,ALK,UAL}|
+2026-12-29|Major US Passenger Airlines|Retired|9|{}|Major U.S. Passenger Airlines Laggard Cohort
+2026-12-29|Major U.S. Passenger Airlines Laggard Cohort|Nascent|6|{UAL,DAL,ALK,AAL}|
+(6 rows)
+== B2 renames, load state, churn since 12-28
+et|event_type|summary|detail
+2026-12-28 17:01:58.933876|theme_load_state|theme_load_state n=133 stages={'Fading': 31, 'Nascent': 28, 'Mainstream': 68, 'Accelerating': 6} dates=2|today=2026-12-28
+stages={'Fading': 31, 'Nascent': 28, 'Mainstream': 68, 'Accelerating': 6}
+date_counts={'2026-12-24': 132, '2026-12-25': 1}
+2026-12-28 17:09:42.182642|theme_renamed_for_continuity|1 theme(s) renamed to prior canonical names|'Major U.S. Passenger Airlines Laggard Cohort' → 'Major US Passenger Airlines' (canonical from 2026-12-15)
+2026-12-28 17:10:07.282291|theme_constituent_churn|661 high-churn (theme,ticker) pair(s) in last 10d — sample: DX↔Agency Mortgage REIT(2), NLY↔Agency Mortgage REIT(2), AMD↔AI Compute Silicon: (2), CBRS↔AI Compute Silicon: (2), ENTG↔AI Compute Silicon: (2)|Agency Mortgage REITs | DX | reentries=2
+Agency Mortgage REITs | NLY | reentries=2
+AI Compute Silicon: GPUs, Wafer-Scale & Semiconductor Materials | AMD | reentries=2
+AI Compute Silicon: GPUs, Wafer-Scale & Semiconductor Materials | CBRS | reentries=2
+AI Compu
+2026-12-29 17:02:47.470792|theme_load_state|theme_load_state n=130 stages={'Fading': 33, 'Nascent': 36, 'Mainstream': 56, 'Accelerating': 5} dates=2 DUPS_AT_LOAD=1|today=2026-12-29
+stages={'Fading': 33, 'Nascent': 36, 'Mainstream': 56, 'Accelerating': 5}
+date_counts={'2026-12-28': 129, '2026-12-24': 1}
+DUPLICATE TICKER SETS at load (cross-run survivors):
+  tickers=['AAL', 'ALK', 'DAL', 'UAL'] themes=['Major US Passenger 
+2026-12-29 17:08:30.104106|theme_constituent_churn|5 high-churn (theme,ticker) pair(s) in last 10d — sample: ATR↔Consumer Packaging: (2), AAL↔Major U.S. Passenger(2), ALK↔Major U.S. Passenger(2), DAL↔Major U.S. Passenger(2), UAL↔Major U.S. Passenger(2)|Consumer Packaging: Beverage Cans & Dispensing Systems | ATR | reentries=2
+Major U.S. Passenger Airlines Laggard Cohort | AAL | reentries=2
+Major U.S. Passenger Airlines Laggard Cohort | ALK | reentries=2
+Major U.S. Passenger Airlines Laggard Cohort | DAL | re
+(5 rows)
+== B3 themes per night (expected 130-160 not retired)
+theme_date|live|retired
+2026-12-21|142|17
+2026-12-22|131|18
+2026-12-23|129|5
+2026-12-24|132|4
+2026-12-25|1|0
+2026-12-28|129|10
+2026-12-29|134|6
+(7 rows)

@@ -16660,6 +16660,14 @@ reviews:
       news_score 15 (theme_news_api_err true), KEEPS its prior description and keeps its stage; (3) #680's true branch:
       ep_corpus_missing_news_provider shows one row per affected ticker for any EP scan inside the failure window.
       WOULD-FAIL-IF: a cap lands inside 100 ms of the failure row, or the theme loses its stage or description.
+    resolution_2026_12_30: >-
+      READ 2026-12-30 KST, DONE (his "yes"; scripts/probes/_verify_1230/night1229.sql + .out, server log). The first
+      failure since the 09-21 fix: one 429 rate limit, Tue 12-29 17:02:57 ET, after both attempts, hitting ONE theme,
+      'Semiconductor Packaging, Memory Interface & Connectivity Chips'. (1) PASS: the only
+      theme_low_quality_description row of the night is another theme's, 1,331 ms earlier. (2) PASS: that theme kept
+      its description and its stage (Fading before and after), score 70.3 -> 62.5; the neutral 15 itself is not stored,
+      read from the code path that prints the log line. (3) NOT TESTABLE HERE: no EP scan runs at 17:00-20:00 ET, so
+      #680's row can never appear in this window; it has its own tripwire now, perplexity_outage_ep_scan_680.
     predicate_sql: |
       -- Perplexity failures inside the nightly theme window (nightly_data_pull starts 17:00 ET; the 09-04
       -- failures landed 17:01 ET). 8 rows ever (09-04 .. 09-21), 0 since the 09-21 deploy.
@@ -16668,10 +16676,9 @@ reviews:
          AND EXTRACT(ISODOW FROM created_at AT TIME ZONE 'America/New_York') BETWEEN 1 AND 5
          AND (created_at AT TIME ZONE 'America/New_York')::time BETWEEN TIME '17:00' AND TIME '20:00'
     threshold: 1
-    zero_verdict: "2026-10-17 WAITING — a tripwire born 10-17: 8 api_failure_perplexity rows ever (09-04 .. 09-21), 0 since the 09-21 12:02 ET deploy, so the row shape is real; it fires on the first failure inside a weekday 17:00-20:00 ET theme window."
     discriminates_on: [mi_audit_log.event_type, mi_audit_log.created_at]
     earliest_review_date: 2026-10-17
-    status: pending
+    status: done
     kind: tripwire
     added_on: 2026-10-17
     can_fire:
@@ -16697,6 +16704,35 @@ reviews:
         The action reads the failure row's own timestamp and the theme run's rows written in the same window
         (theme_low_quality_description, theme_news_api_err, the theme's stage and description), all in mi_audit_log
         and mi_themes, written by the same nightly job.
+  - review_id: perplexity_outage_ep_scan_680
+    title: "#680 - the first news-provider failure inside a morning EP scan leaves its record"
+    question: >-
+      #680 (closed 2026-09-22) records `ep_corpus_missing_news_provider` for each stock graded without its news leg.
+      Its real branch was handed to perplexity_outage_theme_window_679, whose 17:00-20:00 ET window holds no EP scan, so
+      it could never be read there (found 2026-12-30). On the first Perplexity failure during a morning scan: does one
+      such row exist per affected stock, with that stock's grade formed and no scan error? WOULD-FAIL-IF: a failure row
+      in the window with no ep_corpus_missing_news_provider row beside it. DONE-WHEN one such morning is read.
+    predicate_sql: |
+      -- counts the FAILURES, not the records: counting the records would hide a missing one
+      SELECT count(*) FROM mi_audit_log
+       WHERE event_type = 'api_failure_perplexity' AND created_at >= DATE '2026-12-30'
+         AND EXTRACT(ISODOW FROM created_at AT TIME ZONE 'America/New_York') BETWEEN 1 AND 5
+         AND (created_at AT TIME ZONE 'America/New_York')::time BETWEEN TIME '07:00' AND TIME '10:00'
+    threshold: 1
+    zero_verdict: "2026-12-30 WAITING — a tripwire born today: the last failure in this window was 2026-09-21 09:40 ET, before the recording was closed out."
+    discriminates_on: [mi_audit_log.event_type, mi_audit_log.created_at]
+    earliest_review_date: 2026-12-30
+    status: pending
+    kind: tripwire
+    added_on: 2026-12-29
+    can_fire:
+      predicate_runs: "Same event and columns as the review above, whose predicate read 1 on prod 2026-12-29; only the window and date differ. First run on the next scripts/operator_asks.py."
+      nonzero_possible: "2026-09-21 09:40 ET was such a failure (13:40 UTC), and the provider rate-limited us again on 2026-12-29."
+      lane_live: "The live EP scan asks Perplexity for each shortlisted stock every weekday morning."
+      threshold_vs_observed: "Threshold 1 (a tripwire); 9 failures ever, at least one inside this window, so it may stay quiet for months."
+      era_scoped: "From 2026-12-30, after the recording shipped (2026-09-21/22)."
+      population_actionable: "Counts exactly the morning failures whose records the action checks."
+      instrument_trusted: "Failure rows and records are both in mi_audit_log, written by different functions, so one can be missing without the other."
   - review_id: flag_mna_screen_first_fire_598
     title: "#598 — the flag board's buyout screen has blocked a name for the first time since its 10-03 rebuild"
     question: >-
