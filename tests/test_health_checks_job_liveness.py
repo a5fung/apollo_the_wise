@@ -365,3 +365,57 @@ async def test_clean_run_no_telegram_audit_only(_captured_telegram, _captured_au
     assert _captured_telegram == []
     assert any(e[0] == "health_job_liveness_clean" for e in _captured_audit)
     assert summary["jobs_checked"] == 2
+
+
+# ── The ep_scan registry row: watch the scan log, not the alerts (2026-12-30) ────────────────
+
+
+def _ep_scan_conn(scan_counts: dict) -> _FakeConn:
+    """Runs the REAL `_JOB_OUTPUT_CHECKS` ep_scan row. No alert rows on any of the three sessions."""
+    table = next(c[2] for c in health_checks._JOB_OUTPUT_CHECKS if c[0] == "ep_scan")
+    dates = ["2026-12-30", "2026-12-29", "2026-12-28"]
+    counts = scan_counts if table == "mi_ep_scan_log" else {}
+    return _FakeConn(jobs={"ep_scan": (dates, counts)}, table_for_job={"ep_scan": table})
+
+
+def _only_ep_scan(monkeypatch):
+    monkeypatch.setattr(health_checks, "_JOB_OUTPUT_CHECKS",
+                        [c for c in health_checks._JOB_OUTPUT_CHECKS if c[0] == "ep_scan"])
+
+
+@pytest.mark.asyncio
+async def test_three_sessions_without_an_alert_but_with_scan_rows_is_silent(
+        _captured_telegram, _captured_audit, monkeypatch):
+    _only_ep_scan(monkeypatch)
+    conn = _ep_scan_conn({"2026-12-30": 2800, "2026-12-29": 2900, "2026-12-28": 2850})
+    summary = await run_job_liveness_sweep(conn)
+    assert summary["jobs_checked"] == 1 and summary["flags"] == []
+    assert _captured_telegram == []
+
+
+@pytest.mark.asyncio
+async def test_one_trading_day_with_no_scan_rows_pages(
+        _captured_telegram, _captured_audit, monkeypatch):
+    _only_ep_scan(monkeypatch)
+    conn = _ep_scan_conn({"2026-12-29": 2900, "2026-12-28": 2850})
+    summary = await run_job_liveness_sweep(conn)
+    assert [(f["table"], f["empty_runs"]) for f in summary["flags"]] == [("mi_ep_scan_log", 1)]
+    assert "mi_ep_scan_log" in _captured_telegram[0]
+
+
+@pytest.mark.asyncio
+async def test_a_flag_left_open_by_the_old_alerts_row_is_closed_without_a_note(
+        _captured_telegram, _captured_audit, monkeypatch):
+    """Otherwise the re-check finds no config for the old key, keeps it open and nags for good."""
+    _only_ep_scan(monkeypatch)
+    executed = []
+
+    class _Conn(_FakeConn):
+        async def execute(self, sql, *args):
+            executed.append((sql, args))
+
+    base = _ep_scan_conn({"2026-12-30": 2800})
+    await run_job_liveness_sweep(_Conn(base._jobs, base._table_for_job))
+    closing = [a for s, a in executed if "SET status = 'resolved'" in s]
+    assert closing == [(["ep_scan:mi_ep_alerts"],)]
+    assert _captured_telegram == []
