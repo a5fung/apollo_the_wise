@@ -362,17 +362,17 @@ async def test_job_produced_nothing_page_goes_out_as_html(monkeypatch):
     `run_job_liveness_sweep` — the bare `(ep_scan)` job id between two code spans 400s v1."""
     from tests.test_health_checks_job_liveness import _FakeConn
     monkeypatch.setattr(hc, "_JOB_OUTPUT_CHECKS",
-                        [("ep_scan", "EP detector alerts", "mi_ep_alerts", "alert_date", 1, 1)])
+                        [("ep_scan", "EP scan log", "mi_ep_scan_log", "scan_date", 1, 1)])
     monkeypatch.setattr(hc, "log_audit_event", AsyncMock())
     tg = AsyncMock(return_value=True)
     monkeypatch.setattr(briefing, "send_telegram_message", tg)
     conn = _FakeConn(jobs={"ep_scan": (["2026-09-11", "2026-09-10", "2026-09-09"],
                                        {"2026-09-11": 0, "2026-09-10": 4, "2026-09-09": 3})},
-                     table_for_job={"ep_scan": "mi_ep_alerts"})
+                     table_for_job={"ep_scan": "mi_ep_scan_log"})
     summary = await hc.run_job_liveness_sweep(conn)
     assert [f["job_id"] for f in summary["flags"]] == ["ep_scan"]
     text = _sent_html(tg)
-    assert "JOB PRODUCED NOTHING" in text and "<code>mi_ep_alerts</code>" in text and "(ep_scan)" in text
+    assert "JOB PRODUCED NOTHING" in text and "<code>mi_ep_scan_log</code>" in text and "(ep_scan)" in text
 
 
 @pytest.mark.asyncio

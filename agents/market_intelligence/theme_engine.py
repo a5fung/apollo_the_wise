@@ -2873,6 +2873,7 @@ async def promote_shadow_themes(today, changelog: list[dict] | None = None) -> i
         n_gated_out = 0
         new_grads = []  # genuinely-NEW shadow→live crossings (no prior live row); re-promotions stay silent
         written = []    # themes actually upserted — the ecosystem mapper's input
+        attempted = []  # names that reached the write (neither held at the gate nor at the floor)
         for t in themes:
             members = t["tickers"]
             _vals = [_rs_by_tk[tk] for tk in members if tk in _rs_by_tk]
@@ -2945,6 +2946,7 @@ async def promote_shadow_themes(today, changelog: list[dict] | None = None) -> i
                 prior_theme_date=_prior_desc.get("theme_date") if _prior_desc else None,
                 prior_stage=_prior_desc.get("stage") if _prior_desc else None, today=today)
             t["description"] = desc   # keep the ecosystem mapper's input (below) consistent
+            attempted.append(t["name"])
             wrote = await _upsert_promoted_theme(
                 conn, t["name"], members, desc, desc, today,
                 rs_avg=rs_avg, prior_days_active=prior_days_active,
@@ -2955,12 +2957,32 @@ async def promote_shadow_themes(today, changelog: list[dict] | None = None) -> i
                 written.append(t)
                 if prior is None:          # first crossing into live under this name
                     new_grads.append(t["name"])
+        # "Wrote 0" is not "lost" (2026-12-30 false page): the upsert returns False when the name
+        # already has its own row for tonight (the ON CONFLICT guard). So before the zero-write
+        # alarm, READ the table. Only on that path — the normal night makes no extra query.
+        missing: list[str] = []   # reached the write, yet no row of any source / stage for tonight
+        n_already = 0             # reached the write, and tonight's row is there
+        table_unread = False
+        if n == 0 and attempted:
+            names = list(dict.fromkeys(attempted))
+            try:
+                have = {r["name"] for r in await conn.fetch(
+                    "SELECT name FROM mi_themes WHERE theme_date=$1 AND name=ANY($2)",
+                    today, names)}
+                missing = [nm for nm in names if nm not in have]
+                n_already = len(names) - len(missing)
+            except Exception as e:
+                logger.warning("[promote] could not read tonight's mi_themes rows to check a "
+                               "zero-write run - paging: %s", e)
+                table_unread = True
+                missing = names   # unverified: page them, worded as unchecked
         await log_audit_event(
             "shadow_themes_promoted",
             summary=f"Graduated {n} shadow cohort(s) into live mi_themes ({len(new_grads)} new)"
                     + (f" — {n_gated_out} held at the birth gate" if n_gated_out else "")
                     + (f" — {n_guard_held} held under the member floor after a cooldown/exclusion strip"
-                       if n_guard_held else ""),
+                       if n_guard_held else "")
+                    + (f" — {n_already} already had their own row tonight" if n_already else ""),
             detail=f"promoted={[t['name'] for t in themes]} new={new_grads}"
                    + (f" gated={[o['name'] for o in _gate_outcomes if o['outcome'] != 'birth']}"
                       if n_gated_out else ""))
@@ -2972,20 +2994,22 @@ async def promote_shadow_themes(today, changelog: list[dict] | None = None) -> i
     # loop. SILENT-FAILURE (cohorts qualified but 0 written) -> alert, never a silent degrade.
     # SUCCESS -> a one-line operator confirm so "it fired" is visible (silent success is invisible).
     from agents.market_intelligence.briefing import send_telegram_message
-    # Gate-held cohorts are a DELIBERATE hold, not a silent failure — subtract
-    # them before the zero-writes alarm (n_gated_out is always 0 in modes
-    # 'off' AND 'observe', so both conditions are byte-identical to today; in
-    # 'dedup_only' it counts first-crossing `join` verdicts only). Same for the cohorts
-    # #491 U2 held under the member floor (n_guard_held is 0 whenever no member was under a
-    # cooldown / exclusion — byte-identical then).
-    if len(cohorts) - n_gated_out - n_guard_held > 0 and n == 0:
+    # The alarm is a cohort that is LOST: not held on purpose (birth gate / #491 U2 member floor —
+    # those never reach `attempted`) and with no row for tonight (`missing`, read above). A run that
+    # wrote nothing because every name already has its row is silent; a failed read still pages.
+    if missing:
         await log_audit_event(
             "shadow_promotion_silent_failure",
             summary=f"{len(cohorts)} shadow cohort(s) qualified but 0 graduated",
-            detail=f"qualified={[c['name'] for c in cohorts]}")
+            detail=f"qualified={[c['name'] for c in cohorts]} "
+                   + (f"unchecked={missing}" if table_unread else f"missing={missing}"))
+        named = ", ".join(missing[:6]) + (f" +{len(missing) - 6} more" if len(missing) > 6 else "")
+        problem = (f"could not read the theme table to check that {len(missing)} cohort(s) are there"
+                   if table_unread else
+                   f"{len(missing)} cohort(s) have no theme row for tonight")
         await send_telegram_message(
-            f"⚠️ Theme graduation RAN but wrote 0 rows despite {len(cohorts)} qualifying "
-            f"cohort(s) — check the shadow_promotion_silent_failure audit.")
+            f"⚠️ Theme graduation RAN but wrote 0 rows, and {problem}: {named}. "
+            f"Check the shadow_promotion_silent_failure audit.")
     elif new_grads:
         # Noise fix (operator 7/7): ping ONLY on a genuine NEW shadow→live crossing, and NAME it.
         # Re-promotions of already-live cohorts are steady-state maintenance (still logged in the

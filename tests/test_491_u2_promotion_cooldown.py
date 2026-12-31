@@ -43,7 +43,8 @@ def _wire(monkeypatch, cands, *, cooldowns=(), exclusions=None, execute="INSERT 
     """The real `promote_shadow_themes` over a mocked pool: three conn.fetch calls (prior rows, prior
     description rows, RS rows), the cooldown + exclusion readers pinned to `cooldowns` / `exclusions`."""
     pool, conn = make_mock_pool()
-    conn.fetch = AsyncMock(side_effect=[[], [], []])
+    # the 4th is the zero-write table check (tonight's rows by name): empty = nothing is there
+    conn.fetch = AsyncMock(side_effect=[[], [], [], []])
     conn.execute = AsyncMock(return_value=execute)
     monkeypatch.setattr(te, "get_pool", AsyncMock(return_value=pool))
     monkeypatch.setattr(te, "_canonicalize_theme_names",

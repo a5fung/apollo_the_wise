@@ -364,7 +364,7 @@ async def run_null_rate_sweep(conn=None) -> dict[str, Any]:
 #     `min_expected_rows`. A run-date "produced nothing" when its new-row count < min_expected_rows.
 #   - CADENCE (the legit-quiet distinction): always-on tables (the nightly data spine — `mi_themes`,
 #     RS/closes) MUST be non-empty every run → K=1 (a single empty run = broken). Legitimately-quiet
-#     tables (EP alerts on a slow day, theme-synthesis proposing 0-3 cohorts) are empty some days by
+#     tables (theme-synthesis proposing 0-3 cohorts) are empty some days by
 #     DESIGN → K=3: flag only after K CONSECUTIVE empty run-dates (a structural break, not one quiet
 #     day). This is the direct analog of increment 1's ≥95%-baseline gate: it's what separates
 #     STRUCTURALLY-BROKEN from legitimately-quiet so the guard fires on the former only.
@@ -390,9 +390,12 @@ _JOB_OUTPUT_CHECKS: list[tuple[str, str, str, str, int, int]] = [
     # writes mi_theme_candidates_shadow; 0 for a single run is legit, 0 for 3 runs = structural break.
     ("theme_synthesis", "theme synthesis (RS-slope cohorts)",
      "mi_theme_candidates_shadow", "run_date", 1, 3),
-    # ep_scan: "No alert for zero EPs (normal)" (ep_scan_watchdog) — EP HIGHs are a rare event, 0/day
-    # is common; only a multi-day drought signals the detector silently dying (#173 shadow-death class).
-    ("ep_scan", "EP detector alerts", "mi_ep_alerts", "alert_date", 1, 3),
+    # ep_scan: watch the SCAN LOG, not the alerts. A quiet market is not a fault: no EP alert for days
+    # is normal (the old mi_ep_alerts row paged 11-30 … 12-30 on healthy scans), while a working scan
+    # logs thousands of names every trading day — so one empty day is a real break (K=1).
+    # A lost ALERT insert is paged elsewhere: it raises out of run_ep_scan → "EP SCAN DOWN"
+    # (`ep_scan_failed`, scheduler._ep_scan_job).
+    ("ep_scan", "EP scan log", "mi_ep_scan_log", "scan_date", 1, 1),
     # 9m_ep_scan REMOVED 2026-09-14 — it could only ever fire FALSELY. The 9M lane is deprecated
     # (mi_strategies: phase='deprecated', enabled=f) and `_9m_scan_job` early-returns on
     # `should_run("9m_day2")` with "deprecated lane — no scan, no rows, no page". So the job
@@ -403,6 +406,11 @@ _JOB_OUTPUT_CHECKS: list[tuple[str, str, str, str, int, int]] = [
     # it is a scheduled false alarm — and every one of those spends the credibility of the ones
     # that are real. Nothing about 9M itself changed: it was already gone.
 ]
+
+# Keys of rows removed or repointed above. A flag left open under one has no config to re-check, so
+# `_recheck_job_liveness_flag` would keep it open and nag "STILL BROKEN" for good. The sweep closes
+# them without a "recovered" note (nothing recovered; the check changed).
+_RETIRED_JOB_CHECK_KEYS: tuple[str, ...] = ("ep_scan:mi_ep_alerts",)
 
 # NOTE on scope (judgment call, documented per advisor): mi_stock_scores / mi_daily_closes are
 # DELIBERATELY EXCLUDED here. nightly_data_pull already declares expected_min_rows=3500 → audit_wrap
@@ -629,6 +637,14 @@ async def run_job_liveness_sweep(conn=None) -> dict[str, Any]:
 
     # Persistence reconcile (#370 increment 2): nag job-liveness flags the K-consecutive cadence has
     # self-silenced but whose latest successful run is STILL empty (direct re-check). Internally robust.
+    try:
+        await conn.execute(
+            "UPDATE mi_health_open_flags SET status = 'resolved', updated_at = NOW() "
+            "WHERE check_kind = 'job_liveness' AND status = 'open' AND target_key = ANY($1::text[])",
+            list(_RETIRED_JOB_CHECK_KEYS),
+        )
+    except Exception as e:
+        logger.warning("job_liveness_sweep: could not close retired-check flags: %s", e)
     recon = await reconcile_health_flags(
         conn, "job_liveness", all_flags, _recheck_job_liveness_flag, key_fn=_job_flag_target_key)
     summary["persistence"] = {k: recon[k] for k in ("nagged", "resolved", "still_open")}
