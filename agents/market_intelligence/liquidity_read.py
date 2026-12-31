@@ -677,28 +677,26 @@ async def _fetch_fred(client, sid: str, start: date, end: date) -> pd.Series:
     """One FRED series. With FRED_API_KEY: the keyed observations API (FRED 403s the keyless CSV since 2026-12-18);
     without: the keyless CSV. Any failure is re-raised with the key redacted (never the raw httpx text)."""
     key = _fred_key()
-    detail = None
-    try:
-        if key:
-            r = await client.get(FRED_API_URL, params={
-                "series_id": sid, "observation_start": start.isoformat(), "observation_end": end.isoformat(),
-                "file_type": "json", "api_key": key})
-            try:
-                r.raise_for_status()
-            except Exception:
-                try:        # FRED's own reason (bad key / rate limit) is what tells the operator what to fix
-                    detail = str(r.json().get("error_message") or "")[:120] or None
-                except Exception:  # noqa: BLE001  # loud-ok: diagnostic only; the HTTP error itself is still raised and recorded
-                    detail = None
-                raise
-            return parse_fred_json(r.json())
+    if not key:
         r = await client.get(FRED_CSV_URL,
                              params={"id": sid, "cosd": start.isoformat(), "coed": end.isoformat()})
         r.raise_for_status()
         return parse_fred_csv(r.text)
-    except Exception as exc:  # noqa: BLE001 - re-raised below with the secret removed
-        if not key:
+    detail = None
+    try:
+        r = await client.get(FRED_API_URL, params={
+            "series_id": sid, "observation_start": start.isoformat(), "observation_end": end.isoformat(),
+            "file_type": "json", "api_key": key})
+        try:
+            r.raise_for_status()
+        except Exception:
+            try:        # FRED's own reason (bad key / rate limit) is what tells the operator what to fix
+                detail = str(r.json().get("error_message") or "")[:120] or None
+            except Exception:  # noqa: BLE001  # loud-ok: diagnostic only; the HTTP error itself is still raised and recorded
+                detail = None
             raise
+        return parse_fred_json(r.json())
+    except Exception as exc:  # noqa: BLE001  # loud-ok: re-raised below the block, with the secret removed
         msg = f"FRED {sid}: {type(exc).__name__}: {redact_secret(exc, key)}"
         if detail:
             msg += f" [{redact_secret(detail, key)}]"

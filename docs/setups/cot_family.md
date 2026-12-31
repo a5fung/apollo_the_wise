@@ -506,6 +506,14 @@ that stays short (as OJ=F did on 2026-11-15) is asked three times in every run t
 
 ## Change log
 
+### 2026-12-31 — cleanup, no behaviour change
+- Removed the one-off index recompute (`recompute_report_index`, `scripts/cot_recompute_index.py`, their three tests),
+  used once on 12-21. The `cot_index_recompute` audit row it wrote stays in prod; nothing writes that event now.
+- `build_series` values no longer repeat the report date (it is the key). The two-reports-a-week explanation lives in
+  the `cot_family.index_at` docstring.
+- Checked by building the index table, exit signals, new set ups, stored weeks, alerts and messages from seeded
+  synthetic nets before and after: identical.
+
 ### 2026-12-24 — a short daily-bar read is asked again and recorded (cocoa)
 
 **Trigger**: the 17:15 ET runs on the server on 12-23 and 12-24. Cocoa's (CC=F) 3-month daily read came back with
@@ -568,7 +576,7 @@ kept, so every lookback keeps the length in time it had.
   Wednesday one), so "new", "left", the close-tier moves and the Friday check all compare with it; a report found
   between the last stored one and the newest is stored under its own date.
 - `recompute_report_index` + `scripts/cot_recompute_index.py`: a one-off, dry-run-by-default rewrite of ONE stored
-  report's index rows (for report 12-16; below).
+  report's index rows (for report 12-16; below). Removed 2026-12-31 after its one use on 12-21.
 - Stale-data page (pager timing only): sent on the first weekday the newest report is too old to use, then on
   Mondays. A report dated Tuesday or Wednesday still gets its first page on a Monday, as before; one dated Monday
   goes too old on a Friday (date + 18 days) and was otherwise unpaged until the Monday after.
@@ -639,7 +647,8 @@ vs his heat map: about 117 of 120 on the first pair (was 99 on 12-16); later rep
 counts calendar weeks (Known limits). No change to any number before 2026-12-14. Two messages a week
 (as already happened 12-16 and 12-18), each for its own report.
 
-**Stored report 12-16 (not changed by the deploy)**: its index rows were written 12-18 by the old code. The nets of
+**Stored report 12-16 (not changed by the deploy)** (done 12-21; the script was removed 2026-12-31 after that one
+use, so the commands below can no longer be run): its index rows were written 12-18 by the old code. The nets of
 both reports are stored. The operator runs, after the market-agent deploy:
 `docker exec apollo-market python -m scripts.cot_recompute_index 2026-12-16` (dry run: prints before → after), then
 the same with `--write`. Expected: 12 of 40 markets change (Australian Dollar, Canadian Dollar, coffee, copper, cotton,
