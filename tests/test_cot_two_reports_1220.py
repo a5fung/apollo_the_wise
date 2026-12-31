@@ -32,7 +32,7 @@ def test_two_reports_in_one_week_are_both_kept_under_their_own_dates():
     rows = {"X": {date(2026, 12, 8): (1, 1, 1), MON: (2, 2, 2), WED_R: (3, 3, 3)}}
     ser = cf.build_series(rows, ("X",))
     assert list(ser) == [date(2026, 12, 8), MON, WED_R]
-    assert [v[0] for v in ser.values()] == [1, 2, 3] and all(v[3] == d for d, v in ser.items())
+    assert [v[0] for v in ser.values()] == [1, 2, 3] and all(v == rows["X"][d] for d, v in ser.items())
     assert cf.tuesday_of(MON) == cf.tuesday_of(WED_R)            # the collision the Tuesday key had
 
 
@@ -298,57 +298,3 @@ def test_exit_signals_compare_with_the_previous_report_and_look_back_over_every_
     t2[long[0]] = {"sugar": row(2, 99, 99, "short")}
     t2[long[-1]] = {"sugar": row(40, 60, 45)}
     assert [x["market"] for x in cf.exit_signals(t2, long)] == ["sugar"]
-
-
-# ── the one-off recompute of a stored report ─────────────────────────────────────────────────────────────────
-def _stored_pair():
-    io = _pair_io()
-    io.cftc_rows += io.first + io.second
-    _bars(io, FRI)
-    _run(cf.run_weekly(FRI, io))
-    io.sent.clear()
-    io.audits.clear()
-    return io
-
-
-def test_recompute_is_a_dry_run_by_default_and_writes_only_the_index_rows():
-    io = _stored_pair()
-    good = {m: dict(r) for m, r in io.weeks[R_WED]["rows"].items()}
-    # what the old code stored: Wednesday's index measured without the Monday report
-    old = cf.index_table({c: {d: v for d, v in rows.items() if d != R_MON} for c, rows in io.nets.items()}, [R_WED])[R_WED]
-    assert old["coffee"]["comm"] != good["coffee"]["comm"]
-    io.weeks[R_WED]["rows"] = {m: dict(r) for m, r in old.items()}
-    weeks_before = {rd: (w["known_from"], w["sent"]) for rd, w in io.weeks.items()}
-    alerts_before = dict(io.alerts)
-    res = _run(cf.recompute_report_index(io, R_WED))
-    assert res["written"] is False and [c["market"] for c in res["changes"]] == sorted(
-        m for m in good if any(old[m][k] != good[m][k] for k in ("comm", "lspec", "sspec", "setup", "close_setup")))
-    assert "coffee" in {c["market"] for c in res["changes"]}
-    assert io.weeks[R_WED]["rows"]["coffee"]["comm"] == old["coffee"]["comm"] and io.audits == []    # nothing written
-    res = _run(cf.recompute_report_index(io, R_WED, write=True))
-    assert res["written"] is True and all(io.weeks[R_WED]["rows"][m]["comm"] == good[m]["comm"] for m in good)
-    assert [a[0] for a in io.audits] == ["cot_index_recompute"] and io.sent == []
-    assert {rd: (w["known_from"], w["sent"]) for rd, w in io.weeks.items()} == weeks_before and io.alerts == alerts_before
-    # idempotent
-    res = _run(cf.recompute_report_index(io, R_WED, write=True))
-    assert res["changes"] == [] and res["written"] is False and len(io.audits) == 1
-    # the Monday report was stored right: nothing to change
-    assert _run(cf.recompute_report_index(io, R_MON))["changes"] == []
-
-
-def test_recompute_refuses_a_report_that_was_never_stored():
-    io = _stored_pair()
-    with pytest.raises(cf.CotError, match="nothing to recompute"):
-        _run(cf.recompute_report_index(io, date(2026, 11, 10), write=True))
-    assert date(2026, 11, 10) not in io.weeks
-
-
-def test_the_recompute_script_prints_before_and_after():
-    from scripts import cot_recompute_index as script
-    io = _stored_pair()
-    old = cf.index_table({c: {d: v for d, v in rows.items() if d != R_MON} for c, rows in io.nets.items()}, [R_WED])[R_WED]
-    io.weeks[R_WED]["rows"] = {m: dict(r) for m, r in old.items()}
-    text = script.render(_run(cf.recompute_report_index(io, R_WED)))
-    assert "DRY RUN: nothing written" in text and "COFFEE" in text and "->" in text
-    assert script.render(_run(cf.recompute_report_index(io, R_MON))).endswith("nothing to change")
-    assert "mi_cot_weeks" not in cf._COT_INDEX_UPSERT_SQL and "mi_cot_weeks" not in cf._COT_INDEX_ROWS_SQL

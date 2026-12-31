@@ -64,7 +64,7 @@ def test_the_window_is_the_current_report_plus_L_back_and_no_wider():
     two weeks, so a window one week too wide or too narrow gives a different number."""
     d = [date(2026, 1, 6) + timedelta(days=7 * i) for i in range(6)]
     nets = [0, -1000, 0, 60, 100, 50]                    # d[1] is 4 back from d[5]; d[2] is 3 back
-    ser = {x: (n, n, n, x) for x, n in zip(d, nets)}
+    ser = {x: (n, n, n) for x, n in zip(d, nets)}
     assert cf.index_at(ser, d[5], 3) == (50, 50, 50)     # window d[2..5]: min 0, max 100
     assert cf.index_at(ser, d[5], 4)[0] == 95            # one week wider takes in the -1000
     assert cf.index_at(ser, d[5], 2)[0] == 0             # one week narrower loses the 0: min 50 = the current
@@ -76,7 +76,7 @@ def test_the_window_is_the_current_report_plus_L_back_and_no_wider():
 
 def test_round_half_up_and_a_flat_group():
     d = [date(2026, 1, 6) + timedelta(days=7 * i) for i in range(4)]
-    ser = {d[0]: (0, 5, 0, d[0]), d[1]: (200, 5, 8, d[1]), d[2]: (100, 5, 8, d[2]), d[3]: (25, 5, 1, d[3])}
+    ser = {d[0]: (0, 5, 0), d[1]: (200, 5, 8), d[2]: (100, 5, 8), d[3]: (25, 5, 1)}
     # 25 of 200 = 12.5 -> 13 (half up; Python's round() would give 12); a flat group has no index; 1 of 8 = 12.5 -> 13
     assert cf.index_at(ser, d[3], 3) == (13, None, 13)
     assert cf._round_half_up(0.5) == 1 and cf._round_half_up(2.5) == 3 and cf._round_half_up(2.4999) == 2
@@ -99,7 +99,7 @@ def test_a_holiday_report_dated_monday_is_kept_under_its_own_date_and_counts_as_
                   date(2026, 1, 20): (30, 5, 0)}}
     ser = cf.build_series(rows, ("X",))
     assert list(ser) == [date(2025, 12, 30), mon, date(2026, 1, 13), date(2026, 1, 20)]
-    assert ser[mon][3] == mon and cf._window_date(mon) == date(2026, 1, 6)
+    assert ser[mon] == (100, 0, 0) and cf._window_date(mon) == date(2026, 1, 6)
     assert all(cf._window_date(d) == d for d in ser if d != mon)      # only a Monday is moved
     # Tuesday 01-20, L = 2: the window starts Tue 01-06. The Monday report (15 days back) is IN and holds the max.
     assert cf.index_at(ser, date(2026, 1, 20), 2) == (13, 100, 0)     # (30 - 20) / (100 - 20) = 12.5 -> 13
@@ -560,15 +560,6 @@ class FakeIo(cf.Io):
             return None
         rd = max(self.weeks)
         return {"report_date": rd, "known_from": self.weeks[rd]["known_from"], "message_sent_at": self.weeks[rd]["sent"]}
-
-    async def index_rows(self, report_date):
-        rows = (self.weeks.get(report_date) or {}).get("rows") or {}
-        return {m: {**{k: r.get(k) for k in ("comm", "lspec", "sspec", "setup", "close_setup")},
-                    "comm_net": r["nets"][0], "lspec_net": r["nets"][1], "sspec_net": r["nets"][2],
-                    "lookback_weeks": r["lookback"]} for m, r in rows.items()}
-
-    async def upsert_index(self, report_date, rows):
-        self.weeks[report_date]["rows"].update(rows)
 
     async def store_week(self, report_date, known_from, rows):
         self.weeks.setdefault(report_date, {"known_from": known_from, "sent": None, "rows": None})["rows"] = dict(rows)
