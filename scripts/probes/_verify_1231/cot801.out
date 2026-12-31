@@ -1,0 +1,143 @@
+SET
+=== now
+timezone
+2026-12-30 17:25:05.551366
+(1 row)
+=== weeks (want 12-21 and the new 12-30 release as separate rows)
+report_date|known_from|sent_et
+2026-12-01|2026-12-04|2026-12-04 17:40:03.703435
+2026-12-08|2026-12-11|2026-12-11 17:40:03.542953
+2026-12-14|2026-12-16|2026-12-16 17:15:14.756588
+2026-12-16|2026-12-18|2026-12-18 17:40:14.795478
+2026-12-21|2026-12-23|2026-12-23 17:15:05.967001
+2026-12-28|2026-12-30|2026-12-30 17:15:21.357661
+(6 rows)
+=== index rows per report
+report_date|n|main|close
+2026-12-01|40|5|5
+2026-12-08|40|3|5
+2026-12-14|40|2|6
+2026-12-16|40|3|5
+2026-12-21|40|1|6
+2026-12-28|40|2|5
+(6 rows)
+=== set-ups on the last three reports
+market|report_date|comm|lspec|sspec|setup|close_setup
+cocoa|2026-12-21|4|92|80||short
+cocoa|2026-12-28|0|96|100|short|
+coffee|2026-12-28|0|100|90||short
+copper|2026-12-14|96|6|0||long
+copper|2026-12-16|95|7|3||long
+crude_oil|2026-12-14|100|0|0|long|
+crude_oil|2026-12-16|100|0|4|long|
+crude_oil|2026-12-21|99|1|9||long
+crude_oil|2026-12-28|100|0|8||long
+dow|2026-12-14|100|19|5|long|
+dow|2026-12-16|95|3|12|long|
+dow|2026-12-21|100|0|21|long|
+dow|2026-12-28|100|2|0|long|
+lean_hogs|2026-12-16|0|100|49||short
+live_cattle|2026-12-14|95|0|78||long
+live_cattle|2026-12-21|100|0|71||long
+orange_juice|2026-12-14|100|6|0||long
+orange_juice|2026-12-16|100|0|0|long|
+platinum|2026-12-14|100|0|24||long
+platinum|2026-12-16|100|0|7||long
+platinum|2026-12-21|100|0|27||long
+platinum|2026-12-28|99|4|16||long
+silver|2026-12-14|100|8|0||long
+silver|2026-12-16|99|6|6||long
+silver|2026-12-21|100|0|14||long
+silver|2026-12-28|100|0|21||long
+soybean_oil|2026-12-14|96|7|0||long
+soybean_oil|2026-12-16|99|3|6||long
+soybean_oil|2026-12-21|98|3|14||long
+soybean_oil|2026-12-28|98|4|8||long
+(30 rows)
+=== alerts
+id|alert_date|market|direction|kind|level|report_date
+52|2026-12-16|crude_oil|long|friday|main|2026-12-14
+53|2026-12-16|dow|long|friday|main|2026-12-14
+54|2026-12-16|copper|long|news|main|2026-12-08
+55|2026-12-16|crude_oil|long|news|close|2026-12-08
+56|2026-12-17|soybean_oil|long|news|close|2026-12-14
+57|2026-12-18|dow|long|news|main|2026-12-14
+58|2026-12-18|crude_oil|long|friday|main|2026-12-16
+59|2026-12-18|dow|long|friday|main|2026-12-16
+60|2026-12-18|soybean_oil|long|friday|main|2026-12-16
+61|2026-12-23|copper|long|news|close|2026-12-16
+62|2026-12-23|dow|long|news|main|2026-12-16
+63|2026-12-23|platinum|long|news|close|2026-12-16
+64|2026-12-23|silver|long|news|close|2026-12-16
+65|2026-12-24|soybean_oil|long|news|close|2026-12-21
+66|2026-12-28|soybean_oil|long|correlation|close|2026-12-21
+(15 rows)
+=== cot audit rows since 12-29
+et|event_type|left|left
+2026-12-29 17:15:41.826757|cot_daily|2026-12-29: ok; week 2026-12-21; set-up markets 7; alerts 0; sent False|{"day": "2026-12-29", "alerts": 0, "sent": false, "held": false, "calendar_abroad": {"rows": {"australia": 0}, "errors": {}}, "catch_up": {"report_date": "2026-12-21", "source": "api", "fetched": 240, "status": "no new report"}, "newest_report": "2026-12-21", "stale": false, "report_date": "2026-12-21", "set_up_markets": 7, "close_sources": {"5 pm minute": ["crude_oil", "dow", "gold", "heating_oil", "live_cattle", "nasdaq", "palladium", "platinum", "russell", "silver", "soybean_oil", "soybeans", "sp500", "unleaded_gas"], "daily bar": []}, "no_price_data": ["cocoa"], "no_bar_today": [], "errors": {}, "closes": {"crude_oil": {"close": 78.75, "prev_close": 80.12000274658203, "z": -0.47668834477631533, "source": "5 pm minute"}, "dow": {"close": 50822.0, "prev_close": 50868.0, "z": -0.06371632384514163, "source": "5 pm minute"}, "live_cattle": {"close": 226.27499389648438, "prev_close": 223.0, "z": 1.1618606768651796, "source": "5 pm minute"}, "platinum": {"close": 1385.0999755859375, "prev_close": 1374.9000244140625, "z": 0.40799814648392246, "source": "5 pm minute"}, "silver": {"close": 41.39500045776367, "prev_close": 42.099998474121094, "z": -0.4639976922007961, "source": "5 pm minute"}, "soybean_oil": {"close": 58.97999954223633, "prev_close": 58.709999084472656, "z": 0.22565858534170877, "source": "5 pm minute"}}, "suspect_bars": ["live_cattle"], "peers_unread": [], "status": "ok", "news_watch": {"judged": 0, "verdicts": {}, "upcoming": 12, "with_forecast": 7}, "problems": [], "short_reads": {"CC=F": {"attempts": [{"request": "3mo", "bars": 1, "first": "2026-12-29", "last": "2026-12-29"}, {"request": "3mo", "bars": 1, "first": "2026-12-29", "last": "2026-12-29"}, {"request": "6mo", "bars": 1, "first": "2026-12-29", "last": "2026-12-29"}], "used": 1, "recovered": false, "waited": true}}}
+2026-12-30 17:15:47.202764|cot_daily|2026-12-30: ok; week 2026-12-21; set-up markets 7; alerts 0; sent False; daily-bar closes 14|{"day": "2026-12-30", "alerts": 0, "sent": false, "held": false, "calendar_abroad": {"rows": {"australia": 0}, "errors": {}}, "catch_up": {"report_date": "2026-12-28", "source": "api", "fetched": 280, "status": "sent", "setups": 2, "close": 5, "friday": 0, "errors": {}, "missing": [], "calendar_error": null, "no_price_data": ["cocoa"], "minute_errors": {}}, "newest_report": "2026-12-28", "stale": false, "report_date": "2026-12-21", "set_up_markets": 7, "close_sources": {"5 pm minute": [], "daily bar": ["crude_oil", "dow", "gold", "heating_oil", "live_cattle", "nasdaq", "palladium", "platinum", "russell", "silver", "soybean_oil", "soybeans", "sp500", "unleaded_gas"]}, "no_price_data": ["cocoa"], "no_bar_today": [], "errors": {}, "closes": {"crude_oil": {"close": 77.06999969482422, "prev_close": 78.93000030517578, "z": -0.6477451179792618, "source": "daily bar"}, "dow": {"close": 50330.0, "prev_close": 50812.0, "z": -0.6736077143456083, "source": "daily bar"}, "live_cattle": {"close": 228.0749969482422, "prev_close": 222.60000610351562, "z": 1.9854910065821691, "source": "daily bar"}, "platinum": {"close": 1371.699951171875, "prev_close": 1391.9000244140625, "z": -0.8319637288167974, "source": "daily bar"}, "silver": {"close": 40.56999969482422, "prev_close": 41.132999420166016, "z": -0.38961921794475973, "source": "daily bar"}, "soybean_oil": {"close": 58.060001373291016, "prev_close": 58.43000030517578, "z": -0.3131603680836205, "source": "daily bar"}}, "suspect_bars": ["crude_oil", "dow", "live_cattle", "platinum", "silver", "soybean_oil"], "peers_unread": [], "status": "ok", "news_watch": {"fed_read": {"FED_MINUTES": "hawkish"}, "judged": 4, "verdicts": {"followed_news": 4}, "upcoming": 9, "with_forecast": 6}, "problems": [], "short_reads": {"CC=F": {"attempts": [{"request": "3mo", "bars": 1, "first": "2026-12-30", "last": "2026-12-30"}, {"request": "3mo", "bars": 1, "first": "2026-12-30", "last": "2026-12-30"}, {"request": "6mo", "bars": 1, "first": "2026-12-30", "last": "2026-12-30"}, {"request": "3mo", "bars": 1, "first": "2026-12-30", "last": "2026-12-30", "later_read": true}], "used": 1, "recovered": false, "waited": true}}}
+(2 rows)
+=== short reads and skipped markets, every run since the retry shipped 12-24
+et|event_type|npd|short_reads
+2026-12-24 17:15:26.309424|cot_daily|[["cocoa"]]|[]
+2026-12-25 17:15:41.332912|cot_daily|[["cocoa"]]|[{"CC=F": {"used": 1, "waited": true, "attempts": [{"bars": 1, "last": "2026-12-24", "first": "2026-12-24", "request": "3mo"}, {"bars": 1, "last": "2026-12-24", "first": "2026-12-24", "request": "3mo"}, {"bars": 1, "last": "2026-12-24", "first": "2026-12-24", "request": "6mo"}], "recovered": false}}]
+2026-12-25 17:40:00.340305|cot_weekly|[]|[]
+2026-12-25 18:40:00.590075|cot_weekly|[]|[]
+2026-12-28 17:16:11.195613|cot_daily|[["cocoa"]]|[{"CC=F": {"used": 1, "waited": true, "attempts": [{"bars": 1, "last": "2026-12-28", "first": "2026-12-28", "request": "3mo"}, {"bars": 1, "last": "2026-12-28", "first": "2026-12-28", "request": "3mo"}, {"bars": 1, "last": "2026-12-28", "first": "2026-12-28", "request": "6mo"}], "recovered": false}}]
+2026-12-29 17:15:41.826757|cot_daily|[["cocoa"]]|[{"CC=F": {"used": 1, "waited": true, "attempts": [{"bars": 1, "last": "2026-12-29", "first": "2026-12-29", "request": "3mo"}, {"bars": 1, "last": "2026-12-29", "first": "2026-12-29", "request": "3mo"}, {"bars": 1, "last": "2026-12-29", "first": "2026-12-29", "request": "6mo"}], "recovered": false}}]
+2026-12-30 17:15:47.202764|cot_daily|[["cocoa"], ["cocoa"]]|[{"CC=F": {"used": 1, "waited": true, "attempts": [{"bars": 1, "last": "2026-12-30", "first": "2026-12-30", "request": "3mo"}, {"bars": 1, "last": "2026-12-30", "first": "2026-12-30", "request": "3mo"}, {"bars": 1, "last": "2026-12-30", "first": "2026-12-30", "request": "6mo"}, {"bars": 1, "last": "2026-12-30", "first": "2026-12-30", "request": "3mo", "later_read": true}], "recovered": false}}]
+(7 rows)
+=== cot jobs
+job_id|et|status|left
+cot_daily|2026-12-24 17:15:00.001614|success|
+cot_daily|2026-12-25 17:15:00.001951|success|
+cot_weekly|2026-12-25 17:40:00.002244|success|
+cot_weekly|2026-12-25 18:40:00.003195|success|
+cot_minutes_archive|2026-12-26 10:00:00.003969|success|
+cot_daily|2026-12-28 17:15:00.001645|success|
+cot_daily|2026-12-29 17:15:00.002864|success|
+cot_daily|2026-12-30 17:15:00.001367|success|
+(8 rows)
+=== every index row on the newest report, for the workbook score
+report_date|market|comm|lspec|sspec|setup|close_setup|comm_net|lspec_net|sspec_net|lookback_weeks|created_at
+2026-12-28|australian_dollar|76|31|0|||109832|-99802|-10030|80|2026-12-30 22:15:03.723248+00
+2026-12-28|bitcoin|22|78|35|||-2371|2523|-152|89|2026-12-30 22:15:03.723248+00
+2026-12-28|bonds_30y|19|88|42|||-114616|14458|100158|97|2026-12-30 22:15:03.723248+00
+2026-12-28|british_pound|0|100|14|||24158|-8437|-15721|30|2026-12-30 22:15:03.723248+00
+2026-12-28|canadian_dollar|74|26|41|||150089|-141473|-8616|30|2026-12-30 22:15:03.723248+00
+2026-12-28|cocoa|0|96|100|short||4730|-7514|2784|10|2026-12-30 22:15:03.723248+00
+2026-12-28|coffee|0|100|90||short|-13888|12232|1656|8|2026-12-30 22:15:03.723248+00
+2026-12-28|copper|89|12|10|||-18149|18170|-21|86|2026-12-30 22:15:03.723248+00
+2026-12-28|corn|89|2|100|||105620|-142289|36669|86|2026-12-30 22:15:03.723248+00
+2026-12-28|cotton|42|61|38|||-95015|88711|6304|40|2026-12-30 22:15:03.723248+00
+2026-12-28|crude_oil|100|0|8||long|-36817|26378|10439|40|2026-12-30 22:15:03.723248+00
+2026-12-28|dollar_index|12|88|74|||-19957|17927|2030|90|2026-12-30 22:15:03.723248+00
+2026-12-28|dow|100|2|0|long||-1|749|-748|27|2026-12-30 22:15:03.723248+00
+2026-12-28|ethereum|36|67|23|||-3015|3017|-2|89|2026-12-30 22:15:03.723248+00
+2026-12-28|euro|77|21|57|||42786|-85679|42893|90|2026-12-30 22:15:03.723248+00
+2026-12-28|gold|83|16|20|||-189985|166059|23926|24|2026-12-30 22:15:03.723248+00
+2026-12-28|heating_oil|58|95|19|||-21111|13914|7197|40|2026-12-30 22:15:03.723248+00
+2026-12-28|japanese_yen|48|54|29|||6116|466|-6582|30|2026-12-30 22:15:03.723248+00
+2026-12-28|lean_hogs|34|77|5|||72326|-71490|-836|13|2026-12-30 22:15:03.723248+00
+2026-12-28|live_cattle|86|14|78|||-9283|15342|-6059|13|2026-12-30 22:15:03.723248+00
+2026-12-28|lumber|80|21|30|||3654|-3640|-14|143|2026-12-30 22:15:03.723248+00
+2026-12-28|nasdaq|25|82|28|||-47160|40290|6870|27|2026-12-30 22:15:03.723248+00
+2026-12-28|natural_gas|77|21|58|||220183|-233769|13586|68|2026-12-30 22:15:03.723248+00
+2026-12-28|new_zealand_dollar|72|29|23|||46968|-43524|-3444|79|2026-12-30 22:15:03.723248+00
+2026-12-28|notes_10y|40|52|40|||697302|-804483|107181|97|2026-12-30 22:15:03.723248+00
+2026-12-28|notes_2y|16|86|15|||895960|-928096|32136|98|2026-12-30 22:15:03.723248+00
+2026-12-28|notes_5y|38|64|32|||1464706|-1520553|55847|98|2026-12-30 22:15:03.723248+00
+2026-12-28|orange_juice|77|21|34|||1841|-1787|-54|8|2026-12-30 22:15:03.723248+00
+2026-12-28|palladium|93|4|53|||12383|-13324|941|223|2026-12-30 22:15:03.723248+00
+2026-12-28|platinum|99|4|16||long|-4107|1753|2354|16|2026-12-30 22:15:03.723248+00
+2026-12-28|russell|64|43|6|||47877|-48608|731|27|2026-12-30 22:15:03.723248+00
+2026-12-28|silver|100|0|21||long|-23340|11237|12103|23|2026-12-30 22:15:03.723248+00
+2026-12-28|soybean_meal|55|47|27|||-147970|129903|18067|30|2026-12-30 22:15:03.723248+00
+2026-12-28|soybean_oil|98|4|8||long|-16784|19758|-2974|34|2026-12-30 22:15:03.723248+00
+2026-12-28|soybeans|33|65|82|||-106679|119150|-12471|127|2026-12-30 22:15:03.723248+00
+2026-12-28|sp500|88|7|50|||20775|-142663|121888|26|2026-12-30 22:15:03.723248+00
+2026-12-28|sugar|30|72|61|||-121199|94789|26410|131|2026-12-30 22:15:03.723248+00
+2026-12-28|swiss_franc|37|56|68|||31747|-20361|-11386|30|2026-12-30 22:15:03.723248+00
+2026-12-28|unleaded_gas|17|100|6|||-84765|76868|7897|40|2026-12-30 22:15:03.723248+00
+2026-12-28|wheat|81|15|73|||57804|-59338|1534|10|2026-12-30 22:15:03.723248+00
+(40 rows)

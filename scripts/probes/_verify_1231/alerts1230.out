@@ -1,0 +1,310 @@
+SET
+== G1 graduation per night since 12-01, with the zero-row page
+et|event_type|summary
+2026-12-01 17:06:08.925452|shadow_themes_promoted|Graduated 10 shadow cohort(s) into live mi_themes (8 new) — 4 held at the birth gate — 3 held under the member floor after a cooldown/exclusion strip
+2026-12-02 17:08:48.603354|shadow_themes_promoted|Graduated 13 shadow cohort(s) into live mi_themes (12 new) — 9 held at the birth gate — 6 held under the member floor after a cooldown/exclusion strip
+2026-12-03 17:05:49.568156|shadow_themes_promoted|Graduated 10 shadow cohort(s) into live mi_themes (7 new) — 12 held at the birth gate — 7 held under the member floor after a cooldown/exclusion strip
+2026-12-04 17:08:33.801088|shadow_themes_promoted|Graduated 13 shadow cohort(s) into live mi_themes (5 new) — 9 held at the birth gate — 8 held under the member floor after a cooldown/exclusion strip
+2026-12-07 17:08:48.872757|shadow_themes_promoted|Graduated 8 shadow cohort(s) into live mi_themes (8 new) — 4 held at the birth gate — 2 held under the member floor after a cooldown/exclusion strip
+2026-12-08 17:05:33.708791|shadow_themes_promoted|Graduated 7 shadow cohort(s) into live mi_themes (7 new) — 6 held at the birth gate
+2026-12-09 17:08:32.246723|shadow_themes_promoted|Graduated 14 shadow cohort(s) into live mi_themes (10 new) — 7 held at the birth gate — 3 held under the member floor after a cooldown/exclusion strip
+2026-12-10 17:06:26.130072|shadow_themes_promoted|Graduated 13 shadow cohort(s) into live mi_themes (11 new) — 10 held at the birth gate — 6 held under the member floor after a cooldown/exclusion strip
+2026-12-11 17:11:24.299615|shadow_themes_promoted|Graduated 12 shadow cohort(s) into live mi_themes (7 new) — 11 held at the birth gate — 7 held under the member floor after a cooldown/exclusion strip
+2026-12-14 17:15:45.722816|shadow_themes_promoted|Graduated 9 shadow cohort(s) into live mi_themes (8 new) — 6 held at the birth gate — 3 held under the member floor after a cooldown/exclusion strip
+2026-12-15 17:05:56.577099|shadow_themes_promoted|Graduated 7 shadow cohort(s) into live mi_themes (6 new) — 6 held at the birth gate — 1 held under the member floor after a cooldown/exclusion strip
+2026-12-16 17:10:32.543933|shadow_themes_promoted|Graduated 16 shadow cohort(s) into live mi_themes (13 new) — 8 held at the birth gate — 2 held under the member floor after a cooldown/exclusion strip
+2026-12-17 17:11:23.087405|shadow_themes_promoted|Graduated 10 shadow cohort(s) into live mi_themes (7 new) — 12 held at the birth gate — 2 held under the member floor after a cooldown/exclusion strip
+2026-12-18 17:09:43.084721|shadow_themes_promoted|Graduated 10 shadow cohort(s) into live mi_themes (7 new) — 11 held at the birth gate — 4 held under the member floor after a cooldown/exclusion strip
+2026-12-21 17:08:59.87785|shadow_themes_promoted|Graduated 6 shadow cohort(s) into live mi_themes (6 new) — 2 held at the birth gate — 3 held under the member floor after a cooldown/exclusion strip
+2026-12-22 17:07:25.509209|shadow_themes_promoted|Graduated 1 shadow cohort(s) into live mi_themes (1 new) — 3 held at the birth gate — 1 held under the member floor after a cooldown/exclusion strip
+2026-12-23 17:10:57.416936|shadow_themes_promoted|Graduated 1 shadow cohort(s) into live mi_themes (1 new) — 2 held at the birth gate — 2 held under the member floor after a cooldown/exclusion strip
+2026-12-24 17:06:51.210209|shadow_themes_promoted|Graduated 1 shadow cohort(s) into live mi_themes (0 new) — 2 held at the birth gate — 2 held under the member floor after a cooldown/exclusion strip
+2026-12-28 17:11:05.50023|shadow_themes_promoted|Graduated 4 shadow cohort(s) into live mi_themes (4 new) — 1 held at the birth gate
+2026-12-29 17:09:12.413488|shadow_themes_promoted|Graduated 4 shadow cohort(s) into live mi_themes (4 new) — 1 held at the birth gate
+2026-12-30 17:08:32.335749|shadow_themes_promoted|Graduated 0 shadow cohort(s) into live mi_themes (0 new) — 3 held at the birth gate
+2026-12-30 17:08:32.3407|shadow_promotion_silent_failure|10 shadow cohort(s) qualified but 0 graduated
+(22 rows)
+== G2 full detail of tonight and the two nights before
+et|event_type|summary|detail
+2026-12-28 17:08:47.607033|theme_birth_gate|2026-12-28 [lane1/dedup_only] birth-gate: 0 birth / 0 join / 2 awaiting-2nd-sighting / 0 held-floor · ⚠ 146 previously-held later PASSED|[{"outcome": "await_second_sighting", "reason": "await_second_sighting", "join_target": null, "join_overlap": null, "ledger_overlap": null, "sightings": 1, "rs_avg": 48.74999999999999, "traj5": -15.175000000000004, "mode": "dedup_only", "name": "Regulated Water Utilities Defensive Rotation"}, {"outcome": "await_second_sighting", "reason": "await_second_sighting", "join_target": null, "join_overlap": null, "ledger_overlap": null, "sightings": 1, "rs_avg": 45.166666666666664, "traj5": 27.2, "mode": "dedup_only", "name": "Junior Critical Minerals Miners & Developers (Rare Earth, Tungsten, Lithium, Seabed Metals)"}]
+2026-12-28 17:09:42.182642|theme_renamed_for_continuity|1 theme(s) renamed to prior canonical names|'Major U.S. Passenger Airlines Laggard Cohort' → 'Major US Passenger Airlines' (canonical from 2026-12-15)
+2026-12-28 17:11:05.50023|shadow_themes_promoted|Graduated 4 shadow cohort(s) into live mi_themes (4 new) — 1 held at the birth gate|promoted=['Grid Electrification & Data Center Power Infrastructure', 'Life Insurance, Annuity & Retirement Services Rotation', 'Senior Large-Cap Gold Producers', 'Silver-Leveraged Precious Metals Miners', 'Tech-Enabled Homeowners Insurance Platforms'] new=['Grid Electrification & Data Center Power Infrastructure', 'Life Insurance, Annuity & Retirement Services Rotation', 'Senior Large-Cap Gold Producers', 'Silver-Leveraged Precious Metals Miners'] gated=['Grid Electrification & Data Center Power Infrastructure', 'Life Insurance, Annuity & Retirement Services Rotation', 'Senior Large-Cap Gold Producers', 'Silver-Leveraged Precious Metals Miners', 'Tech-Enabled Homeowners Insurance Platforms']
+2026-12-28 17:11:05.504871|theme_birth_gate|2026-12-28 [promote/dedup_only] birth-gate: 0 birth / 1 join / 2 awaiting-2nd-sighting / 2 held-floor · ⚠ 146 previously-held later PASSED|[{"outcome": "await_second_sighting", "reason": "await_second_sighting", "join_target": null, "join_overlap": null, "ledger_overlap": null, "sightings": 1, "rs_avg": 59.55, "traj5": 13.899999999999991, "mode": "dedup_only", "name": "Grid Electrification & Data Center Power Infrastructure"}, {"outcome": "await_second_sighting", "reason": "await_second_sighting", "join_target": null, "join_overlap": null, "ledger_overlap": null, "sightings": 1, "rs_avg": 43.375, "traj5": 18.299999999999997, "mode": "dedup_only", "name": "Life Insurance, Annuity & Retirement Services Rotation"}, {"outcome": "held_floor", "reason": "held_floor", "join_target": null, "join_overlap": null, "ledger_overlap": 1.0, "sightings": 46, "rs_avg": 18.98, "traj5": -10.140000000000004, "mode": "dedup_only", "name": "Senior Large-Cap Gold Producers"}, {"outcome": "held_floor", "reason": "held_floor", "join_target": null, "join_overlap": null, "ledger_overlap": 1.0, "sightings": 46, "rs_avg": 7.74, "traj5": -11.44, "mode": "dedup_only", "name": "Silver-Leveraged Precious Metals Miners"}, {"outcome": "join", "reason": "join", "join_target": "Personal Lines P&C Insurers", "join_overlap": 0.75, "ledger_overlap": null, "sightings": 1, "rs_avg": 69.2, "traj5": -8.333333333333329, "mode": "dedup_only", "name": "Tech-Enabled Homeowners Insurance Platforms"}]
+2026-12-29 17:07:00.246186|theme_birth_gate|2026-12-29 [lane1/dedup_only] birth-gate: 3 birth / 1 join / 3 awaiting-2nd-sighting / 0 held-floor · ⚠ 147 previously-held later PASSED|[{"outcome": "await_second_sighting", "reason": "await_second_sighting", "join_target": null, "join_overlap": null, "ledger_overlap": null, "sightings": 1, "rs_avg": 64.1, "traj5": 14.799999999999997, "mode": "dedup_only", "name": "Footwear Specialty Retail Turnaround"}, {"outcome": "birth", "reason": "pass_rs_rising", "join_target": null, "join_overlap": null, "ledger_overlap": 1.0, "sightings": 25, "rs_avg": 64.44, "traj5": 25.299999999999997, "mode": "dedup_only", "name": "US Oil Refiners"}, {"outcome": "birth", "reason": "pass_rs_level", "join_target": null, "join_overlap": null, "ledger_overlap": 0.5, "sightings": 5, "rs_avg": 79.9, "traj5": 14.0, "mode": "dedup_only", "name": "Solar Power Equipment & Installation Turnaround"}, {"outcome": "join", "reason": "join", "join_target": "Network Security & Zero-Trust Edge", "join_overlap": 0.5, "ledger_overlap": null, "sightings": 1, "rs_avg": 99.15, "traj5": 4.849999999999994, "mode": "dedup_only", "name": "Identity Verification & TSA PreCheck Enrollment Services"}, {"outcome": "birth", "reason": "pass_rs_rising", "join_target": null, "join_overlap": null, "ledger_overlap": 1.0, "sightings": 3, "rs_avg": 46.940000000000005, "traj5": 8.480000000000004, "mode": "dedup_only", "name": "Consumer Packaging: Beverage Cans & Dispensing Systems"}, {"outcome": "await_second_sighting", "reason": "await_second_sighting", "join_target": null, "join_overlap": null, "ledger_overlap": null, "sightings": 1, "rs_avg": 26.7, "traj5": 12.899999999999999, "mode": "dedup_only", "name": "AI/HPC Compute Hosting: GPU Cloud & Crypto-Miner Data Centers"}, {"outcome": "await_second_sighting", "reason": "await_second_sighting", "join_target": null, "join_overlap": null, "ledger_overlap": null, "sightings": 1, "rs_avg": 38.1, "traj5": 0.05000000000000426, "mode": "dedup_only", "name": "Oilfield Equipment Manufacturers: Subsea, Drilling & Pressure Control"}]
+2026-12-29 17:09:12.413488|shadow_themes_promoted|Graduated 4 shadow cohort(s) into live mi_themes (4 new) — 1 held at the birth gate|promoted=['Gold & Silver Mining Producers (Oversold Basket)', 'Grid Electrification & Data Center Power Infrastructure', 'Life Insurance, Annuity & Retirement Services Rotation', 'Nuclear Reactor Technology, Components & Radiation Safety', 'Oilfield Equipment & Pressure Control Suppliers', 'Quantum Computing Hardware Turnaround', 'Senior Large-Cap Gold Producers', 'Silver-Leveraged Precious Metals Miners', 'Tech-Enabled Homeowners Insurance Platforms'] new=['Gold & Silver Mining Producers (Oversold Basket)', 'Nuclear Reactor Technology, Components & Radiation Safety', 'Oilfield Equipment & Pressure Control Suppliers', 'Quantum Computing Hardware Turnaround'] gated=['Gold & Silver Mining Producers (Oversold Basket)', 'Grid Electrification & Data Center Power Infrastructure', 'Life Insurance, Annuity & Retirement Services Rotation', 'Nuclear Reactor Technology, Components & Radiation Safety', 'Oilfield Equipment & Pressure Control Suppliers', 'Quantum Computing Hardware Turnaround', 'Tech-Enabled Homeowners Insurance Platforms']
+2026-12-29 17:09:12.418861|theme_birth_gate|2026-12-29 [promote/dedup_only] birth-gate: 0 birth / 3 join / 3 awaiting-2nd-sighting / 1 held-floor · ⚠ 147 previously-held later PASSED|[{"outcome": "held_floor", "reason": "held_floor", "join_target": null, "join_overlap": null, "ledger_overlap": 1.0, "sightings": 47, "rs_avg": 9.055, "traj5": -17.130000000000003, "mode": "dedup_only", "name": "Gold & Silver Mining Producers (Oversold Basket)"}, {"outcome": "join", "reason": "join", "join_target": "Infrastructure Engineering, Construction & Project Management", "join_overlap": 1.0, "ledger_overlap": 1.0, "sightings": 2, "rs_avg": 52.175, "traj5": 7.424999999999997, "mode": "dedup_only", "name": "Grid Electrification & Data Center Power Infrastructure"}, {"outcome": "join", "reason": "join", "join_target": "Life Insurance, Annuity & Retirement Services Rotation", "join_overlap": 1.0, "ledger_overlap": 1.0, "sightings": 2, "rs_avg": 41.625, "traj5": 13.774999999999999, "mode": "dedup_only", "name": "Life Insurance, Annuity & Retirement Services Rotation"}, {"outcome": "await_second_sighting", "reason": "await_second_sighting", "join_target": null, "join_overlap": null, "ledger_overlap": null, "sightings": 1, "rs_avg": 76.10000000000001, "traj5": 2.799999999999997, "mode": "dedup_only", "name": "Nuclear Reactor Technology, Components & Radiation Safety"}, {"outcome": "await_second_sighting", "reason": "await_second_sighting", "join_target": null, "join_overlap": null, "ledger_overlap": 1.0, "sightings": 1, "rs_avg": 30.166666666666668, "traj5": -0.43333333333333, "mode": "dedup_only", "name": "Oilfield Equipment & Pressure Control Suppliers"}, {"outcome": "await_second_sighting", "reason": "await_second_sighting", "join_target": null, "join_overlap": null, "ledger_overlap": null, "sightings": 1, "rs_avg": 40.22500000000001, "traj5": -33.374999999999986, "mode": "dedup_only", "name": "Quantum Computing Hardware Turnaround"}, {"outcome": "join", "reason": "join", "join_target": "Personal Lines P&C Insurers", "join_overlap": 0.75, "ledger_overlap": 1.0, "sightings": 2, "rs_avg": 71.19999999999999, "traj5": -1.5000000000000142, "mode": "dedup_only", "name": "Tech-Enabled Homeowners Insurance Platforms"}]
+2026-12-30 17:06:26.698418|theme_birth_gate|2026-12-30 [lane1/dedup_only] birth-gate: 0 birth / 0 join / 2 awaiting-2nd-sighting / 1 held-floor · ⚠ 147 previously-held later PASSED|[{"outcome": "await_second_sighting", "reason": "await_second_sighting", "join_target": null, "join_overlap": null, "ledger_overlap": null, "sightings": 1, "rs_avg": 98.73333333333335, "traj5": 1.0333333333333456, "mode": "dedup_only", "name": "Digital Identity & Access Management Security"}, {"outcome": "await_second_sighting", "reason": "await_second_sighting", "join_target": null, "join_overlap": null, "ledger_overlap": null, "sightings": 1, "rs_avg": 64.0, "traj5": 15.950000000000003, "mode": "dedup_only", "name": "North American Class I Freight Railroads"}, {"outcome": "held_floor", "reason": "held_floor", "join_target": null, "join_overlap": null, "ledger_overlap": 1.0, "sightings": 6, "rs_avg": 45.66, "traj5": -0.5799999999999983, "mode": "dedup_only", "name": "Agency Mortgage REITs"}]
+2026-12-30 17:07:19.866902|theme_renamed_for_continuity|1 theme(s) renamed to prior canonical names|'Cardiovascular Devices' → 'Cardiac Surgery & Heart Therapy Devices' (canonical from 2026-12-24)
+2026-12-30 17:08:32.335749|shadow_themes_promoted|Graduated 0 shadow cohort(s) into live mi_themes (0 new) — 3 held at the birth gate|promoted=['Gold & Silver Mining Producers (Oversold Basket)', 'Grid Electrification & Data Center Power Infrastructure', 'Life Insurance, Annuity & Retirement Services Rotation', 'Nuclear Reactor Technology, Components & Radiation Safety', 'Oilfield Equipment & Pressure Control Suppliers', 'Quantum Computing Hardware Turnaround', 'Quantum Computing & Quantum-Safe Encryption', 'Senior Large-Cap Gold Producers', 'Silver-Leveraged Precious Metals Miners', 'Tech-Enabled Homeowners Insurance Platforms'] new=[] gated=['Grid Electrification & Data Center Power Infrastructure', 'Life Insurance, Annuity & Retirement Services Rotation', 'Nuclear Reactor Technology, Components & Radiation Safety', 'Oilfield Equipment & Pressure Control Suppliers', 'Quantum Computing Hardware Turnaround', 'Quantum Computing & Quantum-Safe Encryption', 'Tech-Enabled Homeowners Insurance Platforms']
+2026-12-30 17:08:32.338989|theme_birth_gate|2026-12-30 [promote/dedup_only] birth-gate: 0 birth / 7 join / 0 awaiting-2nd-sighting / 0 held-floor · ⚠ 147 previously-held later PASSED|[{"outcome": "join", "reason": "join", "join_target": "Infrastructure Engineering, Construction & Project Management", "join_overlap": 0.75, "ledger_overlap": 1.0, "sightings": 3, "rs_avg": 39.324999999999996, "traj5": 7.624999999999993, "mode": "dedup_only", "name": "Grid Electrification & Data Center Power Infrastructure"}, {"outcome": "join", "reason": "join", "join_target": "Life Insurance, Annuity & Retirement Services Rotation", "join_overlap": 1.0, "ledger_overlap": 1.0, "sightings": 3, "rs_avg": 41.675, "traj5": 11.049999999999994, "mode": "dedup_only", "name": "Life Insurance, Annuity & Retirement Services Rotation"}, {"outcome": "join", "reason": "join", "join_target": "Nuclear Reactor Technology, Components & Radiation Safety", "join_overlap": 1.0, "ledger_overlap": 1.0, "sightings": 2, "rs_avg": 70.2, "traj5": 1.13333333333334, "mode": "dedup_only", "name": "Nuclear Reactor Technology, Components & Radiation Safety"}, {"outcome": "join", "reason": "join", "join_target": "Oilfield Equipment & Pressure Control Suppliers", "join_overlap": 0.6666666666666666, "ledger_overlap": 1.0, "sightings": 2, "rs_avg": 24.866666666666664, "traj5": -8.3, "mode": "dedup_only", "name": "Oilfield Equipment & Pressure Control Suppliers"}, {"outcome": "join", "reason": "join", "join_target": "Quantum Computing Hardware Pure-Plays", "join_overlap": 0.5, "ledger_overlap": 1.0, "sightings": 2, "rs_avg": 45.9, "traj5": -17.750000000000007, "mode": "dedup_only", "name": "Quantum Computing Hardware Turnaround"}, {"outcome": "join", "reason": "join", "join_target": "Quantum Computing Hardware Pure-Plays", "join_overlap": 0.6666666666666666, "ledger_overlap": null, "sightings": 1, "rs_avg": 90.09999999999998, "traj5": 6.033333333333303, "mode": "dedup_only", "name": "Quantum Computing & Quantum-Safe Encryption"}, {"outcome": "join", "reason": "join", "join_target": "Personal Lines P&C Insurers", "join_overlap": 0.75, "ledger_overlap": 1.0, "sightings": 3, "rs_avg": 70.7, "traj5": -5.200000000000003, "mode": "dedup_only", "name": "Tech-Enabled Homeowners Insurance Platforms"}]
+2026-12-30 17:08:32.3407|shadow_promotion_silent_failure|10 shadow cohort(s) qualified but 0 graduated|qualified=['Gold & Silver Mining Producers (Oversold Basket)', 'Grid Electrification & Data Center Power Infrastructure', 'Life Insurance, Annuity & Retirement Services Rotation', 'Nuclear Reactor Technology, Components & Radiation Safety', 'Oilfield Equipment & Pressure Control Suppliers', 'Quantum Computing Hardware Turnaround', 'Quantum Computing & Quantum-Safe Encryption', 'Senior Large-Cap Gold Producers', 'Silver-Leveraged Precious Metals Miners', 'Tech-Enabled Homeowners Insurance Platforms']
+(12 rows)
+== G3 shadow cohorts in the 7-day window (3+ stocks) and any theme row tonight with the same name or the same stocks
+run_date|source|name|tickers|live_name|stage|live_source|parent_theme|days_active|same_name
+2026-12-30|judge_named|broad cybersecurity rally|{LYCA,MAAS,RPD}|broad cybersecurity rally|Fading|live||2|t
+2026-12-30|rs_slope_synthesis|China ADR Weak-to-Strong: EV, Lidar & Internet|{LI,XPEV,HSAI,NTES}||||||
+2026-12-30|shadow_v2|Quantum Computing & Quantum-Safe Encryption|{ARQQ,IONQ,BB}||||||
+2026-12-29|shadow_v2|Gold & Silver Mining Producers (Oversold Basket)|{NEM,GFI,AEM,B,AU,AGI,KGC,IAG,HMY,EGO,EQX,SSRM,CDE,HL,PAAS,BVN,AUGO,HYMC,AYA,FSM}|Gold & Silver Mining Producers (Oversold Basket)|Fading|live||1|t
+2026-12-29|shadow_v2|Nuclear Reactor Technology, Components & Radiation Safety|{MIR,XE,BWXT}|Nuclear Reactor Technology, Components & Radiation Safety|Nascent|live||2|t
+2026-12-29|shadow_v2|Oilfield Equipment & Pressure Control Suppliers|{FTI,NOV,WHD}|Oilfield Equipment & Pressure Control Suppliers|Fading|live||1|t
+2026-12-29|shadow_v2|Quantum Computing Hardware Turnaround|{QNT,IONQ,RGTI,QBTS}|Quantum Computing Hardware Turnaround|Retired|live|Quantum Computing Hardware Pure-Plays|2|t
+2026-12-28|shadow_v2|Grid Electrification & Data Center Power Infrastructure|{GEV,POWL,FPS,ECG}||||||
+2026-12-28|shadow_v2|Life Insurance, Annuity & Retirement Services Rotation|{AEG,LNC,VOYA,PFG}|Life Insurance, Annuity & Retirement Services Rotation|Fading|live||1|t
+2026-12-28|shadow_v2|Senior Large-Cap Gold Producers|{NEM,AEM,GFI,AU,KGC}|Senior Large-Cap Gold Producers|Retired|live||2|t
+2026-12-28|shadow_v2|Silver-Leveraged Precious Metals Miners|{PAAS,HL,CDE,AYA,FSM}|Silver-Leveraged Precious Metals Miners|Retired|live||2|t
+2026-12-28|shadow_v2|Tech-Enabled Homeowners Insurance Platforms|{PRCH,HIPO,SLDE,HCI}||||||
+2026-12-23|shadow_v2|AI-Driven Cloud Infrastructure: Storage, Compute & Database Platforms|{BLZE,SHAZ,ORCL}|AI-Driven Cloud Infrastructure: Storage, Compute & Database Platforms|Fading|live||4|t
+(13 rows)
+== G4 candidates written and themes by source per night
+run_date|source|n|n3
+2026-12-14|narrative_cogap|1|1
+2026-12-14|narrative_seed|1|0
+2026-12-14|shadow_v2|18|10
+2026-12-15|shadow_v2|16|10
+2026-12-16|judge_inferred|1|0
+2026-12-16|narrative_seed|3|0
+2026-12-16|shadow_v2|18|14
+2026-12-17|rs_slope_synthesis|1|1
+2026-12-17|shadow_v2|14|11
+2026-12-18|rs_slope_synthesis|1|1
+2026-12-18|shadow_v2|13|6
+2026-12-21|rs_slope_synthesis|2|2
+2026-12-21|shadow_v2|13|8
+2026-12-22|shadow_v2|10|0
+2026-12-23|narrative_cogap|1|0
+2026-12-23|narrative_seed|1|0
+2026-12-23|shadow_v2|4|1
+2026-12-24|shadow_v2|8|0
+2026-12-25|judge_named|1|1
+2026-12-28|judge_named|1|1
+2026-12-28|shadow_v2|7|5
+2026-12-29|judge_named|1|1
+2026-12-29|shadow_v2|7|4
+2026-12-30|judge_named|1|1
+2026-12-30|rs_slope_synthesis|1|1
+2026-12-30|shadow_v2|9|1
+(26 rows)
+theme_date|source|live|retired
+2026-12-14|live|133|11
+2026-12-14|shadow_promoted|9|0
+2026-12-15|live|130|12
+2026-12-15|shadow_promoted|7|0
+2026-12-16|live|130|12
+2026-12-16|shadow_promoted|16|0
+2026-12-17|live|134|14
+2026-12-17|shadow_promoted|11|0
+2026-12-18|live|138|9
+2026-12-18|shadow_promoted|11|0
+2026-12-21|live|136|17
+2026-12-21|shadow_promoted|6|0
+2026-12-22|live|130|18
+2026-12-22|shadow_promoted|1|0
+2026-12-23|live|128|5
+2026-12-23|shadow_promoted|1|0
+2026-12-24|live|131|4
+2026-12-24|shadow_promoted|1|0
+2026-12-25|shadow_promoted|1|0
+2026-12-28|live|125|10
+2026-12-28|shadow_promoted|4|0
+2026-12-29|live|130|6
+2026-12-29|shadow_promoted|4|0
+2026-12-30|live|131|6
+(24 rows)
+== E1 EP alerts per day since 11-02 and earlier no-alert pages
+alert_date|n|names
+2026-11-03|4|AEHR HIGH, AEIS HIGH, FN HIGH, LSCC HIGH
+2026-11-04|4|ANET HIGH, EXPE MODERATE, NXT HIGH, PCOR HIGH
+2026-11-05|3|APPN HIGH, CHYM HIGH, U HIGH
+2026-11-06|11|ALAB MODERATE, AMAT none, BE MODERATE, CIEN MODERATE, COHR MODERATE, LRCX MODERATE, MRNA HIGH, NBIS none, ONTO none, SIMO none, STX none
+2026-11-09|1|QXO HIGH
+2026-11-11|6|AII HIGH, CRDO none, CRWV HIGH, MRVL none, RSKD HIGH, SNDK HIGH
+2026-11-12|1|LUNR HIGH
+2026-11-13|1|MOD none
+2026-11-16|1|HELP HIGH
+2026-11-17|1|SLS HIGH
+2026-11-19|5|NTSK MODERATE, P HIGH, PANW HIGH, RBRK MODERATE, ZS MODERATE
+2026-11-23|9|AMD HIGH, ARM MODERATE, DELL none, KYMR HIGH, MU MODERATE, PLTR none, SKHY none, TXN MODERATE, WDC MODERATE
+2026-11-24|2|COGT HIGH, SNY HIGH
+2026-12-01|2|CBRS HIGH, MSTR none
+2026-12-02|1|ARGX HIGH
+2026-12-03|3|FTNT MODERATE, IONQ MODERATE, NET MODERATE
+2026-12-04|1|S HIGH
+2026-12-07|1|RBLX MODERATE
+2026-12-09|1|NAVN HIGH
+2026-12-14|2|DDOG none, ORKA HIGH
+2026-12-16|3|EXK none, STM HIGH, XENE HIGH
+2026-12-23|2|NUAI HIGH, USAR MODERATE
+2026-12-25|1|RPD none
+(23 rows)
+et|summary
+2026-11-30 17:31:13.609272|1 job(s) ran but produced nothing: ep_scan→mi_ep_alerts
+2026-12-21 17:31:15.911248|1 job(s) ran but produced nothing: ep_scan→mi_ep_alerts
+2026-12-22 17:31:14.010585|1 job(s) ran but produced nothing: ep_scan→mi_ep_alerts
+2026-12-29 17:31:17.57879|1 job(s) ran but produced nothing: ep_scan→mi_ep_alerts
+2026-12-30 17:31:20.490659|1 job(s) ran but produced nothing: ep_scan→mi_ep_alerts
+(5 rows)
+== E2 EP scan rows per day, by the last stage that turned them away
+scan_date|scan_rows|names|scans|a|b
+2026-12-16|5690|469|37|2026-12-16 07:00:01.775111|2026-12-16 09:55:00.054733
+2026-12-17|8210|750|37|2026-12-17 07:00:01.603893|2026-12-17 09:55:00.055409
+2026-12-18|4177|362|37|2026-12-18 07:00:01.742456|2026-12-18 09:55:00.047691
+2026-12-21|6693|544|37|2026-12-21 07:00:01.751636|2026-12-21 09:55:00.06833
+2026-12-22|3334|267|37|2026-12-22 07:00:01.502203|2026-12-22 09:55:00.049613
+2026-12-23|4248|317|37|2026-12-23 07:00:01.813353|2026-12-23 09:55:00.060493
+2026-12-24|3698|310|37|2026-12-24 07:00:01.945604|2026-12-24 09:55:00.051795
+2026-12-25|13542|366|37|2026-12-25 07:00:01.601071|2026-12-25 09:55:00.042967
+2026-12-28|2875|250|37|2026-12-28 07:00:02.205208|2026-12-28 09:55:00.036438
+2026-12-29|3445|329|37|2026-12-29 07:00:03.305815|2026-12-29 09:55:00.062285
+2026-12-30|3533|312|37|2026-12-30 07:00:05.648621|2026-12-30 09:55:00.060109
+(11 rows)
+scan_date|stage|names|scored_rows
+2026-12-21|universe_floor|453|0
+2026-12-21|gap_floor|83|0
+2026-12-21|post_grade_filter|11|0
+2026-12-21|quality_filter|11|0
+2026-12-21|score_bar|6|106
+2026-12-21|rvol_gate|2|0
+2026-12-21|extension|1|0
+2026-12-22|universe_floor|234|0
+2026-12-22|gap_floor|31|0
+2026-12-22|quality_filter|7|0
+2026-12-22|post_grade_filter|5|0
+2026-12-22|score_bar|1|3
+2026-12-22|rvol_gate|1|0
+2026-12-22|extension|1|0
+2026-12-23|universe_floor|286|0
+2026-12-23|gap_floor|30|0
+2026-12-23|quality_filter|4|0
+2026-12-23|score_bar|4|15
+2026-12-23|post_grade_filter|2|0
+2026-12-23|duplicate|2|0
+2026-12-23|-|2|2
+2026-12-23|extension|2|0
+2026-12-23|rvol_gate|1|0
+2026-12-24|universe_floor|278|0
+2026-12-24|gap_floor|26|0
+2026-12-24|quality_filter|5|0
+2026-12-24|post_grade_filter|4|0
+2026-12-24|rvol_gate|1|0
+2026-12-24|score_bar|1|4
+2026-12-24|extension|1|0
+2026-12-25|universe_floor|299|0
+2026-12-25|gap_floor|49|0
+2026-12-25|quality_filter|8|0
+2026-12-25|score_bar|4|117
+2026-12-25|post_grade_filter|4|0
+2026-12-25|-|1|1
+2026-12-25|duplicate|1|0
+2026-12-25|cooldown|1|0
+2026-12-25|extension|1|0
+2026-12-28|universe_floor|222|0
+2026-12-28|gap_floor|26|0
+2026-12-28|rvol_gate|2|0
+2026-12-28|extension|2|0
+2026-12-28|cooldown|1|0
+2026-12-28|quality_filter|1|0
+2026-12-28|score_bar|1|2
+2026-12-29|universe_floor|286|0
+2026-12-29|gap_floor|40|0
+2026-12-29|quality_filter|8|0
+2026-12-29|extension|3|0
+2026-12-29|rvol_gate|2|0
+2026-12-29|cooldown|2|0
+2026-12-29|post_grade_filter|1|0
+2026-12-30|universe_floor|272|0
+2026-12-30|gap_floor|36|0
+2026-12-30|quality_filter|5|0
+2026-12-30|score_bar|4|15
+2026-12-30|extension|3|0
+2026-12-30|post_grade_filter|2|0
+2026-12-30|rvol_gate|2|0
+2026-12-30|cooldown|1|0
+(61 rows)
+== E3 the names that got furthest on 12-28..12-30
+scan_date|ticker|et|gap|reject_stage|why|score|bar|score_tier|llm_catalyst_quality|adv_m
+2026-12-28|DRTS|2026-12-28 09:55:00.036438|9.2|score_bar|score 31.2 < bar 50 (catalyst=strong)|31.2|50.0||strong|4.8
+2026-12-30|ARQQ|2026-12-30 09:55:00.060109|18.1|score_bar|score 12.5 < bar 50 (catalyst=routine)|12.5|50.0||routine|20.2
+2026-12-30|BB|2026-12-30 09:55:00.060109|9.5|score_bar|score 43.8 < bar 50 (catalyst=strong)|43.8|50.0||routine|170.6
+2026-12-30|RPD|2026-12-30 09:55:00.060109|9.7|score_bar|score 31.2 < bar 50 (catalyst=strong)|31.2|50.0||strong|39.2
+2026-12-30|SHAZ|2026-12-30 08:35:00.034793|10.9|score_bar|score 40 < bar 50 (catalyst=strong)|40.0|50.0||strong|68.0
+(5 rows)
+== E4 every stock that opened 8%+ higher with $20m+ traded and price $5+, and what the scan last said (independent of the scan)
+trade_date|ticker|gap|day_pct|usd_m|n|reject_stage|why|score|llm_catalyst_quality
+2026-12-28|KOLD|11.4|11.7|79|||||
+2026-12-28|USAR|9.9|13.1|991|36|gap_floor|filter:universe_below_gap_floor: decided gap 5.8% < 9.0% after real-time confirm (recorded only)||
+2026-12-28|MUZ|9.2|4.3|103|||||
+2026-12-28|SNDQ|8.9|-0.6|159|||||
+2026-12-28|MSTZ|8.1|6.4|75|||||
+2026-12-29|SGLY|31.2|22.0|87|37|extension|already up 218% in prior 5 days (extended)||
+2026-12-29|IONL|16.9|17.3|25|||||
+2026-12-29|IONX|16.9|17.4|84|||||
+2026-12-29|IONQ|8.2|8.4|2141|37|cooldown|EP cooldown — alerted within last 60 days||
+2026-12-30|JLHL|53.6|77.0|148|37|universe_floor|filter:universe_prev_day_illiquid: prior-day volume 30,050 < 50,000 shares floor||
+2026-12-30|SGLY|32.9|31.4|89|37|extension|already up 288% in prior 5 days (extended)||
+2026-12-30|AXMVV|15.5|-1.3|31|||||
+2026-12-30|ZCSH|13.3|12.1|44|||||
+(13 rows)
+== E5 EP errors, failures and judge decisions since 12-28
+d|event_type|n|example
+2026-12-28|ep_rt_universe_coverage|37|RT snapshot coverage 2882/2882 (100.0%), 0 symbol(s) absent @ 07:00 ET
+2026-12-28|ep_filter_pm_rvol|35|DQ pre-open pace below normal
+2026-12-28|ep_rt_floor_flip_down|9|DQ delayed 9.5% >=9 > rt 0.4% (stale false-admit REMOVED)
+2026-12-28|ep_filter_session_rvol|5|DQ session pace below normal
+2026-12-28|ep_rt_sustain_reject|3|DRTS rt 9.8% but the level did NOT hold 3 consecutive bars @ 09:45 ET — no catch
+2026-12-28|ep_rt_admit|2|DQ rt 9.5% and delayed 9.5% BOTH >=9 @ 07:00 ET — real-time AGREES with the admit
+2026-12-28|ep_rt_universe_catch|2|FLD rt 17.0% ≥9 vs delayed 2.0% @ 09:55 ET
+2026-12-28|ep_rt_floor_flip_up|2|DRTS rt 9.0% ≥9 > delayed 6.5% @ 09:50 ET
+2026-12-28|ep_prev_close_fill_summary|1|prev_close fill 2026-12-28 (prior session 2026-12-24): 0 alpaca_ref, 0 stored_daily_close, 214 not_found, 0 unanswered
+2026-12-28|ep_rt_corp_action_hold|1|SMX split effective today — RT-only admission held (delayed-path semantics)
+2026-12-28|ep_delayed_residual_scan|1|2026-12-28: 0 quality in-window crossers missed by the delay; 0 beyond the 5% hybrid (residual — flat-premkt-then-explode)
+2026-12-28|ep_provenance_daily|1|1 graded · 1 direct · 0 unknown(strong/gc,no-direct)
+2026-12-28|ep_catalyst_provenance|1|DRTS strong direct=True
+2026-12-28|ep_rt_shadow_capture|1|2026-12-28: 0/0 residual crossers had a same-day ep_rt_universe_catch
+2026-12-28|ep_rt_prev_close_mismatch|1|SMX prev_close alpaca 2.44 vs polygon 9.1192 (date-keyed) — using delayed
+2026-12-29|ep_rt_universe_coverage|37|RT snapshot coverage 3141/3141 (100.0%), 0 symbol(s) absent @ 07:00 ET
+2026-12-29|ep_rt_admit|7|ACOG rt 16.3% and delayed 16.3% BOTH >=9 @ 07:25 ET — real-time AGREES with the admit
+2026-12-29|ep_rt_floor_flip_down|7|ACOG delayed 16.3% >=9 > rt 1.9% (stale false-admit REMOVED)
+2026-12-29|ep_rt_floor_flip_up|7|ARAY rt 9.3% ≥9 > delayed 7.7% @ 09:55 ET
+2026-12-29|ep_rt_universe_catch|6|ACOG rt 16.3% ≥9 vs delayed -1.3% @ 07:10 ET
+2026-12-29|ep_filter_session_rvol|5|ARQQ session pace below normal
+2026-12-29|ep_catalyst_provenance|4|ALOY routine direct=False
+2026-12-29|ep_rt_sustain_reject|4|CYPH rt 9.6% but the level did NOT hold 3 consecutive bars @ 09:35 ET — no catch
+2026-12-29|ep_rt_declined_not_missed|3|CYPH rt 9.6% @ 09:35 ET — DECLINED by ep_rt_sustain_reject, not missed
+2026-12-29|ep_tinycap_observed|3|ALOY gap=16.6% — filter:mcap_too_small: $412M < $500M (observe-only)
+2026-12-29|ep_rt_tick_quality_reject|2|ACOG rt 16.3% REJECTED (stale_quote) @ 07:20 ET
+2026-12-29|ep_rt_shadow_capture|1|2026-12-29: 2/4 residual crossers had a same-day ep_rt_universe_catch — MISSING: RGTI, CYPH
+2026-12-29|ep_rt_postcutover_residual_regression|1|2026-12-29: 2 residual crosser(s) with NO rt catch under AUTHORITATIVE overlay — the overlay is leaking: RGTI, CYPH
+2026-12-29|ep_rt_sustain_undecidable|1|ACOG sustain rule UNAVAILABLE (too_few_bars) @ 07:10 ET — admitted on today's behaviour
+2026-12-29|ep_delayed_residual_scan|1|2026-12-29: 5 quality in-window crossers missed by the delay; 4 beyond the 5% hybrid (residual — flat-premkt-then-explode)
+2026-12-29|ep_rt_corp_action_hold|1|SES split effective today — RT-only admission held (delayed-path semantics)
+2026-12-29|ep_rt_prev_close_mismatch|1|SES prev_close alpaca 0.356 vs polygon 7.12 (date-keyed) — using delayed
+2026-12-29|ep_provenance_daily|1|4 graded · 2 direct · 0 unknown(strong/gc,no-direct)
+2026-12-29|ep_prev_close_fill_summary|1|prev_close fill 2026-12-29 (prior session 2026-12-28): 0 alpaca_ref, 0 stored_daily_close, 143 not_found, 0 unanswered
+2026-12-29|ep_residual_outcomes_backfilled|1|G3: stamped fwd outcomes (cross-basis, #490 §9.4) on 3 settled residual row(s)
+2026-12-29|api_failure_perplexity|1|PERPLEXITY API FAILURE class=http_4xx HTTP 429 tg=1 — news search
+2026-12-29|ep_rt_halt_suspect|1|ARAY rt 11.9% but print frozen + quote dead @ 09:45 ET — no RT-only admission this tick
+2026-12-30|ep_rt_universe_coverage|37|RT snapshot coverage 3162/3162 (100.0%), 0 symbol(s) absent @ 07:00 ET
+2026-12-30|ep_rt_floor_flip_down|15|ARAY delayed 10.3% >=9 > rt 4.9% (stale false-admit REMOVED)
+2026-12-30|ep_rt_floor_flip_up|9|ARQQ rt 17.5% ≥9 > delayed 6.1% @ 09:50 ET
+2026-12-30|ep_catalyst_provenance|8|ARQQ routine direct=False
+2026-12-30|ep_rt_universe_catch|7|ARAY rt 10.3% ≥9 vs delayed n/a @ 07:05 ET
+2026-12-30|ep_rt_admit|7|ARAY rt 10.3% and delayed 10.3% BOTH >=9 @ 07:25 ET — real-time AGREES with the admit
+2026-12-30|ep_filter_pm_rvol|7|XRPN pre-open pace below normal
+2026-12-30|ep_rt_sustain_undecidable|4|ARAY sustain rule UNAVAILABLE (too_few_bars) @ 07:05 ET — admitted on today's behaviour
+2026-12-30|ep_rt_tick_quality_reject|4|ARAY rt 10.3% REJECTED (stale_quote) @ 07:15 ET
+2026-12-30|ep_filter_session_rvol|3|BNAI session pace below normal
+2026-12-30|ep_tinycap_observed|2|DTIL gap=10.8% — filter:mcap_too_small: $273M < $500M (observe-only)
+2026-12-30|ep_rt_sustain_reject|1|ARQQ rt 10.4% but the level did NOT hold 3 consecutive bars @ 09:45 ET — no catch
+2026-12-30|ep_provenance_daily|1|8 graded · 3 direct · 1 unknown(strong/gc,no-direct)
+2026-12-30|ep_rt_shadow_capture|1|2026-12-30: 0/1 residual crossers had a same-day ep_rt_universe_catch — MISSING: ARQQ
+2026-12-30|ep_theme_fit_llm_proposed|1|Sonnet proposed 0 assignment(s) (batch 1/1, advisor_calls=0)
+2026-12-30|ep_residual_outcomes_backfilled|1|G3: stamped fwd outcomes (cross-basis, #490 §9.4) on 4 settled residual row(s)
+2026-12-30|ep_rt_postcutover_residual_regression|1|2026-12-30: 1 residual crosser(s) with NO rt catch under AUTHORITATIVE overlay — the overlay is leaking: ARQQ
+2026-12-30|ep_prev_close_fill_summary|1|prev_close fill 2026-12-30 (prior session 2026-12-29): 0 alpaca_ref, 0 stored_daily_close, 140 not_found, 0 unanswered
+2026-12-30|ep_delayed_residual_scan|1|2026-12-30: 1 quality in-window crossers missed by the delay; 1 beyond the 5% hybrid (residual — flat-premkt-then-explode)
+(56 rows)
+job_id|status|n|err
+ep_scan|success|105|
+nightly_data_pull|success|3|
+theme_synthesis|success|3|
+(3 rows)
