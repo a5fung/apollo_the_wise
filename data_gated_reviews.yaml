@@ -17103,6 +17103,7 @@ reviews:
       SELECT COUNT(*) FROM mi_audit_log
        WHERE event_type = 'catalyst_rubric_passed' AND created_at >= '2026-12-29 12:00+00'
     threshold: 3
+    zero_verdict: "2026-12-31 WAITING - two sessions since the deploy (12-29, 12-30), both quiet: no EP alert and only 12 names graded, so no earnings stock passed yet. If still 0 on 2027-01-15, with earnings season started, check that the row is still written."
     discriminates_on: ['event_type', 'created_at']
     can_fire:
       predicate_runs: "2026-12-28: the same event was read on prod by scripts/probes/_rubric_q4_1229/pull.sql (74 rows); this predicate only moves the start date, first run on the next scripts/operator_asks.py."
@@ -17112,6 +17113,34 @@ reviews:
       era_scoped: "created_at from the first EP scan after the 12-28 evening deploy (07:00 ET 12-29)."
       population_actionable: "each counted row is one passed stock whose stored axes are read directly."
       instrument_trusted: "tests/test_rubric_pass_axes_recorded.py runs the real scan and scorer and fails on the old expression."
+  - review_id: cot_short_read_other_market_801
+    title: "#801 futures prices - a market other than cocoa gets a cut-off price history (wakes the closed task)"
+    status: pending
+    kind: tripwire
+    added_on: 2026-12-31
+    earliest_review_date: 2026-12-31
+    question: |
+      Cocoa's daily price read comes back with ONE bar on the server on every run since 12-23 (every request shape, retry
+      included) while the same call on the Mac returns 64; cause unknown, server side. It costs nothing today: no event
+      type watches cocoa and it has no peer markets, so it cannot raise a daily alert. This fires when ANY OTHER market
+      has a short read. Then: did it recover on the retry; if not, was that market set up or a peer of one that is (a
+      missed check, with no page: `no_price_data` treats it as a dead ticker); read the frame-row warning in the
+      apollo-market log for the raw row count before choosing a fix (another source for the daily bars is the likely one).
+    predicate_sql: |
+      SELECT COUNT(*) FROM mi_audit_log
+       WHERE created_at >= '2026-12-25' AND event_type IN ('cot_daily', 'cot_weekly')
+         AND detail::text ~ '"(?!CC=F)[A-Z0-9]+=F": [{]"(attempts|used|recovered)"'
+    threshold: 1
+    zero_verdict: "2026-12-31 WAITING - a tripwire born on #801's close: every short read since the recorder shipped (12-25, 12-28, 12-29, 12-30) is cocoa; it fires on the first other market, by design."
+    discriminates_on: ['event_type', 'mi_audit_log.detail short_reads keys']
+    can_fire:
+      predicate_runs: "2026-12-31: run on prod through scripts/operator_asks.py the day it was filed: ran clean, reads 0/1."
+      nonzero_possible: "`_daily_bars_retried` writes short_reads keyed by ticker for any market answering with 1-20 bars; the pattern was checked 12-31 on a row built by the same json.dumps: ZC=F counts, CC=F does not."
+      lane_live: "cot_daily runs 17:15 ET every weekday and wrote short_reads on 4 of its last 5 session/holiday runs."
+      threshold_vs_observed: "threshold 1 vs observed 0 other markets in 12-25..12-30."
+      era_scoped: "created_at >= 2026-12-25, the first run with the recorder (deployed 12-24 21:16 ET)."
+      population_actionable: "each counted row names the ticker, the request shapes and their bar counts."
+      instrument_trusted: "The recorder is the retry's own bookkeeping (cot_family._daily_bars_retried); its cocoa rows were read by hand 12-31 (scripts/probes/_verify_1231/cot801.out)."
   - review_id: prev_close_fill_first_fire_736
     title: "#736 prior-close fill - the first morning it rescues a stock, or the fault gets past it (wakes the closed task)"
     status: pending

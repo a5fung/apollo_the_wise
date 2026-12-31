@@ -494,7 +494,9 @@ that stays short (as OJ=F did on 2026-11-15) is asked three times in every run t
   The live rule equals 116 of 120 cells, "the last N + 1 reports" 104. They differ in 15 cells (9 markets): calendar
   weeks is right on 13, counting on 1, neither on 1. The other misses are S&P 500 (a 27-week window would fit this one
   report; ours is 26, which fitted the three before it, so one week changes nothing) and lumber, the standing gap.
-  His cell values are private: the comparison lives in `~/cmr_lab/scripts/verify_1224/`, never in this repo.
+  **Second report (dated 2026-12-28, scored vs his 12-30 workbook): calendar weeks again**, 119 of 120 cells against
+  108; they differ in 13 cells (10 markets), calendar weeks right on 12, counting on 1 (lumber). S&P 500 matches at 26 weeks.
+  His cell values are private: the comparison lives in `~/cmr_lab/scripts/verify_1224/` and `verify_1231/`, never in this repo.
   **Edge, an open decision (13 in the 2026-12-20 entry):** for a report dated Monday or Wednesday the window is
   exactly "dated on or after the report date − 7N days"; the Monday-counts-as-Tuesday rule only ever adds a report to the window of a report dated
   TUESDAY (the Monday report 7N + 1 days back). Under the new schedule a Tuesday date can come back in a holiday week
