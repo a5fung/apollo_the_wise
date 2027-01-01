@@ -34,6 +34,12 @@ concatenation and don't require .value accessor noise at call sites.
 
 # ── Catalyst / EP detection ─────────────────────────────────────────────────
 CATALYST_EARNINGS_REVENUE_WEAK_DOWNGRADE = "catalyst_earnings_revenue_weak_downgrade"
+CATALYST_PROSE_MISMATCH_DOWNGRADE = "catalyst_prose_mismatch_downgrade"
+CATALYST_PPLX_HEDGE_DOWNGRADE = "catalyst_pplx_hedge_downgrade"
+# Two rows for a failed extraction: it raised, or the extractor returned its failure and the grade was
+# kept (the 2026-08-06 outage shape, the common one).
+EXTRACTION_ERROR = "extraction_error"
+CATALYST_EXTRACTION_FAILED_GRADE_KEPT = "catalyst_extraction_failed_grade_kept"
 
 # #448 (2026-09-05, operator-directed). The downgrade event above records the rubric's
 # axes for every name it KILLS, and nothing records them for a name it PASSES — so every

@@ -938,3 +938,43 @@ async def test_evening_line_fails_silent_never_raises(monkeypatch):
     monkeypatch.setattr(health_checks, "get_pool", _broken_pool)
 
     assert await get_theme_hierarchy_evening_line() is None
+
+
+@pytest.mark.asyncio
+async def test_the_flag_is_handed_over_after_the_pool_connection_is_released(_captured_audit, monkeypatch):
+    """The hand-over reads and writes the audit log and may send to Telegram: none of that while this
+    check still holds a pool connection."""
+    from contextlib import asynccontextmanager
+    from agents.market_intelligence import evening_lines
+
+    held = []
+    handed = []
+
+    class _Pool:
+        @asynccontextmanager
+        async def acquire(self):
+            held.append(True)
+            try:
+                yield object()
+            finally:
+                held.pop()
+
+    async def _get_pool():
+        return _Pool()
+
+    async def _hand_over(text):
+        handed.append((text, bool(held)))
+
+    today = date(2026, 9, 26)
+    baseline = {"metrics": {"n_live": 15, "n_parented": 10, "orphan_pct": 33.3}}
+    _wire(monkeypatch, _healthy_rows(today, n=15), baseline=baseline)
+    monkeypatch.setattr(health_checks, "et_today", lambda: today)
+    monkeypatch.setattr(health_checks, "get_pool", _get_pool)
+    monkeypatch.setattr(health_checks, "_evaluate_theme_hierarchy",
+                        lambda *a: [{"kind": "lost_link", "n": 6, "window_days": 60, "alert_n": 3}])
+    monkeypatch.setattr(evening_lines, "hand_over", _hand_over)
+
+    await run_theme_hierarchy_health_check()
+
+    ((text, connection_held),) = handed
+    assert text.startswith(evening_lines.HIERARCHY_FLAG_TITLE) and not connection_held

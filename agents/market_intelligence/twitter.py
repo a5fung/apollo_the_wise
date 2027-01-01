@@ -1,7 +1,7 @@
 """
 Twitter/X auto-posting for Apollo_Trends.
 
-Posts evening briefing as a 2-tweet thread (header + chart mosaic, reply with more stocks).
+Posts evening briefing as a 2-tweet thread (header, reply with more stocks).
 Posts EP alerts as single tweets with Finviz link (max 1 per day).
 Posts user-requested custom tweets (single or thread if >280 chars).
 Free tier: 280 char limit per tweet. Uses OAuth 1.0a via tweepy.
@@ -156,7 +156,7 @@ async def post_to_twitter(
     rs_leaders: list[dict], regime: dict, briefing_date: str,
     mosaic_bytes: bytes | None = None,
 ) -> bool:
-    """Post evening briefing as a threaded tweet with chart mosaic."""
+    """Post evening briefing as a threaded tweet."""
     result = _get_client()
     if not result:
         return False

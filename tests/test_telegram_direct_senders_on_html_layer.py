@@ -11,7 +11,6 @@ What they could not reach were the senders that talk to Telegram through THEIR O
     broker/telegram_confirm `send_trade_proposal` — the staged-trade FYI
     briefing               `edit_telegram_message` — the hourly refresh of the pinned /hud
     friday_watchlist       `_send_with_keyboard` — its own POST, no chunking
-    charts                 the RS-leaders link fallback
 
 A bare `_` in any dynamic value (a theme, a ticker, a job id, an exception text, a model id) is an
 italic delimiter to Telegram's v1 parser: the send 400s, and the old plain retries then deleted
@@ -579,25 +578,6 @@ async def test_friday_watchlist_digest_with_buttons_converts_once_and_chunks_aft
         assert len(p["text"]) <= 4096
         _well_formed(p["text"])
     assert ["reply_markup" in p for p in fake.posts] == [False] * (len(fake.posts) - 1) + [True]
-
-
-@pytest.mark.asyncio
-async def test_chart_link_fallback_is_an_html_anchor(monkeypatch):
-    """The RS-leaders link when the mosaic cannot be built. `[text](url)` Markdown broke on a `)`
-    or `_` in the URL; `link()` quotes and escapes the href. MUTATION: Markdown mode back in."""
-    from agents.market_intelligence import charts
-    fake = _wire([(200, {"ok": True})])
-    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "t")
-    monkeypatch.setenv("TELEGRAM_ALLOWED_USER_IDS", "42")
-    monkeypatch.setattr(charts.httpx, "AsyncClient", fake)
-    monkeypatch.setattr(charts, "build_chart_mosaic",
-                        AsyncMock(return_value=(None, "https://finviz.com/screener.ashx?v=210&t=AAPL,BRK_B")))
-    assert await charts.send_chart_mosaic(["AAPL", "BRK_B"]) is True
-    (post,) = fake.posts
-    assert post["parse_mode"] == "HTML" and post["disable_web_page_preview"] is False
-    _well_formed(post["text"])
-    assert post["text"] == ('📊 <a href="https://finviz.com/screener.ashx?v=210&amp;t=AAPL,BRK_B">'
-                            'RS Leaders Charts</a>')
 
 
 @pytest.mark.asyncio

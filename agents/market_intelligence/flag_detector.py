@@ -2593,8 +2593,7 @@ async def prune_told(previous: Optional[dict], current: dict, pruned_event: str,
                              json.dumps({"told": kept}))
 
 
-def _digest_record(sections: dict, scan_date, outcome: str,
-                   told: Optional[dict] = None) -> tuple[str, str]:
+def _digest_record(sections: dict, scan_date, outcome: str, told: dict) -> tuple[str, str]:
     """PURE. (summary, detail-JSON) for the send record: the tickers each section LISTED, taken from the
     same `digest_sections` the message was built from, plus which of the standing COILED names the
     8-name roster did not print (`coiled_not_shown`) — truncation must be visible, or "did we tell him
@@ -2608,13 +2607,12 @@ def _digest_record(sections: dict, scan_date, outcome: str,
         "coiled": [r["ticker"] for r in sections["roster_shown"]],
         "coiled_not_shown": [r["ticker"] for r in sections["roster_hidden"]],
         "dropped_out": sections["dropped_out"],
-        **({"told": told} if told is not None else {}),
+        "told": told,
     })
     return f"flag digest {d} ({outcome})", detail
 
 
-async def _record_digest_sent(sections: dict, scan_date, outcome: str,
-                              told: Optional[dict] = None) -> None:
+async def _record_digest_sent(sections: dict, scan_date, outcome: str, told: dict) -> None:
     """Write the send record. NEVER raises: the digest has already reached (or failed to reach) the
     operator, and a broken record must not break the scan.
 

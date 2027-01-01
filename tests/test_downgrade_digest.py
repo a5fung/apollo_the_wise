@@ -50,11 +50,13 @@ async def test_digest_job_renders_compact_per_ticker_lines():
 
     audit_rows = [
         {
+            "event_type": "catalyst_earnings_revenue_weak_downgrade",
             "summary": "FOO: strong → routine (earnings catalyst, rubric_composite_14.0_below_22_label_weak)",
             "detail": None,
             "created_at": None,
         },
         {
+            "event_type": "catalyst_earnings_revenue_weak_downgrade",
             "summary": "BAR: game_changer → routine (earnings catalyst, q_rev_yoy_missing_no_prior_year_comparable)",
             "detail": None,
             "created_at": None,
@@ -93,9 +95,9 @@ async def test_digest_annotates_judge_promoted_ticker():
     from agents.market_intelligence import scheduler
 
     audit_rows = [
-        {"summary": "LZB: strong → routine (earnings catalyst, q_rev_yoy_missing_no_prior_year_comparable)",
+        {"event_type": "catalyst_earnings_revenue_weak_downgrade", "summary": "LZB: strong → routine (earnings catalyst, q_rev_yoy_missing_no_prior_year_comparable)",
          "detail": None, "created_at": None},
-        {"summary": "FOO: strong → routine (earnings catalyst, news_corpus_sparse_no_q_rev)",
+        {"event_type": "catalyst_earnings_revenue_weak_downgrade", "summary": "FOO: strong → routine (earnings catalyst, news_corpus_sparse_no_q_rev)",
          "detail": None, "created_at": None},
     ]
     judge_rows = [
@@ -238,6 +240,7 @@ async def test_digest_job_handles_unparseable_summary_gracefully():
 
     audit_rows = [
         {
+            "event_type": "catalyst_earnings_revenue_weak_downgrade",
             "summary": "WEIRD: unstructured downgrade reason no earnings tag",
             "detail": None,
             "created_at": None,

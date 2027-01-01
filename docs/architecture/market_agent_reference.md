@@ -339,7 +339,7 @@ remove noise as much as possible."* Presentation only - every metric is computed
 - They go out on their own when no brief will carry them: closed day, pull ending after 18:00, failed or raised brief. Retries: after every brief job, 18:05, 09:00. A line that cannot be stored is sent directly.
 - Check for a stuck line: an `evening_lines_stored` summary with no matching `evening_lines_delivered` by 09:00 ET next day.
 - Theme synthesis (18:05) sends only groups whose members he has not been sent (`theme_synthesis_sent` rows); a renamed group returns after 6 days, before its old button expires.
-- The RS-leaders chart mosaic is posted to X only.
+- No RS-leaders chart mosaic is built: none goes to Telegram or X.
 
 ### `_sdk` thread-pool telemetry (#664, 2026-09-18)
 

@@ -17,6 +17,7 @@ import agents.market_intelligence.evening_lines as evening_lines
 import agents.market_intelligence.scheduler as sched
 import agents.market_intelligence.state_alerts as state_alerts
 import agents.market_intelligence.trading_calendar as trading_calendar
+import shared.telegram_hold as telegram_hold
 
 ET = ZoneInfo("America/New_York")
 DAY = date(2027, 1, 5)          # a Tuesday session
@@ -103,10 +104,6 @@ def _wire_brief(monkeypatch, w):
     monkeypatch.setattr("agents.market_intelligence.health_checks.get_theme_hierarchy_evening_line",
                         AsyncMock(return_value=None))
     w.x_post = AsyncMock(return_value=True)
-    w.mosaic_to_telegram = AsyncMock(return_value=True)
-    monkeypatch.setattr("agents.market_intelligence.charts.build_chart_mosaic",
-                        AsyncMock(return_value=(b"png", "url")))
-    monkeypatch.setattr("agents.market_intelligence.charts.send_chart_mosaic", w.mosaic_to_telegram)
     monkeypatch.setattr("agents.market_intelligence.twitter.post_to_twitter", w.x_post)
 
 
@@ -263,19 +260,20 @@ async def test_looking_at_the_brief_marks_nothing(world):
     text = await briefing.send_evening_briefing(dry_run=True)
     assert CHANGE in text
     assert world.messages == [] and world.rows("evening_lines_delivered") == []
+    world.x_post.assert_not_called()
 
 
 @pytest.mark.asyncio
 async def test_a_withheld_recovery_run_marks_nothing_as_told(world, monkeypatch):
     """A recovery re-run's Telegrams are withheld but report success: that is not 'told'."""
     await pull_theme_step()
-    monkeypatch.setattr(evening_lines, "recovery_pin", lambda: object())
+    monkeypatch.setattr(telegram_hold, "recovery_pin", lambda: object())
     monkeypatch.delenv("APOLLO_RECOVERY_SEND_LATE", raising=False)
     at(world, 18)
     await sched._evening_briefing_job()
     assert world.messages == ["THE BRIEF"]                       # (withheld) brief without the lines
     assert world.rows("evening_lines_delivered") == []
-    monkeypatch.setattr(evening_lines, "recovery_pin", lambda: None)
+    monkeypatch.setattr(telegram_hold, "recovery_pin", lambda: None)
     await evening_lines.send_leftovers()
     assert world.messages[-1] == CHANGE
 
@@ -321,14 +319,14 @@ def test_the_hierarchy_flag_is_not_printed_twice(monkeypatch):
     assert evening_lines.add_to_brief("B", nightly, []).count(worded) == 1
 
 
-# ── mosaic ───────────────────────────────────────────────────────────────────
+# ── X post ───────────────────────────────────────────────────────────────────
 
 @pytest.mark.asyncio
-async def test_the_chart_mosaic_goes_to_x_only(world):
+async def test_the_x_post_still_goes_out_without_a_mosaic(world):
     at(world, 18)
     await sched._evening_briefing_job()
-    world.mosaic_to_telegram.assert_not_called()
-    assert world.x_post.call_args.kwargs["mosaic_bytes"] == b"png"
+    world.x_post.assert_awaited_once()
+    assert "mosaic_bytes" not in world.x_post.call_args.kwargs
 
 
 # ── theme synthesis: only a new or changed group ─────────────────────────────

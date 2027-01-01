@@ -28,7 +28,8 @@ import logging
 from datetime import date, datetime, time
 from typing import NamedTuple
 
-from shared.dates import _ET, et_today, recovery_pin
+from shared.dates import _ET, et_today
+from shared.telegram_hold import withholding
 
 logger = logging.getLogger(__name__)
 
@@ -49,12 +50,6 @@ class Line(NamedTuple):
 
 def _now() -> datetime:
     return datetime.now(_ET)
-
-
-def sends_are_held() -> bool:
-    """True inside a recovery re-run whose Telegrams are withheld: a send's True means nothing."""
-    from shared.telegram_hold import send_late_enabled
-    return recovery_pin() is not None and not send_late_enabled()
 
 
 def brief_still_to_come() -> bool:
@@ -123,7 +118,7 @@ async def _page(what: str) -> None:
 async def hand_over(text: str) -> None:
     """Give `text` to the evening brief, or send it now when no brief will carry it."""
     from agents.market_intelligence.briefing import send_telegram_message
-    if sends_are_held():
+    if withholding():
         await send_telegram_message(text)
         return
     key = await _store(text, et_today())
@@ -146,7 +141,7 @@ async def send_leftovers() -> int:
     """Send every undelivered line as its own message. Returns how many went out. Never raises:
     a failed read or send pages, and the line stays stored for the next attempt."""
     from agents.market_intelligence.briefing import send_telegram_message
-    if sends_are_held():
+    if withholding():
         return 0
     sent = 0
     try:

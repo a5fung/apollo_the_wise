@@ -453,7 +453,7 @@ async def escalate_overdue_reviews(
     predicate has been ERRORING (the #54 silently-broken-query class) — for >= grace_days gets
     surfaced via its own deduped record (re-fires every reescalate_days). The stateless
     `check_pending_reviews` can't do grace/dedup, so first-seen + last-escalated dates live in
-    `mi_review_escalation_state`. Returns the escalation records (caller Telegrams + audit-logs);
+    `mi_review_escalation_state`. Returns the escalation records (caller audit-logs);
     rows for resolved reviews are cleared. No LLM, DB-sourced — survives container restarts."""
     if today is None:
         from agents.market_intelligence.collector import et_today
@@ -503,8 +503,6 @@ async def escalate_overdue_reviews(
             escalations.append({
                 "review_id": rid, "kind": kind, "age_days": age,
                 "title": ref.get("title"),
-                "current_count": ref.get("current_count"), "threshold": ref.get("threshold"),
-                "blocked_by": ref.get("blocked_by"),
             })
         await upsert_review_escalation_state(rid, first_ready, first_error, last_esc)
 

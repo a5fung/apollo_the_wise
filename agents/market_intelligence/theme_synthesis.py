@@ -414,12 +414,12 @@ async def run_theme_synthesis(run_date: "date | None" = None) -> dict:
     fresh = await _not_yet_sent(kept) if kept else []
     if fresh:
         from agents.market_intelligence.briefing import send_telegram_message
-        from agents.market_intelligence.evening_lines import sends_are_held
+        from shared.telegram_hold import withholding
         sent = await send_telegram_message(
             format_synthesis_digest(fresh), parse_mode="HTML",
             reply_markup=build_synthesis_keyboard(fresh),
         )
-        if sent and not sends_are_held():     # "told" only after a real send
+        if sent and not withholding():     # "told" only after a real send
             await log_audit_event(
                 SENT_EVENT, f"{len(fresh)} group(s) sent, {len(kept) - len(fresh)} already sent before",
                 json.dumps([{"name": c["name"], "tickers": c["tickers"]} for c in fresh]),
