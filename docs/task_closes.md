@@ -2899,3 +2899,7 @@ EVIDENCE:
 - Retry half (cocoa's short price read): four real short reads recorded (12-25, 12-28, 12-29, 12-30), none recovered. **CAUSE NOT KNOWN, NOT FIXED:** the server gets 1 bar where the Mac gets 64. No alert can be lost on cocoa; the tripwire `cot_short_read_other_market_801` fires if any other market is hit.
 - Read once and not a defect: on 12-30 all 14 other markets used the daily close because Yahoo served no one-minute bars; the fallback worked as built.
 - Cleanup promised on the line: done (`53d079ff`), output identical on 305 synthetic reports; on main, not deployed. The date's third copy (row `report_date`) stays: the live weekly job reads it. The `_fetch_fred` tidy-up is in the same commit.
+
+## #800 — the 11 charts on his "Allocation '27" sheet tab show data again (2027-01-01)
+BAR: every one of the 11 charts on Allocation '27 lists the same number of series as its '26 twin (4,2,6,2,6,3,3,3,2,2,4
+EVIDENCE: read 2027-01-01 through the Sheets API (`sheets.charts`), nothing written by me: the 11 charts on tab 2090394651 carry 4,2,6,2,6,3,3,3,2,2,4 series, each equal to its 2026 twin, on the same cell ranges as the prepared requests (OVERALL stops at row 984 instead of 992). His 12/31 rows are in and the pivots have output, so the series came back by themselves and the 11 prepared requests were not sent. Second half of the DoD, his confirmation: "charts look right" (2027-01-01). Known difference from 2026: the fixed axis limits are gone, the charts scale themselves.

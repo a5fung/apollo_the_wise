@@ -13,7 +13,7 @@ gets it on `git pull`. It exists because the machine-local context does NOT tran
 - His dashboard (portfolio-app2) main = `61ff495`, live: an unreadable 2027 tab no longer takes the page or the stop alerts down (#799). Live page not opened by the session. He says both 2027 tabs are published (12-31 21:5x PT, "2027 tabs are published"); NOT yet seen working: Friday's run should log "no trades on this tab".
 - FRI 01-01: (1) `gh run list --repo a5fung/portfolio-app2`: the scheduled alerts run (starts ~10:30 PT) must succeed; (2) with his OK, server reads for #805: `EP scan: skipping -`, no scan rows dated 01-01, no `api_failure_polygon` rows, and no "produced nothing" page for the EP scan from the 14:31 PT sweep.
 - FULL NUMBERS DO NOT WORK (Google refuses the Excel form); he ruled "Leave it": rounded figures stay, do not re-ask. The 12-30 notes below that say otherwise are superseded.
-- Also Sat 01-02: #710, #717 chart sheet 5. Sun 01-03: #594; #800 once his 12/31 rows are in. Mon 01-04: #806 churn row, #799, #789, #798, #727; repository maintenance (ON HOLD, fresh yes needed).
+- Also Sat 01-02: #710, #717 chart sheet 5. Sun 01-03: #594; #800 CLOSED 01-01 (the charts refilled themselves, he confirmed). Mon 01-04: #806 churn row, #799, #789, #798, #727; repository maintenance (ON HOLD, fresh yes needed).
 - Open call for him: may I edit `collector.py` for a second retry on the news rate limit (the privacy plugin refused it; 2 hits in ~1,300 calls). Read which theme the 12-31 hit touched before calling it harmless.
 
 ## 2026-12-30 (Wed, Seoul; closed ~01:10 KST Thu 12-31 = 08:10 PT Wed 12-30) CLOSE — (superseded by 12-31 above)
