@@ -1,0 +1,120 @@
+SET
+== G1 close message: sections per day
+d|detail
+2026-11-30|{"sections": ["EP"], "contributions": 1, "sent": true, "chars": 207}
+2026-12-01|{"sections": ["EP", "JUDGE"], "contributions": 2, "sent": true, "chars": 793}
+2026-12-02|{"sections": ["EP"], "contributions": 1, "sent": true, "chars": 307}
+2026-12-03|{"sections": ["EP", "JUDGE"], "contributions": 2, "sent": true, "chars": 1441}
+2026-12-04|{"sections": ["EP"], "contributions": 1, "sent": true, "chars": 391}
+2026-12-07|{"sections": ["EP", "JUDGE"], "contributions": 2, "sent": true, "chars": 749}
+2026-12-09|{"sections": ["EP"], "contributions": 1, "sent": true, "chars": 250}
+2026-12-10|{"sections": ["EP"], "contributions": 1, "sent": true, "chars": 207}
+2026-12-11|{"sections": ["EP", "SIGNALS"], "contributions": 2, "sent": true, "chars": 440}
+2026-12-14|{"sections": ["EP", "JUDGE", "SIGNALS"], "contributions": 3, "sent": true, "chars": 1083}
+2026-12-15|{"sections": ["EP", "SIGNALS"], "contributions": 2, "sent": true, "chars": 440}
+2026-12-16|{"sections": ["EP", "JUDGE", "SIGNALS"], "contributions": 3, "sent": true, "chars": 1298}
+2026-12-17|{"sections": ["EP", "SIGNALS"], "contributions": 2, "sent": true, "chars": 440}
+2026-12-18|{"sections": ["SIGNALS"], "contributions": 1, "sent": true, "chars": 319}
+2026-12-21|{"sections": ["SIGNALS"], "contributions": 1, "sent": true, "chars": 267}
+2026-12-22|{"sections": ["EP", "SIGNALS"], "contributions": 2, "sent": true, "chars": 466}
+2026-12-23|{"sections": ["EP", "JUDGE", "SIGNALS"], "contributions": 3, "sent": true, "chars": 1232}
+2026-12-24|{"sections": ["SIGNALS"], "contributions": 1, "sent": true, "chars": 261}
+2026-12-25|{"sections": ["EP"], "contributions": 1, "sent": true, "chars": 239}
+2026-12-28|{"sections": ["EP"], "contributions": 1, "sent": true, "chars": 207}
+2026-12-30|{"sections": ["EP", "SIGNALS"], "contributions": 2, "sent": true, "chars": 466}
+2026-12-31|{"sections": ["EP", "SIGNALS"], "contributions": 2, "sent": true, "chars": 484}
+(22 rows)
+== G2 breaches and anomalies by key
+summary|count|max
+L3 theme_count_active|9|2026-12-31
+L3 cooldowns_per_day|7|2026-12-28
+L2 cooldowns_per_day|2|2026-12-09
+L3 skip_count_setup|2|2026-12-10
+L1 naked_position|1|2026-12-09
+(5 rows)
+== G3 docs drift: new findings per day
+d|left
+2026-12-14|0 DRIFT (0 new), 14 UNVERIFIED
+2026-12-15|0 DRIFT (0 new), 14 UNVERIFIED
+2026-12-16|0 DRIFT (0 new), 14 UNVERIFIED
+2026-12-17|0 DRIFT (0 new), 15 UNVERIFIED
+2026-12-18|0 DRIFT (0 new), 15 UNVERIFIED
+2026-12-19|0 DRIFT (0 new), 15 UNVERIFIED
+2026-12-20|0 DRIFT (0 new), 1 UNVERIFIED
+2026-12-21|0 DRIFT (0 new), 2 UNVERIFIED
+2026-12-22|0 DRIFT (0 new), 1 UNVERIFIED
+2026-12-23|0 DRIFT (0 new), 1 UNVERIFIED
+2026-12-24|0 DRIFT (0 new), 1 UNVERIFIED
+2026-12-25|0 DRIFT (0 new), 1 UNVERIFIED
+2026-12-26|0 DRIFT (0 new), 1 UNVERIFIED
+2026-12-27|0 DRIFT (0 new), 2 UNVERIFIED
+2026-12-28|0 DRIFT (0 new), 2 UNVERIFIED
+2026-12-29|0 DRIFT (0 new), 0 UNVERIFIED
+2026-12-30|0 DRIFT (0 new), 0 UNVERIFIED
+2026-12-31|0 DRIFT (0 new), 0 UNVERIFIED
+(18 rows)
+== G4 check summaries whose verdict decides a send
+event_type|s|count
+book_concentration_snapshot|live book: 1 open, 0 flagged famil(ies), notional $323 (7% eq)|10
+book_concentration_snapshot|live book: 1 open, 0 flagged famil(ies), notional $269 (6% eq)|2
+book_concentration_snapshot|live book: 2 open, 0 flagged famil(ies), notional $592 (12% eq)|1
+book_concentration_snapshot|live book: 1 open, 0 flagged famil(ies), notional $893 (19% eq)|1
+cost_watchdog_check|0 caller anomaly(ies), 1 reduction opportunity(ies)|8
+cost_watchdog_check|1 caller anomaly(ies), 1 reduction opportunity(ies)|3
+cost_watchdog_check|0 caller anomaly(ies), 3 reduction opportunity(ies)|2
+cost_watchdog_check|0 caller anomaly(ies), 2 reduction opportunity(ies)|1
+cost_watchdog_check|1 caller anomaly(ies), 2 reduction opportunity(ies)|1
+delayed_entry_population_check|0 non-EP trigger row(s) since 2026-09-01; 0 voided pre-fix row(s) still in the table|14
+flag_digest_sent|flag digest 2026-12-16 (sent)|1
+flag_digest_sent|flag digest 2026-12-17 (sent)|1
+flag_digest_sent|flag digest 2026-12-18 (sent)|1
+flag_digest_sent|flag digest 2026-12-21 (sent)|1
+flag_digest_sent|flag digest 2026-12-22 (sent)|1
+flag_digest_sent|flag digest 2026-12-28 (sent)|1
+flag_digest_sent|flag digest 2026-12-15 (sent)|1
+flag_digest_sent|flag digest 2026-12-30 (sent)|1
+flag_digest_sent|flag digest 2026-12-31 (sent)|1
+flag_digest_sent|flag digest 2026-12-29 (sent)|1
+flag_digest_sent|flag digest 2026-12-14 (sent)|1
+llm_truncation_check|0 caller(s) truncating, 0 not reporting stop_reason, 1 within 10% of their ceiling|1
+row_count_drift_sweep|30 jobs · 0 drop(s) · 0 stale floor(s) · 0 error(s)|8
+row_count_drift_sweep|29 jobs · 0 drop(s) · 0 stale floor(s) · 0 error(s)|6
+strength_spread_alert_check|Precious metals: state=quiet move=+3.0 band=10.6 crossed=False|2
+strength_spread_alert_check|Energy: state=quiet move=+0.4 band=15.1 crossed=False|2
+strength_spread_alert_check|Precious metals: state=quiet move=+4.8 band=10.6 crossed=False|1
+strength_spread_alert_check|Energy: state=falling_behind move=-19.3 band=15.1 crossed=False|1
+strength_spread_alert_check|Energy: state=falling_behind move=-21.1 band=15.1 crossed=False|1
+strength_spread_alert_check|Energy: state=falling_behind move=-21.9 band=15.1 crossed=False|1
+strength_spread_alert_check|Energy: state=quiet move=+0.5 band=15.1 crossed=False|1
+strength_spread_alert_check|Energy: state=quiet move=-0.9 band=15.1 crossed=False|1
+strength_spread_alert_check|Energy: state=quiet move=-1.2 band=15.1 crossed=False|1
+strength_spread_alert_check|Energy: state=quiet move=-13.3 band=15.1 crossed=False|1
+strength_spread_alert_check|Energy: state=quiet move=+1.4 band=15.1 crossed=False|1
+strength_spread_alert_check|Energy: state=quiet move=+1.8 band=15.1 crossed=False|1
+strength_spread_alert_check|Energy: state=quiet move=-3.9 band=15.1 crossed=False|1
+strength_spread_alert_check|Energy: state=quiet move=+5.6 band=15.1 crossed=False|1
+strength_spread_alert_check|Energy: state=quiet move=+8.5 band=15.1 crossed=False|1
+strength_spread_alert_check|Precious metals: state=quiet move=+0.7 band=10.6 crossed=False|1
+strength_spread_alert_check|Precious metals: state=quiet move=-0.7 band=10.6 crossed=False|1
+strength_spread_alert_check|Precious metals: state=quiet move=-1.4 band=10.6 crossed=False|1
+strength_spread_alert_check|Precious metals: state=quiet move=+2.4 band=10.6 crossed=False|1
+strength_spread_alert_check|Precious metals: state=quiet move=-3.3 band=10.6 crossed=False|1
+strength_spread_alert_check|Precious metals: state=quiet move=+3.4 band=10.6 crossed=False|1
+strength_spread_alert_check|Precious metals: state=quiet move=+3.5 band=10.6 crossed=False|1
+strength_spread_alert_check|Precious metals: state=quiet move=+3.6 band=10.6 crossed=False|1
+strength_spread_alert_check|Precious metals: state=quiet move=+4.0 band=10.6 crossed=False|1
+strength_spread_alert_check|Precious metals: state=quiet move=+4.2 band=10.6 crossed=False|1
+strength_spread_alert_check|Precious metals: state=quiet move=-4.4 band=10.6 crossed=False|1
+theme_synthesis_run|55 candidates → 0 proposed → 0 kept|2
+theme_synthesis_run|43 candidates → 1 proposed → 1 kept|1
+theme_synthesis_run|45 candidates → 0 proposed → 0 kept|1
+theme_synthesis_run|47 candidates → 0 proposed → 0 kept|1
+theme_synthesis_run|49 candidates → 0 proposed → 0 kept|1
+theme_synthesis_run|53 candidates → 0 proposed → 0 kept|1
+theme_synthesis_run|56 candidates → 0 proposed → 0 kept|1
+theme_synthesis_run|61 candidates → 2 proposed → 2 kept|1
+theme_synthesis_run|62 candidates → 0 proposed → 0 kept|1
+theme_synthesis_run|63 candidates → 1 proposed → 1 kept|1
+theme_synthesis_run|39 candidates → 0 proposed → 0 kept|1
+theme_synthesis_run|64 candidates → 1 proposed → 1 kept|1
+(62 rows)
