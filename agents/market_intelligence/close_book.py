@@ -102,16 +102,16 @@ async def _gather_mode(conn, mode: str, today: date) -> dict:
             "entries": entries, "skipped": skipped, "equity": equity}
 
 
-async def _last_bars(conn, tickers: list[str], today: date) -> dict:
-    """{ticker: last regular-session minute bar of `today`}."""
+async def _last_bars(conn, tickers: list[str], today: date, session_close: datetime) -> dict:
+    """{ticker: last regular-session minute bar of `today`}. Bounded by the session's own close: on a
+    half day the recorder keeps storing after-hours bars until 16:00."""
     if not tickers:
         return {}
     rows = await conn.fetch("""
         SELECT DISTINCT ON (ticker) ticker, close, bar_time FROM mi_intraday_bars
         WHERE ticker = ANY($1::text[]) AND bar_time >= $2 AND bar_time < $3
         ORDER BY ticker, bar_time DESC
-    """, tickers, datetime.combine(today, time(9, 30), tzinfo=_ET),
-        datetime.combine(today, time(16, 0), tzinfo=_ET))
+    """, tickers, datetime.combine(today, time(9, 30), tzinfo=_ET), session_close)
     return {r["ticker"]: r for r in rows}
 
 
@@ -205,6 +205,7 @@ async def build_book(run_day: date) -> "str | None":
     the caller pages and says so in the message."""
     from agents.market_intelligence.constants import active_account_modes
     from agents.market_intelligence.trading_calendar import session_close_time
+    session_close = datetime.combine(run_day, session_close_time(run_day), tzinfo=_ET)
     note = await trade_update_note(run_day)
     pool = await get_pool()
     async with pool.acquire() as conn:
@@ -212,7 +213,6 @@ async def build_book(run_day: date) -> "str | None":
         if not any(_has_activity(d) for d in data.values()):
             return None
         bars = await _last_bars(
-            conn, sorted({t["ticker"] for d in data.values() for t in d["open"]}), run_day)
-    text = render_book(data, bars, run_day,
-                       datetime.combine(run_day, session_close_time(run_day), tzinfo=_ET))
+            conn, sorted({t["ticker"] for d in data.values() for t in d["open"]}), run_day, session_close)
+    text = render_book(data, bars, run_day, session_close)
     return f"{note}\n{text}" if note else text

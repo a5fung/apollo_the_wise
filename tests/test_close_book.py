@@ -80,7 +80,7 @@ def test_an_unknown_price_shows_no_profit_and_old_figures_say_so():
     assert "$4,897 (as of 12-31)" in text
 
 
-def _conn(run=None, modes=(("paper", PAPER), ("live", LIVE))):
+def _conn(run=None, modes=(("paper", PAPER), ("live", LIVE)), bars=()):
     """A connection answering by query and account, so a read for the wrong account shows."""
     books = dict(modes)
     pool, conn = make_mock_pool()
@@ -94,7 +94,12 @@ def _conn(run=None, modes=(("paper", PAPER), ("live", LIVE))):
 
     async def fetch(sql, *args):
         if "mi_intraday_bars" in sql:
-            return [BARS[t] for t in args[0]]
+            tickers, start, end = args
+            last = {}
+            for bar in sorted([*BARS.values(), *bars], key=lambda b: b["bar_time"]):
+                if bar["ticker"] in tickers and start <= bar["bar_time"] < end:
+                    last[bar["ticker"]] = bar
+            return list(last.values())
         key = ("open" if "remaining_shares > 0" in sql else "closes" if "closed_at" in sql
                else "entries" if "entry_shares" in sql else "skipped")
         return next(books[a] for a in args if a in books)[key]
@@ -139,6 +144,18 @@ def close(monkeypatch):
     close_digest.clear()
     yield w
     close_digest.clear()
+
+
+@pytest.mark.asyncio
+async def test_on_a_half_day_the_price_is_the_1300_close_not_an_after_hours_print(close, monkeypatch):
+    """The recorder stores bars until 16:00 on every day, a 13:00 close included."""
+    from datetime import time
+    monkeypatch.setattr(trading_calendar, "session_close_time", lambda d: time(13, 0))
+    bars = [_bar(t, px, 12, 59) for t, px in (("AAA", 11.0), ("BBB", 21.0), ("PPP", 5.5))]
+    monkeypatch.setattr(close_book, "get_pool", AsyncMock(side_effect=lambda: _conn(lambda: DONE, bars=bars)))
+    text = await close_book.build_book(DAY)
+    assert "AAA $10.00→$11.00 $+30" in text and "BBB $20.00→$21.00 $+10" in text
+    assert "12.50" not in text and " ET)" not in text.split("Open positions")[1]
 
 
 # ── the 16:55 message ────────────────────────────────────────────────────────
