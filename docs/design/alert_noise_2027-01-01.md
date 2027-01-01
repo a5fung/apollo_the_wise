@@ -53,3 +53,14 @@ safeguard changes. Trade, stop, order-failure, coverage and EP HIGH messages are
   message carries themes; the coiled list only when a name is new. WOULD-FAIL-IF: a close row without BOOK while a live position is open,
   or theme lines stored and not marked delivered by 09:00 ET next day.
 - DONE-WHEN: five session days matching EXPECT, and no trade, stop or coverage page missing against its audit row.
+
+## As built (2027-01-01, merged on main)
+- Cards C, S, B, each reviewed by a second agent, then an integration pass over the merged tree. Full suite on the first merge: 16,581
+  passed, 1 failed (a duplicate import between two cards, fixed).
+- Beyond the table, adds pages only: the unprotected-position alert is held back per POSITION and severity, not per book, so a notice about one
+  stock no longer silences another the same day.
+- A withheld missed-job re-run never counts as "he has been told" (coiled list, parabolic, error sweep, naked check, close message).
+- Accepted limits: judge text waits in memory until 16:55, so a restart between loses it (the message says sections may be missing); a
+  revenue-gate or hedged-answer downgrade of a name he called a real EP is told by the 10:10 list, as before it never pinged; the 10:10
+  list is not re-run if the service is down across its slot; a Friday holiday has no watchlist.
+- Not exercised: `close_book.py`'s queries have not run on the real database. A failed query says so in the message and pages.
