@@ -180,6 +180,7 @@ async def test_the_brief_runs_exactly_one_scan_before_it_sends():
 
     ok = AsyncMock(return_value={"status": "ok"})
     with patch.object(sched, "_ep_scan_job", new=_scan), \
+         patch.object(sched, "_brief_closed_reason", new=lambda: None), \
          patch.object(sched, "send_morning_briefing", new=_send), \
          patch.object(sched, "log_job_run", new=AsyncMock()), \
          patch("agents.market_intelligence.health_checks.run_health_heartbeat", new=ok), \

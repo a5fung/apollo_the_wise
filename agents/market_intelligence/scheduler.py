@@ -1141,6 +1141,14 @@ async def _late_silent_error_sweep_job():
         logger.error(f"Late silent-error sweep failed: {e}", exc_info=True)
 
 
+def _brief_closed_reason() -> "str | None":
+    """Why today's brief is not sent, or None on a session day (half days included). Operator
+    2027-01-01, on the New Year's Day morning brief: "Market closed should skip brief"."""
+    from agents.market_intelligence.collector import et_today
+    status = get_market_status(et_today())   # fails OPEN to 'trading day'
+    return None if status.is_trading_day else status.reason
+
+
 async def _evening_briefing_job():
     """Run at 6:00 PM ET (3:00 PM PT) — CronTrigger hour=18 below is authoritative. Send evening
     briefing — full EOD review package. (Was mislabeled '8:00 PM' here for a while; the actual
@@ -1148,8 +1156,12 @@ async def _evening_briefing_job():
     call 2026-07-20. Update this string with the cron, never independently.)"""
     logger.info("Sending evening briefing...")
     try:
-        await send_evening_briefing()
-        await log_job_run(JOB_EVENING_BRIEFING)
+        closed = _brief_closed_reason()
+        if closed:
+            logger.info(f"Evening briefing: not sent - {closed}")
+        else:
+            await send_evening_briefing()
+        await log_job_run(JOB_EVENING_BRIEFING)   # closed day too: no "job missing" page
     except Exception as e:
         import traceback
         logger.error(f"Evening briefing failed: {e}\n{traceback.format_exc()}")
@@ -1198,8 +1210,12 @@ async def _morning_briefing_job():
         # scan: the `ep_scan` cron deliberately has no 09:00 tick (`_ep_scan_trigger`, 2026-10-17),
         # so do not remove this call without restoring that tick.
         await _ep_scan_job()
-        await send_morning_briefing()
-        await log_job_run(JOB_MORNING_BRIEFING)
+        closed = _brief_closed_reason()
+        if closed:
+            logger.info(f"Morning briefing: not sent - {closed}")
+        else:
+            await send_morning_briefing()
+        await log_job_run(JOB_MORNING_BRIEFING)   # closed day too: no "job missing" page
     except Exception as e:
         import traceback
         logger.error(f"Morning briefing failed: {e}\n{traceback.format_exc()}")

@@ -76,9 +76,12 @@ async def test_a_session_day_and_a_half_day_scan_once_and_alert_as_before(monkey
     m["send_ep_alert"].assert_awaited_once_with(_HIGH)
 
 
+@pytest.mark.parametrize("today, sends", [(d, 0) for d in CLOSED] + [(d, 1) for d in OPEN], ids=str)
 @pytest.mark.asyncio
-async def test_the_brief_still_goes_out_on_a_holiday(monkeypatch):
-    m = _wire_job(monkeypatch, date(2027, 1, 1))
+async def test_the_morning_brief_is_sent_on_session_days_only(monkeypatch, today, sends):
+    """Operator 2027-01-01: "Market closed should skip brief". The run is still recorded (no
+    job_no_show page at 9:30) and both heartbeats it hosts still run."""
+    m = _wire_job(monkeypatch, today)
     send, log = AsyncMock(), AsyncMock()
     monkeypatch.setattr(sched, "send_morning_briefing", send)
     monkeypatch.setattr(sched, "log_job_run", log)
@@ -88,9 +91,24 @@ async def test_the_brief_still_goes_out_on_a_holiday(monkeypatch):
          patch("agents.market_intelligence.health_checks.run_evening_verify_heartbeat", new=ok):
         await sched._morning_briefing_job()
 
-    send.assert_awaited_once_with()
-    log.assert_awaited_once_with(sched.JOB_MORNING_BRIEFING)   # no job_no_show page at 9:30
-    m["run_ep_scan"].assert_not_awaited()
+    assert send.await_count == sends
+    log.assert_awaited_once_with(sched.JOB_MORNING_BRIEFING)
+    assert ok.await_count == 2
+    assert m["run_ep_scan"].await_count == sends
+
+
+@pytest.mark.parametrize("today, sends", [(d, 0) for d in CLOSED] + [(d, 1) for d in OPEN], ids=str)
+@pytest.mark.asyncio
+async def test_the_evening_brief_is_sent_on_session_days_only(monkeypatch, today, sends):
+    monkeypatch.setattr(collector, "et_today", lambda: today)
+    send, log = AsyncMock(), AsyncMock()
+    monkeypatch.setattr(sched, "send_evening_briefing", send)
+    monkeypatch.setattr(sched, "log_job_run", log)
+
+    await sched._evening_briefing_job()
+
+    assert send.await_count == sends
+    log.assert_awaited_once_with(sched.JOB_EVENING_BRIEFING)
 
 
 async def _post_ep_scan(monkeypatch, today: date):
