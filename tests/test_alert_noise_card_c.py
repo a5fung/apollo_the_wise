@@ -16,7 +16,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from agents.market_intelligence import briefing, db
+from agents.market_intelligence import briefing, db, ep_detector
 from agents.market_intelligence import flag_detector as fd
 from agents.market_intelligence import parabolic_detector as pdx
 from agents.market_intelligence import scheduler as sched
@@ -250,9 +250,40 @@ async def _scan_pings(monkeypatch, *, real_ep: bool, kind: str):
 @pytest.mark.parametrize("real_ep", [False, True])
 @pytest.mark.asyncio
 async def test_a_per_ticker_ping_is_sent_only_for_a_real_ep(monkeypatch, kind, event, words, real_ep):
+    monkeypatch.setattr(ep_detector, "_past_downgrade_digest", lambda: False)
     sent, events = await _scan_pings(monkeypatch, real_ep=real_ep, kind=kind)
     assert event in events, "the path did not run, so this proves nothing"
     assert any(words in s for s in sent) is real_ep
+
+
+@pytest.mark.parametrize("kind, words", [("prose", "Catalyst downgrade"), ("extraction", "extraction failed")])
+@pytest.mark.asyncio
+async def test_a_scan_the_digest_can_no_longer_list_pings_for_any_stock(monkeypatch, kind, words):
+    monkeypatch.setattr(ep_detector, "_past_downgrade_digest", lambda: True)
+    sent, _ = await _scan_pings(monkeypatch, real_ep=False, kind=kind)
+    assert any(words in s for s in sent)
+
+
+@pytest.mark.parametrize("hhmm, past", [((10, 5), False), ((10, 10), True), ((14, 0), True)])
+def test_the_digest_slot_is_1010_eastern(monkeypatch, hhmm, past):
+    class _At(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime(2026, 12, 23, *hhmm, tzinfo=tz)
+    monkeypatch.setattr(ep_detector, "datetime", _At)
+    assert ep_detector._past_downgrade_digest() is past
+
+
+# ── row 6: the monthly sweep as registered ────────────────────────────────────
+def test_the_registered_monthly_sweep_fires_on_monday_the_4th_and_stays_in_the_day(monkeypatch):
+    from zoneinfo import ZoneInfo
+    from tests.test_ep_scan_0900_duplicate import _registered_jobs
+    _, jobs = _registered_jobs(monkeypatch)
+    job = jobs["monthly_backward_check_sweep"]
+    et = ZoneInfo("America/New_York")
+    after_jan_first = job.trigger.get_next_fire_time(None, datetime(2027, 1, 2, tzinfo=et))
+    assert after_jan_first == datetime(2027, 1, 4, 18, 0, tzinfo=et)
+    assert 18 * 3600 + job.misfire_grace_time < 24 * 3600
 
 
 # ── row 5: window closed rides inside the HIGH alert ──────────────────────────

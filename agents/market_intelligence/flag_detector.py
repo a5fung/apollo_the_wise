@@ -2434,7 +2434,7 @@ def build_flag_digest(
         f"🚩 {tf.b(f'HTF Scanner — {date_str}')}",
         tf.i(
             f"{universe_total} tickers scanned · {len(watch)} watch · {len(tightening)} tightening · "
-            f"{len(coiled)} coiled · {len(triggered)} triggered"
+            f"{len(coiled)} coiled · {len(by_stage.get('TRIGGERED', []))} triggered"
         ),
     ]
 

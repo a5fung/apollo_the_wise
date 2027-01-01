@@ -180,7 +180,7 @@ async def notify_startup(agent_statuses: dict[str, tuple[bool, str]]) -> None:
         if boots >= _CRASH_LOOP_BOOTS and not await r.get("apollo:crash_loop_paged"):
             if await notify_owner(
                     f"🚨 The orchestrator restarted {boots} times in the last hour. "
-                    f"If that was not deploys, it is crashing.\n{text}", silent=False):
+                    f"If that was not deploys, it is crashing.\n{text}"):
                 await r.setex("apollo:crash_loop_paged", 3600, "1")
             return
         if not unhealthy:

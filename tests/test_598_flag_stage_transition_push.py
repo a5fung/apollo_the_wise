@@ -83,7 +83,14 @@ def world(monkeypatch):
         w.lookup_sql.append(sql)
         return [{"summary": s} for (ev, s, _d) in w.audit if ev == event_type and s in keys]
 
+    async def _fetchrow(sql, sent_event, pruned_event):     # the already-listed read
+        for ev, s, d in reversed(w.audit):
+            if (ev == sent_event and s.endswith("(sent)")) or ev == pruned_event:
+                return {"detail": d}
+        return None
+
     conn.fetch = AsyncMock(side_effect=_fetch)
+    conn.fetchrow = AsyncMock(side_effect=_fetchrow)
 
     async def _get_pool():
         if w.lookup_fails:
@@ -232,15 +239,18 @@ async def test_invalidated_then_back_to_tightening_messages_again(world):
 @pytest.mark.asyncio
 async def test_rerun_of_the_same_scan_date_does_not_push_again(world):
     """The DEDUPE. A re-run of the same scan (missed-job recovery, a manual re-run) must not
-    re-announce a transition it already delivered — even when the digest itself still goes out."""
+    re-announce a transition it already delivered — even when the digest itself still goes out
+    (here because a second coiled name appeared; since 2027-01-01 an unchanged re-run sends nothing)."""
     board = _board(_row("CDNA", "TIGHTENING"), _row("ZZZ", "COILED", rr=0.7, vr=0.6, runup=1.0))
     ymap = {"CDNA": "WATCH", "ZZZ": "COILED"}                  # ZZZ was already coiled: roster only
     await fd.send_flag_digest(board, D1, yesterday_map=ymap)
-    await fd.send_flag_digest(board, D1, yesterday_map=ymap)
+    board2 = _board(_row("CDNA", "TIGHTENING"), _row("ZZZ", "COILED", rr=0.7, vr=0.6, runup=1.0),
+                    _row("YYY", "COILED", rr=0.6, vr=0.6, runup=1.0))
+    await fd.send_flag_digest(board2, D1, yesterday_map={**ymap, "YYY": "COILED"})
     first, second = world.sent[0][0], world.sent[1][0]
     assert "NEW TODAY" in first and "<code>CDNA</code>" in first
     assert "NEW TODAY" not in second and "CDNA" not in second  # roster still goes out, CDNA does not
-    assert "<code>ZZZ</code>" in second
+    assert "<code>YYY</code>" in second and "<code>ZZZ</code>" not in second   # listed once
     assert len(_transition_rows(world)) == 1                   # one row per real transition
     # the lookup asked for exactly that key, by exact match on the audit event
     assert "summary = ANY($2::text[])" in world.lookup_sql[-1]

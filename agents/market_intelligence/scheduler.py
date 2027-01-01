@@ -4191,6 +4191,9 @@ async def _post_nightly_audit_job():
     logger.info("Post-nightly audit starting...")
     try:
         from agents.market_intelligence.system_audit import run_post_nightly_audit
+        # Run record on a closed day (alert noise row 6): the metric anomaly checks inside this audit
+        # stand down themselves (system_audit._compute_anomaly); everything else here still runs.
+        await _stood_down_closed_day("metric_anomalies")
         result = await run_post_nightly_audit()
         logger.info(f"Post-nightly audit: {result}")
     except Exception as e:
@@ -8882,7 +8885,7 @@ def start_scheduler() -> AsyncIOScheduler:
         CronTrigger(day="1-7", day_of_week="mon-fri", hour=18, minute=0, timezone="America/New_York"),
         id="monthly_backward_check_sweep",
         replace_existing=True,
-        misfire_grace_time=86400,  # 24h grace — missed once isn't critical
+        misfire_grace_time=5 * 3600,  # stays inside the same ET day: the job asks "is TODAY the first session"
     )
 
     # News source quality drift check (2026-05-21 #71/#72 trigger):

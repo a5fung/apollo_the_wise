@@ -610,6 +610,14 @@ def _is_operator_real_ep(ticker: str) -> bool:
     return any(ep.ticker == ticker for ep in OPERATOR_LABELLED_EPS)
 
 
+def _past_downgrade_digest() -> bool:
+    """True when today's 10:10 ET digest can no longer list this downgrade (a scan run by hand later,
+    e.g. after the 10:05 watchdog page, or on a weekend): the per-ticker ping is then the only notice."""
+    from zoneinfo import ZoneInfo
+    now = datetime.now(ZoneInfo("America/New_York"))
+    return now.weekday() >= 5 or (now.hour, now.minute) >= (10, 10)
+
+
 _REAL_EP_PAGED_EVENT = "real_ep_extraction_page_sent"
 
 
@@ -6102,7 +6110,7 @@ async def run_ep_scan(prev_close_date: str | None = None) -> list[dict]:
                     # Alert noise row 5: and only for a stock he called a real EP — the
                     # 10:10 ET digest lists every other failed extraction.
                     if (lane is None and catalyst_quality in ("strong", "game_changer")
-                            and _is_operator_real_ep(ticker)
+                            and (_is_operator_real_ep(ticker) or _past_downgrade_digest())
                             and not await _real_ep_extraction_paged_today(ticker)):
                         try:
                             from agents.market_intelligence.briefing import send_telegram_message
@@ -6657,7 +6665,8 @@ async def run_ep_scan(prev_close_date: str | None = None) -> list[dict]:
         # now caps it at one send per (ticker, ET day); the audit row still writes each tick.
         # Alert noise row 5 (2027-01-01): per ticker only for a stock he called a real EP — the
         # 10:10 ET digest lists the rest, reading the acting grade for the reversed case.
-        if (lane is None and _prose_downgrade_marker and _is_operator_real_ep(ticker)
+        if (lane is None and _prose_downgrade_marker
+                and (_is_operator_real_ep(ticker) or _past_downgrade_digest())
                 and not await _prose_downgrade_telegram_already_sent(ticker)):
             try:
                 from agents.market_intelligence.briefing import send_telegram_message

@@ -166,7 +166,7 @@ only a logged warning (`db.log_audit_event` never raises, so no `_error` row can
 signal. `flag_digest_sent_error` names a different failure — the record could not be BUILT (the detail JSON), pinned by
 `test_a_record_build_failure_is_named_by_the_error_event...`. Neither breaks the scan. Since 2027-01-01 its `told` field is the
 already-listed state, so a #672 recovery re-run of the same scan finds nothing new and sends nothing. Query: `SELECT created_at, summary FROM mi_audit_log
-WHERE event_type='flag_digest_sent' AND detail LIKE '%"CDNA"%'`.
+WHERE event_type='flag_digest_sent' AND (detail::jsonb->'new_today' ? 'CDNA' OR detail::jsonb->'triggered' ? 'CDNA' OR detail::jsonb->'coiled' ? 'CDNA')`.
 
 **Friday watchlist — the "Flag Bases — TRIGGERED / COILED / TIGHTENING (watch only)" section (#697 item 1a/1c, 2026-10-11; TRIGGERED added by the #146 review, same day).**
 `friday_watchlist._fetch_flag` reads the latest `mi_flag_candidates` scan (within 7 days) and prints up to 3
