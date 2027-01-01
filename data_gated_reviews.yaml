@@ -17103,7 +17103,7 @@ reviews:
       SELECT COUNT(*) FROM mi_audit_log
        WHERE event_type = 'catalyst_rubric_passed' AND created_at >= '2026-12-29 12:00+00'
     threshold: 3
-    zero_verdict: "2026-12-31 WAITING - two sessions since the deploy (12-29, 12-30), both quiet: no EP alert and only 12 names graded, so no earnings stock passed yet. If still 0 on 2027-01-15, with earnings season started, check that the row is still written."
+    zero_verdict: "2026-12-31 WAITING — two sessions since the deploy (12-29, 12-30), both quiet: no EP alert and only 12 names graded, so no earnings stock passed yet. If still 0 on 2027-01-15, with earnings season started, check that the row is still written."
     discriminates_on: ['event_type', 'created_at']
     can_fire:
       predicate_runs: "2026-12-28: the same event was read on prod by scripts/probes/_rubric_q4_1229/pull.sql (74 rows); this predicate only moves the start date, first run on the next scripts/operator_asks.py."
@@ -17131,7 +17131,7 @@ reviews:
        WHERE created_at >= '2026-12-25' AND event_type IN ('cot_daily', 'cot_weekly')
          AND detail::text ~ '"(?!CC=F)[A-Z0-9]+=F": [{]"(attempts|used|recovered)"'
     threshold: 1
-    zero_verdict: "2026-12-31 WAITING - a tripwire born on #801's close: every short read since the recorder shipped (12-25, 12-28, 12-29, 12-30) is cocoa; it fires on the first other market, by design."
+    zero_verdict: "2026-12-31 WAITING — a tripwire born on #801's close: every short read since the recorder shipped (12-25, 12-28, 12-29, 12-30) is cocoa; it fires on the first other market, by design."
     discriminates_on: ['event_type', 'mi_audit_log.detail short_reads keys']
     can_fire:
       predicate_runs: "2026-12-31: run on prod through scripts/operator_asks.py the day it was filed: ran clean, reads 0/1."
