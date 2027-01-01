@@ -66,4 +66,4 @@ safeguard changes. Trade, stop, order-failure, coverage and EP HIGH messages are
   for 60 days (6 if renamed); the close message can be up to 5 minutes late; the unprotected-position check now reads every position, not the
   newest ten; a missed 16:27 unprotected-position check that is re-run later stays silent, as before.
 - `close_book.py`'s queries ran read-only on prod 01-01 (`scripts/probes/_verify_0101/close_book_test.out`): all work. 182 filtered rows on
-  12-31 led to the second change, live 14:03 PT: routine reasons counted, failed orders always named.
+  12-31 led to the second change (all 182 were paper, which prints as one count; live had none), live 14:03 PT: routine reasons counted, failed orders always named.
