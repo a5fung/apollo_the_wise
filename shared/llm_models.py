@@ -291,9 +291,11 @@ RESOLVED_ROLES: dict[str, str] = {
     "COMPRESSION_MODEL": "haiku",
     "HEALTHCHECK_MODEL": "haiku",
     # #651 (2026-09-12): the judge-named theme capture — a zero-authority post-process over
-    # text the judge already wrote (mi_ep_alerts.judge_rationale). Haiku because the task is
-    # extraction, not judgment, and the whole historical pass was priced at ~$0.07.
-    "JUDGE_NAMED_THEMES_MODEL": "haiku",
+    # text the judge already wrote (mi_ep_alerts.judge_rationale). Sonnet since 2027-01-01: telling a
+    # stock's own story from a cohort it is set apart from IS a judgment, and haiku failed the same
+    # labelled test under three different instructions (scripts/probes/_rejected_group_1231/RUN3*).
+    # One call per stored alert, about 20 a month, so the tier costs cents a month.
+    "JUDGE_NAMED_THEMES_MODEL": "sonnet",
     # #727 part 6 (2026-12-13, operator 12-09 "We need to interpret Fed action"): the COT family's read of the Fed's
     # own statement / projections / minutes as hawkish, dovish or neutral. Sonnet because it is a judgment on policy
     # text, and the volume is about 16 calls a YEAR (8 decisions + 8 minutes), a few cents each. Alerts only.

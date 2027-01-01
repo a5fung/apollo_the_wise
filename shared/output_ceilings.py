@@ -198,11 +198,13 @@ CEILINGS: dict[str, OutputCeiling] = {
         "2026-08-07 raise from 2000 (PLAN #542): sonnet-5 p50 1484 vs 557 on 4-6 "
         "(>=2.7x model growth), 3 calls censored at 2000. No post-raise sample yet."),
     "judge_named_themes": OutputCeiling(
-        1800, "JUDGE_NAMED_THEMES_MODEL", "claude-haiku-4-5-20251001",  # model-ok: provenance only — records which model this ceiling was MEASURED on, never selects one
+        3000, "JUDGE_NAMED_THEMES_MODEL", "claude-haiku-4-5-20251001",  # model-ok: provenance only — records which model this ceiling was MEASURED on, never selects one
         "2026-09-12 FIRST-RUN ESTIMATE, unsized (#651): forced-tool JSON of <=5 groups x "
         "(name + slug + <=300-char evidence sentence + bool) ~ 60-400 output tokens; "
         "re-size from api_usage after the ~105-alert historical pass. 2026-12-31: 900 -> 1800, "
-        "the tool now also lists groups the judge rejected (up to 10 items, unmeasured)."),
+        "the tool now also lists groups the judge rejected (up to 10 items, unmeasured). 2027-01-01: "
+        "1800 -> 3000 with the move to the sonnet tier (haiku's longest answer was 431 tokens over 402 "
+        "calls); re-size from the sonnet test run."),
     "cot_fed_read": OutputCeiling(
         3000, "COT_FED_READ_MODEL", "claude-sonnet-5-5",  # model-ok: provenance only — records which model this ceiling was MEASURED on, never selects one
         "2026-12-13 FIRST-RUN ESTIMATE (#727 part 6): the answer is a verdict line plus a one- or "

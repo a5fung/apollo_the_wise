@@ -249,7 +249,7 @@ docstring are the durable SSoT going forward).
 The #322 feed above records THAT the judge fired on an untracked name, as a sector+date
 stub, and deliberately never the group the judge named. #651 captures the name itself,
 structured, from the prose the judge already wrote (`mi_ep_alerts.judge_rationale`): the
-nightly job `judge_named_themes_extract` (18:20 ET, bounded batch) runs one Haiku call per
+nightly job `judge_named_themes_extract` (18:20 ET, bounded batch) runs one Sonnet call (Haiku until 2027-01-01) per
 still-owed alert (`judge_named_themes.extract_pending`) and writes one row per
 `(alert, group)` into **`mi_judge_named_themes`** — `group_name`, a model-proposed
 `canonical_key`, the judge's own sentence as `evidence`, `judge_says_untracked` — plus a
@@ -2812,7 +2812,7 @@ drift rows). Tests: `tests/test_theme_assign_comove.py` (13, through the real fu
 **Themes touch no money; shipped full.** New: `judge_named_themes.py` (Haiku extraction over
 `judge_rationale`, nightly `judge_named_themes_extract` 18:20 ET, table `mi_judge_named_themes`,
 the recurrence + lead-time read), `scripts/judge_named_themes_651.py`, role
-`JUDGE_NAMED_THEMES_MODEL` (haiku tier), ceiling `judge_named_themes`, shadow-writer registration.
+`JUDGE_NAMED_THEMES_MODEL` (sonnet tier since 2027-01-01), ceiling `judge_named_themes`, shadow-writer registration.
 No judge prompt/call-path change; not on the alert path. Tests:
 `tests/test_651_judge_named_themes.py` (26). Finding:
 `docs/analysis/651_judge_named_themes_2026-09-12.md` — the paid pass (~$0.07) could not be run

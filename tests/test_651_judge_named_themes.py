@@ -290,8 +290,8 @@ def test_sweep_writes_named_rows_plus_a_sentinel_and_captures_first(monkeypatch,
     assert [l["ticker"] for l in lines] == ["AGX", "SNOW"]
     assert lines[0]["groups"][0]["canonical_key"] == "ag-re-rating"
     assert out["input_tokens"] == 500 and out["output_tokens"] == 80
-    # at the haiku pin's rate (claude-haiku-5-5 since 2026-11-09: $0.10 / $0.50)
-    assert out["est_cost_usd"] == pytest.approx(500 * 0.10 / 1e6 + 80 * 0.50 / 1e6)
+    # at the sonnet tier's rate (2027-01-01: $2.00 / $10.00)
+    assert out["est_cost_usd"] == pytest.approx(500 * 2.00 / 1e6 + 80 * 10.00 / 1e6)
 
 
 def test_the_declared_concurrency_budget_is_ACTUALLY_USED(monkeypatch, tmp_path):
@@ -432,9 +432,9 @@ def test_job_is_intelligence_owned_and_scheduled_off_the_alert_hot_path():
 
 def test_registry_role_label_and_ceiling_are_wired():
     from shared import llm_models, output_ceilings as oc
-    assert llm_models.RESOLVED_ROLES["JUDGE_NAMED_THEMES_MODEL"] == "haiku"
+    assert llm_models.RESOLVED_ROLES["JUDGE_NAMED_THEMES_MODEL"] == "sonnet"
     assert "JUDGE_NAMED_THEMES_MODEL" in llm_models.ROLE_LABELS
-    assert llm_models.tier_of(llm_models.JUDGE_NAMED_THEMES_MODEL) == "haiku"
+    assert llm_models.tier_of(llm_models.JUDGE_NAMED_THEMES_MODEL) == "sonnet"
     assert oc.CEILINGS["judge_named_themes"].role == "JUDGE_NAMED_THEMES_MODEL"
     assert jnt.JUDGE_NAMED_THEMES_MODEL == llm_models.JUDGE_NAMED_THEMES_MODEL
 
@@ -2126,6 +2126,14 @@ def test_only_set_apart_drops_a_group_and_an_unusable_answer_is_marked(monkeypat
     assert [g["canonical_key"] for g in out["rejected"]] == ["charlie"]
     assert {g["canonical_key"]: bool(g.get("flag_unusable")) for g in out["groups"]} == {
         "alpha": True, "bravo": True, "delta": True, "echo": False, "foxtrot": False}
+
+
+def test_the_absence_of_a_group_is_never_recorded_as_a_group(monkeypatch, no_spend_log):
+    """Two stocks that each "match no active theme" must not recur into a group called that."""
+    absent = {"name": "No active theme match", "canonical_key": "no-active-theme", "evidence": "e", "relation": "own_story"}
+    real = {"name": "No-code software", "canonical_key": "no-code-software", "evidence": "e", "relation": "own_story"}
+    out = _extract_with(monkeypatch, [absent, real])
+    assert [g["name"] for g in out["groups"]] == ["No-code software"] and out["rejected"] == []
 
 
 def test_rejected_groups_never_crowd_a_real_one_out_of_the_cap(monkeypatch, no_spend_log):

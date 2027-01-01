@@ -196,6 +196,9 @@ _client = None
 # How the rationale relates the stock to a group it names. Only SET_APART is dropped.
 SET_APART = "set_apart"
 RELATIONS = ("own_story", "joins", SET_APART)
+# "No active theme match" is the absence of a group written as a name (4 tickers in the 2027-01-01 paid
+# run, all with the key "no"): recorded, it would recur across stocks and page as a group of its own.
+_NOT_A_GROUP = re.compile(r"no (active|theme|narrative|cohort|group|match|clear|tie)\b", re.IGNORECASE)
 
 EXTRACT_TOOL: dict[str, Any] = {
     "name": "record_named_groups",
@@ -313,7 +316,7 @@ def _coerce_groups(raw: Any) -> tuple[list[dict], list[dict]]:
             continue
         name = str(item.get("name") or "").strip()[:120]
         key = normalize_key(str(item.get("canonical_key") or "") or name)
-        if not key:
+        if not key or _NOT_A_GROUP.match(name):
             continue
         evidence = str(item.get("evidence") or "").strip()[:MAX_EVIDENCE_LEN]
         answer = str(item.get("relation")).strip().lower()
@@ -335,7 +338,7 @@ def _coerce_groups(raw: Any) -> tuple[list[dict], list[dict]]:
 
 
 async def extract_named_themes(ticker: str, alert_date: Any, rationale: "str | None") -> "dict | None":
-    """ONE Haiku call over one stored rationale. Returns
+    """ONE model call over one stored rationale. Returns
     {"groups": [...], "rejected": [...], "input_tokens", "output_tokens", "model"} (`rejected` =
     groups named only to be rejected, never recorded as the stock's) — an EMPTY groups list is the
     common, valid answer (nothing named) and costs nothing when the rationale is blank.

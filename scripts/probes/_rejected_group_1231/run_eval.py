@@ -33,6 +33,8 @@ reads "we track no cohort for it" as no.
 RUN 3 replaces the flag with three named answers (own_story / joins / set_apart). SAME bar; the 26 cases
 of run 2 are now seen, so cases_holdout2_0101.jsonl adds sentences of other alerts, labelled before any
 model answer on them. If run 3 fails too, no fourth wording: he rules between the known miss rate and a revert.
+RUN 3 (`results_20270101T181617Z.jsonl`, $0.14): FAIL, 9 wrongly dropped, 3 not listed (RUN3_2027-01-01.md).
+RUN 4 changes the MODEL, not the words: haiku -> sonnet tier, same prompt, cases and bar.
 
 Case set (cases.jsonl): judge_rationale rows from _533c_capture.psv, taken from
 _expct_alerts.tsv where that copy is longer, plus the FCX sentence. Hand-picked and
@@ -57,6 +59,14 @@ REPO = HERE.parents[2]
 sys.path.insert(0, str(REPO))
 
 RUNS = 3
+
+
+def runs_of(case: dict) -> int:
+    """3 for FCX and every case with a story to keep; 1 for the other reject / debatable cases (0 of
+    1,371 expected-rejected groups were kept over runs 1-3, so repeats there buy nothing)."""
+    return RUNS if case["expect_kept"] or case["ticker"] == "FCX" else 1
+
+
 CASE_FILES = ("cases.jsonl", "cases_holdout_0101.jsonl", "cases_holdout2_0101.jsonl")
 TOOL_OVERHEAD_TOKENS = 600   # the API's tool-use preamble, rounded up
 TYPICAL_OUTPUT_TOKENS = 250
@@ -80,15 +90,15 @@ def estimate(cases: list[dict]) -> str:
     from shared.llm_models import pricing_for
     from shared.output_ceilings import max_tokens_for
     fixed = len(jnt._SYSTEM) + len(json.dumps(jnt.EXTRACT_TOOL))
-    tok_in = RUNS * sum(
-        (fixed + len(jnt.build_prompt(c["ticker"], c["date"], c["rationale"]))) // 4 + TOOL_OVERHEAD_TOKENS
+    tok_in = sum(
+        runs_of(c) * ((fixed + len(jnt.build_prompt(c["ticker"], c["date"], c["rationale"]))) // 4 + TOOL_OVERHEAD_TOKENS)
         for c in cases)
-    calls = RUNS * len(cases)
+    calls = sum(runs_of(c) for c in cases)
     price = pricing_for(jnt.JUDGE_NAMED_THEMES_MODEL)
 
     def usd(tok_out: int) -> float:
         return jnt._cost_usd(jnt.JUDGE_NAMED_THEMES_MODEL, tok_in, tok_out)
-    return (f"{calls} calls ({len(cases)} cases x {RUNS}) on {jnt.JUDGE_NAMED_THEMES_MODEL} at "
+    return (f"{calls} calls ({len(cases)} cases, 3 runs where there is a story to keep) on {jnt.JUDGE_NAMED_THEMES_MODEL} at "
             f"${price['input']}/${price['output']} per MTok: ~{tok_in} input tokens, estimated "
             f"${usd(calls * TYPICAL_OUTPUT_TOKENS):.4f}, ceiling "
             f"${usd(calls * max_tokens_for('judge_named_themes')):.4f}")
@@ -137,7 +147,7 @@ async def run(cases: list[dict], path: Path) -> int:
     with path.open("a", encoding="utf-8") as fh:
         for c in cases:
             marks = []
-            for n, (out, raw) in enumerate(await asyncio.gather(*(_one(c) for _ in range(RUNS))), 1):
+            for n, (out, raw) in enumerate(await asyncio.gather(*(_one(c) for _ in range(runs_of(c)))), 1):
                 scored = score(c, out) if out is not None else None
                 fh.write(json.dumps({"case_id": c["case_id"], "file": c["file"], "run": n, "raw": raw,
                                      "result": out, "score": scored}, default=str) + "\n")
