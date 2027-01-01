@@ -165,6 +165,45 @@ async def test_a_read_that_hangs_pages_instead_of_waiting_for_ever(w, monkeypatc
     assert len(w.sent) == 1 and "TimeoutError" in w.sent[0]
 
 
+async def _stuck(*a, **k):
+    """A call that ignores being cancelled, as releasing a connection to a stuck database does. It ends
+    after two seconds so a failing test cannot hang the run."""
+    loop = asyncio.get_running_loop()
+    end = loop.time() + 2
+    while loop.time() < end:
+        try:
+            await asyncio.sleep(0.05)
+        except asyncio.CancelledError:
+            pass
+    return []
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("stuck", ["the read", "the pool", "today's rows", "delivered rows", "the broker"])
+async def test_a_call_that_will_not_stop_never_holds_the_page(w, monkeypatch, stuck):
+    w.rows = [_row("AAPL")]
+    for limit in ("_NAKED_READ_TIMEOUT_S", "_NAKED_DEDUPE_TIMEOUT_S", "_NAKED_BROKER_TIMEOUT_S"):
+        monkeypatch.setattr(system_audit, limit, 0.05, raising=False)
+    if stuck == "the read":
+        w.conn.fetch = _stuck
+    elif stuck == "the broker":
+        monkeypatch.setattr(alpaca_client, "get_open_orders", _stuck)
+    else:
+        name = {"the pool": "get_pool", "today's rows": "fetch_today_anomaly_details",
+                "delivered rows": "get_audit_log"}[stuck]
+        monkeypatch.setattr(system_audit, name, _stuck)
+    loop = asyncio.get_running_loop()
+    started = loop.time()
+    await w.pre_close()
+    assert loop.time() - started < 1, "the page waited for a call that had already timed out"
+    assert len(w.sent) == 1 and "stop" in w.sent[0]
+    if stuck in ("the read", "the pool"):
+        assert "no answer after" in w.sent[0]
+    else:
+        assert "AAPL" in w.sent[0]
+        assert ("broker could not be checked" in w.sent[0]) is (stuck == "the broker")
+
+
 @pytest.mark.asyncio
 async def test_a_failed_read_whose_page_cannot_be_sent_falls_to_the_loud_job_page(w):
     w.read_error = RuntimeError("connection was closed")
@@ -406,7 +445,7 @@ def sweep(monkeypatch):
         if s.read_error:
             raise s.read_error
         needle = (event_type_like or event_type).replace("%", "").replace("\\", "")
-        return [r for r in s.rows if needle in r["event_type"]]
+        return [r for r in s.rows if needle in r["event_type"]][:limit]
 
     async def send(text, *a, **k):
         s.sent.append(text)
@@ -472,3 +511,73 @@ async def test_a_sweep_that_dies_pages(sweep):
     await sched._late_silent_error_sweep_job()
     assert len(sweep.failures) == 1 and "audit log unreadable" in sweep.failures[0][1]
     assert sweep.watermark == []
+
+
+@pytest.mark.asyncio
+async def test_a_failed_send_is_seen_behind_three_hundred_other_failures(sweep):
+    sweep.rows = [_ev(1, "drawdown_breaker_read_error", "breaker state unreadable tg=1")]
+    sweep.rows += [_ev(10 + i, "premarket_bars_failed", "one ticker") for i in range(300)]
+    sweep.rows += [_ev(999, "telegram_send_failed", "Telegram send exception")]
+    await sched._late_silent_error_sweep_job()
+    assert "breaker state unreadable" in sweep.sent[0]
+
+
+class _Telegram:
+    """The Bot API as `core.notifications` sees it: answers `status`, or raises when it is None."""
+    status = 200
+
+    def __init__(self, **k):
+        pass
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *a):
+        return False
+
+    async def post(self, url, json=None):
+        if self.status is None:
+            raise ConnectionError("network unreachable")
+        return type("R", (), {"status_code": self.status, "text": ""})()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("status, told", [(200, True), (500, False), (None, False)])
+async def test_a_job_failure_page_that_was_lost_stays_in_the_nightly_digest(monkeypatch, status, told):
+    """A job's failure page goes through a sender that only logged a lost page. Its `tg=1` row is written
+    before the send, so without a record of the loss the digest would drop a fault nobody was told about."""
+    from agents.market_intelligence import db
+    from core import notifications
+    rows, digest = [], []
+
+    async def log(event, summary="", detail="", **k):
+        rows.append({**_ev(len(rows) + 1, event, summary), "detail": detail})
+        return True
+
+    async def get_log(limit=40, event_type=None, since_hours=2, event_type_like=None):
+        needle = (event_type_like or event_type).replace("%", "").replace("\\", "")
+        return [r for r in rows if needle in r["event_type"]][:limit]
+
+    async def send(text, *a, **k):
+        digest.append(text)
+        return True
+    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "t")
+    monkeypatch.setenv("TELEGRAM_ALLOWED_USER_IDS", "1")
+    monkeypatch.setattr(_Telegram, "status", status)
+    monkeypatch.setattr(notifications.httpx, "AsyncClient", _Telegram)
+    monkeypatch.setattr(db, "log_audit_event", log)
+    monkeypatch.setattr(db, "get_audit_log", get_log)
+    monkeypatch.setattr(db, "hours_since_job_last_ran", AsyncMock(return_value=3.0))
+    monkeypatch.setattr(job_audit, "_last_job_failure_alert_ts", {})
+    monkeypatch.setattr(sched, "get_audit_log", get_log)
+    monkeypatch.setattr(sched, "send_telegram_message", send)
+    monkeypatch.setattr(sched, "log_job_run", AsyncMock())
+    monkeypatch.setattr(sched, "count_truncated_audit_rows", AsyncMock(return_value=0))
+
+    await job_audit.record_job_failure("cot_ingest", RuntimeError("boom"))
+    await sched._late_silent_error_sweep_job()
+    assert rows[0]["event_type"] == "job_failed_error" and "tg=1" in rows[0]["summary"]
+    if told:
+        assert digest == [] and len(rows) == 1
+    else:
+        assert len(digest) == 1 and "cot_ingest" in digest[0]

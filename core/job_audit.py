@@ -143,9 +143,20 @@ async def record_job_failure(job_id: str, exc: BaseException | str,
             return False
         try:
             body = (f"{consequence} " if consequence else "") + err_text
-            await notify_job_failure(job_id, body)
+            delivered = await notify_job_failure(job_id, body)
         except Exception as e:
             logger.warning(f"record_job_failure: Telegram send failed for {job_id}: {e}")
+            delivered = False
+        if delivered is False:
+            # `tg=1` above was written BEFORE the send. Leave the same row `send_telegram_message`
+            # leaves when it fails, so the nightly sweep does not read this fault as already told.
+            try:
+                from agents.market_intelligence.audit_events import TELEGRAM_SEND_FAILED
+                from agents.market_intelligence.db import log_audit_event
+                await log_audit_event(TELEGRAM_SEND_FAILED, "Job-failure page not delivered",
+                                      json.dumps({"job_id": job_id, "error": err_text}))
+            except Exception as e:
+                logger.warning(f"record_job_failure: lost-page row failed for {job_id}: {e}")
         return True
     except Exception as e:  # absolute belt-and-suspenders — never raise upward
         logger.warning(f"record_job_failure swallowed for {job_id}: {e}")

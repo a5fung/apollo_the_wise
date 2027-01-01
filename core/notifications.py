@@ -81,7 +81,7 @@ LOUD_FAILURE_JOBS: frozenset[str] = frozenset({
 })
 
 
-async def notify_owner(text: str, *, silent: bool = True, html: bool = False) -> None:
+async def notify_owner(text: str, *, silent: bool = True, html: bool = False) -> bool:
     """Send a message directly to the owner via Telegram Bot API.
 
     `silent` maps to Telegram's `disable_notification` — the Bot API's ONLY
@@ -108,7 +108,7 @@ async def notify_owner(text: str, *, silent: bool = True, html: bool = False) ->
 
     if not bot_token or not ids:
         logger.warning("notify_owner: TELEGRAM_BOT_TOKEN or TELEGRAM_ALLOWED_USER_IDS not set")
-        return
+        return False
 
     chat_id = int(ids[0])
     url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
@@ -141,6 +141,7 @@ async def notify_owner(text: str, *, silent: bool = True, html: bool = False) ->
                 status = getattr(r, "status_code", 200)
             if status != 200:
                 logger.error(f"notify_owner: Telegram returned {status} — alert NOT delivered")
+            return status == 200
     except Exception as e:
         logger.error(f"notify_owner failed: {e}")
 
@@ -177,8 +178,8 @@ async def notify_startup(agent_statuses: dict[str, tuple[bool, str]]) -> None:
     await notify_owner(text)
 
 
-async def notify_job_failure(job_name: str, error: str) -> None:
-    """Alert owner when a scheduled job fails.
+async def notify_job_failure(job_name: str, error: str) -> bool:
+    """Alert owner when a scheduled job fails. True = Telegram took it (2027-01-01).
 
     Built as HTML (`error_html`, #121 review 2026-10-01): the error text is `esc()`d inside
     `<i>…</i>` - no Markdown escaping, so an underscore, an asterisk, a backslash anywhere in
@@ -189,7 +190,7 @@ async def notify_job_failure(job_name: str, error: str) -> None:
     dedup and the trigger are untouched; only whether the phone buzzes changes."""
     flat = " ".join(str(error).split())   # italics cannot span a newline
     text = f"🚨 <b>Scheduled job failed</b>: {code(job_name)}\n<i>{error_html(flat[:200])}</i>"
-    await notify_owner(text, silent=job_name not in LOUD_FAILURE_JOBS, html=True)
+    return await notify_owner(text, silent=job_name not in LOUD_FAILURE_JOBS, html=True) is True
 
 
 async def notify_job_success(job_name: str, summary: str) -> None:

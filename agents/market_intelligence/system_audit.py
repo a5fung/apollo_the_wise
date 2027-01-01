@@ -122,6 +122,25 @@ _AUDIT_EVENT = "anomaly_detected"
 # 2026-09-18 deadlock hung 7 hours), and a check that waits for ever pages nobody.
 _NAKED_READ_TIMEOUT_S = 60.0
 _NAKED_DEDUPE_TIMEOUT_S = 10.0
+_NAKED_BROKER_TIMEOUT_S = 60.0
+
+
+async def _bounded(coro, seconds: float):
+    """`coro`'s result, or TimeoutError after `seconds` WITHOUT waiting for it to stop.
+    `asyncio.wait_for` waits for the cancelled task to finish, and releasing a pool connection that
+    was acquired with no timeout is itself unbounded, so on a stuck database it waits for ever."""
+    task = asyncio.ensure_future(coro)
+    try:
+        done, _ = await asyncio.wait({task}, timeout=seconds)
+    except asyncio.CancelledError:
+        task.cancel()
+        raise
+    if not done:
+        task.cancel()
+        # Read whatever it ends with, so a late failure is not reported as "never retrieved".
+        task.add_done_callback(lambda t: t.cancelled() or t.exception())
+        raise TimeoutError(f"no answer after {seconds:g} seconds")
+    return task.result()
 
 # Note (2026-05-15): the prior Sonnet-based hypothesis was removed in favor
 # of raw audit-event-delta facts. See `_top_event_deltas` below. Today's
@@ -1653,12 +1672,12 @@ async def _naked_pages_today() -> tuple[bool, set[str]]:
     (no row / nobody told) — it must never cost the page; a repeat page is the safe error."""
     row_today, books = False, set()
     try:
-        row_today = bool(await asyncio.wait_for(
+        row_today = bool(await _bounded(
             fetch_today_anomaly_details(INV_NAKED_POSITION), _NAKED_DEDUPE_TIMEOUT_S))
     except Exception:   # loud-ok: logged; fail-open means the page still goes out
         logger.exception("system_audit: could not read today's naked-position rows; treating as none")
     try:
-        rows = await asyncio.wait_for(
+        rows = await _bounded(
             get_audit_log(event_type=NAKED_POSITION_PAGE_DELIVERED, since_hours=24, limit=50),
             _NAKED_DEDUPE_TIMEOUT_S)
         today = datetime.now(_ET).date()  # recovery-clock-ok: a once-a-day ALERT dedupe, about now
@@ -1727,7 +1746,9 @@ async def _emit_l1(name: str, body: dict) -> None:
     if name == "naked_position":
         from agents.market_intelligence.audit_invariants import book_of, classify_naked_positions
         try:
-            body = await classify_naked_positions(body)
+            # Bounded as a whole: each broker read has its own limit, but every row is now asked and a
+            # silent execution service would hold the page for all of them in turn.
+            body = await _bounded(classify_naked_positions(dict(body)), _NAKED_BROKER_TIMEOUT_S)
         except Exception:   # loud-ok: logged, and every row pages as if bare (the classifier's own fail-open)
             logger.exception("system_audit: naked-position broker check failed; paging every row unchecked")
             body = {**body, "real_naked": list(body.get("offending_rows") or []), "db_drift": [],
@@ -2057,7 +2078,7 @@ async def run_naked_position_check() -> dict:
 
     job = "naked_position_check"
     try:
-        ok, body = await asyncio.wait_for(_read(), _NAKED_READ_TIMEOUT_S)
+        ok, body = await _bounded(_read(), _NAKED_READ_TIMEOUT_S)
     except Exception as e:
         logger.exception(f"system_audit: naked_position check raised: {e}")
         err = f"{type(e).__name__}: {e}"
