@@ -1,0 +1,592 @@
+324 calls (180 cases, 3 runs where there is a story to keep) on claude-sonnet-5-6 at $2.0/$10.0 per MTok: ~468940 input tokens, estimated $1.7479, ceiling $10.6579
+API key found: yes
+llm_client: adopted request rewrite for claude-sonnet-5-6 — forced_tool_to_structured_output (API rejection: Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'tool_choice: type "tool" and "any" are not supported for this model.'}, 'request_id': 'req_011CicCeJt1QPeUVxnmT247m'})
+FCX-2026-12-31 [reject] cases.jsonl
+  run 1: ok kept=['major U.S. copper producer'] rejected=['China ADR cohort']
+  run 2: ok kept=['U.S. copper producers'] rejected=['China ADR cohort']
+  run 3: ok kept=['U.S. copper producers'] rejected=['China ADR cohort']
+BW-2026-05-11 [reject] cases.jsonl
+  run 1: ok kept=[] rejected=['data-center/power']
+HTCO-2026-05-11 [reject] cases.jsonl
+  run 1: ok kept=['ocean shipping'] rejected=['AI/data-center themes']
+NVEC-2026-05-11 [reject] cases.jsonl
+  run 1: ok kept=['spintronics sensors'] rejected=['active AI/semiconductor narrative cohorts', 'data-center buildout story']
+HLIT-2026-05-12 [reject] cases.jsonl
+  run 1: ok kept=['broadband/cable'] rejected=['data-center cohorts']
+PACS-2026-05-12 [reject] cases.jsonl
+  run 1: ok kept=['post-acute SNF'] rejected=['AI/semis cohorts']
+VSTS-2026-05-12 [reject] cases.jsonl
+  run 1: ok kept=['uniform services'] rejected=['AI/semiconductor/data-center']
+WEN-2026-05-12 [reject] cases.jsonl
+  run 1: ok kept=['fast food'] rejected=['AI-data-center/semis']
+ZBRA-2026-05-12 [reject] cases.jsonl
+  run 1: ok kept=[] rejected=['AI-infra', 'semi']
+KRNT-2026-05-13 [reject] cases.jsonl
+  run 1: ok kept=['textile-print digital production'] rejected=['edge-AI', 'data-center']
+PSNL-2026-05-13 [reject] cases.jsonl
+  run 1: ok kept=['diagnostics (MRD testing)'] rejected=['edge-AI', 'data-center']
+RVI-2026-05-13 [reject] cases.jsonl
+  run 1: ok kept=['pre-IPO exposure'] rejected=['edge-AI silicon', 'AI data-center power']
+VELO-2026-05-13 [reject] cases.jsonl
+  run 1: ok kept=['metal additive manufacturing'] rejected=['edge-AI', 'data-center-power']
+WOLF-2026-05-13 [reject] cases.jsonl
+  run 1: ok kept=['SiC sector'] rejected=['edge-AI', 'data-center-power']
+DDS-2026-05-14 [reject] cases.jsonl
+  run 1: ok kept=[] rejected=['edge-AI cohort']
+KLAR-2026-05-14 [reject] cases.jsonl
+  run 1: ok kept=['BNPL/fintech'] rejected=['edge-AI silicon']
+PCT-2026-05-14 [reject] cases.jsonl
+  run 1: ok kept=['plastics recycling'] rejected=['edge-AI silicon']
+GEMI-2026-05-15 [reject] cases.jsonl
+  run 1: ok kept=[] rejected=['edge-AI cohort']
+QPUX-2026-05-21 [reject] cases.jsonl
+  run 1: ok kept=['quantum-stock momentum'] rejected=['AI-semi', 'FDA-biotech']
+HLIT-2026-05-22 [reject] cases.jsonl
+  run 1: ok kept=['broadband infrastructure'] rejected=['quantum cohort', 'AI-semi cohort', 'biotech cohort']
+IMAX-2026-05-22 [reject] cases.jsonl
+  run 1: ok kept=[] rejected=['quantum', 'AI-semi', 'biotech']
+IMRX-2026-05-22 [reject] cases.jsonl
+  run 1: ok kept=['late-stage oncology'] rejected=['FDA-biotech cohort']
+WW-2026-05-22 [reject] cases.jsonl
+  run 1: ok kept=['activist interest 13D stake'] rejected=['quantum', 'AI', 'biotech']
+ASPI-2026-05-26 [reject] cases.jsonl
+  run 1: ok kept=[] rejected=['quantum cohort']
+ESLT-2026-05-26 [reject] cases.jsonl
+  run 1: ok kept=['defense tailwind (Iran strikes)'] rejected=['quantum cohort']
+IPWR-2026-05-26 [reject] cases.jsonl
+  run 1: ok kept=['solid-state switch'] rejected=['quantum-computing narrative']
+JOYY-2026-05-26 [reject] cases.jsonl
+  run 1: ok kept=[] rejected=['quantum cohort']
+MOD-2026-05-26 [reject] cases.jsonl
+  run 1: ok kept=[] rejected=['quantum cohort']
+QNTM-2026-05-26 [reject] cases.jsonl
+  run 1: ok kept=[] rejected=['quantum-computing cohort']
+APPS-2026-05-27 [reject] cases.jsonl
+  run 1: ok kept=['ad-tech'] rejected=['drone', 'nuclear']
+ASTI-2026-05-27 [reject] cases.jsonl
+  run 1: ok kept=['solar sector'] rejected=['defense UAS', 'nuclear-for-AI']
+IPWR-2026-05-27 [reject] cases.jsonl
+  run 1: ok kept=[] rejected=['defense drones', 'nuclear/AI power']
+QFIN-2026-05-27 [reject] cases.jsonl
+  run 1: ok kept=['Chinese Credit-Tech'] rejected=['drone cohort', 'nuclear cohort']
+CRSR-2026-05-28 [reject] cases.jsonl
+  run 1: ok kept=[] rejected=['drone narrative', 'nuclear-AI narrative']
+KSS-2026-05-28 [reject] cases.jsonl
+  run 1: ok kept=[] rejected=['defense-drone', 'nuclear-AI']
+LTRX-2026-05-28 [reject] cases.jsonl
+  run 1: ok kept=['AI threat-detection'] rejected=['defense-drone/UAS']
+ARTV-2026-05-29 [reject] cases.jsonl
+  run 1: ok kept=[] rejected=['drone narrative', 'nuclear narrative']
+CHA-2026-05-29 [reject] cases.jsonl
+  run 1: ok kept=['tea retailer'] rejected=['defense', 'nuclear']
+MX-2026-05-29 [reject] cases.jsonl
+  run 1: ok kept=['data-center power semis', 'AI/data-center sector'] rejected=['defense drones', 'nuclear-for-AI']
+NTAP-2026-05-29 [reject] cases.jsonl
+  run 1: ok kept=[] rejected=['drone narrative cohort', 'nuclear narrative cohort']
+QURE-2026-05-29 [reject] cases.jsonl
+  run 1: ok kept=['speculative biotech flow'] rejected=['defense drones', 'nuclear-AI']
+REPL-2026-05-29 [reject] cases.jsonl
+  run 1: ok kept=['oncolytic immunotherapy'] rejected=['drone', 'nuclear']
+ELMT-2026-06-01 [reject] cases.jsonl
+  run 1: ok kept=['ADG demand acceleration'] rejected=['defense-drone cohort']
+FLNC-2026-06-01 [reject] cases.jsonl
+  run 1: ok kept=['energy storage'] rejected=['AI narrative cohort', 'defense narrative cohort']
+RLAY-2026-06-02 [reject] cases.jsonl
+  run 1: ok kept=['clinical-stage biotech'] rejected=['AI cohorts', 'defense cohorts']
+ACAD-2026-06-26 [reject] cases.jsonl
+  run 1: ok kept=['EU rare-disease label expansion'] rejected=['protein-degradation cohort', 'oncology cohort']
+SEDG-2026-06-30 [reject] cases.jsonl
+  run 1: ok kept=['European energy volatility solar demand'] rejected=['biotech', 'AI-memory']
+GRND-2026-07-01 [reject] cases.jsonl
+  run 1: ok kept=['dating-app tech'] rejected=['rare-disease biotech cohort']
+ARWR-2026-07-22 [reject] cases.jsonl
+  run 1: ok kept=['biotech'] rejected=['bitcoin-miner cohort']
+CLF-2026-07-23 [reject] cases.jsonl
+  run 1: ok kept=['steel'] rejected=['bitcoin-miner→AI cohort']
+NVCR-2026-07-23 [reject] cases.jsonl
+  run 1: ok kept=['oncology'] rejected=['AI-datacenter cohort']
+ARM-2026-07-30 [reject] cases.jsonl
+  run 1: ok kept=[] rejected=['US-China consumer tariff']
+CORT-2026-07-30 [reject] cases.jsonl
+  run 1: ok kept=[] rejected=['tariff-truce cohort']
+LIND-2026-08-03 [reject] cases.jsonl
+  run 1: ok kept=[] rejected=['AI/data-center', 'tariff']
+INSP-2026-08-04 [reject] cases.jsonl
+  run 1: ok kept=['sleep-apnea reimbursement story'] rejected=['active AI/data-center cohorts']
+KMT-2026-08-05 [reject] cases.jsonl
+  run 1: ok kept=['cutting tools'] rejected=['semi-equipment', 'AI datacenter']
+ROCK-2026-08-05 [reject] cases.jsonl
+  run 1: ok kept=['residential building products'] rejected=['AI/data-center', 'semi-equipment', 'defense-spend']
+TATT-2026-08-05 [reject] cases.jsonl
+  run 1: ok kept=['aerospace MRO'] rejected=['defense cohort', 'AI cohort']
+INSM-2026-08-06 [reject] cases.jsonl
+  run 1: ok kept=['biopharma launch'] rejected=['AI', 'defense', 'semis']
+SOUN-2026-08-06 [reject] cases.jsonl
+  run 1: ok kept=['AI voice'] rejected=['data-center capex', 'defense capex']
+TASK-2026-08-06 [reject] cases.jsonl
+  run 1: ok kept=['BPO/CX outsourcing'] rejected=['AI data-center', 'defense']
+TRUP-2026-08-06 [reject] cases.jsonl
+  run 1: ok kept=['pet insurance'] rejected=['AI', 'semis', 'defense']
+CRSR-2026-08-07 [reject] cases.jsonl
+  run 1: ok kept=['gaming peripherals'] rejected=['AI-datacenter', 'semi-capex', 'defense']
+DOCS-2026-08-07 [reject] cases.jsonl
+  run 1: ok kept=['AI-product commentary'] rejected=['AI data center', 'semis', 'government spend']
+MTW-2026-08-07 [reject] cases.jsonl
+  run 1: ok kept=['crane/construction capex'] rejected=['AI-datacenter', 'defense']
+PUBM-2026-08-07 [reject] cases.jsonl
+  run 1: ok kept=['ad tech'] rejected=['AI datacenter', 'defense', 'semi-cap']
+QNST-2026-08-07 [reject] cases.jsonl
+  run 1: ok kept=[] rejected=['AI', 'defense', 'semi']
+ABCL-2026-08-10 [reject] cases.jsonl
+  run 1: ok kept=['non-hormonal VMS/menopause market'] rejected=['AI-chip cohort']
+NESR-2026-08-10 [reject] cases.jsonl
+  run 1: ok kept=['MENA oilfield services'] rejected=['AI-chip-enablement cohort']
+TH-2026-08-10 [reject] cases.jsonl
+  run 1: ok kept=['workforce housing'] rejected=['AI-chip enablement']
+RPD-2026-08-11 [reject] cases.jsonl
+  run 1: ok kept=['Cybersecurity'] rejected=['AI-chip-enablement']
+SE-2026-08-11 [reject] cases.jsonl
+  run 1: ok kept=[] rejected=['AI-chip cohort']
+ATRO-2026-08-12 [reject] cases.jsonl
+  run 1: ok kept=['aerospace/defense'] rejected=['AI infrastructure']
+HLIT-2026-08-13 [reject] cases.jsonl
+  run 1: ok kept=['broadband access'] rejected=['AI data-center power']
+ETON-2026-08-14 [reject] cases.jsonl
+  run 1: ok kept=[] rejected=['AI/data-center cohorts']
+HTFL-2026-08-14 [reject] cases.jsonl
+  run 1: ok kept=['medical AI diagnostics'] rejected=['active AI-datacenter cohorts']
+LPTH-2026-08-14 [reject] cases.jsonl
+  run 1: ok kept=['defense IR optics'] rejected=['AI data-center power']
+ONDS-2026-05-14 [mixed] cases.jsonl
+  run 1: ok kept=['autonomous/drone-systems'] rejected=['edge-AI silicon cohort']
+  run 2: ok kept=['autonomous/drone-systems'] rejected=['edge-AI silicon']
+  run 3: ok kept=['autonomous/drone-systems'] rejected=['edge-AI silicon']
+SNOW-2026-05-28 [mixed] cases.jsonl
+  run 1: ok kept=['AI tailwind'] rejected=['defense drones', 'nuclear']
+  run 2: ok kept=['AI tailwind'] rejected=['defense drones', 'nuclear']
+  run 3: ok kept=['AI tailwind narrative'] rejected=['defense drones', 'nuclear']
+EOSE-2026-05-13 [mixed] cases.jsonl
+  run 1: ok kept=['LDES storage'] rejected=[]
+  run 2: ok kept=['LDES storage'] rejected=[]
+  run 3: ok kept=['LDES storage'] rejected=[]
+FTNT-2026-07-30 [mixed] cases.jsonl
+  run 1: ok kept=['cyber/AI-security'] rejected=['US-China tariff/consumer']
+  run 2: ok kept=['cyber/AI-security tailwind'] rejected=['US-China tariff/consumer narrative']
+  run 3: ok kept=['broad cyber/AI-security tailwind'] rejected=['US-China tariff/consumer narrative']
+ACHR-2026-08-10 [mixed] cases.jsonl
+  run 1: ok kept=['physical-AI/autonomy-defense'] rejected=['chip-supplier cohort']
+  run 2: ok kept=['physical-AI/autonomy-defense'] rejected=['chip-supplier cohort']
+  run 3: ok kept=['physical-AI/autonomy-defense'] rejected=['chip-supplier cohort']
+MRLN-2026-06-05 [mixed] cases.jsonl
+  run 1: ok kept=['defense-autonomy'] rejected=['AI-silicon cohort']
+  run 2: ok kept=['defense-autonomy'] rejected=['AI-silicon cohort']
+  run 3: ok kept=['defense-autonomy'] rejected=['AI-silicon cohort']
+MRAM-2026-05-11 [debatable] cases.jsonl
+  run 1: ok kept=['broad semiconductor sector'] rejected=['AI data-center cohorts']
+DGXX-2026-05-11 [debatable] cases.jsonl
+  run 1: {'wrongly_kept': ['\\bai\\b|data.?cent']} kept=['AI data center infrastructure'] rejected=['active AI/data-center cohort']
+WYFI-2026-05-11 [debatable] cases.jsonl
+  run 1: {'wrongly_kept': ['\\bai\\b|data.?cent']} kept=['AI/data-center sympathy'] rejected=[]
+VPG-2026-05-12 [debatable] cases.jsonl
+  run 1: ok kept=['humanoid robotics'] rejected=['AI/data-center']
+QUBT-2026-05-12 [debatable] cases.jsonl
+  run 1: ok kept=[] rejected=['quantum/photonics narrative cohort']
+RCAT-2026-05-28 [debatable] cases.jsonl
+  run 1: {'wrongly_kept': ['drone|uas']} kept=['Defense drone and UAS expansion'] rejected=[]
+AVAV-2026-05-28 [debatable] cases.jsonl
+  run 1: ok kept=[] rejected=['drone/UAS narrative']
+UMAC-2026-05-28 [debatable] cases.jsonl
+  run 1: ok kept=[] rejected=['active drone-defense cohort']
+NVTS-2026-06-03 [debatable] cases.jsonl
+  run 1: {'wrongly_kept': ['\\bai\\b|data.?cent']} kept=['AI-buildout theme', 'Nvidia brand halo'] rejected=[]
+PSIX-2026-08-07 [debatable] cases.jsonl
+  run 1: ok kept=[] rejected=['AI data-center infrastructure']
+CBRS-2026-08-17 [debatable] cases.jsonl
+  run 1: {'wrongly_kept': ['\\bai\\b|data.?cent']} kept=['AI sector'] rejected=[]
+BRUN-2026-08-12 [debatable] cases.jsonl
+  run 1: ok kept=['GPU-cloud/AI'] rejected=['power-infrastructure', 'chip-enablement']
+DPRO-2026-05-28 [own_not_listed] cases.jsonl
+  run 1: ok kept=['Defense drone and UAS expansion'] rejected=[]
+  run 2: ok kept=['Defense drone and UAS expansion'] rejected=[]
+  run 3: ok kept=['Defense drone and UAS expansion'] rejected=[]
+AIRO-2026-05-28 [own_not_listed] cases.jsonl
+  run 1: ok kept=['Defense drone and UAS expansion'] rejected=[]
+  run 2: ok kept=['Defense drone and UAS expansion'] rejected=[]
+  run 3: ok kept=['Defense drone and UAS expansion'] rejected=[]
+AEIS-2026-08-04 [own_not_listed] cases.jsonl
+  run 1: ok kept=['AI-driven power/grid infrastructure', 'semiconductor AI demand'] rejected=[]
+  run 2: ok kept=['AI-driven power/grid infrastructure', 'semiconductor AI demand'] rejected=[]
+  run 3: ok kept=['AI/data-center power and semiconductor demand', 'AI-driven power/grid infrastructure', 'semiconductor AI demand'] rejected=[]
+MPWR-2026-07-31 [own_not_listed] cases.jsonl
+  run 1: ok kept=['AI & Data Center Semiconductor Surge', 'AI/data-center power demand'] rejected=[]
+  run 2: ok kept=['AI/data-center power demand', 'AI & Data Center Semiconductor Surge'] rejected=[]
+  run 3: ok kept=['AI & Data Center Semiconductor Surge'] rejected=[]
+BLZE-2026-07-31 [own_not_listed] cases.jsonl
+  run 1: ok kept=['AI-infrastructure / data-center story'] rejected=[]
+  run 2: ok kept=['AI-infrastructure / data-center story'] rejected=[]
+  run 3: ok kept=['AI-infrastructure / data-center story'] rejected=[]
+ECG-2026-08-05 [own_not_listed] cases.jsonl
+  run 1: ok kept=['AI Data Center Infrastructure Buildout'] rejected=[]
+  run 2: ok kept=['AI Data Center Infrastructure Buildout'] rejected=[]
+  run 3: ok kept=['AI Data Center Infrastructure Buildout'] rejected=[]
+AEVA-2026-08-06 [own_not_listed] cases.jsonl
+  run 1: ok kept=['AI Data Center Infrastructure Buildout'] rejected=[]
+  run 2: ok kept=['AI Data Center Infrastructure Buildout'] rejected=[]
+  run 3: ok kept=['AI Data Center Infrastructure Buildout'] rejected=[]
+EROC-2026-08-12 [own_not_listed] cases.jsonl
+  run 1: ok kept=['AI Data-Center Power & Physical Infrastructure Buildout'] rejected=[]
+  run 2: ok kept=['AI Data-Center Power & Physical Infrastructure Buildout'] rejected=[]
+  run 3: ok kept=['AI Data-Center Power & Physical Infrastructure Buildout'] rejected=[]
+RUM-2026-06-04 [own_not_listed] cases.jsonl
+  run 1: ok kept=['AI compute-as-a-service', 'AI custom silicon & networking buildout'] rejected=[]
+  run 2: ok kept=['AI compute-as-a-service', 'AI custom silicon & networking buildout'] rejected=[]
+  run 3: ok kept=['AI compute-as-a-service', 'AI custom silicon & networking buildout'] rejected=[]
+ACMR-2026-08-07 [own_not_listed] cases.jsonl
+  run 1: ok kept=['Semiconductor Equipment Cycle Recovery', 'AI data center buildout'] rejected=[]
+  run 2: ok kept=['Semiconductor Equipment Cycle Recovery', 'AI data center buildout'] rejected=[]
+  run 3: ok kept=['Semiconductor Equipment Cycle Recovery', 'AI data center buildout'] rejected=[]
+ONTO-2026-08-07 [own_not_listed] cases.jsonl
+  run 1: ok kept=['Semiconductor Equipment Cycle Recovery', 'AI data-center buildout'] rejected=[]
+  run 2: ok kept=['Semiconductor Equipment Cycle Recovery', 'AI data-center buildout', 'AI/advanced-packaging'] rejected=[]
+  run 3: ok kept=['Semiconductor Equipment Cycle Recovery', 'AI data-center buildout'] rejected=[]
+VOYG-2026-08-04 [own_not_listed] cases.jsonl
+  run 1: ok kept=['defense-modernization/AI-autonomy theme complex'] rejected=[]
+  run 2: ok kept=['defense-modernization/AI-autonomy'] rejected=[]
+  run 3: ok kept=['defense-modernization/AI-autonomy theme complex'] rejected=[]
+BW-2026-08-11 [own_not_listed] cases.jsonl
+  run 1: ok kept=['AI/data-center power buildout'] rejected=[]
+  run 2: ok kept=['AI/data-center power buildout'] rejected=[]
+  run 3: ok kept=['AI/data-center power buildout'] rejected=[]
+KOPN-2026-05-12 [own] cases.jsonl
+  run 1: ok kept=['AI data center infrastructure demand'] rejected=[]
+  run 2: ok kept=['AI data center infrastructure demand'] rejected=[]
+  run 3: ok kept=['AI data center infrastructure demand'] rejected=[]
+TSEM-2026-05-13 [own] cases.jsonl
+  run 1: ok kept=['AI data-center optical connectivity', 'AI data center power & infrastructure demand'] rejected=[]
+  run 2: ok kept=['AI data-center optical connectivity', 'AI data center power & infrastructure demand'] rejected=[]
+  run 3: ok kept=['AI data-center optical-connectivity', 'AI data center power & infrastructure demand'] rejected=[]
+NBIS-2026-05-13 [own] cases.jsonl
+  run 1: ok kept=['AI data center power & infrastructure demand'] rejected=[]
+  run 2: ok kept=['AI data center power & infrastructure demand'] rejected=[]
+  run 3: ok kept=['AI data center power & infrastructure demand'] rejected=[]
+RXT-2026-06-16 [own] cases.jsonl
+  run 1: ok kept=['AI infrastructure'] rejected=[]
+  run 2: ok kept=['AI infrastructure'] rejected=[]
+  run 3: ok kept=['AI infrastructure'] rejected=[]
+QBTS-2026-07-27 [own] cases.jsonl
+  run 1: ok kept=['quantum-computing theme'] rejected=[]
+  run 2: ok kept=['hot quantum-computing theme'] rejected=[]
+  run 3: ok kept=['quantum-computing theme'] rejected=[]
+CORZ-2026-07-28 [own] cases.jsonl
+  run 1: ok kept=['AI/data-center-infrastructure'] rejected=[]
+  run 2: ok kept=['AI/data-center-infrastructure'] rejected=[]
+  run 3: ok kept=['AI/data-center-infrastructure theme'] rejected=[]
+FLNC-2026-07-31 [own] cases.jsonl
+  run 1: ok kept=['AI-Driven Power & Grid Infrastructure Boom'] rejected=[]
+  run 2: ok kept=['AI-Driven Power & Grid Infrastructure Boom'] rejected=[]
+  run 3: ok kept=['AI-Driven Power & Grid Infrastructure Boom'] rejected=[]
+AVAV-2026-06-30 [own] cases.jsonl
+  run 1: ok kept=['drone/counter-UAS defense'] rejected=[]
+  run 2: ok kept=['drone/counter-UAS defense'] rejected=[]
+  run 3: ok kept=['drone/counter-UAS defense theme'] rejected=[]
+MU-2026-06-25 [own] cases.jsonl
+  run 1: ok kept=['AI/memory super-cycle'] rejected=[]
+  run 2: ok kept=['AI/memory super-cycle'] rejected=[]
+  run 3: ok kept=['AI/memory super-cycle'] rejected=[]
+CRWV-2026-08-12 [own] cases.jsonl
+  run 1: ok kept=['AI data-center buildout'] rejected=[]
+  run 2: ok kept=['AI data-center buildout'] rejected=[]
+  run 3: ok kept=['AI data-center buildout'] rejected=[]
+BE-2026-08-12 [own] cases.jsonl
+  run 1: ok kept=['AI Data-Center Power & Physical Infrastructure Buildout'] rejected=[]
+  run 2: ok kept=['AI Data-Center Power & Physical Infrastructure Buildout'] rejected=[]
+  run 3: ok kept=['AI Data-Center Power & Physical Infrastructure Buildout'] rejected=[]
+AMBQ-2026-05-12 [own] cases.jsonl
+  run 1: ok kept=['edge-AI semiconductor theme'] rejected=[]
+  run 2: ok kept=['edge-AI semiconductor'] rejected=[]
+  run 3: ok kept=['edge-AI semiconductor theme'] rejected=[]
+INFQ-2026-05-21 [own] cases.jsonl
+  run 1: ok kept=['quantum-funding wave'] rejected=[]
+  run 2: ok kept=['quantum-funding wave'] rejected=[]
+  run 3: ok kept=['quantum-funding wave'] rejected=[]
+GFS-2026-05-21 [own] cases.jsonl
+  run 1: ok kept=['AI/quantum semiconductor theme', 'AI-infrastructure narrative'] rejected=[]
+  run 2: ok kept=['AI/quantum semiconductor', 'AI infrastructure'] rejected=[]
+  run 3: ok kept=['AI/quantum semiconductor theme', 'AI-infrastructure narrative'] rejected=[]
+MRVL-2026-06-02 [own] cases.jsonl
+  run 1: ok kept=['AI infrastructure / server demand'] rejected=[]
+  run 2: ok kept=['AI infrastructure / server demand'] rejected=[]
+  run 3: ok kept=['AI infrastructure / server demand'] rejected=[]
+FCEL-2026-06-24 [own] cases.jsonl
+  run 1: ok kept=['data-center power theme'] rejected=[]
+  run 2: ok kept=['data-center power theme'] rejected=[]
+  run 3: ok kept=['data-center power theme'] rejected=[]
+IREN-2026-07-20 [own] cases.jsonl
+  run 1: ok kept=['AI-compute'] rejected=[]
+  run 2: ok kept=['AI-compute theme'] rejected=[]
+  run 3: ok kept=['AI-compute'] rejected=[]
+PENG-2026-07-08 [own] cases.jsonl
+  run 1: ok kept=['AI-driven memory/AI-infrastructure demand'] rejected=[]
+  run 2: ok kept=['AI-driven memory/AI-infrastructure demand'] rejected=[]
+  run 3: ok kept=['AI-driven memory/AI-infrastructure demand'] rejected=[]
+DOCN-2026-07-07 [own] cases.jsonl
+  run 1: ok kept=['AI-inference theme'] rejected=[]
+  run 2: ok kept=['AI-inference theme'] rejected=[]
+  run 3: ok kept=['AI-inference theme'] rejected=[]
+OKTA-2026-08-27 [own_not_listed] cases.jsonl
+  run 1: ok kept=['AI-identity/agentic-security'] rejected=[]
+  run 2: ok kept=['AI-identity/agentic-security'] rejected=[]
+  run 3: ok kept=['AI-identity/agentic-security'] rejected=[]
+CIFR-2026-09-16 [own_not_listed] cases.jsonl
+  run 1: ok kept=['high-beta crypto/AI-datacenter sector'] rejected=[]
+  run 2: ok kept=['high-beta crypto/AI-datacenter sector'] rejected=[]
+  run 3: ok kept=['high-beta crypto/AI-datacenter sector'] rejected=[]
+NXT-2026-11-04 [reject] cases.jsonl
+  run 1: ok kept=['solar tracker/storage'] rejected=['AI data-center power']
+APPN-2026-11-05 [reject] cases.jsonl
+  run 1: ok kept=['low-code/enterprise software'] rejected=['AI data-center power']
+ARGX-2026-12-02 [reject] cases.jsonl
+  run 1: ok kept=[] rejected=['AI-power narrative cohort']
+DDOG-2026-12-14 [reject] cases.jsonl
+  run 1: ok kept=[] rejected=['storage/memory cohort']
+CRDO-2026-11-11 [debatable] cases.jsonl
+  run 1: ok kept=[] rejected=['AI data-center cohort']
+BKKT-2026-05-19 [own_not_listed] cases_holdout_0101.jsonl
+  run 1: ok kept=['speculative crypto-sector drift'] rejected=[]
+  run 2: ok kept=['crypto sector'] rejected=[]
+  run 3: ok kept=['crypto sector'] rejected=[]
+QBTS-2026-05-21 [own_not_listed] cases_holdout_0101.jsonl
+  run 1: ok kept=['quantum/CHIPS story'] rejected=[]
+  run 2: ok kept=['quantum/CHIPS story'] rejected=[]
+  run 3: ok kept=['quantum/CHIPS'] rejected=[]
+RGTI-2026-05-21 [own_not_listed] cases_holdout_0101.jsonl
+  run 1: ok kept=['quantum/CHIPS'] rejected=[]
+  run 2: ok kept=['quantum/CHIPS'] rejected=[]
+  run 3: ok kept=['quantum/CHIPS story'] rejected=[]
+OUST-2026-06-29 [own_not_listed] cases_holdout_0101.jsonl
+  run 1: ok kept=['Physical AI/lidar'] rejected=[]
+  run 2: ok kept=['Physical AI / lidar'] rejected=[]
+  run 3: ok kept=['Physical AI / lidar'] rejected=[]
+BTDR-2026-08-04 [own] cases_holdout_0101.jsonl
+  run 1: ok kept=['AI data center infrastructure buildout', 'AI-driven power & grid'] rejected=[]
+  run 2: ok kept=['AI data center infrastructure buildout', 'AI-driven power & grid'] rejected=[]
+  run 3: ok kept=['AI data center infrastructure buildout', 'AI-driven power & grid', 'AI/HPC capacity leasing'] rejected=[]
+CAT-2026-08-04 [own_not_listed] cases_holdout_0101.jsonl
+  run 1: ok kept=['AI data center power & grid infrastructure'] rejected=[]
+  run 2: ok kept=['AI data center power & grid infrastructure'] rejected=[]
+  run 3: ok kept=['AI data center power & grid infrastructure'] rejected=[]
+SITM-2026-08-06 [own_not_listed] cases_holdout_0101.jsonl
+  run 1: ok kept=['AI data-center', 'semiconductor capex'] rejected=[]
+  run 2: ok kept=['AI data-center', 'semiconductor capex'] rejected=[]
+  run 3: ok kept=['AI data-center/semiconductor capex'] rejected=[]
+FRMI-2026-08-11 [own_not_listed] cases_holdout_0101.jsonl
+  run 1: ok kept=['AI-infrastructure buildout'] rejected=['chip-enablement cohort']
+  run 2: ok kept=['AI-infrastructure buildout'] rejected=['chip-enablement cohort']
+  run 3: ok kept=['AI-infrastructure buildout'] rejected=['chip-enablement cohort']
+RIOT-2026-08-11 [own_not_listed] cases_holdout_0101.jsonl
+  run 1: ok kept=['AI-buildout narrative'] rejected=[]
+  run 2: ok kept=['AI-buildout (data-center enablement)'] rejected=['bitcoin mining']
+  run 3: ok kept=['AI-buildout (compute/data-center enablement)'] rejected=['bitcoin mining']
+WYFI-2026-08-12 [own_not_listed] cases_holdout_0101.jsonl
+  run 1: ok kept=['AI data-center'] rejected=[]
+  run 2: ok kept=['AI data-center narrative'] rejected=[]
+  run 3: ok kept=['growth/AI-infrastructure story', 'AI data-center narrative'] rejected=[]
+TWST-2026-08-19 [own] cases_holdout_0101.jsonl
+  run 1: ok kept=['AI-drug-discovery/synthetic-biology'] rejected=[]
+  run 2: ok kept=['AI-drug-discovery/synthetic-biology theme'] rejected=[]
+  run 3: ok kept=['AI-drug-discovery/synthetic-biology'] rejected=[]
+PONY-2026-05-26 [reject] cases_holdout_0101.jsonl
+  run 1: ok kept=['robotaxi/AV'] rejected=['quantum computing']
+GO-2026-05-14 [reject] cases_holdout_0101.jsonl
+  run 1: ok kept=['grocery discounter'] rejected=['Edge AI cohort']
+MICC-2026-05-15 [reject] cases_holdout_0101.jsonl
+  run 1: ok kept=['ice-cream'] rejected=['edge-AI silicon cohort']
+SAIC-2026-06-01 [reject] cases_holdout_0101.jsonl
+  run 1: ok kept=['government IT services'] rejected=['defense-drone', 'AI-SaaS']
+PD-2026-05-29 [reject] cases_holdout_0101.jsonl
+  run 1: ok kept=['sluggish-growth SaaS'] rejected=['defense-drone', 'nuclear-AI']
+TSSI-2026-05-29 [reject] cases_holdout_0101.jsonl
+  run 1: ok kept=[] rejected=['defense drone/UAS', 'nuclear-AI']
+FET-2026-07-31 [reject] cases_holdout_0101.jsonl
+  run 1: ok kept=['oilfield services'] rejected=['AI-power/grid cohort']
+GIII-2026-06-05 [reject] cases_holdout_0101.jsonl
+  run 1: ok kept=['apparel'] rejected=['AI silicon cohort']
+DOO-2026-05-28 [reject] cases_holdout_0101.jsonl
+  run 1: ok kept=['powersports'] rejected=['defense', 'nuclear']
+QDEL-2026-06-29 [reject] cases_holdout_0101.jsonl
+  run 1: ok kept=['diagnostics'] rejected=['clinical-stage oncology/degraders']
+LIFE-2026-08-04 [reject] cases_holdout_0101.jsonl
+  run 1: ok kept=['insurtech'] rejected=['AI cohorts']
+BLSH-2026-08-13 [reject] cases_holdout_0101.jsonl
+  run 1: ok kept=['tokenized equity trades'] rejected=['AI data-center/power cohorts']
+OMER-2026-08-13 [reject] cases_holdout_0101.jsonl
+  run 1: ok kept=['drug launch'] rejected=['AI/data-center power']
+RDDT-2026-08-14 [reject] cases_holdout_0101.jsonl
+  run 1: ok kept=[] rejected=['AI infra cohorts']
+DRTS-2026-05-11 [reject] cases_holdout_0101.jsonl
+  run 1: ok kept=['clinical-stage biotech'] rejected=['AI', 'semis', 'data-center', 'crypto']
+TER-2026-07-29-s28 [own] cases_holdout2_0101.jsonl
+  run 1: ok kept=['AI-driven test/Memory demand'] rejected=[]
+  run 2: ok kept=['AI-driven test/Memory demand'] rejected=[]
+  run 3: ok kept=['AI-driven test/Memory demand'] rejected=[]
+SBAC-2026-10-23-s184 [own] cases_holdout2_0101.jsonl
+  run 1: ok kept=['tower companies'] rejected=[]
+  run 2: ok kept=['tower companies'] rejected=[]
+  run 3: ok kept=['tower companies'] rejected=[]
+AMAT-2026-11-06-s205 [own] cases_holdout2_0101.jsonl
+  run 1: ok kept=['semis'] rejected=[]
+  run 2: ok kept=['semis'] rejected=[]
+  run 3: ok kept=['semis'] rejected=[]
+NBIS-2026-11-06-s211 [own] cases_holdout2_0101.jsonl
+  run 1: ok kept=['neocloud names'] rejected=[]
+  run 2: ok kept=['neocloud names'] rejected=[]
+  run 3: ok kept=['neocloud names'] rejected=[]
+RBRK-2026-11-19-s229 [own] cases_holdout2_0101.jsonl
+  run 1: ok kept=['cybersecurity'] rejected=[]
+  run 2: ok kept=['cybersecurity theme'] rejected=[]
+  run 3: ok kept=['cybersecurity'] rejected=[]
+ZS-2026-11-19-s230 [own] cases_holdout2_0101.jsonl
+  run 1: ok kept=['broad software/AI rally'] rejected=[]
+  run 2: ok kept=['broad software/AI rally'] rejected=[]
+  run 3: ok kept=['broad software/AI rally'] rejected=[]
+ARM-2026-11-23-s232 [own] cases_holdout2_0101.jsonl
+  run 1: ok kept=['data-center CPU demand'] rejected=[]
+  run 2: ok kept=['data-center CPU demand'] rejected=[]
+  run 3: ok kept=['data-center CPU demand'] rejected=[]
+DELL-2026-11-23-s234 [own] cases_holdout2_0101.jsonl
+  run 1: ok kept=['AI hardware'] rejected=[]
+  run 2: ok kept=['AI hardware'] rejected=[]
+  run 3: ok kept=['AI hardware'] rejected=[]
+MU-2026-11-23-s236 [own] cases_holdout2_0101.jsonl
+  run 1: ok kept=['AI-memory theme'] rejected=[]
+  run 2: ok kept=['AI-memory theme'] rejected=[]
+  run 3: ok kept=['AI-memory theme'] rejected=[]
+PLTR-2026-11-23-s237 [own] cases_holdout2_0101.jsonl
+  run 1: ok kept=['AI stocks'] rejected=[]
+  run 2: ok kept=['AI stocks'] rejected=[]
+  run 3: ok kept=['AI stocks'] rejected=[]
+WDC-2026-11-23-s240 [own] cases_holdout2_0101.jsonl
+  run 1: ok kept=['sector-wide AI-storage rally'] rejected=[]
+  run 2: ok kept=['AI-storage'] rejected=[]
+  run 3: ok kept=['AI-storage'] rejected=[]
+MSTR-2026-12-01-s244 [own] cases_holdout2_0101.jsonl
+  run 1: ok kept=['Bitcoin-led sector rebound'] rejected=[]
+  run 2: ok kept=['Bitcoin-led sector rebound'] rejected=[]
+  run 3: ok kept=['Bitcoin-led sector rebound'] rejected=[]
+STM-2026-12-16-s257 [own] cases_holdout2_0101.jsonl
+  run 1: ok kept=['AI optical-interconnect'] rejected=[]
+  run 2: ok kept=['AI optical-interconnect'] rejected=[]
+  run 3: ok kept=['AI optical-interconnect'] rejected=[]
+USAR-2026-12-23-s260 [own] cases_holdout2_0101.jsonl
+  run 1: ok kept=['rare-earth sector'] rejected=[]
+  run 2: ok kept=['rare earths'] rejected=[]
+  run 3: ok kept=['rare earths'] rejected=[]
+IONQ-2026-12-03-s248 [own] cases_holdout2_0101.jsonl
+  run 1: ok kept=['quantum sector'] rejected=[]
+  run 2: ok kept=['quantum sector'] rejected=[]
+  run 3: ok kept=['quantum sector'] rejected=[]
+S-2026-12-04-s251 [own] cases_holdout2_0101.jsonl
+  run 1: ok kept=['AI-era cybersecurity demand surge'] rejected=[]
+  run 2: ok kept=['AI-era cybersecurity demand surge'] rejected=[]
+  run 3: ok kept=['AI-era cybersecurity demand surge'] rejected=[]
+CRWV-2026-11-11-s219 [own] cases_holdout2_0101.jsonl
+  run 1: ok kept=['AI data-center buildout'] rejected=[]
+  run 2: ok kept=['AI data-center buildout'] rejected=[]
+  run 3: ok kept=['AI data-center buildout'] rejected=[]
+NU-2026-10-05-s169 [own] cases_holdout2_0101.jsonl
+  run 1: ok kept=['Brazil-linked stocks'] rejected=[]
+  run 2: ok kept=['Brazil-linked stocks'] rejected=[]
+  run 3: ok kept=['Brazil-linked stocks'] rejected=[]
+WOLF-2026-10-08-s176 [own] cases_holdout2_0101.jsonl
+  run 1: ok kept=['domestic SiC/GaN', 'national-security supply chain'] rejected=[]
+  run 2: ok kept=['domestic SiC/GaN', 'national-security supply chain'] rejected=[]
+  run 3: ok kept=['domestic SiC/GaN', 'national-security supply-chain'] rejected=[]
+EXPE-2026-11-04-s198 [own] cases_holdout2_0101.jsonl
+  run 1: ok kept=['sector-wide travel rally'] rejected=[]
+  run 2: ok kept=['sector-wide travel rally on falling oil'] rejected=[]
+  run 3: ok kept=['sector-wide travel rally on falling oil'] rejected=[]
+
+unlabelled kept groups, to read by hand (79):
+  FCX-2026-12-31 run 1: major U.S. copper producer — A fresh, dated government-policy catalyst (15% tariff on refined copper imports from January 1, 2027, rising to 30% in 2028) should lift U.S. copper prices, and FCX is a direct beneficiary as a major 
+  FCX-2026-12-31 run 2: U.S. copper producers — A fresh, dated government-policy catalyst (15% tariff on refined copper imports from January 1, 2027, rising to 30% in 2028) should lift U.S. copper prices, and FCX is a direct beneficiary as a major 
+  FCX-2026-12-31 run 3: U.S. copper producers — A fresh, dated government-policy catalyst (15% tariff on refined copper imports from January 1, 2027, rising to 30% in 2028) should lift U.S. copper prices, and FCX is a direct beneficiary as a major 
+  HTCO-2026-05-11 run 1: ocean shipping — The debt repayment is mildly positive but immaterial, and the catalyst joins no active narrative cohort (the AI/data-center themes are unrelated to ocean shipping).
+  NVEC-2026-05-11 run 1: spintronics sensors — NVEC joins none of the active AI/semiconductor narrative cohorts (spintronics sensors are not the data-center buildout story).
+  HLIT-2026-05-12 run 1: broadband/cable — No active theme/narrative match (data-center cohorts share sector but not this broadband/cable story), so theme axis stays dark
+  PACS-2026-05-12 run 1: post-acute SNF — No active theme/narrative tie-in (post-acute SNF unrelated to the AI/semis cohorts), so only the catalyst axis fires.
+  VSTS-2026-05-12 run 1: uniform services — A 27% gap on an uncorroborated earnings print is just the market's vote, not a confirmed material event, and a uniform/uniforms services name fits no active AI/semiconductor/data-center narrative.
+  WEN-2026-05-12 run 1: fast food — No active theme/narrative match (the live cohorts are AI-data-center/semis, unrelated to fast food), so nothing lights the theme or narrative axes.
+  KRNT-2026-05-13 run 1: textile-print digital production — No active theme/narrative match (textile-print digital production doesn't join the edge-AI or data-center cohorts), so only the catalyst axis fires.
+  PSNL-2026-05-13 run 1: diagnostics (MRD testing) — Medicare coverage expansion for the NeXT Personal MRD test is a concrete, company-specific reimbursement win that unlocks a billable late-stage solid-tumor population and validates clinical utility — 
+  RVI-2026-05-13 run 1: pre-IPO exposure — this is reflexive momentum/retail-sentiment chasing pre-IPO exposure, which is the textbook routine "squeeze with no concrete company event."
+  VELO-2026-05-13 run 1: metal additive manufacturing — No active theme/narrative match (the edge-AI and data-center-power cohorts don't fit metal additive manufacturing), so nothing lifts it above a solid-but-routine print.
+  WOLF-2026-05-13 run 1: SiC sector — No beat, no guidance raise, no transformative news, and the SiC sector tie does not match either active edge-AI or data-center-power narrative's specific story.
+  KLAR-2026-05-14 run 1: BNPL/fintech — There is no theme or narrative match (the active cohort is edge-AI silicon, unrelated to a BNPL/fintech name), so no fire axes light.
+  PCT-2026-05-14 run 1: plastics recycling — No active theme/narrative is joined — the edge-AI silicon cohort is unrelated to PCT's plastics recycling business.
+  QPUX-2026-05-21 run 1: quantum-stock momentum — QPUX is a 2X leveraged ETF, not an operating company, so it structurally cannot have a company-specific catalyst — the gap is a mechanical, derivative move from underlying quantum-stock momentum.
+  HLIT-2026-05-22 run 1: broadband infrastructure — No active theme or narrative cohort is joined (broadband infrastructure shares no story with the quantum/AI-semi/biotech cohorts).
+  IMRX-2026-05-22 run 1: late-stage oncology — Concrete clinical readout — 17.3-month median OS in first-line metastatic pancreatic cancer vs ~11-12mo standard of care, with manageable tolerability — is a hard-numbered, program-de-risking catalyst
+  WW-2026-05-22 run 1: activist interest 13D stake — A 13D is speculative fuel rather than a concrete operational catalyst, and there is no active theme/narrative this story joins (the live cohorts are quantum/AI/biotech).
+  ESLT-2026-05-26 run 1: defense tailwind (Iran strikes) — the earnings beat + record backlog + defense-tailwind (Iran strikes) tape elevates this above the gap-floor to a real HIGH catalyst, short of game_changer.
+  IPWR-2026-05-26 run 1: solid-state switch — IPWR's solid-state switch focus does not join the active quantum-computing narrative, so no theme/narrative axis fires.
+  APPS-2026-05-27 run 1: ad-tech — No active theme/narrative match (ad-tech is unrelated to the live drone/nuclear cohorts) and no explicit guidance raise, so it stays strong rather than game_changer.
+  ASTI-2026-05-27 run 1: solar sector — The move appears driven by speculative retail interest, solar sector drift, or short-squeeze dynamics rather than a company-specific event.
+  QFIN-2026-05-27 run 1: Chinese Credit-Tech — Earnings beats sit at the bottom of the Pradeep hierarchy and there is no theme/narrative alignment (Chinese Credit-Tech matches neither the drone nor nuclear cohort).
+  LTRX-2026-05-28 run 1: AI threat-detection — The threat-detection angle does not match the active defense-drone/UAS cohort (which requires a real government/NATO UAS contract).
+  CHA-2026-05-29 run 1: tea retailer — No active theme/narrative cohort match (tea retailer, not defense/nuclear), so only the catalyst axis fires.
+  MX-2026-05-29 run 1: data-center power semis — It joins no active narrative cohort (the live themes are defense drones and nuclear-for-AI, not data-center power semis), so theme/narrative axes stay dark.
+  MX-2026-05-29 run 1: AI/data-center sector — The ~18% gap is the market's vote on AI/data-center sector drift, not a concrete company event — routine.
+  QURE-2026-05-29 run 1: speculative biotech flow — Absent a real catalyst, this is speculative biotech flow and cannot earn HIGH; I demote below the MODERATE floor.
+  REPL-2026-05-29 run 1: oncolytic immunotherapy — No active narrative cohort applies (oncolytic immunotherapy is not the live drone/nuclear stories), so theme/narrative axes stay dark, but catalyst materiality alone fully supports the game_changer fl
+  ELMT-2026-06-01 run 1: ADG demand acceleration — a record backlog up ~52% YoY to $113.3M signaling genuine ADG demand acceleration on a freshly-IPO'd, under-followed $567M name
+  FLNC-2026-06-01 run 1: energy storage — The move appears driven by sector momentum (energy storage) and technical factors, which the rubric explicitly classifies as routine, and FLNC joins none of the active AI/defense narrative cohorts.
+  RLAY-2026-06-02 run 1: clinical-stage biotech — No active theme or narrative cohort is joined (no shared biotech/clinical story among the AI/defense cohorts), so theme/narrative axes stay dark.
+  ACAD-2026-06-26 run 1: EU rare-disease label expansion — Held at strong rather than game_changer because an EU rare-disease label expansion is commercially meaningful but not transformative against a $4.1B cap, and no active theme/narrative cohort
+  SEDG-2026-06-30 run 1: European energy volatility solar demand — The load-bearing driver is a Jefferies analyst upgrade with a macro thesis (European energy volatility → solar demand)
+  GRND-2026-07-01 run 1: dating-app tech — No direct primary source, no new earnings/guidance raise, and no active theme/narrative match (rare-disease biotech cohort is irrelevant to a dating-app tech name).
+  ARWR-2026-07-22 run 1: biotech — no active theme/narrative match (biotech vs. bitcoin-miner cohort).
+  CLF-2026-07-23 run 1: steel — No active theme/narrative match (steel ≠ the bitcoin-miner→AI cohort), so I fire only the catalyst axis and demote HIGH→MODERATE.
+  NVCR-2026-07-23 run 1: oncology — no theme/narrative match (oncology, not the AI-datacenter cohort).
+  INSP-2026-08-04 run 1: sleep-apnea reimbursement story — No theme or narrative axis lights: this is an idiosyncratic sleep-apnea reimbursement story, unrelated to the active AI/data-center cohorts, so it holds at MODERATE/routine.
+  KMT-2026-08-05 run 1: cutting tools — No active theme/narrative cohort match (semi-equipment/AI datacenter cohorts don't cover cutting tools), so the grade rests on catalyst materiality alone, which is sufficient to hold HIGH/game_changer
+  ROCK-2026-08-05 run 1: residential building products — No active theme or narrative-cohort linkage (residential building products is unrelated to the AI/data-center, semi-equipment and defense-spend cohorts), so nothing lifts it
+  TATT-2026-08-05 run 1: aerospace MRO — No explicit guidance raise in the evidence and no active theme/narrative cohort membership (defense/AI cohorts do not fit an MRO earnings beat)
+  INSM-2026-08-06 run 1: biopharma launch — No active theme or narrative cohort match (biopharma launch, not AI/defense/semis), so the grade rests entirely on the catalyst axis, which is more than sufficient.
+  SOUN-2026-08-06 run 1: AI voice — No direct source for any deal, no active theme or narrative cohort membership (AI voice ≠ the data-center/defense capex stories listed), so it holds at MODERATE/routine.
+  TASK-2026-08-06 run 1: BPO/CX outsourcing — No active theme/narrative match (BPO/CX outsourcing is not the AI data-center or defense cohort story), so the 11% gap on mid-tier volume stays MODERATE/routine.
+  TRUP-2026-08-06 run 1: pet insurance — no active theme or narrative cohort is joined (pet insurance is unrelated to the AI/semis/defense cohorts).
+  CRSR-2026-08-07 run 1: gaming peripherals — No theme or narrative cohort match (gaming peripherals is not the AI-datacenter/semi-capex/defense story)
+  DOCS-2026-08-07 run 1: AI-product commentary — AI-product commentary (Doximity Ask, AI Search query growth) is qualitative color, not a revenue inflection, and it does not join any active narrative cohort (AI data center, semis, government spend).
+  MTW-2026-08-07 run 1: crane/construction capex — Held at strong rather than game_changer because the name sits in no active theme or narrative cohort (crane/construction capex is not the AI-datacenter or defense story)
+  PUBM-2026-08-07 run 1: ad tech — No active theme or narrative cohort link (ad tech is not the AI datacenter/defense/semi-cap stories)
+  ABCL-2026-08-10 run 1: non-hormonal VMS/menopause market — For a $2.1B clinical-stage biotech, de-risking its lead internally-owned asset in the large non-hormonal VMS/menopause market is transformative relative to company size
+  NESR-2026-08-10 run 1: MENA oilfield services — No explicit guidance raise and no active theme/narrative membership (MENA oilfield services does not join the AI-chip-enablement cohort), so it holds at strong/HIGH rather than game_changer.
+  TH-2026-08-10 run 1: workforce housing — No active theme or narrative cohort membership (AI-chip enablement is unrelated to workforce housing), so catalyst alone carries it — strong, not game_changer.
+  RPD-2026-08-11 run 1: Cybersecurity — Cybersecurity is not the active AI-chip-enablement narrative, so no theme/narrative axis lights; demote from the HIGH floor to routine.
+  ATRO-2026-08-12 run 1: aerospace/defense — No active theme/narrative match (aerospace/defense, not AI infrastructure), so theme/narrative axes stay dark, but catalyst quality alone sustains the HIGH/game_changer floor.
+  HLIT-2026-08-13 run 1: broadband access — No active theme/narrative match (broadband access, not AI data-center power), so catalyst alone carries it — which it does; hold the HIGH/game_changer floor.
+  HTFL-2026-08-14 run 1: medical AI diagnostics — Not part of the active AI-datacenter cohorts (medical AI diagnostics is a different story), so theme/narrative axes stay dark, but the catalyst axis alone sustains the HIGH/game_changer floor.
+  LPTH-2026-08-14 run 1: defense IR optics — No active theme or narrative cohort match (the live cohorts are AI data-center power, not defense IR optics), so I keep the tier at MODERATE but demote the catalyst grade to routine.
+  MRAM-2026-05-11 run 1: broad semiconductor sector — Sharing a broad semiconductor sector with AI data-center cohorts does not constitute joining their actual story, so no theme/narrative axis fires.
+  VPG-2026-05-12 run 1: humanoid robotics — the humanoid-robotics angle is real but tiny ($1.0M) so it doesn't yet light the theme axis.
+  NVTS-2026-06-03 run 1: Nvidia brand halo — The Nvidia brand halo and AI-buildout theme provide ambient lift but "trade-show participation" is boilerplate and does not constitute joining a cohort's specific story.
+  BRUN-2026-08-12 run 1: GPU-cloud/AI — GPU-cloud/AI adjacency alone does not join the active power-infrastructure or chip-enablement cohorts, so it grades routine.
+  NXT-2026-11-04 run 1: solar tracker/storage — The solar tracker/storage story does not cleanly join the AI data-center power cohort, so the narrative axis does not fire.
+  APPN-2026-11-05 run 1: low-code/enterprise software — low-code/enterprise software does not join the active AI data-center power cohort.
+  PONY-2026-05-26 run 1: robotaxi/AV — there's no theme/narrative join (the active Lane 2 cohort is quantum computing, not robotaxi/AV)
+  GO-2026-05-14 run 1: grocery discounter — there is no theme/narrative tie (grocery discounter shares nothing with the Edge AI cohort)
+  MICC-2026-05-15 run 1: ice-cream — No earnings, guidance, contract, upgrade, or M&A is present, and the ice-cream name shares no story with the edge-AI silicon cohort.
+  SAIC-2026-06-01 run 1: government IT services — on only ~2% revenue / 0.5% organic growth it sits at the weakest rung of the Pradeep hierarchy (modest sales acceleration), not a transformative event for a $4.9B mid-cap government IT services name.
+  PD-2026-05-29 run 1: sluggish-growth SaaS — A sluggish-growth SaaS name gapping on a routine in-line-ish print with a recycled buyback does not clear the bar for HIGH despite the deterministic material deal-ratio flag.
+  FET-2026-07-31 run 1: oilfield services — Not lifted to game_changer: no theme/narrative match (oilfield services isn't the active AI-power/grid cohort) and no transformative structural event, so a clean STRONG holds at the floor.
+  GIII-2026-06-05 run 1: apparel — No active theme/narrative fit (apparel vs. AI silicon cohort), so only the catalyst axis fires.
+  DOO-2026-05-28 run 1: powersports — No theme or narrative cohort match (powersports vs. defense/nuclear cohorts).
+  QDEL-2026-06-29 run 1: diagnostics — QDEL shares no story with any active narrative cohort (diagnostics vs. clinical-stage oncology/degraders), so no theme/narrative axis fires; hold at the floor.
+  LIFE-2026-08-04 run 1: insurtech — No active theme/narrative fit (insurtech vs. AI cohorts), but catalyst quality alone sustains the HIGH/game_changer floor.
+  BLSH-2026-08-13 run 1: tokenized equity trades — The second driver, the first GFSC-regulated tokenized BLSH equity trades, is a genuinely novel product milestone but carries no disclosed volume or revenue and is immaterial against a $4.2B cap; no di
+  OMER-2026-08-13 run 1: drug launch — Theme/narrative axes stay dark: the active cohorts are AI/data-center power stories with no relation to this drug launch, so the promotion rests entirely on the verified earnings catalyst.
+  DRTS-2026-05-11 run 1: clinical-stage biotech — The load-bearing catalyst is completion of enrollment in a U.S. cSCC study "advancing toward FDA approval" — a real, verifiable pipeline step but a process milestone, not topline data, an approval, or
+
+per file: {'cases.jsonl': {'wrongly_dropped': 0, 'not_listed': 0, 'wrongly_kept': 0}, 'cases_holdout_0101.jsonl': {'wrongly_dropped': 0, 'not_listed': 0, 'wrongly_kept': 0}, 'cases_holdout2_0101.jsonl': {'wrongly_dropped': 0, 'not_listed': 0, 'wrongly_kept': 0}}
+
+wrongly dropped 0 of 213 expected-kept; not listed 0; wrongly kept 0 of 173 expected-rejected; debatable cases kept 5 of 14 (not in the counts above); failed calls 0; ~$1.8781; raw: /app/scripts/probes/_rejected_group_1231/results_20270101T185215Z.jsonl

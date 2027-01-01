@@ -2133,7 +2133,8 @@ def test_the_absence_of_a_group_is_never_recorded_as_a_group(monkeypatch, no_spe
     absent = {"name": "No active theme match", "canonical_key": "no-active-theme", "evidence": "e", "relation": "own_story"}
     real = {"name": "No-code software", "canonical_key": "no-code-software", "evidence": "e", "relation": "own_story"}
     out = _extract_with(monkeypatch, [absent, real])
-    assert [g["name"] for g in out["groups"]] == ["No-code software"] and out["rejected"] == []
+    assert [g["name"] for g in out["groups"]] == ["No-code software"]
+    assert [g["name"] for g in out["rejected"]] == ["No active theme match"]   # dropped, and visible
 
 
 def test_rejected_groups_never_crowd_a_real_one_out_of_the_cap(monkeypatch, no_spend_log):

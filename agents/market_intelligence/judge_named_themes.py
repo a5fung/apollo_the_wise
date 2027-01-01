@@ -316,11 +316,11 @@ def _coerce_groups(raw: Any) -> tuple[list[dict], list[dict]]:
             continue
         name = str(item.get("name") or "").strip()[:120]
         key = normalize_key(str(item.get("canonical_key") or "") or name)
-        if not key or _NOT_A_GROUP.match(name):
+        if not key:
             continue
         evidence = str(item.get("evidence") or "").strip()[:MAX_EVIDENCE_LEN]
         answer = str(item.get("relation")).strip().lower()
-        if answer == SET_APART:
+        if answer == SET_APART or _NOT_A_GROUP.match(name):   # both are listed in the audit row
             rejected.append({"name": name or key, "canonical_key": key, "evidence": evidence})
             continue
         if key in seen or len(out) >= MAX_GROUPS_PER_ALERT:
