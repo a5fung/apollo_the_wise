@@ -733,6 +733,10 @@ async def run_parabolic_scan(trade_date: date) -> dict[str, list[dict]]:
     return by_stage
 
 
+_SENT_EVENT = "parabolic_digest_sent"
+_PRUNED_EVENT = "parabolic_digest_told_pruned"
+
+
 def _fmt_candidate(r: dict) -> str:
     """One-line formatter for digest entries."""
     ticker = r["ticker"]
@@ -772,6 +776,9 @@ async def send_parabolic_digest(by_stage: dict[str, list[dict]], shadow: Optiona
     parabolas are rare (Stamatoudis: ~1/month), so silence is the expected
     daily state. Per `feedback_alert_vs_audit`, only ping for terminal/actionable.
 
+    Each section lists only names that are new to it since the last DELIVERED message (alert noise
+    row 4); a name moving anticipation → climax is new. One `parabolic_digest_sent` row per send.
+
     Excluded candidates (M&A, news events, manual bans) are appended as a
     transparency footer so the operator can see what was filtered and why.
 
@@ -796,8 +803,24 @@ async def send_parabolic_digest(by_stage: dict[str, list[dict]], shadow: Optiona
     )
     excluded = by_stage.get("excluded", [])
     shadow_lines = _fmt_shadow_lines(shadow)
+
+    from agents.market_intelligence.flag_detector import prune_told, read_told, told_after
+    told = await read_told(_SENT_EVENT, _PRUNED_EVENT)
+    current = {
+        "climax": [r["ticker"] for r in climaxes],
+        "anticipation": [r["ticker"] for r in anticipations],
+        "excluded": [r["ticker"] for r in excluded],
+    }
+    any_setup = bool(climaxes or anticipations)
+    seen = {k: set((told or {}).get(k) or []) for k in current}
+    climaxes = [r for r in climaxes if r["ticker"] not in seen["climax"]]
+    anticipations = [r for r in anticipations if r["ticker"] not in seen["anticipation"]]
+    excluded = [r for r in excluded if r["ticker"] not in seen["excluded"]]
+    unchanged = (sum(len(v) for v in current.values())
+                 - len(climaxes) - len(anticipations) - len(excluded))
     if not climaxes and not anticipations and not excluded and not shadow_lines:
-        logger.info("parabolic_scan: zero anticipation, zero climax, zero excluded, no shadow event — digest suppressed")
+        await prune_told(told, current, _PRUNED_EVENT, "parabolic digest")
+        logger.info("parabolic_scan: no new anticipation, climax or excluded name, no shadow event — digest suppressed")
         return
 
     lines = ["📉 *Parabolic-short scan*"]
@@ -828,10 +851,26 @@ async def send_parabolic_digest(by_stage: dict[str, list[dict]], shadow: Optiona
     # If everything got filtered there's no actionable signal, but we still
     # send the footer so the operator sees the system worked (didn't silently
     # eat OGN-class alerts).
-    if excluded and not climaxes and not anticipations:
+    if excluded and not any_setup:
         lines.append("")
         lines.append("_No parabolic-short setups today after filtering._")
+    if unchanged:
+        lines.append("")
+        lines.append(f"+{unchanged} listed before, not repeated")
     if shadow_lines:
         lines.append("")
         lines.extend(shadow_lines)
-    await send_telegram_message("\n".join(lines))
+    ok = await send_telegram_message("\n".join(lines))
+
+    from agents.market_intelligence import db
+    from agents.market_intelligence.collector import et_today
+    shown = {
+        "climax": [r["ticker"] for r in climaxes[:5]],
+        "anticipation": [r["ticker"] for r in anticipations[:10]],
+        "excluded": [r["ticker"] for r in excluded[:5]],
+    }
+    outcome = "sent" if ok else "not delivered"
+    await db.log_audit_event(
+        _SENT_EVENT, f"parabolic digest {et_today()} ({outcome})",
+        json.dumps({**shown, "telegram": outcome,
+                    "told": told_after(told or {}, current, shown)}))

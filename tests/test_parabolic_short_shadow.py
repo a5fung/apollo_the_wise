@@ -959,6 +959,13 @@ from agents.market_intelligence import parabolic_detector as pdx  # noqa: E402
 
 
 class TestDigestLine:
+
+    @pytest.fixture(autouse=True)
+    def _no_database(self, monkeypatch):
+        """The digest now reads what it already listed and records the send: keep both off any real DB."""
+        from agents.market_intelligence import db, flag_detector
+        monkeypatch.setattr(flag_detector, "read_told", AsyncMock(return_value={}))
+        monkeypatch.setattr(db, "log_audit_event", AsyncMock())
     def test_silent_unless_something_armed_triggered_or_settled(self):
         assert pdx._fmt_shadow_lines(None) == []
         quiet = {"armed": [], "triggered": [], "settled": [], "closed": [{"ticker": "A", "reason": "expired_untriggered"}],
