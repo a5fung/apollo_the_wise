@@ -20,3 +20,6 @@ SELECT created_at AT TIME ZONE 'America/New_York' AS et, event_type, left(summar
 SELECT d, sum(n) AS calls, max(n) AS busiest_second FROM (
   SELECT (created_at AT TIME ZONE 'America/New_York')::date AS d, date_trunc('second', created_at) AS s, count(*) AS n
     FROM api_usage WHERE created_at >= '2026-12-14' AND caller = 'perplexity_news_search' GROUP BY 1, 2) x GROUP BY d ORDER BY d;
+\echo == F4 stored groups with no negation word, newest 40 (what the keep side looks like)
+SELECT id, ticker, alert_date, group_name, judge_says_untracked, left(evidence, 220) AS evidence FROM mi_judge_named_themes
+ WHERE canonical_key <> '(none)' AND evidence !~* '(\mnot\M|\mno\M|n''t|unrelated|rather than|neither|without|outside)' ORDER BY id DESC LIMIT 40;
