@@ -213,7 +213,29 @@ async def test_a_line_that_cannot_be_stored_is_sent_directly(world):
 async def test_a_line_neither_stored_nor_sent_pages(world):
     world.log_ok = world.telegram_up = False
     await pull_theme_step()
-    assert any("neither stored nor sent" in p for p in world.pages)
+    (page,) = world.pages
+    assert "neither stored nor sent" in page and "will not be retried" in page and "Quantum" in page
+
+
+@pytest.mark.asyncio
+async def test_a_page_for_a_line_that_is_retried_does_not_silence_the_page_for_a_lost_one(world, monkeypatch):
+    """Through the real pager, which pages one job id once an hour."""
+    import importlib.util
+    import core.job_audit as live
+    spec = importlib.util.spec_from_file_location("job_audit_real", live.__file__)
+    real = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(real)
+    monkeypatch.setattr("core.job_audit.record_job_failure", real.record_job_failure)
+    paged = []
+    monkeypatch.setattr(real, "notify_job_failure",
+                        AsyncMock(side_effect=lambda job, *a, **k: paged.append(job)))
+    await evening_lines.hand_over("stored")
+    world.telegram_up = False
+    at(world, 18, 5)
+    await evening_lines.send_leftovers()
+    world.log_ok = False
+    await evening_lines.hand_over("lost")
+    assert len(paged) == 2 and len(set(paged)) == 2
 
 
 @pytest.mark.asyncio

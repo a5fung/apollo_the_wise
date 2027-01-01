@@ -130,7 +130,11 @@ async def hand_over(text: str) -> None:
     if key is None:
         logger.error("evening_lines: could not store the text - sending it directly")
         if not await send_telegram_message(text):
-            await _page("a theme message could be neither stored nor sent")
+            # its own id: a page for a stored line, which IS retried, must not silence this one for an hour
+            from core.job_audit import record_job_failure
+            await record_job_failure(
+                "evening_lines_lost", "could be neither stored nor sent",
+                consequence=f"a theme message is LOST and will not be retried. It began: {text[:120]!r};")
         return
     if brief_still_to_come():
         logger.info(f"evening_lines: {key} stored for the 18:00 ET brief")
