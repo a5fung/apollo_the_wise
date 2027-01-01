@@ -36,6 +36,7 @@ from zoneinfo import ZoneInfo
 _ET = ZoneInfo("America/New_York")
 
 
+from agents.market_intelligence.audit_events import NAKED_POSITION_PAGE_DELIVERED
 from agents.market_intelligence.audit_invariants import INV_NAKED_POSITION, all_invariants
 from agents.market_intelligence.constants import mode_prefix
 from agents.market_intelligence.collector import et_today
@@ -44,6 +45,7 @@ from agents.market_intelligence.db import (
     add_baseline_reset,  # noqa: F401  re-exported for callers
     count_today_anomalies,
     fetch_today_anomaly_details,
+    get_audit_log,
     get_baseline_reset,
     get_metric_baseline,
     get_pool,
@@ -115,6 +117,11 @@ _TIGHT_MAD_FRAC = 0.05         # MAD < 5% of median ⇒ a "stable" metric (z on 
 _MIN_L2_MATERIALITY = 0.20     # …so its L2-via-z also needs ≥20% deviation from median
 
 _AUDIT_EVENT = "anomaly_detected"
+
+# The naked-position reads are bounded: the pool's `acquire()` has no timeout of its own (the
+# 2026-09-18 deadlock hung 7 hours), and a check that waits for ever pages nobody.
+_NAKED_READ_TIMEOUT_S = 60.0
+_NAKED_DEDUPE_TIMEOUT_S = 10.0
 
 # Note (2026-05-15): the prior Sonnet-based hypothesis was removed in favor
 # of raw audit-event-delta facts. See `_top_event_deltas` below. Today's
@@ -1448,11 +1455,14 @@ def _format_naked_position_alert(body: dict, account_mode: str = "live") -> str:
     # form wears the paper tag — `send_telegram_message` routes that tag to the paper chat (#699) —
     # and says plainly that no real money is involved.
     paper = account_mode == "paper"
+    # 2027-01-01: the broker check itself died, so these rows are paged on our own record alone.
+    verdict = ("our records show NO stop and the broker could not be checked"
+               if body.get("broker_unchecked") else "broker confirms NO stop order")
 
     sections = []
     if real_naked:
         sections.append(
-            f"{mode_prefix('paper') if paper else ''}🚨 *NAKED POSITION [L1]* — broker confirms NO stop order "
+            f"{mode_prefix('paper') if paper else ''}🚨 *NAKED POSITION [L1]* — {verdict} "
             f"({len(real_naked)} rows)"
         )
         sections.append("")
@@ -1628,25 +1638,81 @@ def _format_l2_alert(
 # ── Persistence + Telegram ───────────────────────────────────────────────────
 
 
+class AlertUndelivered(RuntimeError):
+    """An L1 breach was found and its alert did not reach him. `books` = the books not told."""
+
+    def __init__(self, message: str, books: tuple[str, ...] = ()):
+        super().__init__(message)
+        self.books = books
+
+
 async def _naked_pages_today() -> tuple[bool, set[str]]:
-    """(any naked-position row today, the books already paged today), from ONE read of today's rows'
-    `paged_books` lists (2026-11-10). FAILS OPEN to (False, none) — a read failure here must never cost
-    the page; a repeat page is the safe error."""
+    """(any naked-position breach row today, the books whose page was DELIVERED today). Delivered =
+    a `NAKED_POSITION_PAGE_DELIVERED` row, written only after a send that returned True (2027-01-01);
+    the breach row is written BEFORE the send and says nothing about it. Each read FAILS OPEN
+    (no row / nobody told) — it must never cost the page; a repeat page is the safe error."""
+    row_today, books = False, set()
     try:
-        details = await fetch_today_anomaly_details(INV_NAKED_POSITION)
+        row_today = bool(await asyncio.wait_for(
+            fetch_today_anomaly_details(INV_NAKED_POSITION), _NAKED_DEDUPE_TIMEOUT_S))
     except Exception:   # loud-ok: logged; fail-open means the page still goes out
-        logger.exception("system_audit: could not read today's naked-position pages; treating as none")
-        return False, set()
-    books: set[str] = set()
-    for d in details:
-        try:
-            books.update(json.loads(d).get("paged_books") or [])
-        except Exception:   # loud-ok: one unreadable row is skipped, never raised into the page path
+        logger.exception("system_audit: could not read today's naked-position rows; treating as none")
+    try:
+        rows = await asyncio.wait_for(
+            get_audit_log(event_type=NAKED_POSITION_PAGE_DELIVERED, since_hours=24, limit=50),
+            _NAKED_DEDUPE_TIMEOUT_S)
+        today = datetime.now(_ET).date()  # recovery-clock-ok: a once-a-day ALERT dedupe, about now
+        books = {json.loads(r["detail"])["book"] for r in rows
+                 if r["created_at"].astimezone(_ET).date() == today}
+    except Exception:   # loud-ok: logged; fail-open means the page still goes out
+        logger.exception("system_audit: could not read today's delivered naked-position pages; treating as none")
+    return row_today, books
+
+
+async def _page_checks_failed(lines: list[str]) -> bool:
+    """One page for safety checks that could not run, or whose alert did not go out. True = delivered."""
+    shown = [f"  • {ln}" for ln in lines[:12]]
+    if len(lines) > 12:
+        shown.append(f"  …{len(lines) - 12} more")
+    try:
+        from agents.market_intelligence.briefing import send_telegram_message
+        from shared.telegram_format import md_to_html
+        text = "\n".join(["🚨 *Safety check failed*", "", *shown, "",
+                          "Until this is fixed, no alert from these checks does not mean all clear."])
+        return await send_telegram_message(md_to_html(text), parse_mode="HTML") is True
+    except Exception:   # loud-ok: logged, and False sends the caller to its second way out
+        logger.exception("system_audit: the failed-check page could not be sent")
+        return False
+
+
+async def _page_naked_bare(body: dict, books: tuple[str, ...]) -> bool:
+    """The full naked-position alert did not go out: say the position and the book with nothing that
+    can fail to render. Never counted as delivered, so the next check asks again. True = every book told."""
+    from agents.market_intelligence.audit_invariants import book_of
+    sent = []
+    for book in books or ("live", "paper"):
+        rows = [r for r in body.get("offending_rows") or [] if book_of(r) == book]
+        if not rows:
             continue
-    return bool(details), books
+        names = ", ".join(f"`{r.get('ticker')}`" for r in rows)
+        text = (f"{mode_prefix('paper')}🚨 *Position without a stop on record*: {names}\n"
+                "Paper account, no real money. The full alert could not be sent." if book == "paper" else
+                f"🚨 *Live position without a stop on record*: {names}\n"
+                "The full alert could not be sent. Check the stop at the broker now.")
+        try:
+            from agents.market_intelligence.briefing import send_telegram_message
+            from shared.telegram_format import md_to_html
+            sent.append(await send_telegram_message(md_to_html(text), parse_mode="HTML") is True)
+        except Exception:   # loud-ok: logged, and False sends the caller to its second way out
+            logger.exception(f"system_audit: bare naked-position page failed ({book})")
+            sent.append(False)
+    return bool(sent) and all(sent)
 
 
 async def _emit_l1(name: str, body: dict) -> None:
+    """Record an L1 breach, then page it. Returns = every page was delivered (or there was nothing new
+    to say); raises = somebody was not told, and the CALLER pages that (2027-01-01). A failed dedupe
+    read, broker check or audit write never stops the naked-position page."""
     # The once-a-day dedupe is PER BOOK for the naked-position check (2026-11-10): a paper page at
     # 16:27 (ZYME) used to spend the day's only slot, so a LIVE naked position later that day would
     # never have paged. Every other L1 keeps the plain once-a-day rule.
@@ -1657,24 +1723,29 @@ async def _emit_l1(name: str, body: dict) -> None:
     # broker for actual stop coverage. Real-naked → 🚨 keeps the severe
     # alert. DB-drift → ⚠️ downgrades to operational warning. Operator
     # severity is now informative, not uniform.
-    texts: list[str]
+    pages: list[tuple[str | None, dict]]
     if name == "naked_position":
         from agents.market_intelligence.audit_invariants import book_of, classify_naked_positions
-        body = await classify_naked_positions(body)
+        try:
+            body = await classify_naked_positions(body)
+        except Exception:   # loud-ok: logged, and every row pages as if bare (the classifier's own fail-open)
+            logger.exception("system_audit: naked-position broker check failed; paging every row unchecked")
+            body = {**body, "real_naked": list(body.get("offending_rows") or []), "db_drift": [],
+                    "broker_unchecked": True}
         # One message per book (2026-11-10, ZYME): paper rows go out paper-tagged (-> the paper chat),
         # live rows exactly as before; rows held by a queued sale page nobody (audit row only).
-        texts = []
+        pages = []
         _row_today, _already = await _naked_pages_today()
         for _mode in ("live", "paper"):
             _part = {**body, **{k: [r for r in body.get(k) or [] if book_of(r) == _mode]
                                 for k in ("real_naked", "db_drift")}}
             if (_part["real_naked"] or _part["db_drift"]) and _mode not in _already:
-                texts.append(_format_naked_position_alert(_part, account_mode=_mode))
+                pages.append((_mode, _part))
                 paged_books.append(_mode)
         if not paged_books and _row_today:
             return      # nothing new to page and today's row exists: same as the plain rule
     else:
-        texts = [_format_l1_alert(name, body)]
+        pages = [(None, body)]
     _detail = {
         "level": 1, "key": name,
         "summary": body.get("summary"),
@@ -1699,26 +1770,53 @@ async def _emit_l1(name: str, body: dict) -> None:
         _detail["db_drift"] = body.get("db_drift") or []
         _detail["covered_by_exit"] = body.get("covered_by_exit") or []
         _detail["paged_books"] = paged_books
-        _detail["classified"] = ("real_naked" in body) or ("db_drift" in body)
-    await log_audit_event(
-        _AUDIT_EVENT,
-        summary=f"L1 {name}",
-        # default=str (codebase idiom, e.g. ep_detector.py/order_ingest.py log_audit_event
-        # calls): naked_position's offending_rows/real_naked/db_drift carry raw asyncpg
-        # Record->dict values (alert_date: date, filled_at: datetime) that plain json.dumps
-        # cannot serialize. This was the 2026-08-10 incident — the highest-severity L1
-        # (naked_position) raised TypeError here and the breach was never written.
-        detail=json.dumps(_detail, default=str),
-    )
+        _detail["classified"] = (("real_naked" in body) or ("db_drift" in body)) \
+            and not body.get("broker_unchecked")
     try:
-        from agents.market_intelligence.briefing import send_telegram_message
-        from shared.telegram_format import md_to_html
-        # #647: HTML layer — the fenced drill SQL rides <pre> verbatim and no identifier in the
-        # offending rows can 400 the send. The naked-position breach is the page that matters.
-        for text in texts:
-            await send_telegram_message(md_to_html(text), parse_mode="HTML")
-    except Exception:
-        logger.exception(f"system_audit: L1 Telegram send failed for {name} (audit row written)")
+        await log_audit_event(
+            _AUDIT_EVENT,
+            summary=f"L1 {name}",
+            # default=str (codebase idiom, e.g. ep_detector.py/order_ingest.py log_audit_event
+            # calls): naked_position's offending_rows/real_naked/db_drift carry raw asyncpg
+            # Record->dict values (alert_date: date, filled_at: datetime) that plain json.dumps
+            # cannot serialize. This was the 2026-08-10 incident — the highest-severity L1
+            # (naked_position) raised TypeError here and the breach was never written.
+            detail=json.dumps(_detail, default=str),
+        )
+    except Exception:   # loud-ok: the page below is what matters; a lost row must not cost it
+        logger.exception(f"system_audit: audit row for L1 {name} could not be written; paging anyway")
+    undelivered: list[str | None] = []
+    for _mode, _part in pages:      # one book's failed send never costs the other book's page
+        try:
+            from agents.market_intelligence.briefing import send_telegram_message
+            from shared.telegram_format import md_to_html
+            text = (_format_naked_position_alert(_part, account_mode=_mode) if _mode
+                    else _format_l1_alert(name, _part))
+            # #647: HTML layer — the fenced drill SQL rides <pre> verbatim and no identifier in the
+            # offending rows can 400 the send. The naked-position breach is the page that matters.
+            _told = await send_telegram_message(md_to_html(text), parse_mode="HTML") is True
+        except Exception:   # loud-ok: logged, and raised below as undelivered
+            logger.exception(f"system_audit: L1 Telegram send failed for {name}")
+            _told = False
+        if not _told:
+            undelivered.append(_mode)
+        elif _mode:
+            try:
+                await log_audit_event(
+                    NAKED_POSITION_PAGE_DELIVERED,
+                    summary=f"{_mode} naked-position alert delivered",
+                    detail=json.dumps({"book": _mode}),
+                )
+            except Exception:   # loud-ok: no row = the next check pages again, never fewer
+                logger.exception("system_audit: naked-position delivery row could not be written")
+    if undelivered:
+        _who = "; ".join(
+            f"{_mode} " + ", ".join(str(r.get("ticker")) for r in _part["real_naked"] + _part["db_drift"])
+            for _mode, _part in pages if _mode in undelivered) if name == INV_NAKED_POSITION else ""
+        raise AlertUndelivered(
+            f"position without a stop on record, and the alert was not delivered: {_who}" if _who
+            else f"found a problem and the alert was not delivered: {body.get('summary') or name}",
+            tuple(m for m in undelivered if m))
 
 
 async def _emit_l2(metric: MetricSpec, anomaly: Anomaly, event_deltas: list[dict]) -> None:
@@ -1797,6 +1895,9 @@ async def _check_invariants(
 ) -> int:
     """Run the L1 invariant sweep. Returns count of breaches Telegram-fired.
 
+    A check that raises, or a breach whose alert did not go out, is PAGED in one message after the
+    loop (2027-01-01) — before, both were a log line, so silence did not mean the checks ran.
+
     `skip` excludes named invariants from THIS sweep only — `all_invariants()`
     itself is unchanged, so `readiness_check.py` (CLI) and `/audit all`
     (`run_topic_audit`) still see the full list. Added for #604: the 16:15
@@ -1807,6 +1908,7 @@ async def _check_invariants(
     in scheduler.py) check it at times that don't straddle the gap.
     """
     fired = 0
+    failed: list[str] = []
     for name, fn, kwargs in all_invariants(since=since, since_dt=since_dt, now_et=now_et):
         if name in skip:
             continue
@@ -1814,6 +1916,7 @@ async def _check_invariants(
             ok, body = await fn(conn, **kwargs)
         except Exception as e:
             logger.exception(f"system_audit: invariant {name} raised: {e}")
+            failed.append(f"`{name}` could not run: `{type(e).__name__}: {str(e)[:150]}`")
             continue
         if not ok:
             # _emit_l1 gets its OWN try/except (2026-08-10 incident): it was previously
@@ -1824,10 +1927,14 @@ async def _check_invariants(
             # the invariant name) but must never abort the sweep.
             try:
                 await _emit_l1(name, body)
-            except Exception:
-                logger.exception(f"system_audit: _emit_l1 failed for invariant {name} (breach not recorded)")
+            except Exception as e:
+                logger.exception(f"system_audit: _emit_l1 failed for invariant {name} (alert not delivered)")
+                failed.append(f"`{name}`: `{str(e)[:200] or type(e).__name__}`")
                 continue
             fired += 1
+    if failed and not await _page_checks_failed(failed):
+        from core.notifications import notify_job_failure
+        await notify_job_failure("post_eod_audit", "; ".join(failed).replace("`", ""))
     return fired
 
 
@@ -1932,28 +2039,44 @@ async def run_naked_position_check() -> dict:
     Uses the exact same predicate (`check_naked_position`) and the exact
     same broker-classification + Telegram path (`_emit_l1` /
     `classify_naked_positions`) as the old 16:15 call — nothing about WHAT
-    counts as naked or HOW it alarms changed, only WHEN it's asked. The
-    existing once-per-day dedup in `_emit_l1` (`count_today_anomalies`)
-    means a real breach caught at 15:55 does not re-fire at 16:27, and a
-    breach that only exists in the expected 16:00-16:20 gap is never asked
-    about at all.
+    counts as naked changed, only WHEN it's asked.
+
+    NO PATH THROUGH HERE IS SILENT (2027-01-01, alert_noise design row 8). A read that fails or
+    hangs, and an alert that did not go out, each page at once; when that page cannot be sent
+    either, the exception goes to the scheduler job, whose `notify_job_failure` is a different
+    sender and buzzes. The once-a-day rule is per book and counts only a DELIVERED page
+    (`_naked_pages_today`), so a breach whose 15:55 page was lost is paged again at 16:27, and a
+    breach that only exists in the expected 16:00-16:20 gap is still never asked about at all.
     """
     from agents.market_intelligence.audit_invariants import check_naked_position
-    pool = await get_pool()
-    async with pool.acquire() as conn:
-        try:
-            ok, body = await check_naked_position(conn)
-        except Exception as e:
-            logger.exception(f"system_audit: naked_position check raised: {e}")
-            return {"job": "naked_position_check", "l1": 0, "error": str(e)}
-    fired = 0
+
+    async def _read() -> tuple[bool, dict]:
+        pool = await get_pool()
+        async with pool.acquire() as conn:
+            return await check_naked_position(conn)
+
+    job = "naked_position_check"
+    try:
+        ok, body = await asyncio.wait_for(_read(), _NAKED_READ_TIMEOUT_S)
+    except Exception as e:
+        logger.exception(f"system_audit: naked_position check raised: {e}")
+        err = f"{type(e).__name__}: {e}"
+        if not await _page_checks_failed([
+                f"Could not read whether every open position has a stop (`{err[:200]}`). "
+                "Check your stops at the broker."]):
+            raise
+        return {"job": job, "l1": 0, "error": err}
+    fired, error = 0, None
     if not ok:
         try:
             await _emit_l1(INV_NAKED_POSITION, body)
-            fired = 1
-        except Exception:
-            logger.exception("system_audit: _emit_l1 failed for naked_position (breach not recorded)")
-    summary = {"job": "naked_position_check", "l1": fired}
+        except Exception as e:
+            logger.exception("system_audit: naked_position alert was not delivered")
+            error = f"{type(e).__name__}: {e}"
+            if not await _page_naked_bare(body, getattr(e, "books", ())):
+                raise
+        fired = 1
+    summary = {"job": job, "l1": fired, **({"error": error} if error else {})}
     logger.info(f"system_audit (naked_position_check): {fired} L1")
     return summary
 

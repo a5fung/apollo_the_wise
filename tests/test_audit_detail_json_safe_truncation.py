@@ -114,24 +114,25 @@ def test_the_cap_is_not_a_database_limit():
 # surface queries it — a marker nothing looks at is the same silence relocated, which is exactly
 # how the 8,000-char cut survived unnoticed until a JSON parse failed by accident.
 
-def test_the_nightly_sweep_reads_the_truncation_mark():
-    import inspect
+@pytest.mark.asyncio
+@pytest.mark.parametrize("truncated, told", [(3, True), (0, False)])
+async def test_the_nightly_sweep_reports_truncated_rows_even_on_a_night_with_no_errors(
+        monkeypatch, truncated, told):
+    """A night with zero errors but truncated payloads must still speak (2027-01-01: was two pins on
+    the function's source text, now the sweep itself is run)."""
+    from unittest.mock import AsyncMock
 
-    from agents.market_intelligence import scheduler
-    src = inspect.getsource(scheduler._check_nightly_silent_errors)
-    assert "count_truncated_audit_rows" in src, (
-        "the nightly sweep stopped counting truncated rows — the mark is unread again")
-    assert "_trunc" in src
-
-
-def test_the_sweep_reports_even_when_only_truncations_happened():
-    """A night with zero errors but truncated payloads must still speak. Under `if total:` it
-    would have stayed silent, which is the failure mode being fixed."""
-    import inspect
-
-    from agents.market_intelligence import scheduler
-    src = inspect.getsource(scheduler._check_nightly_silent_errors)
-    assert "if total or _trunc:" in src, "a truncation-only night would be silent again"
+    from agents.market_intelligence import db, scheduler
+    send = AsyncMock(return_value=True)
+    monkeypatch.setattr(scheduler, "get_audit_log", AsyncMock(return_value=[]))
+    monkeypatch.setattr(scheduler, "count_truncated_audit_rows", AsyncMock(return_value=truncated))
+    monkeypatch.setattr(scheduler, "send_telegram_message", send)
+    monkeypatch.setattr(scheduler, "log_job_run", AsyncMock())
+    monkeypatch.setattr(db, "hours_since_job_last_ran", AsyncMock(return_value=3.0))
+    await scheduler._check_nightly_silent_errors()
+    assert send.await_count == (1 if told else 0)
+    if told:
+        assert "3 audit row(s) TRUNCATED" in send.await_args.args[0]
 
 
 def test_the_counter_never_raises_into_its_caller():
