@@ -1042,7 +1042,9 @@ async def _sweep_silent_errors() -> None:
         limit=40, event_type=DRAWDOWN_CHECK_UNAVAILABLE, since_hours=max(6.0, _since),
     )
     # 2027-01-01 (alert_noise design, row 1): a fault that already paged is not repeated here. `tg=1`
-    # is written when a page is TRIED, so if Telegram refused anything in this window the rows all stay.
+    # is written when a page is TRIED, so a failed send on record in this window keeps every row. That
+    # record exists only for `send_telegram_message`; a `job_failed_error` page goes through
+    # `core.notifications.notify_owner`, which leaves no row when it fails, so that loss is not seen here.
     _pages_lost = any(r.get("event_type") == "telegram_send_failed" for r in failed_rows)
     rate_limited_types = {"validation_rate_limited", "anthropic_rate_limited",
                           "assignment_rate_limited", "discovery_rate_limited"}

@@ -452,10 +452,10 @@ async def test_a_night_whose_every_fault_already_paged_sends_nothing(sweep):
 @pytest.mark.asyncio
 async def test_a_failed_send_in_the_window_keeps_every_fault(sweep):
     """`tg=1` means a page was tried. When Telegram refused anything in this window, tried is not told."""
-    sweep.rows = [_ev(1, "job_failed_error", "job=cot_ingest RuntimeError: boom tg=1"),
+    sweep.rows = [_ev(1, "drawdown_breaker_read_error", "breaker state unreadable tg=1"),
                   _ev(2, "telegram_send_failed", "Telegram send exception")]
     await sched._late_silent_error_sweep_job()
-    assert "cot_ingest" in sweep.sent[0] and "telegram_send_failed" in sweep.sent[0]
+    assert "breaker state unreadable" in sweep.sent[0] and "telegram_send_failed" in sweep.sent[0]
 
 
 @pytest.mark.asyncio
