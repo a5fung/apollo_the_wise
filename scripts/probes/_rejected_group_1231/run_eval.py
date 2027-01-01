@@ -14,7 +14,11 @@ Labels are regexes over "name canonical_key" (lower case). Per run and per expec
   wrongly dropped = an expected-kept group the model flagged false (and did not keep)
   not listed      = an expected-kept group in neither list
   wrongly kept    = an expected-rejected group among the kept ones
-A group matching no label is printed, not counted. Rationales marked truncated_in_source were
+  unlabelled kept = a kept group matching no label: counted and listed at the end, to be read by hand
+PASS BAR (written 2026-12-31, before any run): 0 wrongly dropped on own / own_not_listed / mixed
+cases across all three runs; FCX rejected in 3 of 3; 0 failed calls; and every unlabelled kept group
+read by hand is a group its rationale says the stock moves with. FAIL = the fix is reverted or
+corrected before Monday 2027-01-04 18:20 ET. Rationales marked truncated_in_source were
 cut at 600 or 1000 characters in the capture they came from.
 
 Case set (cases.jsonl): judge_rationale rows from _533c_capture.psv, taken from
@@ -31,6 +35,7 @@ import json
 import os
 import re
 import sys
+from contextvars import ContextVar
 from datetime import date, datetime, timezone
 from pathlib import Path
 
@@ -67,7 +72,7 @@ def estimate(cases: list[dict]) -> str:
     price = pricing_for(jnt.JUDGE_NAMED_THEMES_MODEL)
 
     def usd(tok_out: int) -> float:
-        return (tok_in * price["input"] + tok_out * price["output"]) / 1e6
+        return jnt._cost_usd(jnt.JUDGE_NAMED_THEMES_MODEL, tok_in, tok_out)
     return (f"{calls} calls ({len(cases)} cases x {RUNS}) on {jnt.JUDGE_NAMED_THEMES_MODEL} at "
             f"${price['input']}/${price['output']} per MTok: ~{tok_in} input tokens, estimated "
             f"${usd(calls * TYPICAL_OUTPUT_TOKENS):.4f}, ceiling "
@@ -96,25 +101,29 @@ async def run(cases: list[dict], path: Path) -> int:
     llm_health.maybe_alert_credit_exhausted = _no_side_effect
 
     client = jnt._get_client()
-    raw: list = []
+    raw_of: ContextVar[list] = ContextVar("raw_of")   # one list per call: runs of a case overlap
 
     async def _create(**kw):
         resp = await client.messages.create(**kw)
-        raw.append({"stop_reason": resp.stop_reason,
+        raw_of.get().append({"stop_reason": resp.stop_reason,
                     "tool_input": [b.input for b in resp.content if getattr(b, "type", None) == "tool_use"]})
         return resp
+
+    async def _one(c: dict) -> tuple["dict | None", list]:
+        raw: list = []
+        raw_of.set(raw)
+        return await jnt.extract_named_themes(c["ticker"], date.fromisoformat(c["date"]), c["rationale"]), raw
     jnt._client = type("C", (), {"messages": type("M", (), {"create": staticmethod(_create)})()})()
 
     totals = {"wrongly_dropped": 0, "not_listed": 0, "wrongly_kept": 0}
+    unlabelled: list[str] = []
     expected_kept = expected_rejected = debatable_kept = debatable = failed = tok_in = tok_out = 0
     with path.open("a", encoding="utf-8") as fh:
         for c in cases:
             marks = []
-            for n in range(1, RUNS + 1):
-                raw.clear()
-                out = await jnt.extract_named_themes(c["ticker"], date.fromisoformat(c["date"]), c["rationale"])
+            for n, (out, raw) in enumerate(await asyncio.gather(*(_one(c) for _ in range(RUNS))), 1):
                 scored = score(c, out) if out is not None else None
-                fh.write(json.dumps({"case_id": c["case_id"], "run": n, "raw": list(raw),
+                fh.write(json.dumps({"case_id": c["case_id"], "run": n, "raw": raw,
                                      "result": out, "score": scored}, default=str) + "\n")
                 fh.flush()
                 if out is None:
@@ -131,11 +140,15 @@ async def run(cases: list[dict], path: Path) -> int:
                     expected_rejected += len(c["expect_rejected"])
                     for k in totals:
                         totals[k] += len(scored[k])
+                labels = c["expect_kept"] + c["expect_rejected"]
+                unlabelled += [f"{c['case_id']} run {n}: {g['name']} — {g['evidence'][:200]}"
+                               for g in out["groups"] if not any(_hits(p, [g]) for p in labels)]
                 bad = {k: v for k, v in scored.items() if v}
                 marks.append(f"run {n}: {'ok' if not bad else bad} kept={[g['name'] for g in out['groups']]} "
                              f"rejected={[g['name'] for g in out['rejected']]}")
             print(f"{c['case_id']} [{c['kind']}]\n  " + "\n  ".join(marks), flush=True)
 
+    print(f"\nunlabelled kept groups, to read by hand ({len(unlabelled)}):\n  " + "\n  ".join(unlabelled))
     price = jnt._cost_usd(jnt.JUDGE_NAMED_THEMES_MODEL, tok_in, tok_out)
     print(f"\nwrongly dropped {totals['wrongly_dropped']} of {expected_kept} expected-kept; "
           f"not listed {totals['not_listed']}; wrongly kept {totals['wrongly_kept']} of "

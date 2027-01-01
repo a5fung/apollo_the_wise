@@ -30,7 +30,7 @@ def operator_now() -> datetime:
 
 # Travel windows (his words 2026-12-20): his wall clock while away. Planning ETAs and the gates STAY on
 # OPERATOR_TZ (the US-market day); this only adds the local clock so times said to him are in it.
-TRAVEL = [("2026-12-22", "2026-12-31", "Asia/Seoul", "Seoul")]   # back early: "i'm back in seattle time" 12-31 PT
+TRAVEL: list[tuple[str, str, str, str]] = []   # ("2026-12-22", "2026-12-31", "Asia/Seoul", "Seoul")
 
 
 def travel_clock(now: datetime) -> str:

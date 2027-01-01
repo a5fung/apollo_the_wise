@@ -292,7 +292,7 @@ drop is visible. Code drops only an answer of false; a missing or unusable answe
 group and is counted in the audit row. The 5-group cap counts kept groups. Dropped groups get no
 row (all dropped = the `(none)` sentinel); each is listed with its full sentence in the
 `judge_named_themes_extracted` audit row (the nightly job writes no capture file). To undo a wrong
-drop, delete that alert's `(none)` row: the next sweep reads the stored rationale again. There is no phrase matching and no rename guard. **Rows stored before the fix are
+drop, insert the group's row by hand from that audit line: an alert with any row is never read again. There is no phrase matching and no rename guard. **Rows stored before the fix are
 not filtered by code.** Both pages that offer a rename now say it happens only if he taps, then
 at the next theme run. Labelled set and runner: `scripts/probes/_rejected_group_1231/`.
 

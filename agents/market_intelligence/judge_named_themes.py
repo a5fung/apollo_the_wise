@@ -31,8 +31,8 @@ Copper Miners and offered as its new name). The tool requires `stock_trades_with
 and the model is asked to list a rejected group with it false; `_coerce_groups` drops only a
 false (a missing or unusable answer is kept and counted), outside the MAX_GROUPS_PER_ALERT cap.
 Dropped groups are not stored as rows; the `judge_named_themes_extracted` audit row lists each with
-its full sentence (the nightly job writes no capture file). A wrong drop is undone by deleting that
-alert's `(none)` row: the next sweep reads the stored rationale again. The model decides what a rejection is: no phrase matching here. Rows
+its full sentence (the nightly job writes no capture file). A wrong drop is undone by inserting
+the group's row by hand from that audit line (an alert with any row is never read again). The model decides what a rejection is: no phrase matching here. Rows
 stored before this fix are NOT filtered by code.
 
 THE SURFACE (second half, 2026-09-12 — measured first: of 45 groups over 144 alerts, 7 recurred
@@ -306,10 +306,8 @@ def _coerce_groups(raw: Any) -> tuple[list[dict], list[dict]]:
         if not key:
             continue
         evidence = str(item.get("evidence") or "").strip()[:MAX_EVIDENCE_LEN]
-        flag = item.get("stock_trades_with_group")
-        if isinstance(flag, str) and flag.strip().lower() in ("true", "false"):
-            flag = flag.strip().lower() == "true"
-        if flag is False:
+        answer = str(item.get("stock_trades_with_group")).strip().lower()   # a bool or the word
+        if answer == "false":
             rejected.append({"name": name or key, "canonical_key": key, "evidence": evidence})
             continue
         if key in seen or len(out) >= MAX_GROUPS_PER_ALERT:
@@ -321,7 +319,7 @@ def _coerce_groups(raw: Any) -> tuple[list[dict], list[dict]]:
             "canonical_key": key,
             "evidence": evidence,
             "judge_says_untracked": bool(untracked) if isinstance(untracked, bool) else None,
-            **({} if flag is True else {"flag_unusable": True}),
+            "flag_unusable": answer != "true",
         })
     return out, rejected
 

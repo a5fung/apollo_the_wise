@@ -2888,6 +2888,7 @@ EVIDENCE:
 
 ## #801 — COT: both weekly CFTC reports are kept, each under its own date (2026-12-30 PT)
 BAR: "DoD: deployed market-agent with his OK; both late-December releases stored separately in prod and scored vs his workbook; 12-16 recompute run or declined by him. **CLEANUP AFTER THE VERIFY PASSES (12-21 /simplify, held back so the code under verify does not move):** delete the spent one-off (`recompute_report_index`, `_INDEX_FIELDS`, `EVT_RECOMPUTE`, `Io.index_rows`/`upsert_index`, `_COT_INDEX_ROWS_SQL`, scripts/cot_recompute_index.py + its tests and tests/test_scripts_root_hygiene.py entry; keep `_index_vals`); drop the report date stored three times (series tuple's 4th element, row `report_date`); one canonical two-reports paragraph at `index_at`."
+ACCEPTED-PARTIAL: of the cleanup's "report date stored three times", the series tuple's copy is gone and the row's `report_date` stays: the live weekly job reads it in two places, and removing it changes no number. Deployed 2026-12-31 with the rest.
 EVIDENCE:
 - Deployed Mon 12-21 12:12 ET on his "ok deploy when ready"; the 12-16 recompute was WRITTEN the same day on his "ok, replace them" and a second dry run read 0 to change.
 - Stored separately: `mi_cot_weeks` holds 12-14, 12-16, 12-21 and 12-28 as four rows, 40 index rows each, one message per report at 17:15 / 17:40 ET (`scripts/probes/_verify_1231/cot801.out`, his "yes").
