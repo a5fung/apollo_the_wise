@@ -67,7 +67,9 @@ async def check_naked_position(conn) -> tuple[bool, dict]:
         "name": INV_NAKED_POSITION,
         "count": len(rows),
         "summary": f"{len(rows)} filled rows without stop_order_id past 60s grace",
-        "offending_rows": [dict(r) for r in rows[:10]],  # for downstream classifier
+        # EVERY row (2027-01-01): this list is what gets checked at the broker and paged. Capped at the
+        # ten newest, an older LIVE position behind ten paper ones was never looked at or named.
+        "offending_rows": [dict(r) for r in rows],
         "offending": [
             f"{r['ticker']} {r['alert_date']} filled_at={r['filled_at']}"
             for r in rows[:10]

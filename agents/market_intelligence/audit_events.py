@@ -177,6 +177,10 @@ SIZING_NOTIONAL_CAP_TRUNCATED = "sizing_notional_cap_truncated"
 # ── Trade-state / broker hygiene ────────────────────────────────────────────
 NAKED_POSITION_DETECTED = "naked_position_detected"
 NAKED_POSITION_REMEDIATION_FAILED = "naked_position_remediation_failed"
+# 2027-01-01: one row per book, written only after the L1 naked-position alert's send returned True.
+# The breach row (`anomaly_detected`) is written BEFORE the send, so it never means "he was told".
+# Kept out of `anomaly_detected` on purpose: the weekly review counts those rows as breaches.
+NAKED_POSITION_PAGE_DELIVERED = "naked_position_page_delivered"
 PARTIAL_EXIT_ABORTED = "partial_exit_aborted"
 # #607 (2026-09-04): `stop_update_failed` used to fire at BOTH the transient
 # attempt-1 place_stop_order failure (order_manager.py's #433 retry-in-3s

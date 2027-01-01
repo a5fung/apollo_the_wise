@@ -33,14 +33,15 @@ def _wire_common(monkeypatch, captured: list[str]):
     never raise; make count_today_anomalies always report a fresh (non-deduped) day."""
 
     async def _capture_audit(event_type, summary, detail=""):
-        captured.append(detail)
+        if event_type == "anomaly_detected":    # the delivery row (2027-01-01) is a second, separate event
+            captured.append(detail)
     monkeypatch.setattr(system_audit, "log_audit_event", _capture_audit)
 
     async def _zero(*a, **k):
         return 0
     monkeypatch.setattr(system_audit, "count_today_anomalies", _zero)
 
-    async def _send_ok(_text):
+    async def _send_ok(_text, **_k):
         return True
     monkeypatch.setattr(briefing, "send_telegram_message", _send_ok)
 

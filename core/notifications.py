@@ -197,8 +197,8 @@ async def notify_startup(agent_statuses: dict[str, tuple[bool, str]]) -> None:
     await notify_owner(text)
 
 
-async def notify_job_failure(job_name: str, error: str) -> None:
-    """Alert owner when a scheduled job fails.
+async def notify_job_failure(job_name: str, error: str) -> bool:
+    """Alert owner when a scheduled job fails. True = Telegram took it (2027-01-01).
 
     Built as HTML (`error_html`, #121 review 2026-10-01): the error text is `esc()`d inside
     `<i>…</i>` - no Markdown escaping, so an underscore, an asterisk, a backslash anywhere in
@@ -209,7 +209,7 @@ async def notify_job_failure(job_name: str, error: str) -> None:
     dedup and the trigger are untouched; only whether the phone buzzes changes."""
     flat = " ".join(str(error).split())   # italics cannot span a newline
     text = f"🚨 <b>Scheduled job failed</b>: {code(job_name)}\n<i>{error_html(flat[:200])}</i>"
-    await notify_owner(text, silent=job_name not in LOUD_FAILURE_JOBS, html=True)
+    return await notify_owner(text, silent=job_name not in LOUD_FAILURE_JOBS, html=True) is True
 
 
 async def notify_job_success(job_name: str, summary: str) -> None:

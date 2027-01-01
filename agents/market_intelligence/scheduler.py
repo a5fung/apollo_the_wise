@@ -978,7 +978,24 @@ NIGHTLY_SWEEP_FAILED_ALLOWLIST = frozenset({
 })
 
 
+# "This row already paged": the writers that page beside their own audit row put the outcome in its
+# summary (`tg=1`). `tg=0` stays in the sweep - it can mean "below the paging threshold", never told.
+_PAGED_MARK = "tg=1"
+
+
 async def _check_nightly_silent_errors() -> None:
+    """The sweep, plus the page for its own death (2027-01-01). Both callers only log a failure, so a
+    dead sweep looked exactly like a clean night. `record_job_failure` never raises and dedupes."""
+    try:
+        await _sweep_silent_errors()
+    except Exception as e:
+        from core.job_audit import record_job_failure
+        await record_job_failure(
+            JOB_SILENT_ERROR_SWEEP, e, "Tonight's engine errors have not been reported to you.")
+        raise
+
+
+async def _sweep_silent_errors() -> None:
     """Post-nightly silent-failure surfacer (called at the end of
     _nightly_data_pull; extracted 2026-07-12 RED-3b for testability).
 
@@ -1024,6 +1041,12 @@ async def _check_nightly_silent_errors() -> None:
     safeguard_rows = await get_audit_log(
         limit=40, event_type=DRAWDOWN_CHECK_UNAVAILABLE, since_hours=max(6.0, _since),
     )
+    # 2027-01-01 (alert_noise design, row 1): a fault that already paged is not repeated here. `tg=1`
+    # is written when a page is TRIED, so a failed send on record in this window keeps every row. Both
+    # kinds of writer leave that record: `send_telegram_message`, and `record_job_failure` for a
+    # `job_failed_error` page. Asked for by name: `failed_rows` is cut at 300 on a noisy night.
+    _pages_lost = bool(await get_audit_log(
+        limit=1, event_type="telegram_send_failed", since_hours=_since))
     rate_limited_types = {"validation_rate_limited", "anthropic_rate_limited",
                           "assignment_rate_limited", "discovery_rate_limited"}
     api_failure_types  = {"validation_api_failure", "assignment_api_failure",
@@ -1038,6 +1061,8 @@ async def _check_nightly_silent_errors() -> None:
         if row_id in seen_ids:
             continue
         seen_ids.add(row_id)
+        if not _pages_lost and _PAGED_MARK in (r.get("summary") or ""):
+            continue
         evt = r.get("event_type") or ""
         if evt in rate_limited_types:
             buckets["rate_limited"].append(r)
@@ -1110,7 +1135,8 @@ async def _check_nightly_silent_errors() -> None:
             if len(_ranked) > 6:
                 lines.append(f"  …{len(_ranked) - 6} more failed event type(s)")
         lines.append("Type 'show errors' for details.")
-        await send_telegram_message("\n".join(lines))
+        if await send_telegram_message("\n".join(lines)) is not True:
+            raise RuntimeError(f"the digest of {total} engine event(s) could not be sent")
         logger.warning(f"Nightly run had {total} silent events — alerted via Telegram")
 
     # #625: advance the watermark LAST, and only on a clean pass. If anything above raised,

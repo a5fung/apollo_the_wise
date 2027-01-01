@@ -205,7 +205,8 @@ async def test_naked_position_check_end_to_end_reaches_telegram_and_audit_row(mo
     audit_calls: list[str] = []
 
     async def _capture_audit(event_type, summary, detail=""):
-        audit_calls.append(detail)
+        if event_type == "anomaly_detected":    # the delivery row (2027-01-01) is a second, separate event
+            audit_calls.append(detail)
     monkeypatch.setattr(system_audit, "log_audit_event", _capture_audit)
 
     async def _zero(*a, **k):
