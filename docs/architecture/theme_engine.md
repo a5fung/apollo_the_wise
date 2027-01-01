@@ -281,6 +281,20 @@ same day in prod ($0.24): of 45 groups over 144 alerts, 7 recur across >= 2 tick
 named by the judge 11 and 8 days BEFORE the engine had the theme (7 tickers each), 3 already
 existed, 2 never matched anything the engine ever held.
 
+**A group named only to reject it is not recorded (bug fix 2026-12-31; single-case trigger
+FCX).** The judge's only sentence was "the story does not match the active China ADR cohort";
+the extractor stored China ADR as FCX's group, paged it under *Copper Miners* and offered it as
+the theme's new name. Each extracted group now carries a required `stock_trades_with_group`:
+true when the rationale says the stock or its story moves with the group, including when no
+tracked theme of ours matches it or the stock is not in our list; false when the group is named
+only to reject it or as a contrast. The model is asked to list rejected groups with false, so a
+drop is visible. Code drops only a literal false (missing or non-boolean is kept); the 5-group
+cap counts kept groups. Dropped groups get no row (all dropped = the `(none)` sentinel); their
+count and ticker / name / evidence are in the `judge_named_themes_extracted` audit row and the
+JSONL capture. There is no phrase matching and no rename guard. **Rows stored before the fix are
+not filtered by code.** Both pages that offer a rename now say it happens only if he taps, then
+at the next theme run. Labelled set and runner: `scripts/probes/_rejected_group_1231/`.
+
 **The surface (2026-09-12, second half — a silent list is the same trap as a fill that
 quietly stops; nobody reads it, nothing happens).** After the sweep, the same nightly job runs
 `judge_named_themes.surface_new_candidates` over THE SAME `lead_time_report`: a group named
