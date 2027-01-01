@@ -2903,3 +2903,13 @@ EVIDENCE:
 ## #800 — the 11 charts on his "Allocation '27" sheet tab show data again (2027-01-01)
 BAR: every one of the 11 charts on Allocation '27 lists the same number of series as its '26 twin (4,2,6,2,6,3,3,3,2,2,4
 EVIDENCE: read 2027-01-01 through the Sheets API (`sheets.charts`), nothing written by me: the 11 charts on tab 2090394651 carry 4,2,6,2,6,3,3,3,2,2,4 series, each equal to its 2026 twin, on the same cell ranges as the prepared requests (OVERALL stops at row 984 instead of 992). His 12/31 rows are in and the pivots have output, so the series came back by themselves and the 11 prepared requests were not sent. Second half of the DoD, his confirmation: "charts look right" (2027-01-01). Known difference from 2026: the fixed axis limits are gone, the charts scale themselves.
+
+## #805 — the EP scan stands down on market holidays (2027-01-01)
+BAR: DoD: deployed execution && market-agent, the 12-28 scan rows and the 01-01 skip lines both read on prod (each read needs his OK).
+EVIDENCE:
+- Deployed 12-26 18:12-18:18 ET, both services (prod f2e29587).
+- 12-28 read: `mi_ep_scan_log` has 2,875 rows / 250 tickers, 07:00-09:55 ET; 12-29 to 12-31 have 3,445 / 3,533 / 4,313 rows, so no real session was skipped.
+- 01-01 log read: 37 `EP scan: skipping - 2027-01-01 is a market holiday` lines 07:00-09:55 ET (`scripts/probes/_verify_0101/holiday0101_skiplines.txt`).
+- 01-01 database read 14:41 PT on his "run the check after 2:31": the scan job fired 35 times and wrote no scan row and no alert row dated 01-01; the 09:00 brief job ran; no `api_failure_polygon` rows.
+- Related 12-31 fix, first live test: the 17:31 ET sweep read clean on a closed day and did not flag `ep_scan`.
+- Output kept local (`holiday0101.out`): it carries a live position size and this repo is public.
