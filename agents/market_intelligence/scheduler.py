@@ -990,7 +990,6 @@ async def _check_nightly_silent_errors() -> None:
     try:
         await _sweep_silent_errors()
     except Exception as e:
-        from core.job_audit import record_job_failure
         await record_job_failure(
             JOB_SILENT_ERROR_SWEEP, e, "Tonight's engine errors have not been reported to you.")
         raise

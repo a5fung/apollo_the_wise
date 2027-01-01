@@ -557,7 +557,7 @@ def sweep(monkeypatch):
     monkeypatch.setattr(sched, "send_telegram_message", send)
     monkeypatch.setattr(sched, "log_job_run", ran)
     monkeypatch.setattr(sched, "count_truncated_audit_rows", AsyncMock(return_value=0))
-    monkeypatch.setattr(job_audit, "record_job_failure", failed)
+    monkeypatch.setattr(sched, "record_job_failure", failed)
     monkeypatch.setattr("agents.market_intelligence.db.hours_since_job_last_ran", AsyncMock(return_value=3.0))
     return s
 
