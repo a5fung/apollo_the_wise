@@ -178,6 +178,7 @@ async def flush_and_send() -> int:
     """
     from agents.market_intelligence.briefing import send_telegram_message
     from agents.market_intelligence.db import log_audit_event
+    from shared.telegram_hold import withholding
 
     if not _buffer:
         logger.info("close_digest: buffer empty — no digest sent")
@@ -200,7 +201,7 @@ async def flush_and_send() -> int:
         json.dumps({
             "sections": sections,
             "contributions": n_contribs,
-            "sent": bool(sent),
+            "sent": bool(sent) and not withholding(),   # a missed-job re-run withholds it
             "chars": len(msg),
         }),
     )

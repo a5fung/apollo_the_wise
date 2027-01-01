@@ -52,6 +52,7 @@ from agents.market_intelligence.db import (
     log_audit_event,
     upsert_metric_baseline,
 )
+from shared.telegram_hold import withholding
 
 logger = logging.getLogger(__name__)
 
@@ -1455,6 +1456,9 @@ async def _compute_anomaly(
 # ── Formatters ───────────────────────────────────────────────────────────────
 
 
+_NAKED_ROWS_SHOWN = 6     # positions NAMED per section; one that is only counted has not been told
+
+
 def _format_naked_position_alert(body: dict, account_mode: str = "live") -> str:
     """Render naked-position L1 alert with DB-drift vs real-naked partition.
 
@@ -1487,7 +1491,7 @@ def _format_naked_position_alert(body: dict, account_mode: str = "live") -> str:
         sections.append("")
         sections.append("Paper account — no real money. These paper positions have no broker-side stop:"
                         if paper else "These positions have real $ exposure with no broker-side stop:")
-        for r in real_naked[:6]:
+        for r in real_naked[:_NAKED_ROWS_SHOWN]:
             # Backtick the row — alert_date=/filled_at= are underscore identifiers, same
             # Markdown-italics break class as _format_l1_alert (2026-08-17 fix).
             sections.append(
@@ -1529,7 +1533,7 @@ def _format_naked_position_alert(body: dict, account_mode: str = "live") -> str:
         )
         sections.append("")
         sections.append("These positions are broker-protected; only Apollo's DB is wrong:")
-        for r in db_drift[:6]:
+        for r in db_drift[:_NAKED_ROWS_SHOWN]:
             sections.append(
                 f"  • `{r.get('ticker')} alert_date={r.get('alert_date')}`"
             )
@@ -1665,12 +1669,23 @@ class AlertUndelivered(RuntimeError):
         self.books = books
 
 
-async def _naked_pages_today() -> tuple[bool, set[str]]:
-    """(any naked-position breach row today, the books whose page was DELIVERED today). Delivered =
-    a `NAKED_POSITION_PAGE_DELIVERED` row, written only after a send that returned True (2027-01-01);
-    the breach row is written BEFORE the send and says nothing about it. Each read FAILS OPEN
-    (no row / nobody told) — it must never cost the page; a repeat page is the safe error."""
-    row_today, books = False, set()
+# How bad a delivered page said a position was. "unknown" (the broker could not be asked) ranks with
+# "real": both told him to treat it as bare. "drift" = the broker has the stop, only our record is wrong.
+_NAKED_SEVERITY = {"drift": 0, "unknown": 1, "real": 1}
+
+
+def _naked_key(row: dict) -> str:
+    """One position's identity in a delivery row: its trade id, or its ticker when it has none."""
+    return f"id:{row['id']}" if row.get("id") is not None else f"ticker:{row.get('ticker')}"
+
+
+async def _naked_pages_today() -> tuple[bool, dict[tuple[str, str], int]]:
+    """(any naked-position breach row today, {(book, position): the worst severity DELIVERED today}).
+    Delivered = a `NAKED_POSITION_PAGE_DELIVERED` row, written only after a send that returned True
+    (2027-01-01); the breach row is written BEFORE the send and says nothing about it. A delivery row
+    that does not say which position, and how bad, holds nothing back. Each read FAILS OPEN (no row /
+    nothing told), one unreadable row included — it must never cost the page; a repeat is the safe error."""
+    row_today, told = False, {}
     try:
         row_today = bool(await _bounded(
             fetch_today_anomaly_details(INV_NAKED_POSITION), _NAKED_DEDUPE_TIMEOUT_S))
@@ -1681,11 +1696,21 @@ async def _naked_pages_today() -> tuple[bool, set[str]]:
             get_audit_log(event_type=NAKED_POSITION_PAGE_DELIVERED, since_hours=24, limit=50),
             _NAKED_DEDUPE_TIMEOUT_S)
         today = datetime.now(_ET).date()  # recovery-clock-ok: a once-a-day ALERT dedupe, about now
-        books = {json.loads(r["detail"])["book"] for r in rows
-                 if r["created_at"].astimezone(_ET).date() == today}
+        found: dict[tuple[str, str], int] = {}
+        for r in rows:
+            if r["created_at"].astimezone(_ET).date() != today:
+                continue
+            detail = json.loads(r["detail"])
+            book, positions = detail["book"], detail.get("positions")
+            for p in positions if isinstance(positions, list) else []:
+                rank = _NAKED_SEVERITY.get(str(p.get("severity"))) if isinstance(p, dict) else None
+                if rank is not None and p.get("key"):
+                    key = (book, str(p["key"]))
+                    found[key] = max(rank, found.get(key, rank))
+        told = found
     except Exception:   # loud-ok: logged; fail-open means the page still goes out
         logger.exception("system_audit: could not read today's delivered naked-position pages; treating as none")
-    return row_today, books
+    return row_today, told
 
 
 async def _page_checks_failed(lines: list[str]) -> bool:
@@ -1732,9 +1757,10 @@ async def _emit_l1(name: str, body: dict) -> None:
     """Record an L1 breach, then page it. Returns = every page was delivered (or there was nothing new
     to say); raises = somebody was not told, and the CALLER pages that (2027-01-01). A failed dedupe
     read, broker check or audit write never stops the naked-position page."""
-    # The once-a-day dedupe is PER BOOK for the naked-position check (2026-11-10): a paper page at
-    # 16:27 (ZYME) used to spend the day's only slot, so a LIVE naked position later that day would
-    # never have paged. Every other L1 keeps the plain once-a-day rule.
+    # The naked-position check repeats per POSITION (2027-01-01), not per day or per book: a delivered
+    # page holds back only the positions it named, at that severity or a lower one. One page a day let
+    # a paper row silence a live one (2026-11-10); one page a book let a 15:55 notice about AAPL silence
+    # a bare MSFT at 16:27. Every other L1 keeps the plain once-a-day rule.
     if name != INV_NAKED_POSITION and await count_today_anomalies(name) > 0:
         return
     paged_books: list[str] = []
@@ -1756,15 +1782,19 @@ async def _emit_l1(name: str, body: dict) -> None:
         # One message per book (2026-11-10, ZYME): paper rows go out paper-tagged (-> the paper chat),
         # live rows exactly as before; rows held by a queued sale page nobody (audit row only).
         pages = []
-        _row_today, _already = await _naked_pages_today()
+        _row_today, _told_today = await _naked_pages_today()
+        _severity_of = {"real_naked": "unknown" if body.get("broker_unchecked") else "real",
+                        "db_drift": "drift"}
         for _mode in ("live", "paper"):
-            _part = {**body, **{k: [r for r in body.get(k) or [] if book_of(r) == _mode]
-                                for k in ("real_naked", "db_drift")}}
-            if (_part["real_naked"] or _part["db_drift"]) and _mode not in _already:
+            _part = {**body, **{
+                k: [r for r in body.get(k) or [] if book_of(r) == _mode
+                    and _told_today.get((_mode, _naked_key(r)), -1) < _NAKED_SEVERITY[sev]]
+                for k, sev in _severity_of.items()}}
+            if _part["real_naked"] or _part["db_drift"]:
                 pages.append((_mode, _part))
                 paged_books.append(_mode)
         if not paged_books and _row_today:
-            return      # nothing new to page and today's row exists: same as the plain rule
+            return      # every position was told today and today's row exists
     else:
         pages = [(None, body)]
     _detail = {
@@ -1816,6 +1846,10 @@ async def _emit_l1(name: str, body: dict) -> None:
             # #647: HTML layer — the fenced drill SQL rides <pre> verbatim and no identifier in the
             # offending rows can 400 the send. The naked-position breach is the page that matters.
             _told = await send_telegram_message(md_to_html(text), parse_mode="HTML") is True
+            if _mode and withholding():
+                # A missed-job re-run withholds the page and the sender still returns True. Counted as
+                # told, Monday's 16:27 check re-run on Tuesday silenced Tuesday's own 15:55 one.
+                _told = False
         except Exception:   # loud-ok: logged, and raised below as undelivered
             logger.exception(f"system_audit: L1 Telegram send failed for {name}")
             _told = False
@@ -1826,7 +1860,9 @@ async def _emit_l1(name: str, body: dict) -> None:
                 await log_audit_event(
                     NAKED_POSITION_PAGE_DELIVERED,
                     summary=f"{_mode} naked-position alert delivered",
-                    detail=json.dumps({"book": _mode}),
+                    detail=json.dumps({"book": _mode, "positions": [
+                        {"key": _naked_key(r), "ticker": r.get("ticker"), "severity": sev}
+                        for k, sev in _severity_of.items() for r in _part[k][:_NAKED_ROWS_SHOWN]]}),
                 )
             except Exception:   # loud-ok: no row = the next check pages again, never fewer
                 logger.exception("system_audit: naked-position delivery row could not be written")
@@ -2065,9 +2101,11 @@ async def run_naked_position_check() -> dict:
     NO PATH THROUGH HERE IS SILENT (2027-01-01, alert_noise design row 8). A read that fails or
     hangs, and an alert that did not go out, each page at once; when that page cannot be sent
     either, the exception goes to the scheduler job, whose `notify_job_failure` is a different
-    sender and buzzes. The once-a-day rule is per book and counts only a DELIVERED page
-    (`_naked_pages_today`), so a breach whose 15:55 page was lost is paged again at 16:27, and a
-    breach that only exists in the expected 16:00-16:20 gap is still never asked about at all.
+    sender and buzzes. The once-a-day rule is per POSITION and counts only a DELIVERED page that
+    named it at the same or a worse severity (`_naked_pages_today`): a breach whose 15:55 page was
+    lost, a second position, and a "database lost track" that turned into a bare position are all
+    paged at 16:27. A breach that only exists in the expected 16:00-16:20 gap is still never asked
+    about at all.
     """
     from agents.market_intelligence.audit_invariants import check_naked_position
 

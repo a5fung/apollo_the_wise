@@ -177,7 +177,8 @@ SIZING_NOTIONAL_CAP_TRUNCATED = "sizing_notional_cap_truncated"
 # ── Trade-state / broker hygiene ────────────────────────────────────────────
 NAKED_POSITION_DETECTED = "naked_position_detected"
 NAKED_POSITION_REMEDIATION_FAILED = "naked_position_remediation_failed"
-# 2027-01-01: one row per book, written only after the L1 naked-position alert's send returned True.
+# 2027-01-01: one row per page (one book), written only after the L1 naked-position alert's send returned
+# True. Its `positions` list (key, ticker, severity) is what stops a repeat, position by position.
 # The breach row (`anomaly_detected`) is written BEFORE the send, so it never means "he was told".
 # Kept out of `anomaly_detected` on purpose: the weekly review counts those rows as breaches.
 NAKED_POSITION_PAGE_DELIVERED = "naked_position_page_delivered"

@@ -57,6 +57,7 @@ agents/market_intelligence/ep_grade_judge.py
 agents/market_intelligence/ep_rubric.py
 agents/market_intelligence/ep_slot_rank_shadow.py
 agents/market_intelligence/ep_theme_belonging.py
+agents/market_intelligence/evening_lines.py
 agents/market_intelligence/execution_client.py
 agents/market_intelligence/execution_routes.py
 agents/market_intelligence/fundamentals.py
