@@ -499,8 +499,8 @@ class TestGraceSweep:
         # the loader sees it, before E-UNASSIGNED
         codes = te.get_ecosystem_codes()
         assert "E-DRONE" in codes and codes[-1] == E_UNASSIGNED
-        # the confirm went out (alert + confirm = 2 sends)
-        assert sent.await_count == 2 and "Ecosystem live" in sent.await_args.args[0]
+        # no "now live" message (alert noise row 7): only the veto alert went out
+        assert sent.await_count == 1
 
     @pytest.mark.asyncio
     async def test_double_sweep_promotes_once(self, store, sent, proposer):

@@ -236,8 +236,8 @@ held at the httpx layer (`shared/telegram_hold.py`). Exercise / verify: `scripts
 
 ### Monthly backward-check sweep & `/audit <check>` (#691, 2026-10-03)
 
-`agents/market_intelligence/quarterly_review.py` (job `monthly_backward_check_sweep`, 1st of the
-month 18:00 ET, scheduler.py) runs every script in `QUARTERLY_BACKWARD_CHECK_SCRIPTS` as
+`agents/market_intelligence/quarterly_review.py` (job `monthly_backward_check_sweep`, first session of
+the month 18:00 ET, scheduler.py) runs every script in `QUARTERLY_BACKWARD_CHECK_SCRIPTS` as
 `python -m <module>` and sends ONE decision-first digest (#513): NEEDS YOUR CALL / FAILED TO RUN /
 ✅ done / ⏳ waiting / 👀 review. **That list is the roster's SSoT — no second roster anywhere.**
 

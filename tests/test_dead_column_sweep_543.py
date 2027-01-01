@@ -76,12 +76,6 @@ def test_it_actually_runs_nightly():
         "a job with")
 
 
-def test_the_alert_tells_you_what_to_DO():
-    """'Dead column' with no instruction is a puzzle, not an alert."""
-    body = _fn()
-    assert "wire the writer or drop the column" in body
-
-
 def test_it_does_not_duplicate_the_null_RATE_sweep():
     """The two answer different questions and both must survive: this one finds NEVER-written,
     the other finds WAS-written-and-broke. Collapsing either into the other reopens a hole."""
@@ -208,18 +202,19 @@ async def test_still_null_with_a_write_since_is_announced_exactly_once(telegram,
     db.advance(days=1)
     out = await _run(db, monkeypatch)
     assert db.events("dead_column_detected") == [("dead_column_detected", _KEY)]
-    assert len(telegram) == 1 and _KEY in telegram[0] and "106 rows" in telegram[0]
+    assert telegram == []                                # recorded, never sent (2027-01-01)
+    assert '"rows": 106' in db.audit[-1][2]
     assert [d["new"] for d in out["dead"]] == [True] and out["suspect"] == []
     # Night 3: announced on an earlier night — no new row, no second page.
     db.advance(days=1)
     out = await _run(db, monkeypatch)
-    assert len(db.events("dead_column_detected")) == 1 and len(telegram) == 1
+    assert len(db.events("dead_column_detected")) == 1 and telegram == []
     assert [d["new"] for d in out["dead"]] == [False]
 
 
 @pytest.mark.asyncio
 async def test_no_rows_written_since_stays_quiet_but_keeps_rechecking(telegram, monkeypatch):
-    """'No new rows' is never a final state: quiet tonight, and it announces the night a write
+    """'No new rows' is never a final state: quiet tonight, and it records the night a write
     finally lands without the column."""
     db = _FakeDB(_soft_table(last_write=_NIGHT_1 - timedelta(days=3)))
     await _run(db, monkeypatch)
@@ -232,7 +227,7 @@ async def test_no_rows_written_since_stays_quiet_but_keeps_rechecking(telegram, 
     db.tables[_SOFT]["last_write"] = db.now + timedelta(minutes=5)
     db.advance(days=1)
     await _run(db, monkeypatch)
-    assert len(db.events("dead_column_detected")) == 1 and len(telegram) == 1
+    assert len(db.events("dead_column_detected")) == 1 and telegram == []
 
 
 @pytest.mark.asyncio
@@ -261,7 +256,7 @@ async def test_a_table_with_no_write_timestamp_announces_on_a_later_ET_day(teleg
     db.advance(days=1)                                   # next ET day
     out = await _run(db, monkeypatch)
     assert db.events("dead_column_detected") == [("dead_column_detected", _KEY)]
-    assert len(telegram) == 1 and [d["new"] for d in out["dead"]] == [True]
+    assert telegram == [] and [d["new"] for d in out["dead"]] == [True]
 
 
 @pytest.mark.asyncio
@@ -333,7 +328,7 @@ async def test_an_event_gated_column_with_its_event_live_and_still_null_is_a_bro
     db.advance(days=1)
     await _run(db, monkeypatch)
     assert db.events("dead_column_detected") == [("dead_column_detected", _GATED_KEY + "@event_live")]
-    assert len(telegram) == 1
+    assert telegram == []
 
 
 @pytest.mark.asyncio
@@ -341,7 +336,7 @@ async def test_an_announcement_from_before_the_event_does_not_silence_a_broken_w
         telegram, monkeypatch):
     """Both mark_r columns were announced dead on 09-07, before any event row existed. Once the
     event is live and the column is still NULL, that old row must not mute it: the sweep judges it
-    afresh under its own key and pages on the second look."""
+    afresh under its own key and records it on the second look."""
     db = _FakeDB(_gated_table(gate_rows=2))
     db.audit.append(("dead_column_detected", _GATED_KEY, "{}", _NIGHT_1 - timedelta(days=30)))
     out = await _run(db, monkeypatch)
@@ -350,7 +345,7 @@ async def test_an_announcement_from_before_the_event_does_not_silence_a_broken_w
     db.tables[_GATED]["last_write"] = db.now + timedelta(minutes=5)
     db.advance(days=1)
     out = await _run(db, monkeypatch)
-    assert [d["new"] for d in out["dead"]] == [True] and len(telegram) == 1
+    assert [d["new"] for d in out["dead"]] == [True] and telegram == []
 
 
 @pytest.mark.asyncio

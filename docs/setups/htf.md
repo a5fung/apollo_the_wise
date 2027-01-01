@@ -102,7 +102,7 @@ band stops looking pinned. All layers fail OPEN — a missing signature never su
 ## Surfacing — the 17:25 ET digest and its stage-transition push (#598)
 
 **One message a day, built by `flag_detector.send_flag_digest` / `build_flag_digest`, sent as Telegram HTML.**
-Suppressed entirely on a day with no TRIGGERED, no COILED and no new transition. Sections, in order:
+Since 2027-01-01 the `TRIGGERED` and `COILED` sections list **only names no delivered digest has listed since they joined**; the rest are counted in a `+N listed before, not repeated` line, and a day with no new name and no new transition sends nothing. "Listed" is the `told` field of the last `flag_digest_sent` row that was SENT (a name beyond the 8-name roster is not told until printed); a name that leaves on a night with nothing to send is pruned by a `flag_digest_told_pruned` row, so it is listed again when it returns; an unreadable record sends the full list. Sections, in order:
 
 1. **`NEW TODAY`** — every ticker that moved **up into TIGHTENING or COILED on this scan** (#598), one line
    each: `ticker — STAGE · run-up +N% · pivot $P · range R×, volume V× · base Nd`. `pivot` is
@@ -161,11 +161,11 @@ triggered, coiled, coiled_not_shown, dropped_out}` — the tickers each section 
 `digest_sections()` the message is built from (so the record cannot drift from the text), with the standing
 COILED names the 8-name roster did not print named in `coiled_not_shown`. Written after the send, outside the
 transition step (a broken transition step cannot lose it), delivered or not. **A quiet day sends nothing and
-writes nothing** — a missing row is "no digest that night", or (rarely) a digest sent whose audit WRITE failed: that is
+writes no send row** (at most the prune row above) — a missing row is "no digest that night", or (rarely) a digest sent whose audit WRITE failed: that is
 only a logged warning (`db.log_audit_event` never raises, so no `_error` row can follow it), and the missing row is the
 signal. `flag_digest_sent_error` names a different failure — the record could not be BUILT (the detail JSON), pinned by
-`test_a_record_build_failure_is_named_by_the_error_event...`. Neither breaks the scan. NOT a dedupe key: a #672
-recovery re-run of the same scan sends a second message and writes a second row. Query: `SELECT created_at, summary FROM mi_audit_log
+`test_a_record_build_failure_is_named_by_the_error_event...`. Neither breaks the scan. Since 2027-01-01 its `told` field is the
+already-listed state, so a #672 recovery re-run of the same scan finds nothing new and sends nothing. Query: `SELECT created_at, summary FROM mi_audit_log
 WHERE event_type='flag_digest_sent' AND detail LIKE '%"CDNA"%'`.
 
 **Friday watchlist — the "Flag Bases — TRIGGERED / COILED / TIGHTENING (watch only)" section (#697 item 1a/1c, 2026-10-11; TRIGGERED added by the #146 review, same day).**

@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import logging
 import os
+import time
 import re
 
 import httpx
@@ -81,7 +82,7 @@ LOUD_FAILURE_JOBS: frozenset[str] = frozenset({
 })
 
 
-async def notify_owner(text: str, *, silent: bool = True, html: bool = False) -> None:
+async def notify_owner(text: str, *, silent: bool = True, html: bool = False) -> bool:
     """Send a message directly to the owner via Telegram Bot API.
 
     `silent` maps to Telegram's `disable_notification` — the Bot API's ONLY
@@ -108,7 +109,7 @@ async def notify_owner(text: str, *, silent: bool = True, html: bool = False) ->
 
     if not bot_token or not ids:
         logger.warning("notify_owner: TELEGRAM_BOT_TOKEN or TELEGRAM_ALLOWED_USER_IDS not set")
-        return
+        return False
 
     chat_id = int(ids[0])
     url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
@@ -141,28 +142,22 @@ async def notify_owner(text: str, *, silent: bool = True, html: bool = False) ->
                 status = getattr(r, "status_code", 200)
             if status != 200:
                 logger.error(f"notify_owner: Telegram returned {status} — alert NOT delivered")
+            return status == 200
     except Exception as e:
         logger.error(f"notify_owner failed: {e}")
+        return False
+
+
+_CRASH_LOOP_BOOTS = 3   # this many orchestrator boots inside an hour is a restart loop
 
 
 async def notify_startup(agent_statuses: dict[str, tuple[bool, str]]) -> None:
     """
-    Send startup notification with agent health summary.
-    Deduplicated via Redis — only fires once per 60-second window to prevent
-    spam when uvicorn reload restarts the process on file changes.
+    Startup notification (alert noise row 7, 2027-01-01): sent only when an agent is down, or when
+    the orchestrator has booted `_CRASH_LOOP_BOOTS` times in an hour (once an hour). A healthy boot
+    is logged. The down-agent message is deduplicated via Redis — once per 60-second window.
+    When Redis cannot count the boots, every boot is announced, as before.
     """
-    # Dedup: skip if we already sent a startup notification recently
-    try:
-        from core.confirmations import get_redis
-        r = await get_redis()
-        key = "apollo:last_startup_notify"
-        if await r.get(key):
-            logger.info("Startup notification suppressed (sent within last 60s)")
-            return
-        await r.setex(key, 60, "1")
-    except Exception as e:
-        logger.warning(f"Redis dedup check failed (sending anyway): {e}")
-
     healthy = [a for a, (ok, _) in agent_statuses.items() if ok]
     unhealthy = [(a, reason) for a, (ok, reason) in agent_statuses.items() if not ok]
 
@@ -173,6 +168,31 @@ async def notify_startup(agent_statuses: dict[str, tuple[bool, str]]) -> None:
         ok_str = "  ".join(f"`{a}`" for a in healthy) or "none"
         bad_str = "\n".join(f"  ✗ `{a}` — {r}" for a, r in unhealthy)
         text = f"⚠️ *Apollo online — degraded*\n✓ {ok_str}\n{bad_str}"
+
+    try:
+        from core.confirmations import get_redis
+        r = await get_redis()
+        now = time.time()
+        await r.zadd("apollo:boots", {str(now): now})
+        await r.zremrangebyscore("apollo:boots", 0, now - 3600)
+        await r.expire("apollo:boots", 3600)
+        boots = await r.zcard("apollo:boots")
+        if boots >= _CRASH_LOOP_BOOTS and not await r.get("apollo:crash_loop_paged"):
+            if await notify_owner(
+                    f"🚨 The orchestrator restarted {boots} times in the last hour. "
+                    f"If that was not deploys, it is crashing.\n{text}", silent=False):
+                await r.setex("apollo:crash_loop_paged", 3600, "1")
+            return
+        if not unhealthy:
+            logger.info(f"Apollo online, all agents healthy (boot {boots} this hour)")
+            return
+        key = "apollo:last_startup_notify"
+        if await r.get(key):
+            logger.info("Startup notification suppressed (sent within last 60s)")
+            return
+        await r.setex(key, 60, "1")
+    except Exception as e:
+        logger.warning(f"Redis restart count failed (sending anyway): {e}")
 
     await notify_owner(text)
 

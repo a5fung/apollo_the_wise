@@ -134,6 +134,12 @@ None currently. Each scan_date computes stage independently from prior scans. Pr
 
 ## Change log (newest first)
 
+### 2027-01-01 — the 17:15 ET message lists new or changed names only (messages only; detection unchanged)
+
+- Each section (climax, anticipation, filtered) lists a name only when no delivered message has listed it in that section since it joined; anticipation → climax is new. The rest are counted in one line. Shadow events still send.
+- One `parabolic_digest_sent` row per send (`told` + whether it was delivered); `parabolic_digest_told_pruned` drops names that left on a silent night.
+- On a day the NYSE is closed the scan and message stand down (`job_stood_down_closed_day`); the short shadow still runs.
+
 ### 2026-10-18 — #704: the void-on-restatement guard reads the splits ingest's recorded verdict first (`db.stored_price_scale`); the data check stays as the catch-all
 
 **Trigger**: the 10-17 /simplify altitude review — three consumers answered "did this split move the stored bars?" three ways; this

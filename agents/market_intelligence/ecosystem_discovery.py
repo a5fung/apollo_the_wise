@@ -325,14 +325,6 @@ def format_veto_alert(p: dict, grace_ends_at: datetime, n_pending: int) -> str:
     return "\n".join(lines)
 
 
-def format_promoted_confirm(p: dict, n_remapped: int) -> str:
-    from shared.telegram_format import b, code, esc, i
-    themes = " · ".join(p.get("member_themes") or [])
-    return (f"✅ {b('Ecosystem live')}: {esc(p['e_code'])} — {esc(p.get('name') or '')}\n"
-            f"{n_remapped} theme(s) remapped: {i(themes)}\n"
-            f"Retire later with {code(VETO_COMMAND + ' ' + p['e_code'])}.")
-
-
 async def _send_html(text: str) -> bool:
     from agents.market_intelligence.briefing import send_telegram_message
     return bool(await send_telegram_message(text, parse_mode="HTML"))
@@ -540,10 +532,8 @@ async def sweep_ecosystem_grace(*, now: datetime | None = None) -> dict[str, Any
                 f"(grace ended, no veto); {n} theme(s) remapped",
                 json.dumps({"member_themes": list(r.get("member_themes") or []),
                             "remapped": n}, default=str))
-            try:
-                await _send_html(format_promoted_confirm(r, n))
-            except Exception as e:   # the promotion stands; only the confirm failed
-                logger.warning(f"[ecosystem sweep] confirm send failed: {e}")
+            # No "now live" message (alert noise row 7): the veto alert already said when it
+            # goes live. The ECOSYSTEM_AUTO_PROMOTED row above is the record.
         except Exception as e:
             logger.error(f"[ecosystem sweep] promote failed for #{r.get('id')}: {e}",
                          exc_info=True)

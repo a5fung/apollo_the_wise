@@ -1035,6 +1035,7 @@ class TestJobWiring:
         from agents.market_intelligence import collector, scheduler
         calls = {"order": []}
         monkeypatch.setattr(collector, "et_today", lambda: D[0])
+        monkeypatch.setattr("shared.dates.et_today", lambda: D[0])   # the closed-day gate reads this one
 
         async def scan(td):
             calls["order"].append(("scan", td))

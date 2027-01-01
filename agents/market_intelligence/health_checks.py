@@ -4385,8 +4385,8 @@ async def _dead_col_written_since(c, table: str, since) -> bool:
 
 
 async def run_dead_column_sweep(conn=None) -> dict[str, Any]:
-    """Numeric columns that have NEVER been populated. Announced once per column, ever, on the
-    SECOND look (the TWO-STEP RULE in the section header above):
+    """Numeric columns that have NEVER been populated. Recorded (no Telegram since 2027-01-01)
+    once per column, ever, on the SECOND look (the TWO-STEP RULE in the section header above):
 
       1. First sighting of an all-NULL column → a QUIET `dead_column_suspect` row, no Telegram.
       2. A later sweep, column STILL all-NULL, table written since (`_dead_col_written_since`) →
@@ -4462,15 +4462,8 @@ async def run_dead_column_sweep(conn=None) -> dict[str, Any]:
                 out["errors"].append(f"{table}: {type(e).__name__}: {str(e)[:120]}")
                 logger.warning(f"dead-column sweep: {table} failed: {e}")
 
-        fresh = [d for d in out["dead"] if d["new"]]
-        if fresh:
-            from agents.market_intelligence.briefing import send_telegram_message
-            lines = ["🟠 *DEAD COLUMNS* — declared but never once written:", "```"]
-            for d in fresh[:10]:
-                lines.append(f"{d['table']}.{d['column']}  ({d['rows']} rows, 0 populated)")
-            lines += ["```", "Either wire the writer or drop the column — a column nothing "
-                      "writes is a promise the schema keeps making and nothing honours."]
-            await send_telegram_message("\n".join(lines))
+        # No Telegram (alert noise row 7): the `dead_column_detected` row is the record - wire the
+        # writer or drop the column.
         return out
 
     if conn is not None:
@@ -4644,19 +4637,7 @@ async def run_account_mode_graduation_sweep(conn=None) -> dict[str, Any]:
                     _DORMANT_BOOK_EVENT, key,
                     json.dumps({"last_row": str(b["last_row"]), "rows": b["n"],
                                 "pinned_sites": len(pinned)}))
-                lines = [f"🪦 DORMANT BOOK STILL PINNED — mi_live_trades '{mode}'", "", "```",
-                         f"last new row: {b['last_row']}  ({b['n']} lifetime rows)",
-                         f"other book(s) active: {', '.join(sorted(active))}",
-                         "",
-                         f"{len(pinned)} quer{'y' if len(pinned) == 1 else 'ies'} still filter to it:"]
-                lines += _format_pinned_sites(pinned)
-                lines += ["```",
-                          "This book stopped moving but code still reads only it — the "
-                          "get_flag_universe class (dark 7 weeks). Re-judge each pin; fix or "
-                          "re-annotate. Announced once, ever."]
-                if inv_err:
-                    lines.append(f"(inventory scan failed: {inv_err})")
-                tg_blocks.append("\n".join(lines))
+                # No Telegram (alert noise row 7): the row above is the record.
         except Exception as e:  # loud-ok: one leg must not kill the other
             out["errors"].append(f"dormant_book: {type(e).__name__}: {str(e)[:120]}")
             logger.warning(f"graduation sweep dormant-book failed: {e}")

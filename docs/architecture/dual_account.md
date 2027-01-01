@@ -243,7 +243,7 @@ mode-independent, and only then pin with an annotation.
      checklist. The snapshot advancing is the dedupe (once per transition).
    - **Dormant pinned book**: an `mi_live_trades` book with ≥30 lifetime rows, no new
      row in 21+ days while another book moves, AND ≥1 query still pinned to it → one
-     Telegram, once per (table, mode) EVER (`account_mode_book_dormant` audit rows are
+     audit row (no Telegram since 2027-01-01), once per (table, mode) EVER (`account_mode_book_dormant` audit rows are
      the dedupe — the dead-column sweep pattern).
 
 **Known deliberate non-filters (do NOT "fix" these):**
