@@ -6,14 +6,17 @@ gets it on `git pull`. It exists because the machine-local context does NOT tran
 
 ---
 
-## 2027-01-01 (Fri, Seattle, market holiday) OPEN DAY — 🔴 READ FIRST; the 12-31 block below is older.
+## 2027-01-01 (Fri, Seattle, market holiday; closed 15:45 PT) CLOSE — 🔴 RESUME HERE. Supersedes older closes below.
+- Board 12 -> 11 (#800, #805 closed; #807 opened). CI green on `1590bd03` and `6c0f8b20`.
+- SAT 01-02: (1) cleanup deploy, his OK given: `deploy.sh market-agent && deploy.sh execution`, session cron 09:12 PT; if the session is gone, run it by hand when he says "deploy". (2) #710 check-back, #717 chart sheet 5. SUN 01-03: #594 (17 of 20 alerts).
 - PROD: all three services on `a8e94f63` (13:22 PT, 0 errors): the FCX rejected-group fix with the sonnet reader (paid run 4 passed, he accepted the side effect), the closed-day brief skip, and the eight alert changes (#807, design `docs/design/alert_noise_2027-01-01.md`).
 - Market service moved to `1fd0186c` at 14:03 PT (close message counts routine filtered stocks per reason, always names failed orders).
 - #805 CLOSED 14:41 PT. The 12-31 17:04 ET news refusal left no visible damage: all six themes first seen that night have a description. Evening brief skip VERIFIED 15:34 PT: run recorded at 18:00 ET, no missing-job or failed-send row, four stand-down rows. The monthly sweep job also shows a run at 18:00 ET (it returns early on a closed day): its result row must appear Mon 01-04, not before. Cleanup commit `1590bd03` is pushed, NOT deployed (market-agent && execution; his OK given, session cron Sat 01-02 09:12 PT, dies if the session closes).
 - MON 01-04: FCX check after the 15:20 PT alert sweep; `void_rejected_groups.sql` only with his ok; #807 first close message 13:55 PT; #806, #799 (the 01-01 dashboard run already logged "year 2027, matched"), #789, #798, #727; ask about making the repo private.
+- SHOWN to him 01-01 with "Keep" as my rec, no objection, not an explicit ruling: management text waits for the close message, 60-day theme repeat rule, close message up to 5 minutes late, the no-stop check reads every position.
 - HIS CALLS, not yet asked: an immediate ping when a stock he named a real EP is cut by the revenue gate or a hedged answer; letting the missed 16:27 unprotected-position check page out loud when it is re-run; a second retry on the news rate limit.
 
-## 2026-12-31 (Thu, Seattle; closed 20:33 PT) CLOSE — 🔴 RESUME HERE. Supersedes older closes below.
+## 2026-12-31 (Thu, Seattle; closed 20:33 PT) CLOSE — (superseded by 2027-01-01 above)
 
 - He is back in Seattle: speak PT. Board 13 -> 12 (#801 closed). Prod `91de4f79` (execution + market-agent, 18:21 PT): two false-alert fixes + the COT cleanup.
 - FCX rejected-group fix: 01-01 09:20-09:26 PT DEPLOYED on his word ("market is closed, we may be able to deploy now"): prod `c686ac75`, all three services, 0 errors. Paid test run 1 the same morning = FAIL on its own bar (`scripts/probes/_rejected_group_1231/RUN1_2027-01-01.md`): SNOW's real story dropped 3 of 3, and 8 kept lines that name no group; FCX itself is fixed (3 of 3) and 0 of 417 rejected groups were kept, so the deployed version is better than the old one and stays. CORRECTED on main, NOT deployed: needs his yes for a `market-agent` deploy plus run 2 (~$0.14, ceiling $0.51), BEFORE Mon 01-04 18:20 ET. `void_rejected_groups.sql` stays unrun.
