@@ -18,7 +18,7 @@ import asyncio
 import logging
 from datetime import date, datetime, time, timedelta
 
-from agents.market_intelligence.broker.skip_reasons import humanize
+from agents.market_intelligence.broker.skip_reasons import SETUP_ACCOUNT_FETCH_FAILED, humanize
 from agents.market_intelligence.db import get_pool
 from shared.dates import _ET
 
@@ -29,7 +29,9 @@ logger = logging.getLogger(__name__)
 UPDATE_WAIT_S = 300
 UPDATE_POLL_S = 15
 STALE_BAR = timedelta(minutes=30)       # an older last bar prints with its time
-MAX_FILTERED_ROWS = 6       # above this, filtered stocks are counted per reason instead of listed
+MAX_FILTERED_ROWS = 6       # above this, routine filtered stocks are counted per reason instead of listed
+MAX_FAULT_ROWS = 12         # faults keep their full text up to here; past it every ticker is still named
+_ROUTINE_CATEGORIES = ("filter", "setup", "window", "block")
 
 
 async def trade_update_note(run_day: date) -> "str | None":
@@ -90,7 +92,7 @@ async def _gather_mode(conn, mode: str, today: date) -> dict:
         WHERE alert_date = $1 AND account_mode = $2 AND status IN ('filled', 'order_placed')
     """, today, mode)
     skipped = await conn.fetch("""
-        SELECT ticker, skip_reason FROM mi_live_trades
+        SELECT ticker, skip_reason, status FROM mi_live_trades
         WHERE alert_date = $1 AND account_mode = $2
           AND status IN ('skipped', 'cancelled', 'order_failed')
     """, today, mode)
@@ -151,25 +153,35 @@ def _record(stats: dict) -> "str | None":
             f"${float(stats['realized_pnl']):+,.2f}")
 
 
+def _is_routine(t) -> bool:
+    """A rule turned the stock down. Anything else (an order that failed, a broker or data fault, a reason
+    we do not recognise) is a fault and is always named."""
+    reason = t["skip_reason"] or ""
+    return (t["status"] != "order_failed" and not reason.startswith(SETUP_ACCOUNT_FETCH_FAILED)
+            and (not reason or reason.split(":", 1)[0] in _ROUTINE_CATEGORIES))
+
+
 def _filtered_lines(skipped: list) -> list[str]:
-    """Each stock with its full reason while the list is short; on a busy day one line per reason with its
-    count (182 rows across both books on 2026-12-31). The rows themselves stay in mi_live_trades."""
+    """Each stock with its full reason while the list is short. On a busy day (182 rows across both books on
+    2026-12-31) faults are still listed one by one and only the routine rows become one line per reason."""
+    def line(t) -> str:
+        return f"  ⊘ {t['ticker']}: {humanize(t['skip_reason'])}"
     if len(skipped) <= MAX_FILTERED_ROWS:
-        return ["*Filtered today:*"] + [f"  ⊘ {t['ticker']}: {humanize(t['skip_reason'])}" for t in skipped]
+        return ["*Filtered today:*"] + [line(t) for t in skipped]
+    faults = [t for t in skipped if not _is_routine(t)]
+    lines = [f"*Filtered today ({len(skipped)}):*"] + [line(t) for t in faults[:MAX_FAULT_ROWS]]
+    if faults[MAX_FAULT_ROWS:]:
+        lines.append(f"  ⊘ {len(faults) - MAX_FAULT_ROWS} more that failed: "
+                     + ", ".join(dict.fromkeys(t["ticker"] for t in faults[MAX_FAULT_ROWS:])))
     groups: dict[str, list[str]] = {}
     for t in skipped:
-        # category:code only - the detail after it differs per stock
-        label = humanize(":".join((t["skip_reason"] or "").split(":", 2)[:2]))
-        groups.setdefault(label, []).append(t["ticker"])
-    ranked = sorted(groups.items(), key=lambda g: -len(g[1]))
-    lines = [f"*Filtered today ({len(skipped)}):*"]
-    for label, names in ranked[:MAX_FILTERED_ROWS]:
+        if _is_routine(t):      # category:code only - the detail after it differs per stock
+            label = humanize(":".join((t["skip_reason"] or "").split(":", 2)[:2]))
+            groups.setdefault(label, []).append(t["ticker"])
+    for label, names in sorted(groups.items(), key=lambda g: -len(g[1])):
         unique = list(dict.fromkeys(names))
         more = f" +{len(unique) - 3}" if len(unique) > 3 else ""
         lines.append(f"  ⊘ {len(names)} · {label}: {', '.join(unique[:3])}{more}")
-    rest = ranked[MAX_FILTERED_ROWS:]
-    if rest:
-        lines.append(f"  ⊘ {sum(len(n) for _, n in rest)} more, for {len(rest)} other reasons")
     return lines
 
 

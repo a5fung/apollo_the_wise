@@ -72,19 +72,44 @@ def test_the_book_reads_exactly_as_the_old_summary_did():
     assert close_book.render_book({"paper": PAPER}, BARS, DAY, CLOSE) == GOLDEN_PAPER_ONLY
 
 
-def test_a_busy_day_counts_filtered_stocks_per_reason_instead_of_listing_each():
+def _skip(ticker, reason, status="skipped"):
+    return dict(ticker=ticker, skip_reason=reason, status=status)
+
+
+def _filtered(rows):
+    return close_book.render_book({"live": {**LIVE, "skipped": rows}}, BARS, DAY, CLOSE)
+
+
+def test_a_busy_day_counts_routine_filtered_stocks_per_reason():
     """2026-12-31 had 182 filtered rows across both books."""
-    rows = ([dict(ticker=f"W{i}", skip_reason=f"window:out_of_orb: detected 10:{i % 60:02d} ET") for i in range(60)]
-            + [dict(ticker=f"S{i}", skip_reason=f"setup:stop_too_wide: ORB ${i}") for i in range(30)]
-            + [dict(ticker="NONE", skip_reason=None)])
-    msg = close_book.render_book({"live": {**LIVE, "skipped": rows}}, BARS, DAY, CLOSE)
+    msg = _filtered([_skip(f"W{i}", f"window:out_of_orb: detected 10:{i % 60:02d} ET") for i in range(60)]
+                    + [_skip(f"S{i}", f"setup:stop_too_wide: ORB ${i}") for i in range(30)] + [_skip("NONE", None)])
     assert "*Filtered today (91):*" in msg
     assert "  ⊘ 60 · Arrived after ORB window closed: W0, W1, W2 +57\n" in msg
-    assert "  ⊘ 30 · " in msg and "S0, S1, S2 +27" in msg and "  ⊘ 1 · no attempt: NONE" in msg
+    assert "S0, S1, S2 +27" in msg and "  ⊘ 1 · no attempt: NONE" in msg
     assert msg.count("⊘") == 3, "one line per reason"
-    many = [dict(ticker=f"R{i}", skip_reason=f"free text {i}") for i in range(20)]
-    msg = close_book.render_book({"live": {**LIVE, "skipped": many}}, BARS, DAY, CLOSE)
-    assert "  ⊘ 14 more, for 14 other reasons" in msg, "what is left out is counted, not dropped"
+
+
+def test_a_failed_order_is_named_with_its_error_however_busy_the_day():
+    routine = [_skip(f"{c}{i}", f"{r}: x{i}") for c, r in (
+        ("A", "window:out_of_orb"), ("B", "setup:stop_too_wide"), ("C", "filter:adv_too_low"),
+        ("D", "filter:atr_too_high"), ("E", "filter:mcap_too_small"), ("F", "setup:size_too_small"),
+        ("G", "window:duplicate")) for i in range(3)]
+    msg = _filtered(routine + [
+        _skip("BAD", "infra:order_submit_failed: insufficient buying power", "order_failed"),
+        _skip("REJ", "broker:entry_rejected: not tradable"), _skip("ODD", "something new"),
+        _skip("CAPD", "setup:chase_cap_exceeded: too far", "order_failed"),
+        _skip("ACCT", "setup:account_fetch_failed: timeout"), _skip("BRK", "block:drawdown_breaker: paused")])
+    for ticker, text in (("BAD", "insufficient buying power"), ("REJ", "not tradable"), ("ODD", "something new"),
+                         ("CAPD", "too far"), ("ACCT", "timeout")):
+        assert any(f"⊘ {ticker}: " in ln and text in ln for ln in msg.split("\n")), ticker
+    assert "BRK" in msg, "a safeguard block is never folded away"
+
+
+def test_many_failures_are_all_still_named():
+    msg = _filtered([_skip(f"X{i}", "infra:subscribe_failed: lock") for i in range(40)])
+    assert "  ⊘ 28 more that failed: X12, " in msg
+    assert all(f"X{i}" in msg for i in range(40))
 
 
 def test_one_row_without_a_price_or_result_does_not_cost_the_book():
