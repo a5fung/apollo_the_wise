@@ -6,7 +6,17 @@ gets it on `git pull`. It exists because the machine-local context does NOT tran
 
 ---
 
-## 2026-12-30 (Wed, Seoul; closed ~01:10 KST Thu 12-31 = 08:10 PT Wed 12-30) CLOSE — 🔴 RESUME HERE. Supersedes older closes below.
+## 2026-12-31 (Thu, Seattle; closed 20:33 PT) CLOSE — 🔴 RESUME HERE. Supersedes older closes below.
+
+- He is back in Seattle: speak PT. Board 13 -> 12 (#801 closed). Prod `91de4f79` (execution + market-agent, 18:21 PT): two false-alert fixes + the COT cleanup.
+- NOT DEPLOYED: the FCX rejected-group fix (on main). Saturday 01-02, each with his yes: deploy market-agent (check whether `shared/output_ceilings.py` also needs execution), then the paid test on the server (~$0.11, `scripts/probes/_rejected_group_1231/run_eval.py`, pass bar inside), before Mon 01-04 15:20 PT. The cleanup write `scripts/probes/_verify_0101/void_rejected_groups.sql` only after the test passes AND on or after 01-04, with his ok.
+- His dashboard (portfolio-app2) main = `61ff495`, live: an unreadable 2027 tab no longer takes the page or the stop alerts down (#799). Live page not opened by the session. WAITS ON HIM: publish "Trades 2027" and "Allocation '27" to the web.
+- FRI 01-01: (1) `gh run list --repo a5fung/portfolio-app2`: the scheduled alerts run (starts ~10:30 PT) must succeed; (2) with his OK, server reads for #805: `EP scan: skipping -`, no scan rows dated 01-01, no `api_failure_polygon` rows, and no "produced nothing" page for the EP scan from the 14:31 PT sweep.
+- FULL NUMBERS DO NOT WORK (Google refuses the Excel form); he ruled "Leave it": rounded figures stay, do not re-ask. The 12-30 notes below that say otherwise are superseded.
+- Also Sat 01-02: #710, #717 chart sheet 5. Sun 01-03: #594; #800 once his 12/31 rows are in. Mon 01-04: #806 churn row, #799, #789, #798, #727; repository maintenance (ON HOLD, fresh yes needed).
+- Open call for him: may I edit `collector.py` for a second retry on the news rate limit (the privacy plugin refused it; 2 hits in ~1,300 calls). Read which theme the 12-31 hit touched before calling it harmless.
+
+## 2026-12-30 (Wed, Seoul; closed ~01:10 KST Thu 12-31 = 08:10 PT Wed 12-30) CLOSE — (superseded by 12-31 above)
 
 - Board 13 -> 13. Prod `8bff49c6`, nothing undeployed. Last night's theme read: #806 night 1 of 3 good; the news-lookup failure was handled as designed.
 - His dashboard (portfolio-app2) main = `1c5c07e`, pushed on his "push then close": every trade reads the sheet's full numbers (rounded CSV as fallback); a sent stop alert can no longer repeat when the read switches between the two. Live page not opened by the session.
