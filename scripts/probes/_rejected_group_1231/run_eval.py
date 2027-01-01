@@ -27,6 +27,12 @@ OKTA "adjacent hot theme"). FCX rejected 3 of 3, 0 failed, 0 of 417 expected-rej
 story was dropped in 2 of 3 runs, the SNOW shape again: a story of its own plus "joins no cohort".
 RUN 2 uses the SAME bar, on cases.jsonl AND on cases_holdout_0101.jsonl: 26 cases labelled 2027-01-01
 before any model answer on them, 11 of them that shape. Each file must meet the bar by itself.
+RUN 2 (2027-01-01, `results_20270101T175024Z.jsonl`, $0.13, reworded yes/no flag): FAIL, 12 wrongly
+dropped (5 + 7), 0 of 477 expected-rejected kept. More wording did not help: the yes/no question itself
+reads "we track no cohort for it" as no.
+RUN 3 replaces the flag with three named answers (own_story / joins / set_apart). SAME bar; the 26 cases
+of run 2 are now seen, so cases_holdout2_0101.jsonl adds sentences of other alerts, labelled before any
+model answer on them. If run 3 fails too, no fourth wording: he rules between the known miss rate and a revert.
 
 Case set (cases.jsonl): judge_rationale rows from _533c_capture.psv, taken from
 _expct_alerts.tsv where that copy is longer, plus the FCX sentence. Hand-picked and
@@ -51,7 +57,7 @@ REPO = HERE.parents[2]
 sys.path.insert(0, str(REPO))
 
 RUNS = 3
-CASE_FILES = ("cases.jsonl", "cases_holdout_0101.jsonl")
+CASE_FILES = ("cases.jsonl", "cases_holdout_0101.jsonl", "cases_holdout2_0101.jsonl")
 TOOL_OVERHEAD_TOKENS = 600   # the API's tool-use preamble, rounded up
 TYPICAL_OUTPUT_TOKENS = 250
 

@@ -284,12 +284,14 @@ existed, 2 never matched anything the engine ever held.
 **A group named only to reject it is not recorded (bug fix 2026-12-31; single-case trigger
 FCX).** The judge's only sentence was "the story does not match the active China ADR cohort";
 the extractor stored China ADR as FCX's group, paged it under *Copper Miners* and offered it as
-the theme's new name. Each extracted group now carries a required `stock_trades_with_group`:
-true when the rationale says the stock or its story moves with the group, including when no
-tracked theme of ours matches it or the stock is not in our list; false when the group is named
-only to reject it or as a contrast. The model is asked to list rejected groups with false, so a
-drop is visible. Code drops only an answer of false; a missing or unusable answer keeps the
-group and is counted in the audit row. The 5-group cap counts kept groups. Dropped groups get no
+the theme's new name. Each extracted group carries a required `relation`:
+`own_story` (what the stock's own business, news or move is about, also when no tracked cohort of
+ours matches it), `joins` (the text places the stock in, next to or moving with the group) or
+`set_apart` (named only to say the stock does not match it, or as a contrast). The model is asked
+to list set-apart groups too, so a drop is visible. Code drops only `set_apart`; a missing or
+unknown answer keeps the group and is counted in the audit row. (Until 2027-01-01 this was a yes/no
+flag; it failed its labelled test twice, because "we track no cohort for it" was read as a no for
+the stock's own story.) The 5-group cap counts kept groups. Dropped groups get no
 row (all dropped = the `(none)` sentinel); each is listed with its full sentence in the
 `judge_named_themes_extracted` audit row (the nightly job writes no capture file). To undo a wrong
 drop, insert the group's row by hand from that audit line: an alert with any row is never read again. There is no phrase matching and no rename guard. **Rows stored before the fix are

@@ -2087,15 +2087,15 @@ def test_a_group_that_paged_only_on_the_other_events_names_is_pinned_silent_by_t
 # ════════════════════════════════════════════════════════════════════════════════════
 # 10. A group the judge names only to REJECT is not the stock's group (bug fix 2026-12-31,
 #     single-case trigger FCX: "the story does not match the active China ADR cohort" stored
-#     China ADR as FCX's group). The model says which; code drops only an answer of false.
+#     China ADR as FCX's group). The model says which; code drops only an answer of set_apart.
 
 _FCX_SENTENCE = "the story does not match the active China ADR cohort."
 
 
-def _grp(key, flag="absent", evidence="e"):
+def _grp(key, relation="absent", evidence="e"):
     g = {"name": key.replace("-", " "), "canonical_key": key, "evidence": evidence}
-    if flag != "absent":
-        g["stock_trades_with_group"] = flag
+    if relation != "absent":
+        g["relation"] = relation
     return g
 
 
@@ -2104,34 +2104,33 @@ def _extract_with(monkeypatch, groups):
     return _run(jnt.extract_named_themes("FCX", _D(2026, 12, 31), _FCX_SENTENCE))
 
 
-def test_the_tool_requires_the_model_to_say_whether_the_stock_trades_with_the_group():
+def test_the_tool_requires_the_model_to_say_how_the_stock_relates_to_the_group():
     item = jnt.EXTRACT_TOOL["input_schema"]["properties"]["groups"]["items"]
-    assert item["properties"]["stock_trades_with_group"]["type"] == "boolean"
-    assert "stock_trades_with_group" in item["required"]
-    assert "stock_trades_with_group" in jnt.EXTRACT_TOOL["description"]
-    assert "stock_trades_with_group" in jnt._SYSTEM
-    assert "stock_trades_with_group" in jnt.build_prompt("FCX", _D(2026, 12, 31), _FCX_SENTENCE)
+    assert item["properties"]["relation"]["enum"] == ["own_story", "joins", "set_apart"]
+    assert "relation" in item["required"]
+    for answer in jnt.RELATIONS:
+        assert answer in item["properties"]["relation"]["description"] and answer in jnt._SYSTEM
 
 
-def test_a_group_flagged_false_is_dropped_and_returned_as_rejected(monkeypatch, no_spend_log):
-    out = _extract_with(monkeypatch, [_grp("china-adr", False, _FCX_SENTENCE), _grp("copper-miner", True)])
+def test_a_group_set_apart_is_dropped_and_returned_as_rejected(monkeypatch, no_spend_log):
+    out = _extract_with(monkeypatch, [_grp("china-adr", "set_apart", _FCX_SENTENCE), _grp("copper-miner", "own_story")])
     assert [g["canonical_key"] for g in out["groups"]] == ["copper-miner"]
     assert [g["canonical_key"] for g in out["rejected"]] == ["china-adr"]
     assert out["rejected"][0]["evidence"] == _FCX_SENTENCE
 
 
-def test_only_an_answer_of_false_drops_a_group_and_an_unusable_answer_is_marked(monkeypatch, no_spend_log):
-    """The word "false" is an answer; a missing / null / numeric one is not: kept, but counted."""
-    out = _extract_with(monkeypatch, [_grp("alpha"), _grp("bravo", None), _grp("charlie", "False "),
-                                      _grp("delta", 0), _grp("echo", "true"), _grp("foxtrot", True)])
+def test_only_set_apart_drops_a_group_and_an_unusable_answer_is_marked(monkeypatch, no_spend_log):
+    """A missing, null or unknown answer is not an answer: the group is kept, but counted."""
+    out = _extract_with(monkeypatch, [_grp("alpha"), _grp("bravo", None), _grp("charlie", "Set_Apart "),
+                                      _grp("delta", False), _grp("echo", "joins"), _grp("foxtrot", "own_story")])
     assert [g["canonical_key"] for g in out["rejected"]] == ["charlie"]
     assert {g["canonical_key"]: bool(g.get("flag_unusable")) for g in out["groups"]} == {
         "alpha": True, "bravo": True, "delta": True, "echo": False, "foxtrot": False}
 
 
 def test_rejected_groups_never_crowd_a_real_one_out_of_the_cap(monkeypatch, no_spend_log):
-    rejected = [_grp(f"rejected-{i}", False) for i in range(jnt.MAX_GROUPS_PER_ALERT)]
-    kept = [_grp(f"kept-{i}", True) for i in range(jnt.MAX_GROUPS_PER_ALERT + 1)]
+    rejected = [_grp(f"rejected-{i}", "set_apart") for i in range(jnt.MAX_GROUPS_PER_ALERT)]
+    kept = [_grp(f"kept-{i}", "joins") for i in range(jnt.MAX_GROUPS_PER_ALERT + 1)]
     out = _extract_with(monkeypatch, rejected + kept)
     assert [g["canonical_key"] for g in out["groups"]] == [g["canonical_key"] for g in kept[:-1]]
     assert len(out["rejected"]) == len(rejected)
@@ -2148,7 +2147,7 @@ def test_sweep_records_dropped_groups_in_the_audit_row_and_capture(monkeypatch, 
     audit = AsyncMock()
     monkeypatch.setattr(jnt, "log_audit_event", audit)
     monkeypatch.setattr(jnt, "_get_client", lambda: _FakeClient(
-        {"groups": [_grp("china-adr", False, "x" * 300)]}))
+        {"groups": [_grp("china-adr", "set_apart", "x" * 300)]}))
     cap = tmp_path / "c.jsonl"
 
     out = _run(jnt.extract_pending(limit=10, capture_path=cap))

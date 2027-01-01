@@ -27,9 +27,12 @@ operator-approved 2026-09-12.
 
 A GROUP NAMED ONLY TO REJECT IT IS NOT THE STOCK'S GROUP (bug fix 2026-12-31, single-case trigger
 FCX: "the story does not match the active China ADR cohort" was stored as FCX's group, paged under
-Copper Miners and offered as its new name). The tool requires `stock_trades_with_group` per group
-and the model is asked to list a rejected group with it false; `_coerce_groups` drops only a
-false (a missing or unusable answer is kept and counted), outside the MAX_GROUPS_PER_ALERT cap.
+Copper Miners and offered as its new name). The tool requires a `relation` per group: the stock's
+own story, a group it joins, or a group it is set apart from. `_coerce_groups` drops only the last
+(a missing or unusable answer is kept and counted), outside the MAX_GROUPS_PER_ALERT cap. Three
+named answers since 2027-01-01: the first version asked yes/no "does the stock trade with this
+group", and the model answered no for a stock's OWN story whenever the text added that we track no
+cohort for it (two paid runs; `scripts/probes/_rejected_group_1231/RUN1_2027-01-01.md`, RUN2).
 Dropped groups are not stored as rows; the `judge_named_themes_extracted` audit row lists each with
 its full sentence (the nightly job writes no capture file). A wrong drop is undone by inserting
 the group's row by hand from that audit line (an alert with any row is never read again). The model decides what a rejection is: no phrase matching here. Rows
@@ -190,6 +193,10 @@ _client = None
 # ═══════════════════════════════════════════════════════════════════════════════════
 # Extraction — the one paid call, structured by a forced tool (no string parsing)
 
+# How the rationale relates the stock to a group it names. Only SET_APART is dropped.
+SET_APART = "set_apart"
+RELATIONS = ("own_story", "joins", SET_APART)
+
 EXTRACT_TOOL: dict[str, Any] = {
     "name": "record_named_groups",
     "description": (
@@ -201,7 +208,7 @@ EXTRACT_TOOL: dict[str, Any] = {
         "rationale frames it as the story the stock is moving with. Zero groups is a valid "
         "and common answer — record nothing rather than invent a group. A group the rationale "
         "names only to say the stock does not belong to it is still listed, with "
-        "stock_trades_with_group false."
+        "relation 'set_apart'."
     ),
     "input_schema": {
         "type": "object",
@@ -241,20 +248,22 @@ EXTRACT_TOOL: dict[str, Any] = {
                                 "theme; omit if it does not say."
                             ),
                         },
-                        "stock_trades_with_group": {
-                            "type": "boolean",
+                        "relation": {
+                            "type": "string",
+                            "enum": list(RELATIONS),
                             "description": (
-                                "true when the rationale says this stock or its story moves with "
-                                "this group, INCLUDING when it says no tracked theme of ours "
-                                "matches it, or that the stock is not in our list but trades like "
-                                "it. false when the group is named only to say the stock or its "
-                                "story does not match it or is unrelated to it, or only as a "
-                                "contrast, in any word order (e.g. 'the AI-chip cohort is "
-                                "unrelated')."
+                                "How the rationale relates this stock to this group. "
+                                "own_story: the group is what this stock's own business, news or "
+                                "move is about. Choose it also when the text says none of the "
+                                "active or tracked cohorts matches that story. "
+                                "joins: the text places the stock in, next to, or moving with a "
+                                "cohort or theme, member or not. "
+                                "set_apart: the text names the group only to say the stock's story "
+                                "does not match it, or as a contrast."
                             ),
                         },
                     },
-                    "required": ["name", "canonical_key", "evidence", "stock_trades_with_group"],
+                    "required": ["name", "canonical_key", "evidence", "relation"],
                 },
             },
         },
@@ -267,13 +276,9 @@ _SYSTEM = (
     "gap-up. Your ONLY job is to record the market GROUP(S) the rationale says the stock is "
     "moving with — the shared story several companies trade under. Quote the judge; never "
     "infer a group the text does not name. If the text names none, return an empty list. "
-    "List a group the text names only to reject (the stock does not match it, it is unrelated, "
-    "or it is only a contrast) with stock_trades_with_group false instead of leaving it out. "
-    "A group the stock does trade with is true even when the text says we track no theme for it. "
-    "Answer stock_trades_with_group for each group on its own. A rationale often gives the stock's "
-    "own story and then says that story joins none of the active cohorts: the story is true, only "
-    "the cohorts it does not join are false (e.g. 'the tanker-rate story is real, though it joins "
-    "neither the gold nor the fintech cohort': tanker rates true, gold false, fintech false)."
+    "Give each group its relation: own_story, joins, or set_apart. When one sentence says the "
+    "stock's own story matches none of the active cohorts, the story is own_story and the cohorts "
+    "are set_apart; list both."
 )
 
 
@@ -281,8 +286,8 @@ def build_prompt(ticker: str, alert_date: Any, rationale: str) -> str:
     ad = alert_date.isoformat() if hasattr(alert_date, "isoformat") else str(alert_date)
     return (
         f"Ticker: {ticker}\nAlert date: {ad}\n\nJudge rationale:\n\"\"\"\n{rationale}\n\"\"\"\n\n"
-        "Record every group/theme/cohort this rationale names, and set stock_trades_with_group "
-        "on each. Empty is fine."
+        "Record every group/theme/cohort this rationale names, with its relation to the stock. "
+        "Empty is fine."
     )
 
 
@@ -295,8 +300,8 @@ def _get_client():
 
 
 def _coerce_groups(raw: Any) -> tuple[list[dict], list[dict]]:
-    """-> (kept, rejected). Rejected = the model answered `stock_trades_with_group` false (the
-    boolean or the word "false"). Any other unusable answer keeps the group, marked
+    """-> (kept, rejected). Rejected = the model answered `relation` set_apart. A missing or
+    unknown answer keeps the group, marked
     `flag_unusable` so the sweep can count it. The cap applies to KEPT groups only."""
     out: list[dict] = []
     rejected: list[dict] = []
@@ -311,8 +316,8 @@ def _coerce_groups(raw: Any) -> tuple[list[dict], list[dict]]:
         if not key:
             continue
         evidence = str(item.get("evidence") or "").strip()[:MAX_EVIDENCE_LEN]
-        answer = str(item.get("stock_trades_with_group")).strip().lower()   # a bool or the word
-        if answer == "false":
+        answer = str(item.get("relation")).strip().lower()
+        if answer == SET_APART:
             rejected.append({"name": name or key, "canonical_key": key, "evidence": evidence})
             continue
         if key in seen or len(out) >= MAX_GROUPS_PER_ALERT:
@@ -324,7 +329,7 @@ def _coerce_groups(raw: Any) -> tuple[list[dict], list[dict]]:
             "canonical_key": key,
             "evidence": evidence,
             "judge_says_untracked": bool(untracked) if isinstance(untracked, bool) else None,
-            "flag_unusable": answer != "true",
+            "flag_unusable": answer not in RELATIONS,
         })
     return out, rejected
 
