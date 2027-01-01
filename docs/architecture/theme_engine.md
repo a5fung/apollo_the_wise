@@ -288,10 +288,11 @@ the theme's new name. Each extracted group now carries a required `stock_trades_
 true when the rationale says the stock or its story moves with the group, including when no
 tracked theme of ours matches it or the stock is not in our list; false when the group is named
 only to reject it or as a contrast. The model is asked to list rejected groups with false, so a
-drop is visible. Code drops only a literal false (missing or non-boolean is kept); the 5-group
-cap counts kept groups. Dropped groups get no row (all dropped = the `(none)` sentinel); their
-count and ticker / name / evidence are in the `judge_named_themes_extracted` audit row and the
-JSONL capture. There is no phrase matching and no rename guard. **Rows stored before the fix are
+drop is visible. Code drops only an answer of false; a missing or unusable answer keeps the
+group and is counted in the audit row. The 5-group cap counts kept groups. Dropped groups get no
+row (all dropped = the `(none)` sentinel); each is listed with its full sentence in the
+`judge_named_themes_extracted` audit row (the nightly job writes no capture file). To undo a wrong
+drop, delete that alert's `(none)` row: the next sweep reads the stored rationale again. There is no phrase matching and no rename guard. **Rows stored before the fix are
 not filtered by code.** Both pages that offer a rename now say it happens only if he taps, then
 at the next theme run. Labelled set and runner: `scripts/probes/_rejected_group_1231/`.
 

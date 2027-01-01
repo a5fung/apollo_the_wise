@@ -29,9 +29,10 @@ A GROUP NAMED ONLY TO REJECT IT IS NOT THE STOCK'S GROUP (bug fix 2026-12-31, si
 FCX: "the story does not match the active China ADR cohort" was stored as FCX's group, paged under
 Copper Miners and offered as its new name). The tool requires `stock_trades_with_group` per group
 and the model is asked to list a rejected group with it false; `_coerce_groups` drops only a
-literal False (missing or non-boolean is kept), outside the MAX_GROUPS_PER_ALERT cap. Dropped
-groups are not stored as rows; they are counted and listed in the `judge_named_themes_extracted`
-audit row and the capture. The model decides what a rejection is: no phrase matching here. Rows
+false (a missing or unusable answer is kept and counted), outside the MAX_GROUPS_PER_ALERT cap.
+Dropped groups are not stored as rows; the `judge_named_themes_extracted` audit row lists each with
+its full sentence (the nightly job writes no capture file). A wrong drop is undone by deleting that
+alert's `(none)` row: the next sweep reads the stored rationale again. The model decides what a rejection is: no phrase matching here. Rows
 stored before this fix are NOT filtered by code.
 
 THE SURFACE (second half, 2026-09-12 — measured first: of 45 groups over 144 alerts, 7 recurred
@@ -289,8 +290,9 @@ def _get_client():
 
 
 def _coerce_groups(raw: Any) -> tuple[list[dict], list[dict]]:
-    """-> (kept, rejected). Rejected = `stock_trades_with_group` is literally False (the model's
-    own answer); missing or non-bool is kept. The cap applies to KEPT groups only."""
+    """-> (kept, rejected). Rejected = the model answered `stock_trades_with_group` false (the
+    boolean or the word "false"). Any other unusable answer keeps the group, marked
+    `flag_unusable` so the sweep can count it. The cap applies to KEPT groups only."""
     out: list[dict] = []
     rejected: list[dict] = []
     if not isinstance(raw, list):
@@ -304,7 +306,10 @@ def _coerce_groups(raw: Any) -> tuple[list[dict], list[dict]]:
         if not key:
             continue
         evidence = str(item.get("evidence") or "").strip()[:MAX_EVIDENCE_LEN]
-        if item.get("stock_trades_with_group") is False:
+        flag = item.get("stock_trades_with_group")
+        if isinstance(flag, str) and flag.strip().lower() in ("true", "false"):
+            flag = flag.strip().lower() == "true"
+        if flag is False:
             rejected.append({"name": name or key, "canonical_key": key, "evidence": evidence})
             continue
         if key in seen or len(out) >= MAX_GROUPS_PER_ALERT:
@@ -316,6 +321,7 @@ def _coerce_groups(raw: Any) -> tuple[list[dict], list[dict]]:
             "canonical_key": key,
             "evidence": evidence,
             "judge_says_untracked": bool(untracked) if isinstance(untracked, bool) else None,
+            **({} if flag is True else {"flag_unusable": True}),
         })
     return out, rejected
 
@@ -410,7 +416,7 @@ async def extract_pending(
     async with pool.acquire() as conn:
         pending = await get_judge_named_themes_pending(conn, since, limit)
     out = {"n_pending": len(pending), "n_alerts": 0, "n_rows_written": 0, "n_failed": 0,
-           "n_named": 0, "n_rejected": 0, "input_tokens": 0, "output_tokens": 0, "est_cost_usd": 0.0,
+           "n_named": 0, "n_rejected": 0, "n_flag_unusable": 0, "input_tokens": 0, "output_tokens": 0, "est_cost_usd": 0.0,
            "commit": commit}
     if not commit or not pending:
         out["n_alerts"] = len(pending) if not commit else 0
@@ -444,8 +450,9 @@ async def extract_pending(
         out["output_tokens"] += res["output_tokens"]
         rejected = res.get("rejected") or []
         out["n_rejected"] += len(rejected)
-        dropped += [f"{ticker} {alert_date}: {g['name']} — {(g.get('evidence') or '')[:120]}"
-                    for g in rejected]
+        # The full stored sentence: this row is the only record of a drop in prod (no capture there).
+        dropped += [f"{ticker} {alert_date}: {g['name']} — {g.get('evidence') or ''}" for g in rejected]
+        out["n_flag_unusable"] += sum(bool(g.get("flag_unusable")) for g in res["groups"])
         _append_capture(capture_path, {
             "ticker": ticker, "alert_date": alert_date, "alert_id": row.get("id"),
             "model": res["model"], "input_tokens": res["input_tokens"],
@@ -473,6 +480,7 @@ async def extract_pending(
             f"{out['n_alerts']} alert(s): {out['n_named']} named a group, "
             f"{out['n_rows_written']} row(s) written, {out['n_failed']} failed "
             f"(retry next run), {out['n_rejected']} group(s) dropped as rejected by the judge, "
+            f"{out['n_flag_unusable']} kept with no usable answer, "
             f"~${out['est_cost_usd']:.4f}",
             "\n".join(dropped),
         )

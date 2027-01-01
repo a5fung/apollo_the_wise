@@ -2087,7 +2087,7 @@ def test_a_group_that_paged_only_on_the_other_events_names_is_pinned_silent_by_t
 # ════════════════════════════════════════════════════════════════════════════════════
 # 10. A group the judge names only to REJECT is not the stock's group (bug fix 2026-12-31,
 #     single-case trigger FCX: "the story does not match the active China ADR cohort" stored
-#     China ADR as FCX's group). The model says which; code drops only a literal False.
+#     China ADR as FCX's group). The model says which; code drops only an answer of false.
 
 _FCX_SENTENCE = "the story does not match the active China ADR cohort."
 
@@ -2120,10 +2120,13 @@ def test_a_group_flagged_false_is_dropped_and_returned_as_rejected(monkeypatch, 
     assert out["rejected"][0]["evidence"] == _FCX_SENTENCE
 
 
-def test_only_a_literal_false_drops_a_group(monkeypatch, no_spend_log):
-    out = _extract_with(monkeypatch, [_grp("alpha"), _grp("bravo", None), _grp("charlie", "false"),
-                                      _grp("delta", 0)])
-    assert [g["canonical_key"] for g in out["groups"]] == ["alpha", "bravo", "charlie", "delta"]
+def test_only_an_answer_of_false_drops_a_group_and_an_unusable_answer_is_marked(monkeypatch, no_spend_log):
+    """The word "false" is an answer; a missing / null / numeric one is not: kept, but counted."""
+    out = _extract_with(monkeypatch, [_grp("alpha"), _grp("bravo", None), _grp("charlie", "False "),
+                                      _grp("delta", 0), _grp("echo", "true"), _grp("foxtrot", True)])
+    assert [g["canonical_key"] for g in out["rejected"]] == ["charlie"]
+    assert {g["canonical_key"]: bool(g.get("flag_unusable")) for g in out["groups"]} == {
+        "alpha": True, "bravo": True, "delta": True, "echo": False, "foxtrot": False}
 
 
 def test_rejected_groups_never_crowd_a_real_one_out_of_the_cap(monkeypatch, no_spend_log):
@@ -2156,8 +2159,8 @@ def test_sweep_records_dropped_groups_in_the_audit_row_and_capture(monkeypatch, 
     assert keys == [jnt.NONE_KEY]
     assert audit.await_args.args[0] == "judge_named_themes_extracted"
     summary, detail = audit.await_args.args[1], audit.await_args.args[2]
-    assert "1 group(s) dropped" in summary
-    assert "FCX" in detail and "china adr" in detail and "xxxx" in detail and len(detail) < 200
+    assert "1 group(s) dropped" in summary and "0 kept with no usable answer" in summary
+    assert "FCX" in detail and "china adr" in detail and "x" * 300 in detail   # the whole sentence, not its start
     assert json.loads(cap.read_text())["rejected"][0]["canonical_key"] == "china-adr"
 
 
