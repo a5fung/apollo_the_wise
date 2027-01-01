@@ -25,6 +25,15 @@ extractor would bury the real candidates in junk. Haiku 4.5 at ~300 in / ~60 out
 alert priced the whole historical pass at ~$0.07 and the forward flow at pennies a month —
 operator-approved 2026-09-12.
 
+A GROUP NAMED ONLY TO REJECT IT IS NOT THE STOCK'S GROUP (bug fix 2026-12-31, single-case trigger
+FCX: "the story does not match the active China ADR cohort" was stored as FCX's group, paged under
+Copper Miners and offered as its new name). The tool requires `stock_trades_with_group` per group
+and the model is asked to list a rejected group with it false; `_coerce_groups` drops only a
+literal False (missing or non-boolean is kept), outside the MAX_GROUPS_PER_ALERT cap. Dropped
+groups are not stored as rows; they are counted and listed in the `judge_named_themes_extracted`
+audit row and the capture. The model decides what a rejection is: no phrase matching here. Rows
+stored before this fix are NOT filtered by code.
+
 THE SURFACE (second half, 2026-09-12 — measured first: of 45 groups over 144 alerts, 7 recurred
 across >=2 tickers and 2 were named 8-11 days BEFORE the engine had the theme; 2 more matched
 nothing we ever had). A silent list is the same trap as a fill that quietly stops — nobody reads
@@ -188,14 +197,17 @@ EXTRACT_TOOL: dict[str, Any] = {
         "buildout', 'LNG export', 'bitcoin miners', 'GLP-1'), NOT the company itself, NOT the "
         "catalyst type (an earnings beat, a contract), NOT a bare sector word unless the "
         "rationale frames it as the story the stock is moving with. Zero groups is a valid "
-        "and common answer — record nothing rather than invent a group."
+        "and common answer — record nothing rather than invent a group. A group the rationale "
+        "names only to say the stock does not belong to it is still listed, with "
+        "stock_trades_with_group false."
     ),
     "input_schema": {
         "type": "object",
         "properties": {
             "groups": {
                 "type": "array",
-                "maxItems": MAX_GROUPS_PER_ALERT,
+                # Room for rejected groups beside the kept ones; the cap on KEPT is in code.
+                "maxItems": 2 * MAX_GROUPS_PER_ALERT,
                 "items": {
                     "type": "object",
                     "properties": {
@@ -227,8 +239,20 @@ EXTRACT_TOOL: dict[str, Any] = {
                                 "theme; omit if it does not say."
                             ),
                         },
+                        "stock_trades_with_group": {
+                            "type": "boolean",
+                            "description": (
+                                "true when the rationale says this stock or its story moves with "
+                                "this group, INCLUDING when it says no tracked theme of ours "
+                                "matches it, or that the stock is not in our list but trades like "
+                                "it. false when the group is named only to say the stock or its "
+                                "story does not match it or is unrelated to it, or only as a "
+                                "contrast, in any word order (e.g. 'the AI-chip cohort is "
+                                "unrelated')."
+                            ),
+                        },
                     },
-                    "required": ["name", "canonical_key", "evidence"],
+                    "required": ["name", "canonical_key", "evidence", "stock_trades_with_group"],
                 },
             },
         },
@@ -240,7 +264,10 @@ _SYSTEM = (
     "You are a precise extractor reading a trading judge's written rationale for one stock's "
     "gap-up. Your ONLY job is to record the market GROUP(S) the rationale says the stock is "
     "moving with — the shared story several companies trade under. Quote the judge; never "
-    "infer a group the text does not name. If the text names none, return an empty list."
+    "infer a group the text does not name. If the text names none, return an empty list. "
+    "List a group the text names only to reject (the stock does not match it, it is unrelated, "
+    "or it is only a contrast) with stock_trades_with_group false instead of leaving it out. "
+    "A group the stock does trade with is true even when the text says we track no theme for it."
 )
 
 
@@ -248,8 +275,8 @@ def build_prompt(ticker: str, alert_date: Any, rationale: str) -> str:
     ad = alert_date.isoformat() if hasattr(alert_date, "isoformat") else str(alert_date)
     return (
         f"Ticker: {ticker}\nAlert date: {ad}\n\nJudge rationale:\n\"\"\"\n{rationale}\n\"\"\"\n\n"
-        "Record every group/theme/cohort this rationale names the stock as trading under. "
-        "Empty is fine."
+        "Record every group/theme/cohort this rationale names, and set stock_trades_with_group "
+        "on each. Empty is fine."
     )
 
 
@@ -261,38 +288,48 @@ def _get_client():
     return _client
 
 
-def _coerce_groups(raw: Any) -> list[dict]:
+def _coerce_groups(raw: Any) -> tuple[list[dict], list[dict]]:
+    """-> (kept, rejected). Rejected = `stock_trades_with_group` is literally False (the model's
+    own answer); missing or non-bool is kept. The cap applies to KEPT groups only."""
     out: list[dict] = []
+    rejected: list[dict] = []
     if not isinstance(raw, list):
-        return out
+        return out, rejected
     seen: set[str] = set()
-    for item in raw[:MAX_GROUPS_PER_ALERT]:
+    for item in raw:
         if not isinstance(item, dict):
             continue
         name = str(item.get("name") or "").strip()[:120]
         key = normalize_key(str(item.get("canonical_key") or "") or name)
-        if not key or key in seen:
+        if not key:
+            continue
+        evidence = str(item.get("evidence") or "").strip()[:MAX_EVIDENCE_LEN]
+        if item.get("stock_trades_with_group") is False:
+            rejected.append({"name": name or key, "canonical_key": key, "evidence": evidence})
+            continue
+        if key in seen or len(out) >= MAX_GROUPS_PER_ALERT:
             continue
         seen.add(key)
         untracked = item.get("judge_says_untracked")
         out.append({
             "name": name or key,
             "canonical_key": key,
-            "evidence": str(item.get("evidence") or "").strip()[:MAX_EVIDENCE_LEN],
+            "evidence": evidence,
             "judge_says_untracked": bool(untracked) if isinstance(untracked, bool) else None,
         })
-    return out
+    return out, rejected
 
 
 async def extract_named_themes(ticker: str, alert_date: Any, rationale: "str | None") -> "dict | None":
     """ONE Haiku call over one stored rationale. Returns
-    {"groups": [...], "input_tokens", "output_tokens", "model"} — an EMPTY groups list is the
+    {"groups": [...], "rejected": [...], "input_tokens", "output_tokens", "model"} (`rejected` =
+    groups named only to be rejected, never recorded as the stock's) — an EMPTY groups list is the
     common, valid answer (nothing named) and costs nothing when the rationale is blank.
     Returns None on ANY failure (client error, truncation, no tool block): fail-open, never
     raises, and the caller leaves the alert pending so the next night retries it."""
     text = (rationale or "").strip()
     if not text:
-        return {"groups": [], "input_tokens": 0, "output_tokens": 0, "model": None}
+        return {"groups": [], "rejected": [], "input_tokens": 0, "output_tokens": 0, "model": None}
     prompt = build_prompt(ticker, alert_date, text)
     try:
         import anthropic
@@ -325,8 +362,10 @@ async def extract_named_themes(ticker: str, alert_date: Any, rationale: "str | N
             logger.warning(f"judge_named_themes: {ticker} {alert_date} no tool_use block")
             return None
         usage = usage_tokens(resp) or {}
+        groups, rejected = _coerce_groups((block.input or {}).get("groups"))
         return {
-            "groups": _coerce_groups((block.input or {}).get("groups")),
+            "groups": groups,
+            "rejected": rejected,
             "input_tokens": int(usage.get("input_tokens") or 0),
             "output_tokens": int(usage.get("output_tokens") or 0),
             "model": JUDGE_NAMED_THEMES_MODEL,
@@ -371,7 +410,7 @@ async def extract_pending(
     async with pool.acquire() as conn:
         pending = await get_judge_named_themes_pending(conn, since, limit)
     out = {"n_pending": len(pending), "n_alerts": 0, "n_rows_written": 0, "n_failed": 0,
-           "n_named": 0, "input_tokens": 0, "output_tokens": 0, "est_cost_usd": 0.0,
+           "n_named": 0, "n_rejected": 0, "input_tokens": 0, "output_tokens": 0, "est_cost_usd": 0.0,
            "commit": commit}
     if not commit or not pending:
         out["n_alerts"] = len(pending) if not commit else 0
@@ -391,6 +430,7 @@ async def extract_pending(
         return_exceptions=True,
     )
 
+    dropped: list[str] = []
     for row, res in zip(pending, _results):
         ticker, alert_date = row["ticker"], row["alert_date"]
         out["n_alerts"] += 1
@@ -402,10 +442,14 @@ async def extract_pending(
             continue
         out["input_tokens"] += res["input_tokens"]
         out["output_tokens"] += res["output_tokens"]
+        rejected = res.get("rejected") or []
+        out["n_rejected"] += len(rejected)
+        dropped += [f"{ticker} {alert_date}: {g['name']} — {(g.get('evidence') or '')[:120]}"
+                    for g in rejected]
         _append_capture(capture_path, {
             "ticker": ticker, "alert_date": alert_date, "alert_id": row.get("id"),
             "model": res["model"], "input_tokens": res["input_tokens"],
-            "output_tokens": res["output_tokens"], "groups": res["groups"],
+            "output_tokens": res["output_tokens"], "groups": res["groups"], "rejected": rejected,
         })
         try:
             async with pool.acquire() as conn:
@@ -428,7 +472,9 @@ async def extract_pending(
             "judge_named_themes_extracted",
             f"{out['n_alerts']} alert(s): {out['n_named']} named a group, "
             f"{out['n_rows_written']} row(s) written, {out['n_failed']} failed "
-            f"(retry next run), ~${out['est_cost_usd']:.4f}",
+            f"(retry next run), {out['n_rejected']} group(s) dropped as rejected by the judge, "
+            f"~${out['est_cost_usd']:.4f}",
+            "\n".join(dropped),
         )
     return out
 
@@ -1267,12 +1313,17 @@ def format_theme_rally_alert(group: dict, decision: dict, *, group_name: str, pc
     lines += _judge_words(group, day)
     lines.append("")
     tail = "No promote button: this group is a theme we already hold."
-    if add:
-        tail += f" Tap to add {esc(', '.join(add))} to it — nothing is added until you tap."
-    if rename_to:
-        tail += " The rename is applied at the next theme run."
-    elif rename_why:
-        tail += f" No rename offered ({esc(rename_why)})."
+    if add and rename_to:
+        tail += (f" Tap to add {esc(', '.join(add))} to it, or tap Rename to rename it to "
+                 f"{esc(rename_to)} (applied at the next theme run). Nothing changes until you tap.")
+    else:
+        if add:
+            tail += f" Tap to add {esc(', '.join(add))} to it — nothing is added until you tap."
+        if rename_to:
+            tail += (f" Tap Rename to rename it to {esc(rename_to)}; it is applied at the next "
+                     "theme run. Nothing changes until you tap.")
+        elif rename_why:
+            tail += f" No rename offered ({esc(rename_why)})."
     lines.append(tail)
     return "\n".join(x for x in lines if x is not None)
 
@@ -1307,9 +1358,10 @@ def format_sub_driver_alert(group: dict, decision: dict, *, name: str, pct: dict
     lines.append(
         f"Tap below to create it as a sub-theme of {esc(theme)} ({n_seed} members"
         + ("" if SUBTHEME_PARENT_LINK else "; it may be folded back into the parent after 3 nights")
-        + "). Nothing is created until you tap.")
+        + (")." if rename_to else "). Nothing is created until you tap."))
     if rename_to:
-        lines.append(f"Or rename {esc(theme)} to {esc(rename_to)} — applied at the next theme run.")
+        lines.append(f"Or tap Rename to rename {esc(theme)} to {esc(rename_to)}; it is applied at "
+                     "the next theme run. Nothing changes until you tap.")
     elif rename_why:
         lines.append(f"No rename offered ({esc(rename_why)}).")
     return "\n".join(lines)

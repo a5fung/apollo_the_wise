@@ -1,0 +1,169 @@
+"""Labelled eval of the judge-named extractor on rejected vs own groups (bug fix 2026-12-31).
+
+Calls `judge_named_themes.extract_named_themes` as shipped, RUNS times per case in cases.jsonl.
+PAID. Refuses to spend without --go; --dry-run prints the estimate and spends nothing.
+
+    python scripts/probes/_rejected_group_1231/run_eval.py --dry-run
+    python scripts/probes/_rejected_group_1231/run_eval.py --go
+
+Every call's raw tool output goes to results_<UTC time>.jsonl beside this file, before scoring.
+The spend-log and credit-alert side effects are stubbed, so a run touches no database and pages
+nobody; cost is printed from the response usage.
+
+Labels are regexes over "name canonical_key" (lower case). Per run and per expected group:
+  wrongly dropped = an expected-kept group the model flagged false (and did not keep)
+  not listed      = an expected-kept group in neither list
+  wrongly kept    = an expected-rejected group among the kept ones
+A group matching no label is printed, not counted. Rationales marked truncated_in_source were
+cut at 600 or 1000 characters in the capture they came from.
+
+Case set (cases.jsonl): judge_rationale rows from _533c_capture.psv, taken from
+_expct_alerts.tsv where that copy is longer, plus the FCX sentence. Hand-picked and
+hand-labelled: rationales that turn down a named group (kind reject / mixed), same-sector
+turn-downs a reader could dispute (debatable, totalled apart), and stocks in their own group
+(own / own_not_listed). Rationales that name no group are left out; it is not every rationale.
+"""
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import os
+import re
+import sys
+from datetime import date, datetime, timezone
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[2]
+sys.path.insert(0, str(REPO))
+
+RUNS = 3
+TOOL_OVERHEAD_TOKENS = 600   # the API's tool-use preamble, rounded up
+TYPICAL_OUTPUT_TOKENS = 250
+
+
+def _load_env() -> None:
+    try:
+        from dotenv import load_dotenv
+        load_dotenv(REPO / ".env")
+    except Exception:
+        pass  # key may already be in the shell env
+
+
+def load_cases() -> list[dict]:
+    return [json.loads(l) for l in (HERE / "cases.jsonl").read_text(encoding="utf-8").splitlines() if l]
+
+
+def estimate(cases: list[dict]) -> str:
+    from agents.market_intelligence import judge_named_themes as jnt
+    from shared.llm_models import pricing_for
+    from shared.output_ceilings import max_tokens_for
+    fixed = len(jnt._SYSTEM) + len(json.dumps(jnt.EXTRACT_TOOL))
+    tok_in = RUNS * sum(
+        (fixed + len(jnt.build_prompt(c["ticker"], c["date"], c["rationale"]))) // 4 + TOOL_OVERHEAD_TOKENS
+        for c in cases)
+    calls = RUNS * len(cases)
+    price = pricing_for(jnt.JUDGE_NAMED_THEMES_MODEL)
+
+    def usd(tok_out: int) -> float:
+        return (tok_in * price["input"] + tok_out * price["output"]) / 1e6
+    return (f"{calls} calls ({len(cases)} cases x {RUNS}) on {jnt.JUDGE_NAMED_THEMES_MODEL} at "
+            f"${price['input']}/${price['output']} per MTok: ~{tok_in} input tokens, estimated "
+            f"${usd(calls * TYPICAL_OUTPUT_TOKENS):.4f}, ceiling "
+            f"${usd(calls * max_tokens_for('judge_named_themes')):.4f}")
+
+
+def _hits(pattern: str, groups: list[dict]) -> bool:
+    return any(re.search(pattern, f"{g['name']} {g['canonical_key']}".lower()) for g in groups)
+
+
+def score(case: dict, out: dict) -> dict:
+    kept, rejected = out["groups"], out["rejected"]
+    dropped = [p for p in case["expect_kept"] if not _hits(p, kept) and _hits(p, rejected)]
+    unlisted = [p for p in case["expect_kept"] if not _hits(p, kept) and not _hits(p, rejected)]
+    wrongly_kept = [p for p in case["expect_rejected"] if _hits(p, kept)]
+    return {"wrongly_dropped": dropped, "not_listed": unlisted, "wrongly_kept": wrongly_kept}
+
+
+async def run(cases: list[dict], path: Path) -> int:
+    from agents.market_intelligence import judge_named_themes as jnt
+    from agents.market_intelligence import llm_health, spend_tracker
+
+    async def _no_side_effect(*_a, **_k):
+        return None
+    spend_tracker.log_anthropic_call_safe = _no_side_effect
+    llm_health.maybe_alert_credit_exhausted = _no_side_effect
+
+    client = jnt._get_client()
+    raw: list = []
+
+    async def _create(**kw):
+        resp = await client.messages.create(**kw)
+        raw.append({"stop_reason": resp.stop_reason,
+                    "tool_input": [b.input for b in resp.content if getattr(b, "type", None) == "tool_use"]})
+        return resp
+    jnt._client = type("C", (), {"messages": type("M", (), {"create": staticmethod(_create)})()})()
+
+    totals = {"wrongly_dropped": 0, "not_listed": 0, "wrongly_kept": 0}
+    expected_kept = expected_rejected = debatable_kept = debatable = failed = tok_in = tok_out = 0
+    with path.open("a", encoding="utf-8") as fh:
+        for c in cases:
+            marks = []
+            for n in range(1, RUNS + 1):
+                raw.clear()
+                out = await jnt.extract_named_themes(c["ticker"], date.fromisoformat(c["date"]), c["rationale"])
+                scored = score(c, out) if out is not None else None
+                fh.write(json.dumps({"case_id": c["case_id"], "run": n, "raw": list(raw),
+                                     "result": out, "score": scored}, default=str) + "\n")
+                fh.flush()
+                if out is None:
+                    failed += 1
+                    marks.append(f"run {n}: FAILED")
+                    continue
+                tok_in += out["input_tokens"]
+                tok_out += out["output_tokens"]
+                if c["kind"] == "debatable":
+                    debatable += len(c["expect_rejected"])
+                    debatable_kept += len(scored["wrongly_kept"])
+                else:
+                    expected_kept += len(c["expect_kept"])
+                    expected_rejected += len(c["expect_rejected"])
+                    for k in totals:
+                        totals[k] += len(scored[k])
+                bad = {k: v for k, v in scored.items() if v}
+                marks.append(f"run {n}: {'ok' if not bad else bad} kept={[g['name'] for g in out['groups']]} "
+                             f"rejected={[g['name'] for g in out['rejected']]}")
+            print(f"{c['case_id']} [{c['kind']}]\n  " + "\n  ".join(marks), flush=True)
+
+    price = jnt._cost_usd(jnt.JUDGE_NAMED_THEMES_MODEL, tok_in, tok_out)
+    print(f"\nwrongly dropped {totals['wrongly_dropped']} of {expected_kept} expected-kept; "
+          f"not listed {totals['not_listed']}; wrongly kept {totals['wrongly_kept']} of "
+          f"{expected_rejected} expected-rejected; debatable cases kept {debatable_kept} of {debatable} "
+          f"(not in the counts above); failed calls {failed}; ~${price:.4f}; raw: {path}")
+    return 1 if failed else 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--dry-run", action="store_true", help="print the estimated cost; spend nothing")
+    ap.add_argument("--go", action="store_true", help="make the paid calls")
+    args = ap.parse_args()
+    _load_env()
+    cases = load_cases()
+    print(estimate(cases))
+    print("API key found: " + ("yes" if os.environ.get("ANTHROPIC_API_KEY") else "no"))
+    if args.dry_run:
+        return 0
+    if not args.go:
+        print("Refusing to spend: pass --go to make the calls.")
+        return 2
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        print("ANTHROPIC_API_KEY is not set (env or .env): nothing run.")
+        return 1
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    return asyncio.run(run(cases, HERE / f"results_{stamp}.jsonl"))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

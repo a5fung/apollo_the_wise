@@ -253,7 +253,7 @@ def test_extract_makes_no_call_on_an_empty_rationale(monkeypatch, no_spend_log):
     client = _FakeClient({"groups": []})
     monkeypatch.setattr(jnt, "_get_client", lambda: client)
     out = _run(jnt.extract_named_themes("X", _D(2026, 9, 3), "   "))
-    assert out == {"groups": [], "input_tokens": 0, "output_tokens": 0, "model": None}
+    assert out == {"groups": [], "rejected": [], "input_tokens": 0, "output_tokens": 0, "model": None}
     assert client.calls == []
 
 
@@ -2082,3 +2082,116 @@ def test_a_group_that_paged_only_on_the_other_events_names_is_pinned_silent_by_t
     audit = [e for e in events if e[0] == "audit"][-1][3]
     assert "quantum-computing-sector[2t]" in audit and "same-day split: off=" in audit
     assert "silent: matched 'Quantum Computing Pure-Plays'; nothing theme-sized" in audit
+
+
+# ════════════════════════════════════════════════════════════════════════════════════
+# 10. A group the judge names only to REJECT is not the stock's group (bug fix 2026-12-31,
+#     single-case trigger FCX: "the story does not match the active China ADR cohort" stored
+#     China ADR as FCX's group). The model says which; code drops only a literal False.
+
+_FCX_SENTENCE = "the story does not match the active China ADR cohort."
+
+
+def _grp(key, flag="absent", evidence="e"):
+    g = {"name": key.replace("-", " "), "canonical_key": key, "evidence": evidence}
+    if flag != "absent":
+        g["stock_trades_with_group"] = flag
+    return g
+
+
+def _extract_with(monkeypatch, groups):
+    monkeypatch.setattr(jnt, "_get_client", lambda: _FakeClient({"groups": groups}))
+    return _run(jnt.extract_named_themes("FCX", _D(2026, 12, 31), _FCX_SENTENCE))
+
+
+def test_the_tool_requires_the_model_to_say_whether_the_stock_trades_with_the_group():
+    item = jnt.EXTRACT_TOOL["input_schema"]["properties"]["groups"]["items"]
+    assert item["properties"]["stock_trades_with_group"]["type"] == "boolean"
+    assert "stock_trades_with_group" in item["required"]
+    assert "stock_trades_with_group" in jnt.EXTRACT_TOOL["description"]
+    assert "stock_trades_with_group" in jnt._SYSTEM
+    assert "stock_trades_with_group" in jnt.build_prompt("FCX", _D(2026, 12, 31), _FCX_SENTENCE)
+
+
+def test_a_group_flagged_false_is_dropped_and_returned_as_rejected(monkeypatch, no_spend_log):
+    out = _extract_with(monkeypatch, [_grp("china-adr", False, _FCX_SENTENCE), _grp("copper-miner", True)])
+    assert [g["canonical_key"] for g in out["groups"]] == ["copper-miner"]
+    assert [g["canonical_key"] for g in out["rejected"]] == ["china-adr"]
+    assert out["rejected"][0]["evidence"] == _FCX_SENTENCE
+
+
+def test_only_a_literal_false_drops_a_group(monkeypatch, no_spend_log):
+    out = _extract_with(monkeypatch, [_grp("alpha"), _grp("bravo", None), _grp("charlie", "false"),
+                                      _grp("delta", 0)])
+    assert [g["canonical_key"] for g in out["groups"]] == ["alpha", "bravo", "charlie", "delta"]
+
+
+def test_rejected_groups_never_crowd_a_real_one_out_of_the_cap(monkeypatch, no_spend_log):
+    rejected = [_grp(f"rejected-{i}", False) for i in range(jnt.MAX_GROUPS_PER_ALERT)]
+    kept = [_grp(f"kept-{i}", True) for i in range(jnt.MAX_GROUPS_PER_ALERT + 1)]
+    out = _extract_with(monkeypatch, rejected + kept)
+    assert [g["canonical_key"] for g in out["groups"]] == [g["canonical_key"] for g in kept[:-1]]
+    assert len(out["rejected"]) == len(rejected)
+    schema = jnt.EXTRACT_TOOL["input_schema"]["properties"]["groups"]
+    assert schema["maxItems"] >= 2 * jnt.MAX_GROUPS_PER_ALERT
+
+
+def test_sweep_records_dropped_groups_in_the_audit_row_and_capture(monkeypatch, tmp_path, no_spend_log):
+    """All dropped = the sentinel path (never re-billed), and the drop is visible."""
+    pool, conn = make_mock_pool()
+    conn.fetch = AsyncMock(return_value=_pending(("FCX", 3, _FCX_SENTENCE)))
+    conn.execute = AsyncMock()
+    monkeypatch.setattr(jnt, "get_pool", AsyncMock(return_value=pool))
+    audit = AsyncMock()
+    monkeypatch.setattr(jnt, "log_audit_event", audit)
+    monkeypatch.setattr(jnt, "_get_client", lambda: _FakeClient(
+        {"groups": [_grp("china-adr", False, "x" * 300)]}))
+    cap = tmp_path / "c.jsonl"
+
+    out = _run(jnt.extract_pending(limit=10, capture_path=cap))
+
+    assert out["n_rejected"] == 1 and out["n_named"] == 0 and out["n_rows_written"] == 1
+    keys = [c.args[5] for c in conn.execute.call_args_list
+            if c.args and c.args[0] is dbmod.JUDGE_NAMED_THEME_INSERT_SQL]
+    assert keys == [jnt.NONE_KEY]
+    assert audit.await_args.args[0] == "judge_named_themes_extracted"
+    summary, detail = audit.await_args.args[1], audit.await_args.args[2]
+    assert "1 group(s) dropped" in summary
+    assert "FCX" in detail and "china adr" in detail and "xxxx" in detail and len(detail) < 200
+    assert json.loads(cap.read_text())["rejected"][0]["canonical_key"] == "china-adr"
+
+
+def _rally_page(add=(), rename_to=None):
+    group = {"tickers": ["FCX"], "mentions": [(_D(2026, 12, 31), "FCX")], "evidence": []}
+    decision = {"theme": "Copper Miners", "participation": {"n_moved": 1, "n_priced": 1, "n_members": 1},
+                "sets": {"D": _D(2026, 12, 31), "S": {"FCX"}, "W": [], "X": [], "N": {"FCX"}, "G": {"FCX"}}}
+    return jnt.format_theme_rally_alert(group, decision, group_name="metals complex", pct={},
+                                        members=["FCX"], where={}, add=list(add), rename_to=rename_to)
+
+
+def test_rally_page_says_the_rename_happens_only_on_his_tap():
+    text = _rally_page(rename_to="Base Metals Complex")
+    assert ("Tap Rename to rename it to Base Metals Complex; it is applied at the next theme run. "
+            "Nothing changes until you tap.") in text
+    assert "The rename is applied at the next theme run." not in text
+
+
+def test_rally_page_with_add_and_rename_says_nothing_changes_once():
+    text = _rally_page(add=["HBM"], rename_to="Base Metals Complex")
+    tail = text.splitlines()[-1]
+    assert ("Tap to add HBM to it, or tap Rename to rename it to Base Metals Complex "
+            "(applied at the next theme run). Nothing changes until you tap.") in tail
+    assert tail.lower().count("until you tap") == 1
+    # the add-only page is unchanged
+    assert "Tap to add HBM to it — nothing is added until you tap." in _rally_page(add=["HBM"])
+
+
+def test_new_driver_page_says_the_rename_happens_only_on_his_tap():
+    group = {"tickers": ["FCX"], "mentions": [(_D(2026, 12, 31), "FCX")], "evidence": []}
+    decision = {"theme": "Copper Miners", "participation": {"n_moved": 1, "n_priced": 4, "n_members": 4},
+                "sets": {"D": _D(2026, 12, 31), "S": {"FCX"}, "W": [], "X": [], "N": {"FCX"}, "G": {"FCX"}}}
+    text = jnt.format_sub_driver_alert(group, decision, name="copper tariffs", pct={}, members=["FCX"],
+                                       n_seed=3, promote_min=3, rename_to="Copper Tariff Plays")
+    assert ("Or tap Rename to rename Copper Miners to Copper Tariff Plays; it is applied at the next "
+            "theme run. Nothing changes until you tap.") in text
+    assert text.count("until you tap") == 1
