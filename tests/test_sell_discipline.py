@@ -490,8 +490,7 @@ async def test_mgmt_judge_appends_section_when_no_positions(monkeypatch):
         "agents.market_intelligence.sell_discipline.build_sell_discipline_sections",
         AsyncMock(return_value=("📼 SECTION", "")))
     text = await mj.run_position_mgmt_judge(send=False)
-    assert "no open positions" in text
-    assert text.endswith("📼 SECTION")                                    # unified surface, one message
+    assert text == "📼 SECTION"                # an empty book adds no line of its own (2027-01-01)
 
 
 @pytest.mark.asyncio
@@ -507,8 +506,7 @@ async def test_mgmt_judge_section_failure_is_loud_not_blocking(monkeypatch):
     audit = AsyncMock()
     monkeypatch.setattr("agents.market_intelligence.db.log_audit_event", audit)
     text = await mj.run_position_mgmt_judge(send=False)
-    assert "no open positions" in text                                    # the judge digest survives
-    assert "surface failed" in text                                       # and says so
+    assert "surface failed" in text                                       # the text still says so
     assert any("sell_discipline_surface_error" in c.args[0]
                for c in audit.await_args_list)                            # audited, never swallowed
 
@@ -698,8 +696,13 @@ def test_paper_digest_is_its_own_paper_tagged_message():
 
 
 @pytest.mark.asyncio
-async def test_mgmt_judge_sends_paper_as_a_second_message(monkeypatch):
-    from agents.market_intelligence import mgmt_judge as mj
+@pytest.mark.parametrize("digest_to_come", [True, False])
+async def test_mgmt_judge_sends_paper_as_its_own_message(monkeypatch, digest_to_come):
+    """The live text goes into the 16:55 close message, or is sent when that has gone. The paper
+    text is a separate paper-chat message either way."""
+    from agents.market_intelligence import close_digest, mgmt_judge as mj
+    close_digest.clear()
+    monkeypatch.setattr(close_digest, "still_to_come", lambda: digest_to_come)
     monkeypatch.setattr("agents.market_intelligence.db.get_open_live_trades",
                         AsyncMock(return_value=[]))
     monkeypatch.setattr("agents.market_intelligence.collector.et_today",
@@ -713,5 +716,10 @@ async def test_mgmt_judge_sends_paper_as_a_second_message(monkeypatch):
     text = await mj.run_position_mgmt_judge(send=True)
     assert "📄 PAPER" not in text
     bodies = [c.args[0] for c in sent.await_args_list]
-    assert len(bodies) == 2 and "LIVE" in bodies[0]
-    assert is_paper_message(bodies[1])               # routed to the paper chat by the sender
+    assert is_paper_message(bodies[-1])              # routed to the paper chat by the sender
+    buffered = close_digest._buffer.get("POSITIONS", [])
+    close_digest.clear()
+    if digest_to_come:
+        assert len(bodies) == 1 and buffered == ["📼 LIVE"]
+    else:
+        assert len(bodies) == 2 and "LIVE" in bodies[0] and buffered == []

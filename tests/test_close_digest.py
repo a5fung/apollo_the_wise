@@ -3,7 +3,7 @@
 Pins the contribution-buffer contract in close_digest.py:
   1. contribute + flush renders the mock's shape (docs/analysis/
      479_telegram_noise_proposal_2026-07-17.md §2): ONE monospace ``` block,
-     sections ordered BOOK/EP/9M/JUDGE/SIGNALS (extras after), EMPTY sections
+     sections ordered by SECTION_ORDER (extras after), EMPTY sections
      OMITTED, markdown decoration stripped inside the fence, one
      market_close_digest_sent audit row listing the included sections.
   2. Empty buffer → nothing sent, no audit row.

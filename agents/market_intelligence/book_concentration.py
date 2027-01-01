@@ -4,8 +4,8 @@ The entry path has no theme/family/correlation gate: five same-family EP HIGHs
 can fill all five slots — one bet at ~100% deployment — and the theme axis
 STEERS selection toward exactly that (docs/analysis/premortem_450_2026-07-11.md
 §R1). Stage 1 (this module) is visibility-before-authority per house
-discipline: an EOD audit row every run + a Telegram line ONLY when ≥2 open
-positions share a family. Stage 2 (the family-slot cap at entry) is
+discipline: an EOD audit row every run + a line in the 16:55 ET close message
+ONLY when ≥2 open positions share a family. Stage 2 (the family-slot cap at entry) is
 CHANGE_PROCESS + operator sign-off gated — design in
 docs/analysis/452_r1_stage2_design_2026-07-17.md; NOTHING here touches entry
 submission, sizing, safeguards, or any live trade path (THE LINE).
@@ -102,7 +102,10 @@ def format_concentration_line(res: dict) -> str:
 async def run_book_concentration_snapshot(account_mode: str = "live") -> dict | None:
     """16:18 ET job body. Reads the open book + active themes + latest equity,
     writes ONE `book_concentration_snapshot` audit row (always, so the series
-    is graphable), Telegrams ONLY when flagged (actionable-only, house rule).
+    is graphable). A flag goes into the 16:55 ET close message, which reads it back
+    from that row (`todays_flag_line`); it is sent from here only when that message
+    cannot carry it: the row did not land, or 16:55 has passed. Not on a closed day:
+    the book is the one the last session's message described.
     Read-only on trade state. RAISES on DB failure — callers must wrap (the
     scheduler job does, via notify_job_failure; review 7/17 fixed a docstring
     that promised never-raises the body didn't implement)."""
@@ -126,7 +129,7 @@ async def run_book_concentration_snapshot(account_mode: str = "live") -> dict | 
     equity = float(eq_row["equity"]) if eq_row and eq_row["equity"] else None
 
     res = compute_concentration(positions, themes, equity)
-    await log_audit_event(
+    stored = await log_audit_event(
         "book_concentration_snapshot",
         summary=(f"{account_mode} book: {res['n_open']} open, "
                  f"{len(res['flagged'])} flagged famil(ies), "
@@ -135,7 +138,8 @@ async def run_book_concentration_snapshot(account_mode: str = "live") -> dict | 
         detail=json.dumps({**res, "account_mode": account_mode,
                            "basis": "entry_price×remaining_shares (no quote fetch)"}),
     )
-    if res["flagged"]:
+    from agents.market_intelligence.close_digest import closed_today, still_to_come
+    if res["flagged"] and not closed_today() and not (stored and still_to_come()):
         from agents.market_intelligence.briefing import send_telegram_message
         from agents.market_intelligence.constants import mode_prefix
         # mode-labeled (review 7/17): the operator runs two books — a real-money
@@ -143,3 +147,17 @@ async def run_book_concentration_snapshot(account_mode: str = "live") -> dict | 
         await send_telegram_message(
             f"{mode_prefix(account_mode)}{format_concentration_line(res)}")
     return res
+
+
+async def todays_flag_line(account_mode: str = "live") -> str | None:
+    """Today's concentration line for the close message, from the 16:18 run's own audit row.
+    None when nothing was flagged. Raises when the row cannot be read."""
+    from agents.market_intelligence.constants import mode_prefix
+    from agents.market_intelligence.db import get_audit_log
+    from shared.dates import _ET, et_today
+    for row in await get_audit_log(limit=5, event_type="book_concentration_snapshot", since_hours=24):
+        res = json.loads(row["detail"])
+        if (row["created_at"].astimezone(_ET).date() == et_today()
+                and res["account_mode"] == account_mode):
+            return f"{mode_prefix(account_mode)}{format_concentration_line(res)}" if res["flagged"] else None
+    return None

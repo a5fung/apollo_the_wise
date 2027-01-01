@@ -4245,13 +4245,16 @@ async def run_theme_hierarchy_health_check(conn=None) -> dict[str, Any]:
 
     if not out["flags"]:
         return out
-    lines = ["*Theme-hierarchy health*", "```"]
+    # A flag rides the 18:00 ET brief (docs/design/alert_noise_2027-01-01.md row 2); it is its own
+    # message only when no brief will carry it. Stored in full: the audit row's summary, which the
+    # nightly line is read from, is cut at 500 characters and two flags do not fit.
+    from agents.market_intelligence import evening_lines
+    lines = [evening_lines.HIERARCHY_FLAG_TITLE, "```"]
     for f in out["flags"]:
         lines.append(_format_hierarchy_flag(f))
     lines.append("```")
     try:
-        from agents.market_intelligence.briefing import send_telegram_message
-        await send_telegram_message("\n".join(lines))
+        await evening_lines.hand_over("\n".join(lines))
     except Exception as e:
         logger.warning("theme_hierarchy_health: telegram send failed: %s", e)
         out["errors"].append(f"telegram: {e}")

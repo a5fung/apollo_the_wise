@@ -116,8 +116,6 @@ def _install_common(monkeypatch, step, exec_spy, *, captured_kwargs=None):
                         lambda *a, **k: asyncio.sleep(0, result=True))
     monkeypatch.setattr(live_tracker, "execute_full_exit",
                         lambda *a, **k: asyncio.sleep(0, result=True))
-    monkeypatch.setattr(live_tracker, "send_live_trade_summary",
-                        lambda *a, **k: asyncio.sleep(0))
     return conn
 
 

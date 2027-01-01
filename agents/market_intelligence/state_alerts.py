@@ -1,8 +1,8 @@
 """
 State-change alerts — detect meaningful changes in RS, themes, and technicals.
 
-Fires after the nightly data pull, separate from evening briefing.
-Alerts arrive ~4:30-5:00 PM ET via Telegram.
+Runs at the end of the nightly data pull (17:00 ET). Since 2027-01-01 the message goes INSIDE the
+18:00 ET evening brief when the pull ends before it, and on its own otherwise (`evening_lines.py`).
 
 #479 (operator-specified 2026-08-12): THE MESSAGE IS ABOUT THEMES. It surfaces
 only material theme changes — new themes, positive stage acceleration,
@@ -694,11 +694,12 @@ async def send_state_alerts(
     today_themes: list[dict] | None = None,
     prior_themes: list[dict] | None = None,
 ) -> None:
-    """Format + send the themes state-change message, then persist the
+    """Format the themes state-change message, hand it to the evening brief (or send it
+    on its own when no brief will carry it — `evening_lines.hand_over`), and persist the
     collapsed sections to mi_audit_log (#479: collapse ≠ delete — the audit
     rows are what "audit log deterioration" / "audit log ma breaks" /
     "show logs" surface on demand)."""
-    from agents.market_intelligence.briefing import send_telegram_message
+    from agents.market_intelligence.evening_lines import hand_over
 
     theme_changelog = theme_changelog or []
     if not alerts and not theme_changelog:
@@ -724,8 +725,8 @@ async def send_state_alerts(
         logger.info("State changes: nothing material for the message "
                     "(collapsed detail persisted to audit log)")
         return
-    await send_telegram_message(text)
-    logger.info(f"Sent state-change message ({len(alerts)} alerts, "
+    await hand_over(text)
+    logger.info(f"State-change message handed over ({len(alerts)} alerts, "
                 f"{len(theme_changelog)} changelog entries)")
 
 

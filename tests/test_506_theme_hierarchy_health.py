@@ -550,7 +550,25 @@ async def test_clean_run_is_audit_only_no_telegram(_captured_telegram, _captured
 
 
 @pytest.mark.asyncio
-async def test_orphan_spike_fires_telegram_and_audit(_captured_telegram, _captured_audit, monkeypatch):
+@pytest.mark.parametrize("brief_to_come", [True, False])
+async def test_orphan_spike_reaches_him_and_the_audit_log(
+        _captured_telegram, _captured_audit, monkeypatch, brief_to_come):
+    """2027-01-01: a flag waits for the 18:00 ET brief; it is its own message only when none is due."""
+    import agents.market_intelligence.db as db
+    from agents.market_intelligence import evening_lines
+    stored = []
+
+    async def _log(event, summary="", detail=""):
+        stored.append({"event": event, "summary": summary, "detail": detail})
+        return True
+
+    async def _read(limit=30, event_type=None, since_hours=48, event_type_like=None):
+        return [r for r in stored if r["event"] == event_type]
+
+    monkeypatch.setattr(db, "log_audit_event", _log)
+    monkeypatch.setattr(db, "get_audit_log", _read)
+    monkeypatch.setattr(evening_lines, "_sent_here", set())
+    monkeypatch.setattr(evening_lines, "brief_still_to_come", lambda: brief_to_come)
     today = date(2026, 9, 26)
     rows = _healthy_rows(today, n=15)
     # A rich, quiet history (flat 0% orphan) so the derived alert floor is tight (near 0 + margin),
@@ -568,8 +586,14 @@ async def test_orphan_spike_fires_telegram_and_audit(_captured_telegram, _captur
     summary = await run_theme_hierarchy_health_check(conn=object())
 
     assert any(f["kind"] == "orphan_growth" for f in summary["flags"])
-    assert len(_captured_telegram) == 1
-    assert "real parent link" in _captured_telegram[0]
+    if brief_to_come:
+        assert _captured_telegram == []
+        (waiting,) = await evening_lines.undelivered()
+        assert "real parent link" in waiting.text
+    else:
+        assert len(_captured_telegram) == 1
+        assert "real parent link" in _captured_telegram[0]
+        assert await evening_lines.undelivered() == []
     assert any(e[0] == "theme_hierarchy_health" and "FLAG" in e[1] for e in _captured_audit)
 
 

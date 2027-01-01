@@ -535,7 +535,7 @@ Show logs excluded → exclusion events
 | 9:35 AM–3:55 PM | 6:35 AM–12:55 PM | **Intraday entry-technique detectors** (every 5 min, shadow) — flag-break (#94), support-test (#95), MA-pullback (#96), low-vol-rest (#97), U&R undercut-and-rally (#98); roll-up via `/detectors` |
 | 4:12 PM | 1:12 PM | **Account equity snapshot** + drawdown breaker state recompute (drawdown_breaker — **ACTIVE/tiered since 2026-06-03**, enforces size-down) |
 | 4:15 PM | 1:15 PM | **Post-EOD audit** — L1 invariants + trade-side L2/L3 anomaly detection |
-| 4:45 PM | 1:45 PM | Live position update — SMA trail, partials, stop updates + daily summary |
+| 4:45 PM | 1:45 PM | Live position update — SMA trail, stop updates (the day's summary is in the 4:55 PM close message) |
 | 5:00 PM | 2:00 PM | Data pull — RS engine + regime + themes; 9M EOD sweep → sugar babies confirmed; splits ingest (Phase 0); error check |
 | 5:15 PM | 2:15 PM | Parabolic-short scan (TI1 telemetry) → anticipation/climax digest if any |
 | 5:25 PM | 2:25 PM | **Continuation flag scan** (shadow) — VCP / Qullamaggie tightening flag detector |
@@ -840,7 +840,7 @@ OAuth token recovery (if the gdrive upload itself starts failing): see [`docs/op
 - ✅ Signal outcome tracking (EP/RS forward returns, theme stage constituent returns)
 - ✅ State-change alerts (RS deterioration, theme transitions, MA breaks)
 - ✅ Composite screener (RS + theme stage + O'Neil fundamentals)
-- ✅ Chart mosaic (top RS leaders grid → Telegram + X post)
+- ✅ Chart mosaic (top RS leaders grid → X post)
 - ✅ Persistent theme exclusions (DB-layer ban, not Haiku-dependent)
 - ✅ Advisor strategy (Sonnet + Opus for hard clustering decisions)
 - ✅ Real-time trade stream (Alpaca WebSocket fills + stops)

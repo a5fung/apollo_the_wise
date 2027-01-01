@@ -71,7 +71,9 @@ convenience flag stays a transparent `verdict == 'HOLD'`, named for what it is â
 - Position read: `get_open_live_trades()`. Current price: `collector.get_snapshot_all()` /
   `mi_daily_closes`. Entry thesis: `mi_ep_alerts` join on (ticker, alert_date).
 - Job placement: a 16:00 ET `audit_wrap`'d scheduler job (`position_mgmt_judge`), classified in
-  `INTELLIGENCE_OWNED_JOB_IDS`; pattern = the EOD digest jobs.
+  `INTELLIGENCE_OWNED_JOB_IDS`; pattern = the EOD digest jobs. Since 2027-01-01 its live text goes into the
+  16:55 ET close message (section POSITIONS), its paper text stays a separate paper-chat message, and an
+  empty book says nothing.
 
 ## Part 1 (today 6/17) vs Part 2 (Thu 6/18)
 

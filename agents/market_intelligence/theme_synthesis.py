@@ -20,16 +20,18 @@ ADVISORY, augment-not-automate (Pradeep: themes emerge from price action + the
 operator's read): proposals land in mi_theme_candidates_shadow under
 source='rs_slope_synthesis' — NEVER live mi_themes — where the operator reviews
 them (/themes) AND the judge's narrative axis reads them as active_narratives
-context (get_narrative_theme_candidates). Telegram pings only when something
-was proposed; silent runs are audit-only (feedback_alert_vs_audit).
+context (get_narrative_theme_candidates). Telegram pings only when a proposed group
+is new or its members changed since he was sent it; silent runs are audit-only
+(feedback_alert_vs_audit).
 """
 from __future__ import annotations
 
 import hashlib
 import json
 import logging
-from datetime import date
+from datetime import date, datetime, timedelta
 
+from shared.dates import _ET
 from shared.llm_response import is_truncated
 from shared.output_ceilings import max_tokens_for
 from shared import llm_thinking
@@ -236,6 +238,33 @@ def format_synthesis_digest(kept: list[dict]) -> str:
     return "\n".join(lines)
 
 
+# A group he was already sent is not sent again (docs/design/alert_noise_2027-01-01.md row 2). The
+# model renames a group freely from night to night, so a group IS its members. Its old button still
+# works while the old NAME is proposed nightly, or for 7 days after it last was (agent.py resolves it
+# in a 7-day window) - so a renamed group is sent again after 6 days rather than left without one.
+SENT_EVENT = "theme_synthesis_sent"
+_RENAMED_BUTTON_DAYS = 6
+
+
+async def _not_yet_sent(kept: list[dict]) -> list[dict]:
+    """The groups whose members he has not been sent. An unreadable history sends them all."""
+    from agents.market_intelligence.db import get_audit_log
+    try:
+        rows = await get_audit_log(limit=100, event_type=SENT_EVENT, since_hours=24 * 60)
+        now = datetime.now(_ET)
+        told: dict[frozenset, list[tuple[str, bool]]] = {}
+        for r in rows:
+            recent = now - r["created_at"] < timedelta(days=_RENAMED_BUTTON_DAYS)
+            for g in json.loads(r["detail"]):
+                told.setdefault(frozenset(g["tickers"]), []).append((g["name"], recent))
+    except Exception as e:
+        logger.warning(f"theme synthesis: sent history unreadable, sending every group: {e}")
+        return kept
+    return [c for c in kept
+            if not any(recent or name == c["name"]
+                       for name, recent in told.get(frozenset(c["tickers"]), []))]
+
+
 async def run_theme_synthesis(run_date: "date | None" = None) -> dict:
     """Nightly synthesis pass. Returns a summary dict (n_candidates, n_proposed,
     n_kept, dropped). Errors audit as theme_synthesis_error; an empty proposal
@@ -382,12 +411,25 @@ async def run_theme_synthesis(run_date: "date | None" = None) -> dict:
         }),
     )
 
-    if kept:
+    fresh = await _not_yet_sent(kept) if kept else []
+    if fresh:
         from agents.market_intelligence.briefing import send_telegram_message
-        await send_telegram_message(
-            format_synthesis_digest(kept), parse_mode="HTML",
-            reply_markup=build_synthesis_keyboard(kept),
+        from agents.market_intelligence.evening_lines import sends_are_held
+        sent = await send_telegram_message(
+            format_synthesis_digest(fresh), parse_mode="HTML",
+            reply_markup=build_synthesis_keyboard(fresh),
         )
+        if sent and not sends_are_held():     # "told" only after a real send
+            await log_audit_event(
+                SENT_EVENT, f"{len(fresh)} group(s) sent, {len(kept) - len(fresh)} already sent before",
+                json.dumps([{"name": c["name"], "tickers": c["tickers"]} for c in fresh]),
+            )
+        elif not sent:
+            from core.job_audit import record_job_failure
+            await record_job_failure(
+                "theme_synthesis", "Telegram send failed",
+                consequence="new theme group(s) did NOT reach you; they are sent the next night "
+                            "they are proposed, and /themes lists them now;")
 
     return {"n_candidates": len(by_ticker), "n_proposed": len(proposed),
             "n_kept": len(kept), "dropped": dropped, "written": n_written}

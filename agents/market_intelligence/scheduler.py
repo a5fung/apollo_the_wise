@@ -49,7 +49,7 @@ from agents.market_intelligence.briefing import (
     send_ep_alert,
     send_telegram_message,
 )
-from agents.market_intelligence import close_digest
+from agents.market_intelligence import close_digest, evening_lines
 from agents.market_intelligence.constants import mode_prefix, active_account_modes, strategy_mode_prefix
 from agents.market_intelligence.backtester.tracker import (
     run_paper_trade_tracker,
@@ -190,7 +190,7 @@ INTELLIGENCE_OWNED_JOB_IDS = frozenset({
     "ecosystem_grace_sweep",     # hourly :12 — pending → live at grace-end
     "judge_named_themes_extract",  # #651 2026-09-12 — nightly Haiku extraction of the GROUP the judge named in its stored rationale (mi_ep_alerts.judge_rationale) into mi_judge_named_themes, THEN the surface: a group named on >=2 tickers that matches no theme we ever had is seeded as a SHADOW candidate (source judge_named, walled off from auto-promote) and paged ONCE with the existing one-tap promote button (~1/month); since 2026-12-03 a group that DOES match one of our themes gets the page its scenario calls for (rally inside our theme: member list with the day's % + add buttons, no promote / narrow driver: sub-theme promote) — reads the day's grader news + closes, writes one mi_judge_named_pages row per page; bounded batch, ~pennies/month; no broker calls, no grade/admission change, NEVER CREATES A THEME and never changes a member or a name — only the operator's tap does (judge_named_press)
     "theme_resilience_weekly",  # #644 2026-09-11 — Sunday weekly per-theme down-day-resilience capture for the November forward test; pure compute (get_active_themes + the already-tested get_down_day_resilience) + DB/audit, no broker calls, no grade/admission/ranking change, SILENT (no Telegram), RECORDS ONLY
-    "book_concentration",  # #452 R1 Stage 1 — correlated-book telemetry (premortem TOP risk); read-only + audit, Telegram only when flagged
+    "book_concentration",  # #452 R1 Stage 1 — correlated-book telemetry (premortem TOP risk); read-only + audit, a close-message line only when flagged
     "strength_spread_alert",  # #579 2026-09-12 — ad-hoc strength-map direction-spread crossing alert; read-only + audit, Telegram only on a genuine crossing
     "spend_alarm",  # #378 Phase 2 — daily LLM-spend alarm (budget cap + 2x-median anomaly); read-only, Telegram only on breach
     "delayed_residual",  # #489 — EOD delayed-feed residual tracker; read-only (Polygon replay + DB/audit), no broker calls
@@ -329,7 +329,8 @@ _ep_scan_active = False  # Legacy — no longer gates scanning. Kept for /status
 
 
 async def _state_alerts_step(today, theme_changelog, summary_parts: list) -> None:
-    """Nightly step 8 — the regime / theme state-change Telegrams. Extracted from
+    """Nightly step 8 — the theme state-change message, which rides the 18:00 ET brief when the
+    pull ends before it (`evening_lines.py`). Extracted from
     _nightly_data_pull (#635 F13, 2026-09-30) so the failure surface is testable.
 
     Behaviour is IDENTICAL to the inline block it replaced: a failure is swallowed
@@ -902,7 +903,7 @@ async def _nightly_data_pull():
     except Exception as e:
         logger.error(f"Missed-outcomes refresh failed: {e}")
 
-    # 8. State-change alerts (sent immediately via Telegram)
+    # 8. State-change alerts (inside the evening brief, or on their own once it has gone)
     await _state_alerts_step(_today, theme_changelog, summary_parts)
 
     # 9. ORB-extension shadow settlement — re-evaluate every still-open
@@ -1166,6 +1167,8 @@ async def _evening_briefing_job():
         import traceback
         logger.error(f"Evening briefing failed: {e}\n{traceback.format_exc()}")
         await notify_job_failure(JOB_EVENING_BRIEFING, str(e))
+    # Theme lines no brief delivered (closed day, failed send, raise) go out on their own.
+    await evening_lines.send_leftovers()
 
 
 def _ep_scan_trigger() -> OrTrigger:
@@ -1220,6 +1223,7 @@ async def _morning_briefing_job():
         import traceback
         logger.error(f"Morning briefing failed: {e}\n{traceback.format_exc()}")
         await notify_job_failure(JOB_MORNING_BRIEFING, str(e))
+    await evening_lines.send_leftovers()   # last night's theme lines, if Telegram was down all evening
 
     # Health-guard HEARTBEAT (#370 increment 4): runs HERE (the 9 AM brief), independent of the 17:30
     # audit that hosts the null-rate + job-liveness sweeps — if THAT job dies, this still fires. OWN
@@ -2004,13 +2008,14 @@ async def _partial_exit_scan_job():
 
 async def _live_position_update_job():
     """Run at 4:45 PM ET (EOD, on the close). SMA10/20 trail + stop updates for
-    live positions + daily summary.
+    live positions. The day's BOOK summary is built at 16:55 from the database
+    (`close_book.py`), not here: this job runs in the execution container.
 
     #361 (2026-06-23): partials NO LONGER run here — the Day 3-5 partial-profit
     decision was split into `_partial_exit_scan_job` (3:45 PM, market-hours) so
     the partial's stop-replace settles intraday instead of parking in
     `pending_replace` after the close. This job keeps ONLY the SMA-trail +
-    stop-update + daily-summary (which correctly run on the settled close), and
+    stop-update (which correctly run on the settled close), and
     passes skip_partial_decision=True into update_open_positions_live so the
     partial can never double-fire here.
     """
@@ -2021,11 +2026,12 @@ async def _live_position_update_job():
     try:
         from agents.market_intelligence.broker.live_tracker import (  # exec-boundary-ok: moves-with-job (W2)
             update_open_positions_live,
-            send_live_trade_summary,
         )
         results = await update_open_positions_live()
-        await send_live_trade_summary()
         logger.info(f"Live position update complete: {len(results)} positions processed")
+        # The count lands in mi_job_runs.rows_written. This handler swallows a failure, so a run row
+        # with no count is how the 16:55 close message knows the update did not complete.
+        return len(results)
     except Exception as e:
         import traceback
         logger.error(f"Live position update failed: {e}\n{traceback.format_exc()}")
@@ -3857,17 +3863,15 @@ async def _judge_delta_digest_job():
 
 
 async def _close_digest_job():
-    """16:55 ET — flush the Market Close Digest (#479 half-1, operator-ruled).
+    """16:55 ET — send the Market Close Digest (#479 half-1, operator-ruled).
 
-    Assembles the ONE post-close message from the contribution buffer the
-    16:00–16:45 folded jobs filled (intraday_signals 16:00 · eod_ep_recap
-    16:10 · 9m_pace 16:20 · judge_delta 16:25 · news_quality_drift 16:30 ·
-    live_position_update 16:45), sends it, clears the buffer, writes one
-    market_close_digest_sent audit row. Empty buffer (quiet day / holiday —
-    every contributor already gates on trading days) → nothing is sent.
-    Observability only; real-time alerts are untouched.
+    The ONE post-close message: the book and the concentration flag, read from the database, plus
+    what the 16:00–16:30 jobs buffered (intraday_signals 16:00 · position_mgmt_judge 16:02 ·
+    eod_ep_recap 16:10 · 9m_pace 16:20 · judge_delta 16:25 · news_quality_drift 16:30). Writes one
+    market_close_digest_sent audit row; a failed send pages. Observability only; real-time alerts
+    are untouched.
     """
-    return await close_digest.flush_and_send()
+    return await close_digest.build_and_send(booted_at=_boot_at)
 
 
 async def _order_status_reconcile_job(lookback_days: int = 90, run_coverage_drift: bool = True):
@@ -4089,6 +4093,8 @@ async def _theme_synthesis_job():
     validated, written to mi_theme_candidates_shadow (source='rs_slope_synthesis')
     where the operator reviews them and the judge's narrative axis reads them.
     Augment-not-automate: never writes live mi_themes."""
+    # 18:05, five minutes after the brief's slot: covers a brief the scheduler skipped altogether.
+    await evening_lines.send_leftovers()
     from shared.dates import et_today as _et_today
     run_day = _et_today()      # #672: the DATA day — pinned to the slot on a recovery re-run (was datetime.now(_ET).date())
     if not get_market_status(run_day).is_trading_day:
@@ -5566,8 +5572,8 @@ async def _spend_alarm_job():
 async def _book_concentration_job():
     """Run at 16:18 ET (after the close, after the 16:12 equity snapshot so the
     %-of-equity line is same-day). #452 R1 Stage 1 — correlated-book telemetry:
-    audit row every run, Telegram ONLY when ≥2 open live positions share an
-    ADR-0025 Stage-A family. READ-ONLY on trade state, no broker calls
+    audit row every run, a line in the 16:55 close message ONLY when ≥2 open live
+    positions share an ADR-0025 Stage-A family. READ-ONLY on trade state, no broker calls
     (THE LINE; the Stage-2 entry gate is operator-gated CHANGE_PROCESS)."""
     try:
         from agents.market_intelligence.book_concentration import (
@@ -7479,8 +7485,8 @@ def start_scheduler() -> AsyncIOScheduler:
     )
 
     # #452 R1 Stage 1 — book-concentration telemetry, 16:18 ET mon-fri (after the
-    # close + the 16:12 equity snapshot). Audit row every run; Telegram only when
-    # ≥2 open live positions share a Stage-A family. Read-only, no broker calls.
+    # close + the 16:12 equity snapshot). Audit row every run; a line in the 16:55 close
+    # message only when ≥2 open live positions share a Stage-A family. Read-only, no broker calls.
     _scheduler.add_job(
         audit_wrap(_book_concentration_job, "book_concentration"),
         CronTrigger(hour=16, minute=18, day_of_week="mon-fri", timezone="America/New_York"),
@@ -8718,11 +8724,11 @@ def start_scheduler() -> AsyncIOScheduler:
     )
 
     # Market Close Digest flush: 16:55 ET (#479 half-1, operator-ruled fold).
-    # The single post-close message — assembles every contribution buffered by
-    # the folded 16:00–16:45 jobs (see _close_digest_job) and sends ONE
-    # monospace digest. Fires after the LAST contributor (16:45
-    # live_position_update); shares the 16:55 slot with time_stop_scan
-    # (independent async jobs). Empty buffer → no message.
+    # The single post-close message — the book read from the database plus every
+    # contribution buffered by the folded 16:00–16:30 jobs (see _close_digest_job),
+    # as ONE monospace digest. Fires after the 16:45 live_position_update and
+    # checks in mi_job_runs that it finished; shares the 16:55 slot with
+    # time_stop_scan (independent async jobs).
     _scheduler.add_job(
         audit_wrap(_close_digest_job, "close_digest"),
         CronTrigger(hour=16, minute=55, day_of_week="mon-fri",
