@@ -17380,3 +17380,35 @@ reviews:
     added_on: 2026-12-18
     cross_refs: ["scripts/probes/_mom_rank_1218/PREREG.md", "task #717",
                  "~/trading_vault/sources/web/2026-12-18_stockbee_momentum_ranking.md"]
+
+  - review_id: naked_position_page_first_fire_807
+    kind: tripwire
+    title: "#807 - the unprotected-position page, held back per position, has gone out for the first time"
+    question: >-
+      Since 2027-01-01 a delivered unprotected-position page writes `naked_position_page_delivered` with each
+      position it named and its severity, and only that position at that severity or lower is held back for the
+      rest of the ET day. A quiet week never exercises it, so #807 closes without it. EXPECT on the first firing:
+      the row lists every position in the message; a second uncovered position the same day still pages; the same
+      one does not. WOULD-FAIL-IF: an `anomaly_detected` row for naked_position with real_naked entries and no
+      delivered row and no failure page, or a second position named in the 16:27 row but not paged.
+    predicate_sql: |
+      SELECT count(*) FROM mi_audit_log
+       WHERE created_at >= DATE '2027-01-02' AND event_type = 'naked_position_page_delivered'
+    threshold: 1
+    zero_verdict: "2027-01-01 WAITING — a tripwire: it fires on the first delivered page; zero means no position was found without a stop."
+    discriminates_on: []
+    earliest_review_date: 2027-01-04
+    action_when_ready: |
+      Read that day's `anomaly_detected` (naked_position) and `naked_position_page_delivered` rows side by side and
+      judge against EXPECT. Report to him in one line; any change to the safeguard itself is his.
+    can_fire:
+      predicate_runs: "Plain count on event_type + created_at; to be run with the next approved prod read."
+      nonzero_possible: "Writer: system_audit._emit_l1, after a send that returned True, in the 15:55 and 16:27 ET jobs."
+      lane_live: "Both jobs run every session day on the market service; positions are held most nights."
+      threshold_vs_observed: "Threshold 1 (a tripwire). December 2026 had one L1 breach."
+      era_scoped: "From the deploy, 2027-01-01 13:22 PT."
+      population_actionable: "Open live and paper positions."
+      instrument_trusted: "tests/test_alert_noise_card_s_0101.py covers the row's shape and the hold-back rule."
+    status: pending
+    added_on: 2027-01-01
+    cross_refs: ["task #807", "docs/design/alert_noise_2027-01-01.md"]

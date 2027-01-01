@@ -60,7 +60,10 @@ safeguard changes. Trade, stop, order-failure, coverage and EP HIGH messages are
 - Beyond the table, adds pages only: the unprotected-position alert is held back per POSITION and severity, not per book, so a notice about one
   stock no longer silences another the same day.
 - A withheld missed-job re-run never counts as "he has been told" (coiled list, parabolic, error sweep, naked check, close message).
-- Accepted limits: judge text waits in memory until 16:55, so a restart between loses it (the message says sections may be missing); a
+- OPEN, HIS TO RULE (live since 13:22 PT, never put to him in those words): judge text waits in memory until 16:55, so a restart between loses it (the message says sections may be missing); a
   revenue-gate or hedged-answer downgrade of a name he called a real EP is told by the 10:10 list, as before it never pinged; the 10:10
-  list is not re-run if the service is down across its slot; a Friday holiday has no watchlist.
-- Not exercised: `close_book.py`'s queries have not run on the real database. A failed query says so in the message and pages.
+  list is not re-run if the service is down across its slot; a Friday holiday has no watchlist; the same theme group is not proposed again
+  for 60 days (6 if renamed); the close message can be up to 5 minutes late; the unprotected-position check now reads every position, not the
+  newest ten; a missed 16:27 unprotected-position check that is re-run later stays silent, as before.
+- `close_book.py`'s queries ran read-only on prod 01-01 (`scripts/probes/_verify_0101/close_book_test.out`): all work. 182 filtered rows on
+  12-31 led to the second change, live 14:03 PT: routine reasons counted, failed orders always named.
