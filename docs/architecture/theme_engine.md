@@ -1168,6 +1168,14 @@ demoting a theme and stripping its tickers' EP bonus is the opposite of a no-op.
 
 ## Change log
 
+### 2027-01-01 — where the theme messages arrive (messaging only; no theme, grade or membership change)
+
+- The nightly state-change message and a flagged #506 hierarchy check go inside the 18:00 ET brief, or on
+  their own when no brief will carry them. The hierarchy check's own failure still pages.
+- The synthesis message names only groups whose members he has not been sent. `theme_synthesis_run` and the
+  shadow candidates are written every night as before.
+- Mechanics: `docs/architecture/market_agent_reference.md`, "One close message, one evening message".
+
 ### 2026-12-28 — a theme is no longer renamed back to a name it just absorbed; the two churn counters count tickers, not themes or weekends (BUG FIX, no toggle)
 
 - **The fault** (the engine's own prod rows, read 2026-12-28): one airline theme (AAL, ALK, DAL,

@@ -66,6 +66,7 @@ from agents.market_intelligence.ep_rubric import (
     in_near_miss_band,
     shown_score,
 )
+from agents.market_intelligence import evening_lines
 from agents.market_intelligence.theme_engine import get_today_themes
 from agents.market_intelligence.audit_events import EVENING_BRIEF_SENT, EVENING_BRIEF_SEND_FAILED
 from shared.telegram_format import md_to_html, chunk_html, to_plain
@@ -1733,6 +1734,7 @@ async def send_evening_briefing(
             eco_map=eco_map,
         )
 
+    hier_line = None
     # THEME-HIERARCHY health line (#506, operator: no operator surface ever rendered
     # `parent_theme` — the 1-of-94-for-11-days blind spot). Isolated OUTSIDE the gather above and
     # its own try/except, mirroring the strength_map pattern in this same function: a health-line
@@ -1742,8 +1744,6 @@ async def send_evening_briefing(
     try:
         from agents.market_intelligence.health_checks import get_theme_hierarchy_evening_line
         hier_line = await get_theme_hierarchy_evening_line()
-        if hier_line:
-            text = text + "\n\n" + hier_line
     except Exception as e:
         logger.warning(f"Theme-hierarchy evening line unavailable, brief continues without it: {e}")
 
@@ -1754,17 +1754,34 @@ async def send_evening_briefing(
     # messages. There was no supported way to LOOK at this brief without sending it, so the
     # workaround was inevitable and so was the accident. Inspecting is now a supported path;
     # monkey-patching a sender is not a review technique.
-    if dry_run:
-        return text
+    #
+    # The stored theme lines (evening_lines.py) are read LAST and under the lock every sender of them
+    # holds, so a line stored while this brief was being composed still makes it in, and none goes
+    # out twice. Told = marked delivered, only after a True send; on a failed send they stay stored
+    # and `_evening_briefing_job` sends them on their own. An explicit chat or a withheld recovery
+    # send is not "told", so neither carries them.
+    async with evening_lines.LOCK:
+        pending: list[evening_lines.Line] = []
+        if chat_id is None and not evening_lines.sends_are_held():
+            try:
+                pending = await evening_lines.undelivered()
+            except Exception as e:  # loud-ok: the send of leftovers after the brief reads again and pages
+                logger.error(f"Stored theme lines unreadable, brief continues without them: {e}")
+        text = evening_lines.add_to_brief(text, hier_line, pending)
+        if dry_run:
+            return text
 
-    success = await send_telegram_message(text, chat_id)
+        success = await send_telegram_message(text, chat_id)
+        if success:
+            await evening_lines.mark_delivered(pending, "evening brief")
     await _emit_evening_brief_outcome(success, today_str, len(text))
 
-    # Send RS leaders chart mosaic + theme table image + post to Twitter/X
+    # Post the RS leaders chart mosaic + theme table image to Twitter/X. The mosaic is no longer a
+    # Telegram message of its own (docs/design/alert_noise_2027-01-01.md row 2).
     mosaic_bytes = None
     try:
         from agents.market_intelligence.charts import (
-            build_chart_mosaic, send_chart_mosaic, build_theme_table_image,
+            build_chart_mosaic, build_theme_table_image,
         )
         from agents.market_intelligence.twitter import post_to_twitter, post_theme_tweet
         chart_tickers = [s["ticker"] for s in rs_leaders[:20]]
@@ -1778,17 +1795,12 @@ async def send_evening_briefing(
             if scored_themes:
                 twitter_tasks.append(post_theme_tweet(scored_themes, today_str, image_bytes=theme_img))
 
-            telegram_tasks = []
-            if mosaic_bytes:
-                telegram_tasks.append(send_chart_mosaic(chart_tickers, chat_id, mosaic_bytes=mosaic_bytes))
-
-            results = await asyncio.gather(*telegram_tasks, *twitter_tasks, return_exceptions=True)
+            results = await asyncio.gather(*twitter_tasks, return_exceptions=True)
             # Log any failures — return_exceptions=True silently swallows them otherwise
             twitter_names = ["rs_leaders_tweet"]
             if scored_themes:
                 twitter_names.append("theme_tweet")
-            task_names = ["chart_mosaic"] * len(telegram_tasks) + twitter_names
-            for name, result in zip(task_names, results):
+            for name, result in zip(twitter_names, results):
                 if isinstance(result, Exception):
                     logger.error(f"Twitter/chart task '{name}' failed: {result}")
                 elif result is False:

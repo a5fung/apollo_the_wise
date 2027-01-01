@@ -383,7 +383,8 @@ _BUILDERS_NOT_ROUTED = {
     ("agents/market_intelligence/agent.py", "_book_tag"),
     # folded into the 16:55 Market Close Digest (a composite message that starts with the digest
     # header, so it is untagged and stays in the main chat by design)
-    ("agents/market_intelligence/broker/live_tracker.py", "send_live_trade_summary"),
+    ("agents/market_intelligence/close_book.py", "render_book"),
+    ("agents/market_intelligence/book_concentration.py", "todays_flag_line"),
 }
 # A raw Bot-API POST that also builds a mode-tagged header: bypasses the sender.
 _RAW_BYPASS = {("agents/market_intelligence/broker/telegram_confirm.py", "send_trade_proposal")}

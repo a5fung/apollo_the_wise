@@ -69,7 +69,15 @@ def test_unthemed_tickers_tracked_not_flagged():
 
 
 @pytest.mark.asyncio
-async def test_snapshot_wiring_audit_always_telegram_only_when_flagged(monkeypatch):
+@pytest.mark.parametrize("digest_to_come, stored, sends", [
+    (True, True, 0),        # the 16:55 close message reads the flag back from the audit row
+    (True, False, 1),       # the row did not land: the close message could not see it
+    (False, True, 1),       # 16:55 has passed, or a closed day
+])
+async def test_snapshot_flag_goes_to_the_close_message_or_is_sent(
+        monkeypatch, digest_to_come, stored, sends):
+    from agents.market_intelligence import close_digest
+    monkeypatch.setattr(close_digest, "still_to_come", lambda: digest_to_come)
     pool, conn = make_mock_pool()
     # open book: 2 quantum names → flagged
     conn.fetch = AsyncMock(side_effect=[
@@ -78,7 +86,7 @@ async def test_snapshot_wiring_audit_always_telegram_only_when_flagged(monkeypat
     ])
     conn.fetchrow = AsyncMock(return_value={"equity": 15_000})
     monkeypatch.setattr(bc, "get_pool", AsyncMock(return_value=pool))
-    audit = AsyncMock()
+    audit = AsyncMock(return_value=stored)
     monkeypatch.setattr(bc, "log_audit_event", audit)
     from agents.market_intelligence import briefing as _brief
     tg = AsyncMock()
@@ -89,8 +97,9 @@ async def test_snapshot_wiring_audit_always_telegram_only_when_flagged(monkeypat
     assert res["flagged"] and res["flagged"][0][0] == "quantum"
     audit.assert_awaited_once()
     assert audit.await_args.args[0] == "book_concentration_snapshot"
-    tg.assert_awaited_once()
-    assert "quantum" in tg.await_args.args[0]
+    assert tg.await_count == sends
+    if sends:
+        assert "quantum" in tg.await_args.args[0]
     conn.execute.assert_not_called()   # read-only: zero writes to trade state
 
 

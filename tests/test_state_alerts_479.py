@@ -249,10 +249,14 @@ async def test_send_state_alerts_persists_suppressed_detail(monkeypatch):
     monkeypatch.setattr(_brief, "send_telegram_message", sent)
     monkeypatch.setattr(sa, "log_audit_event", logged)
 
+    from agents.market_intelligence import evening_lines
+    handed = AsyncMock()
+    monkeypatch.setattr(evening_lines, "hand_over", handed)
+
     alerts, changelog, today_themes = _full_inputs()
     await sa.send_state_alerts(alerts, changelog, today_themes, [])
 
-    assert sent.await_count == 1
+    assert handed.await_count == 1 and sent.await_count == 0   # the evening brief's text, not a send
     events = {c.args[0] for c in logged.await_args_list}
     assert {"rs_deterioration", "ma_break", "theme_composition_churn"} <= events
     # the rs row itemizes the collapsed names (this IS the on-demand surface)

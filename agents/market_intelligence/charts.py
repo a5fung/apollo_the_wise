@@ -2,7 +2,7 @@
 Chart mosaic generator for RS leaders.
 
 Fetches individual stock chart images from Finviz and stitches them
-into a grid mosaic. Sent as a Telegram photo alongside the evening briefing.
+into a grid mosaic. Posted to X by the evening briefing job; no longer a Telegram message (2027-01-01).
 """
 from __future__ import annotations
 

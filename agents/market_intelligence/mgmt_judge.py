@@ -270,8 +270,10 @@ async def run_position_mgmt_judge(send: bool = False) -> str:
     truth (feedback_scheduler_aggregators_db_sourced — no module state), current price from a live
     snapshot, fail-open per position (None verdict → audit `position_mgmt_judge_null`, no row, never
     raises). ZERO execution authority — telemetry + a digest line only. The #508 sell-discipline
-    section (reached vs kept, recorder-only) is appended to the SAME message in every branch —
-    the operator asked for ONE unified surface on the judge Telegram he already receives."""
+    section (reached vs kept, recorder-only) is appended to the SAME text in every branch —
+    the operator asked for ONE unified surface. Since 2027-01-01 the live text goes INTO the 16:55 ET
+    close message and is its own message only when that one can no longer carry it; an empty book
+    adds no line of its own. The paper text stays a separate paper-chat message."""
     from agents.market_intelligence.db import (
         get_open_live_trades, insert_position_mgmt_decision, log_audit_event)
     from agents.market_intelligence.collector import get_snapshot_all, et_today
@@ -281,7 +283,7 @@ async def run_position_mgmt_judge(send: bool = False) -> str:
     positions = await get_open_live_trades()
     snaps: dict = {}
     if not positions:
-        text = "🧭 Mgmt-judge (shadow): no open positions today."
+        text = ""
     else:
         snaps = await get_snapshot_all()
         if not snaps:
@@ -326,14 +328,15 @@ async def run_position_mgmt_judge(send: bool = False) -> str:
                     + "\n\n".join(lines))
 
     section, paper_section = await _sell_discipline_tail(positions, snaps, today)
-    if section:
-        text += "\n\n" + section
+    text = "\n\n".join(part for part in (text, section) if part)
     if send:
+        from agents.market_intelligence import close_digest
         from agents.market_intelligence.briefing import send_telegram_message
         from shared.telegram_format import md_to_html
         # #647: HTML layer — a verdict like TRAIL_TIGHTEN is one bare `_`, which 400'd the
         # legacy-Markdown send on 4 of the last 14 days. The sell-discipline fence rides <pre>.
-        await send_telegram_message(md_to_html(text), parse_mode="HTML")
+        if text and not (close_digest.still_to_come() and close_digest.contribute("POSITIONS", text)):
+            await send_telegram_message(md_to_html(text), parse_mode="HTML")
         if paper_section:
             # Its own message, paper-tagged, so the sender routes it to the paper chat.
             from agents.market_intelligence.constants import mode_prefix

@@ -85,6 +85,7 @@ async def test_the_morning_brief_is_sent_on_session_days_only(monkeypatch, today
     m = _wire_job(monkeypatch, today)
     send, log = AsyncMock(), AsyncMock()
     monkeypatch.setattr(sched, "send_morning_briefing", send)
+    monkeypatch.setattr(sched.evening_lines, "send_leftovers", AsyncMock())   # reads the database and can page
     monkeypatch.setattr(sched, "log_job_run", log)
     ok = AsyncMock(return_value={"status": "ok"})
 
@@ -104,6 +105,7 @@ async def test_the_evening_brief_is_sent_on_session_days_only(monkeypatch, today
     monkeypatch.setattr(collector, "et_today", lambda: today)
     send, log = AsyncMock(), AsyncMock()
     monkeypatch.setattr(sched, "send_evening_briefing", send)
+    monkeypatch.setattr(sched.evening_lines, "send_leftovers", AsyncMock())   # reads the database and can page
     monkeypatch.setattr(sched, "log_job_run", log)
 
     await sched._evening_briefing_job()
