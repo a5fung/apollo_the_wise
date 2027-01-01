@@ -9,8 +9,8 @@ The root cause is not the patch. It is that there was no supported way to LOOK a
 without sending it, which made a workaround inevitable and the accident with it. `dry_run=True`
 is that path.
 
-Scope: dry_run must skip EVERY outward effect, not just the Telegram — the audit row, the chart
-mosaic and the Twitter post all sit after the send in the same function, and a "render" that
+Scope: dry_run must skip EVERY outward effect, not just the Telegram — the audit row and the
+Twitter post all sit after the send in the same function, and a "render" that
 tweets is not a render.
 """
 import ast
@@ -43,14 +43,15 @@ def test_dry_run_returns_BEFORE_the_send():
 
 
 def test_dry_run_skips_EVERY_outward_effect_not_just_telegram():
-    """The audit row, chart mosaic and Twitter post all live after the send in this function.
+    """The audit row and Twitter post both live after the send in this function.
     A render that tweets is not a render."""
+    # source-pin-ok: ordering check against the guard; test_evening_lines.py drives the dry run for behaviour
     src = ast.get_source_segment(SRC, _fn("send_evening_briefing"))
     after = src[src.index("if dry_run:"):]
     body = after[:after.index("\n\n")] if "\n\n" in after else after
     assert "return text" in body, "the guard returns immediately"
     tail = src[src.index("await send_telegram_message(text, chat_id)"):]
-    for effect in ("_emit_evening_brief_outcome", "mosaic"):
+    for effect in ("_emit_evening_brief_outcome", "post_to_twitter("):
         assert effect in tail, (
             f"{effect} must sit AFTER the guard's return — if it moves above it, this test is "
             f"the thing that catches a dry run leaking a side effect")

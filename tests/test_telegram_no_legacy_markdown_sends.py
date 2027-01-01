@@ -6,7 +6,7 @@ delimiter, so a ticker, a job id or a verdict like `TRAIL_TIGHTEN` in a Markdown
 send. #647/#652/#675 moved `send_telegram_message` and its callers onto HTML — and the doc said
 "Remaining legacy surfaces: none" — while ~15 sends in `channels/telegram.py` (the slash commands,
 every drill-down button, the LLM reply path), `core/notifications.notify_owner` (every job-failure
-page), `broker/telegram_confirm` (the trade proposal), `friday_watchlist`, `charts` and
+page), `broker/telegram_confirm` (the trade proposal), `friday_watchlist` and
 `briefing.edit_telegram_message` (the hourly /hud refresh) still sent `parse_mode=Markdown`
 through their OWN clients. Nothing derived the population, so nothing noticed.
 
@@ -71,7 +71,6 @@ NAMED_SENDERS = [
     ("channels/telegram.py::TelegramChannel._handle_spend", "ptb:reply_text", {"html", "plain"}),
     ("channels/webhooks.py::_handle_tradingview_alert", "ptb:send_message", {"html", "plain"}),
     ("core/notifications.py::notify_owner", "raw:sendMessage", {"html"}),
-    ("agents/market_intelligence/charts.py::send_chart_mosaic", "raw:sendMessage", {"html"}),
     ("agents/market_intelligence/briefing.py::edit_telegram_message", "raw:editMessageText", {"dynamic"}),
     ("agents/market_intelligence/briefing.py::send_telegram_message._post", "raw:sendMessage", {"dynamic"}),
     ("agents/market_intelligence/broker/telegram_confirm.py::send_trade_proposal._post", "raw:sendMessage", {"dynamic"}),

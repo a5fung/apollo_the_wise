@@ -35,7 +35,8 @@ group", and the model answered no for a stock's OWN story whenever the text adde
 cohort for it (two paid runs; `scripts/probes/_rejected_group_1231/RUN1_2027-01-01.md`, RUN2).
 Dropped groups are not stored as rows; the `judge_named_themes_extracted` audit row lists each with
 its full sentence (the nightly job writes no capture file). A wrong drop is undone by inserting
-the group's row by hand from that audit line (an alert with any row is never read again). The model decides what a rejection is: no phrase matching here. Rows
+the group's row by hand from that audit line (an alert with any row is never read again). The model decides what a rejection is. The one phrase rule, `_NOT_A_GROUP`,
+drops an answer that names the absence of a group ("No active theme match"). Rows
 stored before this fix are NOT filtered by code.
 
 THE SURFACE (second half, 2026-09-12 — measured first: of 45 groups over 144 alerts, 7 recurred

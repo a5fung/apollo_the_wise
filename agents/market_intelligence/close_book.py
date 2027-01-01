@@ -228,11 +228,11 @@ def render_book(data: dict, bars: dict, today: date, session_close: datetime) ->
 
     # Only when paper traded today or holds something - never for its dormant history alone.
     pap = data.get("paper") if primary == "live" else None
-    if pap and (pap["entries"] or pap["closes"] or pap["skipped"] or pap["open"]):
+    act = [f"{len(pap[k])} {word}" for k, word in
+           (("entries", "entered"), ("skipped", "filtered"), ("closes", "closed"), ("open", "open"))
+           if pap and pap[k]]
+    if act:
         seg = [s for s in (_equity(pap, today), _record(pap["stats"])) if s]
-        act = [f"{len(pap[k])} {word}" for k, word in
-               (("entries", "entered"), ("skipped", "filtered"), ("closes", "closed"), ("open", "open"))
-               if pap[k]]
         lines.append("\n— 📄 *Paper (shadow book):* " + (" · ".join(seg) or "—")
                      + f"  ·  today: {', '.join(act)}")
     return "\n".join(lines)

@@ -70,6 +70,7 @@ from agents.market_intelligence import evening_lines
 from agents.market_intelligence.theme_engine import get_today_themes
 from agents.market_intelligence.audit_events import EVENING_BRIEF_SENT, EVENING_BRIEF_SEND_FAILED
 from shared.telegram_format import md_to_html, chunk_html, to_plain
+from shared.telegram_hold import withholding
 
 logger = logging.getLogger(__name__)
 
@@ -1747,7 +1748,7 @@ async def send_evening_briefing(
     except Exception as e:
         logger.warning(f"Theme-hierarchy evening line unavailable, brief continues without it: {e}")
 
-    # dry_run: COMPOSE ONLY — no Telegram, no audit row, no chart mosaic, no Twitter post.
+    # dry_run: COMPOSE ONLY — no Telegram, no audit row, no Twitter post.
     # Added 2026-08-04 after I rendered this brief for review by monkey-patching
     # `send_telegram_message` on the module, the patch did not take, and the operator received a
     # SECOND evening brief at 19:45 — a duplicate message, on the day spent removing duplicate
@@ -1762,7 +1763,7 @@ async def send_evening_briefing(
     # send is not "told", so neither carries them.
     async with evening_lines.LOCK:
         pending: list[evening_lines.Line] = []
-        if chat_id is None and not evening_lines.sends_are_held():
+        if chat_id is None and not withholding():
             try:
                 pending = await evening_lines.undelivered()
             except Exception as e:  # loud-ok: the send of leftovers after the brief reads again and pages
@@ -1776,22 +1777,16 @@ async def send_evening_briefing(
             await evening_lines.mark_delivered(pending, "evening brief")
     await _emit_evening_brief_outcome(success, today_str, len(text))
 
-    # Post the RS leaders chart mosaic + theme table image to Twitter/X. The mosaic is no longer a
-    # Telegram message of its own (docs/design/alert_noise_2027-01-01.md row 2).
-    mosaic_bytes = None
+    # Post the RS leaders thread + theme table image to Twitter/X.
     try:
-        from agents.market_intelligence.charts import (
-            build_chart_mosaic, build_theme_table_image,
-        )
+        from agents.market_intelligence.charts import build_theme_table_image
         from agents.market_intelligence.twitter import post_to_twitter, post_theme_tweet
-        chart_tickers = [s["ticker"] for s in rs_leaders[:20]]
 
         # Build theme table image (pass theme_rs_data for constituent ticker RS)
         theme_img = build_theme_table_image(scored_themes, today_str, theme_rs_data=theme_rs_data) if scored_themes else None
 
-        if chart_tickers:
-            mosaic_bytes, _url = await build_chart_mosaic(chart_tickers)
-            twitter_tasks = [post_to_twitter(rs_leaders, regime, today_str, mosaic_bytes=mosaic_bytes)]
+        if rs_leaders:
+            twitter_tasks = [post_to_twitter(rs_leaders, regime, today_str)]
             if scored_themes:
                 twitter_tasks.append(post_theme_tweet(scored_themes, today_str, image_bytes=theme_img))
 
@@ -1808,7 +1803,7 @@ async def send_evening_briefing(
                 else:
                     logger.info(f"Twitter/chart task '{name}' OK")
     except Exception as e:
-        logger.warning(f"Chart mosaic / Twitter failed (non-critical): {e}")
+        logger.warning(f"Twitter post failed (non-critical): {e}")
 
     return text
 

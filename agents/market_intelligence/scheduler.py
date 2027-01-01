@@ -50,6 +50,10 @@ from agents.market_intelligence.briefing import (
     send_telegram_message,
 )
 from agents.market_intelligence import close_digest, evening_lines
+from agents.market_intelligence.audit_events import (
+    CATALYST_EARNINGS_REVENUE_WEAK_DOWNGRADE, CATALYST_EXTRACTION_FAILED_GRADE_KEPT,
+    CATALYST_PPLX_HEDGE_DOWNGRADE, CATALYST_PROSE_MISMATCH_DOWNGRADE, EXTRACTION_ERROR,
+)
 from agents.market_intelligence.constants import mode_prefix, active_account_modes, strategy_mode_prefix
 from agents.market_intelligence.backtester.tracker import (
     run_paper_trade_tracker,
@@ -1860,7 +1864,7 @@ async def _premarket_gap_risk_job():
 
 async def _time_stop_scan_job():
     """Run at 4:55 PM ET (Mon-Fri). Identify 9M Day 2 meanderers eligible
-    for operator-confirm time-stop and Telegram-alert them.
+    for operator-confirm time-stop and record each in mi_audit_log (no Telegram).
 
     Discriminator (#91, 2026-05-23):
       - signal_type = '9m_day2' (narrow scope; MAGNA53 has different
@@ -1882,9 +1886,7 @@ async def _time_stop_scan_job():
     candidates: list[dict] = []
     async with pool.acquire() as conn:
         rows = await conn.fetch("""
-            SELECT id, ticker, alert_date, filled_at::date AS filled_d,
-                   entry_price, stop_price, remaining_shares,
-                   highest_price_seen, lowest_price_seen,
+            SELECT ticker, entry_price, highest_price_seen, lowest_price_seen,
                    -- Compute trading-days-since-fill explicitly (hold_days
                    -- is calendar days, weekends inflate it).
                    (SELECT COUNT(*)::int FROM generate_series(
@@ -1907,12 +1909,8 @@ async def _time_stop_scan_job():
             # Discriminator gate: >=5 trading days AND high excursion <+3%
             if trading_days >= 5 and high_excur_pct < 3.0:
                 candidates.append({
-                    "id": r["id"],
                     "ticker": r["ticker"],
                     "trading_days": trading_days,
-                    "entry": entry,
-                    "stop": float(r["stop_price"]) if r["stop_price"] else None,
-                    "shares": float(r["remaining_shares"]) if r["remaining_shares"] else 0,
                     "high_excur_pct": high_excur_pct,
                     "low_excur_pct": (
                         (float(r["lowest_price_seen"]) - entry) / entry * 100.0
@@ -1926,8 +1924,8 @@ async def _time_stop_scan_job():
 
     # Same-day audit dedup pattern (#85/#89 shape) — log time_stop_candidate
     # once per (ticker, ET date). Re-runs of the EOD scan don't inflate the
-    # audit count and don't re-Telegram the same set.
-    new_candidates: list[dict] = []
+    # audit count.
+    recorded = 0
     async with pool.acquire() as conn:
         for c in candidates:
             prior = await conn.fetchrow("""
@@ -1950,14 +1948,14 @@ async def _time_stop_scan_job():
                     f"trading_days={c['trading_days']} "
                     f"high_excur={c['high_excur_pct']:+.2f}%"
                 )
-                new_candidates.append(c)
+                recorded += 1
 
     # No Telegram (alert noise row 7, 2027-01-01): the 9M day-2 entry is retired. The
     # `time_stop_candidate` row above is the record; `/timestop` still works.
-    if new_candidates:
-        logger.info(f"time_stop_scan: {len(new_candidates)} candidate(s) recorded")
+    if recorded:
+        logger.info(f"time_stop_scan: {recorded} candidate(s) recorded")
 
-    return len(new_candidates)
+    return recorded
 
 
 _PARTIAL_EXIT_SCAN_LEAD = timedelta(minutes=15)
@@ -3639,23 +3637,7 @@ async def _undercut_rally_scan_job():
 # Imported lazily at the call sites below to avoid pulling briefing at module load.
 
 
-_PROSE_DOWNGRADE_EVENT = "catalyst_prose_mismatch_downgrade"
-_HEDGE_DOWNGRADE_EVENT = "catalyst_pplx_hedge_downgrade"
-# Two rows for a failed extraction: it raised, or the extractor returned its failure and the grade was
-# kept (the 2026-08-06 outage shape, the common one).
-_EXTRACTION_FAILED_EVENTS = ("extraction_error", "catalyst_extraction_failed_grade_kept")
-
-
-def _audit_ticker(row) -> str:
-    """The ticker of a downgrade / extraction audit row: its detail JSON when there is one (the hedge
-    row's summary has no colon), else the summary's `TICKER:` prefix."""
-    try:
-        t = (json.loads(row["detail"] or "{}") or {}).get("ticker")
-        if t:
-            return str(t)
-    except (ValueError, TypeError, AttributeError):
-        pass
-    return (row["summary"] or "").split(":", 1)[0].strip()
+_EXTRACTION_FAILED_EVENTS = (EXTRACTION_ERROR, CATALYST_EXTRACTION_FAILED_GRADE_KEPT)
 
 
 async def _catalyst_downgrade_digest_job():
@@ -3679,12 +3661,10 @@ async def _catalyst_downgrade_digest_job():
     Audit log retains per-ticker rows for `/rubric TICKER` drilldown.
     """
     from agents.market_intelligence.collector import _ET
-    from agents.market_intelligence.audit_events import (
-        CATALYST_EARNINGS_REVENUE_WEAK_DOWNGRADE,
-    )
     from agents.market_intelligence.briefing import (
         _md_escape, _humanize_downgrade_reason,
     )
+    from agents.market_intelligence.health_checks import _grading_row_ticker
     now_et = datetime.now(_ET)
     pool = await get_pool()
     async with pool.acquire() as conn:
@@ -3697,8 +3677,8 @@ async def _catalyst_downgrade_digest_job():
             ORDER BY created_at ASC
             """,
             now_et.date(),
-            [CATALYST_EARNINGS_REVENUE_WEAK_DOWNGRADE, _PROSE_DOWNGRADE_EVENT,
-             _HEDGE_DOWNGRADE_EVENT, *_EXTRACTION_FAILED_EVENTS],
+            [CATALYST_EARNINGS_REVENUE_WEAK_DOWNGRADE, CATALYST_PROSE_MISMATCH_DOWNGRADE,
+             CATALYST_PPLX_HEDGE_DOWNGRADE, *_EXTRACTION_FAILED_EVENTS],
         )
         # #321 self-verify: today's LIVE YoY-recoveries (a wrongly-downgraded name rescued by the
         # prior-year comparable). Surfaced here so the operator SEES the fix firing, not infers from silence.
@@ -3717,8 +3697,10 @@ async def _catalyst_downgrade_digest_job():
         downgrades: dict[tuple[str, str], object] = {}
         failed_extractions: list[str] = []
         for r in rows:
-            event = r.get("event_type") or CATALYST_EARNINGS_REVENUE_WEAK_DOWNGRADE
-            t = _audit_ticker(r)
+            event = r["event_type"]
+            t = _grading_row_ticker(r["detail"], r["summary"])
+            if t == "?":          # its marker for "no ticker"; the digest shows none
+                t = ""
             if event in _EXTRACTION_FAILED_EVENTS:
                 if t not in failed_extractions:
                     failed_extractions.append(t)
@@ -3735,7 +3717,7 @@ async def _catalyst_downgrade_digest_job():
         # The prose and hedge rows are written BEFORE the final grade resolve, which can reverse them:
         # read the acting grade off today's scan rows (latest wins) so the line does not claim a cut
         # that did not stick.
-        recheck = [t for (ev, t) in downgrades if ev in (_PROSE_DOWNGRADE_EVENT, _HEDGE_DOWNGRADE_EVENT)]
+        recheck = [t for (ev, t) in downgrades if ev in (CATALYST_PROSE_MISMATCH_DOWNGRADE, CATALYST_PPLX_HEDGE_DOWNGRADE)]
         acting_grades = {}
         if recheck:
             for g in await conn.fetch(
@@ -3763,12 +3745,12 @@ async def _catalyst_downgrade_digest_job():
         judge_promoted = bool(jr and jr["grade_engine_authority"] == "judge"
                               and jr["score_tier"] == "HIGH")
         inner = summary.split("(earnings catalyst, ", 1)
-        if event == _PROSE_DOWNGRADE_EVENT:
+        if event == CATALYST_PROSE_MISMATCH_DOWNGRADE:
             line = f"• {_md_escape(ticker)}: strong → routine — the news text says nothing fresh"
             acting = acting_grades.get(ticker)
             if acting and acting != "routine":
                 line += f" _(reversed: company event found, grade is {_md_escape(acting)})_"
-        elif event == _HEDGE_DOWNGRADE_EVENT:
+        elif event == CATALYST_PPLX_HEDGE_DOWNGRADE:
             line = f"• {_md_escape(summary.replace(ticker, ticker + ':', 1))} — the news search was unsure"
             acting = acting_grades.get(ticker)
             if acting and not summary.endswith(f"→ {acting}"):
@@ -8269,7 +8251,7 @@ def start_scheduler() -> AsyncIOScheduler:
     # Time-stop candidate scan: 4:55 PM ET — after live_position_update
     # (4:45) + shadow_orb_exit (4:50), before data_pull (5:00). Identifies
     # 9M Day 2 meanderers eligible for operator-confirm time-stop. Pure
-    # observability + Telegram alert; operator confirms via /timestop
+    # observability (audit rows, no Telegram); operator confirms via /timestop
     # TICKER which submits TimeInForce.OPG sell for next-open fill.
     # #91 ship 2026-05-23.
     _scheduler.add_job(

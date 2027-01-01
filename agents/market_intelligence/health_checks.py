@@ -4106,8 +4106,23 @@ async def run_theme_hierarchy_health_check(conn=None) -> dict[str, Any]:
     if conn is None:
         pool = await get_pool()
         async with pool.acquire() as acquired:
-            return await run_theme_hierarchy_health_check(acquired)
+            out, message = await _measure_theme_hierarchy(acquired)
+    else:
+        out, message = await _measure_theme_hierarchy(conn)
+    if message is None:
+        return out
+    # Handed over here so that a connection this function acquired is already back in the pool.
+    from agents.market_intelligence import evening_lines
+    try:
+        await evening_lines.hand_over(message)
+    except Exception as e:
+        logger.warning("theme_hierarchy_health: telegram send failed: %s", e)
+        out["errors"].append(f"telegram: {e}")
+    return out
 
+
+async def _measure_theme_hierarchy(conn) -> tuple[dict[str, Any], str | None]:
+    """Measure, evaluate and audit on `conn`. Returns (result, the flagged message or None)."""
     today_d = et_today()
     out: dict[str, Any] = {"today": today_d.isoformat(), "skipped": None,
                            "metrics": {}, "flags": [], "errors": []}
@@ -4121,14 +4136,14 @@ async def run_theme_hierarchy_health_check(conn=None) -> dict[str, Any]:
         logger.error("theme_hierarchy_health: window query failed: %s", e, exc_info=True)
         out["errors"].append(f"window query: {e}")
         await _hier_report_failure(conn, out, f"window query failed: {e}")
-        return out
+        return out, None
 
     snapshot = _hier_active_snapshot(rows, today_d)
     if len(snapshot) < _HIER_MIN_LIVE_THEMES:
         out["skipped"] = f"only {len(snapshot)} live themes (need {_HIER_MIN_LIVE_THEMES})"
         await log_audit_event("theme_hierarchy_health", f"skipped: {out['skipped']}",
                               json.dumps(out, default=str), conn=conn)
-        return out
+        return out, None
 
     # eco_map failure is a GRACEFUL DEGRADE, not a run failure: metrics 1-2 (orphan rate,
     # lost-parent-link) don't need it at all (`containment_parent` reads no ecosystem data).
@@ -4241,10 +4256,10 @@ async def run_theme_hierarchy_health_check(conn=None) -> dict[str, Any]:
         logger.error("theme_hierarchy_health: internal failure: %s", e, exc_info=True)
         out["errors"].append(f"internal: {e}")
         await _hier_report_failure(conn, out, str(e))
-        return out
+        return out, None
 
     if not out["flags"]:
-        return out
+        return out, None
     # A flag rides the 18:00 ET brief (docs/design/alert_noise_2027-01-01.md row 2); it is its own
     # message only when no brief will carry it. Stored in full: the audit row's summary, which the
     # nightly line is read from, is cut at 500 characters and two flags do not fit.
@@ -4253,12 +4268,7 @@ async def run_theme_hierarchy_health_check(conn=None) -> dict[str, Any]:
     for f in out["flags"]:
         lines.append(_format_hierarchy_flag(f))
     lines.append("```")
-    try:
-        await evening_lines.hand_over("\n".join(lines))
-    except Exception as e:
-        logger.warning("theme_hierarchy_health: telegram send failed: %s", e)
-        out["errors"].append(f"telegram: {e}")
-    return out
+    return out, "\n".join(lines)
 
 
 async def get_theme_hierarchy_evening_line() -> str | None:
@@ -4733,7 +4743,7 @@ def _grading_row_ticker(detail: str | None, summary: str | None) -> str:
         t = (json.loads(detail or "{}") or {}).get("ticker")
         if t:
             return str(t)
-    except (ValueError, TypeError):
+    except (ValueError, TypeError, AttributeError):
         pass
     return (summary or "").split(":", 1)[0].strip() or "?"
 
