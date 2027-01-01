@@ -2370,7 +2370,8 @@ def _fmt_transition(t: dict) -> str:
 _DIGEST_ROSTER_SHOWN = 8       # standing COILED names printed; the rest are a "…N more" line
 
 
-def digest_sections(by_stage: dict[str, list[dict]], transitions: list[dict]) -> dict:
+def digest_sections(by_stage: dict[str, list[dict]], transitions: list[dict],
+                    told: Optional[dict] = None) -> dict:
     """PURE. What the digest LISTS, by section — the ONE place that decides it, so the message
     (`build_flag_digest`) and its send record (`_record_digest_sent`) cannot drift apart.
 
@@ -2378,17 +2379,29 @@ def digest_sections(by_stage: dict[str, list[dict]], transitions: list[dict]) ->
     COILED rows that are not announced under NEW TODAY the same night (a name is not listed twice);
     `roster_shown` / `roster_hidden` = the first `_DIGEST_ROSTER_SHOWN` standing names by tightest range
     (the printed roster) and the rest (the "…N more" line); `dropped_out` = the INVALIDATED count.
+
+    `told` (2027-01-01 alert noise, row 4) = the names an earlier DELIVERED digest already listed, by
+    section (`coiled` / `triggered`): they are left out, so `triggered` and `standing` hold new names
+    only and `unchanged` counts the rest.
     """
+    told = told or {}
+    told_coiled = set(told.get("coiled") or [])
+    told_triggered = set(told.get("triggered") or [])
     new_coiled = {t["ticker"] for t in transitions if t["stage"] == "COILED"}
-    standing = [r for r in by_stage.get("COILED", []) if r["ticker"] not in new_coiled]
+    coiled = [r for r in by_stage.get("COILED", []) if r["ticker"] not in new_coiled]
+    standing = [r for r in coiled if r["ticker"] not in told_coiled]
+    triggered = [r for r in by_stage.get("TRIGGERED", []) if r["ticker"] not in told_triggered]
+    unchanged = (len(coiled) - len(standing)
+                 + len(by_stage.get("TRIGGERED", [])) - len(triggered))
     ranked = sorted(standing, key=lambda x: x.get("range_contraction_ratio") or 1)
     return {
         "new_today": transitions,
-        "triggered": sorted(by_stage.get("TRIGGERED", []), key=lambda x: x.get("runup_pct") or 0, reverse=True),
+        "triggered": sorted(triggered, key=lambda x: x.get("runup_pct") or 0, reverse=True),
         "standing": standing,
         "roster_shown": ranked[:_DIGEST_ROSTER_SHOWN],
         "roster_hidden": ranked[_DIGEST_ROSTER_SHOWN:],
         "dropped_out": len(by_stage.get("INVALIDATED", [])),
+        "unchanged": unchanged,
     }
 
 
@@ -2421,7 +2434,7 @@ def build_flag_digest(
         f"🚩 {tf.b(f'HTF Scanner — {date_str}')}",
         tf.i(
             f"{universe_total} tickers scanned · {len(watch)} watch · {len(tightening)} tightening · "
-            f"{len(coiled)} coiled · {len(triggered)} triggered"
+            f"{len(coiled)} coiled · {len(by_stage.get('TRIGGERED', []))} triggered"
         ),
     ]
 
@@ -2459,6 +2472,10 @@ def build_flag_digest(
         # the NEW TODAY legend never reaches it (or is absent altogether): explain it here, once.
         if not legend_has_short and any(is_short_base(r.get("base_age")) for r in shown):
             lines.append(tf.i(_short_base_legend()))
+
+    if sections.get("unchanged"):
+        lines.append("")
+        lines.append(f"+{sections['unchanged']} listed before, not repeated ({tf.code('/htf')})")
 
     # #479 (2026-07-17): the DROPPED-OUT roster (18 names on 7/17) was pure
     # scan-churn noise — a ticker leaving the watchlist isn't actionable. Keep
@@ -2527,7 +2544,57 @@ _DIGEST_SENT_EVENT = "flag_digest_sent"
 _DIGEST_SENT_ERROR_EVENT = "flag_digest_sent_error"
 
 
-def _digest_record(sections: dict, scan_date, outcome: str) -> tuple[str, str]:
+# ── "Told" state (alert noise row 4) — which names an earlier DELIVERED message already listed. Read from
+# the last row that was SENT (a "not delivered" row never counts), or from a later `*_told_pruned` row, which
+# only ever REMOVES names (one that left the list on a night with nothing to send), so it returns as new.
+_DIGEST_TOLD_PRUNED_EVENT = "flag_digest_told_pruned"
+
+
+async def read_told(sent_event: str, pruned_event: str) -> Optional[dict]:
+    """The names already listed, by section. `{}` when nothing was ever sent; None when the read FAILED
+    (the caller then sends everything, as before this change). Also used by `parabolic_digest`."""
+    try:
+        from agents.market_intelligence.db import get_pool
+        pool = await get_pool()
+        async with pool.acquire() as conn:
+            row = await conn.fetchrow(
+                "SELECT detail FROM mi_audit_log "
+                "WHERE (event_type = $1 AND summary LIKE '%(sent)') OR event_type = $2 "
+                "ORDER BY created_at DESC, id DESC LIMIT 1",
+                sent_event, pruned_event,
+            )
+        if row is None:
+            return {}
+        detail = json.loads(row["detail"])
+        if "told" in detail:
+            return detail["told"]
+        # A row written before this change: what it printed.
+        return {k: detail.get(k) or [] for k in ("coiled", "triggered")}
+    except Exception as e:
+        logger.warning(f"{sent_event}: already-listed read failed ({e}) — sending the full list")
+        return None
+
+
+def told_after(previous: dict, current: dict, shown: dict) -> dict:
+    """PURE. Per section: names told before and still there, plus the names this message lists."""
+    return {k: sorted((set(previous.get(k) or []) & set(current[k])) | set(shown.get(k) or []))
+            for k in current}
+
+
+async def prune_told(previous: Optional[dict], current: dict, pruned_event: str, label: str) -> None:
+    """On a night with nothing to send: drop names that left the list. Writes only when some did."""
+    if not previous:
+        return
+    kept = told_after(previous, current, {})
+    if all(set(kept[k]) == set(previous.get(k) or []) for k in current):
+        return
+    from agents.market_intelligence import db
+    await db.log_audit_event(pruned_event, f"{label} already-listed names pruned (nothing sent)",
+                             json.dumps({"told": kept}))
+
+
+def _digest_record(sections: dict, scan_date, outcome: str,
+                   told: Optional[dict] = None) -> tuple[str, str]:
     """PURE. (summary, detail-JSON) for the send record: the tickers each section LISTED, taken from the
     same `digest_sections` the message was built from, plus which of the standing COILED names the
     8-name roster did not print (`coiled_not_shown`) — truncation must be visible, or "did we tell him
@@ -2541,11 +2608,13 @@ def _digest_record(sections: dict, scan_date, outcome: str) -> tuple[str, str]:
         "coiled": [r["ticker"] for r in sections["roster_shown"]],
         "coiled_not_shown": [r["ticker"] for r in sections["roster_hidden"]],
         "dropped_out": sections["dropped_out"],
+        **({"told": told} if told is not None else {}),
     })
     return f"flag digest {d} ({outcome})", detail
 
 
-async def _record_digest_sent(sections: dict, scan_date, outcome: str) -> None:
+async def _record_digest_sent(sections: dict, scan_date, outcome: str,
+                              told: Optional[dict] = None) -> None:
     """Write the send record. NEVER raises: the digest has already reached (or failed to reach) the
     operator, and a broken record must not break the scan.
 
@@ -2556,7 +2625,7 @@ async def _record_digest_sent(sections: dict, scan_date, outcome: str) -> None:
     the nightly `%error%` sweep lists it."""
     from agents.market_intelligence import db
     try:
-        summary, detail = _digest_record(sections, scan_date, outcome)
+        summary, detail = _digest_record(sections, scan_date, outcome, told)
         await db.log_audit_event(_DIGEST_SENT_EVENT, summary, detail)
     except Exception as e:
         logger.exception(f"flag digest send record failed: {e}")
@@ -2576,8 +2645,9 @@ async def send_flag_digest(
     yesterday_map: Optional[dict[str, str]] = None,
 ) -> None:
     """The daily HTF digest — NEW TODAY (stage transitions, #598) + TRIGGERED + COILED + a
-    dropped-out count. Suppressed entirely on quiet days (no triggered, no coiled, no new
-    transition).
+    dropped-out count. TRIGGERED and COILED list only names no delivered digest has listed since
+    they joined (alert noise row 4); suppressed entirely when there is no new transition and no
+    such name.
 
     The transitions live at the TOP of this digest rather than in a message of their own because
     this digest already reaches the operator at 17:25 ET from the same run: a second message a
@@ -2615,14 +2685,22 @@ async def send_flag_digest(
             detail=str(e)[:500],
         )
 
-    sections = digest_sections(by_stage, transitions)
+    told = await read_told(_DIGEST_SENT_EVENT, _DIGEST_TOLD_PRUNED_EVENT)
+    current = {
+        "coiled": [r["ticker"] for r in by_stage.get("COILED", [])],
+        "triggered": [r["ticker"] for r in by_stage.get("TRIGGERED", [])],
+    }
+    sections = digest_sections(by_stage, transitions, told)
     msg = build_flag_digest(by_stage, scan_date, transitions, sections)
     if msg is None:
-        logger.info("flag_scan: zero triggered/coiled/new-transition — digest suppressed")
+        await prune_told(told, current, _DIGEST_TOLD_PRUNED_EVENT, "flag digest")
+        logger.info("flag_scan: no new triggered/coiled name or transition — digest suppressed")
         return
 
+    from shared.telegram_hold import withholding
     ok = await send_telegram_message(msg, parse_mode="HTML")
-    outcome = "sent" if ok else "not delivered"
+    # A missed-job re-run withholds its messages (the send still returns True): not delivered, so not told.
+    outcome = "sent" if ok and not withholding() else "not delivered"
     # The send record is written OUTSIDE the transition try/except above (and in a `finally`): a broken
     # transition step must not lose the record that a digest went out. One row per send, delivered or
     # not; a suppressed day (msg is None, returned above) sent nothing and writes nothing.
@@ -2630,7 +2708,16 @@ async def send_flag_digest(
         if transitions:
             await _record_transitions(transitions, scan_date, outcome)
     finally:
-        await _record_digest_sent(sections, scan_date, outcome)
+        shown = {
+            "coiled": [r["ticker"] for r in sections["roster_shown"]]
+                      + [t["ticker"] for t in sections["new_today"] if t["stage"] == "COILED"],
+            "triggered": [r["ticker"] for r in sections["triggered"]],
+        }
+        await _record_digest_sent(sections, scan_date, outcome,
+                                  told_after(told or {}, current, shown))
+    if ok is False:
+        from core.notifications import notify_job_failure
+        await notify_job_failure("flag_continuation_scan", "the coiled-setup list was NOT delivered")
 
 
 # ────────────────────────────────────────────────────────────────────────

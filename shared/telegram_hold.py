@@ -50,6 +50,12 @@ def send_late_enabled() -> bool:
     return env_flag_on(SEND_LATE_ENV)
 
 
+def withholding() -> bool:
+    """True while this task's sends are being HELD. The sender still sees a 200, so a caller that records
+    "he has been told" must ask: a held message was not delivered."""
+    return recovery_pin() is not None and not send_late_enabled()
+
+
 def drain_held(job_id: str | None = None) -> list:
     """Remove and return held sends — all of them, or only one job's."""
     global _HELD

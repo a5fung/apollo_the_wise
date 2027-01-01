@@ -196,8 +196,16 @@ def world(monkeypatch):
     async def _fetch(sql, event_type, keys):      # the transition dedupe lookup
         return [{"summary": s} for (ev, s, _d) in w.audit if ev == event_type and s in keys]
 
+    async def _fetchrow(sql, sent_event, pruned_event):     # the already-listed read
+        for ev, s, d in reversed(w.audit):
+            if (ev == sent_event and s.endswith("(sent)")) or ev == pruned_event:
+                return {"detail": d}
+        return None
+
     conn.fetch = AsyncMock(side_effect=_fetch)
+    conn.fetchrow = AsyncMock(side_effect=_fetchrow)
     monkeypatch.setattr(briefing, "send_telegram_message", _send)
+    monkeypatch.setattr("core.notifications.notify_job_failure", AsyncMock())   # a failed send pages
     monkeypatch.setattr(db, "log_audit_event", _audit)
     monkeypatch.setattr(db, "get_pool", AsyncMock(return_value=pool))
     return w
@@ -289,13 +297,13 @@ async def test_a_broken_transition_step_does_not_lose_the_send_record(world, mon
 
 
 @pytest.mark.asyncio
-async def test_a_rerun_of_the_same_scan_is_a_second_row_not_a_dedupe(world):
-    """A #672 recovery re-run sends a second message; the record says so (the summary carries the SCAN
-    date, the audit row its own timestamp) instead of silently eating it."""
+async def test_a_rerun_of_the_same_scan_has_nothing_new_to_send(world):
+    """Since 2027-01-01 (alert noise row 4) a name is listed once, so a #672 recovery re-run of a
+    delivered scan sends no second message and writes no second send row."""
     board = _board(_row("OLD1", "COILED", rr=0.5, vr=0.5))
     await fd.send_flag_digest(board, D1, yesterday_map={"OLD1": "COILED"})
     await fd.send_flag_digest(board, D1, yesterday_map={"OLD1": "COILED"})
-    assert len(world.sent) == 2 and len(_digest_rows(world)) == 2
+    assert len(world.sent) == 1 and len(_digest_rows(world)) == 1
 
 
 @pytest.mark.asyncio

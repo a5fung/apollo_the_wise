@@ -14,7 +14,7 @@ import asyncio
 import functools
 import json
 import logging
-from datetime import datetime, time as _dt_time, timedelta
+from datetime import date, datetime, time as _dt_time, timedelta
 from zoneinfo import ZoneInfo
 from shared.env_flags import env_is_true
 
@@ -1245,6 +1245,44 @@ async def _morning_briefing_job():
         await notify_job_failure("evening_verify_heartbeat", str(e))
 
 
+async def _stood_down_closed_day(job_id: str, day: date | None = None) -> bool:
+    """True on a day the NYSE is closed (alert noise row 6): the job does nothing and leaves one
+    audit row, so a stand-down is provable. `day` = the job's own trade date when it has one.
+    Pinned to the slot's day on a recovery re-run."""
+    from shared.dates import et_today
+    status = get_market_status(day or et_today())   # fails OPEN to 'trading day'
+    if status.is_trading_day:
+        return False
+    logger.info(f"{job_id}: standing down - {status.reason}")
+    await log_audit_event("job_stood_down_closed_day", f"{job_id}: {status.reason}")
+    return True
+
+
+def _is_first_session_of_month(day: date) -> bool:
+    # The weekday test is ours: get_market_status fails open for a weekend too, which would make every
+    # weekday "not the first" in a month that starts on one, and the sweep would be skipped unsaid.
+    earlier = [d for n in range(1, day.day) if (d := day.replace(day=n)).weekday() < 5]
+    return get_market_status(day).is_trading_day and not any(
+        get_market_status(d).is_trading_day for d in earlier)
+
+
+async def _monthly_backward_check_sweep_job():
+    """18:00 ET on the FIRST SESSION of the month (alert noise row 6: a 1st that is a holiday or a
+    weekend moves to the next session). The cron fires on the weekdays of days 1-7."""
+    from shared.dates import et_today
+    if not _is_first_session_of_month(et_today()):
+        return
+    from agents.market_intelligence.quarterly_review import quarterly_backward_check_sweep_job
+    await quarterly_backward_check_sweep_job()
+
+
+async def _news_quality_drift_check_job():
+    if await _stood_down_closed_day("news_quality_drift_check"):
+        return
+    from agents.market_intelligence.news_source_quality import run_quality_check
+    await run_quality_check()
+
+
 async def _ep_scan_job():
     """Run every 5 minutes 7:00–9:55 AM ET, EXCEPT 09:00 (the morning brief runs this scan itself
     at 09:00 — see `_ep_scan_trigger`). Scan for EP gaps; HIGH alerts sent immediately.
@@ -1312,7 +1350,16 @@ async def _ep_scan_job():
 
         for ep in eps:
             if ep.get("score_tier") == "HIGH" and ep["ticker"] not in already_alerted:
-                await send_ep_alert(ep)
+                # A HIGH that arrives after the ORB window says so inside its own alert (alert noise
+                # row 5). The account is resolved first for the note's LIVE / PAPER tag.
+                note_delivered = False
+                if market_open and not within_orb_window:
+                    note_mode = await _magna53_account_mode()
+                    note_delivered = await send_ep_alert(ep, order_note=(
+                        f"{strategy_mode_prefix(note_mode)}⏰ *ORB window closed, no order* "
+                        f"({now_et.strftime('%H:%M')} ET)"))  # recovery-clock-ok: wall-clock TIME-OF-DAY label of this tick, as on the skip line below
+                else:
+                    await send_ep_alert(ep)
                 already_alerted.add(ep["ticker"])
                 logger.info(f"Sent HIGH EP alert: {ep['ticker']}")
                 try:
@@ -1385,10 +1432,11 @@ async def _ep_scan_job():
                         await log_audit_event("orb_out_of_window", f"{ep['ticker']} — {skip_msg}")
                     except Exception as _audit_err:
                         logger.warning("orb_out_of_window audit row NOT written for %s: %s", ep['ticker'], _audit_err)
-                    await send_telegram_message(
-                        f"{strategy_mode_prefix(ep_mode)}⏰ *{ep['ticker']}* HIGH EP arrived {now_et.strftime('%H:%M')} ET — "  # recovery-clock-ok: a wall-clock TIME-OF-DAY label — when the tick actually happened, which is about NOW by definition. Leave it unpinned. What keeps a stale re-run off the ORB path is the FRESHNESS rule, not this: classify_slot calls sessions_opened_between and marks a slot unrecoverable once any session has opened since it, so a 09:00 slot dies at 09:30 and the only live recovery window is roughly [09:00, 09:30) — where the slot and the real clock both satisfy `hour==9 and minute<45` anyway (ORB_QUIET 09:25-10:05 is belt-and-braces). Pinning would make the text claim a time the scan never ran at, and would drop the safe default if that freshness rule ever loosened. (#672, corrected 2026-09-20.)
-                        f"ORB window closed, no order"
-                    )
+                    if note_delivered is not True:   # the alert did not land: say it on its own
+                        await send_telegram_message(
+                            f"{strategy_mode_prefix(ep_mode)}⏰ *{ep['ticker']}* HIGH EP arrived {now_et.strftime('%H:%M')} ET — "  # recovery-clock-ok: a wall-clock TIME-OF-DAY label — when the tick actually happened, which is about NOW by definition. Leave it unpinned. What keeps a stale re-run off the ORB path is the FRESHNESS rule, not this: classify_slot calls sessions_opened_between and marks a slot unrecoverable once any session has opened since it, so a 09:00 slot dies at 09:30 and the only live recovery window is roughly [09:00, 09:30) — where the slot and the real clock both satisfy `hour==9 and minute<45` anyway (ORB_QUIET 09:25-10:05 is belt-and-braces). Pinning would make the text claim a time the scan never ran at, and would drop the safe default if that freshness rule ever loosened. (#672, corrected 2026-09-20.)
+                            f"ORB window closed, no order"
+                        )
                     logger.info(f"EP {ep['ticker']}: outside ORB window ({now_et.strftime('%H:%M')} ET) — alert sent, no order")  # recovery-clock-ok: a wall-clock TIME-OF-DAY label — when the tick actually happened, which is about NOW by definition. Leave it unpinned. What keeps a stale re-run off the ORB path is the FRESHNESS rule, not this: classify_slot calls sessions_opened_between and marks a slot unrecoverable once any session has opened since it, so a 09:00 slot dies at 09:30 and the only live recovery window is roughly [09:00, 09:30) — where the slot and the real clock both satisfy `hour==9 and minute<45` anyway (ORB_QUIET 09:25-10:05 is belt-and-braces). Pinning would make the text claim a time the scan never ran at, and would drop the safe default if that freshness rule ever loosened. (#672, corrected 2026-09-20.)
 
         # ORB entry is EXECUTION-owned (#256 W2): route through the facade so
@@ -1869,41 +1917,10 @@ async def _time_stop_scan_job():
                 )
                 new_candidates.append(c)
 
-    # Telegram alert (one consolidated message). Even if all candidates
-    # were already audit-deduped today (e.g. job re-fires), do not spam
-    # the Telegram channel. send_telegram_message imported at module
-    # level (line 39-43) per preflight [5d/5] import-shadowing rule.
+    # No Telegram (alert noise row 7, 2027-01-01): the 9M day-2 entry is retired. The
+    # `time_stop_candidate` row above is the record; `/timestop` still works.
     if new_candidates:
-        lines = [
-            f"⏱️ *Time-Stop Candidates — 9M Day 2 meanderers ({len(new_candidates)})*",
-            "_Held ≥5 trading days, peak excursion <+3% — failed to confirm continuation._",
-            "",
-        ]
-        for c in new_candidates:
-            stop_dist_pct = (
-                (c['stop'] - c['entry']) / c['entry'] * 100.0
-                if c['stop'] else None
-            )
-            notional = c['shares'] * c['entry']
-            lines.append(
-                f"• `{c['ticker']}` day {c['trading_days']} · "
-                f"entry ${c['entry']:.2f} · peak {c['high_excur_pct']:+.1f}%"
-            )
-            if c['low_excur_pct'] is not None:
-                lines.append(
-                    f"   trough {c['low_excur_pct']:+.1f}% · "
-                    f"sized ${notional:,.0f}"
-                    + (f" · stop {stop_dist_pct:+.1f}% away" if stop_dist_pct else "")
-                )
-            lines.append(f"   `/timestop {c['ticker']}` to exit at market on open")
-            lines.append("")
-        lines.append(
-            "_Operator-only: /timestop submits TimeInForce.OPG to Alpaca; "
-            "fills at next regular-session open. Submission window: "
-            "7 PM ET prior day → 9:25 AM ET next day._"
-        )
-        await send_telegram_message("\n".join(lines))
-        logger.info(f"time_stop_scan: alerted on {len(new_candidates)} candidates")
+        logger.info(f"time_stop_scan: {len(new_candidates)} candidate(s) recorded")
 
     return len(new_candidates)
 
@@ -3423,9 +3440,13 @@ async def _parabolic_scan_job():
     from agents.market_intelligence.collector import et_today
     trade_date = et_today()
     by_stage: dict = {}
+    # Closed day: no new bars, so the scan and its message stand down. The shadow leg below still runs -
+    # its one audit row per night is how a dead shadow is told apart from a quiet one.
+    closed = await _stood_down_closed_day(JOB_PARABOLIC_SCAN, trade_date)
     try:
-        from agents.market_intelligence.parabolic_detector import run_parabolic_scan
-        by_stage = await run_parabolic_scan(trade_date)
+        if not closed:
+            from agents.market_intelligence.parabolic_detector import run_parabolic_scan
+            by_stage = await run_parabolic_scan(trade_date)
     except Exception as e:
         logger.error(f"Parabolic scan failed: {e}", exc_info=True)
         await notify_job_failure(JOB_PARABOLIC_SCAN, str(e))
@@ -3441,8 +3462,9 @@ async def _parabolic_scan_job():
         logger.error(f"Parabolic short shadow failed: {e}", exc_info=True)
         await notify_job_failure("parabolic_short_shadow", str(e))
     try:
-        from agents.market_intelligence.parabolic_detector import send_parabolic_digest
-        await send_parabolic_digest(by_stage, shadow=shadow)
+        if not closed:
+            from agents.market_intelligence.parabolic_digest import send_new_parabolic_names
+            await send_new_parabolic_names(by_stage, shadow=shadow)
     except Exception as e:
         logger.error(f"Parabolic digest failed: {e}", exc_info=True)
         await notify_job_failure(JOB_PARABOLIC_SCAN, str(e))
@@ -3580,12 +3602,34 @@ async def _undercut_rally_scan_job():
 # Imported lazily at the call sites below to avoid pulling briefing at module load.
 
 
+_PROSE_DOWNGRADE_EVENT = "catalyst_prose_mismatch_downgrade"
+_HEDGE_DOWNGRADE_EVENT = "catalyst_pplx_hedge_downgrade"
+# Two rows for a failed extraction: it raised, or the extractor returned its failure and the grade was
+# kept (the 2026-08-06 outage shape, the common one).
+_EXTRACTION_FAILED_EVENTS = ("extraction_error", "catalyst_extraction_failed_grade_kept")
+
+
+def _audit_ticker(row) -> str:
+    """The ticker of a downgrade / extraction audit row: its detail JSON when there is one (the hedge
+    row's summary has no colon), else the summary's `TICKER:` prefix."""
+    try:
+        t = (json.loads(row["detail"] or "{}") or {}).get("ticker")
+        if t:
+            return str(t)
+    except (ValueError, TypeError, AttributeError):
+        pass
+    return (row["summary"] or "").split(":", 1)[0].strip()
+
+
 async def _catalyst_downgrade_digest_job():
     """Morning roll-up of catalyst-downgrade alerts (#143, 2026-05-28).
 
-    Queries mi_audit_log for today's `catalyst_earnings_revenue_weak_downgrade`
-    events and renders them into a compact digest at 10:10 ET (5 min
-    after EP scan window closes at 10:00). Empty day → no Telegram.
+    Queries mi_audit_log for today's three catalyst-downgrade events (revenue
+    gate, no-fresh-news prose, hedged search answer) and failed metric
+    extractions, and renders one digest at 10:10 ET (5 min after EP scan window
+    closes at 10:00). Empty day → no Telegram. It is the only message for these
+    (except a stock he called a real EP, pinged by the scan), so a digest that
+    cannot be sent pages.
 
     2026-05-28 ship-day bug: original implementation drained an
     in-process accumulator in ep_detector, which got reset on the
@@ -3609,14 +3653,15 @@ async def _catalyst_downgrade_digest_job():
     async with pool.acquire() as conn:
         rows = await conn.fetch(
             """
-            SELECT summary, detail, created_at
+            SELECT event_type, summary, detail, created_at
             FROM mi_audit_log
-            WHERE event_type = $2
+            WHERE event_type = ANY($2::text[])
               AND (created_at AT TIME ZONE 'America/New_York')::date = $1
             ORDER BY created_at ASC
             """,
             now_et.date(),
-            CATALYST_EARNINGS_REVENUE_WEAK_DOWNGRADE,
+            [CATALYST_EARNINGS_REVENUE_WEAK_DOWNGRADE, _PROSE_DOWNGRADE_EVENT,
+             _HEDGE_DOWNGRADE_EVENT, *_EXTRACTION_FAILED_EVENTS],
         )
         # #321 self-verify: today's LIVE YoY-recoveries (a wrongly-downgraded name rescued by the
         # prior-year comparable). Surfaced here so the operator SEES the fix firing, not infers from silence.
@@ -3631,6 +3676,17 @@ async def _catalyst_downgrade_digest_job():
         )
         if not rows and not rescued:
             return 0
+        # One line per (event, ticker): the prose and extraction rows repeat every scan tick.
+        downgrades: dict[tuple[str, str], object] = {}
+        failed_extractions: list[str] = []
+        for r in rows:
+            event = r.get("event_type") or CATALYST_EARNINGS_REVENUE_WEAK_DOWNGRADE
+            t = _audit_ticker(r)
+            if event in _EXTRACTION_FAILED_EVENTS:
+                if t not in failed_extractions:
+                    failed_extractions.append(t)
+            else:
+                downgrades.setdefault((event, t), r)
         # Defer to the load-bearing judge (#249): a catalyst the FLOOR downgraded but the JUDGE
         # promoted to an authoritative HIGH should not read as a bare downgrade contradicting the
         # HIGH alert 20 min earlier (LZB 6/17). Annotate those lines so the digest is coherent
@@ -3639,26 +3695,48 @@ async def _catalyst_downgrade_digest_job():
             "SELECT ticker, score_tier, grade_engine_authority FROM mi_ep_alerts WHERE alert_date = $1",
             now_et.date(),
         )
+        # The prose and hedge rows are written BEFORE the final grade resolve, which can reverse them:
+        # read the acting grade off today's scan rows (latest wins) so the line does not claim a cut
+        # that did not stick.
+        recheck = [t for (ev, t) in downgrades if ev in (_PROSE_DOWNGRADE_EVENT, _HEDGE_DOWNGRADE_EVENT)]
+        acting_grades = {}
+        if recheck:
+            for g in await conn.fetch(
+                "SELECT ticker, catalyst_quality FROM mi_ep_scan_log "
+                "WHERE scan_date = $1 AND ticker = ANY($2::text[]) AND catalyst_quality IS NOT NULL "
+                "ORDER BY scan_time_et ASC NULLS FIRST, id ASC",
+                now_et.date(), recheck,
+            ):
+                acting_grades[g["ticker"]] = g["catalyst_quality"]
     judge_map = {jr["ticker"]: jr for jr in judge_rows}
 
     lines = [
-        f"📉 *Catalyst downgrades — morning digest ({len(rows)})*",
+        f"📉 *Catalyst downgrades — morning digest ({len(downgrades)})*",
         "_LLM-graded narrative strong, methodology rubric disagrees._",
         "",
     ]
-    for r in rows:
+    for (event, ticker), r in downgrades.items():
         # Summary shape from ep_detector audit emit:
         #   "{TICKER}: {from_quality} → routine (earnings catalyst, {reason})"
         # Markdown-escape the dynamic content — `from_quality` (e.g.
         # `game_changer`) and the humanized reason can both contain `_`
         # which Markdown V1 parses as italic delimiters (#148).
         summary = r["summary"] or ""
-        ticker = summary.split(":", 1)[0].strip()
         jr = judge_map.get(ticker)
         judge_promoted = bool(jr and jr["grade_engine_authority"] == "judge"
                               and jr["score_tier"] == "HIGH")
         inner = summary.split("(earnings catalyst, ", 1)
-        if len(inner) == 2:
+        if event == _PROSE_DOWNGRADE_EVENT:
+            line = f"• {_md_escape(ticker)}: strong → routine — the news text says nothing fresh"
+            acting = acting_grades.get(ticker)
+            if acting and acting != "routine":
+                line += f" _(reversed: company event found, grade is {_md_escape(acting)})_"
+        elif event == _HEDGE_DOWNGRADE_EVENT:
+            line = f"• {_md_escape(summary.replace(ticker, ticker + ':', 1))} — the news search was unsure"
+            acting = acting_grades.get(ticker)
+            if acting and not summary.endswith(f"→ {acting}"):
+                line += f" _(the grade is now {_md_escape(acting)})_"
+        elif len(inner) == 2:
             head = inner[0].rstrip(" (")
             reason_raw = inner[1].rstrip(")")
             reason_human = _humanize_downgrade_reason(reason_raw)
@@ -3683,13 +3761,23 @@ async def _catalyst_downgrade_digest_job():
         _rtix = ", ".join(_md_escape(t) for t in _rescued_tickers)
         lines.append("")
         lines.append(f"🟢 *{len(_rescued_tickers)} rescued* — wrongly downgraded for a missing YoY, prior-year recovered (#321): {_rtix}")
+    if failed_extractions:
+        lines.append("")
+        # "at least once": a failure is retried every scan, and a later try may have worked
+        lines.append("⚠️ *Reading the revenue numbers failed at least once:* "
+                     + ", ".join(_md_escape(t) for t in failed_extractions))
     lines.append("")
     lines.append("_Drilldown: `/rubric TICKER` for full breakdown._")
     try:
-        await send_telegram_message("\n".join(lines))
+        delivered = await send_telegram_message("\n".join(lines))
     except Exception as e:
         logger.error(f"catalyst_downgrade_digest Telegram failed: {e}")
-    return len(rows)
+        delivered = False
+    if delivered is False:
+        names = sorted({t for (_, t) in downgrades} | set(failed_extractions))
+        await notify_job_failure(
+            "catalyst_downgrade_digest", f"digest NOT delivered: {', '.join(names)}")
+    return len(downgrades) + len(failed_extractions)
 
 
 async def _9m_pace_digest_job():
@@ -4113,6 +4201,9 @@ async def _post_nightly_audit_job():
     logger.info("Post-nightly audit starting...")
     try:
         from agents.market_intelligence.system_audit import run_post_nightly_audit
+        # Run record on a closed day (alert noise row 6): the metric anomaly checks inside this audit
+        # stand down themselves (system_audit._compute_anomaly); everything else here still runs.
+        await _stood_down_closed_day("metric_anomalies")
         result = await run_post_nightly_audit()
         logger.info(f"Post-nightly audit: {result}")
     except Exception as e:
@@ -4423,40 +4514,20 @@ async def _post_nightly_audit_job():
 
     # Data-gated-review escalation (#54 RMV-miss mitigation, Prong B). A review that's been
     # READY — or whose predicate has been ERRORING (a silently-broken locked query, the exact
-    # #54 class) — beyond the grace window gets its OWN deterministic Telegram instead of rotting
-    # in the LLM-narrated Sunday digest. DB-sourced + deduped via mi_review_escalation_state.
+    # #54 class) — beyond the grace window gets a `review_escalation` audit row. No Telegram
+    # (alert noise row 7, 2027-01-01): these are mine to run, surfaced at session open and on
+    # /datareviews. So a failure of this block must PAGE. Deduped via mi_review_escalation_state.
     try:
         from agents.market_intelligence.data_gated_reviews import escalate_overdue_reviews
-        from agents.market_intelligence.briefing import _md_escape
-        escalations = await escalate_overdue_reviews()
-        if escalations:
-            # send_telegram_message (module line 46) + log_audit_event (line 27) are module-level;
-            # a function-local re-import here shadows them (the gate-5d / 2026-05-20 UnboundLocalError
-            # anti-pattern, #295). Legacy-Markdown-safe: review_ids / blocked_by / titles are underscore-heavy and
-            # desync Telegram's parser — escape the free-text fields via the canonical _md_escape
-            # (#148; re-homed to briefing.py #121) and drop inline backticks. Ints (age/count/threshold) need no escape.
-            lines = ["⏰ *Overdue data-gated reviews* (ready/erroring past grace — mine to run or re-park; this lists what I am late on):"]
-            for esc in escalations:
-                if esc["kind"] == "ready":
-                    lines.append(
-                        f"  • {_md_escape(esc['review_id'])} READY {esc['age_days']}d "
-                        f"(count {esc.get('current_count')}≥{esc.get('threshold')}) — {_md_escape(esc.get('title'))}"
-                    )
-                else:
-                    lines.append(
-                        f"  • {_md_escape(esc['review_id'])} predicate ERRORING {esc['age_days']}d "
-                        f"(likely broken: {_md_escape(esc.get('blocked_by'))}) — {_md_escape(esc.get('title'))}"
-                    )
-            lines.append("/datareviews for the full board.")
-            await send_telegram_message("\n".join(lines))
-            for esc in escalations:
-                await log_audit_event(
-                    "review_escalation",
-                    f"{esc['review_id']} {esc['kind']} {esc['age_days']}d",
-                    detail=esc.get("title") or "",
-                )
+        for esc in await escalate_overdue_reviews():
+            await log_audit_event(
+                "review_escalation",
+                f"{esc['review_id']} {esc['kind']} {esc['age_days']}d",
+                detail=esc.get("title") or "",
+            )
     except Exception as e:
         logger.error(f"Review escalation failed: {e}", exc_info=True)
+        await notify_job_failure("review_escalation", str(e))
 
 
 async def _post_drift_check_job():
@@ -6612,8 +6683,11 @@ async def _post_validation_check_job():
             icon = "🟠"
             verdict = f"{rate_limited} rate-limited (fix working — correctly classified)"
         else:
-            icon = "✅"
-            verdict = "clean"
+            # Clean (alert noise row 7): recorded, not sent.
+            await log_audit_event(
+                "post_validation_clean",
+                f"{y_str}: clean · retries: {retries} · removals: {removals}")
+            return
 
         await send_telegram_message(
             f"{icon} *Post-validation check — {y_str}*\n"
@@ -6639,7 +6713,10 @@ async def _weekly_cleanup():
 
 
 async def _friday_watchlist_job():
-    """Friday 6:00 PM ET. Curated weekly watchlist for chart-review."""
+    """Friday 6:00 PM ET. Curated weekly watchlist for chart-review. Stands down on a closed Friday
+    (`/watchlist` still builds it on request)."""
+    if await _stood_down_closed_day("friday_watchlist"):
+        return
     from agents.market_intelligence.friday_watchlist import run_friday_watchlist
     logger.info("Friday watchlist starting...")
     try:
@@ -6648,6 +6725,8 @@ async def _friday_watchlist_job():
             "friday_watchlist",
             f"watchlist sent ({result['row_count']} tickers, delivered={result['delivered']})",
         )
+        if result["delivered"] is False:
+            await notify_job_failure("friday_watchlist", "the watchlist was built but NOT delivered")
     except Exception as e:
         logger.exception(f"Friday watchlist failed: {e}")
         await notify_job_failure("friday_watchlist", str(e))
@@ -8812,13 +8891,13 @@ def start_scheduler() -> AsyncIOScheduler:
     # telemetry digest was landing on the market-day MORNING. It reads historical
     # backward-check data (no fresh-EOD dependency), so any post-close slot works;
     # runs after the 4:05-5:30 PM EOD jobs and before the 8 PM evening briefing.
-    from agents.market_intelligence.quarterly_review import quarterly_backward_check_sweep_job
+    # 2027-01-01 (alert noise row 6): day 1 -> the first SESSION of the month.
     _scheduler.add_job(
-        audit_wrap(quarterly_backward_check_sweep_job, "monthly_backward_check_sweep"),
-        CronTrigger(day=1, hour=18, minute=0, timezone="America/New_York"),
+        audit_wrap(_monthly_backward_check_sweep_job, "monthly_backward_check_sweep"),
+        CronTrigger(day="1-7", day_of_week="mon-fri", hour=18, minute=0, timezone="America/New_York"),
         id="monthly_backward_check_sweep",
         replace_existing=True,
-        misfire_grace_time=86400,  # 24h grace — missed once isn't critical
+        misfire_grace_time=5 * 3600,  # stays inside the same ET day: the job asks "is TODAY the first session"
     )
 
     # News source quality drift check (2026-05-21 #71/#72 trigger):
@@ -8829,10 +8908,6 @@ def start_scheduler() -> AsyncIOScheduler:
     # writes daily regardless for durable telemetry.
     # Sunday weekly review also surfaces current 7d quality stats.
     # Quarterly sweep (Feb/May/Aug/Nov 1st) surfaces 90d quarter-wide view.
-    async def _news_quality_drift_check_job():
-        from agents.market_intelligence.news_source_quality import run_quality_check
-        await run_quality_check()
-
     _scheduler.add_job(
         audit_wrap(_news_quality_drift_check_job, "news_quality_drift_check"),
         CronTrigger(hour=16, minute=30, day_of_week="mon-fri",

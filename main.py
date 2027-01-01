@@ -26,7 +26,7 @@ load_dotenv()
 from channels.telegram import TelegramChannel, set_webhook_or_fail
 from channels.webhooks import app as webhook_app, configure as configure_webhooks
 from core.memory import initialize_schema
-from core.notifications import notify_startup
+from core.notifications import notify_owner, notify_startup
 from core.spend import initialize_spend_schema
 from core.orchestrator import Apollo
 from core.router import health_check_all_agents
@@ -134,6 +134,8 @@ async def lifespan(app: FastAPI):
         await notify_startup(statuses)
     except Exception as e:
         logger.warning(f"Startup notification failed: {e}")
+        # A healthy boot says nothing now, so a health check that could not run must say so.
+        await notify_owner(f"⚠️ Apollo started but the agent health check failed: {type(e).__name__}")
 
     yield  # Application is running
 

@@ -8872,7 +8872,38 @@ async def startup():
         logger.info("SERVICE_ROLE=intelligence — trade/bar streams NOT started "
                     "(execution service owns them)")
     logger.info("Market Intelligence Agent ready on port 8006")
-    asyncio.create_task(send_telegram_message("🔄 Market agent online"))
+    asyncio.create_task(_report_boot())
+
+
+# A restart loop: this many boots of one service inside an hour (alert noise row 7). The container
+# watchdog only pages a service that stays down across two 5-minute checks, so a service that boots,
+# reports healthy and dies again is invisible to it; the old boot ping was the only sign.
+_CRASH_LOOP_BOOTS = 3
+
+
+async def _report_boot() -> None:
+    """Record this boot; page once an hour while the service keeps restarting. A deploy is silent.
+    A boot that cannot be counted is announced, as every boot was before."""
+    from agents.market_intelligence.constants import SERVICE_ROLE
+    key = f"{SERVICE_ROLE} boot"
+    try:
+        if not await log_audit_event("service_boot", key):
+            raise RuntimeError("boot row not written")
+        pool = await get_pool()
+        async with pool.acquire() as conn:
+            sql = ("SELECT COUNT(*) FROM mi_audit_log WHERE event_type = $1 AND summary = $2 "
+                   "AND created_at > NOW() - INTERVAL '1 hour'")
+            boots = await conn.fetchval(sql, "service_boot", key)
+            paged = await conn.fetchval(sql, "crash_loop_paged", key)
+    except Exception as e:
+        logger.warning(f"boot report: restart count unreadable: {e}")
+        await send_telegram_message(f"🔄 Market agent online ({SERVICE_ROLE}; restart count unreadable)")
+        return
+    if boots >= _CRASH_LOOP_BOOTS and not paged:
+        if await send_telegram_message(
+                f"🚨 The {SERVICE_ROLE} service restarted {boots} times in the last hour. "
+                "If that was not deploys, it is crashing."):
+            await log_audit_event("crash_loop_paged", key)
 
 
 @app.on_event("shutdown")

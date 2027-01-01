@@ -497,7 +497,7 @@ async def test_a_stamped_post_breakout_from_with_days_still_null_is_a_broken_wri
     fake.advance(days=1)
     await _run(fake, monkeypatch)
     assert fake.events("dead_column_detected") == [("dead_column_detected", _FLAGS_KEY + "@event_live")]
-    assert len(telegram) == 1 and _FLAGS_KEY in telegram[0]
+    assert telegram == []                     # recorded, never sent (alert noise row 7, 2027-01-01)
 
 
 @pytest.mark.asyncio
