@@ -286,10 +286,17 @@ async def test_a_brief_over_the_limit_arrives_whole_in_several_parts(monkeypatch
 
 def test_the_hierarchy_flag_is_not_printed_twice(monkeypatch):
     monkeypatch.setattr(evening_lines, "et_today", lambda: DAY)
-    flag = evening_lines.Line("2027-01-05 a", evening_lines.HIERARCHY_FLAG_TITLE + "\n```\norphans up\n```")
-    nightly = "🌳 Theme hierarchy: 90 live; FLAGGED: orphans up"
-    assert evening_lines.add_to_brief("B", nightly, [flag]).count("orphans up") == 1
-    assert evening_lines.add_to_brief("B", nightly, []).count("orphans up") == 1
+    from agents.market_intelligence import health_checks as hc
+    metrics = {"n_live": 100, "n_child": 10, "n_root": 88, "n_catch_all_kind": 2, "lost_link_7d": 6,
+               "top_e_code": None, "top_pct": None}
+    flags = [{"kind": "lost_link", "n": 6, "window_days": 60, "alert_n": 3}]
+    worded = hc._format_hierarchy_flag(flags[0])
+    nightly = f"🌳 Theme hierarchy: {hc._hier_format_summary(metrics, flags)}"
+    flag = evening_lines.Line("2027-01-05 a", f"{evening_lines.HIERARCHY_FLAG_TITLE}\n```\n{worded}\n```")
+    assert nightly.count(worded) == 1                            # the real nightly line names it
+    both = evening_lines.add_to_brief("B", nightly, [flag])
+    assert both.count(worded) == 1 and "FLAGGED" not in both
+    assert evening_lines.add_to_brief("B", nightly, []).count(worded) == 1
 
 
 # ── mosaic ───────────────────────────────────────────────────────────────────

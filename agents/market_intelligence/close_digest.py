@@ -136,9 +136,11 @@ def _render(now_et: datetime) -> str:
     return f"```\n{body}\n```"
 
 
-async def _page(error, consequence: str) -> None:
+async def _page(what: str, error, consequence: str) -> None:
+    """`what` keeps the pages apart: one id pages once an hour, and an unreadable book must not
+    silence the page for a message that then could not be sent."""
     from core.job_audit import record_job_failure
-    await record_job_failure("close_digest", error, consequence=consequence)
+    await record_job_failure(f"close_digest_{what}", error, consequence=consequence)
 
 
 async def build_and_send(booted_at: "datetime | None" = None) -> int:
@@ -159,7 +161,7 @@ async def build_and_send(booted_at: "datetime | None" = None) -> int:
             except Exception as e:
                 logger.error(f"close_digest: {section} failed: {e}", exc_info=True)
                 contribute("NOTE", f"⚠️ {what.capitalize()} could not be read tonight.")
-                await _page(e, f"the close message is missing {what};")
+                await _page(section.lower(), e, f"the close message is missing {what};")
         now = _now()
         if booted_at is not None and booted_at.date() == now.date() and booted_at.time() >= _FIRST_CONTRIBUTOR:
             contribute("NOTE", f"⚠️ The app restarted at {booted_at:%H:%M} ET; anything gathered "
@@ -203,7 +205,7 @@ async def flush_and_send() -> int:
         }),
     )
     if not sent:
-        await _page("Telegram send failed",
+        await _page("send", "Telegram send failed",
                     f"tonight's close message ({', '.join(sections)}) did NOT reach you;")
     logger.info(
         f"close_digest: flushed {n_contribs} contribution(s) "

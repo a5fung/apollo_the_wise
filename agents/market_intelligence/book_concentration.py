@@ -104,8 +104,8 @@ async def run_book_concentration_snapshot(account_mode: str = "live") -> dict | 
     writes ONE `book_concentration_snapshot` audit row (always, so the series
     is graphable). A flag goes into the 16:55 ET close message, which reads it back
     from that row (`todays_flag_line`); it is sent from here only when that message
-    cannot carry it: the row did not land, or 16:55 has passed. Not on a closed day:
-    the book is the one the last session's message described.
+    cannot carry it: the row did not land, 16:55 has passed, or the market is closed
+    (that message has no book on a closed day).
     Read-only on trade state. RAISES on DB failure — callers must wrap (the
     scheduler job does, via notify_job_failure; review 7/17 fixed a docstring
     that promised never-raises the body didn't implement)."""
@@ -138,8 +138,8 @@ async def run_book_concentration_snapshot(account_mode: str = "live") -> dict | 
         detail=json.dumps({**res, "account_mode": account_mode,
                            "basis": "entry_price×remaining_shares (no quote fetch)"}),
     )
-    from agents.market_intelligence.close_digest import closed_today, still_to_come
-    if res["flagged"] and not closed_today() and not (stored and still_to_come()):
+    from agents.market_intelligence.close_digest import still_to_come
+    if res["flagged"] and not (stored and still_to_come()):
         from agents.market_intelligence.briefing import send_telegram_message
         from agents.market_intelligence.constants import mode_prefix
         # mode-labeled (review 7/17): the operator runs two books — a real-money

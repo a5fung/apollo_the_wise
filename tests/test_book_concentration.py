@@ -72,12 +72,11 @@ def test_unthemed_tickers_tracked_not_flagged():
 @pytest.mark.parametrize("digest_to_come, stored, sends", [
     (True, True, 0),        # the 16:55 close message reads the flag back from the audit row
     (True, False, 1),       # the row did not land: the close message could not see it
-    (False, True, 1),       # 16:55 has passed
+    (False, True, 1),       # 16:55 has passed, or a closed day
 ])
 async def test_snapshot_flag_goes_to_the_close_message_or_is_sent(
         monkeypatch, digest_to_come, stored, sends):
     from agents.market_intelligence import close_digest
-    monkeypatch.setattr(close_digest, "closed_today", lambda: False)
     monkeypatch.setattr(close_digest, "still_to_come", lambda: digest_to_come)
     pool, conn = make_mock_pool()
     # open book: 2 quantum names → flagged

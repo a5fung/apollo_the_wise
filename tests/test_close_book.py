@@ -208,6 +208,25 @@ async def test_a_close_message_that_cannot_be_sent_pages(close):
 
 
 @pytest.mark.asyncio
+async def test_an_unreadable_book_does_not_silence_the_page_for_a_failed_send(close, monkeypatch):
+    """Through the real pager, which pages one job id once an hour."""
+    import importlib.util
+    import core.job_audit as live
+    spec = importlib.util.spec_from_file_location("job_audit_real", live.__file__)
+    real = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(real)
+    monkeypatch.setattr("core.job_audit.record_job_failure", real.record_job_failure)
+    paged = []
+    monkeypatch.setattr(real, "notify_job_failure",
+                        AsyncMock(side_effect=lambda job, *a, **k: paged.append(job)))
+    monkeypatch.setattr(close_book, "get_pool", AsyncMock(side_effect=RuntimeError("db down")))
+    close_digest.contribute("EP", "EP recap")
+    close.up = False
+    await sched._close_digest_job()
+    assert paged == ["close_digest_book", "close_digest_send"]
+
+
+@pytest.mark.asyncio
 async def test_a_closed_day_has_no_book_and_keeps_what_was_buffered(close):
     close.open_day = False
     await sched._close_digest_job()
