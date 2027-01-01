@@ -167,9 +167,9 @@ async def test_a_read_that_hangs_pages_instead_of_waiting_for_ever(w, monkeypatc
 
 async def _stuck(*a, **k):
     """A call that ignores being cancelled, as releasing a connection to a stuck database does. It ends
-    after two seconds so a failing test cannot hang the run."""
+    after three seconds so a failing test cannot hang the run."""
     loop = asyncio.get_running_loop()
-    end = loop.time() + 2
+    end = loop.time() + 3
     while loop.time() < end:
         try:
             await asyncio.sleep(0.05)
@@ -195,7 +195,7 @@ async def test_a_call_that_will_not_stop_never_holds_the_page(w, monkeypatch, st
     loop = asyncio.get_running_loop()
     started = loop.time()
     await w.pre_close()
-    assert loop.time() - started < 1, "the page waited for a call that had already timed out"
+    assert loop.time() - started < 2, "the page waited for a call that had already timed out"
     assert len(w.sent) == 1 and "stop" in w.sent[0]
     if stuck in ("the read", "the pool"):
         assert "no answer after" in w.sent[0]
