@@ -1245,11 +1245,12 @@ async def _morning_briefing_job():
         await notify_job_failure("evening_verify_heartbeat", str(e))
 
 
-async def _stood_down_closed_day(job_id: str) -> bool:
+async def _stood_down_closed_day(job_id: str, day: date | None = None) -> bool:
     """True on a day the NYSE is closed (alert noise row 6): the job does nothing and leaves one
-    audit row, so a stand-down is provable. Pinned to the slot's day on a recovery re-run."""
+    audit row, so a stand-down is provable. `day` = the job's own trade date when it has one.
+    Pinned to the slot's day on a recovery re-run."""
     from shared.dates import et_today
-    status = get_market_status(et_today())   # fails OPEN to 'trading day'
+    status = get_market_status(day or et_today())   # fails OPEN to 'trading day'
     if status.is_trading_day:
         return False
     logger.info(f"{job_id}: standing down - {status.reason}")
@@ -1258,8 +1259,11 @@ async def _stood_down_closed_day(job_id: str) -> bool:
 
 
 def _is_first_session_of_month(day: date) -> bool:
+    # The weekday test is ours: get_market_status fails open for a weekend too, which would make every
+    # weekday "not the first" in a month that starts on one, and the sweep would be skipped unsaid.
+    earlier = [d for n in range(1, day.day) if (d := day.replace(day=n)).weekday() < 5]
     return get_market_status(day).is_trading_day and not any(
-        get_market_status(day.replace(day=n)).is_trading_day for n in range(1, day.day))
+        get_market_status(d).is_trading_day for d in earlier)
 
 
 async def _monthly_backward_check_sweep_job():
@@ -3438,7 +3442,7 @@ async def _parabolic_scan_job():
     by_stage: dict = {}
     # Closed day: no new bars, so the scan and its message stand down. The shadow leg below still runs -
     # its one audit row per night is how a dead shadow is told apart from a quiet one.
-    closed = await _stood_down_closed_day(JOB_PARABOLIC_SCAN)
+    closed = await _stood_down_closed_day(JOB_PARABOLIC_SCAN, trade_date)
     try:
         if not closed:
             from agents.market_intelligence.parabolic_detector import run_parabolic_scan
@@ -3459,8 +3463,8 @@ async def _parabolic_scan_job():
         await notify_job_failure("parabolic_short_shadow", str(e))
     try:
         if not closed:
-            from agents.market_intelligence.parabolic_detector import send_parabolic_digest
-            await send_parabolic_digest(by_stage, shadow=shadow)
+            from agents.market_intelligence.parabolic_digest import send_new_parabolic_names
+            await send_new_parabolic_names(by_stage, shadow=shadow)
     except Exception as e:
         logger.error(f"Parabolic digest failed: {e}", exc_info=True)
         await notify_job_failure(JOB_PARABOLIC_SCAN, str(e))
@@ -3600,7 +3604,9 @@ async def _undercut_rally_scan_job():
 
 _PROSE_DOWNGRADE_EVENT = "catalyst_prose_mismatch_downgrade"
 _HEDGE_DOWNGRADE_EVENT = "catalyst_pplx_hedge_downgrade"
-_EXTRACTION_FAILED_EVENT = "extraction_error"
+# Two rows for a failed extraction: it raised, or the extractor returned its failure and the grade was
+# kept (the 2026-08-06 outage shape, the common one).
+_EXTRACTION_FAILED_EVENTS = ("extraction_error", "catalyst_extraction_failed_grade_kept")
 
 
 def _audit_ticker(row) -> str:
@@ -3655,7 +3661,7 @@ async def _catalyst_downgrade_digest_job():
             """,
             now_et.date(),
             [CATALYST_EARNINGS_REVENUE_WEAK_DOWNGRADE, _PROSE_DOWNGRADE_EVENT,
-             _HEDGE_DOWNGRADE_EVENT, _EXTRACTION_FAILED_EVENT],
+             _HEDGE_DOWNGRADE_EVENT, *_EXTRACTION_FAILED_EVENTS],
         )
         # #321 self-verify: today's LIVE YoY-recoveries (a wrongly-downgraded name rescued by the
         # prior-year comparable). Surfaced here so the operator SEES the fix firing, not infers from silence.
@@ -3676,7 +3682,7 @@ async def _catalyst_downgrade_digest_job():
         for r in rows:
             event = r.get("event_type") or CATALYST_EARNINGS_REVENUE_WEAK_DOWNGRADE
             t = _audit_ticker(r)
-            if event == _EXTRACTION_FAILED_EVENT:
+            if event in _EXTRACTION_FAILED_EVENTS:
                 if t not in failed_extractions:
                     failed_extractions.append(t)
             else:
@@ -3689,17 +3695,17 @@ async def _catalyst_downgrade_digest_job():
             "SELECT ticker, score_tier, grade_engine_authority FROM mi_ep_alerts WHERE alert_date = $1",
             now_et.date(),
         )
-        # The prose row is written BEFORE the final grade resolve, which can reverse it: read the
-        # acting grade off today's scan rows (latest wins) so the line does not claim a cut that
-        # did not stick.
-        prose_tickers = [t for (ev, t) in downgrades if ev == _PROSE_DOWNGRADE_EVENT]
+        # The prose and hedge rows are written BEFORE the final grade resolve, which can reverse them:
+        # read the acting grade off today's scan rows (latest wins) so the line does not claim a cut
+        # that did not stick.
+        recheck = [t for (ev, t) in downgrades if ev in (_PROSE_DOWNGRADE_EVENT, _HEDGE_DOWNGRADE_EVENT)]
         acting_grades = {}
-        if prose_tickers:
+        if recheck:
             for g in await conn.fetch(
                 "SELECT ticker, catalyst_quality FROM mi_ep_scan_log "
                 "WHERE scan_date = $1 AND ticker = ANY($2::text[]) AND catalyst_quality IS NOT NULL "
-                "ORDER BY scan_time_et ASC",
-                now_et.date(), prose_tickers,
+                "ORDER BY scan_time_et ASC NULLS FIRST, id ASC",
+                now_et.date(), recheck,
             ):
                 acting_grades[g["ticker"]] = g["catalyst_quality"]
     judge_map = {jr["ticker"]: jr for jr in judge_rows}
@@ -3727,6 +3733,9 @@ async def _catalyst_downgrade_digest_job():
                 line += f" _(reversed: company event found, grade is {_md_escape(acting)})_"
         elif event == _HEDGE_DOWNGRADE_EVENT:
             line = f"• {_md_escape(summary.replace(ticker, ticker + ':', 1))} — the news search was unsure"
+            acting = acting_grades.get(ticker)
+            if acting and not summary.endswith(f"→ {acting}"):
+                line += f" _(the grade is now {_md_escape(acting)})_"
         elif len(inner) == 2:
             head = inner[0].rstrip(" (")
             reason_raw = inner[1].rstrip(")")
@@ -3754,7 +3763,8 @@ async def _catalyst_downgrade_digest_job():
         lines.append(f"🟢 *{len(_rescued_tickers)} rescued* — wrongly downgraded for a missing YoY, prior-year recovered (#321): {_rtix}")
     if failed_extractions:
         lines.append("")
-        lines.append("⚠️ *Revenue check not run (reading the numbers failed):* "
+        # "at least once": a failure is retried every scan, and a later try may have worked
+        lines.append("⚠️ *Reading the revenue numbers failed at least once:* "
                      + ", ".join(_md_escape(t) for t in failed_extractions))
     lines.append("")
     lines.append("_Drilldown: `/rubric TICKER` for full breakdown._")
@@ -6715,6 +6725,8 @@ async def _friday_watchlist_job():
             "friday_watchlist",
             f"watchlist sent ({result['row_count']} tickers, delivered={result['delivered']})",
         )
+        if result["delivered"] is False:
+            await notify_job_failure("friday_watchlist", "the watchlist was built but NOT delivered")
     except Exception as e:
         logger.exception(f"Friday watchlist failed: {e}")
         await notify_job_failure("friday_watchlist", str(e))

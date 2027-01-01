@@ -416,8 +416,8 @@ trade reactions.
 
 ### 2027-01-01 — where a downgrade is announced (messages only; no grade change)
 
-- The 10:10 ET digest now lists all three downgrade events (revenue gate, no-fresh-news prose, hedged search answer) and failed metric extractions, one line per stock. A prose downgrade the corrective reversed says so (acting grade read from today's scan rows).
-- The per-ticker pings (prose downgrade, extraction failed) go only for a stock in `shared/operator_labelled_eps.py`. The revenue gate and hedge paths never pinged and still do not. A scan run after 10:10 ET (or on a weekend) pings for any stock, since no digest will list it.
+- The 10:10 ET digest now lists all three downgrade events (revenue gate, no-fresh-news prose, hedged search answer) and failed metric extractions, one line per stock. A prose or hedge downgrade that did not stick says so (acting grade read from today's scan rows). Failed extractions come from both rows: `extraction_error` (raised) and `catalyst_extraction_failed_grade_kept` (returned).
+- The per-ticker pings (prose downgrade, extraction failed) go only for a stock in `shared/operator_labelled_eps.py`. The revenue gate and hedge paths never pinged and still do not. A scan run after 10:10 ET (or on a weekend) pings for any stock, since no digest will list it; so does a downgrade or failed extraction whose audit row could not be written.
 - A digest that cannot be sent pages (`catalyst_downgrade_digest`). Audit rows are unchanged.
 
 ### 2026-12-28 — the PASS audit row now records the six axis scores (telemetry only)

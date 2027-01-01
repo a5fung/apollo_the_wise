@@ -102,7 +102,7 @@ band stops looking pinned. All layers fail OPEN — a missing signature never su
 ## Surfacing — the 17:25 ET digest and its stage-transition push (#598)
 
 **One message a day, built by `flag_detector.send_flag_digest` / `build_flag_digest`, sent as Telegram HTML.**
-Since 2027-01-01 the `TRIGGERED` and `COILED` sections list **only names no delivered digest has listed since they joined**; the rest are counted in a `+N listed before, not repeated` line, and a day with no new name and no new transition sends nothing. "Listed" is the `told` field of the last `flag_digest_sent` row that was SENT (a name beyond the 8-name roster is not told until printed); a name that leaves on a night with nothing to send is pruned by a `flag_digest_told_pruned` row, so it is listed again when it returns; an unreadable record sends the full list. Sections, in order:
+Since 2027-01-01 the `TRIGGERED` and `COILED` sections list **only names no delivered digest has listed since they joined**; the rest are counted in a `+N listed before, not repeated` line, and a day with no new name and no new transition sends nothing. "Listed" is the `told` field of the last `flag_digest_sent` row that was SENT (a name beyond the 8-name roster is not told until printed); a name that leaves on a night with nothing to send is pruned by a `flag_digest_told_pruned` row, so it is listed again when it returns; an unreadable record sends the full list; a list Telegram did not accept pages; one withheld by a missed-job re-run does not count as listed. Sections, in order:
 
 1. **`NEW TODAY`** — every ticker that moved **up into TIGHTENING or COILED on this scan** (#598), one line
    each: `ticker — STAGE · run-up +N% · pivot $P · range R×, volume V× · base Nd`. `pivot` is

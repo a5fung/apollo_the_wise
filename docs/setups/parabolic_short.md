@@ -136,8 +136,8 @@ None currently. Each scan_date computes stage independently from prior scans. Pr
 
 ### 2027-01-01 — the 17:15 ET message lists new or changed names only (messages only; detection unchanged)
 
-- Each section (climax, anticipation, filtered) lists a name only when no delivered message has listed it in that section since it joined; anticipation → climax is new. The rest are counted in one line. Shadow events still send.
-- One `parabolic_digest_sent` row per send (`told` + whether it was delivered); `parabolic_digest_told_pruned` drops names that left on a silent night.
+- Each section (climax, anticipation, filtered) lists a name only when no delivered message has listed it in that section since it joined; anticipation → climax is new. Shadow events still send. Built in `parabolic_digest.py`, because `parabolic_detector.py` is pinned by the #314 replay's freeze record.
+- One `parabolic_digest_sent` row per send (`told` + whether it was delivered); `parabolic_digest_told_pruned` drops names that left on a silent night. A failed scan forgets nothing; a message Telegram did not accept pages; one withheld by a missed-job re-run does not count as listed.
 - On a day the NYSE is closed the scan and message stand down (`job_stood_down_closed_day`); the short shadow still runs.
 
 ### 2026-10-18 — #704: the void-on-restatement guard reads the splits ingest's recorded verdict first (`db.stored_price_scale`); the data check stays as the catch-all

@@ -98,6 +98,7 @@ def world(monkeypatch):
         return pool
 
     monkeypatch.setattr(briefing, "send_telegram_message", _send)
+    monkeypatch.setattr("core.notifications.notify_job_failure", AsyncMock())   # a failed send pages
     monkeypatch.setattr(db, "log_audit_event", _audit)
     monkeypatch.setattr(db, "get_pool", _get_pool)
     return w

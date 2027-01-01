@@ -205,6 +205,7 @@ def world(monkeypatch):
     conn.fetch = AsyncMock(side_effect=_fetch)
     conn.fetchrow = AsyncMock(side_effect=_fetchrow)
     monkeypatch.setattr(briefing, "send_telegram_message", _send)
+    monkeypatch.setattr("core.notifications.notify_job_failure", AsyncMock())   # a failed send pages
     monkeypatch.setattr(db, "log_audit_event", _audit)
     monkeypatch.setattr(db, "get_pool", AsyncMock(return_value=pool))
     return w

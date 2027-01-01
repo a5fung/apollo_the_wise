@@ -12,11 +12,14 @@ Both send directly via Telegram Bot API (no dependency on Apollo orchestrator).
 from __future__ import annotations
 
 import asyncio
+import functools
 import time
 import logging
 import re
 import os
 from collections import defaultdict
+from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import date, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -2749,6 +2752,33 @@ def _tg_retry_delay(resp: "httpx.Response | None", attempt: int) -> float:
     return delay
 
 
+_DELIVERIES: "ContextVar[list[bool] | None]" = ContextVar("apollo_deliveries", default=None)
+
+
+@contextmanager
+def noting_deliveries():
+    """Collects whether each message sent inside the block was accepted, for a caller that sends through a
+    function which does not return it (`parabolic_digest`). Scoped to the calling task."""
+    seen: list[bool] = []
+    token = _DELIVERIES.set(seen)
+    try:
+        yield seen
+    finally:
+        _DELIVERIES.reset(token)
+
+
+def _noted(send):
+    @functools.wraps(send)
+    async def _send(*args, **kwargs):
+        ok = await send(*args, **kwargs)
+        seen = _DELIVERIES.get()
+        if seen is not None:
+            seen.append(bool(ok))
+        return ok
+    return _send
+
+
+@_noted
 async def send_telegram_message(
     text: str, chat_id: int | None = None, parse_mode: "str | None" = _CONVERT,
     reply_markup: dict | None = None,

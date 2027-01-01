@@ -615,7 +615,7 @@ def _past_downgrade_digest() -> bool:
     e.g. after the 10:05 watchdog page, or on a weekend): the per-ticker ping is then the only notice."""
     from zoneinfo import ZoneInfo
     now = datetime.now(ZoneInfo("America/New_York"))
-    return now.weekday() >= 5 or (now.hour, now.minute) >= (10, 10)
+    return now.weekday() >= 5 or (now.hour, now.minute) >= (10, 10)  # recovery-clock-ok: asks whether TODAY'S real 10:10 digest is still to come; no date is recorded
 
 
 _REAL_EP_PAGED_EVENT = "real_ep_extraction_page_sent"
@@ -6097,12 +6097,13 @@ async def run_ep_scan(prev_close_date: str | None = None) -> list[dict]:
                     # import INSIDE this 1000+ line function would make `log_audit_event` a local
                     # variable, causing UnboundLocalError at ALL prior references in run_ep_scan.
                     # This is the 2026-05-20 bug class. Use the module-level import directly.
+                    _row_lost = True   # no row = the 10:10 digest cannot list it, so the ping goes
                     try:
-                        await log_audit_event(
+                        _row_lost = await log_audit_event(
                             "extraction_error",
                             f"{ticker}: catalyst extraction failed — {str(e)[:200]} "
                             f"(rubric gate skipped; Q-rev safety-net engaged)",
-                        )
+                        ) is False
                     except Exception as _audit_err:
                         logger.warning("extraction_error audit row NOT written for %s: %s", ticker, _audit_err)
                     # Only Telegram on HIGH-tier catalysts — extraction failures
@@ -6110,7 +6111,7 @@ async def run_ep_scan(prev_close_date: str | None = None) -> list[dict]:
                     # Alert noise row 5: and only for a stock he called a real EP — the
                     # 10:10 ET digest lists every other failed extraction.
                     if (lane is None and catalyst_quality in ("strong", "game_changer")
-                            and (_is_operator_real_ep(ticker) or _past_downgrade_digest())
+                            and (_is_operator_real_ep(ticker) or _past_downgrade_digest() or _row_lost)
                             and not await _real_ep_extraction_paged_today(ticker)):
                         try:
                             from agents.market_intelligence.briefing import send_telegram_message
@@ -6576,6 +6577,7 @@ async def run_ep_scan(prev_close_date: str | None = None) -> list[dict]:
         # values downstream — a Telegram about a downgrade that never happened here.
         _prose_downgrade_marker: Optional[str] = None
         _prose_downgrade_source: Optional[str] = None
+        _prose_row_lost = False   # no row = the 10:10 digest cannot list it, so the ping goes
         if catalyst_quality == "strong" and not earnings_today_match:
             matched_marker: Optional[str] = None
             matched_source: Optional[str] = None
@@ -6600,7 +6602,7 @@ async def run_ep_scan(prev_close_date: str | None = None) -> list[dict]:
                 llm_catalyst_quality = "routine"
                 catalyst_quality = "routine"
                 confidence_multiplier = 1.0  # #320: reset the stale agreement boost on downgrade (mirrors the pplx-hedge reset ~line 2016)
-                await log_audit_event(
+                _prose_row_lost = await log_audit_event(
                     "catalyst_prose_mismatch_downgrade",
                     f"{ticker}: strong → routine "
                     f"(prose marker '{matched_marker}' in {matched_source})",
@@ -6613,7 +6615,7 @@ async def run_ep_scan(prev_close_date: str | None = None) -> list[dict]:
                         "matched_source": matched_source,
                         "gap_pct": c["gap_pct"],
                     }),
-                )
+                ) is False
                 _grade_cache[ticker] = _grade_cache[ticker]._replace(
                     catalyst_quality=llm_catalyst_quality,
                     confidence_multiplier=confidence_multiplier,
@@ -6666,7 +6668,7 @@ async def run_ep_scan(prev_close_date: str | None = None) -> list[dict]:
         # Alert noise row 5 (2027-01-01): per ticker only for a stock he called a real EP — the
         # 10:10 ET digest lists the rest, reading the acting grade for the reversed case.
         if (lane is None and _prose_downgrade_marker
-                and (_is_operator_real_ep(ticker) or _past_downgrade_digest())
+                and (_is_operator_real_ep(ticker) or _past_downgrade_digest() or _prose_row_lost)
                 and not await _prose_downgrade_telegram_already_sent(ticker)):
             try:
                 from agents.market_intelligence.briefing import send_telegram_message

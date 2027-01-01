@@ -369,6 +369,7 @@ _DNS_LOOKUPS: list = []
 async def _run_scan_once(monkeypatch, *, lane_mode: str, admit: bool = False,
                          catalyst_type_raises: bool = False,
                          audit_sink: list | None = None,
+                         audit_fails: bool = False,
                          extra_snapshots: dict | None = None,
                          cached_quality: str = "game_changer",
                          lowcap_admit: str | None = None,
@@ -441,6 +442,7 @@ async def _run_scan_once(monkeypatch, *, lane_mode: str, admit: bool = False,
         audits.append(ev)
         if audit_sink is not None:
             audit_sink.append((ev, summary, detail))
+        return not audit_fails          # log_audit_event's own contract: False = the row was lost
 
     async def _noop(*a, **k):
         return None

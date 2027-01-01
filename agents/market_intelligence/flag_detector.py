@@ -2552,7 +2552,7 @@ _DIGEST_TOLD_PRUNED_EVENT = "flag_digest_told_pruned"
 
 async def read_told(sent_event: str, pruned_event: str) -> Optional[dict]:
     """The names already listed, by section. `{}` when nothing was ever sent; None when the read FAILED
-    (the caller then sends everything, as before this change). Also used by the parabolic digest."""
+    (the caller then sends everything, as before this change). Also used by `parabolic_digest`."""
     try:
         from agents.market_intelligence.db import get_pool
         pool = await get_pool()
@@ -2697,8 +2697,10 @@ async def send_flag_digest(
         logger.info("flag_scan: no new triggered/coiled name or transition — digest suppressed")
         return
 
+    from shared.telegram_hold import withholding
     ok = await send_telegram_message(msg, parse_mode="HTML")
-    outcome = "sent" if ok else "not delivered"
+    # A missed-job re-run withholds its messages (the send still returns True): not delivered, so not told.
+    outcome = "sent" if ok and not withholding() else "not delivered"
     # The send record is written OUTSIDE the transition try/except above (and in a `finally`): a broken
     # transition step must not lose the record that a digest went out. One row per send, delivered or
     # not; a suppressed day (msg is None, returned above) sent nothing and writes nothing.
@@ -2713,6 +2715,9 @@ async def send_flag_digest(
         }
         await _record_digest_sent(sections, scan_date, outcome,
                                   told_after(told or {}, current, shown))
+    if ok is False:
+        from core.notifications import notify_job_failure
+        await notify_job_failure("flag_continuation_scan", "the coiled-setup list was NOT delivered")
 
 
 # ────────────────────────────────────────────────────────────────────────

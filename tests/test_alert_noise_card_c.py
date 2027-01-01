@@ -19,6 +19,7 @@ import pytest
 from agents.market_intelligence import briefing, db, ep_detector
 from agents.market_intelligence import flag_detector as fd
 from agents.market_intelligence import parabolic_detector as pdx
+from agents.market_intelligence import parabolic_digest as pdg
 from agents.market_intelligence import scheduler as sched
 from tests.conftest import make_mock_pool
 
@@ -37,9 +38,13 @@ class _Log:
         self.rows.append((event_type, summary, detail))
         return True
 
-    async def send(self, text, *a, **k):
+    async def _deliver(self, text, *a, **k):
         self.sent.append(text)
         return self.deliver
+
+    @property
+    def send(self):
+        return briefing._noted(self._deliver)     # as the real sender is wrapped
 
     async def fetchrow(self, sql, *args):
         if self.read_fails:
@@ -60,6 +65,8 @@ def log(monkeypatch):
     monkeypatch.setattr(briefing, "send_telegram_message", lg.send)
     monkeypatch.setattr(db, "log_audit_event", lg.audit)
     monkeypatch.setattr(db, "get_pool", AsyncMock(return_value=pool))
+    lg.paged = AsyncMock()
+    monkeypatch.setattr("core.notifications.notify_job_failure", lg.paged)
     return lg
 
 
@@ -138,16 +145,77 @@ def _para(ticker, stage):
 @pytest.mark.asyncio
 async def test_an_unchanged_parabolic_list_is_not_sent_again(log):
     board = {"anticipation": [_para("PARA", "anticipation")]}
-    await pdx.send_parabolic_digest(board)
-    await pdx.send_parabolic_digest(board)
+    await pdg.send_new_parabolic_names(board)
+    await pdg.send_new_parabolic_names(board)
     assert len(log.sent) == 1
 
 
 @pytest.mark.asyncio
 async def test_a_parabolic_name_moving_to_climax_is_news(log):
-    await pdx.send_parabolic_digest({"anticipation": [_para("PARA", "anticipation")]})
-    await pdx.send_parabolic_digest({"climax": [_para("PARA", "climax")]})
+    await pdg.send_new_parabolic_names({"anticipation": [_para("PARA", "anticipation")]})
+    await pdg.send_new_parabolic_names({"climax": [_para("PARA", "climax")]})
     assert len(log.sent) == 2 and "CLIMAX" in log.sent[1] and "PARA" in log.sent[1]
+
+
+@pytest.mark.parametrize("shadow", [None, {"armed": [{"ticker": "SHAD"}]}])
+@pytest.mark.asyncio
+async def test_a_failed_parabolic_scan_does_not_forget_what_was_listed(log, monkeypatch, shadow):
+    """The job passes `{}` when the scan raised. That is not "every name left"."""
+    monkeypatch.setattr(pdx, "_fmt_shadow_lines", lambda s: ["short shadow: 1 armed"] if s else [])
+    board = {"anticipation": [_para("PARA", "anticipation")]}
+    await pdg.send_new_parabolic_names(board)
+    await pdg.send_new_parabolic_names({}, shadow=shadow)
+    before = len(log.sent)
+    await pdg.send_new_parabolic_names(board)
+    assert len(log.sent) == before
+
+
+@pytest.mark.asyncio
+async def test_a_filtered_name_alone_does_not_claim_there_are_no_setups(log):
+    ex = {"ticker": "OGN", "stage": "climax", "excluded_source": "news_check", "excluded_reason": "buyout"}
+    setup = _para("PARA", "anticipation")
+    await pdg.send_new_parabolic_names({"anticipation": [setup]})
+    await pdg.send_new_parabolic_names({"anticipation": [setup], "excluded": [ex]})
+    assert "OGN" in log.sent[1] and "No parabolic-short setups" not in log.sent[1]
+
+
+@pytest.mark.parametrize("which", ["flags", "parabolic"])
+@pytest.mark.asyncio
+async def test_a_list_withheld_by_a_missed_job_rerun_is_listed_the_next_night(log, which):
+    """The re-run's sends are held but report success: he was not told, so the name stays new."""
+    from shared.dates import pinned_recovery
+    async def _once(day):
+        if which == "flags":
+            await _flags(["HELD"], day)
+        else:
+            await pdg.send_new_parabolic_names({"anticipation": [_para("HELD", "anticipation")]})
+    with pinned_recovery("flag_continuation_scan", datetime(2026, 12, 7, 17, 25, tzinfo=timezone.utc)):
+        await _once(D1)
+    await _once(D2)
+    assert len(log.sent) == 2 and "HELD" in log.sent[1]
+    assert log.paged.await_count == 0            # the recovery summary already names what it withheld
+
+
+@pytest.mark.asyncio
+async def test_the_real_sender_reports_each_delivery_to_the_caller_that_asked(monkeypatch):
+    monkeypatch.delenv("TELEGRAM_BOT_TOKEN", raising=False)
+    with briefing.noting_deliveries() as seen:
+        assert await briefing.send_telegram_message("x", 1) is False
+    assert seen == [False]
+    await briefing.send_telegram_message("x", 1)
+    assert seen == [False]                       # nothing is collected outside the block
+
+
+@pytest.mark.parametrize("which", ["flags", "parabolic"])
+@pytest.mark.parametrize("delivered", [True, False])
+@pytest.mark.asyncio
+async def test_a_list_that_cannot_be_sent_pages(log, which, delivered):
+    log.deliver = delivered
+    if which == "flags":
+        await _flags(["AAA"], D1)
+    else:
+        await pdg.send_new_parabolic_names({"anticipation": [_para("PARA", "anticipation")]})
+    assert log.paged.await_count == (0 if delivered else 1)
 
 
 # ── row 5: the 10:10 digest ───────────────────────────────────────────────────
@@ -189,6 +257,8 @@ _PROSE = _row("catalyst_prose_mismatch_downgrade",
 _HEDGE = _row("catalyst_pplx_hedge_downgrade", "HDGE strong → routine",
               ticker="HDGE", from_quality="strong", to_quality="routine")
 _FAILED = _row("extraction_error", "XFAIL: catalyst extraction failed — boom (rubric gate skipped)")
+_KEPT = _row("catalyst_extraction_failed_grade_kept", "XKEPT: extraction FAILED (extraction_call_failed) "
+             "— catalyst KEPT at strong", ticker="XKEPT")
 
 
 @pytest.mark.asyncio
@@ -206,6 +276,24 @@ async def test_the_digest_says_when_a_prose_downgrade_was_reversed(monkeypatch):
     assert "reversed" in line
 
 
+@pytest.mark.parametrize("acting, noted", [("strong", True), ("routine", False)])
+@pytest.mark.asyncio
+async def test_the_digest_says_when_a_hedge_downgrade_did_not_stick(monkeypatch, acting, noted):
+    sent, _ = await _run_digest(monkeypatch, [_HEDGE], grades=[("HDGE", acting)])
+    line = next(ln for ln in sent[0].splitlines() if "HDGE" in ln)
+    assert ("the grade is now strong" in line) is noted
+
+
+@pytest.mark.asyncio
+async def test_an_extraction_the_extractor_reported_as_failed_is_listed_once(monkeypatch):
+    """The 2026-08-06 outage shape: nothing raised, the grade was kept, only this row was written."""
+    both = _row("extraction_error", "XKEPT: catalyst extraction failed — boom")
+    sent, _ = await _run_digest(monkeypatch, [both, _KEPT])
+    assert sent and sent[0].count("XKEPT") == 1
+    sent, _ = await _run_digest(monkeypatch, [_KEPT])
+    assert sent and "XKEPT" in sent[0]
+
+
 @pytest.mark.asyncio
 async def test_a_digest_that_cannot_be_sent_pages(monkeypatch):
     rows = [_row("catalyst_earnings_revenue_weak_downgrade",
@@ -215,7 +303,7 @@ async def test_a_digest_that_cannot_be_sent_pages(monkeypatch):
 
 
 # ── row 5: per-ticker pings, driven through the real scan ─────────────────────
-async def _scan_pings(monkeypatch, *, real_ep: bool, kind: str):
+async def _scan_pings(monkeypatch, *, real_ep: bool, kind: str, audit_fails: bool = False):
     from agents.market_intelligence import catalyst_metrics_extractor as cme
     from agents.market_intelligence import ep_detector
     from tests import test_624_lowcap_lane as h
@@ -239,7 +327,7 @@ async def _scan_pings(monkeypatch, *, real_ep: bool, kind: str):
         monkeypatch.setattr(cme, "persist_catalyst_metrics", AsyncMock())
     audits: list = []
     await h._run_scan_once(monkeypatch, lane_mode="untouched", admit=True,
-                           cached_quality="strong", audit_sink=audits)
+                           cached_quality="strong", audit_sink=audits, audit_fails=audit_fails)
     return sent, [a[0] for a in audits]
 
 
@@ -261,6 +349,16 @@ async def test_a_per_ticker_ping_is_sent_only_for_a_real_ep(monkeypatch, kind, e
 async def test_a_scan_the_digest_can_no_longer_list_pings_for_any_stock(monkeypatch, kind, words):
     monkeypatch.setattr(ep_detector, "_past_downgrade_digest", lambda: True)
     sent, _ = await _scan_pings(monkeypatch, real_ep=False, kind=kind)
+    assert any(words in s for s in sent)
+
+
+@pytest.mark.parametrize("kind, words", [("prose", "Catalyst downgrade"), ("extraction", "extraction failed")])
+@pytest.mark.asyncio
+async def test_a_downgrade_whose_record_was_lost_is_pinged(monkeypatch, kind, words):
+    """The audit row IS the digest's queue: no row (the write is swallowed and returns False) means the
+    10:10 digest cannot list the stock, so it is sent directly."""
+    monkeypatch.setattr(ep_detector, "_past_downgrade_digest", lambda: False)
+    sent, _ = await _scan_pings(monkeypatch, real_ep=False, kind=kind, audit_fails=True)
     assert any(words in s for s in sent)
 
 
@@ -409,6 +507,31 @@ async def test_monthly_sweep_runs_on_the_first_session_of_the_month(monkeypatch,
     monkeypatch.setattr(qr, "quarterly_backward_check_sweep_job", sweep)
     await sched._monthly_backward_check_sweep_job()
     assert sweep.await_count == runs
+
+
+@pytest.mark.asyncio
+async def test_a_broken_calendar_does_not_skip_a_month_that_starts_on_a_weekend(monkeypatch):
+    from agents.market_intelligence import quarterly_review as qr
+    from agents.market_intelligence import trading_calendar as tc
+    _day(monkeypatch, date(2027, 5, 3))          # Monday; the 1st is a Saturday
+    monkeypatch.setattr(tc, "_get_nyse_calendar", MagicMock(side_effect=RuntimeError("calendar down")))
+    sweep = AsyncMock()
+    monkeypatch.setattr(qr, "quarterly_backward_check_sweep_job", sweep)
+    await sched._monthly_backward_check_sweep_job()
+    assert sweep.await_count == 1
+
+
+@pytest.mark.parametrize("delivered", [True, False])
+@pytest.mark.asyncio
+async def test_a_friday_watchlist_that_cannot_be_sent_pages(monkeypatch, delivered):
+    from agents.market_intelligence import friday_watchlist as fw
+    _day(monkeypatch, SESSION)
+    page = AsyncMock()
+    monkeypatch.setattr(fw, "run_friday_watchlist",
+                        AsyncMock(return_value={"row_count": 4, "delivered": delivered}))
+    monkeypatch.setattr(sched, "notify_job_failure", page)
+    await sched._friday_watchlist_job()
+    assert page.await_count == (0 if delivered else 1)
 
 
 # ── row 7: dropped messages, records kept ─────────────────────────────────────
