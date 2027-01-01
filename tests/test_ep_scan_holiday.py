@@ -73,7 +73,8 @@ async def test_a_session_day_and_a_half_day_scan_once_and_alert_as_before(monkey
     await sched._ep_scan_job()
 
     m["run_ep_scan"].assert_awaited_once_with()
-    m["send_ep_alert"].assert_awaited_once_with(_HIGH)
+    # the alert carries an ORB-window note when this test runs after 9:45 ET (real clock)
+    assert m["send_ep_alert"].await_count == 1 and m["send_ep_alert"].await_args.args == (_HIGH,)
 
 
 @pytest.mark.parametrize("today, sends", [(d, 0) for d in CLOSED] + [(d, 1) for d in OPEN], ids=str)
@@ -152,7 +153,7 @@ async def test_a_broken_calendar_never_skips_a_session(monkeypatch):
     await sched._ep_scan_job()
     assert broken.called, "the job never consulted the calendar, so this proves nothing"
     m["run_ep_scan"].assert_awaited_once_with()
-    m["send_ep_alert"].assert_awaited_once_with(_HIGH)
+    assert m["send_ep_alert"].await_count == 1 and m["send_ep_alert"].await_args.args == (_HIGH,)
 
     broken.reset_mock()
     body, scan = await _post_ep_scan(monkeypatch, today)

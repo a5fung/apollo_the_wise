@@ -468,8 +468,8 @@ async def test_a_dormant_book_is_recorded_not_sent(monkeypatch):
     monkeypatch.setattr(hc, "_pinned_literal_inventory", lambda: (
         [{"text": "account_mode = 'paper'", "path": "x.py", "line": 1}], None))
     monkeypatch.setattr(hc, "_format_pinned_sites", lambda s: ["x.py:1"])
-    old = datetime.now(timezone.utc) - timedelta(days=90)
-    new = datetime.now(timezone.utc)
+    new = datetime.now(timezone.utc).date()
+    old = new - timedelta(days=90)
 
     async def _fetch(sql, *a):
         if "mi_live_trades" in sql:

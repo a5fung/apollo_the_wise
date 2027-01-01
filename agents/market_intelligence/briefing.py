@@ -3371,8 +3371,10 @@ def format_judge_trace_suffix(ep: dict) -> str:
     return (" · " + " · ".join(bits)) if bits else ""
 
 
-async def send_ep_alert(ep: dict, chat_id: int | None = None) -> None:
-    """Send an immediate EP alert to Telegram."""
+async def send_ep_alert(ep: dict, chat_id: int | None = None, *,
+                        order_note: str | None = None) -> bool:
+    """Send an immediate EP alert to Telegram. `order_note` is printed under the header (the ORB-window-closed
+    line). Returns whether Telegram accepted the alert."""
     tier_e = TIER_EMOJI.get(ep.get("score_tier", ""), "")
     cat_e = CATALYST_EMOJI.get(ep.get("catalyst_quality", ""), "")
     gem = " ✓Pplx" if ep.get("gemini_validation") == ep.get("catalyst_quality") else ""
@@ -3444,7 +3446,8 @@ async def send_ep_alert(ep: dict, chat_id: int | None = None) -> None:
     _rv_str, _rv_pm = _resolve_ep_rvol(ep)  # pm_rvol pre-market — same SSoT as the brief/HUD line
     text = (
         f"*EP ALERT {tier_e}*\n\n"
-        f"*{ep['ticker']}* {head_e} {head_label}\n"
+        + (f"{order_note}\n\n" if order_note else "")
+        + f"*{ep['ticker']}* {head_e} {head_label}\n"
         f"{ct_line}"
         f"Gap: *{ep['gap_pct']:.1f}%* | {'pm RVOL' if _rv_pm else 'RVOL'}: *{_rv_str}*"
         + (f" (intensity *{ep['projected_vol_multiple']:.0f}x*)" if ep.get('projected_vol_multiple') else "")
@@ -3565,7 +3568,7 @@ async def send_ep_alert(ep: dict, chat_id: int | None = None) -> None:
     _scale_note = await score_scale_notice_once("alert")
     if _scale_note:
         text += "\n\n" + _scale_note
-    await send_telegram_message(md_to_html(text), chat_id, parse_mode="HTML")
+    delivered = await send_telegram_message(md_to_html(text), chat_id, parse_mode="HTML")
 
     # Post to Twitter/X
     try:
@@ -3573,6 +3576,7 @@ async def send_ep_alert(ep: dict, chat_id: int | None = None) -> None:
         await post_ep_tweet(ep)
     except Exception as e:
         logger.warning(f"EP tweet failed (non-critical): {e}")
+    return bool(delivered)
 
 
 async def premarket_gap_risk_scan() -> int:

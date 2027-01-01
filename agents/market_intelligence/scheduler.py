@@ -1312,7 +1312,16 @@ async def _ep_scan_job():
 
         for ep in eps:
             if ep.get("score_tier") == "HIGH" and ep["ticker"] not in already_alerted:
-                await send_ep_alert(ep)
+                # A HIGH that arrives after the ORB window says so inside its own alert (alert noise
+                # row 5). The account is resolved first for the note's LIVE / PAPER tag.
+                note_delivered = False
+                if market_open and not within_orb_window:
+                    note_mode = await _magna53_account_mode()
+                    note_delivered = await send_ep_alert(ep, order_note=(
+                        f"{strategy_mode_prefix(note_mode)}⏰ *ORB window closed, no order* "
+                        f"({now_et.strftime('%H:%M')} ET)"))  # recovery-clock-ok: wall-clock TIME-OF-DAY label of this tick, as on the skip line below
+                else:
+                    await send_ep_alert(ep)
                 already_alerted.add(ep["ticker"])
                 logger.info(f"Sent HIGH EP alert: {ep['ticker']}")
                 try:
@@ -1385,10 +1394,11 @@ async def _ep_scan_job():
                         await log_audit_event("orb_out_of_window", f"{ep['ticker']} — {skip_msg}")
                     except Exception as _audit_err:
                         logger.warning("orb_out_of_window audit row NOT written for %s: %s", ep['ticker'], _audit_err)
-                    await send_telegram_message(
-                        f"{strategy_mode_prefix(ep_mode)}⏰ *{ep['ticker']}* HIGH EP arrived {now_et.strftime('%H:%M')} ET — "  # recovery-clock-ok: a wall-clock TIME-OF-DAY label — when the tick actually happened, which is about NOW by definition. Leave it unpinned. What keeps a stale re-run off the ORB path is the FRESHNESS rule, not this: classify_slot calls sessions_opened_between and marks a slot unrecoverable once any session has opened since it, so a 09:00 slot dies at 09:30 and the only live recovery window is roughly [09:00, 09:30) — where the slot and the real clock both satisfy `hour==9 and minute<45` anyway (ORB_QUIET 09:25-10:05 is belt-and-braces). Pinning would make the text claim a time the scan never ran at, and would drop the safe default if that freshness rule ever loosened. (#672, corrected 2026-09-20.)
-                        f"ORB window closed, no order"
-                    )
+                    if note_delivered is not True:   # the alert did not land: say it on its own
+                        await send_telegram_message(
+                            f"{strategy_mode_prefix(ep_mode)}⏰ *{ep['ticker']}* HIGH EP arrived {now_et.strftime('%H:%M')} ET — "  # recovery-clock-ok: a wall-clock TIME-OF-DAY label — when the tick actually happened, which is about NOW by definition. Leave it unpinned. What keeps a stale re-run off the ORB path is the FRESHNESS rule, not this: classify_slot calls sessions_opened_between and marks a slot unrecoverable once any session has opened since it, so a 09:00 slot dies at 09:30 and the only live recovery window is roughly [09:00, 09:30) — where the slot and the real clock both satisfy `hour==9 and minute<45` anyway (ORB_QUIET 09:25-10:05 is belt-and-braces). Pinning would make the text claim a time the scan never ran at, and would drop the safe default if that freshness rule ever loosened. (#672, corrected 2026-09-20.)
+                            f"ORB window closed, no order"
+                        )
                     logger.info(f"EP {ep['ticker']}: outside ORB window ({now_et.strftime('%H:%M')} ET) — alert sent, no order")  # recovery-clock-ok: a wall-clock TIME-OF-DAY label — when the tick actually happened, which is about NOW by definition. Leave it unpinned. What keeps a stale re-run off the ORB path is the FRESHNESS rule, not this: classify_slot calls sessions_opened_between and marks a slot unrecoverable once any session has opened since it, so a 09:00 slot dies at 09:30 and the only live recovery window is roughly [09:00, 09:30) — where the slot and the real clock both satisfy `hour==9 and minute<45` anyway (ORB_QUIET 09:25-10:05 is belt-and-braces). Pinning would make the text claim a time the scan never ran at, and would drop the safe default if that freshness rule ever loosened. (#672, corrected 2026-09-20.)
 
         # ORB entry is EXECUTION-owned (#256 W2): route through the facade so
@@ -3580,12 +3590,32 @@ async def _undercut_rally_scan_job():
 # Imported lazily at the call sites below to avoid pulling briefing at module load.
 
 
+_PROSE_DOWNGRADE_EVENT = "catalyst_prose_mismatch_downgrade"
+_HEDGE_DOWNGRADE_EVENT = "catalyst_pplx_hedge_downgrade"
+_EXTRACTION_FAILED_EVENT = "extraction_error"
+
+
+def _audit_ticker(row) -> str:
+    """The ticker of a downgrade / extraction audit row: its detail JSON when there is one (the hedge
+    row's summary has no colon), else the summary's `TICKER:` prefix."""
+    try:
+        t = (json.loads(row["detail"] or "{}") or {}).get("ticker")
+        if t:
+            return str(t)
+    except (ValueError, TypeError, AttributeError):
+        pass
+    return (row["summary"] or "").split(":", 1)[0].strip()
+
+
 async def _catalyst_downgrade_digest_job():
     """Morning roll-up of catalyst-downgrade alerts (#143, 2026-05-28).
 
-    Queries mi_audit_log for today's `catalyst_earnings_revenue_weak_downgrade`
-    events and renders them into a compact digest at 10:10 ET (5 min
-    after EP scan window closes at 10:00). Empty day → no Telegram.
+    Queries mi_audit_log for today's three catalyst-downgrade events (revenue
+    gate, no-fresh-news prose, hedged search answer) and failed metric
+    extractions, and renders one digest at 10:10 ET (5 min after EP scan window
+    closes at 10:00). Empty day → no Telegram. It is the only message for these
+    (except a stock he called a real EP, pinged by the scan), so a digest that
+    cannot be sent pages.
 
     2026-05-28 ship-day bug: original implementation drained an
     in-process accumulator in ep_detector, which got reset on the
@@ -3609,14 +3639,15 @@ async def _catalyst_downgrade_digest_job():
     async with pool.acquire() as conn:
         rows = await conn.fetch(
             """
-            SELECT summary, detail, created_at
+            SELECT event_type, summary, detail, created_at
             FROM mi_audit_log
-            WHERE event_type = $2
+            WHERE event_type = ANY($2::text[])
               AND (created_at AT TIME ZONE 'America/New_York')::date = $1
             ORDER BY created_at ASC
             """,
             now_et.date(),
-            CATALYST_EARNINGS_REVENUE_WEAK_DOWNGRADE,
+            [CATALYST_EARNINGS_REVENUE_WEAK_DOWNGRADE, _PROSE_DOWNGRADE_EVENT,
+             _HEDGE_DOWNGRADE_EVENT, _EXTRACTION_FAILED_EVENT],
         )
         # #321 self-verify: today's LIVE YoY-recoveries (a wrongly-downgraded name rescued by the
         # prior-year comparable). Surfaced here so the operator SEES the fix firing, not infers from silence.
@@ -3631,6 +3662,17 @@ async def _catalyst_downgrade_digest_job():
         )
         if not rows and not rescued:
             return 0
+        # One line per (event, ticker): the prose and extraction rows repeat every scan tick.
+        downgrades: dict[tuple[str, str], object] = {}
+        failed_extractions: list[str] = []
+        for r in rows:
+            event = r.get("event_type") or CATALYST_EARNINGS_REVENUE_WEAK_DOWNGRADE
+            t = _audit_ticker(r)
+            if event == _EXTRACTION_FAILED_EVENT:
+                if t not in failed_extractions:
+                    failed_extractions.append(t)
+            else:
+                downgrades.setdefault((event, t), r)
         # Defer to the load-bearing judge (#249): a catalyst the FLOOR downgraded but the JUDGE
         # promoted to an authoritative HIGH should not read as a bare downgrade contradicting the
         # HIGH alert 20 min earlier (LZB 6/17). Annotate those lines so the digest is coherent
@@ -3639,26 +3681,45 @@ async def _catalyst_downgrade_digest_job():
             "SELECT ticker, score_tier, grade_engine_authority FROM mi_ep_alerts WHERE alert_date = $1",
             now_et.date(),
         )
+        # The prose row is written BEFORE the final grade resolve, which can reverse it: read the
+        # acting grade off today's scan rows (latest wins) so the line does not claim a cut that
+        # did not stick.
+        prose_tickers = [t for (ev, t) in downgrades if ev == _PROSE_DOWNGRADE_EVENT]
+        acting_grades = {}
+        if prose_tickers:
+            for g in await conn.fetch(
+                "SELECT ticker, catalyst_quality FROM mi_ep_scan_log "
+                "WHERE scan_date = $1 AND ticker = ANY($2::text[]) AND catalyst_quality IS NOT NULL "
+                "ORDER BY scan_time_et ASC",
+                now_et.date(), prose_tickers,
+            ):
+                acting_grades[g["ticker"]] = g["catalyst_quality"]
     judge_map = {jr["ticker"]: jr for jr in judge_rows}
 
     lines = [
-        f"📉 *Catalyst downgrades — morning digest ({len(rows)})*",
+        f"📉 *Catalyst downgrades — morning digest ({len(downgrades)})*",
         "_LLM-graded narrative strong, methodology rubric disagrees._",
         "",
     ]
-    for r in rows:
+    for (event, ticker), r in downgrades.items():
         # Summary shape from ep_detector audit emit:
         #   "{TICKER}: {from_quality} → routine (earnings catalyst, {reason})"
         # Markdown-escape the dynamic content — `from_quality` (e.g.
         # `game_changer`) and the humanized reason can both contain `_`
         # which Markdown V1 parses as italic delimiters (#148).
         summary = r["summary"] or ""
-        ticker = summary.split(":", 1)[0].strip()
         jr = judge_map.get(ticker)
         judge_promoted = bool(jr and jr["grade_engine_authority"] == "judge"
                               and jr["score_tier"] == "HIGH")
         inner = summary.split("(earnings catalyst, ", 1)
-        if len(inner) == 2:
+        if event == _PROSE_DOWNGRADE_EVENT:
+            line = f"• {_md_escape(ticker)}: strong → routine — the news text says nothing fresh"
+            acting = acting_grades.get(ticker)
+            if acting and acting != "routine":
+                line += f" _(reversed: company event found, grade is {_md_escape(acting)})_"
+        elif event == _HEDGE_DOWNGRADE_EVENT:
+            line = f"• {_md_escape(summary.replace(ticker, ticker + ':', 1))} — the news search was unsure"
+        elif len(inner) == 2:
             head = inner[0].rstrip(" (")
             reason_raw = inner[1].rstrip(")")
             reason_human = _humanize_downgrade_reason(reason_raw)
@@ -3683,13 +3744,22 @@ async def _catalyst_downgrade_digest_job():
         _rtix = ", ".join(_md_escape(t) for t in _rescued_tickers)
         lines.append("")
         lines.append(f"🟢 *{len(_rescued_tickers)} rescued* — wrongly downgraded for a missing YoY, prior-year recovered (#321): {_rtix}")
+    if failed_extractions:
+        lines.append("")
+        lines.append("⚠️ *Revenue check not run (reading the numbers failed):* "
+                     + ", ".join(_md_escape(t) for t in failed_extractions))
     lines.append("")
     lines.append("_Drilldown: `/rubric TICKER` for full breakdown._")
     try:
-        await send_telegram_message("\n".join(lines))
+        delivered = await send_telegram_message("\n".join(lines))
     except Exception as e:
         logger.error(f"catalyst_downgrade_digest Telegram failed: {e}")
-    return len(rows)
+        delivered = False
+    if delivered is False:
+        names = sorted({t for (_, t) in downgrades} | set(failed_extractions))
+        await notify_job_failure(
+            "catalyst_downgrade_digest", f"digest NOT delivered: {', '.join(names)}")
+    return len(downgrades) + len(failed_extractions)
 
 
 async def _9m_pace_digest_job():
