@@ -1046,8 +1046,10 @@ async def _sweep_silent_errors() -> None:
     # is written when a page is TRIED, so a failed send on record in this window keeps every row. Both
     # kinds of writer leave that record: `send_telegram_message`, and `record_job_failure` for a
     # `job_failed_error` page. Asked for by name: `failed_rows` is cut at 300 on a noisy night.
-    _pages_lost = bool(await get_audit_log(
-        limit=1, event_type="telegram_send_failed", since_hours=_since))
+    # A missed-job re-run (`jobs_recovered`) withholds its jobs' pages and answers 200, so it leaves
+    # `tg=1` and no failed send; its own summary prints only the start of the first twelve.
+    _pages_lost = any([await get_audit_log(limit=1, event_type=evt, since_hours=_since)
+                       for evt in ("telegram_send_failed", "jobs_recovered")])
     rate_limited_types = {"validation_rate_limited", "anthropic_rate_limited",
                           "assignment_rate_limited", "discovery_rate_limited"}
     api_failure_types  = {"validation_api_failure", "assignment_api_failure",
@@ -1138,6 +1140,10 @@ async def _sweep_silent_errors() -> None:
         lines.append("Type 'show errors' for details.")
         if await send_telegram_message("\n".join(lines)) is not True:
             raise RuntimeError(f"the digest of {total} engine event(s) could not be sent")
+        from shared.telegram_hold import withholding
+        if withholding():   # a missed-job re-run: nothing reached him, so the next sweep covers it again
+            logger.warning(f"Nightly sweep re-run: digest of {total} events withheld, watermark not advanced")
+            return
         logger.warning(f"Nightly run had {total} silent events — alerted via Telegram")
 
     # #625: advance the watermark LAST, and only on a clean pass. If anything above raised,

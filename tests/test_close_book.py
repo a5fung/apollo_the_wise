@@ -225,6 +225,15 @@ async def test_a_close_message_that_cannot_be_sent_pages(close):
 
 
 @pytest.mark.asyncio
+async def test_a_close_message_withheld_by_a_rerun_is_not_recorded_as_sent(close):
+    """A 16:55 slot lost to a restart is re-run with its message withheld and answered 200."""
+    from shared.dates import pinned_recovery
+    with pinned_recovery("close_digest", datetime(2027, 1, 4, 16, 55, tzinfo=ET)):
+        await sched._close_digest_job()
+    assert len(close.sent) == 1 and close.audit[0][1]["sent"] is False and close.pages == []
+
+
+@pytest.mark.asyncio
 async def test_an_unreadable_book_does_not_silence_the_page_for_a_failed_send(close, monkeypatch):
     """Through the real pager, which pages one job id once an hour."""
     import importlib.util

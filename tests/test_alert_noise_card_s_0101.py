@@ -29,8 +29,8 @@ _ET = ZoneInfo("America/New_York")
 PAPER = mode_prefix("paper")
 
 
-def _row(ticker, mode="live", held=10):
-    return {"id": 1, "ticker": ticker, "alert_date": datetime(2027, 1, 4).date(), "status": "filled",
+def _row(ticker, mode="live", held=10, id=1):
+    return {"id": id, "ticker": ticker, "alert_date": datetime(2027, 1, 4).date(), "status": "filled",
             "stop_order_id": None, "filled_at": datetime(2027, 1, 4, 14, 31), "account_mode": mode,
             "remaining_shares": held}
 
@@ -378,6 +378,102 @@ async def test_a_queued_sale_is_recorded_once_and_pages_nobody(w):
     assert w.attempts == [] and w.job_pages == [] and len(w.breaches()) == 1
 
 
+# ── row 8: what one delivered page holds back (2027-01-01, second change) ────
+# A page used to hold back its whole BOOK until midnight: a 15:55 notice about AAPL, even a mere
+# "database lost track, broker has the stop", silenced a bare MSFT at 16:27. It now holds back only the
+# positions it named, at the severity it named them or a lower one.
+
+STOP = [{"side": "sell", "type": "stop", "qty": 10.0, "stop_price": 90.0}]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("first", ["bare", "drift"])
+@pytest.mark.parametrize("mode", ["live", "paper"])
+async def test_a_page_about_one_position_does_not_silence_another(w, first, mode):
+    w.rows = [_row("AAPL", mode, id=1)]
+    w.orders = {"AAPL": STOP} if first == "drift" else {}
+    await w.pre_close()
+    assert len(w.sent) == 1 and ("DB-DRIFT" in w.sent[0]) is (first == "drift")
+    w.rows.append(_row("MSFT", mode, id=2))
+    await w.post_refresh()
+    assert len(w.sent) == 1 and "MSFT" in w.sent[0] and "NAKED POSITION" in w.sent[0]
+    assert "AAPL" not in w.sent[0], "the same position at the same severity is not said twice"
+    assert w.breaches()[-1]["paged_books"] == [mode] and len(w.breaches()) == 2
+    await w.post_refresh()
+    assert w.attempts == [], "both are told now"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("row_id", [7, None])      # None: no trade id, so the ticker names the position
+async def test_a_drift_notice_does_not_silence_the_same_stock_when_it_turns_bare(w, row_id):
+    w.rows, w.orders = [_row("AAPL", id=row_id)], {"AAPL": STOP}
+    await w.pre_close()
+    assert len(w.sent) == 1 and "DB-DRIFT" in w.sent[0] and "NAKED POSITION" not in w.sent[0]
+    w.orders = {}
+    await w.post_refresh()
+    assert len(w.sent) == 1 and "NAKED POSITION" in w.sent[0] and "AAPL" in w.sent[0]
+    w.orders = {"AAPL": STOP}                      # bare was told, so the lesser notice adds nothing
+    await w.post_refresh()
+    assert w.attempts == []
+
+
+@pytest.mark.asyncio
+async def test_a_page_the_broker_could_not_confirm_counts_as_the_severe_one(w, monkeypatch):
+    w.rows = [_row("AAPL", id=1)]
+    real = audit_invariants.classify_naked_positions
+    monkeypatch.setattr(audit_invariants, "classify_naked_positions",
+                        AsyncMock(side_effect=RuntimeError("execution unreachable")))
+    await w.pre_close()
+    assert len(w.sent) == 1 and "broker could not be checked" in w.sent[0]
+    monkeypatch.setattr(audit_invariants, "classify_naked_positions", real)
+    w.rows.append(_row("MSFT", id=2))
+    await w.post_refresh()
+    assert len(w.sent) == 1 and "MSFT" in w.sent[0] and "AAPL" not in w.sent[0]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("detail", [
+    '{"book": "live"}',                                             # a row written before this change
+    '{"book": "live", "positions": "AAPL"}',
+    '{"book": "live", "positions": [null, "AAPL", {"key": "id:1"}, {"severity": "real"}]}',
+    '{"book": "live", "positions": [{"key": "id:1", "severity": "mild"}]}',
+    '{"book": "live", "positions": [{"key": "id:1", "severity": ["real"]}]}',
+    "not json", "", None, "[]",
+])
+async def test_a_delivery_row_that_does_not_say_which_position_blocks_nothing(w, detail):
+    w.rows = [_row("AAPL")]
+    w.audit.append({"event_type": "naked_position_page_delivered", "summary": "", "detail": detail,
+                    "created_at": datetime.now(_ET)})
+    await w.post_refresh()
+    assert len(w.sent) == 1 and "AAPL" in w.sent[0]
+
+
+@pytest.mark.asyncio
+async def test_a_position_the_page_counted_but_did_not_name_is_not_told(w):
+    w.rows = [_row(f"T{i}X", id=i) for i in range(1, 9)]
+    await w.pre_close()
+    assert len(w.sent) == 1 and "(8 rows)" in w.sent[0] and "T6X" in w.sent[0] and "T7X" not in w.sent[0]
+    await w.post_refresh()
+    assert len(w.sent) == 1 and "T7X" in w.sent[0] and "T8X" in w.sent[0] and "T6X" not in w.sent[0]
+    await w.post_refresh()
+    assert w.attempts == []
+
+
+@pytest.mark.asyncio
+async def test_a_page_withheld_by_a_missed_job_rerun_is_not_told(w):
+    """Seam: a 16:27 check missed on Monday is re-run on Tuesday morning with its messages WITHHELD and
+    answered 200. Counted as told, it silenced Tuesday's own 15:55 check."""
+    from shared.dates import pinned_recovery
+    w.rows = [_row("AAPL")]
+    with pinned_recovery("naked_position_post_refresh_check", datetime(2027, 1, 4, 16, 27, tzinfo=_ET)):
+        await w.post_refresh()
+    assert not [r for r in w.audit if r["event_type"] == "naked_position_page_delivered"]
+    assert any("AAPL" in " ".join(t.split())[:90] for t in w.sent), \
+        "the re-run summary prints 90 characters of each withheld message: one must name the stock"
+    await w.pre_close()
+    assert len(w.sent) == 1 and "AAPL" in w.sent[0]
+
+
 # ── the other L1 checks ──────────────────────────────────────────────────────
 
 
@@ -495,6 +591,28 @@ async def test_a_failed_send_in_the_window_keeps_every_fault(sweep):
                   _ev(2, "telegram_send_failed", "Telegram send exception")]
     await sched._late_silent_error_sweep_job()
     assert "breaker state unreadable" in sweep.sent[0] and "telegram_send_failed" in sweep.sent[0]
+
+
+@pytest.mark.asyncio
+async def test_a_page_withheld_by_a_rerun_keeps_its_fault(sweep):
+    """Seam: a missed-job re-run's own pages are WITHHELD and answered 200, so `tg=1` is on the row and no
+    failed send is. The re-run summary prints twelve of them, cut at 90 characters."""
+    sweep.rows = [_ev(1, "job_failed_error", "job=cot_ingest RuntimeError: boom tg=1"),
+                  _ev(2, "jobs_recovered", "Missed-job recovery: 1 re-run OK")]
+    await sched._late_silent_error_sweep_job()
+    assert len(sweep.sent) == 1 and "cot_ingest" in sweep.sent[0] and "1 engine event(s)" in sweep.sent[0]
+
+
+@pytest.mark.asyncio
+async def test_a_withheld_digest_does_not_count_as_sent(sweep):
+    """Seam: the 21:30 sweep re-run after a restart has its digest withheld. The next one covers it."""
+    from shared.dates import pinned_recovery
+    sweep.rows = [_ev(2, "pivot_stop_shadow_error", "pivot shadow died")]
+    with pinned_recovery(sched.JOB_SILENT_ERROR_SWEEP, datetime(2027, 1, 4, 21, 30, tzinfo=_ET)):
+        await sched._late_silent_error_sweep_job()
+    assert len(sweep.sent) == 1 and sweep.watermark == [] and sweep.failures == []
+    await sched._late_silent_error_sweep_job()
+    assert len(sweep.sent) == 2 and len(sweep.watermark) == 1
 
 
 @pytest.mark.asyncio
