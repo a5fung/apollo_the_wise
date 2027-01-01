@@ -72,6 +72,29 @@ def test_the_book_reads_exactly_as_the_old_summary_did():
     assert close_book.render_book({"paper": PAPER}, BARS, DAY, CLOSE) == GOLDEN_PAPER_ONLY
 
 
+def test_a_busy_day_counts_filtered_stocks_per_reason_instead_of_listing_each():
+    """2026-12-31 had 182 filtered rows across both books."""
+    rows = ([dict(ticker=f"W{i}", skip_reason=f"window:out_of_orb: detected 10:{i % 60:02d} ET") for i in range(60)]
+            + [dict(ticker=f"S{i}", skip_reason=f"setup:stop_too_wide: ORB ${i}") for i in range(30)]
+            + [dict(ticker="NONE", skip_reason=None)])
+    msg = close_book.render_book({"live": {**LIVE, "skipped": rows}}, BARS, DAY, CLOSE)
+    assert "*Filtered today (91):*" in msg
+    assert "  ⊘ 60 · Arrived after ORB window closed: W0, W1, W2 +57\n" in msg
+    assert "  ⊘ 30 · " in msg and "S0, S1, S2 +27" in msg and "  ⊘ 1 · no attempt: NONE" in msg
+    assert msg.count("⊘") == 3, "one line per reason"
+    many = [dict(ticker=f"R{i}", skip_reason=f"free text {i}") for i in range(20)]
+    msg = close_book.render_book({"live": {**LIVE, "skipped": many}}, BARS, DAY, CLOSE)
+    assert "  ⊘ 14 more, for 14 other reasons" in msg, "what is left out is counted, not dropped"
+
+
+def test_one_row_without_a_price_or_result_does_not_cost_the_book():
+    book = {**LIVE, "entries": [dict(ticker="REST", entry_price=None, entry_shares=None)],
+            "closes": [dict(ticker="LOST", total_pnl=None, hold_days=2)]}
+    msg = close_book.render_book({"live": book}, BARS, DAY, CLOSE)
+    assert "▶ REST @? (not filled) × 0" in msg and "⚪ LOST result not recorded (2d)" in msg
+    assert "*Open positions (2):*" in msg
+
+
 def test_an_unknown_price_shows_no_profit_and_old_figures_say_so():
     live = {**LIVE, "equity": dict(equity=4897.4, snapshot_date=date(2026, 12, 31))}
     text = close_book.render_book({"live": live}, {"BBB": _bar("BBB", 19.0, 11, 30)}, DAY, CLOSE)

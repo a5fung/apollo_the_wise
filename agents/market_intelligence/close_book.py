@@ -29,6 +29,7 @@ logger = logging.getLogger(__name__)
 UPDATE_WAIT_S = 300
 UPDATE_POLL_S = 15
 STALE_BAR = timedelta(minutes=30)       # an older last bar prints with its time
+MAX_FILTERED_ROWS = 6       # above this, filtered stocks are counted per reason instead of listed
 
 
 async def trade_update_note(run_day: date) -> "str | None":
@@ -150,6 +151,28 @@ def _record(stats: dict) -> "str | None":
             f"${float(stats['realized_pnl']):+,.2f}")
 
 
+def _filtered_lines(skipped: list) -> list[str]:
+    """Each stock with its full reason while the list is short; on a busy day one line per reason with its
+    count (182 rows across both books on 2026-12-31). The rows themselves stay in mi_live_trades."""
+    if len(skipped) <= MAX_FILTERED_ROWS:
+        return ["*Filtered today:*"] + [f"  ⊘ {t['ticker']}: {humanize(t['skip_reason'])}" for t in skipped]
+    groups: dict[str, list[str]] = {}
+    for t in skipped:
+        # category:code only - the detail after it differs per stock
+        label = humanize(":".join((t["skip_reason"] or "").split(":", 2)[:2]))
+        groups.setdefault(label, []).append(t["ticker"])
+    ranked = sorted(groups.items(), key=lambda g: -len(g[1]))
+    lines = [f"*Filtered today ({len(skipped)}):*"]
+    for label, names in ranked[:MAX_FILTERED_ROWS]:
+        unique = list(dict.fromkeys(names))
+        more = f" +{len(unique) - 3}" if len(unique) > 3 else ""
+        lines.append(f"  ⊘ {len(names)} · {label}: {', '.join(unique[:3])}{more}")
+    rest = ranked[MAX_FILTERED_ROWS:]
+    if rest:
+        lines.append(f"  ⊘ {sum(len(n) for _, n in rest)} more, for {len(rest)} other reasons")
+    return lines
+
+
 def render_book(data: dict, bars: dict, today: date, session_close: datetime) -> str:
     """The live book in full, the paper book folded into one tagged line (operator 7/8). On a
     paper-only deployment the paper book is the full block."""
@@ -160,16 +183,19 @@ def render_book(data: dict, bars: dict, today: date, session_close: datetime) ->
     if prim["entries"]:
         lines.append("*Entered today:*")
         for t in prim["entries"]:
-            lines.append(f"  ▶ {t['ticker']} @${t['entry_price']:.2f} × {t['entry_shares']:.0f}")
+            # an order still resting has no fill yet; one unpriced row must not cost the whole book
+            price = f"${t['entry_price']:.2f}" if t["entry_price"] else "? (not filled)"
+            lines.append(f"  ▶ {t['ticker']} @{price} × {float(t['entry_shares'] or 0):.0f}")
         lines.append("")
     if prim["skipped"]:
-        lines.append("*Filtered today:*")
-        for t in prim["skipped"]:
-            lines.append(f"  ⊘ {t['ticker']}: {humanize(t['skip_reason'])}")
+        lines += _filtered_lines(prim["skipped"])
         lines.append("")
     if prim["closes"]:
         lines.append("*Closed today:*")
         for t in prim["closes"]:
+            if t["total_pnl"] is None:
+                lines.append(f"  ⚪ {t['ticker']} result not recorded ({t['hold_days']}d)")
+                continue
             emoji = "✅" if t["total_pnl"] > 0 else "❌"
             lines.append(f"  {emoji} {t['ticker']} ${t['total_pnl']:+,.2f} ({t['hold_days']}d)")
         lines.append("")

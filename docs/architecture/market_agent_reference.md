@@ -330,7 +330,7 @@ remove noise as much as possible."* Presentation only - every metric is computed
 ### One close message, one evening message (2027-01-01, `docs/design/alert_noise_2027-01-01.md` rows 2-3)
 
 **16:55 ET close message** (`close_digest.build_and_send`, intelligence). Sections: NOTE, BOOK, CONCENTRATION, POSITIONS, EP, 9M, JUDGE, SIGNALS, then any others.
-- BOOK (`close_book.py`) is read from the database: trades from `mi_live_trades`, price = last minute bar before the session's close (13:00 on a half day) in `mi_intraday_bars`, account = `mi_account_equity_snapshots`. Live first; paper is one tagged line, shown when it traded or holds something.
+- BOOK (`close_book.py`) is read from the database: trades from `mi_live_trades`, price = last minute bar before the session's close (13:00 on a half day) in `mi_intraday_bars`, account = `mi_account_equity_snapshots`. Live first; paper is one tagged line, shown when it traded or holds something. More than 6 filtered stocks: one line per reason with its count, not one per stock.
 - Before BOOK, today's `mi_job_runs` row for `live_position_update` (16:45, execution) is checked. Still running: wait up to 5 minutes. Missing, failed, or finished without a count (`rows_written` NULL: the job handles its own error): BOOK is sent with a line saying so.
 - CONCENTRATION is read from today's `book_concentration_snapshot` row. POSITIONS is the 16:02 management judge plus the live sell-discipline lines, held in memory. Either is its own message when the close message cannot carry it (after 16:55, or a closed day).
 - Closed day: no BOOK or CONCENTRATION; anything buffered still goes. An unreadable section and a failed send each page. After a restart since 16:00 the message says earlier sections may be missing.

@@ -1,0 +1,33 @@
+SET
+== T1 trade update run
+status|has_count
+success|f
+(1 row)
+== T2 totals by book
+account_mode|total|winners|losers|pnl_ok
+paper|86|21|60|t
+live|49|12|36|t
+(2 rows)
+== T3 open rows
+account_mode|n|with_entry|with_stop|with_days|with_partial
+live|1|1|1|1|1
+paper|5|5|5|5|5
+(2 rows)
+== T4 closes, entries, skips on 12-31
+closes|entries|skips
+4|3|182
+(1 row)
+== T5 account snapshot dates
+account_mode|snapshot_date|ok
+live|2026-12-31|t
+paper|2026-12-31|t
+(2 rows)
+== T6 last minute bar for each open position
+account_mode|open_rows|with_bar|oldest_bar
+live|1|1|2026-12-31 15:59:00
+paper|5|5|2026-12-31 15:59:00
+(2 rows)
+== T7 concentration rows
+count|max
+14|2026-12-31
+(1 row)
