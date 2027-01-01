@@ -21,6 +21,13 @@ read by hand is a group its rationale says the stock moves with. FAIL = the fix 
 corrected before Monday 2027-01-04 18:20 ET. Rationales marked truncated_in_source were
 cut at 600 or 1000 characters in the capture they came from.
 
+RUN 1 (2027-01-01, `results_20270101T172611Z.jsonl`, $0.10): FAIL. 3 wrongly dropped (SNOW, 3 of 3),
+and unlabelled kept groups that name no group (IMAX buyout talk, ETON "Lane 1 theme participation",
+OKTA "adjacent hot theme"). FCX rejected 3 of 3, 0 failed, 0 of 417 expected-rejected kept. SEDG's own
+story was dropped in 2 of 3 runs, the SNOW shape again: a story of its own plus "joins no cohort".
+RUN 2 uses the SAME bar, on cases.jsonl AND on cases_holdout_0101.jsonl: 26 cases labelled 2027-01-01
+before any model answer on them, 11 of them that shape. Each file must meet the bar by itself.
+
 Case set (cases.jsonl): judge_rationale rows from _533c_capture.psv, taken from
 _expct_alerts.tsv where that copy is longer, plus the FCX sentence. Hand-picked and
 hand-labelled: rationales that turn down a named group (kind reject / mixed), same-sector
@@ -44,6 +51,7 @@ REPO = HERE.parents[2]
 sys.path.insert(0, str(REPO))
 
 RUNS = 3
+CASE_FILES = ("cases.jsonl", "cases_holdout_0101.jsonl")
 TOOL_OVERHEAD_TOKENS = 600   # the API's tool-use preamble, rounded up
 TYPICAL_OUTPUT_TOKENS = 250
 
@@ -57,7 +65,8 @@ def _load_env() -> None:
 
 
 def load_cases() -> list[dict]:
-    return [json.loads(l) for l in (HERE / "cases.jsonl").read_text(encoding="utf-8").splitlines() if l]
+    return [json.loads(l) | {"file": name} for name in CASE_FILES
+            for l in (HERE / name).read_text(encoding="utf-8").splitlines() if l]
 
 
 def estimate(cases: list[dict]) -> str:
@@ -116,6 +125,7 @@ async def run(cases: list[dict], path: Path) -> int:
     jnt._client = type("C", (), {"messages": type("M", (), {"create": staticmethod(_create)})()})()
 
     totals = {"wrongly_dropped": 0, "not_listed": 0, "wrongly_kept": 0}
+    by_file = {name: dict(totals) for name in CASE_FILES}
     unlabelled: list[str] = []
     expected_kept = expected_rejected = debatable_kept = debatable = failed = tok_in = tok_out = 0
     with path.open("a", encoding="utf-8") as fh:
@@ -123,7 +133,7 @@ async def run(cases: list[dict], path: Path) -> int:
             marks = []
             for n, (out, raw) in enumerate(await asyncio.gather(*(_one(c) for _ in range(RUNS))), 1):
                 scored = score(c, out) if out is not None else None
-                fh.write(json.dumps({"case_id": c["case_id"], "run": n, "raw": raw,
+                fh.write(json.dumps({"case_id": c["case_id"], "file": c["file"], "run": n, "raw": raw,
                                      "result": out, "score": scored}, default=str) + "\n")
                 fh.flush()
                 if out is None:
@@ -140,15 +150,17 @@ async def run(cases: list[dict], path: Path) -> int:
                     expected_rejected += len(c["expect_rejected"])
                     for k in totals:
                         totals[k] += len(scored[k])
+                        by_file[c["file"]][k] += len(scored[k])
                 labels = c["expect_kept"] + c["expect_rejected"]
                 unlabelled += [f"{c['case_id']} run {n}: {g['name']} — {g['evidence'][:200]}"
                                for g in out["groups"] if not any(_hits(p, [g]) for p in labels)]
                 bad = {k: v for k, v in scored.items() if v}
                 marks.append(f"run {n}: {'ok' if not bad else bad} kept={[g['name'] for g in out['groups']]} "
                              f"rejected={[g['name'] for g in out['rejected']]}")
-            print(f"{c['case_id']} [{c['kind']}]\n  " + "\n  ".join(marks), flush=True)
+            print(f"{c['case_id']} [{c['kind']}] {c['file']}\n  " + "\n  ".join(marks), flush=True)
 
     print(f"\nunlabelled kept groups, to read by hand ({len(unlabelled)}):\n  " + "\n  ".join(unlabelled))
+    print(f"\nper file: {by_file}")
     price = jnt._cost_usd(jnt.JUDGE_NAMED_THEMES_MODEL, tok_in, tok_out)
     print(f"\nwrongly dropped {totals['wrongly_dropped']} of {expected_kept} expected-kept; "
           f"not listed {totals['not_listed']}; wrongly kept {totals['wrongly_kept']} of "

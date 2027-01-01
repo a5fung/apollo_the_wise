@@ -196,7 +196,8 @@ EXTRACT_TOOL: dict[str, Any] = {
         "Record every GROUP / THEME / COHORT the judge's rationale says this stock trades "
         "under. A group is a story shared by several companies (e.g. 'AI data-center power "
         "buildout', 'LNG export', 'bitcoin miners', 'GLP-1'), NOT the company itself, NOT the "
-        "catalyst type (an earnings beat, a contract), NOT a bare sector word unless the "
+        "catalyst type (an earnings beat, a contract, buyout talk), NOT a mention of a theme "
+        "that does not say which one ('a hot theme'), NOT a bare sector word unless the "
         "rationale frames it as the story the stock is moving with. Zero groups is a valid "
         "and common answer — record nothing rather than invent a group. A group the rationale "
         "names only to say the stock does not belong to it is still listed, with "
@@ -268,7 +269,11 @@ _SYSTEM = (
     "infer a group the text does not name. If the text names none, return an empty list. "
     "List a group the text names only to reject (the stock does not match it, it is unrelated, "
     "or it is only a contrast) with stock_trades_with_group false instead of leaving it out. "
-    "A group the stock does trade with is true even when the text says we track no theme for it."
+    "A group the stock does trade with is true even when the text says we track no theme for it. "
+    "Answer stock_trades_with_group for each group on its own. A rationale often gives the stock's "
+    "own story and then says that story joins none of the active cohorts: the story is true, only "
+    "the cohorts it does not join are false (e.g. 'the tanker-rate story is real, though it joins "
+    "neither the gold nor the fintech cohort': tanker rates true, gold false, fintech false)."
 )
 
 
