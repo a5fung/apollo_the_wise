@@ -6,6 +6,13 @@ gets it on `git pull`. It exists because the machine-local context does NOT tran
 
 ---
 
+## 2027-01-01 (Fri, Seattle, market holiday) OPEN DAY — 🔴 READ FIRST; the 12-31 block below is older.
+- PROD: all three services on `a8e94f63` (13:22 PT, 0 errors): the FCX rejected-group fix with the sonnet reader (paid run 4 passed, he accepted the side effect), the closed-day brief skip, and the eight alert changes (#807, design `docs/design/alert_noise_2027-01-01.md`).
+- NOT LIVE: `1fd0186c` on main (close message counts routine filtered stocks per reason, always names failed orders). Market service only, needs his yes, before Mon 01-04 13:55 PT.
+- STILL TODAY: #805 database half at 14:41 PT (`scripts/probes/_verify_0101/holiday0101.sql`, once); after 15:00 PT the evening brief should not arrive and should leave a run record with no "missing job" page.
+- MON 01-04: FCX check after the 15:20 PT alert sweep; `void_rejected_groups.sql` only with his ok; #807 first close message 13:55 PT; #806, #799 (the 01-01 dashboard run already logged "year 2027, matched"), #789, #798, #727; ask about making the repo private.
+- HIS CALLS, not yet asked: an immediate ping when a stock he named a real EP is cut by the revenue gate or a hedged answer; letting the missed 16:27 unprotected-position check page out loud when it is re-run; a second retry on the news rate limit.
+
 ## 2026-12-31 (Thu, Seattle; closed 20:33 PT) CLOSE — 🔴 RESUME HERE. Supersedes older closes below.
 
 - He is back in Seattle: speak PT. Board 13 -> 12 (#801 closed). Prod `91de4f79` (execution + market-agent, 18:21 PT): two false-alert fixes + the COT cleanup.
